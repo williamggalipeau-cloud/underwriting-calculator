@@ -3,9 +3,37 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "underwriting-calculator-nine.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "underwriting-calculator-nine.vercel.app"
+        }
+      ],
       "destination": "https://baywise.baysidecre.com/:path*",
       "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
   ]
 }

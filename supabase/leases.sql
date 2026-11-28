@@ -121,9 +121,18 @@ $$;
 revoke execute on function public.lease_path_ws(text) from public, anon;
 grant execute on function public.lease_path_ws(text) to authenticated;
 
-drop policy if exists leases_read on storage.objects;
-create policy leases_read on storage.objects for select to authenticated
-  using (bucket_id = 'leases' and public.ws_can(public.lease_path_ws(name), array['owner', 'editor', 'viewer']));
+-- 1.1.31: tenant_credit.sql replaces this rule with a stricter one (viewers
+-- cannot open a lease's credit folder). Running this file again must not put
+-- the older rule back, so it is only created where tenant_credit.sql has not
+-- been run.
+do $$
+begin
+  if to_regprocedure('public.lease_path_is_credit(text)') is null then
+    drop policy if exists leases_read on storage.objects;
+    create policy leases_read on storage.objects for select to authenticated
+      using (bucket_id = 'leases' and public.ws_can(public.lease_path_ws(name), array['owner', 'editor', 'viewer']));
+  end if;
+end $$;
 drop policy if exists leases_insert on storage.objects;
 create policy leases_insert on storage.objects for insert to authenticated
   with check (bucket_id = 'leases' and public.ws_can(public.lease_path_ws(name), array['owner', 'editor']));

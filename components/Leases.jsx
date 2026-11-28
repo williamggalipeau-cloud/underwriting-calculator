@@ -283,7 +283,7 @@ function AbstractPanel({ lease, assetName, units, userId, email, onSaved, onErro
     <div className="mt-2 space-y-3 rounded-lg border border-blue-200 bg-blue-50/40 p-3" data-testid="abstract-panel">
       <div>
         <p className="font-semibold text-gray-800">1. Abstract the lease in a Claude session</p>
-        <p className="text-gray-600">Creates a prompt with links to this lease&apos;s {(lease.files ?? []).length} document{(lease.files ?? []).length === 1 ? "" : "s"} (in order; the links work for 1 hour) and the Model Fund I template. Paste it into a Claude chat that has the CREparser Lease Abstraction connector (and, to save directly, the Supabase connector).</p>
+        <p className="text-gray-600">Creates a prompt with links to this lease&apos;s {(lease.files ?? []).length} document{(lease.files ?? []).length === 1 ? "" : "s"} (in order; the links work for 1 hour) and the Model Fund I template. Paste it into a Claude chat that has the CREparser Lease Abstraction connector.</p>
         <div className="mt-1.5 flex flex-wrap gap-2">
           <button type="button" disabled={busy || !(lease.files ?? []).length} onClick={make} className={`${btn} border-blue-600 bg-blue-600 text-white hover:bg-blue-700`}>{prompt ? "Make a new prompt" : "Create prompt"}</button>
           {prompt && <button type="button" onClick={copy} className={`${btn} border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>{copied ? "Copied ✓" : "Copy prompt"}</button>}
@@ -293,7 +293,7 @@ function AbstractPanel({ lease, assetName, units, userId, email, onSaved, onErro
       </div>
       <div>
         <p className="font-semibold text-gray-800">2. Save the abstract</p>
-        <p className="text-gray-600">If the session saved it through the Supabase connector, it appears here when you refresh. Otherwise paste the JSON it gave you.</p>
+        <p className="text-gray-600">Paste the JSON the session gave you. The app checks it before saving.</p>
         <textarea value={paste} onChange={(e) => { setPaste(e.target.value); setErrors([]); }} placeholder='{ "title": "…", "fields": [ … ], "rent_schedule": [ … ], … }' aria-label="Abstract JSON" className="mt-1.5 h-24 w-full rounded-md border border-gray-300 bg-white p-2 font-mono text-[11px]" />
         {errors.length > 0 && (
           <ul className="mt-1 list-disc space-y-0.5 pl-5 text-red-700">{errors.slice(0, 8).map((e, i) => <li key={i}>{e}</li>)}{errors.length > 8 && <li>…and {errors.length - 8} more</li>}</ul>
