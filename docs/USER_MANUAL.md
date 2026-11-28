@@ -5696,7 +5696,7 @@ The first of three patches that fix what the end-to-end review of 1.1.30 found. 
   - **Loan sizing:** a DSCR or debt yield test with a year-1 NOI at or below zero allows no loan (it used to give the full LTV loan).
   - **Management fee:** charged on invested capital when no total commitments are entered (it was $0 through the investment period); the last quarter is pro-rated to the last sale.
   - **Sell/Hold** charges no loan extension fee or replacement cap in the year of the sale.
-  - **Distribution proposals** store the part the waterfall holds back, and **Record as paid** records only what is paid to the partners.
+  - **Distribution proposals** store and show the part the waterfall holds back until the next sale, so the LP, GP and held-back parts add up to the amount.
   - **Hold Period** is stored as whole years, at least 1 (your decision 9). An emptied field used to stop the screen.
 - **Today's date** comes from your own clock on every screen. It used to be the UTC date, which in California is already tomorrow from 4 pm, so due dates and "days ago" ran a day ahead each evening.
 - **Screens (D1, D3, D4, D7, D8, D11, D12).**

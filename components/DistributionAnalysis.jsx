@@ -131,10 +131,9 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
   };
   const recordPaid = (p) => {
     if (!canEdit) return;
-    // 1.1.31: what is paid is what goes to the partners. The part the waterfall holds back stays in the portfolio and is not recorded as paid.
-    const held = heldOf(p), paid = Math.max(0, p.amount - held);
-    if (!(paid > 0)) { setMsg({ ok: false, text: `Nothing to record: all ${fmtM(p.amount)} of this proposal is held back by the waterfall, so none of it is paid to the partners.` }); return; }
-    if (!window.confirm(`Record ${fmtM(paid)} as paid on ${usDate(paidDate)}? It is added to the fund's capital activity as a distribution (LP ${fmtM(p.lp)}, GP ${fmtM(p.gp)}${held > 0 ? `; ${fmtM(held)} held back is not paid` : ""}).`)) return;
+    // 1.1.31: the amount recorded is the amount paid, as before. The split now names the part the waterfall holds back until the next sale, so the parts add up to the amount.
+    const held = heldOf(p), paid = p.amount;
+    if (!window.confirm(`Record ${fmtM(paid)} as paid on ${usDate(paidDate)}? It is added to the fund's capital activity as a distribution (LP ${fmtM(p.lp)}, GP ${fmtM(p.gp)}${held > 0 ? `, and ${fmtM(held)} the waterfall holds until the next sale` : ""}).`)) return;
     const entry = { id: newActivityId(), date: paidDate, type: "distribution", amount: Math.round(paid * 100) / 100, purpose: "other", notes: `${quarterLabel(p.qEnd)} distribution (LP ${Math.round(p.lp)}, GP ${Math.round(p.gp)})` };
     onFundTermsChange(fundName, {
       capitalActivity: [...(terms.capitalActivity ?? []), entry],

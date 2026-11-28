@@ -150,7 +150,7 @@ const mfDeals = fund.deals.map((d) => snap(d));
   const props = mf.distributions?.proposals ?? [];
   check(props.length === 0 || props.every((p) => near((p.lp ?? 0) + (p.gp ?? 0) + (p.heldBack ?? 0), p.amount, 1)), "every sample proposal's amount is its LP part, GP part and the part held back");
   const src = fs.readFileSync(path.join(R, "components/DistributionAnalysis.jsx"), "utf8");
-  check(/heldBack: pick\.heldBack/.test(src) && /Nothing to record/.test(src), "the tab saves the held-back part and will not record a payment of nothing");
+  check(/heldBack: pick\.heldBack/.test(src) && /held back \$\{fmtM\(heldOf\(p\)\)\}/.test(src), "the tab saves the held-back part and shows it, so the parts add up to the amount");
 }
 
 // ── B24: the last quarter's management fee is pro-rated ──
