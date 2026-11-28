@@ -331,25 +331,38 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
 
       {/* Metrics table */}
       <div className="bg-white border border-gray-200 rounded-xl px-4">
-        <MetricRow label="Loan Amount" value={fmtDollar(debt.loanAmount)} highlight />
-        {debt.tiReserveEnabled && (
-          <>
+        {/* 1.1.32 (user, 11/28): the loan is made in the full amount; capex and TI dollars are held back inside it and drawn as the work is done. */}
+        <MetricRow label="Loan Amount" sub="The full loan. The sizing tests are met by this amount; the holdbacks below are inside it." value={fmtDollar(debt.loanAmount)} highlight />
+        {(debt.capexHoldback > 0 || debt.tiHoldback > 0) && (
+          <div data-testid="loan-holdback">
             <MetricRow
-              label="TI Reserve (Holdback)"
-              sub="Lender commitment — not disbursed at close"
-              value={fmtM(debt.tiReserveTotal)}
+              label="Funded at closing"
+              sub="The loan less the holdbacks"
+              value={fmtDollar(debt.initialFunding)}
             />
-            <MetricRow
-              label="Total Commitment"
-              sub="Loan + TI reserve"
-              value={fmtM(debt.totalCommitment)}
-              highlight
-            />
-          </>
+            {debt.capexHoldback > 0 && (
+              <MetricRow
+                label="Held back for capital projects"
+                sub={`Drawn as the projects are built${(debt.capexDrawByYear ?? []).some((d) => d > 0) ? `: ${(debt.capexDrawByYear ?? []).map((d, i) => (d > 0 ? `year ${i + 1} ${fmtM(d)}` : null)).filter(Boolean).join(", ")}` : ""}. Interest runs ${debt.interestOnUndrawn ? "on the whole holdback from closing" : "only on what has been drawn"}.`}
+                value={fmtDollar(debt.capexHoldback)}
+              />
+            )}
+            {debt.tiHoldback > 0 && (
+              <MetricRow
+                label="Held back for tenant improvements"
+                sub="Released as TI is spent, when the draw test is met"
+                value={fmtDollar(debt.tiHoldback)}
+              />
+            )}
+            <p className="pb-2 text-[11px] text-gray-500" data-testid="holdback-source">
+              Holdback terms: {debt.holdbackSource === "loan document" ? "from the loan term sheet or agreement applied on Documents" : "base case (the lender-funded capital budget and the TI reserve). A term sheet or loan agreement applied on Documents replaces them"}.
+              {inputs?.loanTerms?.holdbackConditions ? ` Release conditions: ${inputs.loanTerms.holdbackConditions}` : ""}
+            </p>
+          </div>
         )}
         <MetricRow
           label="Equity Required"
-          sub="Purchase price + closing costs − loan"
+          sub="Price, closing costs and any capex the loan does not fund, less the loan funded at closing"
           value={fmtDollar(debt.equityRequired)}
         />
         <MetricRow label="Annual Debt Service" value={fmtDollar(debt.annualDebtService)} />
