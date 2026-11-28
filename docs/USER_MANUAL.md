@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.1.30** (2026-11-28). The version shows next to the Baywise
+Version: **1.1.31** (2026-11-28). The version shows next to the Baywise
 name in the header and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -503,7 +503,7 @@ Claude Code) built and maintains it, using the tools below.
 | Connector | What it was used for | Tools called |
 |---|---|---|
 | **GitHub** | Opening, updating and merging pull requests; checking the test runs and their logs; checking that a release was published. | `create_pull_request`, `update_pull_request`, `merge_pull_request`, `pull_request_read`, `list_pull_requests`, `actions_list`, `actions_run_trigger`, `get_job_logs`, `get_latest_release`, `get_release_by_tag`, `list_tags`, `add_reply_to_pull_request_comment` |
-| **Claude Code Remote** (cloud session tools) | Creating the cloud environment that allows `pensford.com` and `markets.newyorkfed.org`, watching pull requests, and scheduling check-ins. | `create_environment`, `get_environment`, `update_environment`, `create_session`, `create_trigger`, `get_trigger`, `list_triggers`, `update_trigger`, `delete_trigger`, `send_later`, `subscribe_pr_activity`, `unsubscribe_pr_activity`, `list_computer_folders`, `read_documentation` |
+| **Claude Code Remote** (cloud session tools) | Creating the cloud environment that allows `pensford.com` and `markets.newyorkfed.org`, watching pull requests, and scheduling check-ins. | `create_environment`, `get_environment`, `update_environment`, `create_session`, `create_trigger`, `get_trigger`, `list_triggers`, `update_trigger`, `delete_trigger`, `send_later`, `subscribe_pr_activity`, `unsubscribe_pr_activity`, `read_documentation`, `list_computer_folders`, `list_computer_folders`, `read_documentation` |
 | **Supabase** | Checking the database against `supabase/setup.sql`, running Supabase's security advisor (§12.5), and creating the first database workspace, "Model Fund I" (§12.9). Since 11/25 (user's choice; all data is test data): **reading** the live firm data to check features against it, and **writing** sample data only when the user asks, each write stamped "Claude (sample data, on request)", version-checked and logged in the audit log. New tables, types and policies stay in `supabase/*.sql` for the user to run. One exception, at the user's request (11/27, "shut the restriction off"): Claude put the two document read rules back as `deal_documents.sql` has them and removed two helper functions, after a draft of the 1.1.15 script had restricted them (§12.5). | `list_projects`, `list_tables`, `execute_sql`, `apply_migration`, `get_advisors` |
 | **Vercel** | Setting up hosting in 1.1.7: getting access to the team, checking the project's environment variable names (never their values) and checking that deployments were Ready. On 11/27, when a browser still showed 1.1.20 after 1.1.22 went out: checking that the 1.1.21 and 1.1.22 production builds were Ready and that `baywise.baysidecre.com` pointed at the 1.1.22 build (it did; the browser was showing a cached page). Read-only. | `authorize_team_access`, `filter_project_envs`, `list_deployments`, `list_aliases`, `search_vercel_documentation`, `get_project` (1.1.25: how to turn on Web Analytics; reading the project's settings) |
 | **OloLand** | Early in the project: listing deals and running a CRE debt-sizing check on the deal, to cross-check the loan sizing. | `list_deals`, `run_cre_debt_sizing` |
@@ -516,8 +516,8 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29 and 1.1.30; no new connector, skill or agent was used in any of them,
-and the live database was only read) and none
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30 and 1.1.31; no new connector or skill was used in any of them,
+and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
 connectors. This table is updated with each release.
@@ -539,7 +539,11 @@ session record on 11/27.
 - **web-fetch** — used to read the Pensford pages while working out how to
   get the forward curve and cap prices.
 - **general-purpose** — helper agents given a self-contained job: the code
-  review behind 1.1.12 and parts of the sample-document rewrite in 1.1.13.
+  review behind 1.1.12, parts of the sample-document rewrite in 1.1.13, and
+  the seven read-only reviewers of the end-to-end review of 1.1.30
+  (calculations, tie-out, loading and saving, design, security, the manual,
+  tests and dead code; two of them on a cheaper model). They changed nothing;
+  their reports are in `docs/review-1.1.30/`.
 - **fork** — copies of the main session that built parts of 1.1.13 in
   parallel (the sample fund pipeline, the property manager fields).
 - **Explore** — a read-only search agent, used once for 1.1.21 to list every
@@ -2070,9 +2074,10 @@ Abstraction connector, not in the app, and saved on the lease row.
    connector's viewer unless you ask: on the free CREparser plan, a document
    counts against the allowance only when its abstract is shown there, while
    validating is free. The app's **View abstract** shows it instead.
-4. **Save:** with the Supabase connector the session saves it directly
-   (`save_lease_abstract`, as you); otherwise paste the JSON it returns into
-   **Save abstract**. The app accepts the stored object or the connector's
+4. **Save:** paste the JSON the session returns into **Save abstract**.
+   Since 1.1.31 the prompt no longer offers a direct save to the database:
+   that step let a Claude session that had just read an outside party's
+   document write to the database with full rights. The app accepts the stored object or the connector's
    draft (`{ "leases": [ … ] }`, also inside a code block) and checks that
    it has fields with keys, values and statuses, dated critical dates and
    titled risks. Status becomes **Abstracted – review**.
@@ -3396,8 +3401,8 @@ fund against its own plan.
   NOI by year (each hold year's NOI in the year it starts), LP cash yield by
   year (operating distributions ÷ LP capital called by year end; sale
   proceeds excluded), gross IRR and multiple, net LP IRR and multiple, LP
-  and GP distributions, GP promote (GP distributions above its pro-rata
-  share) and a summary per asset.
+  and GP distributions, GP promote (the carry the waterfall pays the GP;
+  since 1.1.31 the same figure GP Economics shows) and a summary per asset.
 - **Since inception** (through the last completed quarter): plan vs. actual
   LP capital called, equity deployed, assets acquired, LP distributions and
   DPI; LP NAV and interim TVPI (actual only: the plan has no NAV). Actuals
@@ -3529,7 +3534,7 @@ and the PDF is marked on every page.
 | Part | What it is |
 |---|---|
 | **Fee income** | Fees for services: the **asset management fee**, which is the fund's management fee (one fund-level fee, charged quarterly by the fund expense engine; there is no separate per-asset AM fee), **property management** and **construction management** fees from each asset's cash flow, and **acquisition and disposition fees** (§7.52). Counted in the year earned |
-| **Promote** (capital gain) | GP distributions − the GP's share of equity × all distributions, from the fund waterfall (the definition on Asset Return); an SMA's incentive fee. A capital gain, never fee income (user, 11/24). **Realized** = what the waterfall has paid on or before today |
+| **Promote** (capital gain) | The carry the fund waterfall pays the GP beyond its capital's pro-rata share (since 1.1.31 one figure on every screen: Portfolio Plan, Sell/Hold and GP Economics); an SMA's incentive fee. A capital gain, never fee income (user, 11/24). **Realized** = what the waterfall has paid on or before today |
 | **Co-invest profit** (capital gain) | The GP's return on its own capital at its pro-rata share: GP profit − promote. Capital appreciation, not income: counted only when an asset is sold (user, 11/24). The By portfolio view shows GP equity, distributions, ROE, IRR and multiple |
 | **Total GP economics** | Fee income + capital gains (promote + co-invest profit), with each part's share (the cards and the colored bar) |
 | **Revenue Yield** | Fee income over the portfolio's life ÷ committed capital (see below) |
@@ -4617,8 +4622,9 @@ The inputs are the Underwriter defaults:
    priced at today's forward view of their future purchase date, not at
    future market levels. The vol surface is calibrated to one day's Pensford
    quotes.
-6. **Waterfall tier** is chosen once from the overall IRR, not as a running
-   IRR hurdle.
+6. **Promote tiers are marginal by default:** each split applies only to the
+   dollars between one LP IRR hurdle and the next. A portfolio can be set to
+   **Cliff** (one tier, chosen from the whole IRR) in its terms.
 7. **Taxes, depreciation and refinancing are not modeled.** A hold longer
    than the fully extended loan only triggers a warning.
 8. **Sub line** repayments are modeled at the max days outstanding. Calls are
@@ -5377,6 +5383,14 @@ and nothing is saved; nothing is ever saved in the browser.
    Then run `supabase/leases.sql` the same way. It adds the lease documents
    table and the private **leases** storage bucket (§12.4). It is safe to
    run again. (Both are already applied to the project.)
+   **For 1.1.31, run `supabase/release_1_1_31.sql` once** the same way. It
+   changes rules and functions only (no data): an invite can be claimed only
+   by an account whose email is confirmed, the rule that let an owner delete
+   the whole firm is removed, and the old whole-file save refuses a firm that
+   is archived or saved record by record. It is safe to run again, and
+   `setup.sql` and `leases.sql` now hold the same final state. Also check,
+   under **Authentication → Sign In / Providers**, that **Confirm email** is
+   on and **Allow new users to sign up** is off.
 2. **Set the sign-in address.** Under **Authentication → URL
    Configuration**, set **Site URL** to the address above and add it under
    **Redirect URLs**.
@@ -5630,7 +5644,9 @@ Every future release is checked against these:
 | **1.1** | Claude reads BOVs, LOIs, PSAs and closing statements into Dispositions and applies their terms; market check on the Valuation tab and the Asset Business Plan; Add sample documents; sample pipeline deals load with Model Fund I | ✅ Released 2026-11-25 (tag `v1.1.0`); patch **1.1.1**: Setup & Maintenance moves into Functions as its last area (tag `v1.1.1`); patch **1.1.2**: Vacant Units on the Dashboard; leasing manager; Add sample business plans and Add sample prospects (tag `v1.1.2`); patch **1.1.3**: Vacant Units moves to Active Leasing (tag `v1.1.3`); patch **1.1.4**: Prospects column; Load Model Fund I adds sample plans and prospects (tag `v1.1.4`); patch **1.1.5**: Disposition Candidates; sample marks and market data; risk report KRI Trending, issued reports at the bottom, environmental removed (tag `v1.1.5`); patch **1.1.6**: the Acquisitions flow (the Deal Screener reads the Pipeline), Load Model Fund I builds the complete test fund, Fund terms at the top of Portfolio Return, autosave every 2 minutes (tag `v1.1.6`); patch **1.1.7**: hosting moves to Vercel (preview link per pull request), Load Model Fund I saves its sample sales at once (tag `v1.1.7`); patch **1.1.8**: risk report risks first, Tenant Credit (tab, screening before Signed, credit-change flags), Aged Rent, Internal-only reports (tag `v1.1.8`); patch **1.1.9**: Finance → Firm Economics, sample credit report PDFs linked from Tenant Credit (tag `v1.1.9`); patch **1.1.10**: Finance → **GP Partners** (outside GP capital partners, their agreements read by Claude, deal-level and dated terms, committed capital by partner); the firm is always the sponsor, no sponsor co-invest, no fees to the GP (tag `v1.1.10`); patch **1.1.11**: UI polish from the ease-of-use review (Rent Roll, Portfolio Return index, less red and ⓘ rule text, readable grey, one highlighted area and Home, Sample data in Setup & Maintenance, Deal Screener pick list, clickable header figures, title-case headers, Find in the asset picker, phone layout) (tag `v1.1.11`); patch **1.1.12**: correctness and safety from the code review (waterfall: GP capital pro rata, catch-up fixed, marginal promote tiers read from the LPA; Discard changes when leaving a tab; merged saves; record history; risk report and other calculation fixes; sample material loads by itself) (tag `v1.1.12`); patch **1.1.13**: sample documents rewritten from Model Fund I with a tie-out test; sales in progress; Model Fund I legal entities; property manager in asset setup; lender reporting and entity dates on the Home calendar; patch **1.1.14**: fix to the automatic sample load (asset changes saved before the uploads); patch **1.1.15**: correctness (a save can't replace someone else's new record; rate cap replacement cost; GP partner shares capped at 100%); patch **1.1.16**: Dispositions comps (separate acquisition and disposition sets), price per SF, break-even occupancy; patch **1.1.17**: twelve industrial asset characteristics in asset setup, SNDAs, their sample documents; patch **1.1.18**: fix to the automatic sample load (the SNDA status of each lease was not saved); patch **1.1.19**: property management fee paid asset by asset; patch **1.1.20**: the Deal Screener's fund summary line; housekeeping; patch **1.1.21**: sample Property Management data and documents, third-party research, the sample leases' rent steps; planned patches **1.1.22** and **1.1.23** (row below) |
 | **1.1.29** | New Portfolio Setup and Edit Portfolio for the three portfolio types; the Insurance tab in two sections, property and tenant (your requests, 11/28) | ✅ Released 2026-11-28 (tag `v1.1.29`) |
 | **1.1.30** | Capital projects listed at underwriting and carried into the Asset Business Plan project by project, tied to the underwritten budget; the office / industrial mix by unit (use and office SF), at purchase, target and today (agreed 11/28) | Live |
-| **1.1.31** | A clean-up patch after an end-to-end review of the whole app; nothing new, except the capital projects listed in the IC memo and the business plan PDF (agreed 11/28) | Planned |
+| **1.1.31** | Safety patch from the end-to-end review of 1.1.30 (`docs/review-1.1.30/FINDINGS.md`): data safety, security, and wrong figures that needed no decision. Nothing new. One database script to run | In review |
+| **1.1.32** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28) | Planned |
+| **1.1.33** | The manual brought up to date, names and wording, dead code and the old save mode removed, the remaining security items; capital projects in the IC memo and the business plan PDF; the plan document trimmed (agreed 11/28) | Planned |
 | **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals | Done with 1.1.28 |
 | **1.2** | Workflow: approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; and, by your decision of 11/28: IC Memos tabs in Acquisitions and Dispositions, a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and locking a sold asset from further editing | Planned |
 | **1.3** | Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Planned |
@@ -5650,6 +5666,48 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.1.31
+
+The first of three patches that fix what the end-to-end review of 1.1.30 found. The review and its seven reports are in `docs/review-1.1.30/`; the item numbers below (A1, B1 …) are from `FINDINGS.md` there. Nothing new is added. **One database script to run:** `supabase/release_1_1_31.sql` (§12.2). No sample data change.
+
+- **Your data (A1 to A8).**
+  - An edit typed while a save is in progress is saved straight after it. It used to stay on screen only, marked "Saved".
+  - A construction invoice upload for jobs already loaded is saved (it could show on screen and never be saved).
+  - **Import changes made in the old app** asks before replacing your firm's data, and its banner no longer comes back after the next save.
+  - The automatic sample load switches on only the sample GP agreements. One of your own that is waiting to be checked is left for a person.
+  - **Apply rent roll** keeps a unit's lease start and business description when the tenant is the same.
+  - Changes made during the minute the sample load takes (GP partners, tenant credit, aged receivables) are kept.
+  - With two people working, a colleague's save no longer removes your pending change-log rows or your last keystrokes.
+  - **Sign out** waits for the save. If it fails, it asks before signing out.
+- **Security (F1 to F3, F5, F8, F9).**
+  - The prompts for abstracting a lease or a document no longer offer a direct save to the database; the abstract is pasted into the app, which checks it (§7.24).
+  - The database script: confirmed email for invites, no rule to delete the firm, and the old whole-file save closed on a firm saved record by record.
+  - The site sends headers that stop it being shown inside another site.
+  - Running `leases.sql` again no longer reopens tenant credit files to viewers.
+- **Figures (B1 to B5, B7, B9, B15, B17 to B21, B24).**
+  - **Closing a sale** on the Dispositions tab ends the hold at the sale, as applying the closing statement does. Returns no longer keep the planned exit date.
+  - **Waterfall settings:** Portfolio Return, Valuation and Sell/Hold use the same settings as Portfolio Plan and GP Economics, so the Cliff tier method and a separate account's incentive fee apply on every screen.
+  - **GP promote** is the waterfall's own carry everywhere (your decision 5).
+  - **Capital called** no longer reads $0 after a distribution or fund expense is recorded.
+  - **Asset Summary's** valuation totals leave out an asset already sold, so they equal Valuation's.
+  - **Reports and the Risk report** show a loan's maturity with the extensions already used, and property debt as the balance at the quarter end.
+  - **A quarterly report's NOI** is the 12 months to its own quarter.
+  - **Loan sizing:** a DSCR or debt yield test with a year-1 NOI at or below zero allows no loan (it used to give the full LTV loan).
+  - **Management fee:** charged on invested capital when no total commitments are entered (it was $0 through the investment period); the last quarter is pro-rated to the last sale.
+  - **Sell/Hold** charges no loan extension fee or replacement cap in the year of the sale.
+  - **Distribution proposals** store the part the waterfall holds back, and **Record as paid** records only what is paid to the partners.
+  - **Hold Period** is stored as whole years, at least 1 (your decision 9). An emptied field used to stop the screen.
+- **Today's date** comes from your own clock on every screen. It used to be the UTC date, which in California is already tomorrow from 4 pm, so due dates and "days ago" ran a day ahead each evening.
+- **Screens (D1, D3, D4, D7, D8, D11, D12).**
+  - The app is set in its own font (Geist). One line had made every screen Arial.
+  - On a phone, Home's two lists are stacked cards and Upcoming Events shows the first five; the asset inputs panel fits the screen.
+  - The top bar stays above the Rent Roll's fixed column.
+  - Signed out, the banner says the figures are sample data. Banners say "your firm's data".
+  - New Portfolio Setup: "Add the current deal" is not ticked for you, "name is required" shows only once you press Next, and Review marks typed values and defaults "Entered or default".
+- **Held back for your decision (B13).** Lender-funded capex is added to the loan after the DSCR, debt yield and loan-to-cost tests. Counting it against the tests would cut three sample assets' loans by $1.5M to $2.2M (test copy) and would change the loan on any asset of yours with lender-funded capex and no loan agreement applied, so it is not changed in this patch.
+- **Not in this patch:** the database writing its own change-log row for each save (F4) needs a change to the Change Log screen first, so it moves to 1.1.33. A first-run screen for a firm with no assets (D7) was reworded only.
+- **Tests:** a new Node suite (`review1131`, 61 checks) and a browser suite (22 checks, including an edit typed during a save and a phone-width Home). Two browser checks that could not fail now can. The database script was run on a local test database with every other script, in order.
 
 ### What's in 1.1.30
 
