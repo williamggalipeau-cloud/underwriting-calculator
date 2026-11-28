@@ -7,6 +7,7 @@ import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms"
 import { fundOptionLabel } from "@/lib/fundTypes";
 import { writeXlsx } from "@/lib/xlsx";
 import { IMPACT_ROWS, breakEvenPrice, compareCandidates, fundImpact, impactXlsx, isPipeline, saveScenarioVersion, sensitivity } from "@/lib/fundImpact";
+import { todayLocalISO } from "@/lib/today";
 
 const fmt = (v, u) => (v == null || !isFinite(v) ? "—" : u === "%" ? `${v.toFixed(2)}%` : u === "x" ? `${v.toFixed(2)}x` : `$${(v / 1e6).toFixed(2)}M`);
 const fmtD = (v, u) => {
@@ -20,7 +21,7 @@ const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8,
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 
 export default function FundImpact({ deals, funds, curve, canEdit, email, preselect = [], initialFund = "", onFundTermsChange, onAddToFund }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocalISO();
   const names = Object.keys(funds);
   // Opens in the fund the Screener's deal targets (user, 11/25, 1.1.6).
   const [pick, setPick] = useState(initialFund || null);

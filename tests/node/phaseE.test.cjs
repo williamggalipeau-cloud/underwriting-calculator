@@ -113,7 +113,7 @@ ok(dd.find((r) => r.label.startsWith("Closing")).status === "past", "PSA closing
 
 // Prompt
 const pr = T.dealDocPrompt({ doc: { id: "x", doc_type: "t12" }, assetName: "Airport Flex Park", links: [{ name: "t12.pdf", url: "https://example/x" }], saver: { userId: "u", email: "e@x", projectRef: "p" } });
-ok(/t12_validate/.test(pr) && /Do NOT call t12_show/.test(pr) && /save_deal_abstract\('x'/.test(pr), "T-12 prompt: validate, never show, save through save_deal_abstract");
+ok(/t12_validate/.test(pr) && /Do NOT call t12_show/.test(pr) && /paste it in the app/.test(pr) && !/execute_sql|set_config|save_deal_abstract/.test(pr), "T-12 prompt: validate, never show, paste to save (1.1.31: no direct save to the database)");
 const pr2 = T.dealDocPrompt({ doc: { id: "y", doc_type: "psa" }, assetName: "A", links: [] });
 ok(/no validator/.test(pr2) && !/psa_validate/.test(pr2), "PSA prompt: no validator, checked locally");
 ok(T.parseDealAbstract(JSON.stringify(abs("airport-flex-om")), "t12").errors.length === 1, "abstract of the wrong type rejected");

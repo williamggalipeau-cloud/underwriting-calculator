@@ -6,6 +6,7 @@ import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { actualNoi, valueAtCap } from "@/lib/assetMedia";
 import { allInBasis, assetSF, breakEvenOccupancy, perSF } from "@/lib/assetMetrics";
+import { todayLocalISO } from "@/lib/today";
 
 const pct = (v, d = 1) => (isFinite(v) ? `${v.toFixed(d)}%` : "n/m");
 const x = (v) => (isFinite(v) ? `${v.toFixed(2)}x` : "—");
@@ -16,7 +17,7 @@ const m = (v) => {
   return v < 0 ? `(${s})` : s;
 };
 const fmtDate = (iso) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "2-digit", timeZone: "UTC" }) : "—");
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => todayLocalISO();
 const num = "w-20 rounded-md border border-gray-200 px-2 py-1 text-right text-gray-900";
 
 // Decision label for a stored decision.
@@ -309,7 +310,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
 function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi, decision, onDecision, decValue }) {
   const rows = [a.sell, ...a.holds, ...a.refis];
   // Actual NOI from the business plan's imported actuals (phase I part 2).
-  const act = actualNoi(inputs, new Date().toISOString().slice(0, 10));
+  const act = actualNoi(inputs, todayLocalISO());
   const actTile = act.months
     ? [["Actual NOI", m(act.noi), `${act.months < 12 ? `${act.months} mo annualized` : "trailing 12 mo"} · ${pct(((act.noi - a.noiFwd) / Math.abs(a.noiFwd || 1)) * 100, 1)} vs year-ahead · value ${m(valueAtCap(act.noi, a.exitCap))} at the same cap`]]
     : [];
@@ -336,7 +337,7 @@ function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi,
 
       {/* 1.1.16: price per SF next to basis per SF, and break-even occupancy */}
       {(() => {
-        const sf = assetSF(inputs), basis = allInBasis(inputs), be = breakEvenOccupancy(inputs, { todayISO: new Date().toISOString().slice(0, 10) });
+        const sf = assetSF(inputs), basis = allInBasis(inputs), be = breakEvenOccupancy(inputs, { todayISO: todayLocalISO() });
         const vPsf = perSF(a.valueNow, sf), bPsf = perSF(basis, sf);
         const f0 = (v) => (v == null ? "—" : `$${v.toFixed(0)} / SF`);
         return (

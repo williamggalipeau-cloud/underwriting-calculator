@@ -122,9 +122,9 @@ alter table public.audit_log enable row level security;
 drop policy if exists ws_select on public.workspaces;
 create policy ws_select on public.workspaces for select
   using (public.ws_can(id, array['owner', 'editor', 'viewer']));
+-- 1.1.31: a firm cannot be deleted (the app archives; it never deletes). The
+-- rule that let an owner delete the whole firm with its history is removed.
 drop policy if exists ws_delete on public.workspaces;
-create policy ws_delete on public.workspaces for delete
-  using (public.ws_can(id, array['owner']));
 -- Creating and saving go through create_workspace() / save_workspace() only.
 
 drop policy if exists mem_select on public.workspace_members;
@@ -172,6 +172,13 @@ begin
   if not public.ws_can(ws, array['owner', 'editor']) then
     raise exception 'not allowed' using errcode = '42501';
   end if;
+  if exists (
+    select 1 from public.workspaces w
+     where w.id = ws
+       and (coalesce((to_jsonb(w) ->> 'archived')::boolean, false) or to_jsonb(w) ->> 'storage' = 'records')
+  ) then
+    raise exception 'this firm is archived or is saved record by record' using errcode = '42501';
+  end if;
   select * into cur from public.workspaces where id = ws for update;
   if cur.id is null then
     raise exception 'not found';
@@ -203,6 +210,9 @@ begin
   if not public.ws_can(ws, array['owner', 'editor']) then
     raise exception 'not allowed' using errcode = '42501';
   end if;
+  if exists (select 1 from public.workspaces w where w.id = ws and coalesce((to_jsonb(w) ->> 'archived')::boolean, false)) then
+    raise exception 'this firm is archived' using errcode = '42501';
+  end if;
   insert into public.audit_log (workspace_id, area, item, note) values (ws, 'Workspace', note_text, note_text);
 end $$;
 
@@ -219,7 +229,8 @@ begin
   if member_role not in ('owner', 'editor', 'viewer') then
     raise exception 'bad role';
   end if;
-  select id into uid from auth.users where lower(email) = lower(member_email);
+  -- An account that exists but never confirmed its email gets an invite, not a membership.
+  select id into uid from auth.users where lower(email) = lower(member_email) and email_confirmed_at is not null;
   if uid is null then
     insert into public.workspace_invites (workspace_id, email, role) values (ws, lower(member_email), member_role)
     on conflict (workspace_id, email) do update set role = excluded.role;
@@ -249,10 +260,18 @@ end $$;
 
 -- Turns invites for the signed-in email into memberships.
 create or replace function public.claim_invites()
-returns integer language plpgsql security definer set search_path = public as $$
+returns integer language plpgsql security definer set search_path = public, auth as $$
 declare
   n integer;
 begin
+  if not exists (
+    select 1 from auth.users
+     where id = auth.uid()
+       and email_confirmed_at is not null
+       and lower(email) = lower(auth.jwt() ->> 'email')
+  ) then
+    return 0;
+  end if;
   insert into public.workspace_members (workspace_id, user_id, email, role)
   select workspace_id, auth.uid(), lower(auth.jwt() ->> 'email'), role
     from public.workspace_invites where lower(email) = lower(auth.jwt() ->> 'email')
@@ -270,7 +289,8 @@ revoke execute on function public.create_workspace(text, jsonb), public.save_wor
 revoke execute on function public.ws_after_insert(), public.audit_stamp() from authenticated;
 
 grant usage on schema public to anon, authenticated;
-grant select, delete on public.workspaces to authenticated;
+grant select on public.workspaces to authenticated;
+revoke delete on public.workspaces from authenticated; -- 1.1.31
 grant select on public.workspace_members, public.workspace_invites, public.workspace_versions, public.audit_log to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on function public.create_workspace(text, jsonb) to authenticated;

@@ -12,6 +12,7 @@ import { COLORS as TI_COLORS } from "@/lib/tiFunding";
 import StateTileMap from "@/components/StateTileMap";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (n) => {
   if (n == null || !isFinite(n)) return "—";
@@ -92,7 +93,7 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       .catch((e) => live && setDocsErr(e.message));
     return () => { live = false; };
   }, [workspaceId]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocalISO();
   const r = useMemo(() => riskReport(deals, terms, { asOf, values, curve, planGap, lineBalance, tiAsOf: today, docs, tiActions: withActions ? actions : [] }), [deals, terms, asOf, values, curve, planGap, lineBalance, today, docs, withActions, actions]);
   const [busy, setBusy] = useState(false);
   const prevR = useMemo(() => (prev && prev.deals.length ? riskReport(prev.deals, terms, { asOf: prev.asOf, values: prev.values, curve, lineBalance: prev.lineBalance }) : null), [prev, terms, curve]);

@@ -6,6 +6,7 @@ import { capStrikeByYear, quickUnderwrite, quickSensitivity, sofrForYear } from 
 import { fetchSofrCurve } from "@/lib/sofr";
 import { CURVE_INDICES, DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { curveFromFile, curveFromText, PENSFORD_URL } from "@/lib/pensfordImport";
+import { todayLocalISO } from "@/lib/today";
 
 function fmtISO(iso) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -141,7 +142,7 @@ function PensfordImport({ onImport, onClose }) {
         <button
           type="button"
           disabled={!text.trim()}
-          onClick={() => run(async () => curveFromText(text, new Date().toISOString().slice(0, 10)))}
+          onClick={() => run(async () => curveFromText(text, todayLocalISO()))}
           className="font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg px-3 py-1.5 disabled:opacity-40"
         >
           Import pasted

@@ -32,6 +32,7 @@ import { planDates } from "@/lib/businessPlan";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { unitToday } from "@/lib/leaseHistory";
 import { isSold } from "@/lib/assetStatus";
+import { todayLocalISO } from "@/lib/today";
 
 const STATUS_STYLE = {
   uploaded: "border-gray-200 bg-gray-50 text-gray-700",
@@ -54,7 +55,7 @@ const fmtISO = (iso) => {
   return `${m}/${d}/${String(y).slice(2)}`;
 };
 const money = (v, dp = 2) => (Number.isFinite(Number(v)) && v !== null && v !== "" ? `$${Number(v).toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp })}` : "—");
-const daysFrom = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(new Date().toISOString().slice(0, 10) + "T00:00:00")) / 86400000);
+const daysFrom = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(todayLocalISO() + "T00:00:00")) / 86400000);
 
 // Combined-document page → { file, page } using the abstract's document
 // ranges (document i is the lease's file i).
@@ -283,7 +284,7 @@ function AbstractPanel({ lease, assetName, units, userId, email, onSaved, onErro
     <div className="mt-2 space-y-3 rounded-lg border border-blue-200 bg-blue-50/40 p-3" data-testid="abstract-panel">
       <div>
         <p className="font-semibold text-gray-800">1. Abstract the lease in a Claude session</p>
-        <p className="text-gray-600">Creates a prompt with links to this lease&apos;s {(lease.files ?? []).length} document{(lease.files ?? []).length === 1 ? "" : "s"} (in order; the links work for 1 hour) and the Model Fund I template. Paste it into a Claude chat that has the CREparser Lease Abstraction connector (and, to save directly, the Supabase connector).</p>
+        <p className="text-gray-600">Creates a prompt with links to this lease&apos;s {(lease.files ?? []).length} document{(lease.files ?? []).length === 1 ? "" : "s"} (in order; the links work for 1 hour) and the Model Fund I template. Paste it into a Claude chat that has the CREparser Lease Abstraction connector.</p>
         <div className="mt-1.5 flex flex-wrap gap-2">
           <button type="button" disabled={busy || !(lease.files ?? []).length} onClick={make} className={`${btn} border-blue-600 bg-blue-600 text-white hover:bg-blue-700`}>{prompt ? "Make a new prompt" : "Create prompt"}</button>
           {prompt && <button type="button" onClick={copy} className={`${btn} border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>{copied ? "Copied ✓" : "Copy prompt"}</button>}
@@ -293,7 +294,7 @@ function AbstractPanel({ lease, assetName, units, userId, email, onSaved, onErro
       </div>
       <div>
         <p className="font-semibold text-gray-800">2. Save the abstract</p>
-        <p className="text-gray-600">If the session saved it through the Supabase connector, it appears here when you refresh. Otherwise paste the JSON it gave you.</p>
+        <p className="text-gray-600">Paste the JSON the session gave you. The app checks it before saving.</p>
         <textarea value={paste} onChange={(e) => { setPaste(e.target.value); setErrors([]); }} placeholder='{ "title": "…", "fields": [ … ], "rent_schedule": [ … ], … }' aria-label="Abstract JSON" className="mt-1.5 h-24 w-full rounded-md border border-gray-300 bg-white p-2 font-mono text-[11px]" />
         {errors.length > 0 && (
           <ul className="mt-1 list-disc space-y-0.5 pl-5 text-red-700">{errors.slice(0, 8).map((e, i) => <li key={i}>{e}</li>)}{errors.length > 8 && <li>…and {errors.length - 8} more</li>}</ul>
@@ -520,7 +521,7 @@ function MismatchFlag({ lease, units, inputs }) {
   // 1.1.25: a unit with a lease signed since purchase is compared with the
   // lease at purchase and with the lease in effect today; the document is
   // taken to be the one it agrees with better.
-  const day = new Date().toISOString().slice(0, 10);
+  const day = todayLocalISO();
   const diffsOf = (u) => {
     const a = leaseMismatches(lease.abstract, u, inputs), t = unitToday(u, inputs, day);
     if (t === u) return a;
@@ -771,7 +772,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
 
   const tenants = [...new Set(units.map((u) => u.tenantName).filter(Boolean))];
   const scopeTitle = scope === "asset" ? deal?.inputs?.propertyName || "Asset" : fundName || "Fund";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocalISO();
   const creditFor = canEdit ? credit ?? [] : null;
   const docsFor = useMemo(() => {
     const ids = new Set(scope === "asset" ? [deal?.id] : fundDeals.map((d) => d.id));

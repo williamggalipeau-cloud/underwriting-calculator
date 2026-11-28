@@ -12,6 +12,7 @@ import { writeXlsx } from "@/lib/xlsx";
 import { createDealDoc, dealFileLink, deleteDealDoc, listDealDocs } from "@/lib/dealDocs";
 import { DOC_CATEGORIES, ENTITY_ROLES, capitalSummary, einLast4, keyDates, keyTerms, ownershipTree, roleLabel, suggestAssetEntities, summaryXlsx } from "@/lib/fundSummary";
 import FundTypeBadge from "@/components/FundTypeBadge";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (n) => (n == null || !isFinite(n) ? "—" : `$${(n / 1e6).toFixed(2)}M`);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
@@ -77,7 +78,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
   const [pick, setPick] = useState(null);
   const fund = names.includes(pick) ? pick : names[0];
   const terms = useMemo(() => (fund ? { ...DEFAULT_FUND_TERMS, ...(funds[fund] ?? {}), name: fund } : null), [funds, fund]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocalISO();
   const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fund), [deals, fund]);
   const dates = useMemo(() => (terms ? keyDates(terms, today) : null), [terms, today]);
   const cap = useMemo(() => (terms ? capitalSummary(terms, fundDeals, today) : null), [terms, fundDeals, today]);

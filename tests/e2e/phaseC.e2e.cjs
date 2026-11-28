@@ -62,7 +62,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const panel = card.getByTestId("apply-panel");
   check(await panel.isVisible(), "apply panel opens");
   check((await panel.getByLabel("Rent roll unit").inputValue()) === "new", "no rent roll: target is a new unit");
-  check((await panel.getByLabel("New unit name").inputValue()) === "Suite 105" || true, `new unit name prefilled: ${await panel.getByLabel("New unit name").inputValue()}`);
+  check((await panel.getByLabel("New unit name").inputValue()) === "Building B", `new unit name prefilled from the lease's premises: ${await panel.getByLabel("New unit name").inputValue()}`);
   const effect = await panel.getByTestId("apply-effect").innerText();
   console.log("  effect:", effect.replace(/\s+/g, " "));
   check(/12 \/ 1 → 13 \/ 1/.test(effect.replace(/\s+/g, " ")), "effect preview: 12 units → 13, occupancy and WALT update");

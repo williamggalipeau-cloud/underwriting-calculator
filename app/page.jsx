@@ -67,7 +67,7 @@ import AssetSummary from "@/components/AssetSummary";
 import { QUICK_DEFAULTS, capEngineFields, capSettingsFor, toMainInputs } from "@/lib/quickUnderwrite";
 import { withSampleMedia } from "@/lib/sampleMedia";
 import { ACTIVE_STAGES as PIPELINE_ACTIVE, EMPTY_PIPELINE, makePipelineDeal, toQuickInputs } from "@/lib/pipeline";
-import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, removeAgreement, saveAgreement } from "@/lib/gpPartners";
+import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPartners, removeAgreement, saveAgreement } from "@/lib/gpPartners";
 import Pipeline from "@/components/Pipeline";
 import FundImpact from "@/components/FundImpact";
 import FundSummary from "@/components/FundSummary";
@@ -118,6 +118,7 @@ import { flagsOf, marketCheck } from "@/lib/marketCheck";
 import { clearLegacyBrowserData, clearLegacyExtras, isWorkspace } from "@/lib/workspace";
 import { FIGURE_DEFS, firmSummary, fmtAum } from "@/lib/enterprise";
 import { applyRecord, dataFromRecords, loadFirm, loadLegacyJson, loadRecord, loadRecords, mergeData, recId, recordItems, sameData, savableRecords, saveRecords, subscribeRecords } from "@/lib/records";
+import { todayLocalISO } from "@/lib/today";
 
 // The firm's data is saved record by record (phase Q) this many seconds after
 // the last change: every 2 minutes (user, 11/25, 1.1.6; it was about 1 second).
@@ -132,6 +133,13 @@ const ACTIVE_DEAL_KEY = "baywise:activeDealId";
 // Workspaces are saved only in the database, never in the browser. Changes
 // save this many seconds after the last edit, on Save changes, and when you leave.
 const DB_SAVE_SECONDS = 20;
+// 1.1.31: the Hold Period is stored as whole years, at least 1. An emptied
+// or zero field used to be stored as 0, which stopped the screen.
+const safeHold = (inp) => {
+  if (!inp || typeof inp !== "object") return inp;
+  const h = Math.max(1, Math.round(Number(inp.holdPeriodYears) || 0) || 1);
+  return h === inp.holdPeriodYears ? inp : { ...inp, holdPeriodYears: h };
+};
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const MANUAL_URL = "https://github.com/williamggalipeau-cloud/underwriting-calculator/blob/main/docs/USER_MANUAL.md";
 
@@ -384,6 +392,7 @@ export default function Home() {
   // Phase Q: the saved version of every record (Map recId → { kind, key, sort,
   // data, deleted, version }); what differs from it is saved.
   const recBase = useRef(new Map());
+  const importedRef = useRef(undefined); // the old app's version already imported (kept in the settings record)
   const [recordNotice, setRecordNotice] = useState(null); // "X was changed by …; reloaded"
   const activeDealIdRef = useRef(null);
   useEffect(() => {
@@ -686,7 +695,7 @@ export default function Home() {
       let schedule = false;
       if (dbLinkRef.current?.mode === "records") {
         // Phase Q: unsaved = any record that differs from its saved version.
-        const pending = recordItems(recBase.current, savableRecords({ deals, savedDeals, funds, baseCurve, anchorToLive, comps, pipeline, gpPartners, valuations, v: 1, app: "industrial-uw" })).length > 0;
+        const pending = recordItems(recBase.current, savableRecords({ deals, savedDeals, funds, baseCurve, anchorToLive, comps, pipeline, gpPartners, valuations, v: 1, app: "industrial-uw", importedFromVersion: importedRef.current })).length > 0;
         if (pending) {
           if (!dbLinkRef.current.dirty) {
             dbLinkRef.current = { ...dbLinkRef.current, dirty: true };
@@ -707,7 +716,7 @@ export default function Home() {
         auditLogRef.current = log;
         setAuditLog(log);
       }
-      latestData.current = { v: 1, app: "industrial-uw", deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog: log };
+      latestData.current = { v: 1, app: "industrial-uw", deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog: log, importedFromVersion: importedRef.current };
       if (schedule) {
         // 1.1.12 (code review): the wait is counted from the first unsaved
         // edit, so continuous editing can't put the save off for ever.
@@ -793,7 +802,7 @@ export default function Home() {
     const meta = (await listWorkspaces()).find((x) => x.id === w.id);
     if (!meta) throw new Error("You no longer have access to that workspace.");
     const row = await dbLoadWorkspace(w.id);
-    if (!isWorkspace(row.data)) throw new Error("That database workspace has no deals yet.");
+    if (!isWorkspace(row.data)) throw new Error("Your firm has no assets yet, so there is nothing to open. What is on screen is sample data (fictional).");
     applyWorkspace(row.data, `Opened database workspace ${row.name} (version ${row.version})`);
     // Baseline = the stored version, so updates applied on open (new terms,
     // dates, fees) count as changes and are saved as a new version.
@@ -806,12 +815,13 @@ export default function Home() {
     clearTimeout(dbTimer.current);
     const rows = await loadRecords(firm.id);
     const data = dataFromRecords(rows);
-    if (!isWorkspace(data)) throw new Error("The firm's data has no deals yet.");
+    if (!isWorkspace(data)) throw new Error("Your firm has no assets yet, so there is nothing to open. What is on screen is sample data (fictional).");
     let active = null;
     try {
       active = localStorage.getItem(ACTIVE_DEAL_KEY);
     } catch {}
     recBase.current = new Map(rows.map((r) => [recId(r.kind, r.key), r]));
+    importedRef.current = data.importedFromVersion; // 1.1.31: kept through later saves, so the import banner does not come back
     applyWorkspace({ ...data, activeDealId: active || data.activeDealId }, `Opened ${firm.name}`);
     dbBaseline.current = auditSnapshot({ deals: [], savedDeals: [], funds: {}, comps: null, valuations: {}, baseCurve: null, ...data });
     // The old app may have saved the workspace JSON after the migration.
@@ -828,13 +838,20 @@ export default function Home() {
     const next = applyRecord(cur, row);
     latestData.current = { ...cur, ...next };
     auditBaseline.current = auditSnapshot(next);
-    dbBaseline.current = auditSnapshot(next);
+    // 1.1.31: the change-log baseline is what the database holds (every record
+    // at its saved version), not the screen. It used to take the screen, so
+    // this person's unsaved edits to other records lost their change-log rows.
+    if (dbLinkRef.current?.mode === "records") dbBaseline.current = auditSnapshot({ deals: [], savedDeals: [], funds: {}, comps: null, valuations: {}, baseCurve: null, ...dataFromRecords([...recBase.current.values()]) });
+    else dbBaseline.current = auditSnapshot(next);
+    // Only this one record is replaced, in the lists as they are now (not a
+    // copy up to 150 ms old), so keystrokes in another record are kept.
+    const one = (list) => (prev) => applyRecord({ [list]: prev }, row)[list];
     if (row.kind === "deal") {
-      setDealsRaw(next.deals);
+      setDealsRaw(one("deals"));
       if (row.deleted && activeDealIdRef.current === row.key && next.deals.length) setActiveDealId(next.deals[0].id);
-    } else if (row.kind === "saved_deal") setSavedDealsRaw(next.savedDeals);
-    else if (row.kind === "fund") setFundsRaw(next.funds);
-    else if (row.kind === "valuation") setValuationsRaw(next.valuations);
+    } else if (row.kind === "saved_deal") setSavedDealsRaw(one("savedDeals"));
+    else if (row.kind === "fund") setFundsRaw(one("funds"));
+    else if (row.kind === "valuation") setValuationsRaw(one("valuations"));
     else if (row.kind === "settings") {
       setCompsRaw({ ...DEFAULT_COMPS_STATE, ...(next.comps ?? {}) });
       setPipelineRaw({ ...EMPTY_PIPELINE, ...(next.pipeline ?? {}) });
@@ -938,9 +955,11 @@ export default function Home() {
       const version = await dbSaveWorkspace(l.id, l.version, data, [...notes, ...changes]);
       dbBaseline.current = snap;
       const at = new Date().toISOString();
-      const next = { ...l, version, savedAt: at, dirty: false, error: null, conflict: false };
+      const still = !!latestData.current && diffWorkspace(snap, auditSnapshot(latestData.current)).length > 0; // 1.1.31: edited during the save
+      const next = { ...l, version, savedAt: at, dirty: still, error: null, conflict: false };
       dbLinkRef.current = next;
       setDbLink(next);
+      if (still) saveAgainSoon();
       if (activeTab === "changes") fetchAudit(l.id).then(setDbLog).catch(() => {});
     } catch (e) {
       setDbLink((x) => (x ? { ...x, error: e.message, conflict: !!e.conflict } : x));
@@ -953,13 +972,22 @@ export default function Home() {
   // Phase Q: saves only the records that changed, each checked against the
   // version it was loaded at. A newer version elsewhere reloads that record
   // (never overwritten) and the rest is saved.
+  function saveAgainSoon() {
+    clearTimeout(dbTimer.current);
+    dbTimer.current = setTimeout(() => saveRef.current?.(), 1000);
+  }
   async function saveRecordsNow(l, data, snap, changes, attempt = 0) {
     const items = recordItems(recBase.current, savableRecords(data));
     const clean = () => {
       dbBaseline.current = snap;
-      const next = { ...dbLinkRef.current, savedAt: new Date().toISOString(), dirty: false, error: null, conflict: false };
+      // 1.1.31: an edit made while this save was out is still unsaved. It
+      // stays marked unsaved and is saved a second later (it used to be
+      // marked saved and left on screen only).
+      const still = !!latestData.current && recordItems(recBase.current, savableRecords(latestData.current)).length > 0;
+      const next = { ...dbLinkRef.current, savedAt: new Date().toISOString(), dirty: still, error: null, conflict: false };
       dbLinkRef.current = next;
       setDbLink(next);
+      if (still) saveAgainSoon();
     };
     if (!items.length) return clean();
     dbSaving.current = true;
@@ -1000,7 +1028,7 @@ export default function Home() {
 
 
 
-  const workspaceData = () => ({ v: 1, app: "industrial-uw", savedAt: new Date().toISOString(), deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog });
+  const workspaceData = () => ({ v: 1, app: "industrial-uw", savedAt: new Date().toISOString(), deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog, importedFromVersion: importedRef.current });
 
 
 
@@ -1054,7 +1082,7 @@ export default function Home() {
     setDeals((prev) =>
       prev.map((d) =>
         d.id === activeDealId
-          ? { ...d, inputs: typeof updater === "function" ? updater(d.inputs) : updater }
+          ? { ...d, inputs: safeHold(typeof updater === "function" ? updater(d.inputs) : updater) }
           : d
       )
     );
@@ -1149,7 +1177,7 @@ export default function Home() {
     const d = pipelineToDeal(pl);
     noteAudit(`Screened pipeline deal ${pl.name}`);
     setDeals((prev) => [...prev, d]);
-    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: new Date().toISOString().slice(0, 10) } : {}) } : x)) }));
+    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: todayLocalISO() } : {}) } : x)) }));
     setActiveDealId(d.id);
     preloadImpact(d.id, pl.targetFund);
     setActiveTab("quick");
@@ -1206,7 +1234,7 @@ export default function Home() {
       const d = pipelineToDeal(row);
       noteAudit(`Screened pipeline deal ${row.name} from the Underwriter`);
       setDeals((prev) => [...prev, d]);
-      setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: new Date().toISOString().slice(0, 10) } : {}) } : x)) }));
+      setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: todayLocalISO() } : {}) } : x)) }));
       setActiveDealId(d.id);
       setJustScreened(row.id);
       preloadImpact(d.id, row.targetFund);
@@ -1235,7 +1263,7 @@ export default function Home() {
     if (!requireEdit()) return;
     const fund = pl.targetFund || "";
     if (!fund) { window.alert(`Choose a target fund for ${pl.name} first.`); return; }
-    const close = pl.expectedClose || new Date().toISOString().slice(0, 10);
+    const close = pl.expectedClose || todayLocalISO();
     if (!window.confirm(`Convert ${pl.name} to an asset of ${fund}, acquired ${close}? It becomes a normal deal in the fund (logged).`)) return;
     const existing = pl.dealId && deals.find((d) => d.id === pl.dealId);
     const d = existing ?? pipelineToDeal(pl);
@@ -1353,7 +1381,7 @@ export default function Home() {
   // Dispositions (phase P): edit one asset's inputs (its sales).
   function updateDealInputs(dealId, fn) {
     if (!requireEdit()) return;
-    setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, inputs: fn(d.inputs) } : d)));
+    setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, inputs: safeHold(fn(d.inputs)) } : d)));
   }
   // Sell/Hold → Start sale: a new sale on the asset (or open the one in progress).
   const [saleOpen, setSaleOpen] = useState(null);
@@ -1451,7 +1479,7 @@ export default function Home() {
     // 1.1.4 (user, 11/25): the rebuilt assets come with the sample business
     // plans and actuals and the sample leasing pipeline, so the Watch List,
     // Active Leasing and Vacant Units have data in one click.
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const todayISO = todayLocalISO();
     // 1.1.13: built in lib/sampleFund.js (plans, leasing, tenant credit,
     // submarkets and marks, construction data, and the terms that exist only
     // in the sample documents), so tests build the same fund.
@@ -1567,7 +1595,7 @@ export default function Home() {
   // (Active Leasing) for each sample asset that has none.
   function handleAddSampleComps() {
     if (!requireEdit()) return;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayLocalISO();
     const n = deals.filter((d) => withSampleComps(d, today) !== d).length;
     if (!n) { window.alert("Every sample asset already has sales and rent comps."); return; }
     noteAudit(`Added fictional sales and rent comps to ${n} sample asset${n === 1 ? "" : "s"}`);
@@ -1578,7 +1606,7 @@ export default function Home() {
   // Fictional pipeline deals (user, 11/24): added once; existing rows untouched.
   function handleAddSamplePipeline() {
     if (!requireEdit()) return;
-    const rows = samplePipelineDeals(new Date().toISOString().slice(0, 10), { by: session?.user?.email ?? "", targetFund: funds[SAMPLE_FUND_NAME] ? SAMPLE_FUND_NAME : "" });
+    const rows = samplePipelineDeals(todayLocalISO(), { by: session?.user?.email ?? "", targetFund: funds[SAMPLE_FUND_NAME] ? SAMPLE_FUND_NAME : "" });
     const have = new Set((pipeline?.deals ?? []).map((d) => d.id));
     const add = rows.filter((r) => !have.has(r.id));
     if (!add.length) { window.alert("The sample pipeline deals are already in the pipeline."); return; }
@@ -1617,11 +1645,12 @@ export default function Home() {
     if (!cur || !l?.id || l.role !== "owner" || lockedRef.current) return;
     const terms = cur.funds?.[SAMPLE_FUND_NAME];
     if (!terms || (terms.sampleDataVersion ?? 0) >= SAMPLE_DATA_VERSION || !cur.deals.some((d) => d.id.startsWith("sample-deal-"))) return;
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const todayISO = todayLocalISO();
     const email = session?.user?.email ?? null;
     setSampleDocMsg("Updating the Model Fund I sample data…");
     try {
       const credit = addSampleCredit(cur.deals, { todayISO, funds: cur.funds, fundName: SAMPLE_FUND_NAME });
+      const startInputs = new Map(cur.deals.map((d) => [d.id, d.inputs]));
       // 1.1.13: what the sample documents say that the app didn't hold yet
       // (contract dates, lender terms, executed caps, the IC approval…), and
       // a property manager. Only empty fields are filled: nothing the user
@@ -1631,7 +1660,7 @@ export default function Home() {
         // 1.1.27: the joint venture's and separate account's assets: building and site facts (only where none) and the tenant that moved out (only where the asset has no move-out).
         if (isSampleVentureDeal(d.id)) { const v = withSampleVentureData(withSampleMoveOut(withSampleVentureFacts(d.inputs, d.id), d.id), d.id, { todayISO }); return v === d.inputs ? d : { ...d, inputs: v }; } // 1.1.28: and the business plan, leasing, tenant credit story and Property Management rows, each only where the asset has none
         if (!d.id.startsWith("sample-deal-")) return d;
-        let inp = mergeCreditUpdate(d.inputs, credit.updates[d.id]);
+        let inp = mergeCreditUpdate(d.inputs, credit.updates[d.id], startInputs.get(d.id)); // 1.1.31: only where the credit is still what it was when the load started
         inp = withSampleCmFeeBasis(inp, d.id); // 1.1.27: construction management on construction spending, only where the asset still holds the earlier sample fee // 1.1.18: only the credit fields, onto the asset as it is now
         inp = withSampleSale(applySampleDocTerms(inp, d.id, { keepExisting: true }), d.id); // the sales in progress, as their documents state them
         inp = withSampleTermChanges(inp, d.id, { fromVersion }); // 1.1.21: sample figures that changed, only where the asset still holds the earlier sample value
@@ -1669,6 +1698,7 @@ export default function Home() {
       // minute). Left unsaved, moving to another tab showed the unsaved-changes
       // box, and Discard changes threw them away while the load carried on.
       await new Promise((r) => setTimeout(r, 900)); // after the unsaved-changes check has seen the new data
+      for (let i = 0; i < 100 && dbSaving.current; i++) await new Promise((r) => setTimeout(r, 200)); // 1.1.31: a save already running is waited for, so this one is not skipped
       await saveRef.current?.();
       const { removeSupersededSampleDocs } = await import("@/lib/sampleDocs");
       const replaced = (await removeSupersededSampleDocs(l.id, { fromVersion, fundName: SAMPLE_FUND_NAME })).total; // earlier sample documents, sale documents and leases, by their file names
@@ -1685,7 +1715,10 @@ export default function Home() {
       const { agreementFromAbstract } = await import("@/lib/gpPartners");
       const { listDealDocs } = await import("@/lib/dealDocs");
       let gp = gpr.gp, switched = 0;
-      for (const d of (await listDealDocs(l.id)).filter((x) => x.abstract?.doc_type === "gp_agreement")) {
+      // 1.1.31: only the sample agreements (by file name, in a sample portfolio). An agreement of the firm's own that is waiting to be checked is left for a person to check.
+      const samplePortfolios = [SAMPLE_FUND_NAME, ...SAMPLE_VENTURE_NAMES].map((n) => n.toLowerCase());
+      const isSampleAgreement = (x) => samplePortfolios.includes(String(x.fund_name ?? "").toLowerCase()) && (x.files ?? []).some((f) => (gpr.sampleFiles ?? []).includes(String(f.name ?? "").trim().toLowerCase()));
+      for (const d of (await listDealDocs(l.id)).filter((x) => x.abstract?.doc_type === "gp_agreement" && isSampleAgreement(x))) {
         if ((gp.agreements ?? []).some((a) => a.docId === d.id)) continue;
         const draft = agreementFromAbstract(d.abstract, { gp, funds: allFunds, deals: allDeals, docId: d.id, fileName: d.files?.[0]?.name ?? "" });
         // 1.1.27: an agreement already on the list with no document (the joint venture's and separate account's, added as records in 1.1.26) is linked to its document.
@@ -1696,7 +1729,8 @@ export default function Home() {
         const r = saveAgreement(gp, draft, { by: email ?? "" });
         if (!r.error) { gp = r.gp; switched++; }
       }
-      setGpPartners(gp);
+      // 1.1.31: merged into the list as it is now. A partner or agreement added or changed during the uploads is kept; the load adds what is missing and updates only what is still as it was at the start.
+      setGpPartners((prev) => mergeGpPartners(cur.gpPartners, prev, gp));
       addSampleVentures(ven); // again, in case the data was reloaded during the uploads (adds only what is missing)
       const failed = [...docs.failed, ...gpr.failed];
       // 1.1.14: the asset changes are applied again here, to whatever the
@@ -1718,7 +1752,7 @@ export default function Home() {
       const cand = samplePipelineCandidate(dealsNow, now.pipeline?.deals);
       const fundRecords = (t) => { try { return sampleFundData(dealsNow, t, { todayISO, valuations: applySampleDocMarks(now.valuations ?? {}), curve: effectiveCurve(baseCurveRef.current, anchorToLive, live), candidates: cand ? [cand] : [], benchmarks: benchmarksNow }); } catch { return {}; } };
       setFunds((prev) => {
-        const t = { ...applyAgreements({ ...DEFAULT_FUND_TERMS, ...(prev[SAMPLE_FUND_NAME] ?? {}), name: SAMPLE_FUND_NAME }, SAMPLE_FUND_NAME, gp), ...sampleFundTermsPatch(prev[SAMPLE_FUND_NAME] ?? {}, { keepExisting: true }), ...((prev[SAMPLE_FUND_NAME]?.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency ? { delinquency: credit.delinquency } : {}) };
+        const t = { ...applyAgreements({ ...DEFAULT_FUND_TERMS, ...(prev[SAMPLE_FUND_NAME] ?? {}), name: SAMPLE_FUND_NAME }, SAMPLE_FUND_NAME, gp), ...sampleFundTermsPatch(prev[SAMPLE_FUND_NAME] ?? {}, { keepExisting: true }), ...((prev[SAMPLE_FUND_NAME]?.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency && sameData(prev[SAMPLE_FUND_NAME]?.delinquency ?? null, terms.delinquency ?? null) ? { delinquency: credit.delinquency } : {}) }; // 1.1.31: the aged receivables only where they are still what they were at the start (a file uploaded during the load is kept)
         // 1.1.28: the joint venture's and separate account's aged receivables and last quarter's distribution proposal, each only where the portfolio has none.
         // 1.1.29: and what New Portfolio Setup records (the investor, target return, agreement dates and restrictions), each only where the portfolio has none.
         const venRecords = Object.fromEntries(SAMPLE_VENTURE_NAMES.filter((n) => prev[n]).map((n) => { try { return [n, { ...withSampleSetupTerms(prev[n], n), ...sampleVentureFundData(n, dealsNow, prev[n], { todayISO, curve: effectiveCurve(baseCurveRef.current, anchorToLive, live) }) }]; } catch { return [n, prev[n]]; } }));
@@ -1793,7 +1827,7 @@ export default function Home() {
   // Sample data → Add sample tenant credit and aged rent (user, 11/26, 1.1.8).
   function handleAddSampleCredit() {
     if (!requireEdit()) return;
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const todayISO = todayLocalISO();
     const r = addSampleCredit(deals, { todayISO, funds, fundName: SAMPLE_FUND_NAME });
     const ids = Object.keys(r.updates);
     if (!ids.length) { window.alert("Load Model Fund I first: the sample tenant credit is for its assets."); return; }
@@ -1808,7 +1842,7 @@ export default function Home() {
   // and Harbor Light Off Plan, so the Asset Watch List has something to show.
   function handleAddSamplePlans() {
     if (!requireEdit()) return;
-    const r = addSamplePlans(deals, { todayISO: new Date().toISOString().slice(0, 10) });
+    const r = addSamplePlans(deals, { todayISO: todayLocalISO() });
     const ids = Object.keys(r.updates);
     if (!ids.length) { window.alert(r.skipped.length ? `Every sample asset already has a business plan with actuals (${r.skipped.join(", ")}); nothing was changed.` : "Load Model Fund I first: the sample business plans are for its assets."); return; }
     const fresh = ids.length - r.actualsOnly.length;
@@ -1826,7 +1860,7 @@ export default function Home() {
   // units, a renewal each), and the asset's rent comps where it has none.
   function handleAddSampleLeasing() {
     if (!requireEdit()) return;
-    const r = addSampleLeasing(deals, { todayISO: new Date().toISOString().slice(0, 10) });
+    const r = addSampleLeasing(deals, { todayISO: todayLocalISO() });
     if (!r.counts.assets) { window.alert("Load Model Fund I first: the sample prospects are for its assets."); return; }
     noteAudit(`Added sample leasing prospects (${r.counts.prospects}) to ${r.counts.assets} sample assets${r.counts.comps ? ` and ${r.counts.comps} rent comps` : ""}`);
     setDeals((prev) => prev.map((d) => (r.updates[d.id] ? { ...d, inputs: { ...d.inputs, ...r.updates[d.id] } } : d)));
@@ -1838,7 +1872,7 @@ export default function Home() {
   // quarterly marks after each asset's first six months.
   function handleAddSampleMarket() {
     if (!requireEdit()) return;
-    const r = addSampleMarketAndMarks({ market: comps?.market, valuations, deals, todayISO: new Date().toISOString().slice(0, 10) });
+    const r = addSampleMarketAndMarks({ market: comps?.market, valuations, deals, todayISO: todayLocalISO() });
     if (!r.counts.submarkets) { window.alert("Load Model Fund I first: the sample market data is for its assets."); return; }
     noteAudit(`Added sample market data (${r.counts.submarkets} submarkets, ${r.counts.stats} quarters of statistics) and ${r.counts.marks} sample marks`);
     setComps((c) => ({ ...c, market: r.market }));
@@ -1859,7 +1893,7 @@ export default function Home() {
   }
 
   // Firm-wide header strip (consolidated; owned assets only).
-  const firm = firmSummary(fundDeals, valuations, viewFunds, { todayISO: new Date().toISOString().slice(0, 10) });
+  const firm = firmSummary(fundDeals, valuations, viewFunds, { todayISO: todayLocalISO() });
   const FIGURE_TABS = { aum: "fundsummary", sf: "assets", assets: "assets", tenants: "credit", occupancy: "units" };
   const firmItems = [
     { key: "aum", label: "AUM", value: fmtAum(firm.aum) },
@@ -2022,7 +2056,7 @@ export default function Home() {
         </div>
       )}
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-30">{/* 1.1.31: above a table's fixed first column (Rent Roll rows were drawn over the top bar) */}
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-4">
           <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className="flex items-center gap-3 mr-1 text-left">
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
@@ -2037,7 +2071,7 @@ export default function Home() {
           </button>
 
           {/* Home (user, 11/24): in the header; always returns to the landing page, saving edits first. */}
-          <button type="button" onClick={goHome} data-testid="home-button" title="Back to the Dashboard (saves your edits first)" className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium ${activeTab === "home" ? "border-blue-600 bg-blue-600 text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"}`}>
+          <button type="button" onClick={goHome} data-testid="home-button" title="Back to Home (saves your edits first)" className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium ${activeTab === "home" ? "border-blue-600 bg-blue-600 text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"}`}>
             <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" /></svg>
             Home
           </button>
@@ -2149,7 +2183,7 @@ export default function Home() {
         {dbLink?.importPending && dbLink.role === "owner" && (
           <span className="flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs text-violet-900" data-testid="import-old-app">
             Changes were saved by the old app after the move.
-            <button type="button" onClick={() => importFromOldApp().catch((e) => setRecordNotice(e.message))} className="rounded border border-violet-300 bg-white px-1.5 py-0.5 font-medium">Import changes made in the old app</button>
+            <button type="button" onClick={() => { if (window.confirm("This replaces your firm's data with the copy the old app last saved. Anything added or changed since then is moved to Recently deleted or put back to the older value.\n\nOK imports the old copy. Cancel leaves your data as it is.")) importFromOldApp().catch((e) => setRecordNotice(e.message)); }} className="rounded border border-violet-300 bg-white px-1.5 py-0.5 font-medium">Import changes made in the old app</button>
           </span>
         )}
         {importMsg && (
@@ -2169,7 +2203,16 @@ export default function Home() {
             onClose={() => setCloudOpen(false)}
             onSaveNow={() => saveToDbNow(true)}
             onSignOut={async () => {
-              await saveToDbNow().catch(() => {});
+              // 1.1.31: sign out only once everything is saved. A save already
+              // running is waited for; a failed save asks before going on.
+              try {
+                for (let i = 0; i < 50 && dbSaving.current; i++) await new Promise((r) => setTimeout(r, 200));
+                await saveToDbNow();
+                for (let i = 0; i < 50 && (dbSaving.current || dbLinkRef.current?.dirty); i++) { await new Promise((r) => setTimeout(r, 200)); if (!dbSaving.current && dbLinkRef.current?.dirty) await saveToDbNow(); }
+                if (dbLinkRef.current?.dirty && dbLinkRef.current.role !== "viewer") throw new Error("not saved");
+              } catch {
+                if (!window.confirm("Your latest changes could not be saved. Sign out anyway and lose them?\n\nOK signs out. Cancel stays signed in so you can try Save changes again.")) return;
+              }
               await signOut();
               // Clear the workspace from the screen: nothing stays in the browser.
               window.location.reload();
@@ -2180,7 +2223,7 @@ export default function Home() {
       {panelOpen && (
         <div className="fixed inset-0 z-40 flex" role="dialog" aria-modal="true" aria-label="Asset inputs" onKeyDown={(e) => e.key === "Escape" && setPanelOpen(false)}>
           <div className="absolute inset-0 bg-gray-900/20" onClick={() => setPanelOpen(false)} />
-          <aside className="relative z-10 flex h-full w-[26rem] max-w-full flex-col bg-white shadow-2xl" data-testid="asset-panel">
+          <aside className="relative z-10 flex h-full w-[26rem] min-w-0 max-w-full flex-col overflow-x-hidden bg-white shadow-2xl" data-testid="asset-panel">{/* 1.1.31: never wider than the screen (on a phone the Done button was cut off) */}
             <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-5 py-3">
               <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-wide text-gray-500">Asset inputs</div>
@@ -2188,7 +2231,7 @@ export default function Home() {
               </div>
               <button type="button" autoFocus onClick={() => setPanelOpen(false)} className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Done</button>
             </div>
-            <div className="flex-1 overflow-y-auto p-5">
+            <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-5">
               <DealInputsPanel
                 linked={!!activeDeal.linked}
                 key={activeDealId}
@@ -2221,9 +2264,9 @@ export default function Home() {
                   ? `You have viewer access to ${dbLink.name}. Ask an owner for editor access to make changes.`
                   : noWorkspace
                     ? dbLink?.error
-                      ? `Couldn't open your workspace: ${dbLink.error}`
-                      : "Opening your workspace from the database…"
-                    : "Sign in to enter or change data. You can still look around every tab. Nothing is saved until you sign in."}
+                      ? `Couldn't open your firm's data: ${dbLink.error}`
+                      : "Opening your firm's data…"
+                    : "Sign in to enter or change data. What you see now is sample data (fictional), not a real firm's. You can look around every tab; nothing is saved until you sign in."}
               </span>
               {noWorkspace && dbLink?.error && (
                 <button type="button" onClick={() => setCloudOpen(true)} className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">
@@ -2401,8 +2444,8 @@ export default function Home() {
             )}
             {activeTab === "quick" && (
               <PipelineDealPicker
-                groups={screenerOptions(pipeline.deals ?? [], deals, { scope, isPipelineDeal: (d) => isPipeline(d, new Date().toISOString().slice(0, 10)) && viewDeals.some((v) => v.id === d.id) })}
-                value={screenRow ? `row:${screenRow.id}` : isPipeline(activeDeal, new Date().toISOString().slice(0, 10)) ? `deal:${activeDeal.id}` : ""}
+                groups={screenerOptions(pipeline.deals ?? [], deals, { scope, isPipelineDeal: (d) => isPipeline(d, todayLocalISO()) && viewDeals.some((v) => v.id === d.id) })}
+                value={screenRow ? `row:${screenRow.id}` : isPipeline(activeDeal, todayLocalISO()) ? `deal:${activeDeal.id}` : ""}
                 onPick={handlePickScreener}
                 onEdit={!screenRow || (screenSt?.model && screenSt.kind !== "passed" && screenSt.kind !== "closed") ? () => setPanelOpen(true) : null}
                 label={`${(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage) && (!scope || !r.targetFund || r.targetFund === scope)).length} active on the Pipeline${scope ? ` for ${scope}` : ""}`}
@@ -2496,7 +2539,7 @@ export default function Home() {
             {activeTab === "quick" && (() => {
               // Underwriter: pipeline deals only (phase M, 11/23); the
               // Pipeline Deal dropdown and what each row shows (1.1.6).
-              const today = new Date().toISOString().slice(0, 10);
+              const today = todayLocalISO();
               const row = screenRow;
               const st = screenSt;
               const card = row && (

@@ -8,6 +8,7 @@ import { SNDA_RULES, SNDA_STATUSES, SNDA_TAG, applySndaDoc, setSnda, sndaCoverag
 import { createDealDocWithFallback, dealFileLink, listDealDocs } from "@/lib/dealDocs";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
 const pct = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(0)}%`);
@@ -116,7 +117,7 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
   );
 }
 
-export default function SndaView({ deals = [], title = "", canEdit = false, onUpdateInputs, workspaceId = null, email = null, todayISO = new Date().toISOString().slice(0, 10) }) {
+export default function SndaView({ deals = [], title = "", canEdit = false, onUpdateInputs, workspaceId = null, email = null, todayISO = todayLocalISO() }) {
   const [docs, setDocs] = useState([]);
   const reload = () => (workspaceId ? listDealDocs(workspaceId).then(setDocs).catch(() => {}) : Promise.resolve());
   useEffect(() => { reload(); }, [workspaceId]); // eslint-disable-line react-hooks/exhaustive-deps

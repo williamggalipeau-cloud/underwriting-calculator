@@ -26,6 +26,7 @@ import {
 } from "@/lib/distributions";
 import { quarterKey } from "@/lib/fundTimeline";
 import FundTypeBadge from "@/components/FundTypeBadge";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (n) => {
   if (n == null || !isFinite(n)) return "—";
@@ -35,7 +36,7 @@ const fmtM = (n) => {
 };
 const fmtP = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}%`);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayLocalISO();
 const th = "px-2.5 py-2 font-medium";
 const td = "px-2.5 py-1.5";
 const inp = "w-28 rounded border border-gray-300 px-1.5 py-1 text-right tabular-nums disabled:bg-gray-50";
@@ -120,21 +121,25 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
     }
   }
 
+  // A proposal saved before 1.1.31 has no held-back figure: it is what the amount leaves after the LP and GP parts.
+  const heldOf = (p) => Math.max(0, p.heldBack ?? (Number(p.amount) || 0) - (Number(p.lp) || 0) - (Number(p.gp) || 0));
   const saveProposal = () => {
     if (!canEdit) return;
-    const p = { id: `dp-${Date.now().toString(36)}`, quarter: qk, qEnd, amount: pick.amount, lp: pick.lp, gp: pick.gp, distributable: calc.total, projectedCash: calc.split.projectedBalance, choice, by: email ?? "", savedAt: new Date().toISOString(), status: "proposed" };
+    const p = { id: `dp-${Date.now().toString(36)}`, quarter: qk, qEnd, amount: pick.amount, lp: pick.lp, gp: pick.gp, heldBack: pick.heldBack ?? 0, distributable: calc.total, projectedCash: calc.split.projectedBalance, choice, by: email ?? "", savedAt: new Date().toISOString(), status: "proposed" };
     saveStore({ proposals: [...(store.proposals ?? []), p] });
     setMsg({ ok: true, text: `Proposal saved: ${fmtM(pick.amount)} for ${quarterLabel(qEnd)}.` });
   };
   const recordPaid = (p) => {
     if (!canEdit) return;
-    if (!window.confirm(`Record ${fmtM(p.amount)} as paid on ${usDate(paidDate)}? It is added to the fund's capital activity as a distribution (LP ${fmtM(p.lp)}, GP ${fmtM(p.gp)}).`)) return;
-    const entry = { id: newActivityId(), date: paidDate, type: "distribution", amount: Math.round(p.amount * 100) / 100, purpose: "other", notes: `${quarterLabel(p.qEnd)} distribution (LP ${Math.round(p.lp)}, GP ${Math.round(p.gp)})` };
+    // 1.1.31: the amount recorded is the amount paid, as before. The split now names the part the waterfall holds back until the next sale, so the parts add up to the amount.
+    const held = heldOf(p), paid = p.amount;
+    if (!window.confirm(`Record ${fmtM(paid)} as paid on ${usDate(paidDate)}? It is added to the fund's capital activity as a distribution (LP ${fmtM(p.lp)}, GP ${fmtM(p.gp)}${held > 0 ? `, and ${fmtM(held)} the waterfall holds until the next sale` : ""}).`)) return;
+    const entry = { id: newActivityId(), date: paidDate, type: "distribution", amount: Math.round(paid * 100) / 100, purpose: "other", notes: `${quarterLabel(p.qEnd)} distribution (LP ${Math.round(p.lp)}, GP ${Math.round(p.gp)})` };
     onFundTermsChange(fundName, {
       capitalActivity: [...(terms.capitalActivity ?? []), entry],
       distributions: { ...store, proposals: (store.proposals ?? []).map((x) => (x.id === p.id ? { ...x, status: "paid", paidDate, activityId: entry.id } : x)) },
     });
-    setMsg({ ok: true, text: `Recorded ${fmtM(p.amount)} paid on ${usDate(paidDate)} in capital activity.` });
+    setMsg({ ok: true, text: `Recorded ${fmtM(paid)} paid on ${usDate(paidDate)} in capital activity.` });
   };
   const fileBase = `${safeFileName(fundName)}-distribution-${qk}`;
 
@@ -303,7 +308,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
               {proposals.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="dist-proposal">
                   <span>
-                    <span className="font-semibold tabular-nums">{fmtM(p.amount)}</span> <span className="text-gray-500">(LP {fmtM(p.lp)}, GP {fmtM(p.gp)}) · {usDate(p.savedAt.slice(0, 10))}{p.by ? ` · ${p.by}` : ""}</span>
+                    <span className="font-semibold tabular-nums">{fmtM(p.amount)}</span> <span className="text-gray-500">(LP {fmtM(p.lp)}, GP {fmtM(p.gp)}{heldOf(p) > 0 ? `, held back ${fmtM(heldOf(p))}` : ""}) · {usDate(p.savedAt.slice(0, 10))}{p.by ? ` · ${p.by}` : ""}</span>
                   </span>
                   {p.status === "paid" ? (
                     <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800">Paid {usDate(p.paidDate)}</span>

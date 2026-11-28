@@ -14,6 +14,7 @@ import { TI_STATUS, setTenantInsurance, summaryLabel, tenantInsuranceRows, tenan
 import TiSpend from "@/components/TiSpend";
 import { downloadBlob } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:bg-transparent disabled:border-transparent";
 const money = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `$${Math.round(Number(v)).toLocaleString("en-US")}`);
@@ -62,7 +63,7 @@ const summaryText = (tab, inputs, year) => {
   const s = contractsSummary(inputs); return `${s.contracts} contracts, ${money(s.annualCost)}/yr, ${s.autoRenew} auto-renew`;
 };
 
-export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, onUpdate, todayISO = new Date().toISOString().slice(0, 10), scopeName = "", workspaceId = null, email = null, onOpenTab = null }) {
+export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, onOpenTab = null }) {
   const T = PM_TABS[tab];
   const [scope, setScope] = useState("asset");
   const [year, setYear] = useState(todayISO.slice(0, 4));

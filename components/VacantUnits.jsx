@@ -9,11 +9,12 @@
 import { useMemo, useState } from "react";
 import { vacantUnits } from "@/lib/home";
 import { stageLabel } from "@/lib/leasing";
+import { todayLocalISO } from "@/lib/today";
 
 const TH = "px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500";
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
 
-export default function VacantUnits({ deals = [], todayISO = new Date().toISOString().slice(0, 10), showAsset = false, onAddProspect = null, onOpenAsset = null }) {
+export default function VacantUnits({ deals = [], todayISO = todayLocalISO(), showAsset = false, onAddProspect = null, onOpenAsset = null }) {
   const rows = useMemo(() => vacantUnits(deals, { todayISO }), [deals, todayISO]);
   const [all, setAll] = useState(false);
   const sf = rows.reduce((s, v) => s + v.sf, 0);

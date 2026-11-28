@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { certificates, certificatesXlsx, extensionTest, fundDebtXlsx, fundLoans, lenderConcentration, maturityLadder, quarterEnds, rateExposure, refinance } from "@/lib/fundDebt";
 import { downloadBlob } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const money = (v) => (v == null || !Number.isFinite(v) ? "—" : `$${(v / 1e6).toFixed(2)}M`);
 const pct = (v, d = 1) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(d)}%`);
@@ -17,7 +18,7 @@ const HEDGE = { floating: ["Floating", "bg-red-50 text-red-700"], capped: ["Capp
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs";
 const Card = ({ title, children, testid }) => <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid={testid}><h3 className="mb-2 text-sm font-semibold">{title}</h3>{children}</section>;
 
-export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO = new Date().toISOString().slice(0, 10), children = null }) {
+export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO = todayLocalISO(), children = null }) {
   const names = useMemo(() => [...new Set(deals.map((d) => d.inputs?.fundName).filter(Boolean))].sort(), [deals]);
   const [fund, setFund] = useState(names[0] ?? "");
   const [refiId, setRefiId] = useState("");

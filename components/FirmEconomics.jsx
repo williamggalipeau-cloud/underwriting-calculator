@@ -11,6 +11,7 @@ import { DEFAULT_FUND_TERMS, downloadBlob } from "@/lib/fundTerms";
 import { fundGpEconomics, ryBasisLabel } from "@/lib/gpEconomics";
 import { firmEconomics, firmXlsx } from "@/lib/firmEconomics";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (v) => (v == null || !isFinite(v) ? "—" : `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e6).toFixed(2)}M`);
 const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}%`);
@@ -42,7 +43,7 @@ function T({ head, rows, right = [], testId, foot }) {
 
 export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName = "" }) {
   const [view, setView] = useState("portfolio");
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = todayLocalISO();
   const names = useMemo(() => [...new Set(deals.map((d) => d.inputs?.fundName?.trim()).filter(Boolean))].sort(), [deals]);
   const perFund = useMemo(() => names.map((n) => {
     try {

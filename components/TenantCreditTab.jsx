@@ -14,13 +14,14 @@ import { leasingDocs, tenantDocTarget } from "@/lib/leasingDocs";
 import { agedRent } from "@/lib/agedRent";
 import { KIND_LABEL, docDate } from "@/lib/tenantCredit";
 import { OWN_RATINGS, RESULTS, SCORE_TYPE_SHORT, STATUS_LABEL, creditFilter, creditOf, creditRows, latestText, makeFlag, recordFrom } from "@/lib/creditReview";
+import { todayLocalISO } from "@/lib/today";
 
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
 const fmtM = (n) => (n == null || !isFinite(n) ? "—" : `$${Math.round(n).toLocaleString("en-US")}`);
 const STATUS_CLS = { weak: "bg-red-100 text-red-800", watch: "bg-amber-100 text-amber-800", missing: "bg-gray-100 text-gray-700", ok: "bg-emerald-50 text-emerald-800" };
 const btn = "rounded border px-2 py-0.5 text-[11px] font-medium";
 
-export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit = false, email = null, workspaceId = null, onUpdate, onOpenLeases = null, todayISO = new Date().toISOString().slice(0, 10) }) {
+export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit = false, email = null, workspaceId = null, onUpdate, onOpenLeases = null, todayISO = todayLocalISO() }) {
   const [scope, setScope] = useState("asset");
   const [filter, setFilter] = useState("attention");
   const [open, setOpen] = useState(null); // unit id

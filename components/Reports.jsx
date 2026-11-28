@@ -18,6 +18,7 @@ import { assetFileLinks, imageDataUrl, isSamplePath } from "@/lib/assetPhotos";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import FundLimits from "@/components/FundLimits";
 import RiskReport from "@/components/RiskReport";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (n) => {
   if (n == null || !isFinite(n)) return "—";
@@ -102,7 +103,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   const fundName = fundNames.includes(fundPick) ? fundPick : fundNames[0];
   const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fundName), [deals, fundName]);
   const terms = useMemo(() => ({ ...DEFAULT_FUND_TERMS, ...(funds[fundName] ?? {}), name: fundName }), [funds, fundName]);
-  const t0 = new Date().toISOString().slice(0, 10);
+  const t0 = todayLocalISO();
   const lastQ = lastCompletedQuarterEnd(t0);
   const qs = useMemo(() => { const o = []; let q = lastQ; for (let i = 0; i < 6; i++) { o.push(q); q = prevQ(q); } return o; }, [lastQ]);
   const [qPick, setQPick] = useState(null);

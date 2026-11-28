@@ -11,6 +11,7 @@ import { PROJECT_STATUS, PROJECT_TYPES, capitalTieOut } from "@/lib/capitalProje
 import { MixCompare } from "@/components/UnitMix";
 import { downloadBlob, parseCSV, safeFileName } from "@/lib/fundTerms";
 import { readXlsxGrid, writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const btn = "rounded-lg border px-2.5 py-1 text-xs font-medium disabled:opacity-40";
 const inp = "rounded border border-gray-300 bg-white px-1.5 py-1 text-xs";
@@ -19,7 +20,7 @@ const pct = (v) => (v == null || !isFinite(v) ? "—" : `${v > 0 ? "+" : v < 0 ?
 const FLAG = { red: "bg-red-50 text-red-800", amber: "bg-amber-50 text-amber-800" };
 const ACTIONS = ["Hold", "Renew", "Re-tenant", "Lease up", "Demise", "Combine"];
 const STATUS = ["open", "in progress", "done"];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayLocalISO();
 
 function Section({ title, children, right }) {
   return (
@@ -169,7 +170,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
           <button type="button" className={`${btn} border-gray-300`} onClick={async () => {
             setPdfBusy(true);
             try {
-              const asOfPdf = new Date().toISOString().slice(0, 10);
+              const asOfPdf = todayLocalISO();
               const extras = await (await import("@/lib/businessPlanExtras")).planExtras(inputs, { asOf: asOfPdf, signedIn: !!email });
               downloadBlob(await (await import("@/lib/businessPlanPdf")).businessPlanPdf(inputs, { rev: shown.n, fundName, fundType, variance: end ? { kind: period.kind, end } : null, asOf: asOfPdf, extras }), `${safeFileName(name)}-business-plan-rev${shown.n}.pdf`);
             } finally {

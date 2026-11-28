@@ -4,6 +4,7 @@ import { useState } from "react";
 import { addCreditDoc, deleteCreditDoc, updateCreditDoc } from "@/lib/creditDocs";
 import { fileLink } from "@/lib/leaseDocs";
 import { CREDIT_KINDS, FIGURES, FIGURE_LABEL, KIND_LABEL, annualRentOf, checkFigures, creditFlags, docDate, figuresPrompt, latestRating, parseFigures } from "@/lib/tenantCredit";
+import { todayLocalISO } from "@/lib/today";
 
 const btn = "rounded-lg border px-2.5 py-1 text-xs font-medium disabled:opacity-40";
 const input = "rounded-md border border-gray-300 bg-white px-2 py-1 text-xs";
@@ -106,7 +107,7 @@ export default function TenantCredit({ lease, docs, workspaceId, units, onApply,
   const [busy, setBusy] = useState(false);
   const linked = (units ?? []).filter((u) => (lease.unit_ids ?? []).includes(u.id));
   const annualRent = annualRentOf(lease.abstract, linked[0]);
-  const flags = creditFlags(docs, { abs: lease.abstract, asOf: new Date().toISOString().slice(0, 10) });
+  const flags = creditFlags(docs, { abs: lease.abstract, asOf: todayLocalISO() });
   const rating = latestRating(docs);
   const save = async () => {
     setBusy(true);

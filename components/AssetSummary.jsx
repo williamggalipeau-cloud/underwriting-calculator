@@ -12,6 +12,7 @@ import { quarterLabel } from "@/lib/valuations";
 import { listLeases } from "@/lib/leaseDocs";
 import { leaseSummaryByDeal } from "@/lib/leaseViews";
 import { IcVarianceTable } from "@/components/Documents";
+import { todayLocalISO } from "@/lib/today";
 
 const fmt = (v, d = 0) => (v == null || !isFinite(v) ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const fmtM = (v) => {
@@ -218,7 +219,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
       )}
 
       {/* 1.1.30: the office and industrial mix of the rent roll today */}
-      {(() => { const line = mixLine(mixToday(inp, new Date().toISOString().slice(0, 10))); return line ? <p className="text-xs" data-testid="as-mix"><span className="font-medium text-gray-500">Mix:</span> {line}</p> : null; })()}
+      {(() => { const line = mixLine(mixToday(inp, todayLocalISO())); return line ? <p className="text-xs" data-testid="as-mix"><span className="font-medium text-gray-500">Mix:</span> {line}</p> : null; })()}
 
       {/* Terms */}
       <div className="grid gap-x-6 gap-y-3 text-xs md:grid-cols-2 xl:grid-cols-4">
@@ -387,7 +388,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
   const fundName = fundNames.includes(fundPick) ? fundPick : fundNames[0];
   const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fundName), [deals, fundName]);
   const terms = useMemo(() => ({ ...DEFAULT_FUND_TERMS, ...(funds[fundName] ?? {}), name: fundName }), [funds, fundName]);
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = todayLocalISO();
   const summary = useMemo(
     () => (fundName ? assetSummary(fundDeals, terms, { todayISO, marks, curve }) : null),
     [fundName, fundDeals, terms, todayISO, marks, curve]
