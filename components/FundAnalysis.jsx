@@ -3,6 +3,7 @@
 import { useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { FUND_TYPES, filterFundsByType } from "@/lib/fundTypes";
+import { waterfallConfig } from "@/lib/fundPlan";
 import {
   acquisitionDate,
   assetQuarterlyEvents,
@@ -627,17 +628,9 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
   const totalSF = deals.reduce((s, d) => s + (d.inputs.squareFootage ?? 0), 0);
 
   // Net LP IRR from the fund's own waterfall terms.
-  const fundWaterfallConfig = {
-    lpEquityPct: 100 - gpCommitPct,
-    preferredReturnPct: prefPct,
-    catchUpGpPct: terms.catchUpGpPct,
-    tiers: terms.tiers,
-    // The management fee is a fund expense (lib/fundExpenses): its calls are
-    // already in the event stream, so the waterfall adds none of its own.
-    mgmtFeePct: 0,
-    incomeTreatment: terms.incomeTreatment ?? "prefThenROC",
-    feeStartISO: terms.finalClose,
-  };
+  // 1.1.31: the one set of waterfall settings every screen uses, so the
+  // cliff tier method and a separate account's incentive fee are applied here too.
+  const fundWaterfallConfig = waterfallConfig(terms);
   const gpCommitAmount = totalEquity * (gpCommitPct / 100);
   const todayISO = new Date().toISOString().slice(0, 10);
   // Subscription line (model): capital needs draw on the line first; LP calls

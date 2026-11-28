@@ -67,7 +67,7 @@ import AssetSummary from "@/components/AssetSummary";
 import { QUICK_DEFAULTS, capEngineFields, capSettingsFor, toMainInputs } from "@/lib/quickUnderwrite";
 import { withSampleMedia } from "@/lib/sampleMedia";
 import { ACTIVE_STAGES as PIPELINE_ACTIVE, EMPTY_PIPELINE, makePipelineDeal, toQuickInputs } from "@/lib/pipeline";
-import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, removeAgreement, saveAgreement } from "@/lib/gpPartners";
+import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPartners, removeAgreement, saveAgreement } from "@/lib/gpPartners";
 import Pipeline from "@/components/Pipeline";
 import FundImpact from "@/components/FundImpact";
 import FundSummary from "@/components/FundSummary";
@@ -384,6 +384,7 @@ export default function Home() {
   // Phase Q: the saved version of every record (Map recId → { kind, key, sort,
   // data, deleted, version }); what differs from it is saved.
   const recBase = useRef(new Map());
+  const importedRef = useRef(undefined); // the old app's version already imported (kept in the settings record)
   const [recordNotice, setRecordNotice] = useState(null); // "X was changed by …; reloaded"
   const activeDealIdRef = useRef(null);
   useEffect(() => {
@@ -686,7 +687,7 @@ export default function Home() {
       let schedule = false;
       if (dbLinkRef.current?.mode === "records") {
         // Phase Q: unsaved = any record that differs from its saved version.
-        const pending = recordItems(recBase.current, savableRecords({ deals, savedDeals, funds, baseCurve, anchorToLive, comps, pipeline, gpPartners, valuations, v: 1, app: "industrial-uw" })).length > 0;
+        const pending = recordItems(recBase.current, savableRecords({ deals, savedDeals, funds, baseCurve, anchorToLive, comps, pipeline, gpPartners, valuations, v: 1, app: "industrial-uw", importedFromVersion: importedRef.current })).length > 0;
         if (pending) {
           if (!dbLinkRef.current.dirty) {
             dbLinkRef.current = { ...dbLinkRef.current, dirty: true };
@@ -707,7 +708,7 @@ export default function Home() {
         auditLogRef.current = log;
         setAuditLog(log);
       }
-      latestData.current = { v: 1, app: "industrial-uw", deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog: log };
+      latestData.current = { v: 1, app: "industrial-uw", deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog: log, importedFromVersion: importedRef.current };
       if (schedule) {
         // 1.1.12 (code review): the wait is counted from the first unsaved
         // edit, so continuous editing can't put the save off for ever.
@@ -812,6 +813,7 @@ export default function Home() {
       active = localStorage.getItem(ACTIVE_DEAL_KEY);
     } catch {}
     recBase.current = new Map(rows.map((r) => [recId(r.kind, r.key), r]));
+    importedRef.current = data.importedFromVersion; // 1.1.31: kept through later saves, so the import banner does not come back
     applyWorkspace({ ...data, activeDealId: active || data.activeDealId }, `Opened ${firm.name}`);
     dbBaseline.current = auditSnapshot({ deals: [], savedDeals: [], funds: {}, comps: null, valuations: {}, baseCurve: null, ...data });
     // The old app may have saved the workspace JSON after the migration.
@@ -828,13 +830,20 @@ export default function Home() {
     const next = applyRecord(cur, row);
     latestData.current = { ...cur, ...next };
     auditBaseline.current = auditSnapshot(next);
-    dbBaseline.current = auditSnapshot(next);
+    // 1.1.31: the change-log baseline is what the database holds (every record
+    // at its saved version), not the screen. It used to take the screen, so
+    // this person's unsaved edits to other records lost their change-log rows.
+    if (dbLinkRef.current?.mode === "records") dbBaseline.current = auditSnapshot({ deals: [], savedDeals: [], funds: {}, comps: null, valuations: {}, baseCurve: null, ...dataFromRecords([...recBase.current.values()]) });
+    else dbBaseline.current = auditSnapshot(next);
+    // Only this one record is replaced, in the lists as they are now (not a
+    // copy up to 150 ms old), so keystrokes in another record are kept.
+    const one = (list) => (prev) => applyRecord({ [list]: prev }, row)[list];
     if (row.kind === "deal") {
-      setDealsRaw(next.deals);
+      setDealsRaw(one("deals"));
       if (row.deleted && activeDealIdRef.current === row.key && next.deals.length) setActiveDealId(next.deals[0].id);
-    } else if (row.kind === "saved_deal") setSavedDealsRaw(next.savedDeals);
-    else if (row.kind === "fund") setFundsRaw(next.funds);
-    else if (row.kind === "valuation") setValuationsRaw(next.valuations);
+    } else if (row.kind === "saved_deal") setSavedDealsRaw(one("savedDeals"));
+    else if (row.kind === "fund") setFundsRaw(one("funds"));
+    else if (row.kind === "valuation") setValuationsRaw(one("valuations"));
     else if (row.kind === "settings") {
       setCompsRaw({ ...DEFAULT_COMPS_STATE, ...(next.comps ?? {}) });
       setPipelineRaw({ ...EMPTY_PIPELINE, ...(next.pipeline ?? {}) });
@@ -938,9 +947,11 @@ export default function Home() {
       const version = await dbSaveWorkspace(l.id, l.version, data, [...notes, ...changes]);
       dbBaseline.current = snap;
       const at = new Date().toISOString();
-      const next = { ...l, version, savedAt: at, dirty: false, error: null, conflict: false };
+      const still = !!latestData.current && diffWorkspace(snap, auditSnapshot(latestData.current)).length > 0; // 1.1.31: edited during the save
+      const next = { ...l, version, savedAt: at, dirty: still, error: null, conflict: false };
       dbLinkRef.current = next;
       setDbLink(next);
+      if (still) saveAgainSoon();
       if (activeTab === "changes") fetchAudit(l.id).then(setDbLog).catch(() => {});
     } catch (e) {
       setDbLink((x) => (x ? { ...x, error: e.message, conflict: !!e.conflict } : x));
@@ -953,13 +964,22 @@ export default function Home() {
   // Phase Q: saves only the records that changed, each checked against the
   // version it was loaded at. A newer version elsewhere reloads that record
   // (never overwritten) and the rest is saved.
+  function saveAgainSoon() {
+    clearTimeout(dbTimer.current);
+    dbTimer.current = setTimeout(() => saveRef.current?.(), 1000);
+  }
   async function saveRecordsNow(l, data, snap, changes, attempt = 0) {
     const items = recordItems(recBase.current, savableRecords(data));
     const clean = () => {
       dbBaseline.current = snap;
-      const next = { ...dbLinkRef.current, savedAt: new Date().toISOString(), dirty: false, error: null, conflict: false };
+      // 1.1.31: an edit made while this save was out is still unsaved. It
+      // stays marked unsaved and is saved a second later (it used to be
+      // marked saved and left on screen only).
+      const still = !!latestData.current && recordItems(recBase.current, savableRecords(latestData.current)).length > 0;
+      const next = { ...dbLinkRef.current, savedAt: new Date().toISOString(), dirty: still, error: null, conflict: false };
       dbLinkRef.current = next;
       setDbLink(next);
+      if (still) saveAgainSoon();
     };
     if (!items.length) return clean();
     dbSaving.current = true;
@@ -1000,7 +1020,7 @@ export default function Home() {
 
 
 
-  const workspaceData = () => ({ v: 1, app: "industrial-uw", savedAt: new Date().toISOString(), deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog });
+  const workspaceData = () => ({ v: 1, app: "industrial-uw", savedAt: new Date().toISOString(), deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog, importedFromVersion: importedRef.current });
 
 
 
@@ -1622,6 +1642,7 @@ export default function Home() {
     setSampleDocMsg("Updating the Model Fund I sample data…");
     try {
       const credit = addSampleCredit(cur.deals, { todayISO, funds: cur.funds, fundName: SAMPLE_FUND_NAME });
+      const startInputs = new Map(cur.deals.map((d) => [d.id, d.inputs]));
       // 1.1.13: what the sample documents say that the app didn't hold yet
       // (contract dates, lender terms, executed caps, the IC approval…), and
       // a property manager. Only empty fields are filled: nothing the user
@@ -1631,7 +1652,7 @@ export default function Home() {
         // 1.1.27: the joint venture's and separate account's assets: building and site facts (only where none) and the tenant that moved out (only where the asset has no move-out).
         if (isSampleVentureDeal(d.id)) { const v = withSampleVentureData(withSampleMoveOut(withSampleVentureFacts(d.inputs, d.id), d.id), d.id, { todayISO }); return v === d.inputs ? d : { ...d, inputs: v }; } // 1.1.28: and the business plan, leasing, tenant credit story and Property Management rows, each only where the asset has none
         if (!d.id.startsWith("sample-deal-")) return d;
-        let inp = mergeCreditUpdate(d.inputs, credit.updates[d.id]);
+        let inp = mergeCreditUpdate(d.inputs, credit.updates[d.id], startInputs.get(d.id)); // 1.1.31: only where the credit is still what it was when the load started
         inp = withSampleCmFeeBasis(inp, d.id); // 1.1.27: construction management on construction spending, only where the asset still holds the earlier sample fee // 1.1.18: only the credit fields, onto the asset as it is now
         inp = withSampleSale(applySampleDocTerms(inp, d.id, { keepExisting: true }), d.id); // the sales in progress, as their documents state them
         inp = withSampleTermChanges(inp, d.id, { fromVersion }); // 1.1.21: sample figures that changed, only where the asset still holds the earlier sample value
@@ -1669,6 +1690,7 @@ export default function Home() {
       // minute). Left unsaved, moving to another tab showed the unsaved-changes
       // box, and Discard changes threw them away while the load carried on.
       await new Promise((r) => setTimeout(r, 900)); // after the unsaved-changes check has seen the new data
+      for (let i = 0; i < 100 && dbSaving.current; i++) await new Promise((r) => setTimeout(r, 200)); // 1.1.31: a save already running is waited for, so this one is not skipped
       await saveRef.current?.();
       const { removeSupersededSampleDocs } = await import("@/lib/sampleDocs");
       const replaced = (await removeSupersededSampleDocs(l.id, { fromVersion, fundName: SAMPLE_FUND_NAME })).total; // earlier sample documents, sale documents and leases, by their file names
@@ -1685,7 +1707,10 @@ export default function Home() {
       const { agreementFromAbstract } = await import("@/lib/gpPartners");
       const { listDealDocs } = await import("@/lib/dealDocs");
       let gp = gpr.gp, switched = 0;
-      for (const d of (await listDealDocs(l.id)).filter((x) => x.abstract?.doc_type === "gp_agreement")) {
+      // 1.1.31: only the sample agreements (by file name, in a sample portfolio). An agreement of the firm's own that is waiting to be checked is left for a person to check.
+      const samplePortfolios = [SAMPLE_FUND_NAME, ...SAMPLE_VENTURE_NAMES].map((n) => n.toLowerCase());
+      const isSampleAgreement = (x) => samplePortfolios.includes(String(x.fund_name ?? "").toLowerCase()) && (x.files ?? []).some((f) => (gpr.sampleFiles ?? []).includes(String(f.name ?? "").trim().toLowerCase()));
+      for (const d of (await listDealDocs(l.id)).filter((x) => x.abstract?.doc_type === "gp_agreement" && isSampleAgreement(x))) {
         if ((gp.agreements ?? []).some((a) => a.docId === d.id)) continue;
         const draft = agreementFromAbstract(d.abstract, { gp, funds: allFunds, deals: allDeals, docId: d.id, fileName: d.files?.[0]?.name ?? "" });
         // 1.1.27: an agreement already on the list with no document (the joint venture's and separate account's, added as records in 1.1.26) is linked to its document.
@@ -1696,7 +1721,8 @@ export default function Home() {
         const r = saveAgreement(gp, draft, { by: email ?? "" });
         if (!r.error) { gp = r.gp; switched++; }
       }
-      setGpPartners(gp);
+      // 1.1.31: merged into the list as it is now. A partner or agreement added or changed during the uploads is kept; the load adds what is missing and updates only what is still as it was at the start.
+      setGpPartners((prev) => mergeGpPartners(cur.gpPartners, prev, gp));
       addSampleVentures(ven); // again, in case the data was reloaded during the uploads (adds only what is missing)
       const failed = [...docs.failed, ...gpr.failed];
       // 1.1.14: the asset changes are applied again here, to whatever the
@@ -1718,7 +1744,7 @@ export default function Home() {
       const cand = samplePipelineCandidate(dealsNow, now.pipeline?.deals);
       const fundRecords = (t) => { try { return sampleFundData(dealsNow, t, { todayISO, valuations: applySampleDocMarks(now.valuations ?? {}), curve: effectiveCurve(baseCurveRef.current, anchorToLive, live), candidates: cand ? [cand] : [], benchmarks: benchmarksNow }); } catch { return {}; } };
       setFunds((prev) => {
-        const t = { ...applyAgreements({ ...DEFAULT_FUND_TERMS, ...(prev[SAMPLE_FUND_NAME] ?? {}), name: SAMPLE_FUND_NAME }, SAMPLE_FUND_NAME, gp), ...sampleFundTermsPatch(prev[SAMPLE_FUND_NAME] ?? {}, { keepExisting: true }), ...((prev[SAMPLE_FUND_NAME]?.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency ? { delinquency: credit.delinquency } : {}) };
+        const t = { ...applyAgreements({ ...DEFAULT_FUND_TERMS, ...(prev[SAMPLE_FUND_NAME] ?? {}), name: SAMPLE_FUND_NAME }, SAMPLE_FUND_NAME, gp), ...sampleFundTermsPatch(prev[SAMPLE_FUND_NAME] ?? {}, { keepExisting: true }), ...((prev[SAMPLE_FUND_NAME]?.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency && sameData(prev[SAMPLE_FUND_NAME]?.delinquency ?? null, terms.delinquency ?? null) ? { delinquency: credit.delinquency } : {}) }; // 1.1.31: the aged receivables only where they are still what they were at the start (a file uploaded during the load is kept)
         // 1.1.28: the joint venture's and separate account's aged receivables and last quarter's distribution proposal, each only where the portfolio has none.
         // 1.1.29: and what New Portfolio Setup records (the investor, target return, agreement dates and restrictions), each only where the portfolio has none.
         const venRecords = Object.fromEntries(SAMPLE_VENTURE_NAMES.filter((n) => prev[n]).map((n) => { try { return [n, { ...withSampleSetupTerms(prev[n], n), ...sampleVentureFundData(n, dealsNow, prev[n], { todayISO, curve: effectiveCurve(baseCurveRef.current, anchorToLive, live) }) }]; } catch { return [n, prev[n]]; } }));
@@ -2149,7 +2175,7 @@ export default function Home() {
         {dbLink?.importPending && dbLink.role === "owner" && (
           <span className="flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs text-violet-900" data-testid="import-old-app">
             Changes were saved by the old app after the move.
-            <button type="button" onClick={() => importFromOldApp().catch((e) => setRecordNotice(e.message))} className="rounded border border-violet-300 bg-white px-1.5 py-0.5 font-medium">Import changes made in the old app</button>
+            <button type="button" onClick={() => { if (window.confirm("This replaces your firm's data with the copy the old app last saved. Anything added or changed since then is moved to Recently deleted or put back to the older value.\n\nOK imports the old copy. Cancel leaves your data as it is.")) importFromOldApp().catch((e) => setRecordNotice(e.message)); }} className="rounded border border-violet-300 bg-white px-1.5 py-0.5 font-medium">Import changes made in the old app</button>
           </span>
         )}
         {importMsg && (
@@ -2169,7 +2195,16 @@ export default function Home() {
             onClose={() => setCloudOpen(false)}
             onSaveNow={() => saveToDbNow(true)}
             onSignOut={async () => {
-              await saveToDbNow().catch(() => {});
+              // 1.1.31: sign out only once everything is saved. A save already
+              // running is waited for; a failed save asks before going on.
+              try {
+                for (let i = 0; i < 50 && dbSaving.current; i++) await new Promise((r) => setTimeout(r, 200));
+                await saveToDbNow();
+                for (let i = 0; i < 50 && (dbSaving.current || dbLinkRef.current?.dirty); i++) { await new Promise((r) => setTimeout(r, 200)); if (!dbSaving.current && dbLinkRef.current?.dirty) await saveToDbNow(); }
+                if (dbLinkRef.current?.dirty && dbLinkRef.current.role !== "viewer") throw new Error("not saved");
+              } catch {
+                if (!window.confirm("Your latest changes could not be saved. Sign out anyway and lose them?\n\nOK signs out. Cancel stays signed in so you can try Save changes again.")) return;
+              }
               await signOut();
               // Clear the workspace from the screen: nothing stays in the browser.
               window.location.reload();
