@@ -4,12 +4,13 @@
 // while still owned (lib/dispositionCandidates.js).
 import { useMemo } from "react";
 import { dispositionCandidates, WINDOW_MONTHS } from "@/lib/dispositionCandidates";
+import { todayLocalISO } from "@/lib/today";
 
 const TH = "px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500";
 const psf = (v) => (v == null || !Number.isFinite(v) ? "—" : `$${v.toFixed(0)}`);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
 
-export default function DispositionCandidates({ deals = [], funds = {}, valuations = {}, scopeName = "", todayISO = new Date().toISOString().slice(0, 10), onOpenSellHold = null, onOpenSale = null }) {
+export default function DispositionCandidates({ deals = [], funds = {}, valuations = {}, scopeName = "", todayISO = todayLocalISO(), onOpenSellHold = null, onOpenSale = null }) {
   const { rows, next } = useMemo(() => dispositionCandidates(deals, funds, { todayISO, valuations }), [deals, funds, todayISO, valuations]);
   return (
     <div className="space-y-3 text-gray-900" data-testid="disposition-candidates">

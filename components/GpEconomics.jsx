@@ -13,6 +13,7 @@ import { FUND_TYPES, filterFundsByType } from "@/lib/fundTypes";
 import { DEFAULT_FUND_TERMS, downloadBlob } from "@/lib/fundTerms";
 import { firmPartyEconomics, firmRoleLabel, fundGpEconomics, partyXlsx, ryBasisLabel } from "@/lib/gpEconomics";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (v) => (v == null || !isFinite(v) ? "—" : `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e6).toFixed(2)}M`);
 const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
@@ -52,7 +53,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
   const [view, setView] = useState("consolidated");
   const [typeFilter, setTypeFilter] = useState("");
   const [external, setExternal] = useState(false);
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = todayLocalISO();
   const names = useMemo(() => [...new Set(deals.map((d) => d.inputs?.fundName?.trim()).filter(Boolean))].sort(), [deals]);
   const shown = filterFundsByType(names, funds, typeFilter);
   const perFund = useMemo(() => shown.map((n) => {

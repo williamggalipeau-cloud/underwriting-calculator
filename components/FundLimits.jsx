@@ -8,6 +8,7 @@ import { LIMIT_KEYS } from "@/lib/dealDocTypes";
 import { STATUS_STYLE, checkLimits, limitInputs, limitsXlsx, preAcquisition } from "@/lib/fundLimits";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const fmt = (v, unit) => (v == null || !isFinite(v) ? "—" : unit === "%" ? `${v.toFixed(1)}%` : unit === "years" ? `${v.toFixed(1)} yrs` : unit === "$" ? `$${Math.round(v).toLocaleString("en-US")}` : String(v));
 const th = "px-2.5 py-2 font-medium";
@@ -18,7 +19,7 @@ function Badge({ status }) {
   return <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${s.cls}`} data-testid="limit-status">{s.label}</span>;
 }
 
-export default function FundLimits({ fundName, terms, deals, values, lineBalance, pipeline = [], canEdit, onFundTermsChange, todayISO = new Date().toISOString().slice(0, 10) }) {
+export default function FundLimits({ fundName, terms, deals, values, lineBalance, pipeline = [], canEdit, onFundTermsChange, todayISO = todayLocalISO() }) {
   const inputs = useMemo(() => limitInputs(deals, { values, lineBalance, todayISO }), [deals, values, lineBalance, todayISO]); // 1.1.25: tenants on today's leases
   const rows = useMemo(() => checkLimits(terms, inputs), [terms, inputs]);
   const [candId, setCandId] = useState("");

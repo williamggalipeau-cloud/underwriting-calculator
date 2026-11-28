@@ -15,6 +15,7 @@ import { fundGpEconomics } from "@/lib/gpEconomics";
 import { agreementFromAbstract, agreementMissing, gpPartnersOf, gpPartnersXlsx, partnerSummary } from "@/lib/gpPartners";
 import { createDealDocWithFallback, dealFileLink, listDealDocs } from "@/lib/dealDocs";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (v) => (v == null || !isFinite(v) ? "—" : `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e6).toFixed(2)}M`);
 const pct = (v, d = 0) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
@@ -36,7 +37,7 @@ function Card({ label, value, sub, testId }) {
 
 export default function GpPartners({ deals = [], funds = {}, curve, gp: gpRaw, canEdit = false, workspaceId = null, email = null, scopeName = "", onAddPartner, onSaveAgreement, onRemoveAgreement }) {
   const gp = gpPartnersOf(gpRaw);
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = todayLocalISO();
   const [sel, setSel] = useState(null); // selected row key
   const [newName, setNewName] = useState("");
   const [msg, setMsg] = useState("");

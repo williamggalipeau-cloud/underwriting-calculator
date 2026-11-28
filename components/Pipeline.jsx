@@ -23,6 +23,7 @@ import {
   templateRows,
   totalsByStage,
 } from "@/lib/pipeline";
+import { todayLocalISO } from "@/lib/today";
 
 // Purchase contract dates (11/24); the deal closing is Expected close.
 const PURCHASE_DATES = CONTRACT_DATES.filter(([k]) => k !== "closingDate");
@@ -45,7 +46,7 @@ function PipelineReport({ pipeline, deals, funds, curve, canEdit, email, onChang
   const [fund, setFund] = useState(names[0] ?? "");
   const [rankBy, setRankBy] = useState("price");
   const [rep, setRep] = useState(null);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocalISO();
   if (!names.length) return null;
   const build = () => {
     const terms = { ...DEFAULT_FUND_TERMS, ...(funds[fund] ?? {}), name: fund };
@@ -89,7 +90,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ name: "", address: "", city: "", state: "", sf: "", askingPrice: "", capRatePct: "", targetFund: "" });
   const fileRef = useRef(null);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocalISO();
   const shown = useMemo(() => filterPipeline(deals, f), [deals, f]);
   const totals = useMemo(() => totalsByStage(deals), [deals]);
   const markets = [...new Set(deals.map((d) => d.market).filter(Boolean))].sort();

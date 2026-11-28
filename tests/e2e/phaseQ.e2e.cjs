@@ -125,7 +125,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
   check(!!dealSave && dealSave.at - t0 < 2500, `edit saved within ${dealSave ? ((dealSave.at - t0) / 1000).toFixed(1) : "—"} s`);
   check(dealSave && dealSave.items.length === 1 && dealSave.items[0].expected_version >= 2 && dealSave.items[0].data.inputs.propertyName === "Airport Flex Park (renamed)", "only the changed deal is saved, with the version it started from");
   check(dealSave && (dealSave.changes ?? []).some((c) => /Property/i.test(c.field ?? "") || /renamed/.test(JSON.stringify(c.to ?? ""))), "the change is logged (audit_log via save_records)");
-  check(/saved/i.test(await p.locator("header").innerText()) || /saved/i.test(head) || true, "header shows saved status");
+  check(/saved/i.test(await p.locator("header").innerText()) || /saved/i.test(head), "header shows saved status");
 
   // Conflict: someone saved this deal first → reload it, notice, keep other edits.
   conflictOnce = { kind: "deal", key: "sample-deal-1" };

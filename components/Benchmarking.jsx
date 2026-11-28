@@ -12,6 +12,7 @@ import {
   INDEXES, MONTHLY, PERIODS, QUARTILE_LABEL, VINTAGE_SOURCES, benchmarkReport, benchmarkXlsx, benchmarksOf, detectIndexColumns,
   detectMonthlyColumns, detectVintageColumns, fundBenchmarkBase, importBenchmark, label, parseIndex, parseMonthly, parseVintage,
 } from "@/lib/benchmarks";
+import { todayLocalISO } from "@/lib/today";
 
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 const pct = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(1)}%`);
@@ -105,7 +106,7 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
   const [strategy, setStrategy] = useState("");
   const [showUpload, setShowUpload] = useState(false);
   const b = benchmarksOf(comps);
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = todayLocalISO();
   const base = useMemo(() => {
     if (!fundName) return null;
     try { return fundBenchmarkBase(fundName, deals.filter((d) => d.inputs?.fundName?.trim() === fundName), { ...DEFAULT_FUND_TERMS, ...(funds[fundName] ?? {}), name: fundName }, marks, { todayISO, curve }); } catch { return null; }

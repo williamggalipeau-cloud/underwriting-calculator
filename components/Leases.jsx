@@ -32,6 +32,7 @@ import { planDates } from "@/lib/businessPlan";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { unitToday } from "@/lib/leaseHistory";
 import { isSold } from "@/lib/assetStatus";
+import { todayLocalISO } from "@/lib/today";
 
 const STATUS_STYLE = {
   uploaded: "border-gray-200 bg-gray-50 text-gray-700",
@@ -54,7 +55,7 @@ const fmtISO = (iso) => {
   return `${m}/${d}/${String(y).slice(2)}`;
 };
 const money = (v, dp = 2) => (Number.isFinite(Number(v)) && v !== null && v !== "" ? `$${Number(v).toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp })}` : "—");
-const daysFrom = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(new Date().toISOString().slice(0, 10) + "T00:00:00")) / 86400000);
+const daysFrom = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(todayLocalISO() + "T00:00:00")) / 86400000);
 
 // Combined-document page → { file, page } using the abstract's document
 // ranges (document i is the lease's file i).
@@ -520,7 +521,7 @@ function MismatchFlag({ lease, units, inputs }) {
   // 1.1.25: a unit with a lease signed since purchase is compared with the
   // lease at purchase and with the lease in effect today; the document is
   // taken to be the one it agrees with better.
-  const day = new Date().toISOString().slice(0, 10);
+  const day = todayLocalISO();
   const diffsOf = (u) => {
     const a = leaseMismatches(lease.abstract, u, inputs), t = unitToday(u, inputs, day);
     if (t === u) return a;
@@ -771,7 +772,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
 
   const tenants = [...new Set(units.map((u) => u.tenantName).filter(Boolean))];
   const scopeTitle = scope === "asset" ? deal?.inputs?.propertyName || "Asset" : fundName || "Fund";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocalISO();
   const creditFor = canEdit ? credit ?? [] : null;
   const docsFor = useMemo(() => {
     const ids = new Set(scope === "asset" ? [deal?.id] : fundDeals.map((d) => d.id));

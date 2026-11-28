@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { downloadBlob } from "@/lib/fundTerms";
 import { formatValue } from "@/lib/audit";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtTime = (iso) => {
   const d = new Date(iso);
@@ -84,7 +85,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
   async function exportXlsx() {
     const header = ["When", "Who", "Area", "Item", "Field", "From", "To", "Note"];
     const data = rows.map((e) => [e.at, e.user, e.area, e.item, e.field, formatValue(e.from), formatValue(e.to), e.note ?? e.source ?? ""]);
-    downloadBlob(await writeXlsx([header, ...data], { sheetName: "Change log", colWidths: [22, 16, 16, 26, 40, 20, 20, 30] }), `change-log-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    downloadBlob(await writeXlsx([header, ...data], { sheetName: "Change log", colWidths: [22, 16, 16, 26, 40, 20, 20, 30] }), `change-log-${todayLocalISO()}.xlsx`);
   }
 
   const input = "rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900";

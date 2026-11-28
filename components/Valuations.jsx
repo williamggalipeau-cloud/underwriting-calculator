@@ -19,6 +19,7 @@ import {
   valuationImpact,
   valueTrend,
 } from "@/lib/valuations";
+import { todayLocalISO } from "@/lib/today";
 
 const fmt = (n, d = 0) =>
   n == null || !isFinite(n) ? "—" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -249,7 +250,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
   const fundName = fundNames.includes(fundPick) ? fundPick : fundNames[0];
   const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fundName), [deals, fundName]);
   const terms = useMemo(() => ({ ...DEFAULT_FUND_TERMS, ...(funds[fundName] ?? {}), name: fundName }), [funds, fundName]);
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = todayLocalISO();
   const val = useMemo(
     () => (fundName ? fundValuation(fundDeals, marks, terms, { todayISO, curve }) : null),
     [fundName, fundDeals, marks, terms, todayISO, curve]

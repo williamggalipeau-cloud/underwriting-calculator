@@ -14,6 +14,7 @@ import {
   makeComp,
 } from "@/lib/comps";
 import { downloadBlob } from "@/lib/fundTerms";
+import { todayLocalISO } from "@/lib/today";
 
 export const DEFAULT_COMPS_STATE = {
   comps: [],
@@ -216,7 +217,7 @@ export default function SalesComps({ state, onChange, subject, onSetExitCap }) {
   const setComps = (comps) => update({ comps });
   const setFilter = (k, v) => update({ filters: { ...s.filters, [k]: v } });
 
-  const asOfISO = subject.acquisitionDate || new Date().toISOString().slice(0, 10);
+  const asOfISO = subject.acquisitionDate || todayLocalISO();
   const adjOpts = { asOfISO, marketGrowthPct: Number(s.marketGrowthPct) || 0 };
   const filtered = useMemo(
     () =>

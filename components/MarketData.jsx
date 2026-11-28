@@ -7,6 +7,7 @@ import { useState } from "react";
 import { STAT_FIELDS, assetVsMarket, detectMarketMapping, importMarket, makeStat, makeSubmarket, marketOf, marketCsvTemplate, marketXlsx, quarterKey, quarterLabel, seriesFor, submarketSummary } from "@/lib/market";
 import { parseCSV, downloadBlob } from "@/lib/fundTerms";
 import { readXlsxGrid, writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:bg-transparent disabled:border-transparent";
 const fmt = (v, unit) => (v == null || !Number.isFinite(Number(v)) ? "—" : unit === "pct" ? `${Number(v).toFixed(1)}%` : unit === "psf" ? `$${Number(v).toFixed(2)}` : unit === "money" ? `$${(Number(v) / 1e6).toFixed(1)}M` : Math.round(Number(v)).toLocaleString("en-US"));
@@ -39,7 +40,7 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
     } catch (e) { setMsg(e.message); }
   }
   function confirm() {
-    const r = importMarket(market, pending.grid, pending.det, { source: pending.name, sourceDate: new Date().toISOString().slice(0, 10), defaultSubmarket: pending.det.mapping.submarket == null ? cur?.name ?? "" : "" });
+    const r = importMarket(market, pending.grid, pending.det, { source: pending.name, sourceDate: todayLocalISO(), defaultSubmarket: pending.det.mapping.submarket == null ? cur?.name ?? "" : "" });
     setMarket(() => r.market);
     if (!cur && r.market.submarkets[0]) setSel(r.market.submarkets[0].id);
     setMsg(`Imported ${pending.name}: ${r.added} quarters added, ${r.updated} updated${r.skipped ? `, ${r.skipped} skipped (no quarter or submarket)` : ""}.`);
@@ -97,14 +98,14 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
 
             <section className="space-y-1.5">
               <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Quarterly statistics: {cur.name}</h3>
-                {canEdit && <button type="button" onClick={() => setMarket((m) => ({ ...m, stats: [...m.stats, makeStat({ submarketId: cur.id, quarter: quarterKey(new Date().toISOString().slice(0, 10)) })] }))} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium">+ Quarter</button>}</div>
+                {canEdit && <button type="button" onClick={() => setMarket((m) => ({ ...m, stats: [...m.stats, makeStat({ submarketId: cur.id, quarter: quarterKey(todayLocalISO()) })] }))} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium">+ Quarter</button>}</div>
               {series.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 p-3 text-center text-xs text-gray-500">No statistics yet: upload a CoStar or broker report, or add a quarter.</p> : (
                 <div className="overflow-x-auto rounded-xl border border-gray-200"><table className="w-full text-xs tabular-nums">
                   <thead className="bg-gray-50 text-gray-500"><tr><th className="px-1.5 py-1.5 text-left font-medium">Quarter</th>{STAT_FIELDS.map(([k, l]) => <th key={k} className="px-1.5 py-1.5 text-left font-medium whitespace-nowrap">{l}</th>)}<th className="px-1.5 py-1.5 text-left font-medium">Source</th></tr></thead>
                   <tbody>{series.map((s) => (
                     <tr key={s.id} className="border-t border-gray-100" data-testid="market-row">
                       <td className="px-1.5 py-1"><input aria-label="Quarter" value={quarterLabel(s.quarter)} disabled={!canEdit} onChange={(e) => { const q = quarterKey(e.target.value); if (q) setMarket((m) => ({ ...m, stats: m.stats.map((x) => (x.id === s.id ? { ...x, quarter: q } : x)) })); }} className={`${inp} w-20`} /></td>
-                      {STAT_FIELDS.map(([k, l]) => <td key={k} className="px-1.5 py-1"><input aria-label={l} type="number" step="any" value={s[k] ?? ""} disabled={!canEdit} onChange={(e) => setMarket((m) => ({ ...m, stats: m.stats.map((x) => (x.id === s.id ? { ...x, [k]: e.target.value === "" ? null : Number(e.target.value), source: x.source === "Manual" || !x.source ? "Manual" : `${x.source} (edited)`, sourceDate: new Date().toISOString().slice(0, 10) } : x)) }))} className={`${inp} w-20`} /></td>)}
+                      {STAT_FIELDS.map(([k, l]) => <td key={k} className="px-1.5 py-1"><input aria-label={l} type="number" step="any" value={s[k] ?? ""} disabled={!canEdit} onChange={(e) => setMarket((m) => ({ ...m, stats: m.stats.map((x) => (x.id === s.id ? { ...x, [k]: e.target.value === "" ? null : Number(e.target.value), source: x.source === "Manual" || !x.source ? "Manual" : `${x.source} (edited)`, sourceDate: todayLocalISO() } : x)) }))} className={`${inp} w-20`} /></td>)}
                       <td className="px-1.5 py-1 text-[10px] text-gray-500">{s.source}{s.sourceDate ? ` · ${s.sourceDate}` : ""}</td>
                     </tr>
                   ))}</tbody>

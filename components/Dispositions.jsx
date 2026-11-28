@@ -18,6 +18,7 @@ import { downloadBlob } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import SaleComps from "@/components/SaleComps";
 import { saleCompsXlsx } from "@/lib/assetMetrics";
+import { todayLocalISO } from "@/lib/today";
 
 const money = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `$${Math.round(Number(v)).toLocaleString("en-US")}`);
 const pct = (v, d = 1) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(d)}%`);
@@ -253,7 +254,7 @@ function NewSale({ deals, onStart }) {
   );
 }
 
-export default function Dispositions({ view = "forsale", deals = [], valuations = {}, canEdit = false, onUpdate, todayISO = new Date().toISOString().slice(0, 10), scopeName = "", workspaceId = null, email = null, userId = null, funds = {}, fundDeals = [], initialOpen = null }) {
+export default function Dispositions({ view = "forsale", deals = [], valuations = {}, canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, userId = null, funds = {}, fundDeals = [], initialOpen = null }) {
   const [open, setOpen] = useState(initialOpen);
   const [showDone, setShowDone] = useState(false);
   const [allDocs, setAllDocs] = useState([]);

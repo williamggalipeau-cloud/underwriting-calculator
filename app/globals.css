@@ -22,7 +22,8 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* 1.1.31: the app's own font. Geist is loaded in app/layout.jsx; this line named Arial, which overrode it on every screen. */
+  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Arial, Helvetica, sans-serif;
 }
 
 /* 1.1.11 (UI review): phones are for quick looks and use (user, 11/26).
@@ -38,4 +39,18 @@ body {
   main button:not(table button), main select:not(table select), main input:not(table input):not([type="checkbox"]):not([type="radio"]),
   header button, header select, nav button { min-height: 40px; }
   [data-phone-more="true"] { display: none; }
+  /* 1.1.31: Home's two lists are stacked cards on a phone. As a table the
+     column that says what to do was squeezed to one letter wide. */
+  .overflow-x-auto > table.phone-cards { min-width: 0; display: block; }
+  table.phone-cards thead { display: none; }
+  table.phone-cards tbody { display: block; }
+  table.phone-cards tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 10px 0; }
+  table.phone-cards td, .overflow-x-auto > table.phone-cards td:first-child { display: block; position: static; padding: 0; box-shadow: none; background: transparent; white-space: normal; }
+  table.phone-cards td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  table.phone-cards td:nth-child(2) { grid-column: 2; grid-row: 1; text-align: right; }
+  table.phone-cards td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
+  table.phone-cards td:nth-child(4) { grid-column: 1; grid-row: 3; }
+  table.phone-cards td:nth-child(5) { grid-column: 2; grid-row: 3; text-align: right; }
+  table.phone-cards td:nth-child(6) { grid-column: 1 / -1; grid-row: 4; text-align: left; padding-top: 4px; }
+  table.phone-cards td[colspan] { grid-column: 1 / -1; grid-row: auto; }
 }

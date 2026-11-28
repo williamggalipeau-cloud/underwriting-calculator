@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { actionsAndCalendar, planWatchList } from "@/lib/home";
 import { listLeases } from "@/lib/leaseDocs";
 import { listDealDocs } from "@/lib/dealDocs";
+import { todayLocalISO } from "@/lib/today";
 
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
 const KIND = {
@@ -75,7 +76,7 @@ const StatusCell = ({ a, onMarkDone }) => {
 const monthLabel = (iso) => new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
 export default function Home({ deals = [], funds = {}, valuations = {}, curve, scopeName = "", tabLabels = {}, onOpenTab, onOpenDeal, actions = [], pipeline = [], workspaceId = null, done = {}, onMarkDone = null }) {
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = todayLocalISO();
   // Lease abstracts (critical dates) when signed in to the firm's workspace.
   const [leases, setLeases] = useState(null);
   const [dealDocs, setDealDocs] = useState(null); // 1.1.29: insurance certificates, for tenant insurance
@@ -91,10 +92,12 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
   const pastItems = ac.calendar.filter((x) => x.days < 0);
   // Default view: the next three months (user, 11/24); Show all goes to a year out.
   const [allCal, setAllCal] = useState(false);
+  const [phoneAllCal, setPhoneAllCal] = useState(false);
   const d3 = new Date(`${todayISO}T00:00:00Z`); d3.setUTCMonth(d3.getUTCMonth() + 3);
   const in3 = d3.toISOString().slice(0, 10);
   const yearItems = showPast ? ac.calendar : ac.calendar.filter((x) => x.days >= 0);
   const calItems = allCal ? yearItems : yearItems.filter((x) => x.date <= in3);
+  const calIndex = new Map(calItems.map((x, i) => [x, i])); // each event's place in the list (a phone shows the first 5)
   const attention = ac.actions;
   const watch = useMemo(() => planWatchList(deals, funds, valuations, { todayISO, calendar: ac.calendar }), [deals, funds, valuations, todayISO, ac.calendar]);
   const [allWatch, setAllWatch] = useState(false);
@@ -124,7 +127,7 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
           <p className="text-xs text-gray-500">Nothing urgent: nothing overdue or due in the next {ac.urgentDays} days, no covenant breaches, immediate repairs, missing marks, rent 60+ days late or budgets in the red.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs" data-testid="actions-table">
+            <table className="phone-cards w-full text-xs" data-testid="actions-table">
               <Head />
               <tbody className="divide-y divide-gray-100">
                 {shown.map((a, i) => {
@@ -159,15 +162,15 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
         {calItems.length === 0 && !(yearItems.length > calItems.length) ? <p className="text-xs text-gray-500">Nothing scheduled in the next 12 months.</p> : (
           <div className="space-y-2 text-xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-xs" data-testid="calendar-table">
+              <table className="phone-cards w-full text-xs" data-testid="calendar-table">
                 <Head />
                 {Object.entries(calItems.reduce((m, x) => { (m[x.date.slice(0, 7)] ??= []).push(x); return m; }, {})).map(([mo, xs]) => (
-                  <tbody key={mo} data-testid="calendar-month" className="divide-y divide-gray-100">
+                  <tbody key={mo} data-testid="calendar-month" data-phone-more={!phoneAllCal && calIndex.get(xs[0]) >= 5 ? "true" : undefined} className="divide-y divide-gray-100">
                     <tr><td colSpan={6} className="px-2 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{monthLabel(mo)}</td></tr>
                     {xs.map((a, i) => {
                       const cls = a.state === "overdue" ? "font-medium text-gray-900" : a.state === "done" || a.state === "past" ? "text-gray-500" : "text-gray-900";
                       return (
-                        <tr key={`${a.key}-${i}`} data-testid="calendar-item" data-state={a.state} data-days={a.days} className="align-top">
+                        <tr key={`${a.key}-${i}`} data-testid="calendar-item" data-state={a.state} data-days={a.days} data-phone-more={!phoneAllCal && calIndex.get(a) >= 5 ? "true" : undefined} className="align-top">
                           <td className={`px-2 py-1.5 font-medium ${a.state === "done" || a.state === "past" ? "text-gray-500" : ""}`} data-testid="cell-asset">{a.asset || "—"}</td>
                           <td className={`whitespace-nowrap px-2 py-1.5 tabular-nums ${cls}`}>{usDate(a.date)}<span className="block text-[10px] text-gray-500">{a.days < 0 ? `${-a.days} d ago` : `${a.days} d`}</span></td>
                           <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={cls}>{shortText(a)}{a.state === "done" && a.done && <span className="ml-1 text-emerald-700">✓ done {usDate(String(a.done.at).slice(0, 10))}{a.done.by ? ` by ${a.done.by}` : ""}</span>}</span></div></td>
@@ -183,6 +186,7 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
                 ))}
               </table>
             </div>
+            {calItems.length > 5 && <button type="button" onClick={() => setPhoneAllCal(!phoneAllCal)} className="mr-3 text-[11px] text-blue-700 hover:underline sm:hidden" data-testid="calendar-phone-more">{phoneAllCal ? "Show fewer" : `Show all ${calItems.length}`}</button>}{/* 1.1.31: a phone shows the first 5 */}
             {(allCal || yearItems.length > calItems.length) && <button type="button" onClick={() => setAllCal(!allCal)} className="text-[11px] text-blue-700 hover:underline">{allCal ? "Show the next three months only" : `Show all ${yearItems.length}, a year out (${yearItems.length - calItems.length} more)`}</button>}
           </div>
         )}

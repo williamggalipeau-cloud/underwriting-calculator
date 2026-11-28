@@ -12,6 +12,7 @@ import {
 import { dealFileLink, listDealDocs } from "@/lib/dealDocs";
 import { downloadBlob } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
+import { todayLocalISO } from "@/lib/today";
 
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 const inp = "rounded border border-gray-200 px-1.5 py-1 text-xs";
@@ -165,7 +166,7 @@ function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeN
   );
 }
 
-export default function Research({ deal, deals = [], firmComps, subject, onSetExitCap, canEdit = false, onUpdate, workspaceId = null, email = null, scopeName = "", todayISO = new Date().toISOString().slice(0, 10) }) {
+export default function Research({ deal, deals = [], firmComps, subject, onSetExitCap, canEdit = false, onUpdate, workspaceId = null, email = null, scopeName = "", todayISO = todayLocalISO() }) {
   const [view, setView] = useState("comps");
   if (!deal) return <p className="text-xs text-gray-500">Choose an asset.</p>;
   const { state, own } = compsFor(deal.inputs, firmComps);

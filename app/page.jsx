@@ -118,6 +118,7 @@ import { flagsOf, marketCheck } from "@/lib/marketCheck";
 import { clearLegacyBrowserData, clearLegacyExtras, isWorkspace } from "@/lib/workspace";
 import { FIGURE_DEFS, firmSummary, fmtAum } from "@/lib/enterprise";
 import { applyRecord, dataFromRecords, loadFirm, loadLegacyJson, loadRecord, loadRecords, mergeData, recId, recordItems, sameData, savableRecords, saveRecords, subscribeRecords } from "@/lib/records";
+import { todayLocalISO } from "@/lib/today";
 
 // The firm's data is saved record by record (phase Q) this many seconds after
 // the last change: every 2 minutes (user, 11/25, 1.1.6; it was about 1 second).
@@ -794,7 +795,7 @@ export default function Home() {
     const meta = (await listWorkspaces()).find((x) => x.id === w.id);
     if (!meta) throw new Error("You no longer have access to that workspace.");
     const row = await dbLoadWorkspace(w.id);
-    if (!isWorkspace(row.data)) throw new Error("That database workspace has no deals yet.");
+    if (!isWorkspace(row.data)) throw new Error("Your firm has no assets yet, so there is nothing to open. What is on screen is sample data (fictional).");
     applyWorkspace(row.data, `Opened database workspace ${row.name} (version ${row.version})`);
     // Baseline = the stored version, so updates applied on open (new terms,
     // dates, fees) count as changes and are saved as a new version.
@@ -807,7 +808,7 @@ export default function Home() {
     clearTimeout(dbTimer.current);
     const rows = await loadRecords(firm.id);
     const data = dataFromRecords(rows);
-    if (!isWorkspace(data)) throw new Error("The firm's data has no deals yet.");
+    if (!isWorkspace(data)) throw new Error("Your firm has no assets yet, so there is nothing to open. What is on screen is sample data (fictional).");
     let active = null;
     try {
       active = localStorage.getItem(ACTIVE_DEAL_KEY);
@@ -1169,7 +1170,7 @@ export default function Home() {
     const d = pipelineToDeal(pl);
     noteAudit(`Screened pipeline deal ${pl.name}`);
     setDeals((prev) => [...prev, d]);
-    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: new Date().toISOString().slice(0, 10) } : {}) } : x)) }));
+    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: todayLocalISO() } : {}) } : x)) }));
     setActiveDealId(d.id);
     preloadImpact(d.id, pl.targetFund);
     setActiveTab("quick");
@@ -1226,7 +1227,7 @@ export default function Home() {
       const d = pipelineToDeal(row);
       noteAudit(`Screened pipeline deal ${row.name} from the Underwriter`);
       setDeals((prev) => [...prev, d]);
-      setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: new Date().toISOString().slice(0, 10) } : {}) } : x)) }));
+      setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: todayLocalISO() } : {}) } : x)) }));
       setActiveDealId(d.id);
       setJustScreened(row.id);
       preloadImpact(d.id, row.targetFund);
@@ -1255,7 +1256,7 @@ export default function Home() {
     if (!requireEdit()) return;
     const fund = pl.targetFund || "";
     if (!fund) { window.alert(`Choose a target fund for ${pl.name} first.`); return; }
-    const close = pl.expectedClose || new Date().toISOString().slice(0, 10);
+    const close = pl.expectedClose || todayLocalISO();
     if (!window.confirm(`Convert ${pl.name} to an asset of ${fund}, acquired ${close}? It becomes a normal deal in the fund (logged).`)) return;
     const existing = pl.dealId && deals.find((d) => d.id === pl.dealId);
     const d = existing ?? pipelineToDeal(pl);
@@ -1471,7 +1472,7 @@ export default function Home() {
     // 1.1.4 (user, 11/25): the rebuilt assets come with the sample business
     // plans and actuals and the sample leasing pipeline, so the Watch List,
     // Active Leasing and Vacant Units have data in one click.
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const todayISO = todayLocalISO();
     // 1.1.13: built in lib/sampleFund.js (plans, leasing, tenant credit,
     // submarkets and marks, construction data, and the terms that exist only
     // in the sample documents), so tests build the same fund.
@@ -1587,7 +1588,7 @@ export default function Home() {
   // (Active Leasing) for each sample asset that has none.
   function handleAddSampleComps() {
     if (!requireEdit()) return;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayLocalISO();
     const n = deals.filter((d) => withSampleComps(d, today) !== d).length;
     if (!n) { window.alert("Every sample asset already has sales and rent comps."); return; }
     noteAudit(`Added fictional sales and rent comps to ${n} sample asset${n === 1 ? "" : "s"}`);
@@ -1598,7 +1599,7 @@ export default function Home() {
   // Fictional pipeline deals (user, 11/24): added once; existing rows untouched.
   function handleAddSamplePipeline() {
     if (!requireEdit()) return;
-    const rows = samplePipelineDeals(new Date().toISOString().slice(0, 10), { by: session?.user?.email ?? "", targetFund: funds[SAMPLE_FUND_NAME] ? SAMPLE_FUND_NAME : "" });
+    const rows = samplePipelineDeals(todayLocalISO(), { by: session?.user?.email ?? "", targetFund: funds[SAMPLE_FUND_NAME] ? SAMPLE_FUND_NAME : "" });
     const have = new Set((pipeline?.deals ?? []).map((d) => d.id));
     const add = rows.filter((r) => !have.has(r.id));
     if (!add.length) { window.alert("The sample pipeline deals are already in the pipeline."); return; }
@@ -1637,7 +1638,7 @@ export default function Home() {
     if (!cur || !l?.id || l.role !== "owner" || lockedRef.current) return;
     const terms = cur.funds?.[SAMPLE_FUND_NAME];
     if (!terms || (terms.sampleDataVersion ?? 0) >= SAMPLE_DATA_VERSION || !cur.deals.some((d) => d.id.startsWith("sample-deal-"))) return;
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const todayISO = todayLocalISO();
     const email = session?.user?.email ?? null;
     setSampleDocMsg("Updating the Model Fund I sample data…");
     try {
@@ -1819,7 +1820,7 @@ export default function Home() {
   // Sample data → Add sample tenant credit and aged rent (user, 11/26, 1.1.8).
   function handleAddSampleCredit() {
     if (!requireEdit()) return;
-    const todayISO = new Date().toISOString().slice(0, 10);
+    const todayISO = todayLocalISO();
     const r = addSampleCredit(deals, { todayISO, funds, fundName: SAMPLE_FUND_NAME });
     const ids = Object.keys(r.updates);
     if (!ids.length) { window.alert("Load Model Fund I first: the sample tenant credit is for its assets."); return; }
@@ -1834,7 +1835,7 @@ export default function Home() {
   // and Harbor Light Off Plan, so the Asset Watch List has something to show.
   function handleAddSamplePlans() {
     if (!requireEdit()) return;
-    const r = addSamplePlans(deals, { todayISO: new Date().toISOString().slice(0, 10) });
+    const r = addSamplePlans(deals, { todayISO: todayLocalISO() });
     const ids = Object.keys(r.updates);
     if (!ids.length) { window.alert(r.skipped.length ? `Every sample asset already has a business plan with actuals (${r.skipped.join(", ")}); nothing was changed.` : "Load Model Fund I first: the sample business plans are for its assets."); return; }
     const fresh = ids.length - r.actualsOnly.length;
@@ -1852,7 +1853,7 @@ export default function Home() {
   // units, a renewal each), and the asset's rent comps where it has none.
   function handleAddSampleLeasing() {
     if (!requireEdit()) return;
-    const r = addSampleLeasing(deals, { todayISO: new Date().toISOString().slice(0, 10) });
+    const r = addSampleLeasing(deals, { todayISO: todayLocalISO() });
     if (!r.counts.assets) { window.alert("Load Model Fund I first: the sample prospects are for its assets."); return; }
     noteAudit(`Added sample leasing prospects (${r.counts.prospects}) to ${r.counts.assets} sample assets${r.counts.comps ? ` and ${r.counts.comps} rent comps` : ""}`);
     setDeals((prev) => prev.map((d) => (r.updates[d.id] ? { ...d, inputs: { ...d.inputs, ...r.updates[d.id] } } : d)));
@@ -1864,7 +1865,7 @@ export default function Home() {
   // quarterly marks after each asset's first six months.
   function handleAddSampleMarket() {
     if (!requireEdit()) return;
-    const r = addSampleMarketAndMarks({ market: comps?.market, valuations, deals, todayISO: new Date().toISOString().slice(0, 10) });
+    const r = addSampleMarketAndMarks({ market: comps?.market, valuations, deals, todayISO: todayLocalISO() });
     if (!r.counts.submarkets) { window.alert("Load Model Fund I first: the sample market data is for its assets."); return; }
     noteAudit(`Added sample market data (${r.counts.submarkets} submarkets, ${r.counts.stats} quarters of statistics) and ${r.counts.marks} sample marks`);
     setComps((c) => ({ ...c, market: r.market }));
@@ -1885,7 +1886,7 @@ export default function Home() {
   }
 
   // Firm-wide header strip (consolidated; owned assets only).
-  const firm = firmSummary(fundDeals, valuations, viewFunds, { todayISO: new Date().toISOString().slice(0, 10) });
+  const firm = firmSummary(fundDeals, valuations, viewFunds, { todayISO: todayLocalISO() });
   const FIGURE_TABS = { aum: "fundsummary", sf: "assets", assets: "assets", tenants: "credit", occupancy: "units" };
   const firmItems = [
     { key: "aum", label: "AUM", value: fmtAum(firm.aum) },
@@ -2048,7 +2049,7 @@ export default function Home() {
         </div>
       )}
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-30">{/* 1.1.31: above a table's fixed first column (Rent Roll rows were drawn over the top bar) */}
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-4">
           <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className="flex items-center gap-3 mr-1 text-left">
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
@@ -2063,7 +2064,7 @@ export default function Home() {
           </button>
 
           {/* Home (user, 11/24): in the header; always returns to the landing page, saving edits first. */}
-          <button type="button" onClick={goHome} data-testid="home-button" title="Back to the Dashboard (saves your edits first)" className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium ${activeTab === "home" ? "border-blue-600 bg-blue-600 text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"}`}>
+          <button type="button" onClick={goHome} data-testid="home-button" title="Back to Home (saves your edits first)" className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium ${activeTab === "home" ? "border-blue-600 bg-blue-600 text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"}`}>
             <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" /></svg>
             Home
           </button>
@@ -2215,7 +2216,7 @@ export default function Home() {
       {panelOpen && (
         <div className="fixed inset-0 z-40 flex" role="dialog" aria-modal="true" aria-label="Asset inputs" onKeyDown={(e) => e.key === "Escape" && setPanelOpen(false)}>
           <div className="absolute inset-0 bg-gray-900/20" onClick={() => setPanelOpen(false)} />
-          <aside className="relative z-10 flex h-full w-[26rem] max-w-full flex-col bg-white shadow-2xl" data-testid="asset-panel">
+          <aside className="relative z-10 flex h-full w-[26rem] min-w-0 max-w-full flex-col overflow-x-hidden bg-white shadow-2xl" data-testid="asset-panel">{/* 1.1.31: never wider than the screen (on a phone the Done button was cut off) */}
             <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-5 py-3">
               <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-wide text-gray-500">Asset inputs</div>
@@ -2223,7 +2224,7 @@ export default function Home() {
               </div>
               <button type="button" autoFocus onClick={() => setPanelOpen(false)} className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Done</button>
             </div>
-            <div className="flex-1 overflow-y-auto p-5">
+            <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-5">
               <DealInputsPanel
                 linked={!!activeDeal.linked}
                 key={activeDealId}
@@ -2256,9 +2257,9 @@ export default function Home() {
                   ? `You have viewer access to ${dbLink.name}. Ask an owner for editor access to make changes.`
                   : noWorkspace
                     ? dbLink?.error
-                      ? `Couldn't open your workspace: ${dbLink.error}`
-                      : "Opening your workspace from the database…"
-                    : "Sign in to enter or change data. You can still look around every tab. Nothing is saved until you sign in."}
+                      ? `Couldn't open your firm's data: ${dbLink.error}`
+                      : "Opening your firm's data…"
+                    : "Sign in to enter or change data. What you see now is sample data (fictional), not a real firm's. You can look around every tab; nothing is saved until you sign in."}
               </span>
               {noWorkspace && dbLink?.error && (
                 <button type="button" onClick={() => setCloudOpen(true)} className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">
@@ -2436,8 +2437,8 @@ export default function Home() {
             )}
             {activeTab === "quick" && (
               <PipelineDealPicker
-                groups={screenerOptions(pipeline.deals ?? [], deals, { scope, isPipelineDeal: (d) => isPipeline(d, new Date().toISOString().slice(0, 10)) && viewDeals.some((v) => v.id === d.id) })}
-                value={screenRow ? `row:${screenRow.id}` : isPipeline(activeDeal, new Date().toISOString().slice(0, 10)) ? `deal:${activeDeal.id}` : ""}
+                groups={screenerOptions(pipeline.deals ?? [], deals, { scope, isPipelineDeal: (d) => isPipeline(d, todayLocalISO()) && viewDeals.some((v) => v.id === d.id) })}
+                value={screenRow ? `row:${screenRow.id}` : isPipeline(activeDeal, todayLocalISO()) ? `deal:${activeDeal.id}` : ""}
                 onPick={handlePickScreener}
                 onEdit={!screenRow || (screenSt?.model && screenSt.kind !== "passed" && screenSt.kind !== "closed") ? () => setPanelOpen(true) : null}
                 label={`${(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage) && (!scope || !r.targetFund || r.targetFund === scope)).length} active on the Pipeline${scope ? ` for ${scope}` : ""}`}
@@ -2531,7 +2532,7 @@ export default function Home() {
             {activeTab === "quick" && (() => {
               // Underwriter: pipeline deals only (phase M, 11/23); the
               // Pipeline Deal dropdown and what each row shows (1.1.6).
-              const today = new Date().toISOString().slice(0, 10);
+              const today = todayLocalISO();
               const row = screenRow;
               const st = screenSt;
               const card = row && (

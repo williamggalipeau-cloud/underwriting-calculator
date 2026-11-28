@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS } from "@/lib/fundTerms";
 import { MIN_IRR_YEARS, fundValuation, quarterLabel } from "@/lib/valuations";
 import FundTypeBadge from "@/components/FundTypeBadge";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (n) => {
   if (n == null || !isFinite(n)) return "—";
@@ -42,7 +43,7 @@ export default function FundNav({ deals, funds = {}, marks = {}, curve, onOpenVa
   const fundName = fundNames.includes(fundPick) ? fundPick : fundNames[0];
   const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fundName), [deals, fundName]);
   const terms = useMemo(() => ({ ...DEFAULT_FUND_TERMS, ...(funds[fundName] ?? {}), name: fundName }), [funds, fundName]);
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = todayLocalISO();
   const val = useMemo(
     () => (fundName ? fundValuation(fundDeals, marks, terms, { todayISO, curve }) : null),
     [fundName, fundDeals, marks, terms, todayISO, curve]

@@ -6,8 +6,9 @@ import { useMemo } from "react";
 import { RETURN_METRICS, YEAR_METRICS, attribution, compare, compareRows, freezeBaseline, fundRows, fundRowsXlsx } from "@/lib/uwActual";
 import { writeXlsx } from "@/lib/xlsx";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
+import { todayLocalISO } from "@/lib/today";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayLocalISO();
 const fmtM = (n) => {
   if (n == null || !isFinite(n)) return "—";
   const a = Math.abs(n);

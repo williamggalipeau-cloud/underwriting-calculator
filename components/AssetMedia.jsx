@@ -28,9 +28,10 @@ import {
   updatePhoto,
 } from "@/lib/assetMedia";
 import { assetFileLinks, checkAssetFile, isSamplePath, removeAssetFiles, uploadAssetFile } from "@/lib/assetPhotos";
+import { todayLocalISO } from "@/lib/today";
 
 const btn = "rounded-lg border px-2.5 py-1 text-xs font-medium disabled:opacity-40";
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayLocalISO();
 const fmt = (n) => (isFinite(n) ? Math.round(n).toLocaleString("en-US") : "—");
 
 function Section({ title, children, right, testId }) {

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { ACTIVITY_TYPES, PURPOSES, activityFromFile, activityXlsx, newActivityId, withRunningTotals } from "@/lib/capitalActivity";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (n) => {
   if (n == null || !isFinite(n)) return "—";
@@ -21,7 +22,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
   const [msg, setMsg] = useState(null);
   const [showAll, setShowAll] = useState(false); // 1.1.11: latest 10 entries unless asked
   const fileRef = useRef(null);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocalISO();
   // Automatic fund-expense entries (lib/fundExpenses) are shown with the
   // manual ones; "Keep" turns a quarter's automatic entries into manual ones.
   const sorted = withRunningTotals([...activity, ...autoActivity], commitments);

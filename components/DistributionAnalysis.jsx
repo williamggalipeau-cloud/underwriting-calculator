@@ -26,6 +26,7 @@ import {
 } from "@/lib/distributions";
 import { quarterKey } from "@/lib/fundTimeline";
 import FundTypeBadge from "@/components/FundTypeBadge";
+import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (n) => {
   if (n == null || !isFinite(n)) return "—";
@@ -35,7 +36,7 @@ const fmtM = (n) => {
 };
 const fmtP = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}%`);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayLocalISO();
 const th = "px-2.5 py-2 font-medium";
 const td = "px-2.5 py-1.5";
 const inp = "w-28 rounded border border-gray-300 px-1.5 py-1 text-right tabular-nums disabled:bg-gray-50";

@@ -134,7 +134,8 @@ function LpaPanel({ workspaceId, email, fundName, terms, onUse, onUseLimit }) {
 
 export default function FundTermsEditor({ mode = "new", initial, existingNames = [], currentDealName, onSave, onClose, workspaceId, email, portfolioAssets = [], gpPartners = null }) {
   const [t, setT] = useState(() => normalizeTerms({ ...DEFAULT_FUND_TERMS, ...(initial ?? {}) }));
-  const [addCurrent, setAddCurrent] = useState(mode === "new" && !!currentDealName);
+  const [addCurrent, setAddCurrent] = useState(false); // 1.1.31: not ticked for you (the asset on screen usually belongs to another portfolio already)
+  const [triedNext, setTriedNext] = useState(false);
   const [upload, setUpload] = useState(null); // { ok } | { error } | { warnings }
   // New: the type is chosen first (unless the caller set it), then fixed.
   const [picked, setPicked] = useState(mode === "edit" || !!initial?.type);
@@ -171,7 +172,8 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
   const at = agreementTerm(t);
   const name = String(t.name ?? "").trim();
   const duplicate = mode === "new" && existingNames.some((n) => n.toLowerCase() === name.toLowerCase());
-  const issues = [...validateTerms(t), ...(duplicate ? [`A portfolio named “${name}” already exists.`] : [])];
+  // 1.1.31: "name is required" shows once you try to move on, not before you have typed anything.
+  const issues = [...validateTerms(t).filter((w) => name || mode === "edit" || triedNext || !/name is required/i.test(w)), ...(duplicate ? [`A portfolio named “${name}” already exists.`] : [])];
   const blocking = !name || duplicate || !(t.termYears > 0);
   const fd = t.finalClose ? fundDates(t) : null;
 
@@ -413,7 +415,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                     <tr className="border-t border-gray-100">
                       <td className="py-1.5 pr-2 font-medium">Sponsor / operator</td>
                       <td className="pr-2 text-xs text-emerald-700">This firm</td>
-                      <td className="pr-2 text-xs text-gray-500">always this firm (1.1.10)</td>
+                      <td className="pr-2 text-xs text-gray-500">always this firm</td>
                       <td className="text-right text-xs text-gray-500">its capital: this firm&apos;s GP share below</td>
                       <td className="text-right text-sm font-medium" data-testid="sponsor-promote">{P.sponsorPromotePct}%</td>
                       <td />
@@ -734,7 +736,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
               Cancel
             </button>
             {stepIx > 0 && <button type="button" data-testid="step-back" onClick={() => setStep(steps[stepIx - 1].id)} className="text-sm text-gray-600 border border-gray-200 bg-white rounded-lg px-4 py-2">Back</button>}
-            {step !== "review" && <button type="button" data-testid="step-next" onClick={() => setStep(steps[stepIx + 1].id)} className={`text-sm rounded-lg px-4 py-2 ${mode === "new" ? "font-medium text-white bg-blue-600 hover:bg-blue-700" : "text-gray-700 border border-gray-200 bg-white"}`}>Next</button>}
+            {step !== "review" && <button type="button" data-testid="step-next" onClick={() => { if (mode === "new" && !name) { setTriedNext(true); return; } setStep(steps[stepIx + 1].id); }} className={`text-sm rounded-lg px-4 py-2 ${mode === "new" ? "font-medium text-white bg-blue-600 hover:bg-blue-700" : "text-gray-700 border border-gray-200 bg-white"}`}>Next</button>}
             {/* A new portfolio is created from the review page; an edit can be saved from any step. */}
             {(mode === "edit" || step === "review") && (
               <button
