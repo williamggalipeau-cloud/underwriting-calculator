@@ -133,6 +133,13 @@ const ACTIVE_DEAL_KEY = "baywise:activeDealId";
 // Workspaces are saved only in the database, never in the browser. Changes
 // save this many seconds after the last edit, on Save changes, and when you leave.
 const DB_SAVE_SECONDS = 20;
+// 1.1.31: the Hold Period is stored as whole years, at least 1. An emptied
+// or zero field used to be stored as 0, which stopped the screen.
+const safeHold = (inp) => {
+  if (!inp || typeof inp !== "object") return inp;
+  const h = Math.max(1, Math.round(Number(inp.holdPeriodYears) || 0) || 1);
+  return h === inp.holdPeriodYears ? inp : { ...inp, holdPeriodYears: h };
+};
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const MANUAL_URL = "https://github.com/williamggalipeau-cloud/underwriting-calculator/blob/main/docs/USER_MANUAL.md";
 
@@ -1075,7 +1082,7 @@ export default function Home() {
     setDeals((prev) =>
       prev.map((d) =>
         d.id === activeDealId
-          ? { ...d, inputs: typeof updater === "function" ? updater(d.inputs) : updater }
+          ? { ...d, inputs: safeHold(typeof updater === "function" ? updater(d.inputs) : updater) }
           : d
       )
     );
@@ -1374,7 +1381,7 @@ export default function Home() {
   // Dispositions (phase P): edit one asset's inputs (its sales).
   function updateDealInputs(dealId, fn) {
     if (!requireEdit()) return;
-    setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, inputs: fn(d.inputs) } : d)));
+    setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, inputs: safeHold(fn(d.inputs)) } : d)));
   }
   // Sell/Hold → Start sale: a new sale on the asset (or open the one in progress).
   const [saleOpen, setSaleOpen] = useState(null);
