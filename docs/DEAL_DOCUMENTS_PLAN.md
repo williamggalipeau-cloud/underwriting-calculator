@@ -446,6 +446,8 @@ _Detail of 1.1.31 as built:_ **In review: version 1.1.31, the safety patch from 
     5. Repairs and maintenance. A repair that is a capital item is handed off: "refer to the asset manager". Capital projects are not property management (user, 11/28).
 
     There is no separate in-between "Tenant" workflow (user confirmed 11/28).
+
+    **Draft steps (Claude, 11/29, at the user's request; `docs/mockups/pm_workflows_mockup.html`; awaiting the user's mark-up):** proposed steps for each of the five, the hand-offs between them and Leasing, where an approval sits, and five questions (the steps themselves, the delinquency day counts, the repair approval limit, who approves a deposit deduction or a consent, and whether steps send reminders). The "In Baywise today" tags on the mockup are from memory of the tabs and must be checked against the code when v1.2 is scoped.
 - **After merge:** the user opens Baywise once; Claude reads the live data back.
 
 **Live before it: version 1.1.13, sample data that ties out** (built 11/27; merged 11/27 as PR #119, `4746fd9`, with the user's OK and green tests; GitHub Release v1.1.13 published by the user and checked 11/27: tag `v1.1.13` on `4746fd9`).
