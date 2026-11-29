@@ -21,7 +21,7 @@ import FundDebt from "@/components/FundDebt";
 import PropertyMgmt from "@/components/PropertyMgmt";
 import MarketData from "@/components/MarketData";
 import { importConstruction, parseInvoices, parseJobs } from "@/lib/construction";
-import { addSamplePlans } from "@/lib/samplePlans";
+import { addSamplePlans, samplePlanFor } from "@/lib/samplePlans";
 import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { addSampleCredit, mergeCreditUpdate } from "@/lib/sampleCredit";
@@ -83,7 +83,7 @@ import { sampleFundData, samplePipelineCandidate, withSampleBenchmarks, SAMPLE_I
 import { isSampleVentureDeal, sampleVenturesToAdd, withSampleMoveOut, withSampleSetupTerms, withSampleVentureFacts, SAMPLE_VENTURE_NAMES } from "@/lib/sampleVentures";
 import { withSampleTenantInsurance } from "@/lib/sampleTenantInsurance";
 import { sampleVentureFundData, sampleVenturePlan, sampleVenturesFull, withSampleVentureData } from "@/lib/sampleVentureData";
-import { refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
+import { refreshSampleActuals, refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
 import { buildSampleDeals, currentSampleDate, currentSampleHold, sampleUnitCount, snapshotDeal, withSizingConstraints, SAMPLE_FUND_NAME, OLD_SAMPLE_FUND_NAME, SAMPLE_FUND_COMMITMENTS, SAMPLE_FUND_FEE_TERMS, SAMPLE_DATA_VERSION, withSampleCmFeeBasis } from "@/lib/samplePortfolio";
 import { DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { anchorCurveToLive, fetchNyFedRates } from "@/lib/nyfed";
@@ -1662,7 +1662,8 @@ export default function Home() {
         if (isSampleVentureDeal(d.id)) {
           let v = withSampleVentureData(withSampleMoveOut(withSampleVentureFacts(d.inputs, d.id), d.id), d.id, { todayISO });
           // 1.1.32 (version 16): the loan holdback changed the loan. The sample sale's loan payoff and the one sample plan revision are rebuilt from the model as it is now; a plan a person has revised is left alone.
-          if (fromVersion < 16) { v = refreshSampleClosedSale(v, d.id); v = refreshSamplePlan(v, sampleVenturePlan(v, d.id, { todayISO })); }
+          // 1.1.33 (version 17): and again, for the plan's WALT target (now weighted by rent).
+          if (fromVersion < 17) { v = refreshSampleClosedSale(v, d.id); v = refreshSamplePlan(v, sampleVenturePlan(v, d.id, { todayISO })); }
           return v === d.inputs ? d : { ...d, inputs: v };
         } // 1.1.28: and the business plan, leasing, tenant credit story and Property Management rows, each only where the asset has none
         if (!d.id.startsWith("sample-deal-")) return d;
@@ -1679,6 +1680,10 @@ export default function Home() {
         inp = withSampleResearchExtra(inp, d.id, { valuations: applySampleDocMarks(latestData.current?.valuations ?? cur.valuations ?? {}) }); // 1.1.23: research items of the remaining types, each only where the asset does not have it
         inp = withSampleTenantInsurance(inp, d.id); // 1.1.29: when proof of insurance was requested and received, for the tenants with a sample lease (only where the asset has no record for the tenant)
         inp = withSampleCapitalJobs(withSample1130(inp, d.id), d.id); // 1.1.30: the Capex Budget as capital projects (in the plan too), the sample capital jobs their spending is read from (only jobs the asset does not have), and a use and office SF on every unit with mix targets, each only where the asset has none
+        // 1.1.33 (version 17): the one sample plan revision (its WALT target is now weighted by rent) and the sample actuals (lines that add up to the cent), each only where it is still the sample's own.
+        if (fromVersion < 17 && inp.businessPlan && inp.acquisitionDate && inp.acquisitionDate <= todayISO) {
+          try { const fresh = samplePlanFor(inp, { todayISO, seed: Number(d.id.replace(/\D/g, "")) || 1 }); inp = refreshSampleActuals(refreshSamplePlan(inp, fresh), fresh); } catch { /* the plan stays as it is */ }
+        }
         if (!String(inp.propertyManager ?? "").trim() && !inp.propertyManagementFirm) inp = { ...inp, ...samplePropertyManager(Number(d.id.replace("sample-deal-", "")) - 1) };
         const q = d.quick ? withSampleCmFeeBasis(d.quick, d.id) : d.quick; // the asset's screening copy follows, by the same rule
         return inp === d.inputs && q === d.quick ? d : { ...d, inputs: inp, ...(q !== d.quick ? { quick: q } : {}) };
@@ -1765,10 +1770,11 @@ export default function Home() {
         const ventureCurve = effectiveCurve(baseCurveRef.current, anchorToLive, live);
         const venRecords = Object.fromEntries(SAMPLE_VENTURE_NAMES.filter((n) => prev[n]).map((n) => { try {
           const withNew = { ...withSampleSetupTerms(prev[n], n), ...sampleVentureFundData(n, dealsNow, prev[n], { todayISO, curve: ventureCurve }) };
-          return [n, fromVersion < 16 ? refreshSampleFundRecords(withNew, sampleVentureFundData(n, dealsNow, withoutSampleRecords(prev[n]), { todayISO, curve: ventureCurve })) : withNew];
+          return [n, fromVersion < 17 ? refreshSampleFundRecords(withNew, sampleVentureFundData(n, dealsNow, withoutSampleRecords(prev[n]), { todayISO, curve: ventureCurve })) : withNew];
         } catch { return [n, prev[n]]; } }));
         let mf = { ...t, ...fundRecords(t) };
-        if (fromVersion < 16) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
+        // 1.1.33 (version 17): and for the figures 1.1.33 redefined (the gross multiple, the value of an asset held at cost, occupancy and WALT in the issued report).
+        if (fromVersion < 17) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
         return { ...prev, ...venRecords, [SAMPLE_FUND_NAME]: { ...mf, ...(failed.length ? {} : { sampleDataVersion: SAMPLE_DATA_VERSION }) } };
       });
       setTimeout(() => saveRef.current?.(), 1500); // after the unsaved-changes check has seen the new data
