@@ -92,7 +92,7 @@ function diff(a, b, p, out) {
   const up = await load(b, old);
   const fresh = await load(b, read("firm-base.json.gz"));
   await b.close();
-  check(up.versionSeen === 16 && fresh.versionSeen === 16 && up.errs.length + fresh.errs.length === 0, `both firms reach sample data version 16 with no page errors (${up.versionSeen}, ${fresh.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""})`);
+  check(up.versionSeen >= 16 && fresh.versionSeen === up.versionSeen && up.errs.length + fresh.errs.length === 0, `both firms reach the current sample data version with no page errors (${up.versionSeen}, ${fresh.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""})`);
 
   const U = new Map(up.rows.map((r) => [`${r.kind}/${r.key}`, r])), F = new Map(fresh.rows.map((r) => [`${r.kind}/${r.key}`, r]));
   const keys = [...F.keys()].filter((k) => /^(deal\/sample-|fund\/|valuation\/)/.test(k));

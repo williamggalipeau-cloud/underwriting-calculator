@@ -74,5 +74,19 @@ for (const d of fund.deals) {
   check(COV.dscrTestOf({ loanCovenants: {} }) === COV.WATCH_DSCR && COV.dscrTestOf({ loanCovenants: { dscr: 1.4 } }) === 1.4, "the risk report watches the covenant, or 1.25x where the loan has none");
 }
 
+// ── C3: a limit the person changed or removed on Model Fund I stays as they left it ──
+{
+  const { sampleFundTermsPatch } = j(R + "/lib/sampleDocTerms.js");
+  const fresh = sampleFundTermsPatch({}).limits ?? [];
+  check(fresh.length > 1, `the sample portfolio has limits from its documents (${fresh.length})`);
+  const changed = fresh.map((l, i) => (i === 0 ? { ...l, value: (Number(l.value) || 0) + 5, max: (Number(l.max) || 0) + 5 } : l)).slice(0, -1); // one changed, one removed
+  const own = { key: "my-internal-limit", label: "My limit", max: 10 };
+  const again = sampleFundTermsPatch({ limits: [...changed, own] }, { keepExisting: true, addMissing: false }).limits;
+  check(JSON.stringify(again) === JSON.stringify([...changed, own]), "a later load leaves the limits exactly as the person has them: the changed one is not put back and the removed one does not return");
+  const first = sampleFundTermsPatch({ limits: [...changed, own] }, { keepExisting: true }).limits;
+  check(JSON.stringify(first.find((l) => l.key === fresh[0].key)) === JSON.stringify(changed[0]) && first.some((l) => l.key === fresh.at(-1).key) && first.some((l) => l.key === own.key), "a fund that has not had the limits yet gets the missing ones, and the changed one is still kept");
+  check(JSON.stringify(sampleFundTermsPatch({ limits: [own] }).limits.map((l) => l.key).sort()) === JSON.stringify([...fresh.map((l) => l.key), own.key].sort()), "a fresh load (not keeping existing) has every sample limit plus the person's own");
+}
+
 console.log(`defs1133: ${pass} passed, ${fail} failed`);
 process.exitCode = fail ? 1 : 0;
