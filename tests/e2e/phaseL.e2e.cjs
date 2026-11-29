@@ -151,7 +151,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const fl = rp.getByTestId("fund-limits");
   check((await fl.getByTestId("limit-row").count()) === 3, "fund limits: the three LPA limits");
   const ltvRow = fl.getByTestId("limit-row").filter({ hasText: "Fund leverage" });
-  check(/Breached/.test(await ltvRow.innerText()) && /LPA \/ PPM §6\.4/.test(await ltvRow.innerText()), `fund LTV breached, with its clause: ${(await ltvRow.innerText()).replace(/\s+/g, " ")}`);
+  check(/Near/.test(await ltvRow.innerText()) && /LPA \/ PPM §6\.4/.test(await ltvRow.innerText()), `fund LTV near its limit, with its clause (1.1.32: the loans are smaller under the holdback rule, so it no longer breaches): ${(await ltvRow.innerText()).replace(/\s+/g, " ")}`);
   check(/Within/.test(await fl.getByTestId("limit-row").filter({ hasText: "Single asset" }).innerText()) && /Review/.test(await fl.getByTestId("limit-row").filter({ hasText: "Permitted property types" }).innerText()), "single asset within; property types to review");
   await fl.getByLabel("Internal limit", { exact: true }).selectOption("hold_years");
   await fl.getByLabel("Internal limit value").fill("4");
