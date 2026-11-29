@@ -136,8 +136,8 @@ Reset links work once and expire after about an hour.
 **Changing your password.** While signed in, open **⋯ → Database and
 people…** and click **Change password** next to "Signed in as …".
 
-**After you sign in** the firm's data opens straight away: there are no
-workspaces to choose (phase Q, 11/22).
+**After you sign in** the firm's data opens straight away: there is
+nothing to choose (phase Q, 11/22).
 - If an owner added you, or invited your email, you get access the first
   time you sign in.
 - If you have no access yet, the app says so. Nothing is created for you;
@@ -211,7 +211,7 @@ automatically.
 - **Sign in first.** Signed out, the app is View only and nothing is saved.
 - **The firm opens on sign-in:** deals, fund terms, valuation marks (a mark
   is the fair value entered for an asset for one quarter), comps
-  and the forward curve. There are no workspaces to open, create or delete.
+  and the forward curve. There is nothing to open, create or delete.
 - **When it saves (1.1.6):** automatically **2 minutes after the first
   change that hasn't been saved yet** (it was about one second before
   1.1.6). Typing more doesn't push the save back. You can save any time
@@ -402,7 +402,7 @@ in the header, next to User manual.
 
 | Tab | What it does |
 |---|---|
-| **Documents** | **Document Library** (user, 11/24; §7.53): every portfolio- and asset-level document and lease across the firm, grouped by portfolio, with filters, counts, upload by type and a **Workflow tab** column (last) linking to where each document is used. **Open** on a row shows its card. Deal and fund documents (§7.28): offering memo, rent roll, T-12, LOI, PSA, final IC memo, acquisition and disposition closing statements, insurance certificates (owner and tenant) and the fund's LPA and PPM. **Review with Claude** makes a prompt for a Claude session with the CREparser Deal Review connector (validators for OM, rent roll, T-12 and LOI; the others are read and checked locally); **Save abstract**; **View abstract** shows each value with its quote, page link and status; **Apply** compares the model with the document field by field (tick and apply; each change logged as from the document; a badge stays on fields not taken). Rent roll: merge or replace units. OM: **New deal from this OM**. IC memo: approved vs current and a conditions checklist. Insurance: **Check coverage** against the tenant's lease. LPA / PPM: fund terms and investment limits. Estoppel, CAM reconciliation and billing: **Check** against the leases and the rent roll (§7.29). The LPA and PPM upload has an **Assign to fund** picker, and each LPA/PPM card can be moved to another fund. Deadlines go to Leases → Critical dates. Owners and editors change; viewers read. |
+| **Documents** | **Document Library** (user, 11/24; §7.53): every portfolio- and asset-level document and lease across the firm, grouped by portfolio, with filters, counts, upload by type and a **Workflow tab** column (last) linking to where each document is used. **Open** on a row shows its card. Deal and fund documents (§7.28): offering memo, rent roll, T-12, LOI, PSA, final IC memo, acquisition and disposition closing statements, insurance certificates (owner and tenant) and the fund's LPA and PPM. **Review with Claude** makes a prompt for a Claude session with the CREparser Deal Review connector (validators for nine types: OM, rent roll, T-12, LOI, loan agreement, appraisal, estoppel, CAM and billing; the others are read and checked locally); **Save abstract**; **View abstract** shows each value with its quote, page link and status; **Apply** compares the model with the document field by field (tick and apply; each change logged as from the document; a badge stays on fields not taken). Rent roll: merge or replace units. OM: **New deal from this OM**. IC memo: approved vs current and a conditions checklist. Insurance: **Check coverage** against the tenant's lease. LPA / PPM: fund terms and investment limits. Estoppel, CAM reconciliation and billing: **Check** against the leases and the rent roll (§7.29). The LPA and PPM upload has an **Assign to fund** picker, and each LPA/PPM card can be moved to another fund. Deadlines go to Leases → Critical dates. Owners and editors change; viewers read. |
 | **Change log** (header button, next to User manual) | Every change to deals, fund terms, capital activity, valuations, comps and the forward curve: when, who (your signed-in email), what, from → to. Filter, search, export to Excel. |
 
 
@@ -453,7 +453,8 @@ itself: when a release adds some, it is added the next time an owner opens
 Baywise, with no clicks (§7.13). The **Sample data (test) ▾** menu is for
 loading or clearing it by hand. It is at the right of the **Setup &
 Maintenance** row (the last button on the Functions bar; under ⋯ until
-1.1.11) and is shown to owners only. Each action has a warning and a
+1.1.11) and is shown to owners only (signed out it shows too, but every
+action is blocked). Each action has a warning and a
 confirm, because it changes the firm's data for everyone and is logged in
 the change log. There are 14:
 
@@ -570,6 +571,12 @@ is listed in the table. Claude also used its built-in tools (reading and editing
 running commands and tests, web search and web fetch), which are not
 connectors. This table is updated with each release.
 
+**Changes to the live database on 11/22 to 11/25.** In those days Claude
+also changed the live database through the Supabase connector: tables were
+created, sample rows were added and three test leases were deleted. The
+owner confirmed on 11/28 that those changes were made at the owner's
+request.
+
 ### Skills loaded while building
 
 | Skill | Purpose |
@@ -614,7 +621,7 @@ These are optional and not wired into the app:
 - **OloLand** (`run_cre_debt_sizing`, `run_cre_stress_test`) — an independent
   check of the Debt and Stress tabs.
 - **Supabase connector** — lets Claude read the database directly: check the
-  setup, list workspaces and members, query the audit log and run the
+  setup, list the firm's members, query the audit log and run the
   security and performance advisors. Add it at claude.ai → Settings →
   Connectors, then start a new Claude session. It acts as your Supabase
   account, so prefer read-only access and ask for changes explicitly.
@@ -666,7 +673,7 @@ repository. Excel files are unzipped with the browser's built-in
 |---|---|---|---|
 | **Pensford forward curve** (pensford.com/forward-curve, Floating tab) | Built-in snapshot, plus **Update from Pensford** to import a newer export (Excel, CSV, or pasted table) | Projected SOFR for each year of the hold (loan interest, cap pricing, sub line interest) | Snapshot as of **11/20/2026**: 121 monthly resets of 1-Month Term SOFR and 30-Day Average SOFR (`lib/forwardCurve.js`). Pensford's data API only serves its own site, so the app can't fetch it live; you download the Excel and import it. |
 | **Pensford cap pricer** (pensford.com/calculators/cap-pricer) | Calibration only | The volatility surface for market-priced caps | Six quotes from 11/21/2026 ($7.3M notional, 30D Avg SOFR, 12–48 months, strikes 3.91% / 4.50% / 5.50%) were used to back out normal vols. The model reproduces all six within 3% (§7.5). |
-| **Supabase** (nydqmigxorahfkfpkjnq.supabase.co) | Sign-in, then saves and opens | Shared workspaces, version history, verified change log | Optional; see §12 |
+| **Supabase** (nydqmigxorahfkfpkjnq.supabase.co) | Sign-in, then saves and opens | Your firm's data, record history, the verified change log, documents | Needed to enter or change data; see §12 |
 | **NY Fed Markets Data API** (markets.newyorkfed.org) | Fetched live when the page opens, and on **Refresh** | Current SOFR and the 30/90/180-day SOFR averages; anchoring the curve to the live 30-day average | Public, free and allows browser requests. If it is unreachable, the app keeps working on the snapshot curve. |
 | **CME SOFR futures via Yahoo Finance** | **Fetch CME** button (optional) | A per-year manual SOFR curve (December 3-month SOFR futures; rate = 100 − price) | Goes through public CORS proxies and may fail; Pensford is the default. |
 | **CoStar** (and Crexi, LoopNet, RCA, broker sheets) | Upload an export on Acquisitions → Comps | Sale comps: $/SF, cap rates, exit cap check | CoStar has no public API. In CoStar, run a Sale Comps search, then Export → Excel. Column names are recognized automatically (§7.14). |
@@ -1232,7 +1239,7 @@ Cost when bought = PV ÷ DF(start)        (forward value at purchase)
 - **Default tests:** min DSCR 1.25×, max LTC 75% and min debt yield 8% are
   on for every Model Fund I asset and for new deals (Deal inputs → Loan
   Sizing Constraints; each can be switched off or changed per asset).
-  Saved workspaces got them once when they opened (`sizingModel`, values
+  Data saved earlier got them once when it opened (`sizingModel`, values
   already entered kept). At these levels LTV (65%) still sets every Fund I
   loan, so loans and returns did not change; the Asset Summary shows the
   cushion to the next test. Deals linked to Underwriter size on LTV
@@ -1507,8 +1514,8 @@ The Net fund and Net LP tiles and the Valuations net LP card show an
 model-only figures for comparison, and its peak, interest and fees cover
 tomorrow onward.
 
-- **Saving:** entries are stored with the fund's terms and saved with the
-  workspace.
+- **Saving:** entries are stored with the fund's terms and saved with
+  your firm's data.
 - **Not modeled:** recycling of returned capital.
 
 ### 7.13 Sample portfolio (`lib/samplePortfolio.js`)
@@ -1882,8 +1889,8 @@ Cash yield on equity NAV = trailing-12-month distributions ÷ equity NAV
   first, then the computed values, including the change from the prior
   quarter in $ and % and the exit cap) and the fund-by-quarter table (with
   the change in gross asset value).
-- Marks are saved with the workspace and included in Export / Import
-  workspace.
+- Marks are saved with your firm's data and included in Download backup /
+  Restore from backup.
 
 ### 7.16 Asset Summary (`lib/assetSummary.js`)
 
@@ -2208,7 +2215,7 @@ separate, optional **NAICS** column.
 - **Sample tenants:** generated sample units named "Tenant 001", … were
   given fictional businesses with SIC codes (names like "Summit Cabinet
   Works"); every other tenant with a business got the suggested code.
-  Saved workspaces get this once when they open (`sicModel`), saved as a new
+  Data saved earlier gets this once when it opens (`sicModel`), saved as a new
   version. Lease abstracts record the tenant's business and SIC code from
   the permitted-use clause (Leases tab).
 
@@ -2440,50 +2447,50 @@ Field statuses: **Found** (quoted), **Calculated** (arithmetic shown),
 **Unclear** (the ambiguous clause is quoted), **Not in lease** (no relevant
 clause anywhere).
 
-**Pilot.** The Mill Creek Business Park sample lease with its first
-amendment (`docs/sample-leases/07…` and `07a…`) was abstracted this way and
-validated by the connector (67 fields, 12 rent periods, 10 critical dates,
-6 risk flags; draft b8158a5a…). The result is in
-`docs/sample-leases/abstracts/07-mill-creek-snohomish-brewing.json`: paste
-it into **Save abstract** after uploading those two PDFs to Mill Creek to
-see a finished abstract.
+**Pilot.** The first lease abstracted this way was an earlier Mill Creek
+Business Park sample lease with its first amendment, validated by the
+connector on 11/22/2026 (67 fields, 12 rent periods, 10 critical dates, 6
+risk flags; draft b8158a5a…). That lease was replaced in 1.1.13; it and its
+abstract are kept for the tests in
+`tests/fixtures/sample-leases/abstracts/07-mill-creek-snohomish-brewing.json`.
 
-**Sample abstracts.** Validated abstracts of eleven sample leases are in
-`docs/sample-leases/abstracts/`, one JSON file per lease, each with its
-connector draft id in `app.draft_id`:
+**Sample leases and abstracts (rewritten in 1.1.13).** The twelve sample
+leases in `docs/sample-leases/` each have an abstract in
+`docs/sample-leases/abstracts/`, one JSON file per lease. The nine Model
+Fund I leases are written from the fund: each is for the tenant of Unit 005
+on its asset's rent roll, with that unit's SF, lease type, dates, rent and
+escalation, so the lease and the app agree (the tie-out test checks it).
+Their abstracts are built from the lease text by
+`scripts/sample-leases/build_fund.py` and are **not** validated by the
+connector (the badge reads "Not validated"). The three test-scenario leases
+are the earlier ones, and their abstracts were validated by the connector
+(each has its draft id in `app.draft_id`).
 
-| File | Asset | Tenant | Notable terms |
-|---|---|---|---|
-| 02-airport-flex… | Airport Flex Park | Desert Aero Parts | Personal guaranty (12 months' rent); exclusive on aircraft parts sales in Building B; renewal notice by 8/29/2027 |
-| 03-route-9… | Route 9 Small Bay | Cascade Cabinet Works | Expires 5/31/2027; renewal notice due 11/30/2026 |
-| 04-harbor-light… | Harbor Light Industrial | Portside Marine Electric | With the first amendment: Suite 212 added 9/1/2025 (3,400 RSF total, 9.44% share); $8,800 allowance request deadline 6/30/2026 passed; battery storage up to 2,000 lb |
-| 05-ridgeway… | Ridgeway Trade Center | Lone Star HVAC Supply | Tenant termination right (effective 7/31/2027, notice by 1/31/2027); ROFO on Suite 310 |
-| 06-canal-street… | Canal Street Workshops | Bayou Fabrication Studio | Gross lease; personal guaranty |
-| 07-mill-creek… | Mill Creek Business Park | Snohomish Brewing Equipment | With the first amendment: extended to 3/31/2032, renewal option deleted |
-| 08-southpoint… | Southpoint Flex | Sunrise Solar Installers | Lithium battery storage; outside storage yard |
-| 09-granite-ave… | Granite Ave Industrial | Granite State Signs & Graphics | Landlord relocation right; 2 months' free rent |
-| 12-eastside… | Eastside Distribution Hub | Inland Northwest Grocery | 10-year term; ROFR on Dock Suite E |
-| 13-northgate… | Northgate Flex Center | Hill Country Robotics | Termination right and Suite 160 expansion option (both by 1/31/2027); 3 months' free rent |
-| 14-riverside… | Riverside Commerce Park | Citrus Belt Logistics | Landlord relocation right; 200% holdover |
+| File | Asset | Tenant | Premises | Term | Year-1 rent | Notes |
+|---|---|---|---|---|---|---|
+| 02-airport-flex-park… | Airport Flex Park | Blue Mesa Fulfillment | Unit 005, 2,000 SF | 5/1/2022 to 4/30/2027 | $17.94/SF, NNN | |
+| 03-route-9-small-bay… | Route 9 Small Bay | Sierra Coffee Roasters | Unit 005, 2,300 SF | 3/17/2022 to 3/16/2027 | $15.64/SF, NNN | |
+| 04-harbor-light-industrial… | Harbor Light Industrial | Copper Canyon Tile & Stone | Unit 005, 2,250 SF | 5/31/2022 to 5/30/2027 | $17.19/SF, NNN | With a first amendment (notices; no economic change) |
+| 05-ridgeway-trade-center… | Ridgeway Trade Center | Riverbend Flooring | Unit 005, 2,000 SF | 8/16/2022 to 8/15/2027 | $15.52/SF, NNN | |
+| 06-canal-street-workshops… | Canal Street Workshops | Prairie Glass & Glazing | Unit 005, 2,000 SF | 3/16/2023 to 3/15/2028 | $18.06/SF, NNN | |
+| 07-mill-creek-business-park… | Mill Creek Business Park | Harbor Precision Machining | Unit 005, 2,250 SF | 7/15/2022 to 7/14/2027 | $15.90/SF, NNN | With a first amendment (notices; no economic change) |
+| 08-southpoint-flex… | Southpoint Flex | Desert Sky Print Shop | Unit 005, 2,100 SF | 10/31/2024 to 10/30/2027 | $16.99/SF, NNN | |
+| 09-granite-ave-industrial… | Granite Ave Industrial | Granite Courier | Unit 005, 2,150 SF | 1/16/2023 to 1/15/2028 | $17.76/SF, NNN | |
+| 10-lakeshore-service-center… | Lakeshore Service Center | Bayline Auto Parts | Unit 005, 2,200 SF | 11/14/2022 to 11/13/2027 | $15.66/SF, NNN | With a first amendment (notices; no economic change) |
+| 12-eastside… | Eastside Distribution Hub | Inland Northwest Grocery Distributors LLC | Dock Suite D, 12,000 RSF | 7/1/2024 to 6/30/2034 | $8.40/SF, NNN | Connector-validated; right of first refusal on Dock Suite E |
+| 13-northgate… | Northgate Flex Center | Hill Country Robotics Inc. | Suite 150, 1,750 RSF | 8/1/2025 to 10/31/2028 | $19.50/SF, modified gross | Connector-validated; tenant early termination right; expansion option on Suite 160 |
+| 14-riverside… | Riverside Commerce Park | Citrus Belt Logistics | Building A, Suite 400, 4,000 RSF | 12/1/2023 to 11/30/2028 | $13.20/SF, NNN | Connector-validated; landlord relocation right |
 
-Each draft is produced by `scripts/sample-leases/abstract_all.py` (all 67
-template fields, rent schedule, critical dates and risk flags, with every
-quote checked against the PDF text) and then validated by the connector.
-Where the PDF's rent table splits a date across cells (free-rent rows), the
-row's dates are recorded as calculated from the Commencement Date. All 12
-are validated, including Lakeshore (10 with its first amendment, which
-deletes the early termination right, adds one five-year renewal option at
-95% of market and abates rent for February and March 2025; SIC 7538), and
-all 12 are attached to their leases in the Model Fund I workspace (11/22).
-To use one elsewhere, upload that lease's PDF on the asset's Leases tab and
-paste the JSON into **Save abstract**.
+Every abstract has all 67 template fields, a rent schedule, critical dates
+and risk flags. The nine Model Fund I leases and their abstracts load with
+the sample documents (§7.58); to use any of the twelve elsewhere, upload that lease's
+PDF on the asset's Leases tab and paste the JSON into **Save abstract**.
 
-The sample leases' tenants and suites are not on the generated rent rolls
-(for example, Desert Aero Parts' Building B, Suite 104 is not a unit at Airport
-Flex Park). Attaching an abstract does not change the Rent Roll; the tenant
+The nine Model Fund I tenants are on the rent rolls, so their leases match
+their units. The three test-scenario tenants are not on the generated rent
+rolls. Attaching an abstract does not change the Rent Roll; a tenant
 reaches the rent roll only when you apply the lease (§7.25), replacing a
-unit or adding a new one. That is your choice to make: nothing was applied
-to your firm's live data.
+unit or adding a new one. That is your choice to make.
 
 ### 7.25 Applying abstracts to the rent roll (`lib/leaseApply.js`)
 
@@ -2640,13 +2647,20 @@ with value, status, clause and quotes), `critical_dates`, and per type a
 list: `units` (rent roll), `policies` (insurance), `limits` (LPA / PPM),
 `conditions` (IC memo).
 
-**Checks.** OM, rent roll, T-12 and LOI can be validated by the CREparser
-connector (`om_validate`, `rentroll_validate`, `t12_validate`,
-`loi_validate`; the prompt forbids the `*_show` tools so no free documents
-are used). The other types have no validator. Every abstract is also
+**Checks.** Nine document types can be validated by the CREparser Deal
+Review connector: OM, rent roll, T-12, LOI, loan agreement, appraisal,
+tenant estoppel, CAM reconciliation and tenant billing (`om_validate`,
+`rentroll_validate`, `t12_validate`, `loi_validate`,
+`loan_validate_abstract`, `appraisal_validate`, `estoppel_validate`,
+`cam_validate`, `billing_validate`; the prompt forbids the `*_show` tools so
+no free documents are used). A sale's offer letter uses the LOI validator.
+The other types (PSA, IC memo, closing statements, insurance certificate,
+rate cap confirmation, LPA, PPM, JVA, SMA and the rest) have no validator. Every abstract is also
 checked in the app: each figure and date in a found value must appear in
 its quote ("checked locally"; problems listed in the viewer). The badge
-reads "✓ Validated by the connector" or "Not connector-validated".
+reads "✓ Marked validated by the Claude session" (the abstract says the
+connector validated it; the app can't check that itself) or "Not
+connector-validated".
 
 **What each type applies** (field → model):
 
@@ -2662,7 +2676,7 @@ reads "✓ Validated by the connector" or "Not connector-validated".
 | Closing statement (disposition) | `realizedSalePrice` and `realizedSellingCosts` replace the modelled exit value and selling costs (§7.7); hold = whole years from acquisition to the sale; sale date, loan payoff and net proceeds recorded. |
 | Loan agreement / rate cap confirmation / appraisal | See below. |
 | Insurance certificate | Owner or tenant (linked to the lease). **Check coverage**: policies lapsed or expiring within 60 days; for a tenant, the lease's requirements (general liability per occurrence and aggregate, umbrella, auto, pollution, workers' comp, additional insured, waiver of subrogation, read from the lease abstract) against the certificate. Expiry dates go to critical dates (amber 60 days before, red when lapsed). Loan insurance covenants come with phase F. |
-| LPA / PPM | Fund terms: commitments, GP commitment, management fee, preferred return, catch-up, investment period, term, extensions and their length, sub line size. Investment limits (single investment, tenant, state, metro, property types, non-core, fund and asset leverage, hold, other), each with its clause and quote, stored in the fund's `limits` (phase L checks actual vs limit). Also shown in **New fund / Edit all terms** (LPA / PPM panel: upload, then **Use** each term or limit). |
+| LPA / PPM | Fund terms: commitments, GP commitment, management fee, preferred return, catch-up, investment period, term, extensions and their length, sub line size. Investment limits (single investment, tenant, state, metro, property types, non-core, fund and asset leverage, hold, other), each with its clause and quote, stored in the fund's `limits` (phase L checks actual vs limit). Also shown in **New Portfolio Setup / Edit all terms** (LPA / PPM panel: upload, then **Use** each term or limit). |
 
 **Loan agreement** (the CREparser connector's check for it is
 `loan_validate_abstract`; the sample one is not connector-validated): loan amount → `loanAmountActual` (the engine
@@ -3275,8 +3289,9 @@ changes nothing and saves nothing.
   reopen on the portfolio you last worked on, on any computer. Signed out,
   this browser remembers it. A fund that no longer exists falls back to All
   portfolios.
-- **Edit asset…**, **Edit Portfolio…** and the Documents tab still list every
-  asset and fund, so nothing is out of reach.
+- **Edit asset…** and **Edit Portfolio…** (Setup & Maintenance) list the
+  chosen portfolio's assets and that portfolio only; choose **All
+  portfolios** to reach the rest.
 
 ### 7.41 Revert, restore and recently deleted (`lib/revert.js`)
 
@@ -3298,6 +3313,8 @@ On the **Change log** tab (working log or the database's verified log):
 - **Recently deleted** lists deals, saved copies and funds that were deleted
   (they are kept in the database, marked deleted), with when and by whom.
   **Restore** brings one back exactly as it was when deleted.
+
+<a id="742-dashboard-libhomejs-componentshomejsx-phase-z"></a>
 
 ### 7.42 Home (`lib/home.js`, `components/Home.jsx`, phase Z)
 
@@ -3824,7 +3841,8 @@ fund's record.
 
 ### 7.48 Research: Comps and Third-Party (`lib/research.js`, 11/24)
 
-**Acquisitions → Research** has two sections, switched at the top right:
+**Acquisitions → Comps** (the tab was named Research for part of 11/24) has
+two sections, switched at the top right:
 **Acquisition Comps** (called Sales Comps before 1.1.16) and Third-Party.
 These comps are the asset's acquisition set; a sale's own comps are kept on
 the sale (§7.65).
@@ -3847,7 +3865,7 @@ data (§7.47) never copies onto an asset.
 | Type | Market report · Appraisal · Broker opinion of value · Rent survey · Environmental (Phase I / II) · Property condition report · Tenant credit report · Zoning / entitlement report · Other |
 | Title, provider, report date | e.g. "Q3 industrial market report", the broker or appraiser, the report's date. With a PDF and no title, the file name is used |
 | Link | Optional; only http:// and https:// links are accepted |
-| PDF | Optional (signed in to the firm workspace). Stored with the asset's documents, filed as Other with the title "[research:…] file name", so it is also in Library → Documents |
+| PDF | Optional (signed in). Stored with the asset's documents, filed as Other with the title "[research:…] file name", so it is also in Library → Documents |
 | Assumptions it supports | Market rent · Rent growth · Vacancy / downtime · Exit cap rate · Purchase price / value · Capital / repairs · Tenant credit · Other |
 | Key figures, summary | The numbers taken from the report and how they were used |
 
@@ -4426,6 +4444,8 @@ Also in 1.1.2: an occupancy, rent or WALT goal counts as missed only when it's
 short at the precision shown, so the Watch List no longer lists "Rent
 $42.49/SF vs $42.49/SF".
 
+<a id="761-acquisitions-flow-the-screeners-pipeline-deal-dropdown-libscreenerpickerjs-version-116"></a>
+
 ### 7.61 Acquisitions flow: the Underwriter's Pipeline Deal dropdown (`lib/screenerPicker.js`, version 1.1.6)
 
 The **Underwriter**'s **Pipeline Deal** dropdown reads **Acquisitions →
@@ -4694,7 +4714,7 @@ year in progress, or year 1 for a deal not yet bought.
   payment.
 
 **Two sets of sales comps per asset** (user, 11/27).
-- **Acquisition set:** the asset's comps in Research → Acquisition Comps
+- **Acquisition set:** the asset's comps in Acquisitions → Comps → Acquisition Comps
   (`inputs.salesComps`), as before.
 - **Disposition set:** each sale's own comps (`sale.comps`), in its card in
   Dispositions → Assets for Sale. A sale starts with none.
@@ -5131,74 +5151,111 @@ units, its default, and what it means.
 
 ### 11.0 Where data is stored
 
-The app's data is one **workspace**: a JSON object holding deals, funds,
-comps, valuations, settings and the browser change log (§11.1–11.11). It is
-stored in the database; the only other copies are exports you download:
+Your firm's data is stored in the database **record by record** (since
+11/22, phase Q): one row of the `firm_records` table for each asset, each
+saved copy, each portfolio, each asset's valuation marks, and one row for
+the firm's settings. Before that it was one file per firm (the `data` column
+of the `workspaces` table); that old copy is still there, untouched since
+the move, and is not what the app reads.
 
 | Location | What it holds | When it's written |
 |---|---|---|
-| **Supabase database** (project `nydqmigxorahfkfpkjnq`) | `workspaces.data`: the current workspace JSON. `workspace_versions.data`: every earlier version. `audit_log`: the verified change log. Members and invites (§11.13). | About 20 seconds after the last change, on **Save changes**, and on leaving the page |
-| **Download backup** file | A copy of all the firm's data (JSON) | When you click Download backup (and automatically before a restore) |
-| **Browser storage** | Only the sign-in session (`sb-nydqmigxorahfkfpkjnq-auth-token`). No workspace data. Data saved there by earlier versions of the app is moved to the database on sign-in and then deleted. | On sign-in; removed on sign-out |
-| **Import files** (rent roll, fund terms, comps, marks, capital activity, Pensford curve) | Read once; contents copied into the workspace | — |
+| **Supabase database** (project `nydqmigxorahfkfpkjnq`) | `firm_records`: the firm's data, one row per record. `firm_record_versions`: every earlier version of each record. `audit_log`: the verified change log. Members and invites. Documents, leases and tenant credit rows, with their files in three private file stores (§11.13, §12.4). | Automatically 2 minutes after the first unsaved change, on **Save changes**, and when you hide or close the browser tab. Only the records that changed are written |
+| **Download backup** file | A copy of all the firm's data as one JSON file | When you click Download backup (and automatically before a restore) |
+| **Browser storage** | The sign-in session (`sb-nydqmigxorahfkfpkjnq-auth-token`) and which asset was last on screen. None of the firm's data. Data left there by early versions of the app is cleared on sign-in. | On sign-in; the session is removed on sign-out |
+| **Import files** (rent roll, fund terms, comps, marks, capital activity, Pensford curve) | Read once; contents copied into the firm's data | — |
 | **Not stored anywhere** | Live NY Fed rates, calculated results (§11.12), snapshots of open deals | Recalculated on every load or change |
 
-**Reading the "Stored at" column (§11.1–11.11).** Paths are inside the
-workspace JSON, which is the `data` column of the `workspaces` table:
-- `deals[]` means "in each deal".
-- `funds["Fund name"]` means "under that fund's name".
-- `valuations["deal id"]["quarter end"]` means "under the deal's id, then
-  the quarter-end date".
+**The records.** Each row of `firm_records` has a `kind`, a `key` and the
+record itself in `data`:
 
-In Supabase SQL a path is written with `->` for each step:
+| `kind` | `key` | `data` holds | In the "Stored at" column below |
+|---|---|---|---|
+| `deal` | the deal's id | one open deal (§11.2) | paths starting `deals[]` |
+| `saved_deal` | the deal's id | one saved copy (§11.6) | paths starting `savedDeals[]` |
+| `fund` | the portfolio's name | its terms, with capital activity (§11.7, §11.8) | paths starting `funds["Fund name"]` |
+| `valuation` | the deal's id | that asset's marks, by quarter end (§11.9) | paths starting `valuations["deal id"]` |
+| `settings` | `main` | everything else: comps, market data and benchmarks (`comps`), the pipeline (`pipeline`), GP partners (`gpPartners`), the forward curve (`baseCurve`, `anchorToLive`) | every other path |
+| `local_log` | `main` | the working change log as it stood at the move; read, never re-saved (§7.17) | `auditLog` |
+
+**Reading the "Stored at" column (§11.1–11.11).** A path is where the field
+sits when the records are put together, which is also its place in a
+Download backup file:
+- `deals[].inputs.exitCapRatePct` means "in each deal, under `inputs`". In
+  the database it is `data -> 'inputs' ->> 'exitCapRatePct'` on the row with
+  `kind = 'deal'` and the deal's id as `key`.
+- `funds["Fund name"].targetEquity` is `data ->> 'targetEquity'` on the row
+  with `kind = 'fund'` and the portfolio's name as `key`.
+- `valuations["deal id"]["quarter end"]` is `data -> '2026-06-30'` on the
+  row with `kind = 'valuation'` and the deal's id as `key`.
+- Anything else (`comps…`, `pipeline…`, `gpPartners…`, `baseCurve…`) is
+  inside `data` on the one `settings` row.
+
+In Supabase SQL a path is written with `->` for each step (`->>` for the
+last step when you want plain text):
 
 ```sql
--- Model Fund I's commitments, and each deal's exit cap, in the current version
-select data -> 'funds' -> 'Model Fund I' ->> 'targetEquity' as commitments
-from workspaces where name = 'Model Fund I';
+-- Model Fund I's commitments
+select data ->> 'targetEquity' as commitments
+from firm_records
+where workspace_id = (select id from workspaces where storage = 'records' and not archived)
+  and kind = 'fund' and key = 'Model Fund I' and not deleted;
 
-select d -> 'inputs' ->> 'propertyName' as deal, d -> 'quick' ->> 'exitCapPct' as exit_cap
-from workspaces, jsonb_array_elements(data -> 'deals') d
-where name = 'Model Fund I';
+-- Each asset, its portfolio and its exit cap
+select key as deal_id,
+       data -> 'inputs' ->> 'propertyName'   as asset,
+       data -> 'inputs' ->> 'fundName'       as portfolio,
+       data -> 'inputs' ->> 'exitCapRatePct' as exit_cap
+from firm_records
+where workspace_id = (select id from workspaces where storage = 'records' and not archived)
+  and kind = 'deal' and not deleted
+order by sort;
 ```
 
-Earlier versions use the same paths in `workspace_versions.data`.
-Database-level columns (`id`, `version`, who saved and when) are in §11.13.
+A record removed in the app stays in the table with `deleted = true`, so
+add `not deleted` to see what the app shows. Earlier versions of a record
+use the same paths in `firm_record_versions.data`. The other columns of
+both tables (`version`, who saved and when) are in §11.13.
 
 ### 11.1 Workspace (`workspaces.data` in Supabase; also exports)
 
-The workspace JSON. In Supabase it's the `data` column of `workspaces`
-(current version) and `workspace_versions` (earlier versions). Exported
-files hold the same object.
+This is the firm's data put together as one object: what the app holds in
+memory, and what a **Download backup** file contains. (The section keeps its
+old name so links to it still work; "workspace" was the old word for your
+firm's data, and `workspaces.data` was where the whole object used to be
+saved.) In the database each top-level field below now lives in the record
+named in §11.0.
 
-| Field | Stored at (`workspaces.data`) | Type | Meaning |
+| Field | Stored at (path, §11.0) | Type | Meaning |
 |---|---|---|---|
 | `v` | `v` | number | Format version (1) |
 | `app` | `app` | text | `"industrial-uw"` (files written by the app) |
 | `savedAt` / `exportedAt` | `savedAt`<br>`exportedAt` | date-time | When it was saved / exported |
-| `deals` | `deals` | list of Deal (§11.2) | Open deals: the tabs in the left panel |
-| `savedDeals` | `savedDeals` | list of Deal snapshot (§11.6) | Fixed copies added with **Add to Fund** |
-| `funds` | `funds` | map: fund name → Fund terms (§11.7) | Fund terms, including capital activity |
+| `deals` | `deals` | list of Deal (§11.2) | Open deals: the assets and deals in the Asset dropdown (one `deal` record each) |
+| `savedDeals` | `savedDeals` | list of Deal snapshot (§11.6) | Fixed copies added with **Add to Fund** (one `saved_deal` record each) |
+| `funds` | `funds` | map: fund name → Fund terms (§11.7) | Portfolio terms, including capital activity (one `fund` record each) |
 | `baseCurve` | `baseCurve` | Forward curve (§11.11) | Imported Pensford curve (before live anchoring) |
 | `anchorToLive` | `anchorToLive` | yes / no | Shift the curve to today's NY Fed 30-day average SOFR |
-| `activeDealId` | `activeDealId` | text | The deal open in the left panel |
-| `comps` | `comps` | Sales comps (§11.10) | Comps and their settings |
-| `auditLog` | `auditLog` | list of Change (§7.17) | The browser change log: `id`, `at`, `user`, `area`, `item`, `field`, `path`, `from`, `to`, `note`. The verified log is the `audit_log` table (§11.13). |
-| `valuations` | `valuations` | map: deal id → quarter end → Mark (§11.9) | Fair value marks |
+| `activeDealId` | `activeDealId` | text | The asset on screen. In backup files only: it is kept per browser, not saved with the firm's data |
+| `comps` | `comps` | Sales comps (§11.10) | Comps and their settings. Also holds `comps.market` (Market Data: `submarkets`, `stats`, `mapping`; §7.47), `comps.benchmarks` (Benchmarking uploads: `index`, `monthly`, `vintage`; §7.50) and `comps.actionsDone` (Home: the actions marked Completed, by whom and when; §7.42) |
+| `pipeline` | `pipeline` | `{ deals: [...], mappings: { [source]: column mapping } }` | Acquisitions → Pipeline (§7.35). Each deal: `id`, `name`, `address`, `city`, `state`, `market`, `sf`, `askingPrice`, `noi`, `capRatePct`, `seller`, `source`, `stage` (`watching`, `screening`, `loi`, `psa`, `closed`, `passed`), `stageDate`, `probabilityPct`, `targetFund`, `owner`, `nextStep`, `nextDate`, `expectedClose`, `dateAdded`, `passReason`, `notes`, the contract dates (`psaDate`, `depositDue`, `hardDate`, `ddStart`, `ddDeadline`, `loanClosing`), `omDocId` (the offering memo it came from) and `dealId` (its Underwriter deal once screened) |
+| `auditLog` | `auditLog` | list of Change (§7.17) | The working change log: `id`, `at`, `user`, `area`, `item`, `field`, `path`, `from`, `to`, `note`. In backup files; in the database only as the `local_log` record (§7.17). The verified log is the `audit_log` table (§11.13). |
+| `valuations` | `valuations` | map: deal id → quarter end → Mark (§11.9) | Fair value marks (one `valuation` record per asset) |
 | `gpPartners` | `gpPartners` (settings record) | `{ partners: [{ id, name, addedBy, addedAt }], agreements: [{ id, partnerId, portfolio, dealId, capitalPct, gpSideSharePct, effective, docId, fileName, source, status, checkedBy, checkedAt, quotes }] }` | Finance → GP Partners (1.1.10, §7.64). Saved agreements also set the fund terms' `gpParties` (an outside partner as `{ who: "external", partnerId, name, capitalPct, promotePct, terms: [{ effective, dealId, capitalPct, gpSideSharePct }] }`) |
 
 ### 11.2 Deal
 
-| Field | Stored at (`workspaces.data`) | Type | Meaning |
+| Field | Stored at (path, §11.0) | Type | Meaning |
 |---|---|---|---|
 | `id` | `deals[].id` | text | Unique id (`deal-1`, `sample-deal-1` … `sample-deal-9`, or generated) |
 | `linked` | `deals[].linked` | yes / no | Underwriter drives every tab (§7.3) |
+| `pipelineId` | `deals[].pipelineId` | text | The Pipeline deal this Underwriter deal was screened from (§7.61) |
 | `quick` | `deals[].quick` | Underwriter inputs (§11.3) | The deal's Underwriter inputs |
 | `inputs` | `deals[].inputs` | Full-model inputs (§11.4) | Inputs to the full engine. For linked deals, rebuilt from `quick`. |
 
 ### 11.3 Underwriter inputs (`quick`)
 
-| Field | Stored at (`workspaces.data`) | Units | Default | Meaning |
+| Field | Stored at (path, §11.0) | Units | Default | Meaning |
 |---|---|---|---|---|
 | `propertyType` | `deals[].quick.propertyType` | text | Light industrial | Label only |
 | `purchasePrice` | `deals[].quick.purchasePrice` | $ | 10,000,000 | Purchase price |
@@ -5242,7 +5299,7 @@ Fields set from Underwriter on linked deals are marked **Q**.
 
 **Property and fund:**
 
-| Field | Stored at (`workspaces.data`) | Units | Default | Meaning |
+| Field | Stored at (path, §11.0) | Units | Default | Meaning |
 |---|---|---|---|---|
 | `propertyName` | `deals[].inputs.propertyName` | text | | Deal name shown everywhere |
 | `fundName` | `deals[].inputs.fundName` | text | | Fund the deal belongs to (matched ignoring capitals and spaces; §2) |
@@ -5255,7 +5312,7 @@ Fields set from Underwriter on linked deals are marked **Q**.
 
 **NOI source:**
 
-| Field | Stored at (`workspaces.data`) | Units | Default | Meaning |
+| Field | Stored at (path, §11.0) | Units | Default | Meaning |
 |---|---|---|---|---|
 | `noiOverrideEnabled` **Q** | `deals[].inputs.noiOverrideEnabled` | yes / no | no | Direct NOI (yes) instead of the rent roll |
 | `noiYear1` **Q** | `deals[].inputs.noiYear1` | $ | | Year-1 NOI before PM (direct NOI) |
@@ -5272,7 +5329,7 @@ Fields set from Underwriter on linked deals are marked **Q**.
 
 **Rent roll and operations** (used when direct NOI is off):
 
-| Field | Stored at (`workspaces.data`) | Units | Default | Meaning |
+| Field | Stored at (path, §11.0) | Units | Default | Meaning |
 |---|---|---|---|---|
 | `leaseType` | `deals[].inputs.leaseType` | NNN / MG / Gross | NNN | Who pays expenses (§7.1) |
 | `rentPerSF` | `deals[].inputs.rentPerSF` | $/SF / yr | 14.00 | Market rent |
@@ -5298,7 +5355,7 @@ Fields set from Underwriter on linked deals are marked **Q**.
 
 **Debt:**
 
-| Field | Stored at (`workspaces.data`) | Units | Default | Meaning |
+| Field | Stored at (path, §11.0) | Units | Default | Meaning |
 |---|---|---|---|---|
 | `ltvPct` **Q** | `deals[].inputs.ltvPct` | % of price | 65 | LTV sizing |
 | `loanSizingConstraints` | `deals[].inputs.loanSizingConstraints` | | on: 1.25× DSCR, 75% LTC, 8% debt yield | `minDSCR…`, `maxLTCPct…`, `minDebtYieldPct…`, each with an `…Enabled` switch (§7.6) |
@@ -5323,7 +5380,7 @@ Fields set from Underwriter on linked deals are marked **Q**.
 
 **Exit and deal waterfall:**
 
-| Field | Stored at (`workspaces.data`) | Units | Default | Meaning |
+| Field | Stored at (path, §11.0) | Units | Default | Meaning |
 |---|---|---|---|---|
 | `holdPeriodYears` **Q** | `deals[].inputs.holdPeriodYears` | years | 4 | Hold period |
 | `exitCapRatePct` **Q** | `deals[].inputs.exitCapRatePct` | % | 6.75 | Exit cap rate |
@@ -5331,13 +5388,34 @@ Fields set from Underwriter on linked deals are marked **Q**.
 | `customDispositionItems` | `deals[].inputs.customDispositionItems` | `{label, basis, value}` | [] | Extra sale costs; `basis` `pct` of exit value or fixed $ |
 | `waterfallEnabled`, `waterfall` | `deals[].inputs.waterfallEnabled`<br>`deals[].inputs.waterfall` | | on | Deal-level LP/GP: `lpEquityPct`, `preferredReturnPct`, `catchUpGpPct`, `tiers` (§7.8) |
 
+**More asset fields** (added since 1.0; each is on the asset, so it saves
+and logs with it):
+
+| Field | Stored at (path, §11.0) | Meaning |
+|---|---|---|
+| `zip` | `deals[].inputs.zip` | ZIP code (Location) |
+| `assetManager`, `leasingManager` | `deals[].inputs.assetManager`<br>`deals[].inputs.leasingManager` | The asset manager (the Owner on Home when an item has none of its own) and the leasing manager (the default for the asset's vacant units) |
+| `propertyManager`, `propertyManagementFirm` | `deals[].inputs.propertyManager`<br>`deals[].inputs.propertyManagementFirm` | The property manager (person) and `{ type, name }`: `sponsor` (this firm) or `third` (a servicer, named). Since 1.1.19 the type decides who is paid the asset's property management fee (§7.42) |
+| `extensionNoticeDays` | `deals[].inputs.extensionNoticeDays` | **Ext. Notice** on Debt: days before maturity an extension notice is due (60 when not set) |
+| `sellingCostsPct` | `deals[].inputs.sellingCostsPct` | Total selling costs, % of the sale price (set from the Underwriter's sale cost %) |
+| `capProviders` | `deals[].inputs.capProviders` | Rate cap providers: hold year the cap is bought for (`"1"`, …) → the institution's name (risk report) |
+| `envRisk` | `deals[].inputs.envRisk` | Environmental and climate entries for the risk report: `phase1Date`, `floodZone`, `wildfire`, `heat` and others |
+| `tiFacility`, `tiPlanned` | `deals[].inputs.tiFacility`<br>`deals[].inputs.tiPlanned` | TI funding for the risk report: the facility `{ psf, minDscr, minDebtYieldPct, availableUntil }` and planned TI / leasing costs `[{ date, amount, note }]` |
+| `site` | `deals[].inputs.site` | Location and site facts (§7.66) |
+| `submarketId` | `deals[].inputs.submarketId` | The Market Data submarket the asset is tagged to (§7.47) |
+| `salesComps` | `deals[].inputs.salesComps` | The asset's own acquisition comps, same shape as §11.10 (§7.48) |
+| `research` | `deals[].inputs.research` | Third-party research items: `id`, `type`, `title`, `provider`, `date`, a link (`url`) or a document (`docId`), and a summary (§7.48) |
+| `dispositions` | `deals[].inputs.dispositions` | The asset's sales: `id`, `scope` (whole asset or units), `unitIds`, `reason`, `targetPrice`, `targetCapPct`, `targetClose`, `stage`, broker opinions (`bovs`), offers and the closing (§7.43) |
+| `propertyMgmt` | `deals[].inputs.propertyMgmt` | Property Management rows: `parcels` and `bills` (taxes), `policies` (insurance), `items` (property condition), `contracts` (§7.46) |
+| `sampleVenture` | `deals[].inputs.sampleVenture` | `true` on the assets of the sample joint venture and separate account |
+
 ### 11.5 Unit (rent roll row)
 
 **Unit Roll → Import CSV / Excel** reads these columns (a `.csv` or
 `.xlsx` file). The template's header is listed first; names in brackets are
 also accepted (case, spaces and symbols ignored).
 
-| Field | Stored at (`workspaces.data`) | CSV column | Units | Default | Meaning |
+| Field | Stored at (path, §11.0) | CSV column | Units | Default | Meaning |
 |---|---|---|---|---|---|
 | `name` | `deals[].inputs.units[].name` | unit [unitname, name, suite] | text | row no. | Unit / suite |
 | `squareFeet` | `deals[].inputs.units[].squareFeet` | **sf** [squarefeet, sqft, size] | SF | required | Unit size (rows without SF are skipped) |
@@ -5363,7 +5441,7 @@ also accepted (case, spaces and symbols ignored).
 **Lease fields** (Unit Roll → ▸ Lease details, or the import). All optional;
 reference data except lease end, which sets months remaining (§7.19).
 
-| Field | Stored at (`workspaces.data`) | Column | Units | Meaning |
+| Field | Stored at (path, §11.0) | Column | Units | Meaning |
 |---|---|---|---|---|
 | `leaseStart` | `deals[].inputs.units[].leaseStart` | Lease start [start, commencement] | date | Lease commencement |
 | `leaseEnd` | `deals[].inputs.units[].leaseEnd` | Lease end [expiration, expires, end] | date | Lease expiration; sets `monthsRemaining` |
@@ -5396,10 +5474,19 @@ reference data except lease end, which sets months remaining (§7.19).
 | `loanCovenants` | `{ dscr, debtYieldPct, ltvPct, testing, cure }` |
 | `businessPlan` | `{ revisions: [{ n, at, by, note, reason, changes, plan, budget, model }], actuals: { "YYYY-MM": lines }, actualsSource, comments: { "<period>|<line>": text }, thresholdPct }` (§7.30) |
 | `uwBaseline` | `{ at, by, note, source: "closing" \| "ic", inputs }`: the frozen underwriting (model inputs without `businessPlan`, `assetMedia`, `icApproved`) (§7.32) |
-| `assetMedia` | `{ photos: [{ id, path, name, caption, date, order, cover }], floorPlan: { path, name, kind, boxes: { unitId: { x, y, w, h } } }, geo: { lat, lon, label, query, source, at } }` (§7.31). Files are in the private `asset-photos` bucket at `<workspace>/<deal id>/photos/…` and `…/floorplan/…`; box coordinates are fractions of the plan; `geo` is a point entered by hand (`source: manual`); without it the map uses the address |
+| `assetMedia` | `{ photos: [{ id, path, name, caption, date, order, cover }], floorPlan: { path, name, kind, boxes: { unitId: { x, y, w, h } } }, geo: { lat, lon, label, query, source, at } }` (§7.31). Files are in the private `asset-photos` bucket at `<firm id>/<deal id>/photos/…` and `…/floorplan/…`; box coordinates are fractions of the plan; `geo` is a point entered by hand (`source: manual`); without it the map uses the address |
 | `executedCaps` | `[{ holdYear, provider, rating, strikePct, effective, termination, notional, premium, index, tradeDate, docId }]` from cap confirmations |
 
 Fund terms (`funds[name]`) also get `limits`: `[{ key, label, limit, unit, basis, clause, quote, docId }]` from the LPA / PPM.
+
+**More unit fields:**
+
+| Field | Stored at (path, §11.0) | Meaning |
+|---|---|---|
+| `laterLeases` | `deals[].inputs.units[].laterLeases` | 1.1.24: leases signed after purchase, each `id`, `kind`, `tenantName`, `start`, `end`, `rentPSF`, `escalationPct`, `freeMonths`, `tiPSF`, `lcPct`, `source`, who added it and when (§7.19) |
+| `vacantSince` | `deals[].inputs.units[].vacantSince` | Date the unit became vacant (Vacant Units counts days from it; else from the lease end, else from the acquisition) |
+| `leasingManager` | `deals[].inputs.units[].leasingManager` | The unit's leasing manager; blank uses the asset's |
+| `snda` | `deals[].inputs.units[].snda` | 1.1.17: the lease's SNDA: `status`, `requestedOn`, `signedOn`, `lender`, `docId`, `note` (§7.66) |
 
 ### 11.6 Deal snapshot (fund deals and saved deals)
 
@@ -5407,7 +5494,7 @@ Every fund view works from snapshots of each deal. **Add to Fund** stores
 one as a fixed copy in `savedDeals`. Live deals are snapshotted fresh every
 time they change.
 
-| Field | Stored at (`workspaces.data`) | Meaning |
+| Field | Stored at (path, §11.0) | Meaning |
 |---|---|---|
 | `id`, `inputs` | `savedDeals[].id`<br>`savedDeals[].inputs` | Deal id and its full-model inputs at the snapshot |
 | `irrFlows` | `savedDeals[].irrFlows` | Equity cash flows by hold year: [year 0 (negative), year 1 … year N incl. sale] |
@@ -5422,10 +5509,10 @@ time they change.
 **Fund terms template** (Excel or CSV) uses the labels in the second
 column.
 
-| Field | Stored at (`workspaces.data`) | Template label | Units | Default | Meaning |
+| Field | Stored at (path, §11.0) | Template label | Units | Default | Meaning |
 |---|---|---|---|---|---|
 | `name` | `funds["Fund name"].name` | Fund name | text | | Must match the deals' Fund field |
-| `type` | `funds["Fund name"].type` | — | `Fund` / `Separate Account` / `Joint Venture` | Fund (when missing) | Type tag, a label only (11/23): chosen in New fund, editable in the terms; badge on Asset Summary, Valuation, Portfolio Return, pickers and PDF covers; Portfolio Return can filter by it. No effect on any calculation |
+| `type` | `funds["Fund name"].type` | — | `Fund` / `Separate Account` / `Joint Venture` | Fund (when missing) | Type tag, a label only (11/23): chosen in New Portfolio Setup, editable in the terms; badge on Asset Summary, Valuation, Portfolio Return, pickers and PDF covers; Portfolio Return can filter by it. No effect on any calculation |
 | `investorType`, `investorEntity`, `sponsorEntity`, `investorContactName`, `investorContactEmail`, `investorNotes` | `funds["Fund name"].…` | — | text | none | 1.1.29: who the capital partner (joint venture) or client (separate account) is. Recorded and shown; no calculation |
 | `authority` | `funds["Fund name"].authority` | — | `discretionary` / `approval` | `approval` on a new separate account | 1.1.29: whether the client approves each deal. Recorded only (the approval step is version 1.2) |
 | `fundPlanTargets` | `funds["Fund name"].fundPlanTargets` | — | `{ netIrrPct, netMultiple, cashYieldPct, grossIrrPct }` | none | The target return, set in New Portfolio Setup (step 4) or on the portfolio plan; one set. `cashYieldPct` is new in 1.1.29 |
@@ -5444,10 +5531,10 @@ column.
 | `tiers` | `funds["Fund name"].tiers` | Tier n IRR hurdle / LP split / GP split | %, %, % | 12% 80/20, 18% 70/30, above 60/40 | Promote tiers (up to 5; blank hurdle = top tier) |
 | `mgmtFeePct` | `funds["Fund name"].mgmtFeePct` | Management fee (% / yr) | % / yr | 0 (Model Fund I: 1.5) | Fund-level fee, quarterly in advance, LPs only (§7.20) |
 | `mgmtFeeBasis` | `funds["Fund name"].mgmtFeeBasis` | Management fee basis | `commitments-then-invested` / `invested` | commitments-then-invested | LP commitments during the investment period, then LP invested capital |
-| `rentRollModel`, `testDataModel`, `noiModel`, `sicModel`, `sizingModel` | `funds["Fund name"].…` | — | text | mtm-v1, v2, rentroll-v1, sic-v1, lsc-v1 (Model Fund I) | Mark one-time updates already applied to a saved workspace (rent rolls, removed sample assets, rent-roll NOI, tenant SIC codes, loan sizing tests); not edited |
+| `rentRollModel`, `testDataModel`, `noiModel`, `sicModel`, `sizingModel` | `funds["Fund name"].…` | — | text | mtm-v1, v2, rentroll-v1, sic-v1, lsc-v1 (Model Fund I) | Mark one-time updates already applied to the saved data (rent rolls, removed sample assets, rent-roll NOI, tenant SIC codes, loan sizing tests); not edited |
 | `sellHold` | `funds["Fund name"].sellHold` | — | object | {} | Sell / hold: `decisionDate`, `capRates` {deal id: %}, `refi` {deal id: {ltvPct, minDscr, spreadPct, feePct, termYears}}, `decisions` {deal id: {decision, years}}, `scenarios` [{name, decisionDate, decisions, savedAt}] (§7.23) |
 | `cashReserveQuarters` | `funds["Fund name"].cashReserveQuarters` | Fund cash reserve (quarters of expenses) | quarters | 2 | Minimum fund cash: quarters of projected fees + sub line costs |
-| `feeModel` | `funds["Fund name"].feeModel` | — | text | fund-v1 (Model Fund I) | Marks a workspace already moved to the fund-level fee (set once; not edited) |
+| `feeModel` | `funds["Fund name"].feeModel` | — | text | fund-v1 (Model Fund I) | Marks data already moved to the fund-level fee (set once; not edited) |
 | `distributionPolicy` | `funds["Fund name"].distributionPolicy` | Distribution policy | `reserve` / `payout` | reserve | How quarterly income is distributed (§7.9) |
 | `reserveYears` | `funds["Fund name"].reserveYears` | Reserve (years of …) | years | 1 | Reserve policy target |
 | `incomePayoutPct` | `funds["Fund name"].incomePayoutPct` | Quarterly income payout (%) | % | 100 | Payout policy share |
@@ -5460,9 +5547,27 @@ column.
 | `capitalActivity` | `funds["Fund name"].capitalActivity` | — | list of §11.8 | [] | Actual capital calls and line activity |
 | `delinquency` | `funds["Fund name"].delinquency` | — | `{ mapping: { properties: {code: deal id}, tenants: {code: unit id} }, months: { "YYYY-MM-DD": { rows, file, uploadedAt } }, notes: {tenant code: text}, ledger }` | none | Yardi aged receivables by month-end (§7.29) |
 
+**More portfolio fields:**
+
+| Field | Stored at (path, §11.0) | Default | Meaning |
+|---|---|---|---|
+| `tierMethod` | `funds["Fund name"].tierMethod` | `marginal` | 1.1.12: how the promote tiers apply: `marginal` (each split only within its IRR band) or `cliff` (one split on all profit) (§7.10) |
+| `portfolioManager` | `funds["Fund name"].portfolioManager` | none | The portfolio manager (the Owner on Home when the asset has no asset manager) |
+| `partnerName`, `clientName` | `funds["Fund name"].partnerName`<br>`funds["Fund name"].clientName` | none | Joint venture: the JV partner. Separate account: the client (§7.52) |
+| `incentiveFeePct`, `incentiveHurdlePct` | `funds["Fund name"].incentiveFeePct`<br>`funds["Fund name"].incentiveHurdlePct` | none | Separate account: the incentive fee, % of profit above the IRR hurdle; it replaces the promote tiers |
+| `acqFeePct`, `dispFeePct` | `funds["Fund name"].acqFeePct`<br>`funds["Fund name"].dispFeePct` | 0 | Acquisition fee, % of purchase price; disposition fee, % of sale price |
+| `feeToMgmt`, `feeToPm`, `feeToCm`, `feeToAcq`, `feeToDisp` | `funds["Fund name"].feeTo…` | `sponsor` | Who is paid each fee: `sponsor` or `third` (outsourced, nobody's revenue). An older `gp` reads as the sponsor (§7.55) |
+| `pmThirdParty`, `cmThirdParty` | `funds["Fund name"].pmThirdParty`<br>`funds["Fund name"].cmThirdParty` | none | The outside property manager's and construction manager's names |
+| `promoteGpPctByAsset` | `funds["Fund name"].promoteGpPctByAsset` | `{}` | Per-asset override of the GP side's share of the promote: deal id → % |
+| `sponsorWho`, `sponsorName`, `sponsorCommitPct` | `funds["Fund name"].…` | `firm`, none, 0 | Kept for terms saved before 1.1.10; the sponsor is now always this firm and these are no longer used |
+| `revenueYieldBasis`, `revenueYieldBasisSource` | `funds["Fund name"].…` | `lp+gp`, none | What fee revenue is measured against: LP + GP commitments or LP only; and whether it was read from the agreement (`doc`) or set by hand (`user`) |
+| `entities` | `funds["Fund name"].entities` | none | Legal entities (Portfolio Summary): `id`, `name`, `role`, `state`, `formed`, `einLast4`, `agent`, `annualReportDue`, `dealId`, `parentId` (§7.38) |
+| `sampleDataVersion` | `funds["Model Fund I"].sampleDataVersion` | none | The version of the sample material already loaded; the automatic load runs when it is behind `SAMPLE_DATA_VERSION` (§7.13) |
+| `sampleVenture` | `funds["Fund name"].sampleVenture` | none | `true` on the sample joint venture and separate account |
+
 ### 11.8 Capital activity entry (`capitalActivity[]`)
 
-| Field | Stored at (`workspaces.data`) | Import column [also accepted] | Units | Meaning |
+| Field | Stored at (path, §11.0) | Import column [also accepted] | Units | Meaning |
 |---|---|---|---|---|
 | `id` | `funds["Fund name"].capitalActivity[].id` | — | text | Unique id |
 | `date` | `funds["Fund name"].capitalActivity[].date` | **Date** [call date, value date, transaction date] | date | Date of the call, draw or repayment |
@@ -5474,7 +5579,7 @@ column.
 
 ### 11.9 Valuation mark (`valuations[dealId][quarterEnd]`)
 
-| Field | Stored at (`workspaces.data`) | Import column | Units | Meaning |
+| Field | Stored at (path, §11.0) | Import column | Units | Meaning |
 |---|---|---|---|---|
 | (key) quarter end | `valuations["deal id"]` key | **Quarter end** (any date in the quarter, or "2026 Q2") | date | Calendar quarter end the mark applies to |
 | `value` | `valuations["deal id"]["quarter end"].value` | **Fair value ($)** | $ | Gross asset fair value; blank = roll-forward |
@@ -5489,7 +5594,7 @@ column.
 
 **Settings:**
 
-| Field | Stored at (`workspaces.data`) | Units | Default | Meaning |
+| Field | Stored at (path, §11.0) | Units | Default | Meaning |
 |---|---|---|---|---|
 | `marketGrowthPct` | `comps.marketGrowthPct` | % / yr | 3 | Time adjustment of $/SF to the acquisition date |
 | `spreadBp` | `comps.spreadBp` | bp | 25 | Exit cap = comps median + spread |
@@ -5498,7 +5603,7 @@ column.
 
 **Comp:**
 
-| Field | Stored at (`workspaces.data`) | Import column (CoStar names recognized) | Units | Meaning |
+| Field | Stored at (path, §11.0) | Import column (CoStar names recognized) | Units | Meaning |
 |---|---|---|---|---|
 | `name` | `comps.comps[].name` | Property / address [Property Address, Building Name] | text | Property |
 | `city`, `state`, `submarket` | `comps.comps[].city`<br>`comps.comps[].state`<br>`comps.comps[].submarket` | City, State, Submarket [Property City, Submarket Name] | text | Location |
@@ -5516,7 +5621,7 @@ column.
 
 ### 11.11 Forward curve
 
-| Field | Stored at (`workspaces.data`) | Meaning |
+| Field | Stored at (path, §11.0) | Meaning |
 |---|---|---|
 | `source` | `baseCurve.source`, `deals[].quick.forwardCurve.source` | "Pensford" (or the imported file) |
 | `asOf` | `baseCurve.asOf`, `deals[].quick.forwardCurve.asOf` | Curve date (snapshot: 2026-11-20) |
@@ -5553,33 +5658,72 @@ column.
 
 ### 11.13 Database tables (Supabase)
 
-Created by `supabase/setup.sql`. Relationships and access rules are in §12.4
-and §12.5. All tables are in the `public` schema. Users come from Supabase
-Auth (`auth.users`).
+Created by the scripts in `supabase/` (§12.2 lists them). Relationships and
+access rules are in §12.4 and §12.5. All tables are in the `public` schema.
+Users come from Supabase Auth (`auth.users`). The table and column names
+still say `workspace`: a workspace is a firm, and `workspace_id` is the
+firm's id.
 
-**`workspaces`**: one row per shared workspace.
+**`firm_records`**: your firm's data, one row per record (created by
+`supabase/firm_records.sql`; §11.0 says what each kind holds). Primary key
+(`workspace_id`, `kind`, `key`). Written only through `save_records`.
 
 | Column | Type | Default | Meaning |
 |---|---|---|---|
-| `id` | uuid, primary key | random | Workspace id |
-| `name` | text, required | | Name shown in the app |
-| `data` | jsonb, required | | The whole workspace (§11.1) |
-| `version` | integer, required | 1 | +1 on every save; used to detect conflicting saves |
+| `workspace_id` | uuid → `workspaces.id` (cascade) | | The firm |
+| `kind` | text, required | | `deal`, `saved_deal`, `fund`, `valuation`, `settings` or `local_log` |
+| `key` | text, required | | The deal's id, the portfolio's name, or `main` |
+| `sort` | integer, required | 0 | Order of the open deals |
+| `data` | jsonb, required | | The record itself (§11.1–11.11) |
+| `deleted` | boolean, required | false | A record removed in the app is marked, never erased (Change log → Recently deleted) |
+| `version` | integer, required | 1 | +1 each time the record is saved; a save names the version it started from, which is how two people's saves are told apart |
+| `updated_by`, `updated_by_email` | uuid, text | signed-in user | Who saved this version |
+| `updated_at` | timestamptz, required | now | When |
+
+**`firm_record_versions`**: the history of `firm_records` (created by
+`supabase/firm_record_versions.sql`, 1.1.12). Each time a record's data,
+order or deleted flag changes, the version being replaced is copied here by
+a database trigger. Owners and editors can read it; nobody can write to it.
+The `settings` and `local_log` records keep their last 200 versions; every
+other record keeps all of them. Index on (`workspace_id`, `kind`, `key`,
+`version` desc).
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | bigint, primary key | Row id |
+| `workspace_id`, `kind`, `key` | uuid, text, text | Which record |
+| `version` | integer, required | The version this row holds (the one that was replaced) |
+| `sort`, `data`, `deleted` | integer, jsonb, boolean | The record as it was |
+| `saved_by`, `saved_by_email`, `saved_at` | uuid, text, timestamptz | Who had saved that version, and when |
+| `replaced_by`, `replaced_by_email`, `replaced_at` | uuid, text, timestamptz | Who saved the next version, and when |
+
+**`workspaces`**: one row per firm. (Besides your firm, two rows from before
+11/22 are kept, marked archived; the app never shows them.)
+
+| Column | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | uuid, primary key | random | The firm's id |
+| `name` | text, required | | Name shown in the app (**Baywise**) |
+| `data` | jsonb, required | | The old one-file copy of the firm's data, as it stood at the move to records on 11/22. Kept as a fallback; the app no longer reads or writes it |
+| `version` | integer, required | 1 | Version of that old copy (it no longer changes) |
+| `storage` | text, required | `json` | `records` once the firm is saved record by record |
+| `records_from_version` | integer | | The `version` of the old copy the records were built from |
+| `archived`, `archived_at` | boolean, timestamptz | false | An archived firm is kept but never opened or saved to |
 | `created_by` | uuid | signed-in user | Creator's user id |
 | `created_at` | timestamptz, required | now | When created |
 | `updated_by` | uuid | signed-in user | Last saver's user id |
 | `updated_by_email` | text | signed-in email | Last saver's email |
-| `updated_at` | timestamptz, required | now | When last saved |
+| `updated_at` | timestamptz, required | now | When last saved (updated by every record save) |
 
-**`workspace_members`**: who can open a workspace.
+**`workspace_members`**: who can open the firm's data.
 Primary key (`workspace_id`, `user_id`).
 
 | Column | Type | Default | Meaning |
 |---|---|---|---|
-| `workspace_id` | uuid → `workspaces.id` | | Workspace |
+| `workspace_id` | uuid → `workspaces.id` | | The firm |
 | `user_id` | uuid | | Supabase user id |
 | `email` | text | | Their email (for display) |
-| `role` | text: `owner` / `editor` / `viewer` | `editor` | **Owner**: save, manage access, delete. **Editor**: save. **Viewer**: read only. |
+| `role` | text: `owner` / `editor` / `viewer` | `editor` | **Owner**: save, manage access, restore from a backup. **Editor**: save. **Viewer**: read only. |
 | `added_at` | timestamptz, required | now | When added |
 
 **`workspace_invites`**: people invited before their first sign-in.
@@ -5587,21 +5731,22 @@ Primary key (`workspace_id`, `email`).
 
 | Column | Type | Default | Meaning |
 |---|---|---|---|
-| `workspace_id` | uuid → `workspaces.id` | | Workspace |
+| `workspace_id` | uuid → `workspaces.id` | | The firm |
 | `email` | text, required | | Invited email (lower case) |
 | `role` | text: `owner` / `editor` / `viewer` | `editor` | Role they'll get |
 | `invited_by` | uuid | signed-in user | Who invited them |
 | `invited_at` | timestamptz, required | now | When invited |
 
-**`workspace_versions`**: every earlier version, written on each save.
-Index on (`workspace_id`, `version` desc).
+**`workspace_versions`**: earlier versions of the old one-file copy, from
+before 11/22. Nothing is added to it now; the history of your firm's data
+is `firm_record_versions`. Index on (`workspace_id`, `version` desc).
 
 | Column | Type | Meaning |
 |---|---|---|
 | `id` | bigserial, primary key | Row id |
-| `workspace_id` | uuid → `workspaces.id` | Workspace |
+| `workspace_id` | uuid → `workspaces.id` | The firm |
 | `version` | integer, required | The version number this data had |
-| `data` | jsonb, required | The workspace as it was |
+| `data` | jsonb, required | The one-file copy as it was |
 | `saved_by` | uuid | Who had saved that version |
 | `saved_by_email` | text | Their email |
 | `saved_at` | timestamptz, required | When that version was saved |
@@ -5612,17 +5757,17 @@ desc).
 | Column | Type | Set by | Meaning |
 |---|---|---|---|
 | `id` | bigserial, primary key | database | Row id |
-| `workspace_id` | uuid → `workspaces.id` | function | Workspace |
-| `version` | integer | function | Version the change was saved in |
+| `workspace_id` | uuid → `workspaces.id` | function | The firm |
+| `version` | integer | function | Old one-file saves only: the version the change was saved in (empty for record saves) |
 | `at` | timestamptz, required | **database** (`now()`) | When it was saved |
 | `user_id` | uuid | **database** (`auth.uid()`) | Who saved it |
 | `user_email` | text | **database** (sign-in email) | Their email |
-| `area` | text | app | Deal, Saved deal, Fund terms, Capital activity, Valuation, Sales comps, Forward curve, Workspace, Members |
+| `area` | text | app | Deal, Saved deal, Fund terms, Capital activity, Valuation, Sales comps, Forward curve, Members, Leases, Tenant credit, Documents, Actions Needed and others |
 | `item` | text | app | Deal, fund, asset or member |
 | `field` | text | app | What changed, e.g. "Underwriter › Exit cap (%)" |
-| `path` | jsonb | app | Location in the workspace JSON |
+| `path` | jsonb | app | Where the field sits (the path of §11.0) |
 | `from_value` / `to_value` | jsonb | app | Old and new value |
-| `note` | text | app / function | Events: "Created workspace", "Added as editor", "Bulk change", imports … |
+| `note` | text | app / function | Events: "Added as editor", "Bulk change", imports, sample loads … |
 
 The trigger `audit_stamp` overwrites `at`, `user_id` and `user_email` on
 every insert, so the app can't set them.
@@ -5633,7 +5778,7 @@ Index on (`workspace_id`, `deal_id`).
 | Column | Type | Default / set by | Meaning |
 |---|---|---|---|
 | `id` | uuid, primary key | app (random) | Lease id; also the lease's storage folder |
-| `workspace_id` | uuid → `workspaces.id` (cascade) | app | Workspace |
+| `workspace_id` | uuid → `workspaces.id` (cascade) | app | The firm |
 | `deal_id` | text, required | app | The asset (`deals[].id` or `savedDeals[].id`) |
 | `unit_ids` | text[] | `{}` | Rent roll units covered (`units[].id`) |
 | `tenant`, `title` | text | `''` | Tenant name; optional title |
@@ -5657,8 +5802,8 @@ by `supabase/tenant_credit.sql`; §7.27). Owners and editors only. Index on
 | Column | Type | Default / set by | Meaning |
 |---|---|---|---|
 | `id` | uuid, primary key | random | Document id |
-| `workspace_id` | uuid → `workspaces.id` (cascade) | app | Workspace |
-| `lease_id` | uuid → `lease_documents.id` (cascade) | app | The lease (same workspace) |
+| `workspace_id` | uuid → `workspaces.id` (cascade) | app | The firm |
+| `lease_id` | uuid → `lease_documents.id` (cascade) | app | The lease (same firm) |
 | `deal_id` | text | app | The asset |
 | `kind` | text | credit_report | credit_report, financial_statement, tax_return, bank_reference, other |
 | `subject`, `subject_name` | text | tenant, `''` | tenant or guarantor; the guarantor's name |
@@ -5681,10 +5826,11 @@ credit** ("Credit document added / changed / deleted"), without figures.
 | Column | Type | Default / set by | Meaning |
 |---|---|---|---|
 | `id` | uuid, primary key | app (random) | Document id; also its storage folder |
-| `workspace_id` | uuid → `workspaces.id` (cascade) | app | Workspace |
+| `workspace_id` | uuid → `workspaces.id` (cascade) | app | The firm |
 | `deal_id` | text | app | The asset; null for fund documents (LPA, PPM, other) |
 | `fund_name` | text | `''` | The fund |
-| `doc_type` | text | required | om, rent_roll, t12, loi, psa, ic_memo, closing_acq, closing_disp, lpa, ppm, insurance_cert, loan, rate_cap, appraisal, estoppel, cam, billing, other |
+| `doc_type` | text | required | om, rent_roll, t12, loi, psa, ic_memo, closing_acq, closing_disp, lpa, ppm, insurance_cert, loan, rate_cap, appraisal, estoppel, cam, billing, other; plus the sale, acquisition and joint venture / separate account types added by `dispositions_doc_types.sql`, `acquisition_doc_types.sql` and `portfolio_doc_types.sql` (§7.28, §7.51, §7.52) |
+| `sale_id`, `offer_id` | text | null | The sale or offer a disposition document belongs to (added by `dispositions_doc_types.sql`) |
 | `title` | text | `''` | Optional title |
 | `lease_id` | uuid → `lease_documents.id` (set null) | null | Tenant insurance certificate (and later estoppels): the lease |
 | `files` | jsonb array | `[]` | `path`, `name`, `size`, `uploaded_at`, `uploaded_by_email`, in order |
@@ -5698,19 +5844,19 @@ Every insert, change and delete writes `audit_log` rows with area
 **Documents** ("Document added", "Files", "Status", "Abstract", "Document
 details", "Document deleted").
 
-**How the browser change log maps to `audit_log`:**
+**How the working change log maps to `audit_log`:**
 
-| Browser `auditLog` field | `audit_log` column | Difference |
+| Working log (`auditLog`) field | `audit_log` column | Difference |
 |---|---|---|
 | `id` | `id` | Database row number |
 | `at` | `at` | Database: server time at save; can't be set by the app |
-| `user` | `user_email` (+ `user_id`) | Database: the signed-in email; browser: email if signed in, else the typed name |
+| `user` | `user_email` (+ `user_id`) | Database: the signed-in email; working log: your email when signed in, else the typed name |
 | `area`, `item`, `field`, `path` | same names | Same values |
 | `from`, `to` | `from_value`, `to_value` | Same values (JSON) |
 | `note` | `note` | Same, plus database events (e.g. "Added as editor") |
-| — | `workspace_id`, `version` | Which workspace and the version it was saved in |
+| — | `workspace_id` | Which firm |
 
-The browser log merges quick repeat edits (§7.17). The database log records
+The working log merges quick repeat edits (§7.17). The database log records
 the net change between saves.
 
 ## 12. Database (Supabase)
@@ -5721,8 +5867,9 @@ and nothing is saved; nothing is ever saved in the browser.
 
 **What the database adds:**
 - **Sharing:** one firm, with owner, editor and viewer access.
-- **Record-by-record saving:** each change is saved within 2 minutes (or at once with Save changes),
-  and screens update live.
+- **Record-by-record saving:** each change is saved 2 minutes after the
+  first unsaved change (or at once with Save changes), and screens update
+  live.
 - **Verified change log:** entries record the signed-in user and the
   server's time, and can't be edited or deleted.
 
@@ -5749,18 +5896,18 @@ and nothing is saved; nothing is ever saved in the browser.
     then merges the two and saves again. A deleted record can still be saved
     back without a version;
   - `changes` go to `audit_log`;
-  - only owners and editors can save, and archived workspaces are refused.
+  - only owners and editors can save, and an archived firm is refused.
 - **Never hard-deleted:** a removed deal is saved with `deleted = true`.
 - **Live updates:** `firm_records` is in the `supabase_realtime`
   publication. Open screens apply other people's saves, and row-level
   security limits each person to their firm.
-- **The migration (11/22):** the user's real workspace ("Moved from browser
-  11/21/2026") became the firm and was renamed **Baywise**:
+- **The migration (11/22):** the firm's data, then one file called "Moved
+  from browser 11/21/2026", became the firm and was renamed **Baywise**:
   - 12 deals, 1 fund and the 247-entry working log moved across, and a
     rebuild was checked to equal the original exactly;
   - its leases, documents, members and change log stay attached (same
-    workspace id);
-  - the two other workspaces were **archived** (`workspaces.archived`): kept,
+    firm id);
+  - the two other old files were **archived** (`workspaces.archived`): kept,
     never shown, never deleted;
   - `workspaces.data` was left as a fallback, and `records_from_version`
     notes the version it was copied from.
@@ -5775,31 +5922,41 @@ and nothing is saved; nothing is ever saved in the browser.
 | Project URL | `https://nydqmigxorahfkfpkjnq.supabase.co` (in `lib/cloud.js`) |
 | Publishable (anon) key | In `lib/cloud.js`. Designed to be public: sign-in and row-level security decide what anyone can read or write. |
 | Secret / `service_role` key | Never in the app, the repository or chat. It bypasses all security. Use it only in the Supabase dashboard. |
-| Setup script | [`supabase/setup.sql`](../supabase/setup.sql) |
+| Setup scripts | The files in [`supabase/`](../supabase), listed in §12.2 |
 | Client library | `@supabase/supabase-js` 2.x |
 | Sign-in method | Email + password (Authentication → Sign In / Providers → Email). Email is used to confirm new accounts and for password resets. |
 | Site / Redirect URL | Site URL `https://baywise.baysidecre.com/` since 11/26 (Authentication → URL Configuration); it was the retired GitHub Pages address, now removed. Redirect URLs: `https://baywise.baysidecre.com/**`, `https://underwriting-calculator-nine.vercel.app/**` and the preview pattern `https://*-williamggalipeau-clouds-projects.vercel.app/**` (§10, Hosting). |
 
 ### 12.2 One-time setup
 
-1. **Run the setup script.** Go to **SQL Editor → + New query**, paste
-   `supabase/setup.sql` and click **Run**. You should see "Success. No rows
-   returned".
-   - It's safe to run again: it creates what's missing and replaces the
-     functions and policies.
+1. **Run the database scripts.** Every script is in the `supabase/` folder.
+   For each one, go to **SQL Editor → + New query**, paste the whole file
+   and click **Run**. You should see "Success. No rows returned" (the last
+   script shows rows). Run them in this order. Every one is safe to run
+   again. Scripts 1 to 13 have been run on the firm's project; script 14 is
+   for you to run for 1.1.33.
    - "Syntax error at end of input, LINE 0" means the editor was empty or
      only highlighted text was run. Paste again with nothing selected.
-   Then run `supabase/leases.sql` the same way. It adds the lease documents
-   table and the private **leases** storage bucket (§12.4). It is safe to
-   run again. (Both are already applied to the project.)
-   **For 1.1.31, run `supabase/release_1_1_31.sql` once** the same way. It
-   changes rules and functions only (no data): an invite can be claimed only
-   by an account whose email is confirmed, the rule that let an owner delete
-   the whole firm is removed, and the old whole-file save refuses a firm that
-   is archived or saved record by record. It is safe to run again, and
-   `setup.sql` and `leases.sql` now hold the same final state. Also check,
-   under **Authentication → Sign In / Providers**, that **Confirm email** is
-   on and **Allow new users to sign up** is off.
+
+   | # | File | What it does | When |
+   |---|---|---|---|
+   | 1 | `setup.sql` | Firms (`workspaces`), members, invites, the change log (`audit_log`), the access rules and the functions for members and invites | Setup, once |
+   | 2 | `leases.sql` | The lease documents table and the private **leases** file store, with `save_lease_abstract` | Setup, once (after 1) |
+   | 3 | `tenant_credit.sql` | Tenant credit documents: owners and editors only, for the rows and the files | Setup, once (after 2) |
+   | 4 | `deal_documents.sql` | The deal and portfolio documents table and the private **deal-docs** file store, with `save_deal_abstract` | Setup, once (after 1 and 2) |
+   | 5 | `deal_documents_fund_audit.sql` | Logs moving an LPA or PPM to another portfolio. The same function is now inside `deal_documents.sql`, so a new setup doesn't need it | One-off patch (phase H) |
+   | 6 | `asset_photos.sql` | The private **asset-photos** file store (images and floor-plan PDFs, 25 MB per file) | Setup, once |
+   | 7 | `firm_records.sql` | The `firm_records` table, `save_records`, live updates, and the archive columns on `workspaces`. Its last block is the one-time move of this firm's data into records (11/22); it names this firm's id, changes nothing when run again here, and would stop with "workspace … not found" on a different project | Setup, once; the last block was a one-off |
+   | 8 | `firm_record_versions.sql` | The history table `firm_record_versions` and the trigger that fills it | Setup, once (1.1.12) |
+   | 9 | `dispositions_doc_types.sql` | Document types for sales, offers and closed sales; the `sale_id` and `offer_id` columns | Setup, once (after 4) |
+   | 10 | `acquisition_doc_types.sql` | Document types for buying an asset | Setup, once (after 9) |
+   | 11 | `portfolio_doc_types.sql` | Joint venture and separate account agreements as document types | Setup, once (after 10) |
+   | 12 | `release_1_1_15.sql` | Every member reads every deal document; a save with no version can't replace a record that exists. `firm_records.sql` now holds the same save rule | One-off for 1.1.15 |
+   | 13 | `release_1_1_31.sql` | An invite needs a confirmed email; the rule that let an owner delete the whole firm is removed; the old one-file save refuses a firm that is archived or saved record by record. `setup.sql` and `leases.sql` now hold the same final state | One-off for 1.1.31 (run 11/28) |
+   | 14 | `model_fund_capital_activity.sql` | Clears the capital activity typed by hand on the sample portfolio Model Fund I, so the sample's own rows take their place. It touches nothing else. Close Baywise in every tab before running it | One-off for 1.1.33 (11/29) |
+
+   Also check, under **Authentication → Sign In / Providers**, that
+   **Confirm email** is on and **Allow new users to sign up** is off.
 2. **Set the sign-in address.** Under **Authentication → URL
    Configuration**, set **Site URL** to the address above and add it under
    **Redirect URLs**.
@@ -5818,10 +5975,10 @@ and nothing is saved; nothing is ever saved in the browser.
 - **Signed out:** the app is view-only. A banner says "View only. Sign in
   to enter or change data". Every tab can still be viewed, sorted and
   opened, but nothing typed is kept.
-- **Signed in:** editing starts once your database workspace has opened.
-- **Blocked while view-only:** importing workspace files, loading the
-  samples or test scenario, clearing test data and resetting.
-- **Viewers** of a database workspace stay view-only after signing in.
+- **Signed in:** editing starts once your firm's data has opened.
+- **Blocked while view-only:** restoring from a backup and every Sample
+  data (test) action.
+- **Viewers** stay view-only after signing in.
 - **This is a screen rule.** The database itself only accepts saves from
   signed-in owners and editors. Someone determined could still change the
   copy held in their own browser, but those changes can't reach the
@@ -5833,42 +5990,56 @@ and nothing is saved; nothing is ever saved in the browser.
 | Action in the app | What happens in the database |
 |---|---|
 | **☁ Sign in** (View only banner) | Email + password sign-in through Supabase Auth. **Create an account** sends a one-time confirmation email; **Forgot password?** sends a reset link that reopens the app to choose a new password. The session is kept in this browser. After sign-in the app calls `claim_invites()`. |
-| **☁ Database → Save to database** | `create_workspace(name, data)`: a new `workspaces` row (version 1). You become its owner, and a "Created workspace" audit row is written. |
-| Editing, then a save (about 20 seconds after the last change, on **Save changes**, or when you leave the page) | `save_workspace(id, expected version, data, changes)`. In one transaction it: (1) checks nobody saved since your version; (2) copies the old version to `workspace_versions`; (3) stores the new data with version + 1; (4) writes one `audit_log` row per changed field. |
-| Someone else saved first | The save is refused (conflict). The app offers **Open latest** (load theirs) or **Keep mine** (save over it; theirs stays in `workspace_versions`). |
-| **Open** a workspace | Reads `workspaces.data` and loads it into the app. On sign-in, the app opens your most recently saved workspace, or creates one if you have none. If opening applies updates (for example new fund terms, the fund-level fee, or new sample dates and holds), they are saved straight away as a new version, with the changes in the audit log. |
-| **People with access** | `add_member` / `remove_member`. If the person hasn't signed in yet, a `workspace_invites` row waits until they do. |
-| **Delete** (owners) | Deletes the workspace and, by cascade, its members, invites, versions and audit rows. |
-| **Change Log** tab | Reads `audit_log` for the open workspace (latest 1,000 rows) and shows it as **Database (verified)**. |
+| Opening the firm (right after sign-in) | Reads your membership (`workspace_members`), finds the firm (the `workspaces` row that isn't archived) and reads every row of `firm_records` for it. There is nothing to choose and nothing is created. With no membership the app says "You don't have access to the firm's data yet". If opening applies updates (new default fields, new sample material for an owner), they are saved as usual, with the changes in the change log. |
+| Editing, then a save (automatically 2 minutes after the first unsaved change, on **Save changes** or **Save now**, or when you hide or close the tab) | `save_records(firm, items, changes)`. Only the records that changed are sent, each with the version it started from. In one transaction the database: (1) checks your role and that the firm isn't archived; (2) checks each record is still at that version; (3) stores each record with version + 1 (the trigger copies the version it replaces into `firm_record_versions`); (4) writes one `audit_log` row per changed field. |
+| Someone else saved the same record first | The whole save is refused (`conflict: kind/key is at version n`). The app reads their version of that record, merges it with yours field by field (yours is kept where you both changed the same field), saves again and shows a notice. Nothing is overwritten. |
+| Someone else saves while you have Baywise open | The database sends the changed record to every open screen (`firm_records` is published for live updates), and the app applies it. |
+| Removing a deal or portfolio | The record is saved with `deleted = true`. It is listed under **Change log → Recently deleted** and can be restored there. |
+| **⋯ → Database and people… → People with access** | `add_member` / `remove_member`. If the person hasn't signed in yet, a `workspace_invites` row waits until they do (and until their email is confirmed). |
+| **Change log** | Reads `audit_log` for the firm (latest 1,000 rows) and shows it as **Database: Baywise (verified)**. |
+| **Download backup** | Nothing in the database: the app writes what it holds to a file. |
+| **⚠ Restore from backup** (owners) | The file replaces what is on screen; the records that differ are then saved with `save_records` like any other change, and records not in the file are marked deleted. |
 
-**Saved data.** Each saved workspace is the same JSON as the workspace
-file (§11.1): deals, saved deals, funds (with capital activity), comps,
-valuations, curve settings and the browser change log.
+**Saved data.** The records together are the object described in §11.1:
+deals, saved deals, portfolios (with capital activity), comps, the pipeline,
+GP partners, valuations and curve settings.
 
 **Audit rows.** The changes sent with each save are the field-level
 differences since the previous save, using the same comparison as the
-browser log (§7.17). More than 60 changes in one save are sent as a single
+working log (§7.17). More than 60 changes in one save are sent as a single
 "Bulk change" row.
+
+**The old one-file save.** `create_workspace` and `save_workspace` (one row
+of `workspaces` holding everything, with each earlier copy in
+`workspace_versions`) are how the app saved before 11/22. The functions
+still exist; since 1.1.31 `save_workspace` refuses a firm that is archived
+or saved record by record, so your firm's data can't be written that way.
 
 ### 12.4 Table layout
 
-The tables, and how they relate (all cascade-delete with their workspace):
+The tables, and how they relate (each row carries the firm's id,
+`workspace_id`):
 
 ```
-workspaces (1) ──┬── (many) workspace_members    who can open it, and their role
-                 ├── (many) workspace_invites    emails invited before first sign-in
-                 ├── (many) workspace_versions   every earlier saved version
-                 ├── (many) audit_log            one row per changed field
-                 └── (many) lease_documents      one row per lease; its PDFs in Storage
+workspaces (1) ──┬── (many) workspace_members       who can open the firm's data, and their role
+  = the firm     ├── (many) workspace_invites       emails invited before first sign-in
+                 ├── (many) firm_records            the firm's data, one row per record
+                 ├── (many) firm_record_versions    every replaced version of a record
+                 ├── (many) audit_log               one row per changed field
+                 ├── (many) lease_documents         one row per lease; its PDFs in the "leases" store
+                 │            └── (many) lease_credit_documents   tenant credit documents on a lease
+                 ├── (many) deal_documents          one row per deal or portfolio document
+                 └── (many) workspace_versions      copies of the old one-file format (before 11/22)
 auth.users (Supabase) ── user_id in workspace_members / audit_log
 
-Storage bucket "leases" (private, PDF only, 50 MB per file):
-  <workspace id>/<deal id>/<lease id>/<timestamp>-<file name>.pdf
+File stores (all private):
+  "leases"        PDFs, 50 MB per file    <firm id>/<deal id>/<lease id>/<file>   (tenant credit under …/credit/)
+  "deal-docs"     PDFs, 50 MB per file    <firm id>/<deal id or "fund">/<document id>/<file>
+  "asset-photos"  images and PDFs, 25 MB  <firm id>/<deal id>/<file>
 ```
 
-Deleting a lease in the app removes its files from storage first. Deleting
-a whole workspace removes its lease rows; their files stay in the bucket
-until removed in **Storage → leases**.
+Deleting a lease or a document in the app removes its files from the store
+first. A firm can't be deleted from the app.
 
 Column-by-column definitions of every table are in the data dictionary,
 [§11.13](#1113-database-tables-supabase).
@@ -5886,24 +6057,29 @@ opens, viewers included (user, 11/27: Baywise is used only by employees of
 the firm who need access; finer access controls come in a later release).
 Owners and editors add, change and delete; abstracts are saved with
 `save_deal_abstract` (owners and editors). Storage paths must
-start with the workspace id (`lease_path_ws`). Abstracts are saved with `save_lease_abstract`
+start with the firm's id (`lease_path_ws`). Abstracts are saved with `save_lease_abstract`
 (owners and editors; checked in the function as well).
 
-Row-level security is on for every table. Signed-in users can **read**:
-- workspaces, members, versions and audit rows of the workspaces they're a
-  member of;
-- invites, owners only.
+Row-level security is on for every table. Signed-in users can **read**,
+for the firm they're a member of:
+- the firm's row, its members, its records (`firm_records`) and its audit
+  rows: every member;
+- record history (`firm_record_versions`): owners and editors;
+- invites: owners only.
 
-There are **no direct insert or update rules**. All writes go through the
-functions below, which check the caller's role first. Owners may also
-delete a workspace. Nobody can update or delete `audit_log` rows.
+There are **no direct insert, update or delete rules** on these tables. All
+writes go through the functions below, which check the caller's role first.
+Nobody can delete a firm (the rule that let an owner do it was removed in
+1.1.31), and nobody can update or delete `audit_log` rows.
 
 **Functions:**
 
 | Function | Who | Returns | What it does |
 |---|---|---|---|
-| `create_workspace(ws_name, ws_data)` | any signed-in user | new id | Creates a workspace; the creator becomes owner (trigger `ws_after_insert`); writes "Created workspace" |
-| `save_workspace(ws, expected_version, new_data, changes, new_name)` | owner, editor | new version | Conflict check → keep old version → save → audit rows, in one transaction. A stale version raises `conflict: version N`. |
+| `save_records(ws, items, changes)` | owner, editor | each record's new version | Saves the changed records and their audit rows in one transaction. A record at a different version than the save expected raises `conflict: kind/key is at version n` and nothing is saved. An archived firm is refused. |
+| `save_deal_abstract(doc, abstract)` | owner, editor | new status | Saves a document's abstract, as `save_lease_abstract` does for a lease |
+| `create_workspace(ws_name, ws_data)` | any signed-in user | new id | Old one-file format: creates a firm; the creator becomes owner (trigger `ws_after_insert`). The app no longer calls it |
+| `save_workspace(ws, expected_version, new_data, changes, new_name)` | owner, editor | new version | Old one-file format. Since 1.1.31 it refuses a firm that is archived or saved record by record |
 | `save_lease_abstract(lease, abstract)` | owner, editor | new status | Saves a lease's abstract (must be a JSON object) and sets status `abstracted`, `abstracted_at` and `abstracted_by_email`; `null` removes it (status back to `uploaded`). A new abstract always needs review again, even after an earlier one was applied. Logged as "Abstract" in `audit_log`. |
 | `log_note(ws, note_text)` | owner, editor | — | Adds a note row to the audit log |
 | `add_member(ws, member_email, member_role)` | owner | `added` / `invited` | Adds or updates a member, or records an invite; logs it |
@@ -5912,8 +6088,9 @@ delete a workspace. Nobody can update or delete `audit_log` rows.
 | `ws_role(ws)`, `ws_can(ws, roles)` | internal | role / yes-no | Used by the rules above |
 
 Only signed-in users (the `authenticated` role) can run these functions;
-signed-out visitors (`anon`) can't. The trigger functions `ws_after_insert`
-and `audit_stamp` can't be called directly by anyone; the database runs
+signed-out visitors (`anon`) can't. The trigger functions `ws_after_insert`,
+`audit_stamp` and `firm_records_keep_version` can't be called directly by
+anyone; the database runs
 them on its own.
 
 **Security advisor.** Supabase's advisor (Database → Advisors) reports:
@@ -5924,46 +6101,141 @@ them on its own.
 - *"Leaked password protection disabled."* Turn it on (Authentication →
   Passwords) now that the app signs in with passwords (§12.2 step 3).
 
-Re-run the advisor after any change to `setup.sql`. A new warning about a
+Re-run the advisor after any change to the scripts in `supabase/`. A new warning about a
 table without row-level security, or a missing policy, does need fixing.
 
 ### 12.6 Looking at the data
 
 - **Table Editor:** browse the tables.
 - **SQL Editor:** run queries. It runs as the database owner, so it sees
-  every workspace.
+  everything and is not held back by the access rules. Read first; change
+  only with care.
+
+Each query below finds your firm with the same line: the one row of
+`workspaces` that is saved record by record and not archived.
 
 ```sql
--- Workspaces and their members
-select w.name, w.version, w.updated_at, w.updated_by_email, m.email, m.role
+-- The firm and who has access
+select w.id, w.name, w.updated_at, w.updated_by_email, m.email, m.role
 from workspaces w join workspace_members m on m.workspace_id = w.id
-order by w.name, m.role;
+where w.storage = 'records' and not w.archived
+order by m.role, m.email;
 
--- Latest changes in a workspace
+-- What the firm holds: records by kind, live and deleted
+select kind,
+       count(*) filter (where not deleted) as live,
+       count(*) filter (where deleted)     as deleted
+from firm_records
+where workspace_id = (select id from workspaces where storage = 'records' and not archived)
+group by kind order by kind;
+
+-- Every asset: its id, name, portfolio, version and who last saved it
+select key as deal_id,
+       data -> 'inputs' ->> 'propertyName' as asset,
+       data -> 'inputs' ->> 'fundName'     as portfolio,
+       version, updated_at, updated_by_email
+from firm_records
+where workspace_id = (select id from workspaces where storage = 'records' and not archived)
+  and kind = 'deal' and not deleted
+order by sort;
+
+-- Latest changes
 select at, user_email, area, item, field, from_value, to_value, note
 from audit_log
-where workspace_id = (select id from workspaces where name = 'Model Fund I')
+where workspace_id = (select id from workspaces where storage = 'records' and not archived)
 order by at desc limit 200;
 
 -- Who changed a given field, ever
 select at, user_email, item, from_value, to_value
-from audit_log where field ilike '%Exit cap%' order by at desc;
+from audit_log
+where workspace_id = (select id from workspaces where storage = 'records' and not archived)
+  and field ilike '%Exit cap%'
+order by at desc;
 
--- Versions of a workspace
-select version, saved_at, saved_by_email from workspace_versions
-where workspace_id = (select id from workspaces where name = 'Model Fund I')
+-- Earlier versions of one record (here an asset; use its deal_id from above)
+select version, saved_at, saved_by_email, replaced_at, replaced_by_email
+from firm_record_versions
+where workspace_id = (select id from workspaces where storage = 'records' and not archived)
+  and kind = 'deal' and key = '<deal id>'
 order by version desc;
 ```
 
-**Restoring an earlier version.** The usual way:
-1. Open the workspace in the app.
-2. Download a backup (a safety copy; the restore also makes one).
-3. In the SQL Editor, copy the old `data` from `workspace_versions`.
-4. Paste it into a `.json` file and **Restore from backup** (owners only).
+For a portfolio use `kind = 'fund'` and its name as `key`; for an asset's
+marks `kind = 'valuation'` and the deal id; for comps, the pipeline, market
+data and the other settings `kind = 'settings'` and `key = 'main'`.
 
-Doing it this way records the restore in the audit log. Editing
-`workspaces.data` directly in the SQL Editor works too, but it isn't logged
-and doesn't bump the version.
+**Restoring an earlier version.** Start in the app; it changes only what you
+pick, and every step is saved and logged under your name:
+
+1. **One field:** **Change log** → find the change → **Revert** (§7.41).
+2. **One asset, portfolio or pipeline deal as it was on a date:** **Change
+   log → Restore a deal or fund as of a date…** → pick the record and the
+   date → **Preview** → **Apply restore**.
+3. **A deal or portfolio that was deleted:** **Change log → Recently
+   deleted → Restore**.
+4. **Everything, from a backup file you downloaded:** **⋯ → ⚠ Restore from
+   backup** (owners only). This replaces all of the firm's data for
+   everyone; a backup of the current data downloads first.
+
+**When the app can't do it** (for example a whole record was overwritten
+and the change log can't undo it field by field), an earlier version of one
+record can be put back from `firm_record_versions` in the SQL Editor. This
+restores that one record only. It does not use `workspace_versions` or
+`workspaces.data`: those hold the old one-file copy from before 11/22, and
+putting that back would lose everything since.
+
+1. **Ask everyone to close Baywise** (every tab), so an open window doesn't
+   save its copy over the restored one. Download a backup first.
+2. **Find the record and the version.** Use the "Every asset" query for the
+   deal id and the "Earlier versions" query for the version number. To look
+   inside a version before choosing:
+
+   ```sql
+   select version, saved_at, saved_by_email, jsonb_pretty(data)
+   from firm_record_versions
+   where workspace_id = (select id from workspaces where storage = 'records' and not archived)
+     and kind = 'deal' and key = '<deal id>' and version = <version>;
+   ```
+3. **Put it back.** This copies that version over the current record and
+   raises the version number, so the app treats it as a new save. The
+   database trigger keeps the version being replaced, so the restore can
+   itself be undone the same way.
+
+   ```sql
+   update firm_records r
+   set data = v.data,
+       sort = v.sort,
+       deleted = v.deleted,
+       version = r.version + 1,
+       updated_by = null,
+       updated_by_email = 'restored in the SQL Editor',
+       updated_at = now()
+   from firm_record_versions v
+   where v.workspace_id = r.workspace_id and v.kind = r.kind and v.key = r.key
+     and r.workspace_id = (select id from workspaces where storage = 'records' and not archived)
+     and r.kind = 'deal' and r.key = '<deal id>'
+     and v.version = <version>;
+   ```
+
+   It should report one row updated. Zero rows means the deal id or the
+   version number didn't match; nothing was changed.
+4. **Note it in the change log,** because a change made in the SQL Editor is
+   not logged by itself (the row will show no user, since the SQL Editor is
+   not a signed-in person):
+
+   ```sql
+   insert into audit_log (workspace_id, area, item, field, note)
+   values ((select id from workspaces where storage = 'records' and not archived),
+           'Deal', '<asset name>', 'Restore',
+           'Restored version <version> from firm_record_versions in the SQL Editor');
+   ```
+5. **Open Baywise and check** the asset. Steps 2 to 4 work the same for a
+   portfolio (`kind = 'fund'`, key = its name) or an asset's marks
+   (`kind = 'valuation'`).
+
+These statements were written against the table definitions in
+`supabase/firm_records.sql` and `supabase/firm_record_versions.sql`. Claude
+can run them for you through the Supabase connector, at your request only.
 
 ### 12.7 Backups, limits and costs
 
@@ -5972,15 +6244,14 @@ and doesn't bump the version.
   then as your own copy.
 - **Free plan pause:** free projects pause after about a week without
   activity. Open the dashboard and click **Restore** to wake one up.
-- **Size:** each save stores a full copy in `workspace_versions`. A
-  workspace is small (tens to hundreds of KB), so thousands of saves fit in
-  the free plan's 500 MB.
+- **Size:** each save writes only the records that changed, and keeps the
+  version of each that it replaces in `firm_record_versions`.
 - **Record history (1.1.12, `supabase/firm_record_versions.sql`, run once):**
   every time a record changes, the version it replaces is kept in
   `firm_record_versions` with who saved it and when. Owners and editors can
   read it; nobody can write to it. Settings and the working log keep their
   last 200 versions; everything else keeps all of them. Restoring an older
-  version is done by hand in the SQL Editor.
+  version: §12.6.
 - **Data location:** data lives in the Supabase region chosen when the
   project was created, encrypted at rest.
 
@@ -5988,36 +6259,34 @@ and doesn't bump the version.
 
 | Message | Cause / fix |
 |---|---|
-| "The database isn't set up yet" | Run `supabase/setup.sql` (§12.2) |
+| "The database isn't set up yet" | Run the scripts in `supabase/` (§12.2) |
 | A confirmation or reset link opens a page that isn't the app, or says "redirect URL not allowed" | Set the Site URL and Redirect URL (§12.2 step 2) |
 | No confirmation or reset email | Check spam. Supabase's built-in sender is rate-limited (a few emails per hour); for regular use set up custom SMTP. |
-| "Someone else saved this workspace…" | Another person saved first. Choose **Open latest** or **Keep mine**. |
+| "*Name* was also changed by *email*. Both sets of changes were merged…" | Another person saved the same record first. Nothing was lost: check the fields the notice names, where yours was kept. |
+| "You don't have access to the firm's data yet" | Ask an owner to add your email under **People with access**, then reload the page. |
 | "You don't have permission…" | Your role doesn't allow it (viewers can't save; only owners manage access) |
 | The project is paused | Supabase dashboard → **Restore project** |
 
 ### 12.9 Saved workspaces
 
-| Workspace | Created | Contents |
+Your firm's data is the one firm named **Baywise** (§12, Firm records).
+There is nothing to choose, open or switch between, and the app has no list
+of workspaces. The two older saved copies that existed on 11/22 were
+archived that day: they are kept in the database, never shown, and since
+1.1.31 can't be saved to.
+
+**History.** Before the move there was also a saved copy called "Model
+Fund I":
+
+| Old copy | Created | Contents |
 |---|---|---|
-| **Model Fund I** | 11/22/2026, version 1, by the project owner (who is its owner) | The sample fund with the test scenario loaded: created with 14 assets ($100M commitments). When it next opens it drops "Light Industrial (30k SF)" and "Small Bay Industrial — Phase I" (removed from the sample and test data), leaving 12: the nine sample assets and Eastside Distribution Hub, Northgate Flex Center and Riverside Commerce Park. No capital activity, valuations or comps yet. |
+| **Model Fund I** | 11/22/2026, version 1, by the project owner (who is its owner) | The sample fund with the test scenario loaded: created with 14 assets ($100M commitments). |
 
-It was created by Claude through the Supabase connector, using the same
-`create_workspace` function as the app's **Save to database** button and
-signed as the owner, so its audit row ("Created workspace") shows the
-owner's email.
-
-Its test scenario deals were saved before they had acquisition dates
-and with their earlier holds (5–8 years, past the fund term). When the
-workspace next opens, the app gives them their acquisition dates (§2,
-Sample portfolio) and 4-year holds, re-runs the three saved snapshots, and
-saves the result as a new version, so every asset is held 4 years and exits
-in 2030.
-
-**To start using it:** sign in on the site. As the most recently saved
-workspace, it opens automatically. If the browser still held data from an
-earlier version of the app, that is moved in first as **Moved from
-browser** and opens instead; switch with **☁ Database → Your workspaces →
-Model Fund I → Open**.
+It was created by Claude through the Supabase connector, using the
+`create_workspace` function and signed as the owner, so
+its audit row ("Created workspace") shows the owner's email. Today the
+sample portfolios live inside the firm's own data and load by themselves
+(§7.13).
 
 ## 13. Roadmap
 
@@ -6051,6 +6320,13 @@ Every future release is checked against these:
 |---|---|---|
 | **1.0** | Everything built through 11/24 (PR #101): the phases and items below marked built | ✅ Released 2026-11-25 (tag `v1.0.0`) |
 | **1.1** | Claude reads BOVs, LOIs, PSAs and closing statements into Dispositions and applies their terms; market check on the Valuation tab and the Asset Business Plan; Add sample documents; sample pipeline deals load with Model Fund I | ✅ Released 2026-11-25 (tag `v1.1.0`); patch **1.1.1**: Setup & Maintenance moves into Functions as its last area (tag `v1.1.1`); patch **1.1.2**: Vacant Units on the Dashboard; leasing manager; Add sample business plans and Add sample prospects (tag `v1.1.2`); patch **1.1.3**: Vacant Units moves to Active Leasing (tag `v1.1.3`); patch **1.1.4**: Prospects column; Load Model Fund I adds sample plans and prospects (tag `v1.1.4`); patch **1.1.5**: Disposition Candidates; sample marks and market data; risk report KRI Trending, issued reports at the bottom, environmental removed (tag `v1.1.5`); patch **1.1.6**: the Acquisitions flow (the Deal Screener reads the Pipeline), Load Model Fund I builds the complete test fund, Fund terms at the top of Portfolio Return, autosave every 2 minutes (tag `v1.1.6`); patch **1.1.7**: hosting moves to Vercel (preview link per pull request), Load Model Fund I saves its sample sales at once (tag `v1.1.7`); patch **1.1.8**: risk report risks first, Tenant Credit (tab, screening before Signed, credit-change flags), Aged Rent, Internal-only reports (tag `v1.1.8`); patch **1.1.9**: Finance → Firm Economics, sample credit report PDFs linked from Tenant Credit (tag `v1.1.9`); patch **1.1.10**: Finance → **GP Partners** (outside GP capital partners, their agreements read by Claude, deal-level and dated terms, committed capital by partner); the firm is always the sponsor, no sponsor co-invest, no fees to the GP (tag `v1.1.10`); patch **1.1.11**: UI polish from the ease-of-use review (Rent Roll, Portfolio Return index, less red and ⓘ rule text, readable grey, one highlighted area and Home, Sample data in Setup & Maintenance, Deal Screener pick list, clickable header figures, title-case headers, Find in the asset picker, phone layout) (tag `v1.1.11`); patch **1.1.12**: correctness and safety from the code review (waterfall: GP capital pro rata, catch-up fixed, marginal promote tiers read from the LPA; Discard changes when leaving a tab; merged saves; record history; risk report and other calculation fixes; sample material loads by itself) (tag `v1.1.12`); patch **1.1.13**: sample documents rewritten from Model Fund I with a tie-out test; sales in progress; Model Fund I legal entities; property manager in asset setup; lender reporting and entity dates on the Home calendar; patch **1.1.14**: fix to the automatic sample load (asset changes saved before the uploads); patch **1.1.15**: correctness (a save can't replace someone else's new record; rate cap replacement cost; GP partner shares capped at 100%); patch **1.1.16**: Dispositions comps (separate acquisition and disposition sets), price per SF, break-even occupancy; patch **1.1.17**: twelve industrial asset characteristics in asset setup, SNDAs, their sample documents; patch **1.1.18**: fix to the automatic sample load (the SNDA status of each lease was not saved); patch **1.1.19**: property management fee paid asset by asset; patch **1.1.20**: the Deal Screener's fund summary line; housekeeping; patch **1.1.21**: sample Property Management data and documents, third-party research, the sample leases' rent steps; planned patches **1.1.22** and **1.1.23** (row below) |
+| **1.1.22** | Sample data for the portfolio-level tabs on Model Fund I (sell / hold decisions, the original plan and targets, an issued report, a Portfolio Impact scenario, benchmark series), and the coverage test that keeps every tab and document type covered; sample data version 9 | ✅ Released 2026-11-27 (GitHub Release `v1.1.22`) |
+| **1.1.23** | A sample document for every document type that had none; a fixed sample leasing prospect and more third-party research items; sample data version 10 | ✅ Released 2026-11-27 (GitHub Release `v1.1.23`) |
+| **1.1.24** | Leases signed after purchase: a unit's lease history on the Rent Roll, and the model uses the lease in effect; no sample data | ✅ Released 2026-11-27 (GitHub Release `v1.1.24`) |
+| **1.1.25** | The lease in effect today on the remaining screens that list leases (risk report, Tenant Credit, SNDA list, Leases tab, asset report); Deal Screener renamed **Underwriter**; Vercel Web Analytics; no sample data | ✅ Released 2026-11-27 (GitHub Release `v1.1.25`) |
+| **1.1.26** | The sample joint venture and separate account: their terms, four assets, marks, GP partners and two pipeline deals; a sold asset drops off the operating screens; sample data version 11 | ✅ Released 2026-11-27 (GitHub Release `v1.1.26`) |
+| **1.1.27** | The sample joint venture's and separate account's documents; a tenant that moved out with no replacement; Model Fund I's construction management fee on construction spending; sample data version 12 | ✅ Released 2026-11-28 (GitHub Release `v1.1.27`) |
+| **1.1.28** | The sample joint venture's and separate account's remaining tab data (business plans, leasing, tenant credit, aged rent, Property Management rows, distribution proposals); a sale's proceeds distributed per the waterfall; sample data version 13 | ✅ Released 2026-11-28 (GitHub Release `v1.1.28`) |
 | **1.1.29** | New Portfolio Setup and Edit Portfolio for the three portfolio types; the Insurance tab in two sections, property and tenant (your requests, 11/28) | ✅ Released 2026-11-28 (tag `v1.1.29`) |
 | **1.1.30** | Capital projects listed at underwriting and carried into the Asset Business Plan project by project, tied to the underwritten budget; the office / industrial mix by unit (use and office SF), at purchase, target and today (agreed 11/28) | Live |
 | **1.1.31** | Safety patch from the end-to-end review of 1.1.30 (`docs/review-1.1.30/FINDINGS.md`): data safety, security, and wrong figures that needed no decision. Nothing new. One database script, run 11/28 | ✅ Released 2026-11-28 (tag `v1.1.31`) |
