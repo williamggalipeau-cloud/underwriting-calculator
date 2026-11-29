@@ -87,27 +87,49 @@ fs.writeFileSync(path.join(OUT, "tenant-ledger.csv"), csv([["Tenant Ledger, Augu
 // the closing budget (lib/businessPlan budgetFromModel, year 1 ÷ 12) with a
 // few deliberate variances (phase I).
 const B = j(R + "/lib/businessPlan.js");
-const isRows = [["Property", "Property Name", "Month", "Base Rent", "Expense Recoveries", "Other Income", "Vacancy and Credit Loss", "Real Estate Taxes", "Insurance", "Utilities", "Repairs and Maintenance", "Management Fee", "Net Operating Income"]];
-const VAR = {
-  "Harbor Light Industrial": (mo) => ({ rent: mo >= 7 ? 0.92 : 1 }),          // rent shortfall from July
-  "Route 9 Small Bay": () => ({ taxes: 1.15 }),                                // tax reassessment
-  "Airport Flex Park": (mo) => ({ utilities: mo >= 6 && mo <= 9 ? 1.3 : 1 }),  // summer utilities
-};
-for (const p of props) {
-  const bud = B.budgetFromModel(p.inputs);
-  for (let mo = 1; mo <= 10; mo++) {
-    const ymS = `2026-${String(mo).padStart(2, "0")}`;
-    const L = B.budgetMonth(bud, ymS);
-    if (!L) continue;
-    const f = { rent: 1, taxes: 1, utilities: 1, ...(VAR[p.name]?.(mo) ?? {}) };
-    const rent = r2(L.rent * 0.98 * f.rent), oth = r2(L.rent * 0.02 * f.rent), rec = r2(L.recoveries), vac = r2(L.vacancy);
-    const tax = r2(L.taxes * f.taxes), ins = r2(L.insurance), utl = r2(L.utilities * f.utilities), rm = r2(L.repairs);
-    const mgmt = r2(L.management + L.otherOpex);
-    const noi = r2(rent + rec + oth + vac + tax + ins + utl + rm + mgmt);
-    isRows.push([p.code, p.name, ymS, rent, rec, oth, vac, tax, ins, utl, rm, mgmt, noi]);
+// 1.1.33 (finding C1, everything ties out): the rows are the app's own sample
+// actuals (lib/samplePlans.js, what the Asset Business Plan shows for each
+// asset), month by month, so importing this file changes nothing. Before,
+// the file was written from the budget with its own variances and all 40
+// rows differed from the app.
+const { samplePlanFor } = j(R + "/lib/samplePlans.js");
+const isRows = [["Property", "Property Name", "Month", "Base Rent", "Expense Recoveries", "Vacancy and Credit Loss", "Real Estate Taxes", "Insurance", "Utilities", "Repairs and Maintenance", "Management Fee", "Other Operating Expenses", "Net Operating Income"]];
+for (const [i, p] of props.entries()) {
+  if (!(p.inputs.acquisitionDate <= "2026-11-27")) continue;
+  const actuals = samplePlanFor(p.inputs, { todayISO: "2026-11-27", seed: Number(deals[i].id.replace(/\D/g, "")) || 1 }).actuals ?? {};
+  for (const ymS of Object.keys(actuals).sort()) {
+    const L = actuals[ymS];
+    isRows.push([p.code, p.name, ymS, L.rent, L.recoveries, L.vacancy, L.taxes, L.insurance, L.utilities, L.repairs, L.management, L.otherOpex, L.noi]);
   }
 }
-fs.writeFileSync(path.join(OUT, "income-statement-2026.csv"), csv([["Income Statement by Month, January – October 2026"], ["SAMPLE – FICTIONAL – FOR TESTING ONLY"], [], ...isRows]));
+fs.writeFileSync(path.join(OUT, "income-statement-2026.csv"), csv([["Income Statement by Month, 2026 (from each asset's first full month to October)"], ["SAMPLE – FICTIONAL – FOR TESTING ONLY"], [], ...isRows]));
+
+// 1.1.33 (finding C2, everything ties out): operating cash by property at
+// 9/30/2026 is the app's own projected cash for the quarter (Distribution
+// Analysis, lib/distributions.js assetDistributable), one row per asset held
+// at the date, with the same property codes as the other files. Before, this
+// file was written by hand: made-up balances, other codes, one asset missing.
+{
+  const DIST = j(R + "/lib/distributions.js");
+  const { DEFAULT_FUND_TERMS } = j(R + "/lib/fundTerms.js"), { sampleFundTermsPatch } = j(R + "/lib/sampleDocTerms.js");
+  const terms = { ...DEFAULT_FUND_TERMS, ...sampleFundTermsPatch({}), name: "Model Fund I" };
+  const Q = "2026-09-30";
+  const money = (v) => { const t = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return v < 0 ? `(${t})` : t; };
+  const rows = [["Property Code", "Property Name", "GL Account", "Account Description", "As Of", "Ending Balance"]];
+  let total = 0;
+  expected.cash = { asOf: Q, rows: [] };
+  for (const [i, p] of props.entries()) {
+    const a = DIST.assetDistributable(sp.snapshotDeal(p.inputs, deals[i].id), terms, Q);
+    if (a.status !== "held") continue;
+    const bal = r2(a.projected);
+    total = r2(total + bal);
+    rows.push([p.code, p.name, "1010-0000", "Operating Cash", "09/30/2026", money(bal)]);
+    expected.cash.rows.push({ code: p.code, name: p.name, balance: bal });
+  }
+  rows.push(["Total", "", "", "", "", money(total)]);
+  expected.cash.total = total;
+  fs.writeFileSync(path.join(OUT, "cash-balances-2026-09.csv"), csv(rows));
+}
 
 // Construction manager (Yardi Construction Manager-style) as of Oct 31, 2026:
 // TI and capital jobs by unit (budget, committed, invoiced, paid) and their
