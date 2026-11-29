@@ -42,7 +42,7 @@ export function DocViewer({ doc, onOpen }) {
           {a.summary && <p className="max-w-3xl text-gray-600">{a.summary}</p>}
         </div>
         <span className={`rounded border px-2 py-0.5 text-[11px] font-medium ${a.app?.validated ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
-          {a.app?.validated ? "✓ Validated by the connector" : problems.length ? `Not connector-validated · ${problems.length} local check issue${problems.length === 1 ? "" : "s"}` : "Not connector-validated · checked locally"}
+          {a.app?.validated ? "✓ Marked validated by the Claude session" : problems.length ? `Not connector-validated · ${problems.length} local check issue${problems.length === 1 ? "" : "s"}` : "Not connector-validated · checked locally"}
         </span>
       </div>
       {problems.length > 0 && <ul className="list-disc pl-5 text-[11px] text-amber-800">{problems.slice(0, 6).map((p, i) => <li key={i}>{p}</li>)}</ul>}

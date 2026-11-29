@@ -6,7 +6,7 @@ import AssetFacts from "@/components/AssetFacts";
 import { US_STATES } from "@/lib/assetLocations";
 import { useState } from "react";
 import { computeConstructionCostPSF } from "@/lib/calculations";
-import { fetchSofrCurve } from "@/lib/sofr";
+import { RELAY_NOTE, fetchSofrCurve } from "@/lib/sofr";
 import { PM_FIRM_TYPES, pmFeeNote as pmFeeNoteOf, pmFirmOf } from "@/lib/propertyManager";
 
 
@@ -727,7 +727,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
     const filled = rates.map((r) => { if (r != null) last = r; return last; });
     if (filled.every((r) => r === (inputs.indexRatePct ?? 0))) {
       setCurveError("Could not fetch — check connection");
-    }
+    } else if (rates.viaRelay) setCurveError(RELAY_NOTE);
     // Sync index rate with Y1 from the curve
     onChange({ ...inputs, sofrForwardCurve: filled, indexRatePct: filled[0] ?? inputs.indexRatePct });
     setCurveLoading(false);

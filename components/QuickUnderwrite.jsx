@@ -4,7 +4,7 @@ import { usDate } from "@/lib/format";
 import { assetSF, breakEvenOccupancy } from "@/lib/assetMetrics";
 import { useMemo, useState } from "react";
 import { capStrikeByYear, quickUnderwrite, quickSensitivity, sofrForYear } from "@/lib/quickUnderwrite";
-import { fetchSofrCurve } from "@/lib/sofr";
+import { RELAY_NOTE, fetchSofrCurve } from "@/lib/sofr";
 import { CURVE_INDICES, DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { curveFromFile, curveFromText, PENSFORD_URL } from "@/lib/pensfordImport";
 import { todayLocalISO } from "@/lib/today";
@@ -192,6 +192,7 @@ function ForwardCurve({ inputs, onChange, onCurveImport }) {
       const filled = rates.map((r) => (r != null ? (last = r) : last));
       return { ...prev, sofrCurveSource: "manual", sofrCurve: filled };
     });
+    if (rates.viaRelay) setError(RELAY_NOTE);
     setLoading(false);
   }
 

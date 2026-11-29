@@ -115,8 +115,8 @@ function AbstractViewer({ lease, onOpen }) {
             {abs.app?.made_with ? ` · ${abs.app.made_with}` : ""}
           </p>
         </div>
-        <span className={`rounded border px-2 py-0.5 text-[11px] font-medium ${abs.app?.validated ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`} title={abs.app?.validated ? "Every quote, figure and date was matched to the PDF by the CREparser connector" : "Not validated by the connector: check the quotes before relying on it"}>
-          {abs.app?.validated ? "✓ Validated against the PDF" : "Not validated"}
+        <span className={`rounded border px-2 py-0.5 text-[11px] font-medium ${abs.app?.validated ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`} title={abs.app?.validated ? "The Claude session that read the lease marked it validated (every quote, figure and date matched to the PDF by the CREparser connector). Baywise has not checked that itself." : "Not validated by the connector: check the quotes before relying on it"}>
+          {abs.app?.validated ? "✓ Marked validated by the Claude session" : "Not validated"}
         </span>
       </div>
       {(abs.documents ?? []).length > 1 && (

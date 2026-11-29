@@ -209,7 +209,8 @@ data. Nothing is saved in the browser, and no files are written
 automatically.
 
 - **Sign in first.** Signed out, the app is View only and nothing is saved.
-- **The firm opens on sign-in:** deals, fund terms, valuation marks, comps
+- **The firm opens on sign-in:** deals, fund terms, valuation marks (a mark
+  is the fair value entered for an asset for one quarter), comps
   and the forward curve. There are no workspaces to open, create or delete.
 - **When it saves (1.1.6):** automatically **2 minutes after the first
   change that hasn't been saved yet** (it was about one second before
@@ -295,7 +296,7 @@ figure for its definition; click it to open the tab it comes from:
 
 | Figure | Definition |
 |---|---|
-| **AUM** | Sum of each owned asset's latest fair value (its valuation mark, meaning the valuation entry for a quarter, on or before today); purchase price while in the 6-month cost hold or with no mark |
+| **AUM** | Sum of each owned asset's latest fair value (its valuation mark, the valuation entered for a quarter, on or before today); purchase price while in the 6-month cost hold or with no mark |
 | **Square feet** | Total SF of owned assets |
 | **Assets** | Owned assets, "across N portfolios" |
 | **Tenants** | Occupied units on the rent rolls, each tenant counted once per asset |
@@ -622,8 +623,8 @@ These are optional and not wired into the app:
   live data without a prompt each time; writes still happen only when you
   ask.
 - **Claude with your documents** — Claude can read an LPA, PPM or credit
-  facility term sheet and fill in the Fund Terms template (Portfolio Return →
-  New fund → Download template), which you then upload.
+  facility term sheet and fill in the terms template (Setup & Maintenance →
+  New Portfolio Setup → Download template), which you then upload.
 
 ---
 
@@ -668,8 +669,8 @@ repository. Excel files are unzipped with the browser's built-in
 | **Supabase** (nydqmigxorahfkfpkjnq.supabase.co) | Sign-in, then saves and opens | Shared workspaces, version history, verified change log | Optional; see §12 |
 | **NY Fed Markets Data API** (markets.newyorkfed.org) | Fetched live when the page opens, and on **Refresh** | Current SOFR and the 30/90/180-day SOFR averages; anchoring the curve to the live 30-day average | Public, free and allows browser requests. If it is unreachable, the app keeps working on the snapshot curve. |
 | **CME SOFR futures via Yahoo Finance** | **Fetch CME** button (optional) | A per-year manual SOFR curve (December 3-month SOFR futures; rate = 100 − price) | Goes through public CORS proxies and may fail; Pensford is the default. |
-| **CoStar** (and Crexi, LoopNet, RCA, broker sheets) | Upload an export on Research → Comps | Sale comps: $/SF, cap rates, exit cap check | CoStar has no public API. In CoStar, run a Sale Comps search, then Export → Excel. Column names are recognized automatically (§7.14). |
-| **Your files** | Upload | Rent roll CSV (Unit Roll), fund terms template (.xlsx / .csv), Pensford export, comps | All read in the browser. |
+| **CoStar** (and Crexi, LoopNet, RCA, broker sheets) | Upload an export on Acquisitions → Comps | Sale comps: $/SF, cap rates, exit cap check | CoStar has no public API. In CoStar, run a Sale Comps search, then Export → Excel. Column names are recognized automatically (§7.14). |
+| **Your files** | Upload | Rent roll CSV or Excel (Rent Roll), fund terms template (.xlsx / .csv), Pensford export, comps | All read in the browser. |
 
 The sample portfolio and the example comps are **made up for illustration**
 and are not market data.
@@ -1055,7 +1056,7 @@ NOI            = EGR − OpEx
   - TI cost = SF × TI/SF.
   - Leasing commission = SF × rent × term × LC %.
   - TI/LC is deducted below NOI ("adjusted NOI").
-- **Unit Roll:** each unit is simulated month by month:
+- **With a rent roll (Rent Roll tab):** each unit is simulated month by month:
   - Contract rent escalates monthly at (1+esc)^(1/12).
   - At expiry, the unit renews with the renewal probability (blended
     expected values).
@@ -1080,7 +1081,11 @@ Loan             = purchase price × LTV            (the full loan; since 1.1.32
                    and no longer added on top)
 Equity           = price − loan + closing costs + initial cap cost + capex
 AM fee (yearly)  = AM % × equity                   (flat, on invested equity)
-CM fee (yearly)  = CM % × purchase price           (asset value, every year)
+CM fee           = CM % × purchase price           basis "value" (the default):
+                                                   asset value, every year
+                 = CM % × capex, in year 1 only    basis "spend": construction
+                                                   spending, which in this model
+                                                   is the capital budget
 
 Rate(y)          = min(SOFR(y), cap strike(y)) + spread
 Debt service(y)  = balance × rate(y)               (interest-only)
@@ -1260,6 +1265,11 @@ Pre-tax CF(y)  = NOI − (TI/LC − TI reserve draw) − debt service − extens
 Exit value     = NOI(final year) ÷ exit cap
 Sale costs     = broker % + transfer % + title % of exit value + legal + misc
 Reversion      = exit value − sale costs − loan balance
+CM fee(y)      = CM % × purchase price                       basis "value" (default)
+               = CM % × (capital budget in year 1            basis "spend" (1.1.26)
+                         + that year's tenant improvements)
+                 (not leasing commissions or free rent; with Direct NOI
+                 there are no modelled tenant improvements)
 IRR flows      = [−equity, CF1, …, CF(N) + reversion]
 Equity multiple = (Σ CF + reversion) ÷ equity
 Cash-on-cash   = CF(y) ÷ equity;  year-1 and average
@@ -1927,25 +1937,28 @@ the table with:
 
 ### 7.17 Change log (`lib/audit.js`)
 
-**How changes are detected.** Each time the workspace is saved (about
-0.4 seconds after an edit), the app compares what's tracked with the
-previous save and records one entry per changed field:
+**How changes are detected.** A moment after each edit (a fraction of a
+second; this is the change log noticing the edit, not the save to the
+database, which follows within 2 minutes: §1, Saving your work), the app
+compares what's tracked with what it held before and records one entry per
+changed field:
 
 | Entry field | Meaning |
 |---|---|
-| When | Date and time of the change (this computer's clock) |
-| Who | The name entered under **Change Log → Your name** in this browser ("Unknown user" if blank) |
-| Area | Deal, Saved deal, Fund terms, Capital activity, Valuation, Sales comps, Forward curve, or Workspace |
+| When | Date and time of the change (this computer's clock in the working log; the database's clock in the verified log) |
+| Who | Your signed-in email. Signed out, nothing is saved, and the Change log shows a **Your name** box for what is on screen ("Unknown user" if blank) |
+| Area | Deal, Saved deal, Fund terms, Capital activity, Valuation, Sales comps, Forward curve and others |
 | Item | The deal, fund, asset or comp |
 | Field | What changed, e.g. "Underwriter › Exit cap (%)" or "2026-06-30 › Fair value ($)" |
 | From → To | Old and new value ("added" / "removed" for whole items) |
 
 **What is tracked:**
 - **Deals:** Underwriter inputs and the deal's own inputs. For linked
-  deals, fields that come from Underwriter are logged only on the Quick
-  side.
+  deals, fields that come from Underwriter are logged only on the
+  Underwriter side.
 - **Everything else:** saved copies, fund terms, capital activity entries,
-  valuation marks, sales comps and the imported forward curve.
+  valuation marks, sales comps, the pipeline, GP partners and the imported
+  forward curve.
 - **Not tracked:** which tab or deal is open, the live SOFR shift, and
   calculated results.
 
@@ -1953,29 +1966,30 @@ previous save and records one entry per changed field:
 - **Typing merges:** repeated edits to the same field by the same person
   within one minute merge into one entry. An edit that ends where it started
   is dropped.
-- **Bulk actions are one entry:** importing, opening or reconnecting a
-  workspace file, resetting the workspace, loading Model Fund I or the test
-  scenario, and clearing test data. Any single save that changes more than
-  60 fields is also one "Bulk change" entry.
-- **What a loaded workspace brings:** its own log, plus an entry for the
-  load.
-- **Size:** the latest 10,000 entries are kept.
+- **Bulk actions are one entry:** restoring from a backup, loading Model
+  Fund I or the test scenario, and clearing test data. Any single save that
+  changes more than 60 fields is also one "Bulk change" entry.
+- **Size:** the working log keeps the latest 10,000 entries.
 
-**Database (verified) log.** When the workspace is saved to the database,
-each save sends the fields changed since the previous save. The database
-stamps every row with the signed-in user's email and the server time, and
-rows can't be changed or deleted. Change Log shows this verified log by
-default (**Database (verified)**), with **Working log** for the working
-log kept in the workspace. Signed in, those entries also use your email.
+**Database (verified) log.** Each save to the database sends the fields
+changed since the previous save. The database stamps every row with the
+signed-in user's email and the server time, and rows can't be changed or
+deleted. The Change log shows this verified log by default (**Database:
+Baywise (verified)**), with **Working log** for the app's own working log.
 
-**Storage.** The working log is saved with the workspace (`auditLog`) in
-the database, so it also goes with exports. Nothing is kept in the browser.
+**Storage.** The verified log is the `audit_log` table (§11.13). The
+working log is kept on screen while Baywise is open and goes into a
+**Download backup** file (`auditLog`). Since the firm's data moved to
+record-by-record saving (11/22) the working log is no longer saved back to
+the database: what the database holds of it (the `local_log` record) is the
+history up to the move, kept for reading. Nothing is kept in the browser.
 
 **Limitations.**
-- **Names aren't verified.** The app has no logins.
-- **It isn't tamper-proof.** Anyone who can edit the workspace file can edit
-  the log. Treat it as a working record. A tamper-proof audit trail needs a
-  server with user accounts.
+- **The working log isn't tamper-proof.** Anyone who can edit a backup file
+  can edit the log in it. Treat it as a working record; the verified log is
+  the one to rely on.
+- **The verified log records what the app sent with a save.** The database
+  stamps who and when; the list of changed fields comes from the app.
 
 ### 7.18 Stress test and sensitivity
 
@@ -2098,7 +2112,7 @@ assumptions. A lease signed afterwards is added to its unit's history:
   the last signed lease ends. A unit with no signed lease is modelled as
   before.
 - **Ended, no lease recorded.** A lease that has ended with nothing newer
-  recorded is flagged on its rent roll row, and the Dashboard lists one
+  recorded is flagged on its rent roll row, and Home lists one
   action per asset ("N leases have ended with no newer lease recorded").
 - **Tenant moved out (1.1.27).** When a tenant leaves and no lease replaces
   it: Rent Roll → open the unit (▸) → **Tenant moved out**. Enter the
@@ -2144,7 +2158,7 @@ assumptions. A lease signed afterwards is added to its unit's history:
 
 
 Reference figures from each deal's rent roll (`inputs.units`), shown on the
-Unit Roll tab and in the Asset Summary. They don't change the cash flow.
+Rent Roll tab and in the Asset Summary. They don't change the cash flow.
 
 **Lease end and months remaining.** The engine (§7.1) runs each unit from
 its **months remaining**, counted from the analysis start: the deal's
@@ -2466,10 +2480,10 @@ paste the JSON into **Save abstract**.
 
 The sample leases' tenants and suites are not on the generated rent rolls
 (for example, Desert Aero Parts' Building B, Suite 104 is not a unit at Airport
-Flex Park). Attaching an abstract does not change the Unit Roll; the tenant
+Flex Park). Attaching an abstract does not change the Rent Roll; the tenant
 reaches the rent roll only when you apply the lease (§7.25), replacing a
 unit or adding a new one. That is your choice to make: nothing was applied
-to the live workspace.
+to your firm's live data.
 
 ### 7.25 Applying abstracts to the rent roll (`lib/leaseApply.js`)
 
@@ -2521,12 +2535,12 @@ into rent roll fields and shows them next to the chosen unit:
   two, so it is exercised only when current rent is at or below market.
 - **Mismatch flags**: each abstracted lease's card shows "✓ Rent roll
   matches the lease", "⚠ Rent roll differs: …" (hover for each value) or
-  "Not on the rent roll yet". On the Unit Roll, a unit linked to an
+  "Not on the rent roll yet". On the Rent Roll, a unit linked to an
   abstracted lease shows "✓ lease" or "⚠ n vs lease". Flagged fields: tenant,
   SF, lease start and end, rent $/SF, escalation, lease type, security
   deposit and renewal options. A lease covering two rent roll units
   compares the lease's total SF with each unit, so SF is flagged on both.
-- **Unit Roll → ▸ Lease details** lists a unit's rent steps, with **Remove
+- **Rent Roll → ▸ Lease details** lists a unit's rent steps, with **Remove
   steps** to go back to rent and escalation.
 
 ### 7.26 Fund lease views and reports (`lib/leaseViews.js`)
@@ -2712,7 +2726,7 @@ and PPM, with abstracts (see its README).
 ### 7.29 Rent delinquency, estoppels, CAM and billing (`lib/delinquency.js`, `lib/dealDocApply.js`)
 
 **Aged receivables.** Upload Yardi's aged receivables report (CSV or Excel)
-on the Unit Roll tab, one per month-end. The report date comes from the
+on the Rent Roll tab, one per month-end. The report date comes from the
 title ("as of 10/31/2026"); the header row is found by its column names
 (Property, Tenant Code, Tenant, Unit, Charge Code, Current, 0-30, 31-60,
 61-90, 91-180, Over 180, Prepayments, Total). Property codes are mapped to
@@ -2987,8 +3001,9 @@ attention, worst first (red, then amber), and the full tables are collapsed
 underneath as **(reference)**. The screen, the Excel and the PDF all use the
 same order:
 1. **Summary** (on top of every risk report). It starts with four cards:
-   the watch list (assets flagged and the top three), **KRI Trending** (the
-   key risk indicators that rose since last quarter), **Rent 60+ days past
+   the watch list (assets flagged and the top three), **KRI Trending** (KRI
+   means key risk indicator; the card lists those that rose since last
+   quarter), **Rent 60+ days past
    due** (1.1.8, from Aged Rent) and whether the report has been issued for
    this date. Then the full **Watch list** and **KRI Trending**. **Issued
    risk reports** are at the bottom of the report (1.1.5).
@@ -3036,7 +3051,9 @@ Each section in detail:
 - **Debt by lender** and **rate cap counterparties:** balance or notional,
   share, loans, spread, maturities or expiries, the exposure (cap value, what
   the fund would lose if the counterparty failed) and a concentration index
-  (HHI); limits 35% of debt per lender and 50% of capped notional per
+  (HHI: each lender's or counterparty's share in percent, squared and added
+  up; 10,000 means everything is with one party, a low figure means it is
+  spread out); limits 35% of debt per lender and 50% of capped notional per
   counterparty; caps with no provider listed.
 - **Valuation:** marks vs. cost (flag 5%+ below cost), implied vs. exit cap.
 - **Execution:** IRR gap to underwriting (phase J), budget lines over the
@@ -3089,7 +3106,7 @@ Each section in detail:
 **PDF** (watermarked "Internal - not for distribution" on every page),
 **Excel**, and **Issue risk report** (frozen, v1, v2…).
 
-**Sample data → Add risk test data to the sample assets** (owners) gives the
+**Sample data (test) → Add risk test data to the sample assets** (owners) gives the
 sample assets made-up lenders (one over the 35% limit), cap counterparties
 (one writing most caps, one asset with none), environmental entries (an
 open REC, flood zones, high heat, an old Phase I), TI facilities on the
@@ -3118,9 +3135,9 @@ date added.
   one to filter. Filter by stage (default: active, Watching to PSA), fund,
   market or lead. **Excel** exports what's shown.
 - **Screen** creates a deal from the row (no fund yet, so it stays out of the
-  fund's figures) with the asking price, NOI and expected close in Deal
-  Screener, opens it there, and moves the row to Screening; afterwards the
-  button is **Open in Screener**.
+  fund's figures) with the asking price, NOI and expected close in
+  Underwriter, opens it there, and moves the row to Screening; afterwards the
+  button is **Open in Underwriter**.
 - **Convert to asset** (once Closed, with a target fund): the deal joins the
   fund, acquired on its expected close date (asks first; logged).
 - **Pipeline report** (bottom of the tab): choose the fund and how to rank
@@ -3144,7 +3161,7 @@ date added.
 bought after today. A row of **Pipeline deals** at the top switches between
 them. With an owned asset selected, the tab says so and points to the Asset
 Management tabs instead of showing the screener. The app opens on
-the **Dashboard** (§7.42); opening an asset from Asset Summary goes to its business
+**Home** (§7.42); opening an asset from Asset Summary goes to its business
 plan.
 
 **The fund summary line** (above the screener inputs, labelled "Scenario —
@@ -3196,7 +3213,7 @@ actual") models pipeline deals into a fund without changing it.
 The **Portfolio Summary** tab (first under Portfolio Management) is one page of
 key facts about the chosen fund. It doesn't repeat performance, the
 portfolio or upcoming dates; **Elsewhere** links to Portfolio Return, Valuation,
-Asset Summary, Leases → Critical dates, Fund Plan and Reports.
+Asset Summary, Leases → Critical dates, Plan vs. actual and Reports.
 - **Key dates:** launch (entered here), final close, investment period end,
   end of term, and the outside date with every extension, with months left.
 - **Capital:** raised (commitments), called (from capital activity when
@@ -3222,11 +3239,13 @@ Asset Summary, Leases → Critical dates, Fund Plan and Reports.
 ### 7.39 Setting up assets and funds (phase O)
 
 The asset inputs are no longer always open on the left; the tabs use the
-full page width. Under the header:
+full page width. In **Setup & Maintenance**, the last button on the
+Functions bar:
 - **New asset** adds a deal and opens its inputs; **Edit asset…** picks any
   asset (listed with its fund, or "pipeline") and opens its inputs.
 - The inputs open as a **slide-over** on the right with **Done** (or press
-  Escape, or click outside) to close it. Nothing else opens it. Assets are
+  Escape, or click outside) to close it. **Edit inputs**, next to the Asset
+  dropdown, opens it too; nothing opens it by itself. Assets are
   never deleted from it; taking an asset out of a fund stays on Portfolio Return.
 - **New Portfolio Setup** and **Edit Portfolio…** (1.1.29; before, New fund
   setup and Edit fund) set up or edit a fund, a joint venture or a separate
@@ -3237,25 +3256,25 @@ full page width. Under the header:
 ### 7.40 "Select Portfolio" fund picker (`lib/workingOn.js`)
 
 The **Select Portfolio** (was Working on) dropdown at the left of the header's figure strip chooses
-the portfolio you are working on: **All funds** (the whole firm), or one
+the portfolio you are working on: **All portfolios** (the whole firm), or one
 fund, separate account or joint venture (shown with its type). It is a
 filter only: all the firm's data is already loaded, and choosing a fund
 changes nothing and saves nothing.
 
 - The header figures (AUM, square feet, assets, tenants, occupancy) become
   that fund's, labelled with its name.
-- Every tab follows it: Asset Summary, Portfolio Return, Valuation, Fund Plan,
-  Portfolio Summary, Distribution Analysis, Portfolio Impact, Reports, the critical
+- Every tab follows it: Asset Summary, Portfolio Return, Valuation,
+  Portfolio Summary (with Plan vs. actual), Distribution Analysis, Portfolio Impact, Reports, the critical
   dates and the stress test show only that fund. The Pipeline tab starts
   filtered to deals screened for it (clear the fund filter there to see all).
 - The **Asset** list above the single-asset tabs shows the fund's assets,
   pipeline deals being screened for it, and drafts not yet on the pipeline. A
-  pipeline deal aimed at another fund, or at no fund, shows under All funds.
+  pipeline deal aimed at another fund, or at no fund, shows under All portfolios.
   If the open asset isn't in the chosen fund, the fund's first asset opens.
 - Your choice is remembered on your sign-in (not the firm's data), so you
   reopen on the portfolio you last worked on, on any computer. Signed out,
   this browser remembers it. A fund that no longer exists falls back to All
-  funds.
+  portfolios.
 - **Edit asset…**, **Edit Portfolio…** and the Documents tab still list every
   asset and fund, so nothing is out of reach.
 
@@ -3280,7 +3299,7 @@ On the **Change log** tab (working log or the database's verified log):
   (they are kept in the database, marked deleted), with when and by whom.
   **Restore** brings one back exactly as it was when deleted.
 
-### 7.42 Dashboard (`lib/home.js`, `components/Home.jsx`, phase Z)
+### 7.42 Home (`lib/home.js`, `components/Home.jsx`, phase Z)
 
 **Added in 1.1.13:**
 - **Upcoming Events** also lists **lender reporting deadlines** (from each
@@ -3299,28 +3318,31 @@ On the **Change log** tab (working log or the database's verified log):
   with nothing set, and a grey note under the field says when the asset
   differs from that default (it is no longer a flag). See §7.55.
 
-The app opens on the **Dashboard**, the landing page. It shows the
+The app opens on **Home**, the landing page (called the Dashboard until
+1.1.11). It shows the
 portfolio chosen in **Select Portfolio** (was Working on) (§7.40) and is computed from data already
 loaded; the only thing it saves is which actions were marked done.
 
 **Getting around (user, 11/24).**
 - **Home** sits in the header next to the Baywise logo (the logo works too).
-  It always returns to the dashboard. With unsaved edits it asks first
-  (OK saves and continues, Cancel stays); if the save doesn't go through it
-  asks before leaving. Changing tab or portfolio asks the same way (§2).
+  It always returns to Home. With unsaved edits it asks first (**Stay
+  here**, **Discard changes** or **Save and continue**); if the save doesn't
+  go through it asks before leaving. Changing tab or portfolio asks the same way (§2).
 - **Functions:** one button per function area (Acquisitions, Dispositions,
-  Asset Management, Property Management, Portfolio Management, Market,
-  Library), each with a count badge where there's work. Choosing an area
+  Asset Management, Property Management, Portfolio Management, Finance,
+  Research, Library), with a count badge where there's work (active pipeline
+  deals, sales in progress and offers on them). Choosing an area
   shows its tabs on a second row; choosing it again closes it. The area of
-  the tab you're on is highlighted and opens by itself when a dashboard link
+  the tab you're on opens by itself when a link on Home
   takes you to one of its tabs.
 - **Setup & Maintenance**, the last button in Functions (1.1.1): opening it
   shows a row with New asset, New Portfolio Setup, Edit asset…, Edit Portfolio…, Upload
   rent roll, Upload Yardi actuals, Import marks, Record capital activity and
   New report. Choosing it again closes it; the page below stays on the tab
   you were on.
-- Download backup, Restore from backup and the owner-only Sample data menu are
-  under **⋯ More** in the header.
+- Download backup and Restore from backup are under **⋯** at the right of
+  the header. The owner-only **Sample data (test)** menu is at the right of
+  the Setup & Maintenance row (since 1.1.11).
 
 **Sections, top to bottom:**
 1. **Actions Needed:** urgent items: undated issues to fix now (a covenant
@@ -3417,8 +3439,8 @@ they follow the **Select Portfolio** (was Working on) picker.
   valuation mark before the sale, with fund and firm totals and Excel. A
   partial sale's figures cover the part sold (its share of cost and equity;
   interim cash flow isn't split).
-- Home has a **Dispositions** lane: assets for sale, offers received and
-  sales closed this year.
+- On the Functions bar, **Assets for Sale** and **Offers** carry a count of
+  the sales in progress and the offers on them.
 - **Start sale** on **Sell/Hold Analysis** starts a sale of that asset
   (reason: hold period reached) and opens it on Assets for Sale; with a sale
   already in progress the button opens it instead.
@@ -3444,7 +3466,7 @@ they follow the **Select Portfolio** (was Working on) picker.
 The **Leasing** tab (Asset Management, right after Leases) is kept on each
 asset, so its edits save and log like any other.
 
-- **Vacant Units** (1.1.3, first on the tab; on the Dashboard in 1.1.2):
+- **Vacant Units** (1.1.3, first on the tab; on Home in 1.1.2):
   what's leasable now. Every vacant unit on the rent roll of the asset shown,
   or of every asset with **All of** the portfolio (which adds an Asset
   column). Columns: Unit, **Days vacant** (from the unit's Vacant since
@@ -3499,8 +3521,7 @@ asset, so its edits save and log like any other.
 - **PDF** of the pipeline (with the plan comparison) and the rent comps with
   their statistics, for the asset or the whole portfolio.
 - On **Home**, an active prospect's next step due within a week (or overdue)
-  is on the attention list, and the Asset Management lane counts active
-  prospects.
+  is in Actions Needed.
 
 ### 7.45 Portfolio Debt (`lib/fundDebt.js`, phase S)
 
@@ -3528,7 +3549,8 @@ changes nothing. The Debt tab stays for one asset's loan.
 - **Rate exposure and caps:** balance and share by rate type, and each cap's
   notional, strike and expiry (soonest first; flagged when it expires before
   the loan matures).
-- **Lender concentration:** balance and share by lender, with the HHI.
+- **Lender concentration:** balance and share by lender, with the HHI (the
+  concentration index, §7.32d).
 - **Refinance planner:** pick a loan and set rate, maximum LTV, minimum
   DSCR, amortization and an optional minimum debt yield. It shows the
   proceeds each test allows, which test binds, the payoff, the cash out or
@@ -3544,7 +3566,7 @@ changes nothing. The Debt tab stays for one asset's loan.
   agreement's definitions before signing.
 - **PDF** of the tab: loans, maturity ladder, rate exposure and lenders.
 - On **Home**, a covenant breach now, or an extension test that fails
-  within 18 months, is on the attention list and opens Portfolio Debt.
+  within 18 months, is in Actions Needed and opens Portfolio Debt.
 
 ### 7.46 Property Management (`lib/propertyMgmt.js`, phase T)
 
@@ -3587,7 +3609,7 @@ Everything is kept on the asset, so edits save and log like any other.
     - **A tenant only on the rent roll** has a row marked "No lease
       requirements on file".
     - **Only tenants needing attention** filters the list; **Excel** exports it.
-  - **On the Dashboard (when signed in):** Actions Needed gets one line per
+  - **On Home (when signed in):** Actions Needed gets one line per
     asset to **upload the leases** of tenants with none on file, one to
     **get proof of insurance** and one for cover **below the lease**. Each
     certificate's expiry is on Upcoming Events and becomes an action within
@@ -3601,16 +3623,14 @@ Everything is kept on the asset, so edits save and log like any other.
 - **Service Contracts:** vendor, service, start and end, annual cost,
   auto-renewal, notice days and Yardi contract. The summary gives annual
   cost and how many auto-renew.
-- **On Home**, these go on the attention list within 60 days:
+- **On Home**, these go in Actions Needed within 60 days:
   - an unpaid tax bill coming due
   - an appeal hearing
   - a policy renewal
   - a contract's notice deadline (end date less notice days) or end date
 
-  An open **Immediate** repair leads the list. The Property Management lane
-  shows the annual premium, open condition items and their cost, and the
-  dates coming up. When there are more than 12 items, **Show all** lists
-  every one.
+  An open **Immediate** repair leads the list. When Actions Needed has more
+  than 12 items, **Show all** lists every one.
 - **Documents** (signed in): each section takes PDF uploads (tax bills and
   appeal filings, policies and certificates, PCA / Phase I / zoning reports,
   contracts). They're kept in the same store as Library → Documents (filed
@@ -3679,8 +3699,6 @@ firm.
   market's: small-bay (else overall) asking rent and its trend, vacancy,
   and the market cap rate.
 - **Excel** of every quarter and a summary per submarket.
-- On **Home**, the Market lane shows the submarkets tracked, the assets
-  tagged and the average submarket vacancy.
 - **PDF** market summary: each submarket's latest figures and trends, its
   quarterly statistics, and the assets tagged to it against the market.
 - **Stress Testing in standard deviations** (`lib/stressSigma.js`): each
@@ -3705,8 +3723,8 @@ firm.
 
 ### 7.33 Fund plan vs. actual (`lib/fundPlan.js`, phase K)
 
-The **Fund Plan** tab (Portfolio Management, before Portfolio Return) tracks the
-fund against its own plan.
+**Plan vs. actual**, a section of **Portfolio Summary** (its own Fund Plan
+tab until 11/24), tracks the fund against its own plan.
 
 - **Freeze the original plan** saves the fund model as it stands (usually
   the final close model) with who froze it, when and an optional note. It is
@@ -3984,8 +4002,8 @@ in there). Upload: choose the deal or asset and the document, then the PDF.
 | Financing | Loan term sheet / commitment · Loan agreement and rate cap confirmation (read-only here: uploaded on Debt) |
 | Closing | Closing statement (acquisition) · Deed and title policy · Insurance certificate (read-only here: uploaded on Insurance) |
 
-The list shows each document's deal or asset (and fund), status (Deal
-Screener, Pipeline, Under contract, Owned), stage, file, whether it has been
+The list shows each document's deal or asset (and fund), status
+(Underwriter, Pipeline, Under contract, Owned), stage, file, whether it has been
 read in, and who uploaded it and when; filter by deal, stage and document.
 Choosing a deal shows its **checklist**: every document by stage, ✓ when it's
 in, ○ when it's missing.
@@ -4057,7 +4075,7 @@ own setup:
 - **Where it shows.** Portfolio Summary has a new box for a joint venture or
   separate account: the investor, the target return, the term and dates and
   the number of restrictions. A joint venture's outside sale date and
-  buy-sell date are on the Dashboard's Upcoming Events, with the term dates
+  buy-sell date are in Home's Upcoming Events, with the term dates
   every portfolio already has.
 - **What the agreements now read in:** the target return (every type); the
   investor type, agreement date, outside sale date and buy-sell date (JVA);
@@ -4111,10 +4129,10 @@ portfolio or one asset.
 pipeline deals, never owned assets. Since 1.1.6 it reads the Pipeline
 directly (§7.61).
 
-**Sample data → Add sample pipeline deals** (owners): three fictional deals
+**Sample data (test) → Add sample pipeline deals** (owners): three fictional deals
 (under contract, LOI and screening) in Acquisitions → Pipeline, their
-contract dates set from the day they are added so they show on the
-Dashboard; added once.
+contract dates set from the day they are added so they show on
+Home; added once.
 
 ### 7.53 Document Library (`lib/docLibrary.js`, 11/24)
 
@@ -4173,7 +4191,7 @@ rent comps** (Asset Management → Active Leasing):
   36–84 month terms with free rent and TI; source "Sample (fictional)".
 - Generated from the asset's name, so the same asset always gets the same
   comps; dates count back from the day they're added.
-- **Sample data → Add sample comps** (owners) adds them to sample assets
+- **Sample data (test) → Add sample comps** (owners) adds them to sample assets
   that have none; an asset with comps of its own, and every non-sample
   asset, is left alone.
 
@@ -4272,7 +4290,7 @@ Disposition Documents) can be read by Claude and applied:
     recalculate.
   - **PSA:** the contract: signed date, price (logged as a price change),
     deposits (initial plus additional), hard date, due diligence end and
-    closing. The sale moves to Under contract. The dates go to the Dashboard.
+    closing. The sale moves to Under contract. The dates go to Home's Upcoming Events.
   - **Closing statement:** closes the sale with the closing date, price,
     selling costs (with credits to the buyer) and loan payoff. A whole sale
     sets the asset's realized sale. The statement's net proceeds show for
@@ -4296,7 +4314,7 @@ asset to a submarket there):
 
 ### 7.58 Sample documents (`lib/sampleDocs.js`, version 1.1)
 
-**Sample data → Add sample documents** (owners) uploads the fictional Model
+**Sample data (test) → Add sample documents** (owners) uploads the fictional Model
 Fund I documents bundled with the site (`public/sample-docs`, copied from
 `docs/` by `scripts/sample-deal-docs/copy_public.cjs`) into the firm's
 document store, each with its abstract already saved:
@@ -4316,7 +4334,7 @@ document store, each with its abstract already saved:
   and file name, or a lease for the same tenant), so it can be clicked again
   safely.
 
-**Sample data → Add sample marks and market data** (1.1.5, `lib/sampleMarket.js`):
+**Sample data (test) → Add sample marks and market data** (1.1.5, `lib/sampleMarket.js`):
 - **Market Data:** one fictional submarket per Model Fund I asset ("Kent
   Small Bay (fictional)" and so on), with eight quarters of statistics to the
   last completed quarter, set near each asset's own assumptions. Each asset
@@ -4340,7 +4358,7 @@ in one click.
 **From 1.1.6, Load Model Fund I builds the complete test fund:**
 - **Construction test data** (TI and capital jobs with invoices) on the rebuilt assets.
 - **The sample pipeline deals, pre-screened:** each gets its Underwriter
-  model, so it opens straight into the Screener (a deal already screened
+  model, so it opens straight into Underwriter (a deal already screened
   keeps its model).
 - **Sample documents** (LPA, PPM, asset, sale and lease documents, with their
   abstracts), when signed in to the firm. **Lease records on the sample
@@ -4350,9 +4368,9 @@ in one click.
 
 ### 7.59 Sample business plans (`lib/samplePlans.js`, version 1.1.2)
 
-**Sample data → Add sample business plans** (owners) gives each Model Fund I
-sample asset a fictional business plan and monthly actuals, so the
-Dashboard's **Asset Watch List**, the Asset Business Plan's budget vs. actual
+**Sample data (test) → Add sample business plans** (owners) gives each Model Fund I
+sample asset a fictional business plan and monthly actuals, so
+Home's **Asset Watch List**, the Asset Business Plan's budget vs. actual
 and the quarterly report have something to show:
 - **The plan:** revision 1 ("Closing", by "Sample data (fictional)"), seeded
   from the asset's model (leasing, capital, milestones and KPI targets) with
@@ -4379,7 +4397,7 @@ ownership. Vacant units' lease-up targets are the asset's market rent.
 
 ### 7.60 Sample prospects, leasing managers and rent comps (`lib/sampleLeasing.js`, version 1.1.2)
 
-**Sample data → Add sample prospects** (owners) gives every Model Fund I
+**Sample data (test) → Add sample prospects** (owners) gives every Model Fund I
 asset a fictional leasing pipeline (Asset Management → Active Leasing):
 - **Prospects on the vacant units** at different stages (inquiry, tour,
   proposal, LOI, lease out; one lost, with a reason), with asking and
@@ -4408,7 +4426,7 @@ Also in 1.1.2: an occupancy, rent or WALT goal counts as missed only when it's
 short at the precision shown, so the Watch List no longer lists "Rent
 $42.49/SF vs $42.49/SF".
 
-### 7.61 Acquisitions flow: the Screener's Pipeline Deal dropdown (`lib/screenerPicker.js`, version 1.1.6)
+### 7.61 Acquisitions flow: the Underwriter's Pipeline Deal dropdown (`lib/screenerPicker.js`, version 1.1.6)
 
 The **Underwriter**'s **Pipeline Deal** dropdown reads **Acquisitions →
 Pipeline** directly, so every pipeline deal is listed, screened or not
@@ -4427,10 +4445,10 @@ Pipeline** directly, so every pipeline deal is listed, screened or not
   Pipeline figures (asking price, NOI, size, expected close), linked to the
   row and logged; a Watching row moves to Screening. A note shows what it was
   built from. Viewers see the figures; nothing is built.
-- **Screened:** the Screener as before, with **Next for this deal:
+- **Screened:** Underwriter as before, with **Next for this deal:
   Portfolio Impact in [target fund] →** (the deal is the candidate, in the
   Pipeline row's target fund) and **Comps →** (Comps on the same deal). The
-  deal on the Screener also pre-loads Portfolio Impact when you open it from
+  deal on Underwriter also pre-loads Portfolio Impact when you open it from
   the tabs.
 - **Passed / lost:** decided, so **read-only**: the reason and the screening
   as it stood, greyed. To change it, move the deal back to an active stage on
@@ -4486,11 +4504,11 @@ tenant's security deposit, the net exposure (past due less the deposit) and
 the change vs. the prior month's upload, with the fund total. **60+ days**
 means 61 days and older (the 61–90, 91–180 and over-180 buckets): it is
 highlighted, totalled in the summary card, and flags the tenant Weak in
-Tenant Credit. (The Dashboard's "60+ days late" alert used the same rule
+Tenant Credit. (Home's "60+ days late" alert used the same rule
 from 1.1.8; before, it also counted the 31–60 bucket by mistake.) Only
 assets held at the report's quarter end are included.
 
-**Sample data → Add sample tenant credit and aged rent** (also in Load
+**Sample data (test) → Add sample tenant credit and aged rent** (also in Load
 Model Fund I): fictional credit records for every Model Fund I tenant (four
 Weak stories and one Missing), a credit-change flag, screenings on the
 prospects at LOI or lease out, and a two-month sample aged receivables
@@ -4637,7 +4655,7 @@ has invested), its agreements (with their PDFs) and what it has earned with
 the firm. **Excel** and **PDF**, marked internal. Changes go in the change
 log.
 
-**Sample data → Add sample GP partners** adds two fictional partners of
+**Sample data (test) → Add sample GP partners** adds two fictional partners of
 Model Fund I and uploads their agreements, read by Claude and waiting to be
 checked:
 - Fictional Capital Partners LP: fund-wide, 40% of the GP capital and 50%
@@ -4833,7 +4851,7 @@ Budget, Spent, Remaining, Start, End, Status, Expected return.
   Budget: "Ties to the underwritten budget of $X", or "$Y above the
   underwritten budget of $X" with the number of unbudgeted projects. A
   saving on one project cannot be moved to another without showing here.
-- **The Dashboard** raises an action for an asset whose plan is above its
+- **Home** raises an action for an asset whose plan is above its
   underwritten budget or holds an unbudgeted project.
 - **Not built yet:** approving an unbudgeted project (Workflow, 1.2), and
   portfolio-wide views by project and construction manager (Construction
@@ -4892,12 +4910,12 @@ run.
 
 | Figure | The one definition | Where it lives | Screens that use it |
 |---|---|---|---|
-| **Occupancy** | Leased SF ÷ rent roll SF, on the leases in effect on the screen's own date: today on live screens, the quarter end in a report. Before the asset is owned (underwriting screens) it is the rent roll as entered. | `lib/leaseHistory.js` `occupancyAt` | Asset Summary, Dashboard, Business Plan, Underwritten vs. Actual, the portfolio and asset quarterly reports |
+| **Occupancy** | Leased SF ÷ rent roll SF, on the leases in effect on the screen's own date: today on live screens, the quarter end in a report. Before the asset is owned (underwriting screens) it is the rent roll as entered. | `lib/leaseHistory.js` `occupancyAt` | Asset Summary, Home, Business Plan, Underwritten vs. Actual, the portfolio and asset quarterly reports |
 | **WALT** | Remaining lease term weighted by **rent**, on the leases in effect on the date. | `lib/leases.js` `leaseAnalytics` | Asset Summary, Leases, Rent Roll, Business Plan (and its targets), asset report |
 | **Cost** | Price plus the capital budget **spent by the date**. Capex the lender funds counts as it is drawn from the holdback (the same months the loan balance grows, §7.6); capex paid by equity was paid in at closing and counts from then. | `lib/calculations.js` `costAt` | Valuations (an asset held at cost), reports, risk report, limits |
 | **Value for LTV** | The asset's valuation on or before the date (the row Valuations shows); while it is held at cost, the cost above. | `lib/fundDebt.js` `valueAt` | Portfolio Debt, the lender's covenant certificate, reports, risk report, limits |
 | **Portfolio LTV** | Total debt ÷ total value (not an average of the assets' LTVs). | `lib/fundDebt.js` `fundLtvPct` | Portfolio Debt, reports |
-| **Loan covenants** | The loan document's covenants first (applied from the loan agreement or term sheet); where it states none for a test, the test switched on in the Debt tab. **Never** the loan-sizing limits. | `lib/covenants.js` `covenantsOf` | Portfolio Debt, the covenant certificate, Dashboard alerts, risk report, Loan Agreement view, the Debt tab's compliance table |
+| **Loan covenants** | The loan document's covenants first (applied from the loan agreement or term sheet); where it states none for a test, the test switched on in the Debt tab. **Never** the loan-sizing limits. | `lib/covenants.js` `covenantsOf` | Portfolio Debt, the covenant certificate, Home alerts, risk report, Loan Agreement view, the Debt tab's compliance table |
 | **Gross multiple** | The model's own: what the assets pay back (cash flow, a negative year netted, plus sale proceeds) ÷ equity invested at purchase. | `lib/fundPlan.js` `grossMultipleOf` | Portfolio Plan, Portfolio Return, Portfolio Impact, Sell / Hold, Asset Summary total |
 | **Hold year** | Year 1 runs from the purchase date to the day before the first anniversary, and so on. | `lib/fundTimeline.js` `holdYearOn` | Portfolio Debt, risk report, TI funding, break-even occupancy, Underwritten vs. Actual |
 | **Sizing NOI** | The year-1 NOI that sizes the loan is the cash flow's year-1 NOI: each unit's own credit loss, and a fee charged on equity included (the sizing is repeated with the equity it produced, three passes at most). | `lib/calculations.js` `underwrite` | Debt tab, every return |
@@ -4947,17 +4965,20 @@ print the same figures but still differ in how they show a blank.
 
 ## 8. Worked example: the default deal
 
-The inputs are the Underwriter defaults, except the asset management fee,
-set here to 1.5% of equity (the default is 0%: Model Fund I charges its fee
-at the fund level). Figures restated for 1.1.32 (the loan holdback):
-- $10.0M price, $400K closing costs, 30,000 SF, acquired 2/13/2026;
+The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
+`lib/quickUnderwrite.js`), with nothing changed, run through the Underwriter
+model (§7.2). Figures recomputed for 1.1.33 from that run:
+- $10.0M price, $400K closing costs, acquired 2/13/2026;
 - $650K year-1 NOI before PM, growing 35%/yr;
 - 4-year hold, 4.0% exit cap, 6% sale costs;
-- 65% LTV = $6.5M loan, with the $800K lender-funded capex held back inside it;
+- 65% LTV = $6.5M loan, with the $800K lender-funded capex held back inside
+  it ($5.7M funded at closing; this model treats the holdback as drawn at
+  closing, so interest runs on the full $6.5M);
 - 30D Avg SOFR (Pensford 11/20/2026 curve, not live-anchored) + 1.75%,
   IO, 3+1+1;
 - market caps, 1-year term, reset strikes;
-- AM 1.5% of equity, PM 5% of NOI, CM 1.5% of price.
+- AM 0% (the default: Model Fund I charges its fee at the fund level), PM 5%
+  of NOI, CM 1.5% of price.
 
 | | Year 1 | Year 2 | Year 3 | Year 4 |
 |---|---:|---:|---:|---:|
@@ -4968,22 +4989,24 @@ at the fund level). Figures restated for 1.1.32 (the loan holdback):
 | PM fee (5%) | (32,500) | (43,875) | (59,231) | (79,962) |
 | **NOI** | 617,500 | 833,625 | 1,125,394 | 1,519,282 |
 | Debt service (IO, on $6.5M) | (367,900) | (384,150) | (397,943) | (392,600) |
-| AM fee (1.5% × $4.74M) | (71,045) | (71,045) | (71,045) | (71,045) |
+| AM fee (0%) | — | — | — | — |
 | CM fee (1.5% × $10M) | (150,000) | (150,000) | (150,000) | (150,000) |
 | Replacement cap | (38,775) | (45,428) | (55,131) | — |
 | Extension fee | — | — | (100,000) | — |
 | Sale (1,519,282 ÷ 4.0%) | | | | 37,982,039 |
 | Sale costs (6%) | | | | (2,278,922) |
 | Loan payoff | | | | (6,500,000) |
-| **Net cash flow** | (10,220) | 183,002 | 351,274 | 30,108,753 |
+| **Net cash flow** | 60,825 | 254,047 | 422,320 | 30,179,798 |
 
 - Equity = 10,000,000 − 6,500,000 + 400,000 + 36,361 (initial cap) +
   800,000 (capex) = **$4,736,361**.
-- Levered IRR ≈ **60%**; equity multiple ≈ **6.5×**.
+- Levered IRR = **60.9%**; equity multiple = **6.53×** (distributions of
+  $30,916,990 ÷ equity); year-1 cash-on-cash = 1.3%; year-1 DSCR = 1.68×.
 
 **How sensitive this is:**
 - The result rests on 35% NOI growth and a 4.0% exit cap, which is 250 bp
-  below the 6.5% going-in cap (6.17% after the PM fee).
+  below the 6.5% going-in cap (6.2% after the PM fee). The Underwriter
+  shows a warning for this.
 - At the example comps' 6.6% median cap + 25 bp, the exit value falls to
   about $22.2M.
 - The live app's figures differ slightly because the curve is shifted to the
@@ -4997,8 +5020,11 @@ at the fund level). Figures restated for 1.1.32 (the loan holdback):
    following year's NOI.
 2. **Annual periods** for deal cash flows and deal IRR; fund returns use
    actual dates.
-3. **The CM fee is 1.5% of purchase price every year** of the hold, below
-   NOI. It does not end when the works are finished.
+3. **The CM fee defaults to 1.5% of purchase price every year** of the hold,
+   below NOI, and on that basis does not end when the works are finished.
+   Set the basis to construction spending (`cmFeeBasis` "spend") and it is
+   charged on the capital budget and tenant improvements only, as the three
+   sample portfolios do (§7.7).
 4. **The AM fee is on initial invested equity**, flat each year. It does not
    fall as capital is returned.
 5. **Caps** are priced on the forward curve as of its date. Replacements are
@@ -5019,17 +5045,17 @@ at the fund level). Figures restated for 1.1.32 (the loan holdback):
     the browser, so changes made while the database can't be reached stay
     on screen only until a save succeeds. The save bar shows "Unsaved
     changes" until then.
-12. **Saves happen about 20 seconds after the last change.** Closing the
-    tab sooner triggers a save and a "leave page?" prompt; use **Save changes** if
-    in doubt.
-13. **The working change log is a working record.** It is part of the
-    workspace data, so anyone who can edit the workspace (or an exported
-    file) can edit it. The verified log is the database's: the signed-in
+12. **Automatic saves happen 2 minutes after the first unsaved change.**
+    Closing the tab sooner triggers a save and a "leave page?" prompt; use
+    **Save changes** if in doubt.
+13. **The working change log is a working record.** It goes into backup
+    files, so anyone who can edit a backup file can edit it. The verified log is the database's: the signed-in
     user and server time are recorded on each save, and entries can't be
     edited or deleted.
 14. **The database is only as private as its access list.** Owners decide
-    who can open a workspace. Supabase hosts the data (encrypted at rest).
-    Deleting a workspace deletes its versions and audit history.
+    who can open your firm's data. Supabase hosts the data (encrypted at
+    rest). A firm can't be deleted from the app (since 1.1.31 the database
+    rule that allowed it is removed).
 
 ---
 
@@ -5087,7 +5113,7 @@ Pages), put `main` back to the tag's code with a revert commit instead.
 - Deal: `QUICK_DEFAULTS` (`lib/quickUnderwrite.js`).
 - Fund: `DEFAULT_FUND_TERMS` (`lib/fundTerms.js`).
 - Comps: `DEFAULT_COMPS_STATE` (`components/SalesComps.jsx`).
-- Saved workspaces pick up new default fields on the next load.
+- Data saved earlier picks up new default fields the next time it opens.
 
 ---
 

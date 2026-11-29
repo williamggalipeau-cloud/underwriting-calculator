@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { downloadBlob } from "@/lib/fundTerms";
-import { formatValue } from "@/lib/audit";
+import { formatValue, splitDbOwnLines } from "@/lib/audit";
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
@@ -71,16 +71,19 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
   const [until, setUntil] = useState("");
   const [shown, setShown] = useState(PAGE);
 
-  const areas = useMemo(() => [...new Set(log.map((e) => e.area))].sort(), [log]);
+  // 1.1.34: the database's own line per saved record is left out unless asked.
+  const [showOwn, setShowOwn] = useState(false);
+  const { rows: listed, own: ownCount } = useMemo(() => splitDbOwnLines(log, showOwn), [log, showOwn]);
+  const areas = useMemo(() => [...new Set(listed.map((e) => e.area))].sort(), [listed]);
   const users = useMemo(() => [...new Set(log.map((e) => e.user))].sort(), [log]);
   const rows = useMemo(() => {
     const text = q.trim().toLowerCase();
-    return [...log]
+    return [...listed]
       .reverse()
       .filter((e) => (!area || e.area === area) && (!who || e.user === who))
       .filter((e) => (!since || e.at.slice(0, 10) >= since) && (!until || e.at.slice(0, 10) <= until))
       .filter((e) => !text || `${e.item} ${e.field} ${formatValue(e.from)} ${formatValue(e.to)} ${e.note ?? ""} ${e.source ?? ""}`.toLowerCase().includes(text));
-  }, [log, q, area, who, since, until]);
+  }, [listed, q, area, who, since, until]);
 
   async function exportXlsx() {
     const header = ["When", "Who", "Area", "Item", "Field", "From", "To", "Note"];
@@ -153,6 +156,12 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
             {areas.map((a) => <option key={a}>{a}</option>)}
           </select>
         </label>
+        {ownCount > 0 && (
+          <label className="flex items-center gap-1.5 self-end pb-1.5 text-gray-600" title="One line per saved record, written by the database itself. It cannot be left out or altered, so it shows a save even where no field-by-field lines came with it.">
+            <input type="checkbox" checked={showOwn} onChange={(e) => setShowOwn(e.target.checked)} data-testid="log-show-own" />
+            Show the database&apos;s own lines ({ownCount.toLocaleString("en-US")})
+          </label>
+        )}
         <label className="flex flex-col gap-0.5">
           <span className="text-gray-500">Who</span>
           <select value={who} onChange={(e) => setWho(e.target.value)} className={input}>

@@ -48,7 +48,8 @@ create policy credit_insert on public.lease_credit_documents for insert
 drop policy if exists credit_update on public.lease_credit_documents;
 create policy credit_update on public.lease_credit_documents for update
   using (public.ws_can(workspace_id, array['owner', 'editor']))
-  with check (public.ws_can(workspace_id, array['owner', 'editor']));
+  with check (public.ws_can(workspace_id, array['owner', 'editor'])
+              and exists (select 1 from public.lease_documents l where l.id = lease_id and l.workspace_id = lease_credit_documents.workspace_id)); -- 1.1.34 (F5)
 drop policy if exists credit_delete on public.lease_credit_documents;
 create policy credit_delete on public.lease_credit_documents for delete
   using (public.ws_can(workspace_id, array['owner', 'editor']));
