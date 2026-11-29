@@ -76,8 +76,12 @@ async function open(b, { failUpload }) {
   while (Date.now() - t0 < 240000) {
     await p.waitForTimeout(1000);
     stat.notice = (await p.locator("body").innerText().catch(() => "")).match(/Model Fund I sample data[^\n]*/)?.[0] ?? "";
-    if (/updated:|couldn't be/.test(stat.notice) && Date.now() - stat.lastSave > 8000) break;
+    if (/updated:|couldn't be/.test(stat.notice)) break;
   }
+  // The load's last save follows its notice by a moment: wait until saves have been quiet for 8 s.
+  const t1 = Date.now();
+  stat.lastSave = Math.max(stat.lastSave, t1 - 4000);
+  while (Date.now() - t1 < 40000 && Date.now() - stat.lastSave < 8000) await p.waitForTimeout(500);
   await ctx.close();
   return { ...stat, version: version(), errs, removedFor: findRow("fund", "Model Fund I").data.sampleDocsRemovedFor ?? 0 };
 }
