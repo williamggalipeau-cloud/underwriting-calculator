@@ -63,8 +63,18 @@ const marks = { "sample-deal-1": { "2026-06-30": { value: 8.8e6 }, "2026-12-31":
 const tr = D.trackRecord(deals, marks);
 const w = tr.find((r) => !r.partial), p = tr.find((r) => r.partial);
 ok(tr.length === 2 && w.salePrice === 9.3e6 && w.purchasePrice === inputs.purchasePrice && w.holdYears > 0, "track record: every closed sale");
-const real = underwrite({ ...closed, holdPeriodYears: Math.max(1, Math.round(w.holdYears)) });
-ok(close(w.irr, real.returns.irr, 1e-6) && Number.isFinite(w.multiple) && w.uw && Number.isFinite(w.uw.irr), "whole sale: realized IRR from the model with the sale; underwriting alongside");
+// 1.1.33: the realized return is on the dates the money moved (the sale date, not a hold rounded to whole years).
+const real = D.realizedReturns(deals[0].inputs, closed.dispositions[0].closing);
+ok(close(w.irr, real.irr, 1e-6) && close(w.multiple, real.multiple, 1e-9) && real.flows.at(-1).date === closed.dispositions[0].closing.date && w.uw && Number.isFinite(w.uw.irr), "whole sale: realized IRR on the sale's own dates; underwriting alongside");
+{
+  // The same sale ten days apart, either side of a year and a half held: no jump.
+  const base = { ...inputs, acquisitionDate: "2024-01-15", dispositions: [] };
+  const at = (date) => D.realizedReturns(base, { date, net: 9e6 });
+  const a = at("2025-07-10"), b = at("2025-07-20");
+  ok(a && b && Math.abs(a.irr - b.irr) < 5 && Math.abs(a.multiple - b.multiple) < 0.05, `a sale after 1.48 and after 1.51 years reads nearly the same (${a?.irr.toFixed(1)}% / ${b?.irr.toFixed(1)}%), not 158% against 64%`);
+  const anniv = D.realizedReturns(base, { date: "2026-01-15", net: 9e6 });
+  ok(anniv.flows.length === 3 && anniv.flows[1].date === "2025-01-15" && anniv.flows[2].date === "2026-01-15", "a sale on a purchase anniversary: whole years only, the last year's cash flow with the proceeds");
+}
 ok(w.lastMark.quarter === "2026-06-30" && close(w.vsMarkPct, (9.3e6 - 8.8e6) / 8.8e6 * 100, 1e-9), "vs. the last mark before the sale");
 ok(p.sf === 6000 && close(p.purchasePrice, inputs.purchasePrice * 0.25) && p.netProceeds === 1940000 && Number.isFinite(p.irr) && close(p.lastMark.value, 8.8e6 * 0.25), "partial: figures cover the part sold");
 const tot = D.trackTotals(tr);

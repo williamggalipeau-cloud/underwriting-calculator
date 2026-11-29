@@ -229,7 +229,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
           <Fact label="Closing costs" value={fmtM(closingCosts)} />
           <Fact label="Capex budget" value={fmtM(capex)} sub={capex ? `${inp.capexLenderFunded ? "lender-funded" : "equity-funded"}${hasProjects(inp) ? `; ${inp.capitalProjects.length} projects` : ""}` : ""} />
           <Fact label="Rate cap premium" value={fmtM(capPremium)} />
-          <Fact label="Total cost" value={fmtM(totalCost)} />
+          <Fact label="Total capitalization" value={fmtM(totalCost)} />
           <Fact label="Year-1 NOI" value={fmtM(row.noi1)} sub={`${fmtPct(row.goingInCap, 2)} cap`} />
           {direct && <Fact label="NOI growth" value={fmtPct(inp.noiGrowthPct)} sub="per year" />}
         </div>
