@@ -99,8 +99,10 @@ function diff(a, b, p, out) {
   check(keys.length >= 16 && keys.every((k) => U.has(k)), `the upgraded firm has every sample asset, portfolio and set of marks the fresh one has (${keys.length})`);
   // Where the person changed something, the two firms differ on purpose: those paths are checked separately below.
   const MINE = [/^deal\/sample-deal-1: inputs\.icApproved\.irr$/, /^deal\/sample-jv-2: inputs\.businessPlan\.revisions/, /^fund\/Sample Industrial Venture I: (capitalActivity|distributions\.proposals)/];
-  // The old version stored a forward curve on the venture assets' screening copy; it is not a sample figure.
-  const LEFTOVER = /quick\.forwardCurve/;
+  // Not sample figures: the old version stored a forward curve on the venture assets' screening copy, and, when
+  // the live rate feed answered while the fixture was made, a default screening copy on each Model Fund I asset
+  // (finding H8). The feeds are closed in the tests (clock.cjs), so the fresh firm has neither.
+  const LEFTOVER = /quick\.forwardCurve|^quick \(only in the upgraded firm\)$/;
   const stale = [];
   for (const k of keys) {
     if (!U.has(k)) continue;
