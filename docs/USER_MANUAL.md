@@ -681,106 +681,322 @@ and are not market data.
 ```
 underwriting-calculator/
 ├── app/
-│   ├── layout.jsx            Page shell, fonts, metadata
-│   ├── page.jsx              Main screen: deals, tabs, workspace save/restore,
-│   │                         live NY Fed strip, curve anchoring, fund editor,
-│   │                         sample portfolio, Sales Comps wiring
+│   ├── layout.jsx            Page shell, fonts, metadata, Vercel analytics
+│   ├── page.jsx              Main screen: header, Functions bar, every tab's wiring,
+│   │                         opening and saving the firm's data, backup and restore,
+│   │                         the automatic sample load, the Sample data (test) menu
 │   ├── globals.css           Tailwind + base styles
 │   └── favicon.ico
 ├── components/               One file per tab or panel (React, client side)
+│   │  Header, Home and shared parts
+│   ├── Home.jsx              Home page (Actions Needed, Upcoming Events, Asset Watch List) and the Setup & Maintenance row
+│   ├── CloudPanel.jsx        Database panel (sign in, password, Save now, people with access)
+│   ├── ChangeLog.jsx         Change log (Revert, Restore as of a date, Recently deleted)
+│   ├── AssetPicker.jsx       Asset dropdown above the single-asset tabs, with Edit inputs
+│   ├── DealInputs.jsx        Asset inputs panel: full-model inputs (NOI source, costs, loan, fees…)
+│   ├── AssetFacts.jsx        Asset inputs: industrial characteristics (Building; Location and site)
+│   ├── CapitalProjects.jsx   Asset inputs: the capital projects that make up the Capex Budget
+│   ├── FundTermsEditor.jsx   New Portfolio Setup / Edit Portfolio dialog, template upload
+│   ├── FundTypeBadge.jsx     Portfolio type tag badge
+│   ├── InfoNote.jsx          A section's one-line note with its rules behind "ⓘ How this works"
+│   ├── PageIndex.jsx         "On this page" index for long tabs
+│   ├── WorkflowDocs.jsx      Documents panel shown inside a workflow tab
+│   │  Acquisitions
+│   ├── Pipeline.jsx          Pipeline tab
 │   ├── QuickUnderwrite.jsx   Underwriter tab, forward-curve and Pensford import panels
-│   ├── DealInputs.jsx        Left-panel full-model inputs (NOI source, costs, loan, fees…)
-│   ├── UnitRoll.jsx          Rent roll editor and CSV import
-│   ├── RateCapSchedule.jsx   Rate cap settings and schedule (Debt tab)
-│   ├── DebtSizing.jsx        Debt tab: sizing, rate schedule, covenants, TI reserve
-│   ├── CapitalAnalysis.jsx   Capital stack detail (not currently shown on any tab)
-│   ├── CashFlowAnalysis.jsx  Cash Flow tab: statement, levered/unlevered, chart
-│   ├── StressTest.jsx        Stress Testing tab
-│   ├── SensitivityTables.jsx Return Sensitivity tab
-│   ├── ReturnsAnalysis.jsx   Asset Return tab
-│   ├── FundAnalysis.jsx      Portfolio Return tab (funds, waterfall, sub line, dry powder)
-│   ├── FundTermsEditor.jsx   New / edit fund dialog, template upload
-│   ├── AssetSummary.jsx      Asset Summary tab (one row per fund asset + totals)
-│   ├── Valuations.jsx        Valuation tab (fair value marks, asset NAV, valuation PDF)
-│   ├── FundNav.jsx           Fund NAV and interim returns (top of Portfolio Return)
-│   ├── AssetMedia.jsx        Photos, location map, floor plan, demise / combine
-│   ├── UwVsActual.jsx        Underwritten vs. actual (asset Details, Portfolio Return ranking)
-│   ├── FundTypeBadge.jsx     Fund type tag badge
-│   ├── AssetPicker.jsx       Asset dropdown above the single-deal tabs
-│   ├── CashYield.jsx         Cash-on-cash yield charts and table
+│   ├── PipelineDealPicker.jsx Underwriter's Pipeline Deal dropdown
+│   ├── ScreenerFundImpact.jsx Underwriter: the pipeline deal card and the portfolio summary line
+│   ├── FundImpact.jsx        Portfolio Impact tab
+│   ├── Research.jsx          Comps tab (Acquisition Comps, Third-Party)
+│   ├── SalesComps.jsx        Sales comps tool inside Acquisition Comps
+│   ├── AcquisitionDocs.jsx   Acquisition Documents tab
+│   │  Dispositions
+│   ├── DispositionCandidates.jsx Disposition Candidates tab
 │   ├── SellHold.jsx          Sell/Hold Analysis tab
+│   ├── Dispositions.jsx      Assets for Sale, Offers, Track Record and Disposition Documents tabs
+│   ├── SaleComps.jsx         The comps of one sale (Assets for Sale)
+│   │  Asset Management
+│   ├── AssetSummary.jsx      Asset Summary tab (one row per asset + totals)
+│   ├── UwVsActual.jsx        Underwritten vs. actual (asset Details, Portfolio Return ranking)
+│   ├── BusinessPlan.jsx      Asset Business Plan tab (plan revisions, budget vs actual) and the portfolio NOI card
+│   ├── MarketCheck.jsx       Market check on the Asset Business Plan and Valuation
+│   ├── AssetMedia.jsx        Photos, location map, floor plan, demise / combine
+│   ├── UnitRoll.jsx          Rent Roll tab: rent roll editor and CSV / Excel import
+│   ├── LeaseHistory.jsx      Rent Roll: leases in effect today, a unit's lease history, move-outs
+│   ├── UnitMix.jsx           Office and industrial mix (Rent Roll editor; Asset Business Plan view)
+│   ├── Delinquency.jsx       Rent Roll: rent delinquency from the Yardi aged receivables upload
 │   ├── Leases.jsx            Leases tab (lease documents, abstracts, apply to rent roll, mismatch flags)
 │   ├── LeaseViews.jsx        Leases tab: Critical dates and Risk flags views
-│   ├── BusinessPlan.jsx      Asset Business Plan tab (plan revisions, budget vs actual) and the fund NOI card
-│   ├── Documents.jsx         Documents tab (deal and fund documents, review, apply, IC conditions)
-│   ├── LoanAgreement.jsx     Debt tab: loan agreement terms, covenant tests, executed rate caps
+│   ├── SndaView.jsx          Leases tab: SNDA status by lease
 │   ├── TenantCredit.jsx      Tenant credit section on each lease
-│   ├── CloudPanel.jsx        Database panel (sign in, save/open, members)
-│   ├── ChangeLog.jsx         Change Log tab
-│   ├── Research.jsx          Acquisitions → Research (Comps, Third-Party)
-│   └── SalesComps.jsx        Comps section of Research
+│   ├── TenantCreditTab.jsx   Tenant Credit tab
+│   ├── CreditForm.jsx        Credit screening / credit record form (Active Leasing, Tenant Credit)
+│   ├── Leasing.jsx           Active Leasing tab (leasing pipeline, rent comps)
+│   ├── VacantUnits.jsx       Vacant Units section of Active Leasing
+│   ├── Valuations.jsx        Valuation tab (fair value marks, asset NAV, valuation PDF)
+│   ├── DebtSizing.jsx        Debt tab: sizing, rate schedule, covenants, TI reserve
+│   ├── RateCapSchedule.jsx   Rate cap settings and schedule (Debt tab)
+│   ├── LoanAgreement.jsx     Debt tab: loan agreement terms, covenant tests, executed rate caps
+│   ├── CashFlowAnalysis.jsx  Cash Flow tab: statement, levered/unlevered, chart
+│   ├── ReturnsAnalysis.jsx   Asset Return tab
+│   ├── CashYield.jsx         Cash-on-cash yield charts and table
+│   ├── SensitivityTables.jsx Return Sensitivity tab
+│   │  Property Management
+│   ├── PropertyMgmt.jsx      Property Taxes, Insurance, Property Condition and Service Contracts tabs
+│   ├── TiSpend.jsx           Construction jobs and TI spend by unit (Property Condition, business plan)
+│   │  Portfolio Management
+│   ├── FundSummary.jsx       Portfolio Summary tab
+│   ├── FundPlan.jsx          Plan vs. actual (on Portfolio Summary)
+│   ├── FundAnalysis.jsx      Portfolio Return tab (portfolios, waterfall, sub line, dry powder)
+│   ├── FundNav.jsx           Portfolio NAV and interim returns (top of Portfolio Return)
+│   ├── CapitalActivity.jsx   Capital activity ledger (Portfolio Return)
+│   ├── FundDebt.jsx          Portfolio Debt tab
+│   ├── DistributionAnalysis.jsx Distribution Analysis tab
+│   ├── StressTest.jsx        Stress Testing tab
+│   ├── Benchmarking.jsx      Benchmarking tab
+│   │  Finance, Research, Library
+│   ├── GpEconomics.jsx       GP Economics and Sponsor Economics tabs
+│   ├── FirmEconomics.jsx     Firm Economics tab
+│   ├── GpPartners.jsx        GP Partners tab
+│   ├── MarketData.jsx        Market Data tab
+│   ├── Documents.jsx         Documents tab (Document Library, review, apply, IC conditions)
+│   ├── Reports.jsx           Reports tab (quarterly performance report)
+│   ├── AssetReportPanel.jsx  Reports: the quarterly report for one asset
+│   ├── FundLimits.jsx        Reports: portfolio limits, actual vs. limit
+│   ├── RiskReport.jsx        Reports: the internal risk report
+│   └── StateTileMap.jsx      Assets by state on a drawn grid (risk report)
 ├── lib/                      Calculation engine and data (no UI)
+│   │  The model
 │   ├── calculations.js       Core engine: underwrite(), loan math, IRR, waterfall, sensitivity
-│   ├── quickUnderwrite.js    Quick model, cap schedule, SOFR by year, toMainInputs()
+│   ├── defaultInputs.js      The default asset inputs (DEFAULT_INPUTS)
+│   ├── quickUnderwrite.js    Underwriter model (QUICK_DEFAULTS), cap schedule, SOFR by year, toMainInputs()
 │   ├── forwardCurve.js       Pensford forward-curve snapshot, annual averaging
 │   ├── pensfordImport.js     Read a Pensford export (xlsx/csv/pasted)
 │   ├── nyfed.js              NY Fed live SOFR, curve anchoring
-│   ├── enterprise.js         Firm-wide header figures (AUM, SF, assets, tenants, occupancy)
-│   ├── assetMedia.js         Photos, map, floor plan, demise / combine, actual NOI (§7.31)
-│   ├── assetPhotos.js        asset-photos bucket: upload, signed links, delete
-│   ├── uwActual.js           Underwritten vs. actual + projected, IRR gap by cause (§7.32)
-│   ├── uwActualPdf.js        Asset-management report PDF
-│   ├── fundTypes.js          Fund type tag (Fund / Separate Account / Joint Venture)
 │   ├── sofr.js               CME SOFR futures fetch (optional)
 │   ├── capPricer.js          Bachelier cap pricer and vol surface
-│   ├── fundTimeline.js       Dates, XIRR, quarterly asset events, dated waterfall
-│   ├── fundTerms.js          Fund terms defaults, template, import/export, CSV parser
-│   ├── subLine.js            Subscription line simulation (monthly interest and unused fees)
-│   ├── fundFlows.js          Fund LP cash flows: model or actuals to date + model after
-│   ├── fundExpenses.js       Fund expenses: management fee, sub line costs, fund cash, expense calls
-│   ├── cashYield.js          Projected cash-on-cash yield (asset and fund)
-│   ├── sellHold.js           Sell / hold / refinance analysis and fund scenarios
-│   ├── samplePortfolio.js    Nine sample assets, deal snapshot for funds
-│   ├── cloud.js              Supabase: sign-in, members, audit log (and the old workspace save)
-│   ├── records.js            Phase Q: the firm saved record by record, live updates, conflicts
-│   ├── audit.js              Change log: detect changes, merge repeat edits, bulk entries
-│   ├── assetSummary.js       Asset Summary rows, fund totals, Excel export
+│   ├── covenants.js          The one place a loan's covenants come from (1.1.33)
+│   ├── capitalProjects.js    Capital projects: the list behind the Capex Budget, plan vs. budget
+│   ├── unitMix.js            Office and industrial mix by unit: at purchase, target, today
+│   ├── assetMetrics.js       Price per SF, break-even occupancy, the comps of a sale
+│   ├── assetFees.js          GP profit, GP promote, GP ROE and projected fee revenue (Asset Return)
+│   ├── cashYield.js          Projected cash-on-cash yield (asset and portfolio)
+│   ├── stress.js             Stress Testing: applies the sliders to a deal's inputs
+│   ├── stressSigma.js        Stress tests in standard deviations, and the simulation
+│   ├── format.js             The one set of number and date formats for the screens (1.1.33)
+│   ├── today.js              Today's date on the person's own clock
+│   ├── xlsx.js               Dependency-free .xlsx reader and writer
+│   │  Assets, leases and tenants
+│   ├── assetSummary.js       Asset Summary rows, portfolio totals, Excel export
+│   ├── assetStatus.js        Whether an asset has been sold (sold assets drop off the operating screens)
+│   ├── assetFacts.js         Industrial characteristics of an asset (building; location and site)
+│   ├── assetLocations.js     Model Fund I asset addresses; state list
+│   ├── assetMedia.js         Photos, map, floor plan, demise / combine, actual NOI (§7.31)
+│   ├── assetPhotos.js        asset-photos bucket: upload, signed links, delete
+│   ├── propertyManager.js    The property manager of an asset (person and firm)
+│   ├── leases.js             Unit counts, occupancy, WALT, expirations, critical dates, rent roll import/export
+│   ├── leaseHistory.js       Leases signed after purchase, the lease in effect today, move-outs
 │   ├── leaseDocs.js          Lease documents in Supabase (table + storage bucket), save abstract
 │   ├── leaseAbstract.js      Abstract template, prompt, parsing and grouping
 │   ├── leaseApply.js         Abstract → rent roll unit fields, comparison, apply, mismatch flags
-│   ├── leaseViews.js         Fund critical dates, risk flags, per-asset lease summary, Excel rows
+│   ├── leaseViews.js         Critical dates, risk flags, per-asset lease summary, Excel rows
 │   ├── leaseReportPdf.js     Printable lease abstraction report (PDF)
+│   ├── snda.js               SNDA status of each lease against the loan's rule
+│   ├── sicCodes.js           SIC codes for tenant industries
 │   ├── tenantCredit.js       Credit figures, checks, flags, statement requirements
 │   ├── creditDocs.js         Tenant credit documents (Supabase rows and files)
-│   ├── dealDocs.js           Deal documents (Supabase rows and files, deal-docs bucket)
-│   ├── dealDocTypes.js       Document types, templates, prompts, local checks
+│   ├── creditReview.js       Tenant Credit tab: the credit review of every tenant
+│   ├── agedRent.js           Aged Rent: past-due rent by age from the Yardi upload
+│   ├── delinquency.js        Yardi aged receivables import and matching to units
+│   ├── tenantInsurance.js    Tenant insurance: what each lease requires and the proof on file
+│   ├── leasing.js            Active Leasing: leasing pipeline and rent comps
+│   ├── leasingDocs.js        Documents on leasing prospects and rent comps
+│   ├── leasingPdf.js         Active Leasing PDF
 │   ├── businessPlan.js       Business plan revisions, budget from the model, actuals import, variance
+│   ├── businessPlanExtras.js What the full business plan PDF adds (cover, photos, floor plan…)
 │   ├── businessPlanPdf.js    Business plan PDF for a revision
-│   ├── dealDocApply.js       Compare and apply documents: deal inputs, T-12, rent roll, IC, closings, insurance, LPA
-│   ├── assetLocations.js     Model Fund I asset addresses; state list
-│   ├── sampleRentRolls.js    Model Fund I rent rolls with a 20–40% mark to market
-│   ├── leases.js             Unit counts, occupancy, WALT, expirations, critical dates, rent roll import/export
-│   ├── valuations.js         Fair value marks, asset/fund NAV, interim returns, appraisal schedule,
+│   ├── uwActual.js           Underwritten vs. actual + projected, IRR gap by cause (§7.32)
+│   ├── uwActualPdf.js        Asset-management report PDF
+│   ├── marketCheck.js        An asset's assumptions against its submarket (Valuation, business plan)
+│   ├── propertyMgmt.js       Property taxes, insurance, property condition, service contracts
+│   ├── pmDocs.js             Documents in each Property Management section
+│   ├── pmPdf.js              Property Management tab PDFs
+│   ├── construction.js       Construction jobs and invoices (Yardi-style uploads), TI spend by unit
+│   ├── tiFunding.js          Whether each asset can fund its coming TI and commissions (risk report)
+│   │  Acquisitions and dispositions
+│   ├── pipeline.js           Pipeline deals, stages, CoStar / spreadsheet import
+│   ├── pipelineReport.js     Pipeline report for a portfolio
+│   ├── screenerPicker.js     Underwriter's Pipeline Deal dropdown
+│   ├── fundImpact.js         Portfolio Impact: a portfolio with and without candidate deals
+│   ├── fundImpactPdf.js      Portfolio Impact PDF
+│   ├── comps.js              Sales comps import, mapping, adjustments, stats
+│   ├── research.js           Comps tab: the asset's comps and third-party research
+│   ├── researchPdf.js        Third-Party research PDF
+│   ├── acquisitionDocs.js    Acquisition document types by deal stage
+│   ├── contractDates.js      Contract dates on a purchase or a sale
+│   ├── sellHold.js           Sell / hold / refinance analysis and portfolio scenarios
+│   ├── dispositionCandidates.js Assets whose planned exit is within 12 months or has passed
+│   ├── dispositions.js       Sales in progress, offers, closing a sale, track record
+│   ├── dispositionDocs.js    Documents on sales, offers and closed sales
+│   ├── dispositionApply.js   Apply BOVs, LOIs, PSAs and closing statements to a sale
+│   ├── dispositionsPdf.js    Assets for Sale and Track Record PDFs
+│   │  Portfolios and the firm
+│   ├── fundTerms.js          Portfolio terms defaults, template, import/export, CSV parser
+│   ├── fundTypes.js          Portfolio type tag (Fund / Separate Account / Joint Venture)
+│   ├── fundNames.js          One spelling per portfolio name
+│   ├── portfolioSetup.js     New Portfolio Setup / Edit Portfolio: steps and what each type records
+│   ├── workingOn.js          The Select Portfolio picker
+│   ├── fundTimeline.js       Dates, XIRR, quarterly asset events, dated waterfall
+│   ├── subLine.js            Subscription line simulation (monthly interest and unused fees)
+│   ├── fundFlows.js          Portfolio LP cash flows: model or actuals to date + model after
+│   ├── fundExpenses.js       Portfolio expenses: management fee, sub line costs, cash, expense calls
+│   ├── capitalActivity.js    Actual capital calls, distributions and sub line draws / repayments
+│   ├── valuations.js         Fair value marks, asset/portfolio NAV, interim returns, appraisal schedule,
 │   │                         quarter-over-quarter change, effect of adjustments on returns
 │   ├── valuationPdf.js       Valuation adjustments PDF report (jsPDF)
-│   ├── comps.js              Sales comps import, mapping, adjustments, stats
-│   ├── testScenario.js       "Load test scenario" data
-│   ├── workspace.js          Workspace check; clears data older versions left in the browser
-│   └── xlsx.js               Dependency-free .xlsx reader and writer
-├── docs/USER_MANUAL.md       This manual
-├── supabase/setup.sql        Database setup (run once in the Supabase SQL Editor)
-├── public/                   Static icons
+│   ├── fundSummary.js        Portfolio Summary: key dates, capital, terms, legal entities
+│   ├── fundSummaryPdf.js     Portfolio fact sheet (PDF)
+│   ├── fundPlan.js           Plan vs. actual: the frozen plan, re-forecasts, attribution
+│   ├── fundPlanPdf.js        Plan vs. actual quarterly report (PDF)
+│   ├── fundDebt.js           Portfolio Debt: every loan, maturities, extension tests, refinance planner
+│   ├── fundDebtPdf.js        Covenant compliance certificates and Portfolio Debt PDFs
+│   ├── fundLimits.js         Investment limits, actual vs. limit
+│   ├── distributions.js      Distribution Analysis: distributable cash, LP / GP split, proposals
+│   ├── distributionPdf.js    Distribution analysis PDF
+│   ├── benchmarks.js         Benchmarking: uploads, time-weighted returns, quartiles, PME
+│   ├── benchmarkPdf.js       Benchmarking PDF
+│   ├── gpEconomics.js        GP Economics and Sponsor Economics; portfolio parties
+│   ├── gpEconomicsPdf.js     GP Economics PDF
+│   ├── firmEconomics.js      Firm Economics: what the firm earns as GP and sponsor, counted once
+│   ├── gpPartners.js         Outside GP partners and their agreements
+│   ├── enterprise.js         Firm-wide header figures (AUM, SF, assets, tenants, occupancy)
+│   ├── home.js               Home page: actions, upcoming events, asset watch list
+│   ├── market.js             Market Data: submarket statistics by quarter, trends
+│   ├── marketPdf.js          Market Data PDF
+│   ├── quarterlyReport.js    Quarterly performance report (portfolio)
+│   ├── quarterlyReportPdf.js Quarterly performance report PDF
+│   ├── assetReport.js        Quarterly performance report for one asset
+│   ├── assetReportPdf.js     Asset quarterly report PDF
+│   ├── riskReport.js         Internal risk report
+│   ├── riskReportPdf.js      Risk report PDF
+│   │  Documents
+│   ├── dealDocs.js           Deal documents (Supabase rows and files, deal-docs bucket)
+│   ├── dealDocTypes.js       Document types, templates, prompts, local checks
+│   ├── dealDocApply.js       Compare and apply documents: deal inputs, T-12, rent roll, IC, closings, insurance, LPA
+│   ├── docLibrary.js         Document Library: every document and lease across the firm
+│   │  Saving and history
+│   ├── cloud.js              Supabase: sign-in, members, audit log (and the old whole-file save)
+│   ├── records.js            The firm's data saved record by record (firm_records), merges, live updates
+│   ├── audit.js              Change log: detect changes, merge repeat edits, bulk entries
+│   ├── revert.js             Revert a logged change; restore a record as of a date
+│   ├── workspace.js          Checks a backup file; clears data older versions left in the browser
+│   ├── tabs.js               The tabs, by area (TAB_GROUPS)
+│   ├── version.js            Version number and release date
+│   │  Sample data (all fictional)
+│   ├── sampleFund.js         Model Fund I, built in one place (the app and the tests use it)
+│   ├── samplePortfolio.js    The nine sample assets, deal snapshots, SAMPLE_DATA_VERSION
+│   ├── sampleRentRolls.js    Model Fund I rent rolls with a 20–40% mark to market
+│   ├── sampleLeaseSteps.js / .json  The rent steps each sample lease states
+│   ├── sampleDocTerms.js / .json    What the sample documents add to Model Fund I
+│   ├── sampleDocChanges.json, sampleTermChanges.json  By sample data version: documents and figures to replace
+│   ├── sampleDocs.js         Add sample documents: uploads the bundled sample documents
+│   ├── sampleAssetFacts.js   Building and site facts and SNDA status for the sample assets
+│   ├── sampleCapital.js      Sample capital projects and unit mix
+│   ├── sampleComps.js        Sample sales comps and rent comps
+│   ├── sampleConstruction.js, sampleConstructionLoad.js  Sample construction jobs and invoices
+│   ├── sampleCredit.js, sampleCreditReports.json  Sample tenant credit, screenings and aged rent
+│   ├── sampleFundData.js     Portfolio-level sample records on Model Fund I (plan, proposals, reports…)
+│   ├── sampleBenchmarks.json The sample benchmark series
+│   ├── sampleLeasing.js      Sample prospects, leasing managers and rent comps
+│   ├── sampleMarket.js       Sample marks and market data
+│   ├── sampleMedia.js        Drawn photos and floor plans for the sample assets
+│   ├── samplePipeline.js     Sample pipeline deals
+│   ├── samplePlans.js        Sample business plans and actuals
+│   ├── samplePropertyMgmt.js Sample Property Management rows
+│   ├── sampleResearch.js     Sample third-party research
+│   ├── sampleRiskData.js     Sample lenders, cap providers and environmental entries
+│   ├── sampleTenantInsurance.js  Sample tenant insurance records
+│   ├── sampleVentures.js     The sample joint venture and separate account
+│   ├── sampleVentureData.js  Their business plans, leasing, credit, property management, proposals
+│   ├── sampleRefresh.js      Re-makes saved sample records after the 1.1.32 loan holdback
+│   └── testScenario.js       "Load test scenario" data
+├── supabase/                 Database scripts, run by hand in the Supabase SQL Editor (§12.2)
+│   ├── setup.sql             Firms, members, invites, the change log, sign-in rules
+│   ├── leases.sql            Lease documents table and the private "leases" file store
+│   ├── tenant_credit.sql     Tenant credit documents (owners and editors only)
+│   ├── deal_documents.sql    Deal and portfolio documents table and the "deal-docs" file store
+│   ├── deal_documents_fund_audit.sql  Logs moving an LPA / PPM to another portfolio
+│   ├── asset_photos.sql      The "asset-photos" file store
+│   ├── firm_records.sql      The firm's data record by record, save_records, live updates
+│   ├── firm_record_versions.sql  History of every replaced record version
+│   ├── dispositions_doc_types.sql, acquisition_doc_types.sql, portfolio_doc_types.sql  More document types
+│   ├── release_1_1_15.sql    1.1.15: every member reads documents; a save can't replace a new record
+│   ├── release_1_1_31.sql    1.1.31: confirmed-email invites; a firm can't be deleted; old save refused
+│   └── model_fund_capital_activity.sql  One-off (11/29): clears hand-typed capital activity on Model Fund I
+├── scripts/                  Generators for the fictional sample material (run by hand; not part of the site)
+│   ├── sample-deal-docs/     export_fund.cjs (Model Fund I as the app builds it → fund.json), deal_docs.py,
+│   │                         disposition_docs.py, more_docs.cjs, asset_facts.cjs, pm_docs.cjs, research_docs.cjs,
+│   │                         gp_agreements.cjs, tenant_credit.cjs, tenant_screening.cjs, venture_docs.cjs (the
+│   │                         documents and their abstracts), print_html.cjs (HTML → PDF), make_terms.cjs
+│   │                         (→ lib/sampleDocTerms.json), copy_public.cjs (→ public/sample-docs)
+│   ├── sample-leases/        leases.py, generate.py, build_fund.py, pdf.cjs (the sample leases), abstract_all.py,
+│   │                         abstract_07.py (draft abstracts), make_steps.cjs (→ lib/sampleLeaseSteps.json)
+│   ├── sample-yardi/generate.cjs       Yardi-style sample exports (aged receivables, tenant ledger, income statement and others)
+│   ├── sample-media/generate.cjs       Drawn photos and floor plans (→ public/sample-media)
+│   └── sample-benchmarks/make_benchmarks.cjs  → lib/sampleBenchmarks.json
+├── tests/
+│   ├── run-node.cjs          Runs every check in tests/node (npm test)
+│   ├── run-e2e.cjs           Serves the built site and runs every browser test in tests/e2e (npm run test:e2e)
+│   ├── node/                 Checks of the calculations and data (no browser), one file per phase or release:
+│   │   ├── sampleTieOut.test.cjs      Sample documents against the app (runs every time; fails on any difference)
+│   │   ├── screenTieOut1133.test.cjs  One screen against another
+│   │   ├── coverage1122.test.cjs      Every tab and document type has sample data
+│   │   ├── coverage1133.test.cjs      Underwriter model against the full model, and other money maths
+│   │   ├── defs1133.test.cjs, format1133.test.cjs  One definition per figure; one set of formats
+│   │   ├── waterfall.test.cjs, review1112/1115/1131.test.cjs  Waterfall and XIRR worked cases; review fixes
+│   │   ├── holdback1132.test.cjs, capitalMix1130.test.cjs  Loan holdback; capital projects and unit mix
+│   │   ├── phaseC … phaseZ, phaseI2, phaseT3, phaseU2, phasePicker  One per phase (§13 Phases)
+│   │   ├── phaseQ.test.cjs, recordsMerge.test.cjs  Record-by-record storage and merged saves
+│   │   ├── revert.test.cjs, hosting.test.cjs, layout.test.cjs, stress.test.cjs
+│   │   ├── acqdocs, dispositionDocs, dispositionCandidates, docLibrary, docs1123, research, research1121,
+│   │   │   marketCheck, metrics1116, facts1117, lenderInsurance, portfolioTypes, setup1129, quarterSummary,
+│   │   │   assetReport, screenerPicker  Documents, comps, setup and reports
+│   │   ├── credit118, leasehist1124, leasetoday1125, tenantIns1129, steps1121, pm1113, pmdata1121, pmfee1119
+│   │   │                              Tenants, leases and property management
+│   │   ├── firmEconomics, gpPartners, sponsorEconomics, fund1122  Finance and portfolio-level sample records
+│   │   └── sampleComps, sampleCreditReports, sampleDocs, sampleLeasing, sampleMarket, samplePipeline,
+│   │       samplePlans, ventures1126/1127/1128  Each piece of sample data
+│   ├── e2e/                  Browser tests (Playwright; the database is mocked), one file per phase or release:
+│   │   ├── fixture.cjs, clock.cjs     The fictional test firm; "today" fixed at 11/27/2026
+│   │   ├── sampleSync.e2e.cjs, sampleSyncRecords.e2e.cjs, sampleUpgrade1132/1133.e2e.cjs,
+│   │   │   sampleLoadFail1133.e2e.cjs The automatic sample load, checked on what is saved
+│   │   ├── sampleDocs.e2e.cjs, samplePlans.e2e.cjs  Sample data menu actions
+│   │   ├── phaseC … phaseZ, phaseI2, phaseP2, phaseT3, phasePicker  One per phase
+│   │   ├── phaseO.e2e.cjs, portfolioSetup1129.e2e.cjs  New / Edit asset and portfolio
+│   │   ├── phaseQ.e2e.cjs, leaveDialog.e2e.cjs, revert.e2e.cjs  Saving, leaving with unsaved changes, revert
+│   │   ├── layout.e2e.cjs, review1131.e2e.cjs  Header and tabs; review fixes on the screens
+│   │   └── acq116, acqdocs, research, metrics1116, v11, ventures1126, credit118, facts1117, gpPartners,
+│   │       leasehist1124, leasetoday1125, moveout1127, tenantIns1129, capitalMix1130, pm1113  By release
+│   ├── regression/           regression.test.cjs: the nine sample deals' returns against expected.json
+│   └── fixtures/             Fictional files the tests read (documents, leases, Yardi exports, saved firms)
+├── docs/
+│   ├── USER_MANUAL.md        This manual
+│   ├── DEAL_DOCUMENTS_PLAN.md  The plan: what was decided and built, and what is next
+│   ├── review-1.1.30/        The end-to-end review of 1.1.30 (findings and mockups)
+│   ├── mockups/              Mockups shown before bigger features
+│   └── sample-…/             The sample leases, deal documents, Yardi files, benchmarks, market and pipeline files
+├── public/                   Static icons; sample-docs/ and sample-media/ (the bundled sample files)
 ├── vercel.json                    Vercel: redirects the .vercel.app address to https://baywise.baysidecre.com
 ├── .github/workflows/tests.yml    Lint, Node, regression and browser tests (browser tests with today fixed at 11/27/2026: tests/e2e/clock.cjs) on every pull request and push to main (Vercel builds and hosts the site, §10)
-├── next.config.js            Static export, basePath /underwriting-calculator
+├── next.config.js            Static export; served at the root on Vercel, under /underwriting-calculator elsewhere
 ├── package.json / package-lock.json
 ├── eslint.config.mjs, postcss.config.mjs, jsconfig.json ("@/..." path alias)
 ├── AGENTS.md / CLAUDE.md     Notes for coding agents
 └── README.md
 ```
 
-**How data flows:** `page.jsx` holds the deals. Each deal has `quick` (Quick
-Underwrite inputs), `inputs` (full-model inputs) and a `linked` flag. Every
+**How data flows:** `page.jsx` holds the deals. Each deal has `quick`
+(Underwriter inputs), `inputs` (full-model inputs) and a `linked` flag. Every
 tab calls `underwrite(inputs)` from `lib/calculations.js`. The Portfolio
 Return tab snapshots each deal (`snapshotDeal`) into dated quarterly flows
 (`lib/fundTimeline.js`). Those flows go through the subscription line
