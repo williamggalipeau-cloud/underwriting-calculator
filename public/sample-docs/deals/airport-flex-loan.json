@@ -1,7 +1,7 @@
 {
  "doc_type": "loan",
  "title": "Airport Flex Park loan agreement",
- "summary": "$4,980,000 floating-rate loan from Desert Mountain Bank at Term SOFR + 2.00% (0.50% floor), maturing January 30, 2029 with 2 1-year extensions; rate cap and a 1.25x DSCR covenant.",
+ "summary": "$4,680,000 floating-rate loan from Desert Mountain Bank at Term SOFR + 2.00% (0.50% floor), maturing January 30, 2029 with 2 1-year extensions; rate cap and a 1.25x DSCR covenant.",
  "fields": [
   {
    "key": "lender",
@@ -29,11 +29,47 @@
   },
   {
    "key": "loan_amount",
-   "value": "$4,980,000",
+   "value": "$4,680,000",
    "status": "found",
    "evidence": [
     {
-     "quote": "The Loan is in the principal amount of $4,980,000.",
+     "quote": "The Loan is in the principal amount of $4,680,000.",
+     "page": 1
+    }
+   ],
+   "clause": "1"
+  },
+  {
+   "key": "capital_holdback",
+   "value": "$300,000",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Of the Loan, $300,000 is held back at closing for the capital improvements in the approved budget, so that $4,380,000 is advanced at closing. The holdback is advanced as the work is completed and bears interest only once advanced.",
+     "page": 1
+    }
+   ],
+   "clause": "1"
+  },
+  {
+   "key": "interest_on_undrawn",
+   "value": "No",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Of the Loan, $300,000 is held back at closing for the capital improvements in the approved budget, so that $4,380,000 is advanced at closing. The holdback is advanced as the work is completed and bears interest only once advanced.",
+     "page": 1
+    }
+   ],
+   "clause": "1"
+  },
+  {
+   "key": "holdback_release_conditions",
+   "value": "A draw request with invoices, no Event of Default and a DSCR of at least 1.25x",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Each advance of the holdback requires a draw request with invoices, no Event of Default and a debt service coverage ratio of at least 1.25x.",
      "page": 1
     }
    ],

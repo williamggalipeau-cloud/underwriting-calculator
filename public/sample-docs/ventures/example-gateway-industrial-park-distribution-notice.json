@@ -18,12 +18,12 @@
   },
   {
    "key": "amount",
-   "value": "$45,967,456",
+   "value": "$48,365,272",
    "status": "found",
    "clause": "1.2",
    "evidence": [
     {
-     "quote": "The amount distributed is $45,967,456.",
+     "quote": "The amount distributed is $48,365,272.",
      "page": 1
     }
    ]
@@ -54,24 +54,24 @@
   },
   {
    "key": "to_partner",
-   "value": "$41,370,710",
+   "value": "$43,528,745",
    "status": "found",
    "clause": "2.2",
    "evidence": [
     {
-     "quote": "Example Pension Fund receives $41,370,710.",
+     "quote": "Example Pension Fund receives $43,528,745.",
      "page": 1
     }
    ]
   },
   {
    "key": "to_sponsor",
-   "value": "$4,596,746",
+   "value": "$4,836,527",
    "status": "found",
    "clause": "2.3",
    "evidence": [
     {
-     "quote": "The Sponsor Member receives $4,596,746.",
+     "quote": "The Sponsor Member receives $4,836,527.",
      "page": 1
     }
    ]

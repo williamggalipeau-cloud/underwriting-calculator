@@ -42,24 +42,24 @@
   },
   {
    "key": "loan_payoff",
-   "value": "$34,543,544",
+   "value": "$32,145,728",
    "status": "found",
    "clause": "2.2",
    "evidence": [
     {
-     "quote": "The payoff of the seller's loan is $34,543,544.",
+     "quote": "The payoff of the seller's loan is $32,145,728.",
      "page": 1
     }
    ]
   },
   {
    "key": "net_proceeds",
-   "value": "$45,967,456",
+   "value": "$48,365,272",
    "status": "found",
    "clause": "3.1",
    "evidence": [
     {
-     "quote": "Net proceeds to the seller are $45,967,456.",
+     "quote": "Net proceeds to the seller are $48,365,272.",
      "page": 1
     }
    ]

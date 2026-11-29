@@ -27,7 +27,7 @@ ok(diff.includes("loanAmountActual") && diff.includes("loanCovenants.dscr") && d
 const la = A.applyDoc(doc("airport-flex-loan"), lr.map((r) => r.key), { inputs: af });
 ok(la.inputs.loanAmountActual === 4980000 && la.inputs.loanCovenants.dscr === 1.3 && la.inputs.loanCovenants.debtYieldPct === 8.5 && la.inputs.loanTerms.capMinRating === "A" && la.inputs.loanTerms.maturityDate === "2029-01-30" && la.inputs.loanTerms.docId, "loan terms, covenants and cap requirement stored");
 const ra = c.underwrite(la.inputs), rb = c.underwrite(af);
-ok(ra.debt.loanAmount === 4980000 && ra.debt.bindingConstraint === "Loan agreement" && Math.abs(ra.returns.irr - rb.returns.irr) < 1e-9, "engine uses the actual loan (same amount here: same IRR)");
+ok(ra.debt.loanAmount === 4980000 && ra.debt.bindingConstraint === "Loan agreement" && ra.debt.initialFunding === 4980000 - ra.debt.capexHoldback && rb.debt.bindingConstraint !== "Loan agreement", "engine uses the actual loan as the full loan, with the capital holdback inside it (1.1.32)");
 const r9l = A.applyDoc(doc("route9-loan"), A.compareDoc(doc("route9-loan"), { inputs: r9 }).map((r) => r.key), { inputs: { ...r9, loanSizingConstraints: { ...r9.loanSizingConstraints, minDSCR: 1.6 } } });
 ok(c.underwrite(r9l.inputs).debt.loanAmount === 9125000, "actual loan replaces the sizing tests even when a test would bind lower");
 const ct = A.covenantTests(la.inputs, ra);

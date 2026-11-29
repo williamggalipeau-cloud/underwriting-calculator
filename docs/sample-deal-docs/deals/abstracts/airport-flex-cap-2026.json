@@ -1,7 +1,7 @@
 {
  "doc_type": "rate_cap",
  "title": "Airport Flex Park cap 2026",
- "summary": "Executed 3.91% Term SOFR cap from Atlas Derivatives Bank (A+) on $4,980,000, January 30, 2026 to January 30, 2027, premium $27,858.",
+ "summary": "Executed 3.91% Term SOFR cap from Atlas Derivatives Bank (A+) on $4,680,000, January 30, 2026 to January 30, 2027, premium $26,180.",
  "fields": [
   {
    "key": "counterparty",
@@ -60,11 +60,11 @@
   },
   {
    "key": "notional",
-   "value": "$4,980,000",
+   "value": "$4,680,000",
    "status": "found",
    "evidence": [
     {
-     "quote": "Notional Amount: $4,980,000.",
+     "quote": "Notional Amount: $4,680,000.",
      "page": 1
     }
    ]
@@ -93,11 +93,11 @@
   },
   {
    "key": "premium",
-   "value": "$27,858",
+   "value": "$26,180",
    "status": "found",
    "evidence": [
     {
-     "quote": "Fixed Amount (premium): $27,858, payable by Party B on the Effective Date.",
+     "quote": "Fixed Amount (premium): $26,180, payable by Party B on the Effective Date.",
      "page": 1
     }
    ]
@@ -108,7 +108,7 @@
    "status": "found",
    "evidence": [
     {
-     "quote": "Fixed Amount (premium): $27,858, payable by Party B on the Effective Date.",
+     "quote": "Fixed Amount (premium): $26,180, payable by Party B on the Effective Date.",
      "page": 1
     },
     {

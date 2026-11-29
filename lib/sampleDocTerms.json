@@ -47,6 +47,18 @@
     "Monthly tax and insurance escrows"
    ],
    [
+    "loanTerms.holdbackCapex",
+    300000
+   ],
+   [
+    "loanTerms.interestOnUndrawn",
+    false
+   ],
+   [
+    "loanTerms.holdbackConditions",
+    "A draw request with invoices, no Event of Default and a DSCR of at least 1.25x"
+   ],
+   [
     "loanTerms.reporting",
     "Quarterly within 45 days; annual within 120 days"
    ],
@@ -104,11 +116,11 @@
    ],
    [
     "actualBasis.loanProceeds",
-    4980000
+    4680000
    ],
    [
     "actualBasis.equityFunded",
-    2424250
+    2724250
    ],
    [
     "actualBasis.sellerCredits",
@@ -124,7 +136,7 @@
    ],
    [
     "loanAmountActual",
-    4980000
+    4680000
    ],
    [
     "executedCaps",
@@ -136,8 +148,8 @@
       "strikePct": 3.91,
       "effective": "2026-01-30",
       "termination": "2027-01-30",
-      "notional": 4980000,
-      "premium": 27858,
+      "notional": 4680000,
+      "premium": 26180,
       "index": "1-month Term SOFR",
       "tradeDate": "2026-01-26"
      }
@@ -165,11 +177,11 @@
    ],
    [
     "icApproved.loan",
-    4980000
+    4680000
    ],
    [
     "icApproved.equity",
-    2835858
+    3134180
    ],
    [
     "icApproved.noi1",
@@ -185,11 +197,11 @@
    ],
    [
     "icApproved.irr",
-    33.7
+    31.9
    ],
    [
     "icApproved.multiple",
-    3.06
+    2.89
    ],
    [
     "icApproved.hold_years",
@@ -275,12 +287,24 @@
     "Monthly tax and insurance escrows"
    ],
    [
+    "loanTerms.holdbackCapex",
+    1000000
+   ],
+   [
+    "loanTerms.interestOnUndrawn",
+    false
+   ],
+   [
+    "loanTerms.holdbackConditions",
+    "A draw request with invoices, no Event of Default and a DSCR of at least 1.25x"
+   ],
+   [
     "loanTerms.reporting",
     "Quarterly within 45 days; annual within 120 days"
    ],
    [
     "loanAmountActual",
-    9125000
+    8125000
    ],
    [
     "executedCaps",
@@ -292,8 +316,8 @@
       "strikePct": 3.91,
       "effective": "2026-03-16",
       "termination": "2027-03-16",
-      "notional": 9125000,
-      "premium": 51045,
+      "notional": 8125000,
+      "premium": 45451,
       "index": "1-month Term SOFR",
       "tradeDate": "2026-03-12"
      }

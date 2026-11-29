@@ -18,12 +18,12 @@
   },
   {
    "key": "amount",
-   "value": 4980000,
+   "value": 4680000,
    "status": "found",
    "clause": "1.2",
    "evidence": [
     {
-     "quote": "Loan amount: $4,980,000.",
+     "quote": "Loan amount: $4,680,000.",
      "page": 1
     }
    ]

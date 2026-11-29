@@ -111,10 +111,10 @@ for (const d of all) {
   if (!mt || UM.targetTotal(mt, "sf") !== 100 || UM.targetTotal(mt, "rent") !== 100 || !(mt.officeBuildoutPct >= 0)) off.push(`${n}: mix targets missing or not adding to 100`);
   if (SC.withSample1130(i, d.id) !== i) off.push(`${n}: applying the sample step again changes something`);
   const bare = { ...i, capitalProjects: undefined, mixTargets: undefined, units: i.units.map(({ use, officeSF, ...x }) => x) };
-  if (underwrite(bare).returns.irr !== underwrite(i).returns.irr) off.push(`${n}: the sample data moves the return`);
+  { const rb = underwrite(bare), ri = underwrite(i); if (rb.debt.loanAmount !== ri.debt.loanAmount || Math.abs(rb.debt.equityRequired - ri.debt.equityRequired) > 0.5 || ri.returns.irr < rb.returns.irr - 1e-9) off.push(`${n}: the sample data moves the loan, the equity or lowers the return`); } // 1.1.32: a project list times the holdback's draws, so interest (and the return) can only improve; the loan and equity do not move
   if (i.uwBaseline?.inputs) { const b = i.uwBaseline.inputs; if (CP.projectsTotal(b.capitalProjects ?? []) !== b.capexBudget || UM.mixOf(b.units).unconfirmed) off.push(`${n}: the closing model has no projects or mix`); }
 }
-check(off.length === 0, `every sample asset: the projects total the Capex Budget, the plan ties, the units' office SF ties to the building, targets add to 100, nothing moves a return, and the step runs once (${off.slice(0, 4).join("; ")})`);
+check(off.length === 0, `every sample asset: the projects total the Capex Budget, the plan ties, the units' office SF ties to the building, targets add to 100, the loan and equity do not move (a project list only times the holdback's draws), and the step runs once (${off.slice(0, 4).join("; ")})`);
 check(CP.PROJECT_TYPES.filter((t) => t !== "Other").every((t) => typesSeen.has(t)), `every project type but Other is used somewhere in the sample data (missing: ${CP.PROJECT_TYPES.filter((t) => !typesSeen.has(t)).join(", ")})`);
 check(["industrial", "flex", "office", "retail"].every((k) => usesSeen.has(k)), "industrial, flex, office and retail units all appear in the sample data");
 // Model Fund I: spent is the sample construction jobs' invoices

@@ -1,7 +1,7 @@
 {
  "doc_type": "rate_cap",
  "title": "Route 9 Small Bay cap 2026",
- "summary": "Executed 3.91% Term SOFR cap from Atlas Derivatives Bank (A+) on $9,125,000, March 16, 2026 to March 16, 2027, premium $51,045.",
+ "summary": "Executed 3.91% Term SOFR cap from Atlas Derivatives Bank (A+) on $8,125,000, March 16, 2026 to March 16, 2027, premium $45,451.",
  "fields": [
   {
    "key": "counterparty",
@@ -60,11 +60,11 @@
   },
   {
    "key": "notional",
-   "value": "$9,125,000",
+   "value": "$8,125,000",
    "status": "found",
    "evidence": [
     {
-     "quote": "Notional Amount: $9,125,000.",
+     "quote": "Notional Amount: $8,125,000.",
      "page": 1
     }
    ]
@@ -93,11 +93,11 @@
   },
   {
    "key": "premium",
-   "value": "$51,045",
+   "value": "$45,451",
    "status": "found",
    "evidence": [
     {
-     "quote": "Fixed Amount (premium): $51,045, payable by Party B on the Effective Date.",
+     "quote": "Fixed Amount (premium): $45,451, payable by Party B on the Effective Date.",
      "page": 1
     }
    ]
@@ -108,7 +108,7 @@
    "status": "found",
    "evidence": [
     {
-     "quote": "Fixed Amount (premium): $51,045, payable by Party B on the Effective Date.",
+     "quote": "Fixed Amount (premium): $45,451, payable by Party B on the Effective Date.",
      "page": 1
     },
     {
