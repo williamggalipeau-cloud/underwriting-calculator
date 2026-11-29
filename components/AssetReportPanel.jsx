@@ -12,11 +12,12 @@ import { writeXlsx } from "@/lib/xlsx";
 import { assetFileLinks, imageDataUrl, isSamplePath } from "@/lib/assetPhotos";
 import { moneyShort } from "@/lib/format";
 
+import { usDate as usDateOf } from "@/lib/format";
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40";
 const pct = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(1)}%`);
 const x2 = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const fmtM = (v) => moneyShort(v);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const MS = { done: "text-emerald-700", late: "text-red-700", due: "text-amber-700", open: "text-gray-600" };
 
 function Stat({ label, value, sub }) {

@@ -26,11 +26,12 @@ import {
 } from "@/lib/pipeline";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 // Purchase contract dates (11/24); the deal closing is Expected close.
 const PURCHASE_DATES = CONTRACT_DATES.filter(([k]) => k !== "closingDate");
 
 const fmtM = (v) => moneyShort(v);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
+const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 const th = "px-2 py-1.5 font-medium";
 const td = "px-2 py-1";
 const inp = "w-full rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:bg-transparent disabled:border-transparent";

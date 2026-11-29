@@ -21,10 +21,11 @@ import FundLimits from "@/components/FundLimits";
 import RiskReport from "@/components/RiskReport";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const fmtM = (v) => moneyShort(v);
 const pct = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(1)}%`);
 const x2 = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 const prevQ = (q) => { const d = new Date(`${q}T00:00:00Z`); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 2, 0)).toISOString().slice(0, 10); };
 

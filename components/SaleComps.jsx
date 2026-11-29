@@ -6,10 +6,11 @@
 import { makeComp } from "@/lib/comps";
 import { copyAcquisitionComps, saleCompsView, saveSaleComps } from "@/lib/assetMetrics";
 
+import { usDate as usDateOf } from "@/lib/format";
 const money = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `$${Math.round(Number(v)).toLocaleString("en-US")}`);
 const pct = (v, d = 2) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 const signed = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
+const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:bg-transparent disabled:border-transparent";
 const num = (v) => (v === "" || v == null ? null : Number(v));
 const COLS = [["name", "Comp", "text", "w-44"], ["city", "City", "text", "w-24"], ["saleDate", "Sale date", "date", ""], ["sf", "SF", "number", "w-20"], ["price", "Price", "number", "w-28"], ["capRate", "Cap (%)", "number", "w-16"], ["occupancy", "Occ. (%)", "number", "w-16"]];

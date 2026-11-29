@@ -9,6 +9,7 @@ import { writeXlsx } from "@/lib/xlsx";
 import { IMPACT_ROWS, breakEvenPrice, compareCandidates, fundImpact, impactXlsx, isPipeline, saveScenarioVersion, sensitivity } from "@/lib/fundImpact";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const fmt = (v, u) => (v == null || !isFinite(v) ? "—" : u === "%" ? `${v.toFixed(2)}%` : u === "x" ? `${v.toFixed(2)}x` : `$${(v / 1e6).toFixed(2)}M`);
 const fmtD = (v, u) => {
   if (v == null || !isFinite(v)) return "—";
@@ -17,7 +18,7 @@ const fmtD = (v, u) => {
   return u === "%" ? `${s}${a.toFixed(2)} pts` : u === "x" ? `${s}${a.toFixed(2)}x` : `${s}$${(a / 1e6).toFixed(2)}M`;
 };
 const tone = (v) => (v == null || Math.abs(v) < 1e-9 ? "text-gray-500" : v > 0 ? "text-emerald-700" : "text-red-600");
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 
 export default function FundImpact({ deals, funds, curve, canEdit, email, preselect = [], initialFund = "", onFundTermsChange, onAddToFund }) {

@@ -8,6 +8,7 @@ import { fundOptionLabel } from "@/lib/fundTypes";
 import { IMPACT_ROWS, fundImpact } from "@/lib/fundImpact";
 import { stageLabel } from "@/lib/pipeline";
 
+import { usDate as usDateOf } from "@/lib/format";
 const fmt = (v, u) => (v == null || !isFinite(v) ? "—" : u === "%" ? `${v.toFixed(2)}%` : u === "x" ? `${v.toFixed(2)}x` : `$${(v / 1e6).toFixed(2)}M`);
 const fmtD = (v, u) => {
   if (v == null || !isFinite(v)) return "—";
@@ -16,7 +17,7 @@ const fmtD = (v, u) => {
   return u === "%" ? `${s}${a.toFixed(2)} pts` : u === "x" ? `${s}${a.toFixed(2)}x` : `${s}$${(a / 1e6).toFixed(2)}M`;
 };
 const tone = (v, good = 1) => (v == null || Math.abs(v) < 1e-9 ? "text-gray-500" : v * good > 0 ? "text-emerald-700" : "text-red-600");
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 
 // The notice for an owned asset, and the offer to update the Pipeline row
 // when the screener's figures differ from it. (The deals to pick from are in

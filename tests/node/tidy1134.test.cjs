@@ -67,8 +67,8 @@ check(/capitalPdfTable\(inputs, p, bp/.test(fs.readFileSync(R + "/lib/businessPl
   const cells = FT.parseCSV(csv).flat();
   check(!cells.some((c) => /^[=+@]/.test(c)) && cells.some((c) => c.startsWith("'=HYPERLINK")), "a name that starts with = is written with a leading apostrophe");
   check(!cells.some((c) => /^'-?\d/.test(c)), "numbers, negative ones included, are left as they are");
-  const back = FT.rowsToTerms(FT.parseCSV(csv));
-  const plain = FT.rowsToTerms(FT.parseCSV(FT.termsToCSV({ ...FT.DEFAULT_FUND_TERMS, name: "Plain Fund" })));
+  const back = FT.rowsToTerms(FT.parseCSV(csv)).terms;
+  const plain = FT.rowsToTerms(FT.parseCSV(FT.termsToCSV({ ...FT.DEFAULT_FUND_TERMS, name: "Plain Fund" }))).terms;
   check(back.name === terms.name && plain.name === "Plain Fund", `read back, the name is what was typed (${back.name})`);
   const strip = ({ name, ...rest }) => JSON.stringify(rest);
   check(strip(back) === strip(plain), "and nothing else in the terms differs");
@@ -84,6 +84,26 @@ check(stageLabel("loi") === "LOI" && stageLabel("psa") === "Under contract (PSA)
   check(/stageLabel\(r\.stage\)/.test(src("components/ScreenerFundImpact.jsx")), "the Underwriter's deal picker uses the stage names");
   check(/if \(!d\.quick\) return d;/.test(src("app/page.jsx")), "H8: the rate curve is put only on a deal that has a screening copy");
   check(!fs.existsSync(R + "/components/CapitalAnalysis.jsx") && !fs.existsSync(R + "/public/next.svg") && !fs.existsSync(R + "/scripts/sample-leases/abstract_07.py"), "H6: the unused screen and leftover files are gone");
+}
+
+// ── H1: one number reader, one year helper, two named month counts ──
+{
+  const F = j(R + "/lib/format.js"), TL = j(R + "/lib/fundTimeline.js"), L = j(R + "/lib/leases.js");
+  const cases = [["(1,234)", -1234], ["$1,234.50", 1234.5], ["12%", 12], [" 1 234 ", 1234], ["-5", -5], ["", null], ["n/a", null], ["—", null], ["-", null], [null, null], [7, 7], ["abc", null], ["($2,500.75)", -2500.75]];
+  for (const [inp, want] of cases) check(F.parseNumber(inp) === want, `parseNumber(${JSON.stringify(inp)}) = ${want} (got ${F.parseNumber(inp)})`);
+  const src = (f) => fs.readFileSync(R + "/" + f, "utf8");
+  for (const f of ["comps", "pipeline", "valuations", "benchmarks", "market", "construction"]) check(/const num = parseNumber;/.test(src(`lib/${f}.js`)), `lib/${f}.js reads numbers with the shared reader`);
+  const C = j(R + "/lib/comps.js"), V = j(R + "/lib/valuations.js");
+  check(typeof C === "object" && typeof V === "object", "the import readers still load");
+  check(TL.addYears("2024-02-29", 1) === "2025-02-28" && TL.addYears("2024-02-29", 4) === "2028-02-29" && TL.addYears("2026-01-31", 2) === "2028-01-31", "Feb 29 plus a year is Feb 28; plus four years is Feb 29");
+  for (const f of ["tenantCredit", "samplePropertyMgmt", "sampleVentureData"]) check(/import \{ addYears \} from "@\/lib\/fundTimeline"/.test(src(`lib/${f}.js`)) && !/const addYears = /.test(src(`lib/${f}.js`)), `lib/${f}.js uses the one addYears`);
+  check(Math.abs(TL.monthsHeld("2026-01-30", "2026-09-30") - 243 / 30.4375) < 1e-9 && TL.monthsHeld("2026-01-30", "2026-01-30") === 0, "months held is days over the average month");
+  check(L.monthsBetween("2026-01-15", "2027-01-15") === 12 && Math.abs(L.monthsBetween("2026-01-15", "2026-03-30") - 2.5) < 1e-9, "months between two dates is calendar months plus days over 30");
+  for (const f of ["riskReport", "dispositionCandidates", "fundDebt"]) check(!/const monthsBetween = /.test(src(`lib/${f}.js`)) && /monthsBetween \}? ?from "@\/lib\/leases"|monthsBetween \} from "@\/lib\/leases"/.test(src(`lib/${f}.js`)), `lib/${f}.js has no month count of its own`);
+  check(/monthsHeld\(acq, q\)/.test(src("lib/valuations.js")) && /monthsHeld\(acq, asOf\)/.test(src("lib/fundDebt.js")) && !/30\.4375/.test(src("lib/valuations.js") + src("lib/fundDebt.js")), "the valuation and Portfolio Debt count months held with the same function");
+  const copies = fs.readdirSync(R + "/components").filter((f) => /iso\.slice\(5, 7\)\)\}\/\$\{Number\(iso\.slice\(8, 10\)/.test(src(`components/${f}`)));
+  check(copies.length === 0, `no screen has its own copy of the date format${copies.length ? ": " + copies.join(", ") : ""}`);
+  check(F.usDate("2026-09-30") === "9/30/2026" && F.usDate("", { blankAs: "" }) === "" && F.usDate("TBD") === "—", "a date reads 9/30/2026; a blank or malformed one is blank, never NaN/NaN");
 }
 
 console.log(fail ? `${fail} FAILED, ${pass} passed` : `ALL PASS (${pass})`);

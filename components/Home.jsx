@@ -13,7 +13,8 @@ import { listLeases } from "@/lib/leaseDocs";
 import { listDealDocs } from "@/lib/dealDocs";
 import { todayLocalISO } from "@/lib/today";
 
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
+import { usDate as usDateOf } from "@/lib/format";
+const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 const KIND = {
   rent: ["Rent", "bg-red-50 text-red-700"],
   lease: ["Lease", "bg-amber-50 text-amber-800"],

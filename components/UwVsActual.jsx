@@ -9,12 +9,13 @@ import { writeXlsx } from "@/lib/xlsx";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const today = () => todayLocalISO();
 const fmtM = (v) => moneyShort(v);
 const fmtV = (v, unit) => (v == null || !isFinite(v) ? "—" : unit === "$" ? fmtM(v) : unit === "%" ? `${v.toFixed(2)}%` : `${v.toFixed(2)}x`);
 const fmtD = (v, unit) => (v == null || !isFinite(v) ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${unit === "$" ? fmtM(Math.abs(v)) : unit === "%" ? `${Math.abs(v).toFixed(2)} pts` : `${Math.abs(v).toFixed(2)}x`}`);
 const tone = (v, better = 1) => (!isFinite(v) || Math.abs(v) < 1e-9 ? "text-gray-500" : v * better > 0 ? "text-emerald-700" : "text-red-600");
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const btn = "rounded-lg border px-2.5 py-1 text-xs font-medium";
 
 // For every year metric a higher value is better except capital (a cost, already negative).

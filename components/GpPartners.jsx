@@ -18,9 +18,10 @@ import { createDealDocWithFallback, dealFileLink, listDealDocs } from "@/lib/dea
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const fmtM = (v) => moneyShort(v, { wholeM: true });
 const pct = (v, d = 0) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const btn = "rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 disabled:opacity-40";
 const inp = "rounded border border-gray-300 px-2 py-1 text-xs";
 export const GP_AGREEMENT_TAG = (partnerId) => `[gp-agreement:${partnerId}]`;
