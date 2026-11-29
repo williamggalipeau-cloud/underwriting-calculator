@@ -27,6 +27,8 @@ function shiftDate(offset) {
 }
 shiftDate(OFFSET);
 
+const OUTSIDE_FEEDS = ["markets.newyorkfed.org", "query1.finance.yahoo.com", "corsproxy.io", "api.allorigins.win"];
+
 // Every browser context a suite opens gets the same shift.
 const { chromium } = require("playwright");
 const launch = chromium.launch.bind(chromium);
@@ -36,8 +38,14 @@ chromium.launch = async (...args) => {
   browser.newContext = async (...a) => {
     const ctx = await newContext(...a);
     if (OFFSET) await ctx.addInitScript(`(${shiftDate.toString()})(${OFFSET});`);
+    // 1.1.32: the outside interest-rate feeds are closed in every suite. A
+    // live rate that happened to answer mid-test moved every asset's curve
+    // and failed leaveDialog on GitHub (PR #138), though not here, where the
+    // feeds are unreachable. A suite that wants a rate adds its own route
+    // (a route added later wins).
+    for (const host of OUTSIDE_FEEDS) await ctx.route(`**://${host}/**`, (r) => r.abort());
     return ctx;
   };
   return browser;
 };
-module.exports = { TODAY, OFFSET };
+module.exports = { TODAY, OFFSET, OUTSIDE_FEEDS };

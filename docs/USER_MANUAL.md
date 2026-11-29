@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.1.31** (2026-11-28). The version shows next to the Baywise
+Version: **1.1.32** (2026-11-29). The version shows next to the Baywise
 name in the header and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -516,7 +516,7 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29, 1.1.30 and 1.1.31; no new connector or skill was used in any of them,
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31 and 1.1.32; no new connector or skill was used in any of them,
 and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
@@ -812,10 +812,10 @@ NOI            = EGR − OpEx
 ### 7.2 Underwriter model (`lib/quickUnderwrite.js`)
 
 ```
-Loan at close    = purchase price × LTV
-Loan             = loan at close + capex           (if capex is lender-funded)
-Equity           = price − loan at close + closing costs + initial cap cost
-                   (+ capex if equity-funded)
+Loan             = purchase price × LTV            (the full loan; since 1.1.32
+                   lender-funded capex is inside it, held back at closing,
+                   and no longer added on top)
+Equity           = price − loan + closing costs + initial cap cost + capex
 AM fee (yearly)  = AM % × equity                   (flat, on invested equity)
 CM fee (yearly)  = CM % × purchase price           (asset value, every year)
 
@@ -942,9 +942,25 @@ Cost when bought = PV ÷ DF(start)        (forward value at purchase)
 - **Loan sizing** = the smallest of the enabled limits:
   - LTV × price;
   - year-1 NOI ÷ (loan constant × min DSCR);
-  - LTC × (price + closing costs);
+  - LTC × (price + closing costs + the capital budget);
   - year-1 NOI ÷ min debt yield.
-  - Then plus lender-funded capex.
+- **The loan is made in the full amount (1.1.32, your rule of 11/28).**
+  The tests are met by the whole loan. Lender-funded capex and the TI
+  reserve are **inside** it: held back at closing and drawn as the work is
+  done. They are no longer added on top.
+  - **Funded at closing** = loan − capital holdback − TI holdback.
+  - **Capital holdback** (base case) = the lender-funded capital budget.
+    Each listed capital project's budget is drawn evenly over its months,
+    from its start month; an undated contingency is drawn with the last
+    project month. With no project list the whole amount is drawn at
+    closing.
+  - **Interest** runs only on what has been drawn (each month's draw from
+    mid-month), unless the loan charges interest on undrawn dollars.
+  - **From the loan documents:** a loan term sheet or loan agreement
+    applied on Documents states its own loan amount, capital holdback, TI
+    holdback, whether interest runs on undrawn dollars, and the release
+    conditions. Those replace the base case for that asset and feed the
+    final underwriting and the IC memo. The Debt tab says which is in use.
 - **Default tests:** min DSCR 1.25×, max LTC 75% and min debt yield 8% are
   on for every Model Fund I asset and for new deals (Deal inputs → Loan
   Sizing Constraints; each can be switched off or changed per asset).
@@ -957,10 +973,15 @@ Cost when bought = PV ÷ DF(start)        (forward value at purchase)
 - **Effective rate** = (SOFR(y) + spread), capped at the strike while a cap
   is in force. A swap fixes it at the swap rate for the swap term. Fixed-rate
   loans use the fixed rate.
-- **Equity** = price + closing costs + cap premium + capex − loan.
-- **TI reserve** (optional): the lender holds back $/SF and releases it
-  toward TI/LC when that year's DSCR ≥ the draw test (1.10×). Draws are
-  added to the loan balance.
+- **Equity** = price + closing costs + cap premium + capex − loan. (At
+  closing the loan funds less than its full amount by the holdbacks, and
+  the capex the loan pays for is not yet spent, so this is the same as
+  price + costs + any capex the loan does not fund − the loan funded at
+  closing.)
+- **TI reserve** (optional): the lender holds back $/SF **inside the loan**
+  (1.1.32; it was extra money on top) and releases it toward TI/LC when
+  that year's DSCR ≥ the draw test (1.10×). Draws are added to the loan
+  balance, which never passes the full loan.
 - **Covenants** (Debt tab):
   - DSCR = NOI ÷ debt service.
   - Debt yield = NOI ÷ balance.
@@ -1272,6 +1293,19 @@ steps to rebuild the documents are in `docs/sample-deal-docs/README.md`.
   every unit, adding up to the building's Office SF, with mix targets. Model
   Fund I also gets the sample capital jobs its plans' "Spent" is read from
   (§7.67).
+- **Version 16 (1.1.32):** the loan holdback (§7.6). On all 13 sample
+  assets the loan is the smallest of its sizing tests, with the
+  lender-funded capital budget held back inside it; equity is higher by
+  that budget. The two loan agreements, their rate caps, the IC memo and
+  presentation, the acquisition closing statement, the lender appraisal,
+  the term sheet, four SNDAs and the joint venture's sale closing statement
+  and distribution notice are rewritten to state the new figures. Sample
+  records that were saved with the old loan (the joint venture and separate
+  account assets' plan budgets, the sold asset's loan payoff, each
+  portfolio's sample capital activity, original plan and targets, issued
+  report and distribution proposals) are rebuilt by the load. Only the
+  sample's own records are touched: a plan you revised, your own proposal
+  or capital activity row, and any figure you changed are left as they are.
 
 **Model Fund I's construction management fee (1.1.27).** The fund's nine
 assets now charge construction management at 1.5% of construction spending
@@ -1575,7 +1609,7 @@ One row per asset in the selected fund.
 | Occupancy | Leased SF ÷ rent roll SF; — without a rent roll |
 | Vacancy | Vacant SF ÷ rent roll SF (100% − occupancy); — without a rent roll |
 | WALT | Rent-weighted remaining lease term from today (§7.19); — without a rent roll |
-| Loan, loan / price, equity | The full engine. The loan includes lender-funded capex, so loan / price can exceed the LTV input. |
+| Loan, loan / price, equity | The full engine. The loan is the full amount (1.1.32: lender-funded capex is held back inside it), so loan / price is never above the LTV input unless a loan agreement states a larger loan. |
 | Sized by | The loan sizing test that sets the loan: LTV, DSCR, LTC or Debt Yield (§7.6) |
 | Sizing cushion | How much the loan could grow before the next-tightest test binds: next limit ÷ binding limit − 1; amber under 5%; — when only one test is on. The Details panel lists each test's target, the loan it allows and its room. |
 | Funding | From capital activity tags: Capital call, Sub line, Call + line, Not tagged, or — when the fund has no activity |
@@ -2341,7 +2375,9 @@ reads "✓ Validated by the connector" or "Not connector-validated".
 uses it instead of the sizing tests; "Loan agreement" is shown as the
 binding test), spread, floating rate, initial term, extensions, extension
 fee, IO and amortization years; covenants (`loanCovenants`: DSCR, debt
-yield, LTV, testing, cure); and `loanTerms` (lender, maturity, index floor,
+yield, LTV, testing, cure); the holdbacks (1.1.32: capital holdback, TI
+holdback, whether interest runs on undrawn dollars, and the release
+conditions, §7.6); and `loanTerms` (lender, maturity, index floor,
 the rate cap requirement: maximum index strike, minimum counterparty rating
 and days before expiry a replacement is due; prepayment, reserves,
 reporting). The Debt tab's **Loan agreement and executed rate caps** panel
@@ -4566,11 +4602,13 @@ assets have no construction file, so their plans keep the figure entered
 
 ## 8. Worked example: the default deal
 
-The inputs are the Underwriter defaults:
+The inputs are the Underwriter defaults, except the asset management fee,
+set here to 1.5% of equity (the default is 0%: Model Fund I charges its fee
+at the fund level). Figures restated for 1.1.32 (the loan holdback):
 - $10.0M price, $400K closing costs, 30,000 SF, acquired 2/13/2026;
 - $650K year-1 NOI before PM, growing 35%/yr;
 - 4-year hold, 4.0% exit cap, 6% sale costs;
-- 65% LTV + $800K lender-funded capex = $7.3M loan;
+- 65% LTV = $6.5M loan, with the $800K lender-funded capex held back inside it;
 - 30D Avg SOFR (Pensford 11/20/2026 curve, not live-anchored) + 1.75%,
   IO, 3+1+1;
 - market caps, 1-year term, reset strikes;
@@ -4584,19 +4622,19 @@ The inputs are the Underwriter defaults:
 | NOI before PM | 650,000 | 877,500 | 1,184,625 | 1,599,244 |
 | PM fee (5%) | (32,500) | (43,875) | (59,231) | (79,962) |
 | **NOI** | 617,500 | 833,625 | 1,125,394 | 1,519,282 |
-| Debt service (IO) | (413,180) | (431,430) | (446,921) | (440,920) |
-| AM fee (1.5% × $3.94M) | (59,113) | (59,113) | (59,113) | (59,113) |
+| Debt service (IO, on $6.5M) | (367,900) | (384,150) | (397,943) | (392,600) |
+| AM fee (1.5% × $4.74M) | (71,045) | (71,045) | (71,045) | (71,045) |
 | CM fee (1.5% × $10M) | (150,000) | (150,000) | (150,000) | (150,000) |
-| Replacement cap | (43,547) | (51,019) | (61,916) | — |
+| Replacement cap | (38,775) | (45,428) | (55,131) | — |
 | Extension fee | — | — | (100,000) | — |
 | Sale (1,519,282 ÷ 4.0%) | | | | 37,982,039 |
 | Sale costs (6%) | | | | (2,278,922) |
-| Loan payoff | | | | (7,300,000) |
-| **Net cash flow** | (48,340) | 142,063 | 307,445 | 29,272,366 |
+| Loan payoff | | | | (6,500,000) |
+| **Net cash flow** | (10,220) | 183,002 | 351,274 | 30,108,753 |
 
-- Equity = 10,000,000 − 6,500,000 + 400,000 + 40,836 (initial cap) =
-  **$3,940,836**.
-- Levered IRR ≈ **66%**; equity multiple ≈ **7.5×**.
+- Equity = 10,000,000 − 6,500,000 + 400,000 + 36,361 (initial cap) +
+  800,000 (capex) = **$4,736,361**.
+- Levered IRR ≈ **60%**; equity multiple ≈ **6.5×**.
 
 **How sensitive this is:**
 - The result rests on 35% NOI growth and a 4.0% exit cap, which is 250 bp
@@ -4802,7 +4840,7 @@ files hold the same object.
 | `acquisitionDate` | `deals[].quick.acquisitionDate` | date | 2026-02-13 | Closing date; anchors the forward curve and fund dates |
 | `ltvPct` | `deals[].quick.ltvPct` | % of price | 65 | Loan at closing |
 | `capex` | `deals[].quick.capex` | $ | 800,000 | Up-front capex budget |
-| `capexLenderFunded` | `deals[].quick.capexLenderFunded` | yes / no | yes | Capex added to the loan (yes) or paid by equity (no) |
+| `capexLenderFunded` | `deals[].quick.capexLenderFunded` | yes / no | yes | Capex held back inside the loan and drawn as built (yes), or paid by equity at closing (no). 1.1.32: no longer added to the loan |
 | `sofrPct` | `deals[].quick.sofrPct` | % | 3.91 | Flat SOFR when no curve applies |
 | `sofrCurveSource` | `deals[].quick.sofrCurveSource` | `pensford` / `manual` | pensford | Where SOFR by year comes from |
 | `sofrIndex` | `deals[].quick.sofrIndex` | `avgSofr30D` / `termSofr1M` | avgSofr30D | Pensford column: 30-Day Average SOFR or 1-Month Term SOFR |
@@ -4983,7 +5021,7 @@ reference data except lease end, which sets months remaining (§7.19).
 | `actualBasis` | `{ loanProceeds, equityFunded, sellerCredits, prorations, depositsTransferred, docId }` from the acquisition closing statement |
 | `realizedSalePrice`, `realizedSellingCosts`, `realizedSaleDate`, `realizedNetProceeds`, `realizedLoanPayoff` | From the disposition closing statement; price and costs replace the modelled exit (§7.7) |
 | `loanAmountActual` | From the loan agreement; replaces the sizing tests (§7.7) |
-| `loanTerms` | `{ lender, maturityDate, floorPct, capMaxStrikePct, capMinRating, capReplacementDays, prepayment, reserves, reporting, docId }` |
+| `loanTerms` | `{ lender, maturityDate, floorPct, capMaxStrikePct, capMinRating, capReplacementDays, prepayment, reserves, reporting, docId, holdbackCapex, holdbackTI, interestOnUndrawn, holdbackConditions, termSheetDocId }` (the last five since 1.1.32: the holdbacks a loan term sheet or agreement states) |
 | `loanCovenants` | `{ dscr, debtYieldPct, ltvPct, testing, cure }` |
 | `businessPlan` | `{ revisions: [{ n, at, by, note, reason, changes, plan, budget, model }], actuals: { "YYYY-MM": lines }, actualsSource, comments: { "<period>|<line>": text }, thresholdPct }` (§7.30) |
 | `uwBaseline` | `{ at, by, note, source: "closing" \| "ic", inputs }`: the frozen underwriting (model inputs without `businessPlan`, `assetMedia`, `icApproved`) (§7.32) |
@@ -5123,7 +5161,7 @@ column.
 | Going-in cap | Calculated, not stored (not in the database) | Year-1 NOI ÷ purchase price | §7.7 |
 | Exit value | Calculated, not stored (not in the database) | Final-year NOI ÷ exit cap | §7.7 |
 | Equity | Calculated, not stored (not in the database) | Price + closing costs + cap premium + capex − loan | §7.6 |
-| Loan / price | Calculated, not stored (not in the database) | Loan (incl. lender-funded capex) ÷ purchase price | §7.16 |
+| Loan / price | Calculated, not stored (not in the database) | The full loan ÷ purchase price | §7.16 |
 | Loan constant | Calculated, not stored (not in the database) | Annual debt service ÷ loan (the rate if interest-only) | §7.6 |
 | DSCR | Calculated, not stored (not in the database) | NOI ÷ debt service | §7.6 |
 | Debt yield | Calculated, not stored (not in the database) | NOI ÷ loan balance | §7.6 |
@@ -5644,9 +5682,11 @@ Every future release is checked against these:
 | **1.1** | Claude reads BOVs, LOIs, PSAs and closing statements into Dispositions and applies their terms; market check on the Valuation tab and the Asset Business Plan; Add sample documents; sample pipeline deals load with Model Fund I | ✅ Released 2026-11-25 (tag `v1.1.0`); patch **1.1.1**: Setup & Maintenance moves into Functions as its last area (tag `v1.1.1`); patch **1.1.2**: Vacant Units on the Dashboard; leasing manager; Add sample business plans and Add sample prospects (tag `v1.1.2`); patch **1.1.3**: Vacant Units moves to Active Leasing (tag `v1.1.3`); patch **1.1.4**: Prospects column; Load Model Fund I adds sample plans and prospects (tag `v1.1.4`); patch **1.1.5**: Disposition Candidates; sample marks and market data; risk report KRI Trending, issued reports at the bottom, environmental removed (tag `v1.1.5`); patch **1.1.6**: the Acquisitions flow (the Deal Screener reads the Pipeline), Load Model Fund I builds the complete test fund, Fund terms at the top of Portfolio Return, autosave every 2 minutes (tag `v1.1.6`); patch **1.1.7**: hosting moves to Vercel (preview link per pull request), Load Model Fund I saves its sample sales at once (tag `v1.1.7`); patch **1.1.8**: risk report risks first, Tenant Credit (tab, screening before Signed, credit-change flags), Aged Rent, Internal-only reports (tag `v1.1.8`); patch **1.1.9**: Finance → Firm Economics, sample credit report PDFs linked from Tenant Credit (tag `v1.1.9`); patch **1.1.10**: Finance → **GP Partners** (outside GP capital partners, their agreements read by Claude, deal-level and dated terms, committed capital by partner); the firm is always the sponsor, no sponsor co-invest, no fees to the GP (tag `v1.1.10`); patch **1.1.11**: UI polish from the ease-of-use review (Rent Roll, Portfolio Return index, less red and ⓘ rule text, readable grey, one highlighted area and Home, Sample data in Setup & Maintenance, Deal Screener pick list, clickable header figures, title-case headers, Find in the asset picker, phone layout) (tag `v1.1.11`); patch **1.1.12**: correctness and safety from the code review (waterfall: GP capital pro rata, catch-up fixed, marginal promote tiers read from the LPA; Discard changes when leaving a tab; merged saves; record history; risk report and other calculation fixes; sample material loads by itself) (tag `v1.1.12`); patch **1.1.13**: sample documents rewritten from Model Fund I with a tie-out test; sales in progress; Model Fund I legal entities; property manager in asset setup; lender reporting and entity dates on the Home calendar; patch **1.1.14**: fix to the automatic sample load (asset changes saved before the uploads); patch **1.1.15**: correctness (a save can't replace someone else's new record; rate cap replacement cost; GP partner shares capped at 100%); patch **1.1.16**: Dispositions comps (separate acquisition and disposition sets), price per SF, break-even occupancy; patch **1.1.17**: twelve industrial asset characteristics in asset setup, SNDAs, their sample documents; patch **1.1.18**: fix to the automatic sample load (the SNDA status of each lease was not saved); patch **1.1.19**: property management fee paid asset by asset; patch **1.1.20**: the Deal Screener's fund summary line; housekeeping; patch **1.1.21**: sample Property Management data and documents, third-party research, the sample leases' rent steps; planned patches **1.1.22** and **1.1.23** (row below) |
 | **1.1.29** | New Portfolio Setup and Edit Portfolio for the three portfolio types; the Insurance tab in two sections, property and tenant (your requests, 11/28) | ✅ Released 2026-11-28 (tag `v1.1.29`) |
 | **1.1.30** | Capital projects listed at underwriting and carried into the Asset Business Plan project by project, tied to the underwritten budget; the office / industrial mix by unit (use and office SF), at purchase, target and today (agreed 11/28) | Live |
-| **1.1.31** | Safety patch from the end-to-end review of 1.1.30 (`docs/review-1.1.30/FINDINGS.md`): data safety, security, and wrong figures that needed no decision. Nothing new. One database script to run | In review |
-| **1.1.32** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28) | Planned |
-| **1.1.33** | The manual brought up to date, names and wording, dead code and the old save mode removed, the remaining security items; capital projects in the IC memo and the business plan PDF; the plan document trimmed (agreed 11/28) | Planned |
+| **1.1.31** | Safety patch from the end-to-end review of 1.1.30 (`docs/review-1.1.30/FINDINGS.md`): data safety, security, and wrong figures that needed no decision. Nothing new. One database script, run 11/28 | ✅ Released 2026-11-28 (tag `v1.1.31`) |
+| **1.1.32** | The loan holdback (your rule, 11/28): the loan is the smallest of the sizing tests; lender-funded capex and TI dollars are held back inside it and drawn as the projects are built; a loan term sheet or agreement replaces the base case; sample data version 16 | In review |
+| **1.1.33** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28) | Planned |
+| **1.1.34** | The manual brought up to date, names and wording, dead code and the old save mode removed, the remaining security items; capital projects in the IC memo and the business plan PDF; the plan document trimmed (agreed 11/28) | Planned |
+| **1.1.35** | Pipeline deals belong to no portfolio: every deal shows whichever portfolio is selected, and you choose the portfolio to model a deal in when you pick it for underwriting (your request, 11/29) | Planned |
 | **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals | Done with 1.1.28 |
 | **1.2** | Workflow: approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; and, by your decision of 11/28: IC Memos tabs in Acquisitions and Dispositions, a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and locking a sold asset from further editing | Planned |
 | **1.3** | Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Planned |
@@ -5666,6 +5706,23 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.1.32
+
+One change to how a loan is modelled, from your rule of 11/28 (answering finding B13 of the review), with a mockup first. It moves the loan, the equity and the returns of every asset with lender-funded capex and no loan agreement applied. No database change. Sample data version 16 loads by itself.
+
+- **Your rule.** "The loan is typically made in the full amount, with TI dollars held back ... drawn down as needed to fund construction projects." "The capex doesn't add to the amount of the loan, but those dollars are held back at closing."
+- **The loan** is the smallest of the sizing tests (LTV, DSCR, debt yield, loan-to-cost). Lender-funded capex is no longer added on top, so every test is met by the whole loan. Loan-to-cost counts the capital budget in the cost.
+- **Holdbacks.** The lender-funded capital budget and the TI reserve are inside the loan, held back at closing. The Debt tab shows the loan, what is funded at closing, what is held back for capital projects and for TI, and where those terms come from.
+- **Draws and interest.** Each capital project's budget is drawn evenly over its months, from its start month. Interest runs only on what has been drawn. An asset with one capex figure and no project list is treated as drawn at closing.
+- **Equity** at closing is higher by the capital budget (and by the TI reserve where one is on), because the loan no longer grows to cover them.
+- **From the loan documents.** A loan term sheet or loan agreement read by Claude now carries the capital holdback, the TI holdback, whether interest runs on undrawn dollars, and the release conditions. Applying either replaces the base case for that asset. A term sheet is applied like the loan agreement, and the agreement, applied later, replaces what the term sheet set.
+- **Underwriter.** The same rule: the loan is the price times the LTV, with the capex held back inside it. The "loan is above the LTV" warning is gone because it can no longer happen.
+- **Capex funded by** now reads "Lender (held back in the loan)" where it read "Lender (added to loan)".
+- **Sample data (version 16).** All 13 sample assets follow the rule (test copy: Airport Flex Park's loan agreement is $4,680,000 with $300,000 held back, where it was $4,980,000). Fifteen sample documents are rewritten. Sample records saved with the old loan are rebuilt (§7.13). Ridgeway's sample TI draw test moves from 1.45x to 1.60x so the asset still misses it at first.
+- **Your own data is not rebuilt.** Only records the sample data itself created are touched, each recognised by its own id or author. A plan you revised, your own proposals and capital activity rows, and any figure you changed stay as they are. An asset of yours with a loan agreement applied keeps its actual loan amount; any other asset with lender-funded capex re-sizes under the new rule the next time it is opened.
+- **Tests.** A new Node suite (`holdback1132`, 45 checks). A new browser test takes a firm exactly as 1.1.31 left it, lets the load run, and compares every saved sample figure with a firm built fresh: none may be stale, and a person's own edits must survive. The regression baseline was updated for the intended change.
+- **Numbering.** The definitions patch is now 1.1.33 and the manual and tidy-up patch 1.1.34.
 
 ### What's in 1.1.31
 
@@ -5705,7 +5762,7 @@ The first of three patches that fix what the end-to-end review of 1.1.30 found. 
   - The top bar stays above the Rent Roll's fixed column.
   - Signed out, the banner says the figures are sample data. Banners say "your firm's data".
   - New Portfolio Setup: "Add the current deal" is not ticked for you, "name is required" shows only once you press Next, and Review marks typed values and defaults "Entered or default".
-- **Held back for your decision (B13).** Lender-funded capex is added to the loan after the DSCR, debt yield and loan-to-cost tests. Counting it against the tests would cut three sample assets' loans by $1.5M to $2.2M (test copy) and would change the loan on any asset of yours with lender-funded capex and no loan agreement applied, so it is not changed in this patch.
+- **Held back for your decision (B13; decided 11/28 and built in 1.1.32).** Lender-funded capex was added to the loan after the DSCR, debt yield and loan-to-cost tests. Counting it against the tests would cut three sample assets' loans by $1.5M to $2.2M (test copy) and would change the loan on any asset of yours with lender-funded capex and no loan agreement applied, so it is not changed in this patch.
 - **Not in this patch:** the database writing its own change-log row for each save (F4) needs a change to the Change Log screen first, so it moves to 1.1.33. A first-run screen for a firm with no assets (D7) was reworded only.
 - **Tests:** a new Node suite (`review1131`, 61 checks) and a browser suite (22 checks, including an edit typed during a save and a phone-width Home). Two browser checks that could not fail now can. The database script was run on a local test database with every other script, in order.
 

@@ -18,12 +18,12 @@
   },
   {
    "key": "loan",
-   "value": 4980000,
+   "value": 4680000,
    "status": "found",
    "clause": "1.2",
    "evidence": [
     {
-     "quote": "Loan $4,980,000; equity $2,835,858.",
+     "quote": "Loan $4,680,000; equity $3,134,180.",
      "page": 1
     }
    ]
@@ -42,12 +42,12 @@
   },
   {
    "key": "irr",
-   "value": "33.7%",
+   "value": "31.9%",
    "status": "found",
    "clause": "2.2",
    "evidence": [
     {
-     "quote": "Projected return 33.7% and 3.06x over a 4-year hold, at an exit capitalization rate of 6.75%.",
+     "quote": "Projected return 31.9% and 2.89x over a 4-year hold, at an exit capitalization rate of 6.75%.",
      "page": 1
     }
    ]

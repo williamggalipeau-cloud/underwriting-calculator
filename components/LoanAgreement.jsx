@@ -26,7 +26,7 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
   useEffect(() => {
     if (!workspaceId) return;
     let alive = true;
-    listDealDocs(workspaceId).then((d) => alive && setDocs(d.filter((x) => x.deal_id === deal.id && (x.doc_type === "loan" || x.doc_type === "rate_cap")))).catch(() => {});
+    listDealDocs(workspaceId).then((d) => alive && setDocs(d.filter((x) => x.deal_id === deal.id && (x.doc_type === "loan" || x.doc_type === "loan_term_sheet" || x.doc_type === "rate_cap")))).catch(() => {});
     return () => {
       alive = false;
     };
@@ -49,7 +49,7 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
       setBusy(false);
     }
   };
-  const pendingLoan = docs.find((d) => d.doc_type === "loan" && d.status !== "applied");
+  const pendingLoan = docs.find((d) => (d.doc_type === "loan" || d.doc_type === "loan_term_sheet") && d.status !== "applied"); // 1.1.32: a term sheet is applied the same way
   const pendingCaps = docs.filter((d) => d.doc_type === "rate_cap" && d.status !== "applied");
 
   return (

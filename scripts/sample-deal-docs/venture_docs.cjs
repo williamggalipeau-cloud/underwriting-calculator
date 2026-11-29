@@ -30,7 +30,7 @@ const AS_OF = V.SAMPLE_VENTURE_AS_OF;
 const v = V.buildSampleVentures({ baseInputs: DEFAULT_INPUTS, todayISO: AS_OF });
 const inp = (id) => v.deals.find((d) => d.id === id).inputs;
 const long = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
-const usd = (x) => `$${Math.round(Number(x)).toLocaleString("en-US")}`;
+const usd = (x) => `$${(Math.round(Number(x)) || 0).toLocaleString("en-US")}`; // || 0: a rounded -0 prints as $0
 const num = (x) => Math.round(Number(x)).toLocaleString("en-US");
 const where = (a) => `${a.address}, ${a.city}, ${a.state}`;
 const addDays = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);

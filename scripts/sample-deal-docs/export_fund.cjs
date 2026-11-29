@@ -33,7 +33,7 @@ function fundJson() {
       expensesPSF: { realEstateTax: a.realEstateTaxPSF, insurance: a.insurancePSF, utilities: a.utilitiesPSF, maintenance: a.maintenancePSF, janitorial: a.janitorialPSF, otherIncome: a.otherIncomePSF },
       managementFeePct: a.managementFeePct,
       loan: {
-        lender: a.lenderName, amount: Math.round(r.debt.loanAmount), spreadPct: a.spreadPct, termYears: a.loanTermYears, extensionCount: a.extensionCount, extensionTermYears: a.extensionTermYears,
+        lender: a.lenderName, amount: Math.round(r.debt.loanAmount), capexHoldback: Math.round(r.debt.capexHoldback), fundedAtClosing: Math.round(r.debt.initialFunding), /* 1.1.32: the loan is the full amount; the capital budget is held back inside it */ spreadPct: a.spreadPct, termYears: a.loanTermYears, extensionCount: a.extensionCount, extensionTermYears: a.extensionTermYears,
         extensionFee: a.extensionFeeAmount, extensionNoticeDays: a.extensionNoticeDays, ioYears: a.ioPeriodYears, amortizationYears: a.amortizationYears, dscrMin: a.loanCovenants?.dscrMin,
         capProvider: a.capProviders?.[1] ?? "", capStrikePct: r2((a.capStrikeRatesByYear?.[0] ?? a.capStrikeRatePct) - (Number(a.spreadPct) || 0)), /* the strike on SOFR: the model holds the all-in rate */ capPremium: a.capPremiumAmount, capTermYears: a.capTermYears,
       },

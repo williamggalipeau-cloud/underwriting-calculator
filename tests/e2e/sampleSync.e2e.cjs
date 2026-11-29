@@ -99,7 +99,7 @@ const removed = [], removedLeases = [];
   check(docs.filter((d) => d.deal_id === "sample-deal-1" && names(d).includes("airport-flex-om.pdf")).length === 1 && !docs.some((d) => !/^\[sale:/.test(d.title ?? "") && names(d).includes("route9-closing-disp.pdf")), "the rewritten offering memo is there once; the retired Route 9 test sale statement is gone");
   for (let i = 0; i < 60 && !(saved?.new_data ?? saved?.data)?.funds?.["Model Fund I"]?.sampleDataVersion; i++) await p.waitForTimeout(500);
   const sd = saved?.new_data ?? saved?.data;
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 15, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 16, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];
@@ -162,7 +162,7 @@ const removed = [], removedLeases = [];
     const moved = venA.flatMap((d) => d.inputs.units.filter((u) => u.moveOut).map((u) => `${d.id}:${u.moveOut.date}`));
     check(moved.join() === "sample-jv-3:2026-08-31", `1.1.27 saved: one tenant moved out with no replacement, on the asset behind plan (${moved.join()})`);
     const mfA = (sd?.deals ?? []).filter((d) => d.id.startsWith("sample-deal-"));
-    check(mfA.length === 9 && mfA.every((d) => d.inputs.cmFeeBasis === "spend" && (!d.quick || d.quick.cmFeeBasis === "spend")) && mfA.find((d) => d.id === "sample-deal-1").inputs.icApproved?.irr === 33.7, `1.1.27 saved: Model Fund I's nine assets charge construction management on construction spending, and the IC approval states the return on that basis (${mfA.filter((d) => d.inputs.cmFeeBasis === "spend").length} of ${mfA.length}; screening copies ${mfA.map((d) => d.quick?.cmFeeBasis ?? "none").join()}; IC ${mfA.find((d) => d.id === "sample-deal-1")?.inputs.icApproved?.irr}%)`);
+    check(mfA.length === 9 && mfA.every((d) => d.inputs.cmFeeBasis === "spend" && (!d.quick || d.quick.cmFeeBasis === "spend")) && mfA.find((d) => d.id === "sample-deal-1").inputs.icApproved?.irr === 31.9, `1.1.27 saved (the return restated in 1.1.32 for the loan holdback): Model Fund I's nine assets charge construction management on construction spending, and the IC approval states the return on that basis (${mfA.filter((d) => d.inputs.cmFeeBasis === "spend").length} of ${mfA.length}; screening copies ${mfA.map((d) => d.quick?.cmFeeBasis ?? "none").join()}; IC ${mfA.find((d) => d.id === "sample-deal-1")?.inputs.icApproved?.irr}%)`);
     const icDocs = mfDocs.filter((d) => (d.files ?? []).some((f) => /airport-flex-ic-(memo|presentation)\.pdf/.test(f.name)));
     check(icDocs.length === 2, `1.1.27: one IC memo and one IC presentation (${icDocs.length})`);
   }

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property Management workflows mockup</title>
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb;--blue:#1d4ed8;--blue-s:#eef4ff;--green:#047857;--green-s:#ecfdf5;--amber:#92400e;--amber-s:#fffbeb;--violet:#5b21b6;--violet-s:#f5f3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:19px;margin:4px 0}h2{font-size:16px;margin:28px 0 4px}h3{font-size:13px;margin:0 0 8px}
+p.note{color:var(--mute);font-size:12.5px;margin:6px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+ol.steps li:last-child{border-bottom:0}
+ol.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--blue-s);color:var(--blue);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.t{font-weight:600}.d{color:var(--mute);font-size:12.5px;margin-top:1px}
+.tag{display:inline-block;border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:600;margin-left:4px;white-space:nowrap}
+.has{background:var(--green-s);color:var(--green)}.new{background:var(--blue-s);color:var(--blue)}.appr{background:var(--amber-s);color:var(--amber)}.hand{background:var(--violet-s);color:var(--violet)}
+.key{font-size:12px;color:var(--mute);margin:8px 0}
+.q{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;font-size:13px}
+.trig{font-size:12.5px;margin:0 0 6px}.trig b{color:var(--ink)}
+.screen{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.screen .bar{background:#0f2a43;color:#fff;font-size:12px;padding:6px 10px;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 10px;border-top:1px solid var(--line);font-size:12.5px}
+.pill{border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.late{background:#feecEB;color:#b42318}.due{background:var(--amber-s);color:var(--amber)}.ok{background:var(--green-s);color:var(--green)}.wait{background:#f2f4f7;color:#475467}
+</style></head><body><main>
+<h1>Property Management workflows: draft for v1.2</h1>
+<p class="note">Mockup only, nothing is built. You named the five workflows on 11/28; the steps below are my proposal for you to mark up. Capital projects are not here: a repair that turns out to be a capital item is handed to the asset manager.</p>
+<div class="key">
+<span class="tag has">In Baywise today</span> the app already holds this
+<span class="tag new">New</span> to be built
+<span class="tag appr">Approval</span> someone must sign off
+<span class="tag hand">Hand-off</span> passes to another workflow
+</div>
+
+<h2>How a workflow would look in the app</h2>
+<div class="card">
+<p class="note" style="margin-top:0">One card per case on the Property Management area, with its steps, who owns the next one and when it is due. Late steps show on Home under Actions Needed.</p>
+<div class="screen">
+  <div class="bar">Tenant Onboarding · Airport Flex Park · Unit 104 · Blue Mesa Fulfillment</div>
+  <div class="row"><span><b>1. Lease signed and read in</b><br><span class="d">From Leasing (Unit Lease Up, step 14)</span></span><span class="pill ok">Done 11/03</span></div>
+  <div class="row"><span><b>2. Certificate of insurance</b><br><span class="d">Requested 11/04 · Property manager</span></span><span class="pill late">Late 9 days</span></div>
+  <div class="row"><span><b>3. First month's rent and deposit</b><br><span class="d">$11,400 rent · $22,800 deposit</span></span><span class="pill due">Due 12/01</span></div>
+  <div class="row"><span><b>4. Tenant set up in accounting</b></span><span class="pill wait">Waiting on 3</span></div>
+</div>
+</div>
+
+<h2>1. Tenant Onboarding</h2>
+<div class="card">
+<p class="trig"><b>Starts when:</b> a lease is signed (the end of the Leasing workflow). <b>Ends when:</b> the tenant is in, paying, and on the rent roll.</p>
+<ol class="steps">
+<li><div><div class="t">Lease signed and read in <span class="tag hand">Hand-off from Leasing</span><span class="tag has">In Baywise today</span></div><div class="d">The lease is uploaded and abstracted; its critical dates load.</div></div></li>
+<li><div><div class="t">Certificate of insurance received <span class="tag has">In Baywise today</span></div><div class="d">Insurance tab, tenant insurance: requested, received, checked against the lease's limits.</div></div></li>
+<li><div><div class="t">First month's rent and security deposit received <span class="tag new">New</span></div><div class="d">Amounts from the lease; date received.</div></div></li>
+<li><div><div class="t">Tenant set up in the accounting system <span class="tag new">New</span></div><div class="d">Charges, escalations and recoveries entered in Yardi; confirmed against the abstract.</div></div></li>
+<li><div><div class="t">Landlord's work and tenant's work complete <span class="tag has">In Baywise today</span></div><div class="d">The TI job's status and spend (Property Condition).</div></div></li>
+<li><div><div class="t">Move-in walk-through and keys <span class="tag new">New</span></div><div class="d">Condition report with photos; signed by the tenant.</div></div></li>
+<li><div><div class="t">Rent commencement confirmed <span class="tag new">New</span></div><div class="d">A commencement date letter where the lease leaves the date to an event; the rent roll updates.</div></div></li>
+<li><div><div class="t">Welcome packet and contacts <span class="tag new">New</span></div><div class="d">Emergency contacts, how to pay, how to ask for a repair. Closes the workflow.</div></div></li>
+</ol>
+</div>
+
+<h2>2. Tenant Offboarding</h2>
+<div class="card">
+<p class="trig"><b>Starts when:</b> a tenant gives notice, a lease is not renewed, or a tenant defaults. <b>Ends when:</b> the unit is back and the deposit is settled.</p>
+<ol class="steps">
+<li><div><div class="t">Notice recorded, with its reason <span class="tag has">In Baywise today</span></div><div class="d">Move-out and its reason (expired, terminated, defaulted, bought out, other).</div></div></li>
+<li><div><div class="t">Move-out date and surrender terms confirmed <span class="tag new">New</span></div><div class="d">What the lease requires on surrender (restoration, removal of alterations).</div></div></li>
+<li><div><div class="t">Pre-move-out inspection <span class="tag new">New</span></div><div class="d">A list of what the tenant must fix before leaving.</div></div></li>
+<li><div><div class="t">Final inspection and keys returned <span class="tag new">New</span></div><div class="d">Condition report with photos, compared with move-in.</div></div></li>
+<li><div><div class="t">Final account: rent, CAM true-up, damages <span class="tag new">New</span></div><div class="d">What the tenant owes or is owed.</div></div></li>
+<li><div><div class="t">Security deposit statement and refund <span class="tag new">New</span><span class="tag appr">Approval</span></div><div class="d">Due within the state's deadline; deductions itemized. Approval for any deduction.</div></div></li>
+<li><div><div class="t">Tenant closed in accounting; rent roll updated <span class="tag has">In Baywise today</span></div><div class="d">Unit shows vacant with its vacant-since date.</div></div></li>
+<li><div><div class="t">Unit handed to Leasing <span class="tag hand">Hand-off to Leasing</span></div><div class="d">Starts Unit Lease Up at its make-ready step.</div></div></li>
+</ol>
+</div>
+
+<h2>3. Rent collection and delinquency</h2>
+<div class="card">
+<p class="trig"><b>Starts when:</b> the monthly aged receivables file is loaded and a tenant is past due. <b>Ends when:</b> the balance is paid, a payment plan is in place, or the tenant is out.</p>
+<ol class="steps">
+<li><div><div class="t">Aged receivables loaded <span class="tag has">In Baywise today</span></div><div class="d">The Yardi file by month; balances by age (Tenant Credit, Risk report).</div></div></li>
+<li><div><div class="t">Reminder at 5 days late <span class="tag new">New</span></div><div class="d">Courtesy contact logged; late fee per the lease.</div></div></li>
+<li><div><div class="t">Formal notice at 30 days <span class="tag new">New</span></div><div class="d">Default notice per the lease's notice clause and cure period (from the abstract).</div></div></li>
+<li><div><div class="t">Credit review and security check <span class="tag has">In Baywise today</span></div><div class="d">Tenant credit flag; deposit and guaranty on file.</div></div></li>
+<li><div><div class="t">Decision at 60 days: payment plan, apply deposit, or legal <span class="tag appr">Approval</span><span class="tag new">New</span></div><div class="d">The asset manager decides; a payment plan's terms are recorded and tracked.</div></div></li>
+<li><div><div class="t">Legal action and reserve <span class="tag new">New</span></div><div class="d">Referred to counsel; a bad-debt reserve noted for the asset's plan.</div></div></li>
+<li><div><div class="t">Resolved <span class="tag hand">Hand-off to Offboarding if the tenant leaves</span></div><div class="d">Paid in full, plan completed, or possession recovered.</div></div></li>
+</ol>
+</div>
+
+<h2>4. Tenant requests needing consent</h2>
+<div class="card">
+<p class="trig"><b>Starts when:</b> a tenant asks for an assignment, sublease, alteration, signage, change of use or similar. <b>Ends when:</b> consent is given or refused in writing and the lease file is updated.</p>
+<ol class="steps">
+<li><div><div class="t">Request logged, with its type <span class="tag new">New</span></div><div class="d">Assignment, sublease, alterations, signage, use, hours, other.</div></div></li>
+<li><div><div class="t">What the lease says <span class="tag has">In Baywise today</span></div><div class="d">The abstract's clause for that type: consent standard, deadline to respond, fees, recapture right.</div></div></li>
+<li><div><div class="t">Documents from the tenant <span class="tag new">New</span></div><div class="d">Assignee financials, plans and specs, contractor insurance, as the type requires.</div></div></li>
+<li><div><div class="t">Review <span class="tag has">In Baywise today</span><span class="tag new">New</span></div><div class="d">Credit screening of an assignee or subtenant (in Baywise today); plan review for alterations (new).</div></div></li>
+<li><div><div class="t">Lender consent, if the loan requires it <span class="tag new">New</span></div><div class="d">Checked against the loan agreement's terms.</div></div></li>
+<li><div><div class="t">Decision <span class="tag appr">Approval</span></div><div class="d">Asset manager; within the lease's response deadline, which shows on Home.</div></div></li>
+<li><div><div class="t">Consent document signed and filed <span class="tag new">New</span></div><div class="d">Read in like a lease amendment; the rent roll and abstract update.</div></div></li>
+</ol>
+</div>
+
+<h2>5. Repairs and maintenance</h2>
+<div class="card">
+<p class="trig"><b>Starts when:</b> a tenant request, an inspection finding or a service contract visit raises a repair. <b>Ends when:</b> the work is done and charged to the right party.</p>
+<ol class="steps">
+<li><div><div class="t">Request logged <span class="tag new">New</span></div><div class="d">Who raised it, the unit, urgency (emergency, urgent, routine).</div></div></li>
+<li><div><div class="t">Whose responsibility <span class="tag has">In Baywise today</span></div><div class="d">Landlord or tenant, from the lease abstract's repair clauses.</div></div></li>
+<li><div><div class="t">Repair or capital item? <span class="tag hand">Hand-off: "refer to the asset manager"</span></div><div class="d">A capital item leaves this workflow and becomes a project in the asset's capital plan.</div></div></li>
+<li><div><div class="t">Scope and quotes <span class="tag new">New</span></div><div class="d">Covered by a service contract (in Baywise today), or quotes from vendors.</div></div></li>
+<li><div><div class="t">Approval above a dollar limit <span class="tag appr">Approval</span></div><div class="d">The property manager approves up to a limit; above it, the asset manager.</div></div></li>
+<li><div><div class="t">Work order issued and work done <span class="tag new">New</span></div><div class="d">Vendor, dates, the vendor's insurance on file.</div></div></li>
+<li><div><div class="t">Invoice, and who pays <span class="tag has">In Baywise today</span></div><div class="d">Charged to operating expenses, billed back to the tenant, or recovered through CAM.</div></div></li>
+<li><div><div class="t">Tenant confirms; closed <span class="tag new">New</span></div><div class="d">Recurring repairs to the same system are flagged for the capital plan.</div></div></li>
+</ol>
+</div>
+
+<h2>To decide</h2>
+<div class="q">
+<b>A.</b> Are these the right steps? Tell me any to add, drop, reorder or rename for each of the five.<br><br>
+<b>B.</b> Day counts for delinquency: I used 5, 30 and 60 days. What are yours?<br><br>
+<b>C.</b> Repair approval limit: what dollar amount can the property manager approve alone?<br><br>
+<b>D.</b> Who approves a security deposit deduction and a consent decision: the asset manager, as drawn, or someone else?<br><br>
+<b>E.</b> Should each workflow send reminders (by email) as steps come due, or only show on Home?
+</div>
+</main></body></html>

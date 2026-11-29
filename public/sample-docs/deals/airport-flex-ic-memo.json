@@ -1,7 +1,7 @@
 {
  "doc_type": "ic_memo",
  "title": "Airport Flex Park final IC memo",
- "summary": "IC approved Airport Flex Park on December 18, 2025 at $7,200,000 (33.7% IRR, 3.06x) subject to four conditions.",
+ "summary": "IC approved Airport Flex Park on December 18, 2025 at $7,200,000 (31.9% IRR, 2.89x) subject to four conditions.",
  "fields": [
   {
    "key": "approval_date",
@@ -49,22 +49,22 @@
   },
   {
    "key": "loan",
-   "value": "$4,980,000",
+   "value": "$4,680,000",
    "status": "found",
    "evidence": [
     {
-     "quote": "Senior loan: $4,980,000.",
+     "quote": "Senior loan: $4,680,000.",
      "page": 1
     }
    ]
   },
   {
    "key": "equity",
-   "value": "$2,835,858",
+   "value": "$3,134,180",
    "status": "found",
    "evidence": [
     {
-     "quote": "Equity: $2,835,858.",
+     "quote": "Equity: $3,134,180.",
      "page": 1
     }
    ]
@@ -104,22 +104,22 @@
   },
   {
    "key": "irr",
-   "value": "33.7%",
+   "value": "31.9%",
    "status": "found",
    "evidence": [
     {
-     "quote": "Projected IRR: 33.7%.",
+     "quote": "Projected IRR: 31.9%.",
      "page": 1
     }
    ]
   },
   {
    "key": "multiple",
-   "value": "3.06x",
+   "value": "2.89x",
    "status": "found",
    "evidence": [
     {
-     "quote": "Projected equity multiple: 3.06x.",
+     "quote": "Projected equity multiple: 2.89x.",
      "page": 1
     }
    ]

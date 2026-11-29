@@ -358,7 +358,7 @@ export default function QuickUnderwrite({ inputs, onChange, linked = false, onLi
               onChange={(e) => set("capexLenderFunded")(e.target.value === "lender")}
               className="border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm bg-white"
             >
-              <option value="lender">Lender</option>
+              <option value="lender">Lender (held back in the loan)</option>
               <option value="equity">Equity</option>
             </select>
           </div>

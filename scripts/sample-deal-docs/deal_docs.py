@@ -356,6 +356,9 @@ def loan_doc(name, A):
     q = {
         "parties": f"This Loan Agreement is made as of {date_long} between {lender} (Lender) and the Borrower, the owner of {prop}.",
         "amt": f"The Loan is in the principal amount of ${amount:,}.",
+        # 1.1.32 (user, 11/28): the loan is made in the full amount; the capital budget is held back at closing and advanced as the work is done.
+        "hb": f"Of the Loan, ${ln['capexHoldback']:,} is held back at closing for the capital improvements in the approved budget, so that ${ln['fundedAtClosing']:,} is advanced at closing. The holdback is advanced as the work is completed and bears interest only once advanced.",
+        "hbc": f"Each advance of the holdback requires a draw request with invoices, no Event of Default and a debt service coverage ratio of at least {ln['dscrMin']:.2f}x.",
         "rate": f"Interest accrues at Term SOFR plus {spread:.2f}% per year, with Term SOFR not less than 0.50%.",
         "mat": f"The Initial Maturity Date is {maturity_long}, {yrs} after closing.",
         "ext": f"Borrower may extend the Maturity Date by {cnt} of {ln['extensionTermYears']} year each, each on payment of an extension fee of ${ext_fee:,}.",
@@ -370,11 +373,13 @@ def loan_doc(name, A):
         "rep": "Borrower shall deliver quarterly operating statements within 45 days after each quarter and annual statements within 120 days after each year.",
     }
     build(name, f"Loan Agreement – {prop} (excerpt)", [
-        ("1. The loan", [q["parties"], q["amt"], q["rate"]]), ("2. Term", [q["mat"], q["ext"], q["extc"], q["io"]]), ("3. Rate cap", [q["cap"], q["capr"]]),
+        ("1. The loan", [q["parties"], q["amt"], q["hb"], q["hbc"], q["rate"]]), ("2. Term", [q["mat"], q["ext"], q["extc"], q["io"]]), ("3. Rate cap", [q["cap"], q["capr"]]),
         ("4. Financial covenants", [q["dscr"], q["cure"]]), ("5. Other", [q["prep"], q["res"], q["rep"]]),
     ], {
         "doc_type": "loan", "title": f"{prop} loan agreement", "summary": f"${amount:,} floating-rate loan from {lender} at Term SOFR + {spread:.2f}% (0.50% floor), maturing {maturity_long} with {ln['extensionCount']} {ln['extensionTermYears']}-year extensions; rate cap and a {ln['dscrMin']:.2f}x DSCR covenant.",
         "fields": [F("lender", lender, q["parties"], "1"), F("loan_date", date_long, q["parties"], "1"), F("loan_amount", f"${amount:,}", q["amt"], "1"),
+                   F("capital_holdback", f"${ln['capexHoldback']:,}", q["hb"], "1"), F("interest_on_undrawn", "No", q["hb"], "1"),
+                   F("holdback_release_conditions", f"A draw request with invoices, no Event of Default and a DSCR of at least {ln['dscrMin']:.2f}x", q["hbc"], "1"),
                    F("index", "Term SOFR", q["rate"], "1"), F("spread_pct", f"{spread:.2f}%", q["rate"], "1"), F("floor_pct", "0.50%", q["rate"], "1"),
                    F("maturity_date", maturity_long, q["mat"], "2"), F("initial_term_years", f"{ln['termYears']} years", q["mat"], "2"), F("extension_count", str(ln["extensionCount"]), q["ext"], "2"),
                    F("extension_term_years", f"{ln['extensionTermYears']} year", q["ext"], "2"), F("extension_fee", f"${ext_fee:,}", q["ext"], "2"),

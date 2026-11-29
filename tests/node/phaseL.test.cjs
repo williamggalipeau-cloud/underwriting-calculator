@@ -182,7 +182,7 @@ const colors = new Set(tic.assets.flatMap((a) => a.cells.map((c) => c.color)));
 ok(["green", "lightgreen", "amber", "red", "grey"].every((c) => colors.has(c)), `the test data shows every colour (${[...colors].join(", ")})`);
 ok(tic.assets.every((a) => a.cells.every((c) => Math.abs(c.fromFacility + c.fromCash + c.fromLine + c.call - c.need) < 1e-6)), "each quarter's need = facility + cash flow + sub line + capital call");
 const rgw = tic.assets.find((a) => a.name === "Ridgeway Trade Center");
-ok(rgw.cells[0].testFailed && rgw.cells[0].color === "red" && rgw.cells[0].dscr < 1.45 && rgw.cells.slice(2).every((c) => !c.testFailed), "Ridgeway misses its 1.45x draw test at first, passes later");
+ok(rgw.cells[0].testFailed && rgw.cells[0].color === "red" && rgw.cells[0].dscr < 1.6 && rgw.cells.slice(2).every((c) => !c.testFailed), "Ridgeway misses its 1.60x draw test at first, passes later");
 const lks = tic.assets.find((a) => a.name === "Lakeshore Service Center");
 const q28 = lks.cells.find((c) => c.label === "2028 Q1");
 ok(q28.need >= 400000 && q28.fromLine === 0 && q28.call > 0 && tic.fundCall[5] > 0 && tic.lineExpires === "2027-12-31", "Lakeshore's 2028 re-tenanting: sub line expired, capital call needed");

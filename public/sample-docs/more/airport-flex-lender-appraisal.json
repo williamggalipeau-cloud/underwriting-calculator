@@ -30,12 +30,12 @@
   },
   {
    "key": "loan_to_value",
-   "value": "69.2%",
+   "value": "65.0%",
    "status": "found",
    "clause": "2.1",
    "evidence": [
     {
-     "quote": "A loan of $4,980,000 is 69.2% of that value.",
+     "quote": "A loan of $4,680,000 is 65.0% of that value.",
      "page": 1
     }
    ]

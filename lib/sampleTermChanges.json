@@ -1,5 +1,5 @@
 {
- "_note": "By sample data version (lib/samplePortfolio.js SAMPLE_DATA_VERSION): figures the Model Fund I sample documents state that changed in that version, as [asset, field, old value, new value]. The automatic load (lib/sampleDocTerms.js withSampleTermChanges) writes the new value only where the asset still holds the old one, so anything the user changed is kept. A field under \"sale.\" is on the asset's sample sale. Version 8 (1.1.21): the sample leases' rent steps moved year-one NOI by a few hundred dollars, and two broker opinions (rounded to the nearest $50,000) with it. Version 12 (1.1.27): the construction management fee moved to construction spending, so the IC memo states a higher return.",
+ "_note": "By sample data version (lib/samplePortfolio.js SAMPLE_DATA_VERSION): figures the Model Fund I sample documents state that changed in that version, as [asset, field, old value, new value]. The automatic load (lib/sampleDocTerms.js withSampleTermChanges) writes the new value only where the asset still holds the old one, so anything the user changed is kept. A field under \"sale.\" is on the asset's sample sale. Version 8 (1.1.21): the sample leases' rent steps moved year-one NOI by a few hundred dollars, and two broker opinions (rounded to the nearest $50,000) with it. Version 12 (1.1.27): the construction management fee moved to construction spending, so the IC memo states a higher return. Version 16 (1.1.32): the loan is the smallest of the sizing tests, with the lender-funded capital budget held back inside it (it was added on top), so the two loan agreements, their rate caps, the IC memo and the closing statement state a smaller loan and more equity; and Ridgeway's sample TI draw test moves from 1.45x to 1.60x so the asset still misses it at first.",
  "8": [
   [
    "sample-deal-1",
@@ -80,6 +80,86 @@
    "icApproved.multiple",
    2.91,
    3.06
+  ]
+ ],
+ "16": [
+  [
+   "sample-deal-1",
+   "actualBasis.equityFunded",
+   2424250,
+   2724250
+  ],
+  [
+   "sample-deal-1",
+   "actualBasis.loanProceeds",
+   4980000,
+   4680000
+  ],
+  [
+   "sample-deal-1",
+   "executedCaps.0.notional",
+   4980000,
+   4680000
+  ],
+  [
+   "sample-deal-1",
+   "executedCaps.0.premium",
+   27858,
+   26180
+  ],
+  [
+   "sample-deal-1",
+   "icApproved.equity",
+   2835858,
+   3134180
+  ],
+  [
+   "sample-deal-1",
+   "icApproved.irr",
+   33.7,
+   31.9
+  ],
+  [
+   "sample-deal-1",
+   "icApproved.loan",
+   4980000,
+   4680000
+  ],
+  [
+   "sample-deal-1",
+   "icApproved.multiple",
+   3.06,
+   2.89
+  ],
+  [
+   "sample-deal-1",
+   "loanAmountActual",
+   4980000,
+   4680000
+  ],
+  [
+   "sample-deal-2",
+   "executedCaps.0.notional",
+   9125000,
+   8125000
+  ],
+  [
+   "sample-deal-2",
+   "executedCaps.0.premium",
+   51045,
+   45451
+  ],
+  [
+   "sample-deal-2",
+   "loanAmountActual",
+   9125000,
+   8125000
+  ],
+  [
+   "sample-deal-4",
+   "tiFacility.minDscr",
+   1.45,
+   1.6
   ]
  ]
 }

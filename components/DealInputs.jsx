@@ -908,7 +908,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
               className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white"
             >
               <option value="equity">Equity</option>
-              <option value="lender">Lender (added to loan)</option>
+              <option value="lender">Lender (held back in the loan)</option>
             </select>
           </div>
         </div>

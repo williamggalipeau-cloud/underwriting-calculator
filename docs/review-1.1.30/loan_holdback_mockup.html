@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loan holdback mockup</title>
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb;--blue:#1d4ed8;--blue-s:#eef4ff;--amber:#92400e;--amber-s:#fffbeb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:19px;margin:4px 0}h2{font-size:15px;margin:26px 0 8px}h3{font-size:13px;margin:0 0 8px}
+p.note{color:var(--mute);font-size:12.5px;margin:6px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:440px}
+th{text-align:left;font-size:10.5px;text-transform:uppercase;color:var(--mute);letter-spacing:.04em;white-space:nowrap}
+td,th{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px}
+.tile .l{font-size:11.5px;color:var(--mute)}.tile .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}.tile .s{font-size:11.5px;color:var(--mute)}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;background:var(--blue-s);color:var(--blue)}
+.tag.doc{background:#ecfdf5;color:#047857}
+.q{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;font-size:13px}
+.info{background:var(--blue-s);border:1px solid #c7d7fe;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#1e3a8a;margin-top:8px}
+</style></head><body><main>
+<h1>Loan holdback: mockup for 1.1.32</h1>
+<p class="note">Mockup only, nothing is built. Figures are illustrative (the example you confirmed: a $400,000 lender-funded capex budget).</p>
+
+<h2>1. Debt tab: the loan, what is funded at closing, what is held back</h2>
+<div class="card">
+<div class="tiles">
+  <div class="tile"><div class="l">Loan (full amount)</div><div class="v">$6,370,000</div><div class="s">65.0% of price · bound by LTV</div></div>
+  <div class="tile"><div class="l">Funded at closing</div><div class="v">$5,970,000</div><div class="s">loan less the holdbacks</div></div>
+  <div class="tile"><div class="l">Held back for capital projects</div><div class="v">$400,000</div><div class="s">drawn as the projects are built</div></div>
+  <div class="tile"><div class="l">Held back for tenant improvements</div><div class="v">$0</div><div class="s">TI reserve off on this loan</div></div>
+</div>
+<p class="note">The sizing tests (LTV, DSCR, debt yield, loan-to-cost) are met by the <b>full</b> loan. Loan-to-cost uses price, closing costs and the capital budget as the cost.</p>
+<div class="info">Source of these terms: <span class="tag">Base case</span> until a term sheet or loan agreement is applied, then <span class="tag doc">From the loan agreement</span>.</div>
+</div>
+
+<h2>2. Draws: when the held-back dollars come into the loan</h2>
+<div class="card">
+<h3>Capital projects (from the asset's project list)</h3>
+<div class="scroll"><table>
+<tr><th>Project</th><th class="n">Budget</th><th>Starts</th><th class="n">Months</th><th>Drawn in</th></tr>
+<tr><td>Roof replacement</td><td class="n">$240,000</td><td>Month 3</td><td class="n">4</td><td>Year 1</td></tr>
+<tr><td>Parking lot</td><td class="n">$120,000</td><td>Month 11</td><td class="n">4</td><td>Years 1 and 2</td></tr>
+<tr><td>Contingency</td><td class="n">$40,000</td><td>not dated</td><td class="n">—</td><td>with the last project</td></tr>
+<tr class="tot"><td>Total held back</td><td class="n">$400,000</td><td colspan="3"></td></tr>
+</table></div>
+<h3 style="margin-top:14px">Loan balance and interest by year</h3>
+<div class="scroll"><table>
+<tr><th>Year</th><th class="n">Start balance</th><th class="n">Drawn in the year</th><th class="n">End balance</th><th class="n">Interest on</th></tr>
+<tr><td>1</td><td class="n">$5,970,000</td><td class="n">$300,000</td><td class="n">$6,270,000</td><td class="n">$6,150,000 (average)</td></tr>
+<tr><td>2</td><td class="n">$6,270,000</td><td class="n">$100,000</td><td class="n">$6,370,000</td><td class="n">$6,345,000 (average)</td></tr>
+<tr><td>3</td><td class="n">$6,370,000</td><td class="n">$0</td><td class="n">$6,370,000</td><td class="n">$6,370,000</td></tr>
+</table></div>
+<p class="note">Interest runs only on what has been drawn. Each project's budget is drawn evenly over its months. An asset with a single capex figure and no project list is treated as drawn at closing, as today.</p>
+</div>
+
+<h2>3. Sources and uses at closing</h2>
+<div class="card">
+<div class="scroll"><table>
+<tr><th></th><th class="n">Today</th><th class="n">New rule</th></tr>
+<tr><td>Purchase price and closing costs</td><td class="n">$10,000,000</td><td class="n">$10,000,000</td></tr>
+<tr><td>Capital budget</td><td class="n">$400,000 (spent at closing)</td><td class="n">paid from the holdback, as built</td></tr>
+<tr><td>Loan funded at closing</td><td class="n">$6,770,000</td><td class="n">$5,970,000</td></tr>
+<tr class="tot"><td>Equity at closing</td><td class="n">$3,630,000</td><td class="n">$4,030,000</td></tr>
+</table></div>
+<p class="note">Equity is higher by the capital budget: the loan no longer has the budget added on top. Capex that is <b>not</b> lender-funded is paid by equity at closing, as today.</p>
+</div>
+
+<h2>4. From the term sheet and the loan agreement</h2>
+<div class="card">
+<p style="margin:0 0 6px">Claude's abstract of a loan term sheet or loan agreement gains these fields. When applied, they replace the base case for that asset and flow into the final underwriting and the IC memo:</p>
+<div class="scroll"><table>
+<tr><th>Field</th><th>Base case</th><th>Example from a document</th></tr>
+<tr><td>Loan amount (full)</td><td>smallest of the tests</td><td>$6,400,000</td></tr>
+<tr><td>Capital holdback</td><td>the lender-funded capital budget</td><td>$450,000</td></tr>
+<tr><td>TI / leasing holdback</td><td>the TI reserve, if on</td><td>$250,000</td></tr>
+<tr><td>Interest on undrawn dollars</td><td>No</td><td>No (or an unused fee of 0.25%)</td></tr>
+<tr><td>Release conditions</td><td>none (TI: DSCR 1.10x draw test, as today)</td><td>"DSCR at least 1.20x and occupancy at least 85%"</td></tr>
+</table></div>
+<p class="note">Release conditions are shown on the Debt tab and in the IC memo. The DSCR draw test is applied by the model; an occupancy test is shown and flagged when not met.</p>
+</div>
+
+<h2>What I am assuming (tell me if any is wrong)</h2>
+<div class="q">
+<b>A.</b> The <b>TI reserve</b> works the same way as capex: it is inside the full loan and held back, not extra money on top of it. (Today it is on top.)<br><br>
+<b>B.</b> The <b>Underwriter</b> tab (quick screening) follows the same rule, so a deal screened there and the full model agree.<br><br>
+<b>C.</b> A <b>single capex figure with no project list</b> is treated as drawn at closing. To get draw timing, list the projects.<br><br>
+<b>D.</b> Origination fees and the rate cap are sized on the <b>full</b> loan.
+</div>
+</main></body></html>
