@@ -378,7 +378,7 @@ function FloorPlan({ name, units, media, planUrl, canEdit, canUpload, busy, onUp
                 </>
               )}
               {picked.length > 0 && <button type="button" onClick={() => setPicked([])} className={`${btn} border-gray-300`}>Clear</button>}
-              <span className="w-full text-[10px] text-gray-500">Only vacant units can be demised or combined. New units are vacant at the unit&apos;s market rent; the rent roll, cash flow and Unit Roll update, and each change is in the change log.</span>
+              <span className="w-full text-[10px] text-gray-500">Only vacant units can be demised or combined. New units are vacant at the unit&apos;s market rent; the rent roll, cash flow and Rent Roll update, and each change is in the change log.</span>
             </div>
           )}
         </>

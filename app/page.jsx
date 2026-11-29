@@ -600,7 +600,7 @@ export default function Home() {
         const firm = await loadFirm(userId);
         if (stop || dbLinkRef.current) return;
         if (!firm) {
-          setDbLink({ id: null, name: "", error: "You don't have access to the firm's data yet. Ask an owner to add you (☁ Database → People with access)." });
+          setDbLink({ id: null, name: "", error: "You don't have access to the firm's data yet. Ask an owner to add you (⋯ → Database and people… → People with access)." });
           return;
         }
         if (firm.storage === "records") await openFirm(firm);
@@ -2005,7 +2005,7 @@ export default function Home() {
       { label: "New asset", primary: true, disabled: locked, run: () => { handleAddDeal(); setPanelOpen(true); } },
       { label: "New Portfolio Setup", disabled: locked, run: () => setFundEditor({ mode: "new" }) },
       { label: "Edit asset", kind: "select", placeholder: "Edit asset…", options: deals.filter((d) => !scope || d.inputs.fundName === scope).sort((x, y) => (x.inputs.propertyName || "").localeCompare(y.inputs.propertyName || "")).map((d) => ({ value: d.id, label: `${d.inputs.propertyName || "Unnamed deal"}${d.inputs.fundName ? ` · ${d.inputs.fundName}` : " · pipeline"}` })), run: (id) => { setActiveDealId(id); setPanelOpen(true); } },
-      { label: "Edit portfolio", kind: "select", placeholder: "Edit Portfolio…", options: Object.keys(funds).filter((n) => !scope || n === scope).sort().map((n) => ({ value: n, label: fundOptionLabel(n, funds) })), run: (name) => setFundEditor({ mode: "edit", name }) },
+      { label: "Edit portfolio", kind: "select", placeholder: "Edit portfolio…", options: Object.keys(funds).filter((n) => !scope || n === scope).sort().map((n) => ({ value: n, label: fundOptionLabel(n, funds) })), run: (name) => setFundEditor({ mode: "edit", name }) },
       { label: "Upload rent roll", title: "Rent Roll tab: upload a rent roll for the asset", run: () => setActiveTab("units") },
       { label: "Upload Yardi actuals", title: "Asset Business Plan tab: upload monthly actuals", run: () => setActiveTab("plan") },
       { label: "Import valuations", title: "Valuation tab: import quarterly valuations", run: () => setActiveTab("valuations") },
@@ -2344,7 +2344,7 @@ export default function Home() {
                 );
               })}
               {/* Setup & Maintenance (user, 1.1.1): the last area; its row holds the setup actions. */}
-              <button type="button" data-testid="setup-area" aria-expanded={shownArea === SETUP_AREA} onClick={() => { setOpenArea(shownArea === SETUP_AREA ? "" : SETUP_AREA); setNavOpen(false); }} className={`${navOpen ? "" : "max-sm:hidden"} flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all ${shownArea === SETUP_AREA ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"}`} title="Setup & Maintenance: new and edit asset or fund, uploads, valuations, capital activity, reports">
+              <button type="button" data-testid="setup-area" aria-expanded={shownArea === SETUP_AREA} onClick={() => { setOpenArea(shownArea === SETUP_AREA ? "" : SETUP_AREA); setNavOpen(false); }} className={`${navOpen ? "" : "max-sm:hidden"} flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all ${shownArea === SETUP_AREA ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"}`} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports">
                 Setup &amp; Maintenance
                 <span aria-hidden="true" className="text-[10px] opacity-60">{shownArea === SETUP_AREA ? "▴" : "▾"}</span>
               </button>
@@ -2360,7 +2360,7 @@ export default function Home() {
                         aria-expanded={sampleOpen}
                         aria-haspopup="menu"
                         onClick={() => setSampleOpen((o) => !o)}
-                        title="Owners only: load or remove the fictional sample fund and test deals"
+                        title="Load or remove the fictional sample portfolios and test deals (owners only when signed in)"
                         className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
                       >
                         Sample data (test) ▾

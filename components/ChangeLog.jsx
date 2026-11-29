@@ -121,7 +121,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
       {dbLog && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-gray-500">Show</span>
-          {[["auto", `Database: ${dbName || "workspace"} (verified)`], ["browser", "Working log"]].map(([k, label]) => (
+          {[["auto", `Database: ${dbName || "your firm"} (verified)`], ["browser", "Working log"]].map(([k, label]) => (
             <button
               key={k}
               type="button"

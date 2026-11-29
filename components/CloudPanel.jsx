@@ -166,7 +166,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
           <div>
             <h2 className="text-lg font-bold">Database</h2>
             <p className="text-xs text-gray-500">
-              The firm&apos;s data is saved here, in the database, and nowhere else: every change within about a second, with a verified change log. Everyone sees the same data.
+              The firm&apos;s data is saved here, in the database, and nowhere else: every change within about two minutes (or at once with Save now), with a verified change log. Everyone sees the same data.
             </p>
           </div>
           <button type="button" onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700" aria-label="Close">✕</button>
