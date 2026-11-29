@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const FX = require("./fixture.cjs");
 const S = FX.outDir();
 const data = FX.workspaceData();
-data.deals = data.deals.map((d) => (d.id === "sample-deal-2" ? { ...d, inputs: { ...d.inputs, floatingRate: false, interestRatePct: 6.25 } } : d.id === "sample-deal-4" ? { ...d, inputs: { ...d.inputs, covenants: { minDscr: 9 } } } : d));
+data.deals = data.deals.map((d) => (d.id === "sample-deal-2" ? { ...d, inputs: { ...d.inputs, floatingRate: false, interestRatePct: 6.25 } } : d.id === "sample-deal-4" ? { ...d, inputs: { ...d.inputs, loanCovenants: { ...(d.inputs.loanCovenants ?? {}), dscr: 9 } } } : d));
 const now = Math.floor(Date.now() / 1000);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
