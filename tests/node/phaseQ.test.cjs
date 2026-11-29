@@ -58,7 +58,9 @@ ok(next.anchorToLive === false && next.activeDealId === "keep-me", "remote setti
 next = Q.applyRecord(data, { kind: "fund", key: "Model Fund I", data: { ...data.funds["Model Fund I"], prefPct: 10 } });
 ok(next.funds["Model Fund I"].prefPct === 10, "a remote fund change applies");
 
-// Matches the SQL migration's split (supabase/firm_records.sql).
-const sql = require("fs").readFileSync(R + "/supabase/firm_records.sql", "utf8");
-ok(/d - 'deals' - 'savedDeals' - 'funds' - 'valuations' - 'auditLog'/.test(sql) && /'local_log', 'main', jsonb_build_object\('entries'/.test(sql), "settings and local_log split the same way as the migration");
+// 1.1.34 (F9): the one-time migration named the firm by its id; it ran on
+// 11/23 and was taken out of the file. No database script names a firm.
+const sqlDir = R + "/supabase";
+const withIds = require("fs").readdirSync(sqlDir).filter((f) => /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/.test(require("fs").readFileSync(`${sqlDir}/${f}`, "utf8")));
+ok(withIds.length === 0, `no database script holds a firm's id${withIds.length ? ": " + withIds.join(", ") : ""}`);
 console.log(fail ? fail + " FAILED" : "ALL PASS"); process.exit(fail ? 1 : 0);
