@@ -3,7 +3,7 @@
 import { useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { FUND_TYPES, filterFundsByType } from "@/lib/fundTypes";
-import { waterfallConfig } from "@/lib/fundPlan";
+import { grossMultipleOf, waterfallConfig } from "@/lib/fundPlan";
 import {
   acquisitionDate,
   assetQuarterlyEvents,
@@ -665,9 +665,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
   //             promote moves money between LP and GP, so only fund-level
   //             fees and distribution timing separate it from gross.
   //   Net LP:   LPs after pref, catch-up, promote and fees.
-  const grossIn = -allFlows.filter((f) => f.amount < 0).reduce((s, f) => s + f.amount, 0);
-  const grossOut = allFlows.filter((f) => f.amount > 0).reduce((s, f) => s + f.amount, 0);
-  const grossMultiple = grossIn > 0 ? grossOut / grossIn : NaN;
+  const grossMultiple = grossMultipleOf(deals, allFlows) ?? NaN; // 1.1.33: the one gross multiple (lib/fundPlan)
   const netFundIRR = xirr([...fundWf.lpFlows, ...fundWf.gpFlows]) * 100;
   const netFundIn = fundWf.lpEquity + fundWf.gpEquity;
   const netFundMultiple = netFundIn > 0 ? (fundWf.lpTotalDistributions + fundWf.gpTotalDistributions) / netFundIn : NaN;
