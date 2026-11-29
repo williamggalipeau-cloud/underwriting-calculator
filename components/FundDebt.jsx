@@ -5,7 +5,7 @@
 // rate exposure and caps, lender concentration. Read-only.
 import { sndaByLoan } from "@/lib/snda";
 import { useMemo, useState } from "react";
-import { certificates, certificatesXlsx, extensionTest, fundDebtXlsx, fundLoans, lenderConcentration, maturityLadder, quarterEnds, rateExposure, refinance } from "@/lib/fundDebt";
+import { certificates, certificatesXlsx, extensionTest, fundDebtXlsx, fundLoans, fundLtvPct, lenderConcentration, maturityLadder, quarterEnds, rateExposure, refinance } from "@/lib/fundDebt";
 import { downloadBlob } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
@@ -27,14 +27,14 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
   const [certQ, setCertQ] = useState(qs[0]);
   const [certLoan, setCertLoan] = useState("");
   const fd = deals.filter((d) => d.inputs?.fundName === fund);
-  const loans = useMemo(() => fundLoans(fd, marks, todayISO), [fd, marks, todayISO]);
+  const loans = useMemo(() => fundLoans(fd, marks, todayISO, { fund: funds[fund] }), [fd, marks, todayISO, funds, fund]);
   if (!names.length) return <p className="text-xs text-gray-500">No fund assets yet.</p>;
   const ladder = maturityLadder(loans);
   const ex = rateExposure(loans, todayISO);
   const lc = lenderConcentration(loans);
   const total = ex.total;
   const wDscr = total ? loans.reduce((s, l) => s + (l.dscr ?? 0) * l.balance, 0) / total : null;
-  const wLtv = total ? loans.reduce((s, l) => s + (l.ltvPct ?? 0) * l.balance, 0) / total : null;
+  const wLtv = fundLtvPct(loans); // 1.1.33: total debt over total value, as on Reports and Valuations
   const next18 = loans.filter((l) => l.currentMaturity && (Date.parse(l.currentMaturity) - Date.parse(todayISO)) / 86400000 <= 548);
   const refiLoan = loans.find((l) => l.id === refiId) ?? loans[0];
   const refi = refiLoan ? refinance(refiLoan, { ...refiIn, minDebtYieldPct: refiIn.minDebtYieldPct === "" ? null : Number(refiIn.minDebtYieldPct) }) : null;
@@ -53,7 +53,7 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
       {!loans.length ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No loans on {fund}&apos;s owned assets.</p> : (
         <>
           <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6" data-testid="debt-summary">
-            {[["Debt", money(total)], ["Loans", String(loans.length)], ["Weighted DSCR", x2(wDscr)], ["Weighted LTV", pct(wLtv)], ["Floating (incl. capped)", pct(ex.floatingPct)], ["Maturing in 18 months", `${next18.length} · ${money(next18.reduce((s, l) => s + l.balance, 0))}`]].map(([k, v]) => (
+            {[["Debt", money(total)], ["Loans", String(loans.length)], ["Weighted DSCR", x2(wDscr)], ["LTV (debt ÷ value)", pct(wLtv)], ["Floating (incl. capped)", pct(ex.floatingPct)], ["Maturing in 18 months", `${next18.length} · ${money(next18.reduce((s, l) => s + l.balance, 0))}`]].map(([k, v]) => (
               <div key={k} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"><p className="text-[11px] text-gray-500">{k}</p><p className="text-sm font-semibold tabular-nums">{v}</p></div>
             ))}
           </div>

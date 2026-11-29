@@ -1,5 +1,6 @@
 "use client";
 
+import { covenantsOf } from "@/lib/covenants";
 import RateCapSchedule from "@/components/RateCapSchedule";
 
 function fmt(n, decimals = 0) {
@@ -99,13 +100,14 @@ const statusStyles = {
 };
 
 function CovenantCompliance({ cashFlows, inputs }) {
-  const cv = inputs.loanCovenants ?? {};
+  // 1.1.33: the loan document's covenants first, then the tests switched on here (lib/covenants).
+  const cv = covenantsOf(inputs);
 
   const covenants = [
-    cv.dscrEnabled      && { key: "dscr", label: "DSCR",       threshold: cv.dscrMin      ?? 1.25, isMax: false, fmtV: (v) => `${fmt(v, 2)}x`    },
-    cv.debtYieldEnabled && { key: "dy",   label: "Debt Yield", threshold: cv.debtYieldMin ?? 8.0,  isMax: false, fmtV: (v) => fmtPct(v, 2)        },
-    cv.ltvEnabled       && { key: "ltv",  label: "LTV",        threshold: cv.ltvMax       ?? 75,   isMax: true,  fmtV: (v) => fmtPct(v, 1)        },
-    cv.occupancyEnabled && { key: "occ",  label: "Occupancy",  threshold: cv.occupancyMin ?? 85,   isMax: false, fmtV: (v) => fmtPct(v, 1)        },
+    cv.minDscr != null         && { key: "dscr", label: "DSCR",       threshold: cv.minDscr,         isMax: false, fmtV: (v) => `${fmt(v, 2)}x`, from: cv.source.dscr },
+    cv.minDebtYieldPct != null && { key: "dy",   label: "Debt Yield", threshold: cv.minDebtYieldPct, isMax: false, fmtV: (v) => fmtPct(v, 2),    from: cv.source.debtYield },
+    cv.maxLtvPct != null       && { key: "ltv",  label: "LTV",        threshold: cv.maxLtvPct,       isMax: true,  fmtV: (v) => fmtPct(v, 1),    from: cv.source.ltv },
+    cv.minOccupancyPct != null && { key: "occ",  label: "Occupancy",  threshold: cv.minOccupancyPct, isMax: false, fmtV: (v) => fmtPct(v, 1),    from: cv.source.occupancy },
   ].filter(Boolean);
 
   if (covenants.length === 0) {
