@@ -127,9 +127,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   if (!(await sm.isVisible())) { await FX.openSetup(p); await p.waitForTimeout(200); }
   await sm.getByRole("button", { name: /Sample data/ }).click();
   await p.waitForTimeout(200);
-  await sm.getByRole("menuitem", { name: /Add sample marks and market data/ }).click();
+  await sm.getByRole("menuitem", { name: /Add sample valuations and market data/ }).click();
   await p.waitForTimeout(1500);
-  check(/^Added 9 sample submarkets with 72 quarters of statistics \(9 assets tagged\) and \d+ sample marks?\./.test(alerts.at(-1)), `sample market data and marks added: ${alerts.at(-1)}`);
+  check(/^Added 9 sample submarkets with 72 quarters of statistics \(9 assets tagged\) and \d+ sample valuations?\./.test(alerts.at(-1)), `sample market data and marks added: ${alerts.at(-1)}`);
   await FX.openTab(p, "Market Data");
   await p.waitForTimeout(800);
   const md = await p.locator("main").innerText();

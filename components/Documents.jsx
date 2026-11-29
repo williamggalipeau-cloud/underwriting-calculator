@@ -42,7 +42,7 @@ export function DocViewer({ doc, onOpen }) {
           {a.summary && <p className="max-w-3xl text-gray-600">{a.summary}</p>}
         </div>
         <span className={`rounded border px-2 py-0.5 text-[11px] font-medium ${a.app?.validated ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
-          {a.app?.validated ? "✓ Validated by the connector" : problems.length ? `Not connector-validated · ${problems.length} local check issue${problems.length === 1 ? "" : "s"}` : "Not connector-validated · checked locally"}
+          {a.app?.validated ? "✓ Marked validated by the Claude session" : problems.length ? `Not connector-validated · ${problems.length} local check issue${problems.length === 1 ? "" : "s"}` : "Not connector-validated · checked locally"}
         </span>
       </div>
       {problems.length > 0 && <ul className="list-disc pl-5 text-[11px] text-amber-800">{problems.slice(0, 6).map((p, i) => <li key={i}>{p}</li>)}</ul>}
@@ -135,7 +135,7 @@ function AppraisalApply({ doc, inputs, marks, onApplyMark, onDone, onError, emai
     <div className="mt-2 space-y-2 rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 text-xs" data-testid="doc-apply">
       <p className="font-medium">Valuation mark for {a.quarterLabel} (quarter of the effective date)</p>
       {a.heldAtCost && <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-800" data-testid="cost-hold-warning">⚠ {a.quarterLabel} is inside the 6-month cost hold after acquisition: the asset is held at cost that quarter, so this value won&apos;t be used. You can still record it.</p>}
-      {a.existing && <p className="text-gray-600">Replaces the {a.existing.source ?? "entered"} mark of {show("money", a.existing.value)}.</p>}
+      {a.existing && <p className="text-gray-600">Replaces the {a.existing.source ?? "entered"} valuation of {show("money", a.existing.value)}.</p>}
       <table className="w-full rounded-lg bg-white">
         <thead className="text-gray-500"><tr><th className="px-2 py-1 text-left font-medium">Mark</th><th className="px-2 py-1 text-left font-medium">Now</th><th className="px-2 py-1 text-left font-medium">Appraisal</th></tr></thead>
         <tbody>{a.rows.map((r) => <tr key={r.key} className={`border-t border-gray-100 ${r.differs ? "" : "text-gray-500"}`}><td className="px-2 py-1">{r.label}</td><td className="px-2 py-1">{show(r.kind, r.appValue)}</td><td className="px-2 py-1">{show(r.kind, r.docValue)}</td></tr>)}</tbody>

@@ -496,7 +496,11 @@ export default function Home() {
   function applyCurveToDeals(curve, forcePensford = false) {
     setDealsRaw((prev) =>
       prev.map((d) => {
-        const q = d.quick ?? QUICK_DEFAULTS;
+        // 1.1.34 (H8): only a deal that has a screening copy. It used to be
+        // given the default one (a made-up $10,000,000 price), and that
+        // counted as an unsaved change each time the live rate feed answered.
+        if (!d.quick) return d;
+        const q = d.quick;
         const quick = { ...q, forwardCurve: curve, sofrCurveSource: forcePensford ? "pensford" : q.sofrCurveSource };
         return { ...d, quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs };
       })
@@ -596,7 +600,7 @@ export default function Home() {
         const firm = await loadFirm(userId);
         if (stop || dbLinkRef.current) return;
         if (!firm) {
-          setDbLink({ id: null, name: "", error: "You don't have access to the firm's data yet. Ask an owner to add you (☁ Database → People with access)." });
+          setDbLink({ id: null, name: "", error: "You don't have access to the firm's data yet. Ask an owner to add you (⋯ → Database and people… → People with access)." });
           return;
         }
         if (firm.storage === "records") await openFirm(firm);
@@ -884,7 +888,7 @@ export default function Home() {
   const recordLabel = (kind, key) =>
     kind === "deal" || kind === "saved_deal"
       ? [...deals, ...savedDeals].find((d) => d.id === key)?.inputs?.propertyName || "A deal"
-      : kind === "fund" ? `Fund terms of ${key}` : kind === "valuation" ? "Valuation marks" : "Settings";
+      : kind === "fund" ? `Fund terms of ${key}` : kind === "valuation" ? "Valuations" : "Settings";
 
   // A save met a newer version: reload that record and keep everything else.
   // 1.1.12 (code review): the two versions are merged field by field (lib/
@@ -1476,7 +1480,7 @@ export default function Home() {
   // active deal in the sample fund, and opens the Portfolio Return tab.
   function handleLoadSamplePortfolio() {
     if (!requireEdit()) return;
-    noteAudit("Loaded Model Fund I (sample assets rebuilt, with sample business plans, prospects, marks and market data, construction data and pre-screened pipeline deals)");
+    noteAudit("Loaded Model Fund I (sample assets rebuilt, with sample business plans, prospects, valuations and market data, construction data and pre-screened pipeline deals)");
     // 1.1.4 (user, 11/25): the rebuilt assets come with the sample business
     // plans and actuals and the sample leasing pipeline, so the Watch List,
     // Active Leasing and Vacant Units have data in one click.
@@ -1909,11 +1913,11 @@ export default function Home() {
     if (!requireEdit()) return;
     const r = addSampleMarketAndMarks({ market: comps?.market, valuations, deals, todayISO: todayLocalISO() });
     if (!r.counts.submarkets) { window.alert("Load Model Fund I first: the sample market data is for its assets."); return; }
-    noteAudit(`Added sample market data (${r.counts.submarkets} submarkets, ${r.counts.stats} quarters of statistics) and ${r.counts.marks} sample marks`);
+    noteAudit(`Added sample market data (${r.counts.submarkets} submarkets, ${r.counts.stats} quarters of statistics) and ${r.counts.marks} sample valuations`);
     setComps((c) => ({ ...c, market: r.market }));
     setValuations((prev) => ({ ...prev, ...Object.fromEntries(Object.keys(r.valuations).filter((id) => id.startsWith("sample-deal-")).map((id) => [id, r.valuations[id]])) }));
     setDeals((prev) => prev.map((d) => (r.tags[d.id] ? { ...d, inputs: { ...d.inputs, submarketId: r.tags[d.id] } } : d)));
-    window.alert(`Added ${r.counts.submarkets} sample submarkets with ${r.counts.stats} quarters of statistics (${r.counts.tagged} assets tagged) and ${r.counts.marks} sample mark${r.counts.marks === 1 ? "" : "s"}. Assets are held at cost for their first six months, so newer assets have no marks yet.`);
+    window.alert(`Added ${r.counts.submarkets} sample submarkets with ${r.counts.stats} quarters of statistics (${r.counts.tagged} assets tagged) and ${r.counts.marks} sample valuation${r.counts.marks === 1 ? "" : "s"}. Assets are held at cost for their first six months, so newer assets have no valuations yet.`);
   }
 
   function handleClearTest() {
@@ -2001,10 +2005,10 @@ export default function Home() {
       { label: "New asset", primary: true, disabled: locked, run: () => { handleAddDeal(); setPanelOpen(true); } },
       { label: "New Portfolio Setup", disabled: locked, run: () => setFundEditor({ mode: "new" }) },
       { label: "Edit asset", kind: "select", placeholder: "Edit asset…", options: deals.filter((d) => !scope || d.inputs.fundName === scope).sort((x, y) => (x.inputs.propertyName || "").localeCompare(y.inputs.propertyName || "")).map((d) => ({ value: d.id, label: `${d.inputs.propertyName || "Unnamed deal"}${d.inputs.fundName ? ` · ${d.inputs.fundName}` : " · pipeline"}` })), run: (id) => { setActiveDealId(id); setPanelOpen(true); } },
-      { label: "Edit portfolio", kind: "select", placeholder: "Edit Portfolio…", options: Object.keys(funds).filter((n) => !scope || n === scope).sort().map((n) => ({ value: n, label: fundOptionLabel(n, funds) })), run: (name) => setFundEditor({ mode: "edit", name }) },
+      { label: "Edit portfolio", kind: "select", placeholder: "Edit portfolio…", options: Object.keys(funds).filter((n) => !scope || n === scope).sort().map((n) => ({ value: n, label: fundOptionLabel(n, funds) })), run: (name) => setFundEditor({ mode: "edit", name }) },
       { label: "Upload rent roll", title: "Rent Roll tab: upload a rent roll for the asset", run: () => setActiveTab("units") },
       { label: "Upload Yardi actuals", title: "Asset Business Plan tab: upload monthly actuals", run: () => setActiveTab("plan") },
-      { label: "Import marks", title: "Valuation tab: import quarterly marks", run: () => setActiveTab("valuations") },
+      { label: "Import valuations", title: "Valuation tab: import quarterly valuations", run: () => setActiveTab("valuations") },
       { label: "Record capital activity", title: "Portfolio Return tab: capital calls, distributions and line draws", run: () => setActiveTab("fund") },
       { label: "New report", title: "Reports tab: quarterly and risk reports", run: () => setActiveTab("reports") },
     ];
@@ -2340,7 +2344,7 @@ export default function Home() {
                 );
               })}
               {/* Setup & Maintenance (user, 1.1.1): the last area; its row holds the setup actions. */}
-              <button type="button" data-testid="setup-area" aria-expanded={shownArea === SETUP_AREA} onClick={() => { setOpenArea(shownArea === SETUP_AREA ? "" : SETUP_AREA); setNavOpen(false); }} className={`${navOpen ? "" : "max-sm:hidden"} flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all ${shownArea === SETUP_AREA ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"}`} title="Setup & Maintenance: new and edit asset or fund, uploads, marks, capital activity, reports">
+              <button type="button" data-testid="setup-area" aria-expanded={shownArea === SETUP_AREA} onClick={() => { setOpenArea(shownArea === SETUP_AREA ? "" : SETUP_AREA); setNavOpen(false); }} className={`${navOpen ? "" : "max-sm:hidden"} flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all ${shownArea === SETUP_AREA ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"}`} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports">
                 Setup &amp; Maintenance
                 <span aria-hidden="true" className="text-[10px] opacity-60">{shownArea === SETUP_AREA ? "▴" : "▾"}</span>
               </button>
@@ -2356,7 +2360,7 @@ export default function Home() {
                         aria-expanded={sampleOpen}
                         aria-haspopup="menu"
                         onClick={() => setSampleOpen((o) => !o)}
-                        title="Owners only: load or remove the fictional sample fund and test deals"
+                        title="Load or remove the fictional sample portfolios and test deals (owners only when signed in)"
                         className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
                       >
                         Sample data (test) ▾
@@ -2367,13 +2371,13 @@ export default function Home() {
                             For demos and testing. These change the firm&apos;s data for everyone and are logged in the change log. The sample assets and addresses are fictional.
                           </p>
                           {[
-                            { label: "Load Model Fund I", sub: "The complete test fund: rebuild the nine fictional sample assets (edits to them are lost) with sample business plans, actuals, prospects, marks and market data, construction data and documents (tenant-named leases replace unnamed ones); the sample pipeline deals, pre-screened; portfolio manager Taylor Brooks; sample tenant credit and aged rent", run: handleLoadSamplePortfolio, ask: "Load Model Fund I? This rebuilds the nine fictional sample assets in the firm's data for everyone, with sample business plans, actuals, prospects, marks, construction data and documents; any edits to them are lost. Lease records on the sample assets with no tenant name are replaced by the tenant-named sample leases. The sample pipeline deals are added and screened." },
+                            { label: "Load Model Fund I", sub: "The complete test fund: rebuild the nine fictional sample assets (edits to them are lost) with sample business plans, actuals, prospects, valuations and market data, construction data and documents (tenant-named leases replace unnamed ones); the sample pipeline deals, pre-screened; portfolio manager Taylor Brooks; sample tenant credit and aged rent", run: handleLoadSamplePortfolio, ask: "Load Model Fund I? This rebuilds the nine fictional sample assets in the firm's data for everyone, with sample business plans, actuals, prospects, valuations, construction data and documents; any edits to them are lost. Lease records on the sample assets with no tenant name are replaced by the tenant-named sample leases. The sample pipeline deals are added and screened." },
                             { label: "Add drawn photos to the sample assets", sub: "Drawn photos and floor plans for sample assets with none (edits kept)", run: handleAddSampleMedia, ask: "Add drawn (fictional) photos and floor plans to the sample assets that have none? Nothing else on them changes." },
                             { label: "Add risk test data to the sample assets", sub: "Made-up lenders, cap providers and environmental entries (where empty)", run: handleAddRiskTestData, ask: "Add made-up lenders, rate cap providers and environmental entries to the sample assets where they're empty? Nothing else changes." },
                             { label: "Add sample documents", sub: "Fictional Model Fund I documents (LPA, PPM, asset, sale and lease documents) with their abstracts, into the Document Library (skips any already there)", run: handleAddSampleDocs, ask: "Upload the fictional Model Fund I sample documents to the firm's document store, with their abstracts? Documents already there are skipped. Disposition documents go on a sale (a new fictional sample sale where an asset has none)." },
                             { label: "Add sample business plans", sub: "A fictional business plan and monthly actuals for each Model Fund I asset; Route 9 runs At Risk and Harbor Light Off Plan (replaces earlier sample plans; plans you made are kept)", run: handleAddSamplePlans, ask: "Add fictional business plans and monthly actuals to the Model Fund I sample assets? Earlier sample plans are replaced; plans you made yourself are kept, and nothing else changes." },
                             { label: "Add sample prospects", sub: "A fictional leasing pipeline for each Model Fund I asset (prospects on the vacant units and a renewal), leasing managers, and rent comps where an asset has none (replaces earlier sample prospects; yours are kept)", run: handleAddSampleLeasing, ask: "Add a fictional leasing pipeline to the Model Fund I sample assets, with rent comps where an asset has none? Earlier sample prospects are replaced; prospects and comps you entered are kept." },
-                            { label: "Add sample marks and market data", sub: "A fictional submarket for each Model Fund I asset (Market Data, with the asset tagged) and quarterly marks after each asset's first six months (Valuation); replaces earlier sample entries, keeps yours", run: handleAddSampleMarket, ask: "Add fictional market data (a submarket per Model Fund I asset) and sample marks? Earlier sample entries are replaced; your own submarkets, marks and asset tags are kept." },
+                            { label: "Add sample valuations and market data", sub: "A fictional submarket for each Model Fund I asset (Market Data, with the asset tagged) and quarterly valuations after each asset's first six months (Valuation); replaces earlier sample entries, keeps yours", run: handleAddSampleMarket, ask: "Add fictional market data (a submarket per Model Fund I asset) and sample valuations? Earlier sample entries are replaced; your own submarkets, valuations and asset tags are kept." },
                             { label: "Add sample GP partners", sub: "Two fictional outside GP partners of Model Fund I and their agreements (one fund-wide, one for Granite Ave only), read by Claude and waiting to be checked in Finance → GP Partners", run: handleAddSampleGpPartners, ask: "Add two fictional outside GP partners and upload their agreements to Model Fund I's documents? Nothing changes in the fund until you check and save each agreement's terms in Finance → GP Partners." },
                             { label: "Add sample tenant credit and aged rent", sub: "Fictional credit records, a credit-change flag and prospect screenings for the Model Fund I tenants, and a sample aged receivables report (replaces earlier sample entries; yours are kept)", run: handleAddSampleCredit, ask: "Add fictional tenant credit records, a credit-change flag, prospect screenings and a sample aged receivables report to Model Fund I? Earlier sample entries are replaced; records, flags and uploads you made are kept." },
                             { label: "Add sample comps", sub: "Fictional sales comps (Comps) and rent comps (Active Leasing) for sample assets with none (edits kept)", run: handleAddSampleComps, ask: "Add fictional sales and rent comps to the sample assets that have none? Assets with comps of their own are not changed." },
@@ -2494,7 +2498,7 @@ export default function Home() {
                 onPick={setActiveDealId}
                 onOpenSnapshot={handleOpenSnapshot}
                 onEdit={() => setPanelOpen(true)}
-                label={`${viewDeals.length} open${scope ? ` in ${scope}` : ""}${savedDeals.length ? ` · ${savedDeals.length} saved` : ""}`}
+                label={`${viewDeals.length} asset${viewDeals.length === 1 ? "" : "s"}${scope ? ` in ${scope}` : ""}${savedDeals.length ? ` · ${savedDeals.length} saved snapshot${savedDeals.length === 1 ? "" : "s"}` : ""}`}
               />
             )}
             {["taxes", "insurance", "condition", "contracts"].includes(activeTab) && (

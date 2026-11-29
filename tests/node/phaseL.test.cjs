@@ -158,7 +158,7 @@ const rg = rr.environmental.find((e) => e.name === "Ridgeway Trade Center");
 ok(hl.open.some((o) => /RECs without/.test(o)) && hl.open.some((o) => /flood zone AE/.test(o)) && rg.open.some((o) => /over 5 years old/.test(o)), "environmental: open REC, flood zone AE, old Phase I flagged");
 ok(!rr.environmental.find((e) => e.name === "Mill Creek Business Park").open.some((o) => /RECs/.test(o)), "a REC with a no-further-action letter isn't open");
 ok(rr.watch.length > 0 && rr.watch[0].score >= rr.watch.at(-1).score && rr.watch.every((w) => w.reasons.length), `watch list: ${rr.watch.length} assets, top ${rr.watch[0].name} (${rr.watch[0].score})`);
-ok(rr.fundLimits.length === 4 && rr.fundFlags.some((f) => f.section === "Fund limits"), "fund limits included; a breach is a fund flag");
+ok(rr.fundLimits.length === 4 && rr.fundFlags.some((f) => f.section === "Portfolio limits"), "fund limits included; a breach is a fund flag");
 const rr2 = RK.riskReport(held7, { ...qterms, riskLimits: { lenderPct: 80 } }, { asOf: "2026-09-30", values });
 ok(rr2.limits.lenderPct === 80 && !rr2.fundFlags.some((f) => /holds/.test(f.text)), "concentration limits can be changed per fund");
 const rx = RK.riskXlsx("Model Fund I", rr);

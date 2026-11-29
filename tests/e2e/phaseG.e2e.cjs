@@ -76,7 +76,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   // Valuation tab: the mark with its PDF link
   await FX.openTab(p, "Valuation");
   await p.waitForTimeout(1500);
-  await main.locator("tr", { hasText: "Airport Flex Park" }).getByRole("button", { name: "Marks", exact: true }).first().click();
+  await main.locator("tr", { hasText: "Airport Flex Park" }).getByRole("button", { name: "Valuations", exact: true }).first().click();
   await p.waitForTimeout(800);
   const pdf = main.getByTestId("mark-pdf");
   console.log("  ED:", (await main.locator("tr.bg-blue-50\\/20").first().innerText().catch(() => "none")).slice(0, 500).replace(/\s+/g, " "));

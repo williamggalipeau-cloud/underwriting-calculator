@@ -122,39 +122,8 @@ do $$ begin
   end if;
 end $$;
 
--- ── One-time migration of the real workspace (idempotent) ──────────────────
-do $$
-declare
-  ws uuid := '6ce3e4d4-39f0-4141-8d79-e06ef2864f1f';
-  d jsonb;
-begin
-  select data into d from public.workspaces where id = ws;
-  if d is null then
-    raise exception 'workspace % not found', ws;
-  end if;
-  insert into public.firm_records (workspace_id, kind, key, sort, data)
-  select ws, 'deal', x.v ->> 'id', x.i::integer, x.v
-    from jsonb_array_elements(coalesce(d -> 'deals', '[]'::jsonb)) with ordinality as x(v, i)
-  on conflict do nothing;
-  insert into public.firm_records (workspace_id, kind, key, sort, data)
-  select ws, 'saved_deal', x.v ->> 'id', x.i::integer, x.v
-    from jsonb_array_elements(coalesce(d -> 'savedDeals', '[]'::jsonb)) with ordinality as x(v, i)
-  on conflict do nothing;
-  insert into public.firm_records (workspace_id, kind, key, data)
-  select ws, 'fund', f.k, f.v from jsonb_each(coalesce(d -> 'funds', '{}'::jsonb)) as f(k, v)
-  on conflict do nothing;
-  insert into public.firm_records (workspace_id, kind, key, data)
-  select ws, 'valuation', f.k, f.v from jsonb_each(coalesce(d -> 'valuations', '{}'::jsonb)) as f(k, v)
-  on conflict do nothing;
-  insert into public.firm_records (workspace_id, kind, key, data)
-  values (ws, 'settings', 'main', d - 'deals' - 'savedDeals' - 'funds' - 'valuations' - 'auditLog'),
-         (ws, 'local_log', 'main', jsonb_build_object('entries', coalesce(d -> 'auditLog', '[]'::jsonb)))
-  on conflict do nothing;
-  update public.workspaces set storage = 'records', name = 'Baywise',
-         records_from_version = coalesce(records_from_version, version) where id = ws;
-  update public.workspaces set archived = true, archived_at = coalesce(archived_at, now())
-   where id in ('ee6c56ce-6ae8-4db6-bc2d-4ed2338357c8', '4db6bc4f-dd29-4db1-8bbb-e461d0451c26');
-  insert into public.audit_log (workspace_id, area, item, field, note)
-  select ws, 'Workspace', 'Baywise', 'Storage', 'Moved to record-by-record storage (phase Q); the other two workspaces archived'
-   where not exists (select 1 from public.audit_log where workspace_id = ws and field = 'Storage');
-end $$;
+-- ── One-time migration (removed from this file in 1.1.34) ───────────────────
+-- The block that moved the firm's data from the one-file format to records
+-- ran once on the live database on 11/23 (phase Q). It named the firm by its
+-- id, so it has been taken out of the repository; it is in the git history
+-- of this file before 1.1.34 if it is ever needed again.

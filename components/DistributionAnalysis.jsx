@@ -29,9 +29,10 @@ import { quarterKey } from "@/lib/fundTimeline";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const fmtM = (v) => moneyShort(v);
 const fmtP = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}%`);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const today = () => todayLocalISO();
 const th = "px-2.5 py-2 font-medium";
 const td = "px-2.5 py-1.5";
@@ -317,7 +318,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
               ))}
             </ul>
           )}
-          <p className="mt-2 text-[11px] text-gray-500">No approval step yet (that comes with automated workflow, phase V). Recording a payment adds a &quot;Distribution paid&quot; entry to the fund&apos;s capital activity; it feeds this history and doesn&apos;t change the fund model.</p>
+          <p className="mt-2 text-[11px] text-gray-500">No approval step yet. Recording a payment adds a &quot;Distribution paid&quot; entry to the fund&apos;s capital activity; it feeds this history and doesn&apos;t change the fund model.</p>
         </div>
       </div>
     </section>

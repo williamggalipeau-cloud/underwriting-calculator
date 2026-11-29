@@ -109,7 +109,7 @@ export function PortfolioMix({ deals, asOf }) {
         <thead className="text-left text-[10.5px] uppercase tracking-wide text-gray-500"><tr><th className="px-2 py-1">Asset</th><th className="px-2 py-1 text-right">SF</th>{UNIT_USES.map(([k, l]) => <th key={k} className="px-2 py-1 text-right">{l}</th>)}<th className="px-2 py-1 text-right">Office build-out</th></tr></thead>
         <tbody>{pm.assets.map((a) => row(a.asset, a.mix, a.dealId, false))}{row("Portfolio (weighted by SF)", pm.total, "t", true)}</tbody>
       </table>
-      <p className="mt-1 text-[11px] text-gray-500">Share of each asset&apos;s SF by the use of its units, today; sold assets are left out. A restriction on office use or office build-out is checked on Portfolio Limits.</p>
+      <p className="mt-1 text-[11px] text-gray-500">Share of each asset&apos;s SF by the use of its units, today; sold assets are left out. A restriction on office use or office build-out is checked under Reports (Portfolio limits).</p>
     </div>
   );
 }

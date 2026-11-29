@@ -4,7 +4,8 @@
 //   UnitLeaseHistory: one unit's history and the form to add a lease.
 import { useState } from "react";
 import { LATER_LEASE_KINDS, MOVE_OUT_REASONS, addLaterLease, endedLeases, laterLeaseKindLabel, laterLeasesOf, leaseHistory, leaseToday, moveOutOf, moveOutReasonLabel, recordMoveOut, removeLaterLease, removeMoveOut } from "@/lib/leaseHistory";
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
+import { usDate as usDateOf } from "@/lib/format";
+const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 
 const psf = (v) => (v > 0 ? `$${Number(v).toFixed(2)}` : "—");
 const PILL = {

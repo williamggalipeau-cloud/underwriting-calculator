@@ -15,9 +15,10 @@ import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const fmtM = (v) => moneyShort(v);
 const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const th = "px-2 py-1.5 font-medium";
 const td = "px-2 py-1";
 
@@ -129,7 +130,7 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       </div>
 
       {/* Summary at the top of every risk report (user, 11/24): watch list, KRI Trending (1.1.5). */}
-      <Group id="summary" title="Summary" desc="The watch list and the KRIs that moved since last quarter; details by risk follow, and the reports issued for this date are at the bottom.">
+      <Group id="summary" title="Summary" desc="The watch list and the risk indicators that moved since last quarter; details by risk follow, and the reports issued for this date are at the bottom.">
       <div className="grid gap-2 sm:grid-cols-4" data-testid="risk-summary">
         <div className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs">
           <p className="text-[11px] text-gray-500">Watch list</p>
@@ -137,10 +138,10 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
           <p className="text-gray-600">{r.watch.slice(0, 3).map((w) => `${w.name} (${w.score})`).join(", ") || "Nothing flagged"}</p>
         </div>
         <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs">
-          <p className="text-[11px] text-gray-500">KRI Trending</p>
+          <p className="text-[11px] text-gray-500">Risk indicators: trend</p>
           {!prevR ? <p className="text-gray-500">No prior quarter to compare with.</p> : (() => {
             const up = change.filter((c) => c.change != null && c.change > 1e-9 && !/HHI/.test(c.label)).sort((a, b) => b.change - a.change);
-            return <><p className="text-sm font-semibold">{up.length} KRI{up.length === 1 ? "" : "s"} up vs. last quarter</p><p className="text-gray-600">{up.slice(0, 3).map((c) => `${c.label} +${c.change.toFixed(1)} pts`).join(", ") || "None rose"}</p></>;
+            return <><p className="text-sm font-semibold">{up.length} risk indicator{up.length === 1 ? "" : "s"} up vs. last quarter</p><p className="text-gray-600">{up.slice(0, 3).map((c) => `${c.label} +${c.change.toFixed(1)} pts`).join(", ") || "None rose"}</p></>;
           })()}
         </div>
         <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs" data-testid="risk-summary-aged">
@@ -160,9 +161,9 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
         {r.fundFlags.length > 0 && <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-red-800" data-testid="risk-fund-flags">{r.fundFlags.map((f, i) => <li key={i}>{f.section}: {f.text}</li>)}</ul>}
       </Sec>
 
-      <Sec title={`KRI Trending${prev ? ` (vs. ${usDate(prev.asOf)})` : ""}`} testId="risk-change">
+      <Sec title={`Risk indicators: trend${prev ? ` (vs. ${usDate(prev.asOf)})` : ""}`} testId="risk-change">
         {!prevR ? <p className="text-xs text-gray-500">No prior quarter to compare with.</p> : (
-          <T head={["KRI", "Now", "Last quarter", "Change"]} right={[1, 2, 3]} rows={change.map((c) => {
+          <T head={["Risk indicator", "Now", "Last quarter", "Change"]} right={[1, 2, 3]} rows={change.map((c) => {
             const hh = /HHI/.test(c.label);
             const f = (v) => (v == null ? "—" : hh ? Math.round(v).toLocaleString("en-US") : pct(v));
             return [`${c.label}${c.name ? ` · ${c.name}` : ""}`, f(c.now), `${f(c.prev)}${c.prevName && c.prevName !== c.name ? ` · ${c.prevName}` : ""}`, c.change == null ? "—" : <span className={Math.abs(c.change) < 1e-9 ? "text-gray-500" : c.change > 0 ? "text-red-700" : "text-emerald-700"}>{`${c.change > 0 ? "+" : ""}${hh ? Math.round(c.change) : `${c.change.toFixed(1)} pts`}`}</span>];
@@ -284,8 +285,8 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       <Sec title={<>Valuation Risks<Count rows={r.valuationRisks} /></>} testId="risk-valuation-risks">
         <RiskRows rows={r.valuationRisks} empty={`No asset marked more than ${r.thresholds.markBelowCostPct}% below cost.`} />
       </Sec>
-      <Ref title="Marks vs. cost, every asset" testId="risk-valuation-ref">
-        <Sec title="Valuation: marks vs. cost" testId="risk-valuation">
+      <Ref title="Valuations vs. cost, every asset" testId="risk-valuation-ref">
+        <Sec title="Valuation vs. cost" testId="risk-valuation">
           <T head={["Asset", "Cost (price + capex)", "Value", "vs. cost", "Implied cap", "Exit cap"]} right={[1, 2, 3, 4, 5]} rows={r.valuation.map((v) => [v.name, fmtM(v.cost), fmtM(v.value), v.unrealizedPct == null ? "—" : <span className={v.unrealizedPct < 0 ? "text-red-700" : ""}>{pct(v.unrealizedPct)}</span>, pct(v.impliedCap, 2), pct(v.exitCap, 2)])} />
         </Sec>
       </Ref>
@@ -293,16 +294,16 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
 
       <Group id="concentration" title="Concentration" desc="Every limit (LPA / PPM and internal), worst first; the exposure tables are collapsed underneath.">
       <Sec title={<>Limit Checks{r.limitChecks.filter((x) => x.status !== "ok").length > 0 && <span className="ml-2 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{r.limitChecks.filter((x) => x.status !== "ok").length}</span>}</>} testId="risk-limit-checks">
-        <T head={["Limit", "Source", "Largest exposure", "Now", "Limit", "KRI vs. last qtr", "Status"]} right={[3, 4, 5]} rows={r.limitChecks.map((l) => {
+        <T head={["Limit", "Source", "Largest exposure", "Now", "Limit", "Vs. last qtr", "Status"]} right={[3, 4, 5]} rows={r.limitChecks.map((l) => {
           const u = l.unit === "%" ? "%" : ` ${l.unit ?? ""}`;
           const k = kri[l.key];
           return [l.label, l.source, l.largest || "—", l.now == null ? "—" : `${l.now.toFixed(1)}${u}`, `${l.limit}${u}`, k == null ? "—" : `${k > 0 ? "+" : ""}${k.toFixed(1)} pts`, <span key="s" className={l.status === "breached" ? "font-semibold text-red-700" : l.status === "near" ? "font-semibold text-amber-700" : "text-emerald-700"}>{l.status === "breached" ? "Breached" : l.status === "near" ? "Near limit" : "OK"}</span>];
         })} />
         <p className="mt-1 text-[11px] text-gray-500">&quot;Near limit&quot; = at {r.thresholds.nearLimitPct}% of a limit or more.</p>
       </Sec>
-      <Ref title="Fund limits, tenants, industry, geography, lenders and cap counterparties" testId="risk-concentration-ref">
+      <Ref title="Portfolio limits, tenants, industry, geography, lenders and cap counterparties" testId="risk-concentration-ref">
       {r.fundLimits.length > 0 && (
-        <Sec title="Fund limits (LPA / PPM and internal)" testId="risk-fund-limits">
+        <Sec title="Portfolio limits (LPA / PPM and internal)" testId="risk-fund-limits">
           <T head={["Limit", "Source", "Limit", "Actual", "Largest", "Status"]} right={[2, 3]} rows={r.fundLimits.map((l) => [l.label, l.source, l.unit === "text" ? l.limit : `${l.limit}${l.unit === "%" ? "%" : ` ${l.unit}`}`, l.actual == null ? "—" : `${l.actual.toFixed(1)}${l.unit === "%" ? "%" : ` ${l.unit}`}`, l.what || "—", <span key="s" className={l.status === "breached" ? "font-semibold text-red-700" : l.status === "near" ? "text-amber-700" : ""}>{l.status}</span>])} />
         </Sec>
       )}
@@ -322,10 +323,10 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
           <T head={["Metro (city)", "% value", "% NOI", "Assets"]} right={[1, 2, 3]} rows={r.geography.metros.map((s) => [s.name, over(s.valuePct, lim.metroPct), pct(s.noiPct), s.assets])} />
         </Sec>
       <div className="grid gap-3 lg:grid-cols-2">
-        <Sec title={`Debt by lender · HHI ${r.lenders.hhi.toLocaleString("en-US")} · limit ${lim.lenderPct}%`} testId="risk-lenders">
+        <Sec title={`Debt by lender · concentration index (HHI) ${r.lenders.hhi.toLocaleString("en-US")} · limit ${lim.lenderPct}%`} testId="risk-lenders">
           <T head={["Lender", "Balance", "% of debt", "Loans", "Spread", "Maturities"]} right={[1, 2, 3, 4]} rows={r.lenders.rows.map((l) => [l.lender, fmtM(l.balance), over(l.pct, lim.lenderPct), l.loans, pct(l.spreadPct, 2), l.maturities.map(usDate).join(", ")])} />
         </Sec>
-        <Sec title={`Rate cap counterparties · HHI ${r.caps.hhi.toLocaleString("en-US")} · limit ${lim.capProviderPct}%`} testId="risk-caps">
+        <Sec title={`Rate cap counterparties · concentration index (HHI) ${r.caps.hhi.toLocaleString("en-US")} · limit ${lim.capProviderPct}%`} testId="risk-caps">
           <T head={["Counterparty", "Notional", "% capped", "Exposure (cap value)", "Caps", "Expiries"]} right={[1, 2, 3, 4]} rows={r.caps.byProvider.map((p) => [p.provider, fmtM(p.notional), over(p.pct, lim.capProviderPct), fmtM(p.value), p.caps, p.expiries.map(usDate).join(", ")])} />
           {r.caps.missing.length > 0 && <p className="mt-1 text-[11px] text-amber-800">No provider entered (Debt tab → Rate cap): {r.caps.missing.join(", ")}.</p>}
         </Sec>

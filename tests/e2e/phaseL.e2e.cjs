@@ -186,7 +186,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const yIssued = (await rk.getByTestId("risk-issued").boundingBox())?.y ?? -1, yOps = (await rk.getByTestId("risk-group-operational").boundingBox())?.y ?? 1e9;
   check(yIssued > yOps, "issued risk reports at the bottom, after Operational (1.1.5)");
   const kh = await rk.getByTestId("risk-change").innerText();
-  check(/^KRI Trending \(vs\. 6\/30\/2026\)/.test(kh.trim()) && /\bKRI\b\s+Now/.test(kh) && !/Concentration\s+Now/.test(kh) && /KRI Trending/.test(await rk.getByTestId("risk-summary").innerText()), "KRI Trending (vs. 6/30/2026), with a KRI column (1.1.5)");
+  check(/^Risk indicators: trend \(vs\. 6\/30\/2026\)/.test(kh.trim()) && /Risk indicator\s+Now/.test(kh) && !/Concentration\s+Now/.test(kh) && !/\bKRI\b/.test(kh) && /Risk indicators: trend/.test(await rk.getByTestId("risk-summary").innerText()), "KRI Trending (vs. 6/30/2026), with a KRI column (1.1.5)");
   check(await inGroup("tenant", "risk-leasing") && await inGroup("tenant", "risk-lease-flags") && await inGroup("financial", "risk-debt") && await inGroup("financial", "risk-stress") && await inGroup("financial", "risk-valuation") && await inGroup("concentration", "risk-tenants") && await inGroup("concentration", "risk-fund-limits") && await inGroup("concentration", "risk-lenders") && await inGroup("operational", "risk-execution") && (await rk.getByTestId("risk-env").count()) === 0, "each section in its group (no Environmental and climate, 1.1.5) (largest tenants and fund limits under Concentration)");
   // Risks first (1.1.8): exception lists on top of each group, reference tables collapsed.
   check(await inGroup("tenant", "risk-leasing-risks") && await inGroup("tenant", "risk-credit") && await inGroup("tenant", "risk-aged") && await inGroup("financial", "risk-debt-risks") && await inGroup("financial", "risk-valuation-risks") && await inGroup("concentration", "risk-limit-checks"), "risks first: Leasing Risks, Tenant Credit, Aged Rent, Debt Risks, Valuation Risks, Limit Checks (1.1.8)");
@@ -223,7 +223,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const [rpdf] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), rk.getByRole("button", { name: "PDF", exact: true }).first().click()]);
   const rPath = S + "/l_risk.pdf"; await rpdf.saveAs(rPath);
   const rTxt = execFileSync("pdftotext", ["-layout", rPath, "-"]).toString();
-  check(/Risk report/.test(rTxt) && /INTERNAL - not for distribution/.test(rTxt) && /Cascade Commercial Bank/.test(rTxt) && !/Environmental/.test(rTxt) && /KRI/.test(rTxt), "risk PDF: internal, lenders, KRI Trending; no environmental section (1.1.5)");
+  check(/Risk report/.test(rTxt) && /INTERNAL - not for distribution/.test(rTxt) && /Cascade Commercial Bank/.test(rTxt) && !/Environmental/.test(rTxt) && /Risk indicator/.test(rTxt) && !/\bKRI\b/.test(rTxt), "risk PDF: internal, lenders, KRI Trending; no environmental section (1.1.5)");
   await rk.getByRole("button", { name: "Issue risk report" }).click();
   await p.waitForTimeout(1000);
   check(/v1 · issued/.test(await rk.getByTestId("risk-issued").innerText()), "risk report issued as v1");

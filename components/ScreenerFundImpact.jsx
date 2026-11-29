@@ -6,7 +6,9 @@ import { useMemo } from "react";
 import { DEFAULT_FUND_TERMS } from "@/lib/fundTerms";
 import { fundOptionLabel } from "@/lib/fundTypes";
 import { IMPACT_ROWS, fundImpact } from "@/lib/fundImpact";
+import { stageLabel } from "@/lib/pipeline";
 
+import { usDate as usDateOf } from "@/lib/format";
 const fmt = (v, u) => (v == null || !isFinite(v) ? "—" : u === "%" ? `${v.toFixed(2)}%` : u === "x" ? `${v.toFixed(2)}x` : `$${(v / 1e6).toFixed(2)}M`);
 const fmtD = (v, u) => {
   if (v == null || !isFinite(v)) return "—";
@@ -15,7 +17,7 @@ const fmtD = (v, u) => {
   return u === "%" ? `${s}${a.toFixed(2)} pts` : u === "x" ? `${s}${a.toFixed(2)}x` : `${s}$${(a / 1e6).toFixed(2)}M`;
 };
 const tone = (v, good = 1) => (v == null || Math.abs(v) < 1e-9 ? "text-gray-500" : v * good > 0 ? "text-emerald-700" : "text-red-600");
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 
 // The notice for an owned asset, and the offer to update the Pipeline row
 // when the screener's figures differ from it. (The deals to pick from are in
@@ -44,7 +46,7 @@ export function ScreenerPicker({ activeDeal, owned, pipelineRow = null, onSyncRo
               {activeRows.map((r) => (
                 <button key={r.id} type="button" onClick={() => onPickRow(r.id)} className="rounded-lg border border-gray-200 px-3 py-2 text-left text-xs hover:border-blue-300 hover:bg-blue-50">
                   <b className="block text-sm text-gray-900">{r.name}</b>
-                  <span className="text-gray-600">{[r.stage ? r.stage[0].toUpperCase() + r.stage.slice(1) : "", r.askingPrice > 0 ? `$${(r.askingPrice / 1e6).toFixed(1)}M` : "", r.sf > 0 ? `${Math.round(r.sf).toLocaleString("en-US")} SF` : ""].filter(Boolean).join(" · ")}</span>
+                  <span className="text-gray-600">{[r.stage ? stageLabel(r.stage) : "", r.askingPrice > 0 ? `$${(r.askingPrice / 1e6).toFixed(1)}M` : "", r.sf > 0 ? `${Math.round(r.sf).toLocaleString("en-US")} SF` : ""].filter(Boolean).join(" · ")}</span>
                 </button>
               ))}
             </div>

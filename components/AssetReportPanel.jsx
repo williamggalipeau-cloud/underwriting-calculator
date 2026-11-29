@@ -12,11 +12,12 @@ import { writeXlsx } from "@/lib/xlsx";
 import { assetFileLinks, imageDataUrl, isSamplePath } from "@/lib/assetPhotos";
 import { moneyShort } from "@/lib/format";
 
+import { usDate as usDateOf } from "@/lib/format";
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40";
 const pct = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(1)}%`);
 const x2 = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const fmtM = (v) => moneyShort(v);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const MS = { done: "text-emerald-700", late: "text-red-700", due: "text-amber-700", open: "text-gray-600" };
 
 function Stat({ label, value, sub }) {
@@ -79,7 +80,7 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
         <Stat label="Value" value={fmtM(v.end)} sub={`${v.basis}${v.impliedCap != null ? ` · ${pct(v.impliedCap)} cap` : ""}`} />
         <Stat label="Change in quarter" value={v.change != null ? fmtM(v.change) : "—"} sub={v.changePct != null ? pct(v.changePct) : "first quarter"} />
         <Stat label="Unrealized gain" value={fmtM(v.unrealized)} sub={`cost ${fmtM(v.cost)}`} />
-        <Stat label="Equity IRR to date" value={r.returns.irr != null ? pct(r.returns.irr) : "n/m"} sub="at the mark" />
+        <Stat label="Equity IRR to date" value={r.returns.irr != null ? pct(r.returns.irr) : "n/m"} sub="at the valuation" />
         <Stat label="Equity multiple" value={x2(r.returns.tvpi)} />
         <Stat label="Occupancy" value={pct(o.occupancy)} sub={o.occupancyTarget != null ? `plan ${pct(o.occupancyTarget)}` : ""} />
       </div>

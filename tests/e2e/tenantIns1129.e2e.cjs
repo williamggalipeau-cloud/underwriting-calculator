@@ -86,7 +86,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(/No proof on file/.test(await row(T2.tenantName).innerText()), "a tenant with a lease and no certificate: no proof on file");
   const rollOnly = T3;
   check(/No lease on file/.test(await row(rollOnly.tenantName).innerText()) && /No lease requirements on file/.test(await row(rollOnly.tenantName).innerText()), "a tenant only on the rent roll: a row marked no lease requirements on file");
-  check(/Dashboard as an action/.test(await ti.getByTestId("ti-no-lease-note").innerText()), "the note points to the Dashboard action");
+  check(/on Home as an action/.test(await ti.getByTestId("ti-no-lease-note").innerText()), "the note points to the action on Home");
   await ti.getByLabel("Only tenants needing attention").check();
   check((await ti.getByTestId("ti-row").count()) === tenants, "everyone needs attention here (no tenant fully in place)");
   await ti.getByLabel("Only tenants needing attention").uncheck();

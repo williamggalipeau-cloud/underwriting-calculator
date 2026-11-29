@@ -13,7 +13,8 @@ import { listLeases } from "@/lib/leaseDocs";
 import { listDealDocs } from "@/lib/dealDocs";
 import { todayLocalISO } from "@/lib/today";
 
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
+import { usDate as usDateOf } from "@/lib/format";
+const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 const KIND = {
   rent: ["Rent", "bg-red-50 text-red-700"],
   lease: ["Lease", "bg-amber-50 text-amber-800"],
@@ -97,7 +98,16 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
   const in3 = d3.toISOString().slice(0, 10);
   const yearItems = showPast ? ac.calendar : ac.calendar.filter((x) => x.days >= 0);
   const calItems = allCal ? yearItems : yearItems.filter((x) => x.date <= in3);
-  const calIndex = new Map(calItems.map((x, i) => [x, i])); // each event's place in the list (a phone shows the first 5)
+  // 1.1.34 (user, 11/29): in the three-month view the first month is open and
+  // each later month shows its heading and count with a button to expand it.
+  // "Show all" and the past 12 months list every month open, as before.
+  const [openMonths, setOpenMonths] = useState(() => new Set());
+  const collapsible = !allCal && !showPast;
+  const toggleMonth = (mo) => setOpenMonths((prev) => { const n = new Set(prev); if (n.has(mo)) n.delete(mo); else n.add(mo); return n; });
+  const firstMonth = calItems[0]?.date.slice(0, 7);
+  const isClosed = (mo) => collapsible && mo !== firstMonth && !openMonths.has(mo);
+  const listed = calItems.filter((x) => !isClosed(x.date.slice(0, 7))); // the events on the screen
+  const calIndex = new Map(listed.map((x, i) => [x, i])); // each listed event's place (a phone shows the first 5)
   const attention = ac.actions;
   const watch = useMemo(() => planWatchList(deals, funds, valuations, { todayISO, calendar: ac.calendar }), [deals, funds, valuations, todayISO, ac.calendar]);
   const [allWatch, setAllWatch] = useState(false);
@@ -109,7 +119,7 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
   // never disagrees with today's (no hydration mismatch).
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
-  if (!mounted) return <div className="text-xs text-gray-500" data-testid="home-loading">Loading the Dashboard…</div>;
+  if (!mounted) return <div className="text-xs text-gray-500" data-testid="home-loading">Loading Home…</div>;
 
   return (
     <div className="space-y-5 text-gray-900" data-testid="home">
@@ -158,16 +168,19 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
           <h3 className="mb-0.5 text-sm font-semibold">Upcoming Events {calItems.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-[11px] text-gray-700">{calItems.length}</span>}</h3>
           {pastItems.length > 0 && <button type="button" onClick={() => setShowPast(!showPast)} className="text-[11px] text-blue-700 hover:underline">{showPast ? "Hide the past 12 months" : `Show the past 12 months (${pastItems.length})`}</button>}
         </div>
-        <InfoNote short="Critical dates in the next three months." testId="events-info">Show all: a year ahead; the past 12 months on request. Covers leases (rent roll and abstracts{workspaceId ? "" : ", when signed in"}), debt (maturities, caps, extension notices, covenant tests and lender reporting), appraisals, property management, construction, business plan milestones, purchase and sale contracts, fund dates and legal entities\u2019 annual reports. Status: Past Due, Due now (within {ac.urgentDays} days), Upcoming, or Completed (in gray). Owner: the asset&apos;s asset manager or the fund&apos;s portfolio manager, unless the item names one.</InfoNote>
+        <InfoNote short="Critical dates in the next three months: the first month open, the others one click away." testId="events-info">Show all: a year ahead; the past 12 months on request. Covers leases (rent roll and abstracts{workspaceId ? "" : ", when signed in"}), debt (maturities, caps, extension notices, covenant tests and lender reporting), appraisals, property management, construction, business plan milestones, purchase and sale contracts, fund dates and legal entities\u2019 annual reports. Status: Past Due, Due now (within {ac.urgentDays} days), Upcoming, or Completed (in gray). Owner: the asset&apos;s asset manager or the fund&apos;s portfolio manager, unless the item names one.</InfoNote>
         {calItems.length === 0 && !(yearItems.length > calItems.length) ? <p className="text-xs text-gray-500">Nothing scheduled in the next 12 months.</p> : (
           <div className="space-y-2 text-xs">
             <div className="overflow-x-auto">
               <table className="phone-cards w-full text-xs" data-testid="calendar-table">
                 <Head />
-                {Object.entries(calItems.reduce((m, x) => { (m[x.date.slice(0, 7)] ??= []).push(x); return m; }, {})).map(([mo, xs]) => (
-                  <tbody key={mo} data-testid="calendar-month" data-phone-more={!phoneAllCal && calIndex.get(xs[0]) >= 5 ? "true" : undefined} className="divide-y divide-gray-100">
-                    <tr><td colSpan={6} className="px-2 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{monthLabel(mo)}</td></tr>
-                    {xs.map((a, i) => {
+                {Object.entries(calItems.reduce((m, x) => { (m[x.date.slice(0, 7)] ??= []).push(x); return m; }, {})).map(([mo, xs], mi) => {
+                  const closed = isClosed(mo);
+                  return (
+                  <tbody key={mo} data-testid="calendar-month" data-open={closed ? "false" : "true"} data-phone-more={!phoneAllCal && !closed && calIndex.get(xs[0]) >= 5 ? "true" : undefined} className="divide-y divide-gray-100">
+                    <tr><td colSpan={6} className="px-2 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{monthLabel(mo)}{collapsible && mi > 0 && <span className="ml-1 font-normal normal-case tracking-normal">· {xs.length} {xs.length === 1 ? "event" : "events"}</span>}</td></tr>
+                    {collapsible && mi > 0 && <tr><td colSpan={6} className="px-2 pb-1.5"><button type="button" aria-expanded={!closed} onClick={() => toggleMonth(mo)} className="text-[11px] text-blue-700 hover:underline" data-testid="calendar-month-toggle">{closed ? `Show ${monthLabel(mo)} (${xs.length})` : `Hide ${monthLabel(mo)}`}</button></td></tr>}
+                    {!closed && xs.map((a, i) => {
                       const cls = a.state === "overdue" ? "font-medium text-gray-900" : a.state === "done" || a.state === "past" ? "text-gray-500" : "text-gray-900";
                       return (
                         <tr key={`${a.key}-${i}`} data-testid="calendar-item" data-state={a.state} data-days={a.days} data-phone-more={!phoneAllCal && calIndex.get(a) >= 5 ? "true" : undefined} className="align-top">
@@ -183,10 +196,11 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
                       );
                     })}
                   </tbody>
-                ))}
+                  );
+                })}
               </table>
             </div>
-            {calItems.length > 5 && <button type="button" onClick={() => setPhoneAllCal(!phoneAllCal)} className="mr-3 text-[11px] text-blue-700 hover:underline sm:hidden" data-testid="calendar-phone-more">{phoneAllCal ? "Show fewer" : `Show all ${calItems.length}`}</button>}{/* 1.1.31: a phone shows the first 5 */}
+            {listed.length > 5 && <button type="button" onClick={() => setPhoneAllCal(!phoneAllCal)} className="mr-3 text-[11px] text-blue-700 hover:underline sm:hidden" data-testid="calendar-phone-more">{phoneAllCal ? "Show fewer" : `Show all ${listed.length}`}</button>}{/* 1.1.31: a phone shows the first 5 */}
             {(allCal || yearItems.length > calItems.length) && <button type="button" onClick={() => setAllCal(!allCal)} className="text-[11px] text-blue-700 hover:underline">{allCal ? "Show the next three months only" : `Show all ${yearItems.length}, a year out (${yearItems.length - calItems.length} more)`}</button>}
           </div>
         )}
@@ -198,7 +212,7 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
         <h3 className="mb-0.5 text-sm font-semibold">Asset Watch List {watch.assets.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-[11px] text-gray-700">{watch.assets.length}</span>}</h3>
         <InfoNote short="Assets running under their business plan." testId="watch-info">Measured on NOI (year to date vs. the plan) or IRR (at the {usDate(watch.irrAsOf)} mark vs. the underwritten IRR, once held a year). At Risk: more than {watch.atRiskPct}% under; Off Plan: up to {watch.atRiskPct}% under.</InfoNote>
         {watch.assets.length === 0 ? (
-          <p className="text-xs text-gray-600" data-testid="watch-empty">No assets under plan on NOI or IRR. An asset is measured once it has a business plan with actuals or a mark.{onOpenTab && <> <button type="button" onClick={() => onOpenTab("plan")} className="font-medium text-blue-700 hover:underline">Open Asset Business Plan →</button></>}</p>
+          <p className="text-xs text-gray-600" data-testid="watch-empty">No assets under plan on NOI or IRR. An asset is measured once it has a business plan with actuals or a valuation.{onOpenTab && <> <button type="button" onClick={() => onOpenTab("plan")} className="font-medium text-blue-700 hover:underline">Open Asset Business Plan →</button></>}</p>
         ) : (
           <>
             <div className="overflow-x-auto">

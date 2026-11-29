@@ -332,7 +332,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
               </tbody>
             </table>
           ) : (
-            <p className="text-xs text-gray-500">No completed quarter since acquisition yet. Marks are entered on the Valuation tab.</p>
+            <p className="text-xs text-gray-500">No completed quarter since acquisition yet. Valuations are entered on the Valuation tab.</p>
           )}
         </div>
         {/* Capital activity */}

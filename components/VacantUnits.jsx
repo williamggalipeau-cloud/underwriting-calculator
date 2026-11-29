@@ -11,8 +11,9 @@ import { vacantUnits } from "@/lib/home";
 import { stageLabel } from "@/lib/leasing";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const TH = "px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500";
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
+const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 
 export default function VacantUnits({ deals = [], todayISO = todayLocalISO(), showAsset = false, onAddProspect = null, onOpenAsset = null }) {
   const rows = useMemo(() => vacantUnits(deals, { todayISO }), [deals, todayISO]);

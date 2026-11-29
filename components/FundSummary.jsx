@@ -15,8 +15,9 @@ import { DOC_CATEGORIES, ENTITY_ROLES, capitalSummary, einLast4, keyDates, keyTe
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const fmtM = (v) => moneyShort(v, { wholeM: true });
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 const cell = "w-full rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:border-transparent disabled:bg-transparent";
 

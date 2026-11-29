@@ -26,11 +26,12 @@ import {
 } from "@/lib/pipeline";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 // Purchase contract dates (11/24); the deal closing is Expected close.
 const PURCHASE_DATES = CONTRACT_DATES.filter(([k]) => k !== "closingDate");
 
 const fmtM = (v) => moneyShort(v);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
+const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 const th = "px-2 py-1.5 font-medium";
 const td = "px-2 py-1";
 const inp = "w-full rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:bg-transparent disabled:border-transparent";
@@ -216,7 +217,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                     <td className={`${td} whitespace-nowrap`}>
                       {canEdit && (
                         <div className="flex flex-col items-start gap-0.5">
-                          {ACTIVE_STAGES.includes(d.stage) && <button type="button" onClick={() => onScreen?.(d)} className="text-blue-700 hover:underline">{d.dealId ? "Open in Screener" : "Screen"}</button>}
+                          {ACTIVE_STAGES.includes(d.stage) && <button type="button" onClick={() => onScreen?.(d)} className="text-blue-700 hover:underline">{d.dealId ? "Open in Underwriter" : "Screen"}</button>}
                           {ACTIVE_STAGES.includes(d.stage) && onSendToFundImpact && <button type="button" onClick={() => onSendToFundImpact(d)} className="text-blue-700 hover:underline">Send to Portfolio Impact</button>}
                           {d.stage === "closed" && !d.converted && <button type="button" onClick={() => onConvert?.(d)} className="font-medium text-emerald-700 hover:underline">Convert to asset</button>}
                           {d.converted && <span className="text-emerald-700">In {d.targetFund || "a fund"}</span>}

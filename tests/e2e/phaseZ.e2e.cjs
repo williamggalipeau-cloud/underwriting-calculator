@@ -62,9 +62,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await leaseRow.getByTestId("status").inputValue()) === "Due now" && (await leaseRow.getByTestId("cell-owner").innerText()).trim().length > 0, `the lease row: Due now, owner ${await leaseRow.getByTestId("cell-owner").innerText()}`);
   const stats = new Set(await att.getByTestId("status").evaluateAll((els) => els.map((e) => e.value ?? e.textContent)));
   check([...stats].every((x) => ["Due now", "Past Due"].includes(x)) && stats.has("Past Due"), `Actions Needed statuses: ${[...stats].join(", ")}`);
-  check(/without a \d{4}-\d{2}-\d{2} mark/.test(at) && !/Rate cap expires/.test(at), "Actions Needed: missing marks (overdue); rate caps months away are not urgent");
+  check(/without a \d{4}-\d{2}-\d{2} valuation/.test(at) && !/Rate cap expires/.test(at), "Actions Needed: missing marks (overdue); rate caps months away are not urgent");
   const color = async (re) => att.getByTestId("action-row").filter({ hasText: re }).locator("[data-overdue]").evaluate((e) => [e.dataset.overdue, e.className]);
-  const [od, odCls] = await color(/without a \d{4}-\d{2}-\d{2} mark/);
+  const [od, odCls] = await color(/without a \d{4}-\d{2}-\d{2} valuation/);
   const [soon, soonCls] = await color(/Example Tenant Co expires/);
   check(od === "yes" && !/red/.test(odCls) && soon === "no" && /text-gray-900/.test(soonCls) && !/red/.test(soonCls), "1.1.11: red only on the status chip (overdue marked by its Past Due chip), not the text");
   // Done: the overdue item leaves Actions Needed and shows done on the Calendar
@@ -72,19 +72,31 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const total = async () => Number((await att.locator("h3").first().innerText()).match(/Actions Needed\s*(\d+)/)?.[1] ?? NaN); // the count beside the heading (the table may show only the first rows)
   const nTotal = await total();
   check((await att.getByRole("button", { name: /^Done/ }).count()) === 0, "no Done button: Status marks it");
-  await att.getByRole("combobox", { name: /^Status: .*without a \d{4}-\d{2}-\d{2} mark/ }).selectOption("Completed");
+  await att.getByRole("combobox", { name: /^Status: .*without a \d{4}-\d{2}-\d{2} valuation/ }).selectOption("Completed");
   await p.waitForTimeout(500);
-  check((await total()) === nTotal - 1 && (await att.getByTestId("action-row").count()) <= nAct && !/without a \d{4}-\d{2}-\d{2} mark/.test(await att.innerText()), "Status set to Completed: it leaves Actions Needed");
+  check((await total()) === nTotal - 1 && (await att.getByTestId("action-row").count()) <= nAct && !/without a \d{4}-\d{2}-\d{2} valuation/.test(await att.innerText()), "Status set to Completed: it leaves Actions Needed");
   await p.getByTestId("calendar").getByRole("button", { name: /Show the past 12 months/ }).click();
   await p.waitForTimeout(300);
-  const doneRow = p.getByTestId("calendar-item").filter({ hasText: /without a \d{4}-\d{2}-\d{2} mark/ });
+  const doneRow = p.getByTestId("calendar-item").filter({ hasText: /without a \d{4}-\d{2}-\d{2} valuation/ });
   check((await doneRow.getAttribute("data-state")) === "done" && (await doneRow.getByTestId("status").inputValue()) === "Completed" && /✓ done \d+\/\d+\/\d{4} by t@example\.com/.test(await doneRow.innerText()), "and shows done (who and when) in Upcoming Events' past 12 months");
   await doneRow.getByRole("combobox", { name: /^Status: / }).selectOption("Past Due");
   await p.waitForTimeout(400);
-  check(/without a \d{4}-\d{2}-\d{2} mark/.test(await att.innerText()), "setting Status back to Past Due puts it back");
+  check(/without a \d{4}-\d{2}-\d{2} valuation/.test(await att.innerText()), "setting Status back to Past Due puts it back");
   await p.getByTestId("calendar").getByRole("button", { name: /Hide the past 12 months/ }).click();
   await p.waitForTimeout(300);
   const cal = p.getByTestId("calendar");
+  // 1.1.34: the first month is open; each later month is a heading, a count and a button.
+  const monthsOpen = await p.getByTestId("calendar-month").evaluateAll((els) => els.map((e) => ({ open: e.dataset.open === "true", rows: e.querySelectorAll('[data-testid="calendar-item"]').length, head: e.querySelector("td").textContent })));
+  check(monthsOpen.length >= 2 && monthsOpen[0].open && monthsOpen[0].rows > 0 && monthsOpen.slice(1).every((m) => !m.open && m.rows === 0 && /· \d+ events?$/.test(m.head)), `Upcoming Events: the first month open, the next ${monthsOpen.length - 1} closed with their counts (${monthsOpen.map((m) => m.head).join(" | ")})`);
+  const toggles = cal.getByTestId("calendar-month-toggle");
+  check((await toggles.count()) === monthsOpen.length - 1 && /^Show \w+ \d{4} \(\d+\)$/.test(await toggles.first().innerText()), "a button under each closed month");
+  const listedBefore = await p.getByTestId("calendar-item").count();
+  await toggles.first().click();
+  await p.waitForTimeout(200);
+  const second = await p.getByTestId("calendar-month").nth(1).evaluate((e) => ({ open: e.dataset.open, rows: e.querySelectorAll('[data-testid="calendar-item"]').length, head: e.querySelector("td").textContent }));
+  check(second.open === "true" && second.rows === Number(second.head.match(/· (\d+) event/)[1]) && (await p.getByTestId("calendar-item").count()) === listedBefore + second.rows && /^Hide /.test(await toggles.first().innerText()), `the button opens that month only (${second.rows} events)`);
+  for (let i = 1; i < (await toggles.count()); i++) await toggles.nth(i).click();
+  await p.waitForTimeout(200);
   const ct = await cal.innerText();
   check(/^Upcoming Events/.test(ct) && /Rate cap expires/.test(ct) && (await p.getByTestId("calendar-month").count()) >= 2, "Calendar: upcoming dates by month, incl. rate caps expiring");
   check(/Quarterly covenant tests/.test(ct) || /Appraisal due/.test(ct) || /Extension notice due/.test(ct) || (await p.getByTestId("calendar-item").count()) >= 10, "Calendar: debt and appraisal dates");
@@ -134,7 +146,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(400);
   await FX.openSetup(p);
   const qa = await p.getByTestId("quick-actions").innerText();
-  check(["New asset", "New Portfolio Setup", "Upload rent roll", "Upload Yardi actuals", "Import marks", "Record capital activity", "New report"].every((x) => qa.includes(x)), "all seven quick actions");
+  check(["New asset", "New Portfolio Setup", "Upload rent roll", "Upload Yardi actuals", "Import valuations", "Record capital activity", "New report"].every((x) => qa.includes(x)), "all seven quick actions");
 
   // ── Working on: the JV only ──
   await p.getByTestId("working-on").selectOption(JV);

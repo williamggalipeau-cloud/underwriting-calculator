@@ -8,8 +8,8 @@ const fmt = (kind, v) => (v == null ? "—" : kind === "rent" ? `$${Number(v).to
 const CLS = { ok: "border-emerald-200 bg-emerald-50 text-emerald-800", amber: "border-amber-200 bg-amber-50 text-amber-800", red: "border-red-200 bg-red-50 text-red-800", none: "border-gray-200 bg-gray-50 text-gray-600" };
 export const StatusChip = ({ r }) => <span className={`whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-medium ${CLS[r.status]}`}>{r.status === "amber" || r.status === "red" ? "⚠ " : r.status === "ok" ? "✓ " : ""}{statusText(r)}</span>;
 
-// One asset: a small table. check: marketCheck(); valueLabel: "This mark" / "Plan".
-export default function MarketCheck({ check, title = "Market check", valueLabel = "This mark", testId = "market-check" }) {
+// One asset: a small table. check: marketCheck(); valueLabel: "This valuation" / "Plan".
+export default function MarketCheck({ check, title = "Market check", valueLabel = "This valuation", testId = "market-check" }) {
   if (!check) return null;
   if (!check.submarket) {
     return <p className="rounded-lg border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500" data-testid={testId}>{title}: tag this asset to a submarket (Research → Market Data) to compare it with the market.</p>;

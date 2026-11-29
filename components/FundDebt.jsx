@@ -10,10 +10,11 @@ import { downloadBlob } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const money = (v) => (v == null || !Number.isFinite(v) ? "—" : `$${(v / 1e6).toFixed(2)}M`);
 const pct = (v, d = 1) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 const x2 = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(2)}x`);
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const HEDGE = { floating: ["Floating", "bg-red-50 text-red-700"], capped: ["Capped", "bg-sky-50 text-sky-800"], swapped: ["Swapped", "bg-violet-50 text-violet-800"], fixed: ["Fixed", "bg-emerald-50 text-emerald-800"] };
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs";
 const Card = ({ title, children, testid }) => <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid={testid}><h3 className="mb-2 text-sm font-semibold">{title}</h3>{children}</section>;
@@ -117,7 +118,7 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
             <Card title="Lender concentration" testid="debt-lenders">
               <table className="w-full text-xs tabular-nums"><thead className="text-gray-500"><tr><th className="text-left font-medium">Lender</th><th className="text-right font-medium">Balance</th><th className="text-right font-medium">% of debt</th><th className="text-left pl-2 font-medium">Loans</th></tr></thead>
                 <tbody>{lc.rows.map((r) => <tr key={r.lender} className="border-t border-gray-100"><td className="py-0.5">{r.lender}</td><td className="py-0.5 text-right">{money(r.balance)}</td><td className="py-0.5 text-right">{pct(r.pct)}</td><td className="py-0.5 pl-2 text-gray-500">{r.loans.join(", ")}</td></tr>)}</tbody></table>
-              <p className="mt-1 text-[11px] text-gray-500">HHI {lc.hhi.toLocaleString("en-US")} (10,000 = one lender). Lender names come from each asset&apos;s Debt inputs.</p>
+              <p className="mt-1 text-[11px] text-gray-500">Concentration index (HHI) {lc.hhi.toLocaleString("en-US")}: 10,000 is one lender, lower is more spread. Lender names come from each asset&apos;s Debt inputs.</p>
             </Card>
             <Card title="Refinance planner" testid="debt-refi">
               <div className="flex flex-wrap items-end gap-2 text-xs">
@@ -158,7 +159,7 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
                         </tr>
                       ))}</tbody></table>
                   )}
-                  <p className="mt-1 text-[11px] text-gray-500">Each certificate tests the quarter&apos;s DSCR, debt yield and LTV (model NOI for that hold year; the latest valuation mark at the quarter end) against the loan&apos;s covenants, with the calculation and a signature block. Review against the loan agreement&apos;s definitions before signing.</p>
+                  <p className="mt-1 text-[11px] text-gray-500">Each certificate tests the quarter&apos;s DSCR, debt yield and LTV (model NOI for that hold year; the latest valuation at the quarter end) against the loan&apos;s covenants, with the calculation and a signature block. Review against the loan agreement&apos;s definitions before signing.</p>
                 </>
               );
             })()}

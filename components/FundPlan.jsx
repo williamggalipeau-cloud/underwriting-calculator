@@ -24,6 +24,7 @@ import {
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { todayLocalISO } from "@/lib/today";
 
+import { usDate as usDateOf } from "@/lib/format";
 const fmtM = (v) => moneyShort(v);
 const fmt = (v, unit) => (v == null || !isFinite(v) ? "—" : unit === "$" ? fmtM(v) : unit === "%" ? `${v.toFixed(1)}%` : unit === "x" ? `${v.toFixed(2)}x` : Math.round(v).toLocaleString("en-US"));
 const fmtD = (v, unit) => {
@@ -34,7 +35,7 @@ const fmtD = (v, unit) => {
   return unit === "$" ? `${s}${fmtM(a)}` : unit === "%" ? `${s}${a.toFixed(1)} pts` : unit === "x" ? `${s}${a.toFixed(2)}x` : `${s}${Math.round(a)}`;
 };
 const tone = (v) => (v == null || !isFinite(v) || Math.abs(v) < 1e-9 ? "text-gray-500" : v > 0 ? "text-emerald-700" : "text-red-600");
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const today = () => todayLocalISO();
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 const th = "px-2.5 py-2 font-medium";

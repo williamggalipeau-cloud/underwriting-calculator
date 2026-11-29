@@ -11,7 +11,6 @@ const TILES = {
   OK: [3, 6], LA: [4, 6], MS: [5, 6], AL: [6, 6], GA: [7, 6],
   HI: [0, 7], TX: [3, 7], FL: [8, 7],
 };
-export const TILE_STATES = Object.keys(TILES);
 
 export default function StateTileMap({ states = [], limitPct = null }) {
   const S = 34, G = 3;

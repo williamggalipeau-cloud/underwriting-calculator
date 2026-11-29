@@ -17,7 +17,8 @@ import { KIND_LABEL, docDate } from "@/lib/tenantCredit";
 import { OWN_RATINGS, RESULTS, SCORE_TYPE_SHORT, STATUS_LABEL, creditFilter, creditOf, creditRows, latestText, makeFlag, recordFrom } from "@/lib/creditReview";
 import { todayLocalISO } from "@/lib/today";
 
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
+import { usDate as usDateOf } from "@/lib/format";
+const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const fmtM = (v) => money(v);
 const STATUS_CLS = { weak: "bg-red-100 text-red-800", watch: "bg-amber-100 text-amber-800", missing: "bg-gray-100 text-gray-700", ok: "bg-emerald-50 text-emerald-800" };
 const btn = "rounded border px-2 py-0.5 text-[11px] font-medium";

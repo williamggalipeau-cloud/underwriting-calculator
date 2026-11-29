@@ -10,7 +10,8 @@ import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
-const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
+import { usDate as usDateOf } from "@/lib/format";
+const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 const pct = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(0)}%`);
 const CLS = { signed: "bg-emerald-100 text-emerald-800", requested: "bg-amber-100 text-amber-800", required: "bg-red-100 text-red-800", not_required: "bg-gray-100 text-gray-700" };
 const inp = "rounded border border-gray-200 bg-white px-1.5 py-0.5 text-xs disabled:border-transparent disabled:bg-transparent";
