@@ -3,6 +3,7 @@
 // Fund NAV, gross and net LP interim returns, and the fund's quarter-by-quarter
 // totals. Moved from Valuation to Portfolio Return (11/23); the marks that drive
 // them are still entered on Valuation, which keeps the valuation PDF.
+import { moneyShort } from "@/lib/format";
 import { fundOptionLabel } from "@/lib/fundTypes";
 import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS } from "@/lib/fundTerms";
@@ -10,14 +11,7 @@ import { MIN_IRR_YEARS, fundValuation, quarterLabel } from "@/lib/valuations";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { todayLocalISO } from "@/lib/today";
 
-const fmtM = (n) => {
-  if (n == null || !isFinite(n)) return "—";
-  const a = Math.abs(n);
-  // 1.1.11 (UI review): one unit on a portfolio page: $M (so reserves of $132k
-  // read $0.13M beside a $91.23M asset value, not a different unit).
-  const s = a >= 5e3 ? `$${(a / 1e6).toFixed(2)}M` : `$${Math.round(a).toLocaleString("en-US")}`;
-  return n < 0 ? `(${s})` : s;
-};
+const fmtM = (v) => moneyShort(v, { wholeM: true });
 const fmtPct = (n, d = 1) => (n == null || !isFinite(n) ? "—" : `${n.toFixed(d)}%`);
 const fmtX = (n) => (n == null || !isFinite(n) ? "—" : `${n.toFixed(2)}x`);
 const fmtDate = (iso) => {

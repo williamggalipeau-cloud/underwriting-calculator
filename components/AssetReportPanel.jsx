@@ -10,11 +10,12 @@ import { issueReport } from "@/lib/quarterlyReport";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { assetFileLinks, imageDataUrl, isSamplePath } from "@/lib/assetPhotos";
+import { moneyShort } from "@/lib/format";
 
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40";
 const pct = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(1)}%`);
 const x2 = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
-const fmtM = (v) => (v == null || !isFinite(v) ? "—" : Math.abs(v) >= 1e6 ? `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e6).toFixed(2)}M` : `${v < 0 ? "-" : ""}$${Math.round(Math.abs(v)).toLocaleString("en-US")}`);
+const fmtM = (v) => moneyShort(v);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
 const MS = { done: "text-emerald-700", late: "text-red-700", due: "text-amber-700", open: "text-gray-600" };
 

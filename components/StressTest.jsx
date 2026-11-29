@@ -1,5 +1,6 @@
 "use client";
 
+import { moneyShort } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { applyStress } from "@/lib/stress";
 import { underwrite } from "@/lib/calculations";
@@ -13,12 +14,7 @@ function fmt(n, d = 0) {
 }
 function fmtPct(n, d = 1) { return isFinite(n) && n != null ? `${fmt(n, d)}%` : "—"; }
 function fmtX(n, d = 2) { return isFinite(n) && n != null ? `${fmt(n, d)}x` : "—"; }
-function fmtM(n) {
-  if (!isFinite(n) || n == null) return "—";
-  if (Math.abs(n) >= 1_000_000) return `$${fmt(n / 1_000_000, 2)}M`;
-  if (Math.abs(n) >= 1_000) return `$${fmt(n / 1_000, 1)}k`;
-  return `$${fmt(n)}`;
-}
+const fmtM = (v) => moneyShort(v);
 
 // Apply stress factors to a copy of inputs
 

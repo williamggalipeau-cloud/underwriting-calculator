@@ -1,9 +1,10 @@
 "use client";
 
+import { moneyShort } from "@/lib/format";
 import { useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { FUND_TYPES, filterFundsByType } from "@/lib/fundTypes";
-import { waterfallConfig } from "@/lib/fundPlan";
+import { grossMultipleOf, waterfallConfig } from "@/lib/fundPlan";
 import {
   acquisitionDate,
   assetQuarterlyEvents,
@@ -43,12 +44,7 @@ function fmt(n, decimals = 0) {
 }
 function fmtPct(n, d = 1) { return isFinite(n) && n != null ? `${fmt(n, d)}%` : "—"; }
 function fmtX(n, d = 2) { return isFinite(n) && n != null ? `${fmt(n, d)}x` : "—"; }
-function fmtM(n) {
-  if (!isFinite(n) || n == null) return "—";
-  if (Math.abs(n) >= 1_000_000) return `$${fmt(n / 1_000_000, 2)}M`;
-  if (Math.abs(n) >= 1_000) return `$${fmt(n / 1_000, 1)}k`;
-  return `$${fmt(n)}`;
-}
+const fmtM = (v) => moneyShort(v);
 
 // Group deals by fund name (empty string → "(No Fund)")
 function groupByFund(deals) {
@@ -665,9 +661,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
   //             promote moves money between LP and GP, so only fund-level
   //             fees and distribution timing separate it from gross.
   //   Net LP:   LPs after pref, catch-up, promote and fees.
-  const grossIn = -allFlows.filter((f) => f.amount < 0).reduce((s, f) => s + f.amount, 0);
-  const grossOut = allFlows.filter((f) => f.amount > 0).reduce((s, f) => s + f.amount, 0);
-  const grossMultiple = grossIn > 0 ? grossOut / grossIn : NaN;
+  const grossMultiple = grossMultipleOf(deals, allFlows) ?? NaN; // 1.1.33: the one gross multiple (lib/fundPlan)
   const netFundIRR = xirr([...fundWf.lpFlows, ...fundWf.gpFlows]) * 100;
   const netFundIn = fundWf.lpEquity + fundWf.gpEquity;
   const netFundMultiple = netFundIn > 0 ? (fundWf.lpTotalDistributions + fundWf.gpTotalDistributions) / netFundIn : NaN;

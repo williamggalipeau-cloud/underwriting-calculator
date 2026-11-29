@@ -1,5 +1,6 @@
 "use client";
 
+import { moneyShort } from "@/lib/format";
 import { StatusChip } from "@/components/MarketCheck";
 import { flagsOf, gapLabel, latestMark, marketCheck } from "@/lib/marketCheck";
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
@@ -23,12 +24,7 @@ import { todayLocalISO } from "@/lib/today";
 
 const fmt = (n, d = 0) =>
   n == null || !isFinite(n) ? "—" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmtM = (n) => {
-  if (n == null || !isFinite(n)) return "—";
-  const a = Math.abs(n);
-  const s = a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : a >= 1e3 ? `$${(a / 1e3).toFixed(0)}k` : `$${fmt(a)}`;
-  return n < 0 ? `(${s})` : s;
-};
+const fmtM = (v) => moneyShort(v);
 const fmtPct = (n, d = 1) => (n == null || !isFinite(n) ? "—" : `${n.toFixed(d)}%`);
 const fmtX = (n) => (n == null || !isFinite(n) ? "—" : `${n.toFixed(2)}x`);
 const fmtDate = (iso) => {

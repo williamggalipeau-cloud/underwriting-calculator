@@ -172,6 +172,12 @@ These are definitions, not bugs, so the fix depends on your answer. My recommend
 10. **Section 3 of the manual (G8):** confirm the 11/22 to 11/25 database changes were at your request.
 11. **Expected downtime (reviewer's item, not listed above):** the model rounds expected vacant months to whole months at each lease rollover (60% renewal and 2 months gives 1 month, not 0.8). Leave as is, or book the fraction? I would leave it and say so in the manual.
 
+## Status after 1.1.33 (11/29)
+
+- **Done in 1.1.33:** B6, B8, B10, B11, B12, B14, B16, B22, B23; C1, C2, C3 (limits; removed sample items from the next release on, except the two sample portfolios), C4 (reproduced, then fixed), C5 (upgrade and failed-upload browser tests), C6 (`tests/node/screenTieOut1133.test.cjs`); H5 (the main gaps: `tests/node/coverage1133.test.cjs`).
+- **Partly done:** H1 (`lib/format.js`; every short-money copy replaced and six buggy copies fixed; the remaining copies move in 1.1.34).
+- **New, for 1.1.34:** H8.
+
 ## What I recommend
 
 Three patches, each small enough to test properly, before any v1.2 work:

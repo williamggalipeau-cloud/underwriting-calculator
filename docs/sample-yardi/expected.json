@@ -107,6 +107,47 @@
    "total": 38690.95
   }
  },
+ "cash": {
+  "asOf": "2026-09-30",
+  "rows": [
+   {
+    "code": "mf1-01",
+    "name": "Airport Flex Park",
+    "balance": 22905.67
+   },
+   {
+    "code": "mf1-02",
+    "name": "Route 9 Small Bay",
+    "balance": 25714.24
+   },
+   {
+    "code": "mf1-03",
+    "name": "Harbor Light Industrial",
+    "balance": 25885.73
+   },
+   {
+    "code": "mf1-04",
+    "name": "Ridgeway Trade Center",
+    "balance": 16071.55
+   },
+   {
+    "code": "mf1-05",
+    "name": "Canal Street Workshops",
+    "balance": 12079.16
+   },
+   {
+    "code": "mf1-06",
+    "name": "Mill Creek Business Park",
+    "balance": 18470.66
+   },
+   {
+    "code": "mf1-07",
+    "name": "Southpoint Flex",
+    "balance": 252.44
+   }
+  ],
+  "total": 121379.45
+ },
  "construction": {
   "asOf": "2026-10-31",
   "jobs": [

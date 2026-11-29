@@ -3,6 +3,7 @@
 // Phase N: Portfolio Summary tab (Portfolio Management, first). One page of key
 // facts about a fund, with links to the tabs that hold performance, the
 // portfolio and upcoming dates.
+import { moneyShort } from "@/lib/format";
 import { PortfolioMix } from "@/components/UnitMix";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
@@ -14,7 +15,7 @@ import { DOC_CATEGORIES, ENTITY_ROLES, capitalSummary, einLast4, keyDates, keyTe
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { todayLocalISO } from "@/lib/today";
 
-const fmtM = (n) => (n == null || !isFinite(n) ? "—" : `$${(n / 1e6).toFixed(2)}M`);
+const fmtM = (v) => moneyShort(v, { wholeM: true });
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 const cell = "w-full rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:border-transparent disabled:bg-transparent";

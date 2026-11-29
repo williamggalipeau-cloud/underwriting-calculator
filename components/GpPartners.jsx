@@ -7,6 +7,7 @@
 // abstract saved on its PDF, like other deal documents) or entered by hand,
 // and checked before saving; saving fills the portfolio's Parties and
 // economics. lib/gpPartners.js holds the rules. Not a CRM: no contacts.
+import { moneyShort } from "@/lib/format";
 import InfoNote from "@/components/InfoNote";
 import { useEffect, useMemo, useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
@@ -17,7 +18,7 @@ import { createDealDocWithFallback, dealFileLink, listDealDocs } from "@/lib/dea
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
-const fmtM = (v) => (v == null || !isFinite(v) ? "—" : `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e6).toFixed(2)}M`);
+const fmtM = (v) => moneyShort(v, { wholeM: true });
 const pct = (v, d = 0) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
 const btn = "rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 disabled:opacity-40";

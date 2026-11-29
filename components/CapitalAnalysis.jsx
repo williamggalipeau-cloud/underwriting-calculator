@@ -1,4 +1,5 @@
 "use client";
+import { moneyShort } from "@/lib/format";
 
 function fmt(n, decimals = 0) {
   if (!isFinite(n) || n == null) return "—";
@@ -8,12 +9,7 @@ function fmt(n, decimals = 0) {
   });
 }
 function fmtPct(n, d = 1) { return (isFinite(n) && n != null) ? `${fmt(n, d)}%` : "—"; }
-function fmtM(n) {
-  if (!isFinite(n) || n == null) return "—";
-  if (Math.abs(n) >= 1_000_000) return `$${fmt(n / 1_000_000, 2)}M`;
-  if (Math.abs(n) >= 1_000)     return `$${fmt(n / 1_000, 1)}k`;
-  return `$${fmt(n)}`;
-}
+const fmtM = (v) => moneyShort(v);
 
 const CONSTRAINT_STYLES = {
   LTV:          { dot: "bg-blue-500",   text: "text-blue-700",   badge: "bg-blue-50 text-blue-700 border-blue-200" },

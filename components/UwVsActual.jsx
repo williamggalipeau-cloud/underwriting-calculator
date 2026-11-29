@@ -2,6 +2,7 @@
 
 // Phase J: underwritten vs. actual + projected performance, per asset
 // (Asset Summary → Details) and for the whole fund (Portfolio Return).
+import { moneyShort } from "@/lib/format";
 import { useMemo } from "react";
 import { RETURN_METRICS, YEAR_METRICS, attribution, compare, compareRows, freezeBaseline, fundRows, fundRowsXlsx } from "@/lib/uwActual";
 import { writeXlsx } from "@/lib/xlsx";
@@ -9,12 +10,7 @@ import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { todayLocalISO } from "@/lib/today";
 
 const today = () => todayLocalISO();
-const fmtM = (n) => {
-  if (n == null || !isFinite(n)) return "—";
-  const a = Math.abs(n);
-  const s = a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : a >= 1e3 ? `$${(a / 1e3).toFixed(0)}k` : `$${Math.round(a)}`;
-  return n < 0 ? `(${s})` : s;
-};
+const fmtM = (v) => moneyShort(v);
 const fmtV = (v, unit) => (v == null || !isFinite(v) ? "—" : unit === "$" ? fmtM(v) : unit === "%" ? `${v.toFixed(2)}%` : `${v.toFixed(2)}x`);
 const fmtD = (v, unit) => (v == null || !isFinite(v) ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${unit === "$" ? fmtM(Math.abs(v)) : unit === "%" ? `${Math.abs(v).toFixed(2)} pts` : `${Math.abs(v).toFixed(2)}x`}`);
 const tone = (v, better = 1) => (!isFinite(v) || Math.abs(v) < 1e-9 ? "text-gray-500" : v * better > 0 ? "text-emerald-700" : "text-red-600");

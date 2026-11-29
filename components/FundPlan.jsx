@@ -4,6 +4,7 @@
 // fund's plan, frozen from the fund model, against what the fund has done
 // (LP capital called and distributed, assets bought, NAV from the Valuation
 // tab) and against the current forecast (the fund model as it stands now).
+import { moneyShort } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { fundOptionLabel } from "@/lib/fundTypes";
@@ -23,12 +24,7 @@ import {
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { todayLocalISO } from "@/lib/today";
 
-const fmtM = (n) => {
-  if (n == null || !isFinite(n)) return "—";
-  const a = Math.abs(n);
-  const s = a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : a >= 1e3 ? `$${(a / 1e3).toFixed(0)}k` : `$${Math.round(a).toLocaleString("en-US")}`;
-  return n < 0 ? `(${s})` : s;
-};
+const fmtM = (v) => moneyShort(v);
 const fmt = (v, unit) => (v == null || !isFinite(v) ? "—" : unit === "$" ? fmtM(v) : unit === "%" ? `${v.toFixed(1)}%` : unit === "x" ? `${v.toFixed(2)}x` : Math.round(v).toLocaleString("en-US"));
 const fmtD = (v, unit) => {
   if (v == null || !isFinite(v)) return "—";

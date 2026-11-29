@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.1.32** (2026-11-29). The version shows next to the Baywise
+Version: **1.1.33** (2026-11-29). The version shows next to the Baywise
 name in the header and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -516,8 +516,8 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31 and 1.1.32; no new connector or skill was used in any of them,
-and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table) and none
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32 and 1.1.33; no new connector or skill was used in any of them,
+and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table; for 1.1.33 the one change to your firm's live data is yours to run, at your request of 11/29: `supabase/model_fund_capital_activity.sql` clears the capital activity rows typed by hand on Model Fund I so the sample's own take their place) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
 connectors. This table is updated with each release.
@@ -1306,6 +1306,23 @@ steps to rebuild the documents are in `docs/sample-deal-docs/README.md`.
   report and distribution proposals) are rebuilt by the load. Only the
   sample's own records are touched: a plan you revised, your own proposal
   or capital activity row, and any figure you changed are left as they are.
+- **Version 17 (1.1.33):** one definition per figure (§7.68). No sample
+  document changed (each was re-made and its text compared). On a firm that
+  already has the sample data, the load rebuilds the sample records that
+  were saved under the old definitions, each only where it is still the
+  sample's own: every sample asset's one plan revision (its WALT target is
+  now weighted by rent), the sample actuals (their lines now add up to NOI
+  to the cent), and each portfolio's original plan, issued report and
+  Portfolio Impact scenario (the gross multiple, and the value of an asset
+  held at cost). Where Model Fund I has no capital activity, one line draw
+  per purchase is added, each the asset's own equity at closing. Three
+  rules of the load changed: a limit you changed on Model Fund I is kept
+  and one you removed stays removed; the steps that add "only where there
+  is none" no longer run again on a fund that has been through this
+  release, so a sample item you removed stays removed; and the removal of
+  superseded sample documents is recorded on its own
+  (`sampleDocsRemovedFor`), so a failed upload no longer causes the
+  documents to be deleted and uploaded again at every open.
 
 **Model Fund I's construction management fee (1.1.27).** The fund's nine
 assets now charge construction management at 1.5% of construction spending
@@ -1489,7 +1506,7 @@ mark:
 
 | Quarter | Value used |
 |---|---|
-| First 6 months: every quarter ending within 6 months of the acquisition date (the acquisition quarter and usually the next), whatever the quarter | Cost = purchase price + capex budget, plus capex entered since. No appraisal is due, and a value entered for these quarters is not used (shown struck through) |
+| First 6 months: every quarter ending within 6 months of the acquisition date (the acquisition quarter and usually the next), whatever the quarter | Cost = purchase price + the capital budget spent by the quarter end (1.1.33, §7.68: lender-funded capex as it is drawn from the holdback), plus capex entered since. No appraisal is due, and a value entered for these quarters is not used (shown struck through) |
 | Q2 and Q4 after that | The independent appraisal you enter or import |
 | Q1 and Q3 after that | Last mark rolled forward + capex entered since |
 | Any later quarter | An entered value overrides the rule |
@@ -3236,11 +3253,13 @@ changes nothing. The Debt tab stays for one asset's loan.
   - rate type (floating, capped, swapped or fixed) with the spread or fixed
     rate;
   - current maturity, fully extended date and extensions left;
-  - DSCR, debt yield and LTV in the current hold year (value from the latest
-    valuation mark, else cost);
+  - DSCR, debt yield and LTV in the current hold year (1.1.33: the value
+    is the asset's valuation, the row Valuations shows; while it is held
+    at cost, price plus capex spent by the date, §7.68);
   - the **next extension test**: DSCR, debt yield and LTV projected at the
-    next maturity against the loan's tests. The tests are the asset's
-    sizing constraints unless covenants are entered.
+    next maturity against the loan's covenants. 1.1.33: the covenants are
+    the loan document's, then the tests switched on in the Debt tab; never
+    the loan-sizing limits (§7.68). A loan with no covenant has no test.
 - **Maturity ladder:** balance maturing each year on current terms, and if
   fully extended.
 - **Rate exposure and caps:** balance and share by rate type, and each cap's
@@ -4600,6 +4619,69 @@ yet and show nothing spent. The joint venture's and separate account's
 assets have no construction file, so their plans keep the figure entered
 (complete, on budget), split across the projects.
 
+### 7.68 One definition per figure (version 1.1.33)
+
+Your decisions of 11/28 on the end-to-end review. Each figure below was
+computed two or three ways, so two screens could disagree. Each now has one
+definition in one place, and `tests/node/screenTieOut1133.test.cjs` compares
+the screens with each other on all three sample portfolios at every test
+run.
+
+| Figure | The one definition | Where it lives | Screens that use it |
+|---|---|---|---|
+| **Occupancy** | Leased SF ÷ rent roll SF, on the leases in effect on the screen's own date: today on live screens, the quarter end in a report. Before the asset is owned (underwriting screens) it is the rent roll as entered. | `lib/leaseHistory.js` `occupancyAt` | Asset Summary, Dashboard, Business Plan, Underwritten vs. Actual, the portfolio and asset quarterly reports |
+| **WALT** | Remaining lease term weighted by **rent**, on the leases in effect on the date. | `lib/leases.js` `leaseAnalytics` | Asset Summary, Leases, Rent Roll, Business Plan (and its targets), asset report |
+| **Cost** | Price plus the capital budget **spent by the date**. Capex the lender funds counts as it is drawn from the holdback (the same months the loan balance grows, §7.6); capex paid by equity was paid in at closing and counts from then. | `lib/calculations.js` `costAt` | Valuations (an asset held at cost), reports, risk report, limits |
+| **Value for LTV** | The asset's valuation on or before the date (the row Valuations shows); while it is held at cost, the cost above. | `lib/fundDebt.js` `valueAt` | Portfolio Debt, the lender's covenant certificate, reports, risk report, limits |
+| **Portfolio LTV** | Total debt ÷ total value (not an average of the assets' LTVs). | `lib/fundDebt.js` `fundLtvPct` | Portfolio Debt, reports |
+| **Loan covenants** | The loan document's covenants first (applied from the loan agreement or term sheet); where it states none for a test, the test switched on in the Debt tab. **Never** the loan-sizing limits. | `lib/covenants.js` `covenantsOf` | Portfolio Debt, the covenant certificate, Dashboard alerts, risk report, Loan Agreement view, the Debt tab's compliance table |
+| **Gross multiple** | The model's own: what the assets pay back (cash flow, a negative year netted, plus sale proceeds) ÷ equity invested at purchase. | `lib/fundPlan.js` `grossMultipleOf` | Portfolio Plan, Portfolio Return, Portfolio Impact, Sell / Hold, Asset Summary total |
+| **Hold year** | Year 1 runs from the purchase date to the day before the first anniversary, and so on. | `lib/fundTimeline.js` `holdYearOn` | Portfolio Debt, risk report, TI funding, break-even occupancy, Underwritten vs. Actual |
+| **Sizing NOI** | The year-1 NOI that sizes the loan is the cash flow's year-1 NOI: each unit's own credit loss, and a fee charged on equity included (the sizing is repeated with the equity it produced, three passes at most). | `lib/calculations.js` `underwrite` | Debt tab, every return |
+| **Realized return of a sale** | On the dates the money moved: equity on the purchase date, each whole year's cash flow at its year end, the part year pro rata and the recorded net proceeds on the sale date. | `lib/dispositions.js` `realizedReturns` | Dispositions → Track Record |
+
+**What changes on screen.**
+- An asset held at cost is carried at price plus capex spent, not price plus
+  the whole budget. Under the loan holdback (1.1.32) the loan balance
+  excludes the undrawn holdback, so the old value overstated NAV by the
+  undrawn amount until the work was done. NAV at cost is now the equity in
+  the asset.
+- With no project list, the whole capital budget counts as spent at closing
+  (the same assumption the loan draws use).
+- The covenant certificate tests only the covenants the loan has. A loan
+  whose document states one covenant has one test.
+- The risk report watches the loan's DSCR covenant; where the loan has
+  none it watches 1.25x (a watch level, not a covenant).
+- Three cost figures are named differently: **Cost (price + capex)** on
+  Valuations and reports, **All-in basis** on Dispositions (with closing
+  costs) and **Total capitalization** on Asset Summary and Underwritten vs.
+  Actual (equity plus the loan).
+
+**Expected downtime (your decision 11).** At each lease rollover the model
+rounds the expected vacant months to whole months (a 60% renewal chance and
+2 months of downtime gives 1 month, not 0.8). This is unchanged.
+
+**Number and date formats (`lib/format.js`).** One set for the screens:
+a blank shows "—"; negative money is in parentheses; money under
+$1,000,000 shows whole dollars and $1.23M from a million up, so $1,500
+reads $1,500 on every screen (it read $1,500, $2k, $1.5k or $0.00M
+depending on the screen). Pages that state everything in $M (Portfolio
+Summary, NAV, GP and Firm Economics, GP Partners) keep $M from $5,000 up.
+Every screen's short-money format now comes from this file. Not yet moved
+(1.1.34): the other copies of whole-dollar, percent and date formats, which
+print the same figures but still differ in how they show a blank.
+
+**Not changed, and worth knowing.**
+- A sold asset's return on Asset Summary and in the portfolio's flows is
+  the annual model's, which books the sale at the end of a whole hold year
+  with the model's own loan payoff. Track Record shows the return on the
+  actual sale date with the recorded proceeds. For the sample sale the two
+  read 22.1% and 21.7%.
+- An asset's IRR on Portfolio Plan uses dated quarterly flows; on Asset
+  Summary it is the annual model's. They differ by a fraction of a point.
+- The Debt tab's LTV by year is a projection on the model's implied value
+  (NOI ÷ cap rate), not on a valuation.
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults, except the asset management fee,
@@ -5173,7 +5255,7 @@ column.
 | Fair value | Calculated, not stored (not in the database) | Gross asset value from an appraisal, internal mark, roll-forward or cost | §7.15 |
 | NAV | Calculated, not stored (not in the database) | Fair value − loan balance + asset cash reserve | §7.15 |
 | TVPI / DPI / RVPI | Calculated, not stored (not in the database) | (Distributions + NAV) ÷ contributions / distributions ÷ contributions / NAV ÷ contributions | §7.15 |
-| Unrealized gain | Calculated, not stored (not in the database) | Fair value − cost (price + capex) | §7.15 |
+| Unrealized gain | Calculated, not stored (not in the database) | Fair value − cost (price + capex spent by the date) | §7.15, §7.68 |
 | Dry powder | Calculated, not stored (not in the database) | Commitments − capital called − sub line outstanding (− untagged purchases) | §7.12 |
 | Uncommitted capital | Calculated, not stored (not in the database) | Dry powder − future capital needs of current deals | §7.12 |
 | Status | Calculated, not stored (not in the database) | Pipeline (acquisition after today), Owned, Sold (exit on or before today) | §7.16 |
@@ -5683,8 +5765,8 @@ Every future release is checked against these:
 | **1.1.29** | New Portfolio Setup and Edit Portfolio for the three portfolio types; the Insurance tab in two sections, property and tenant (your requests, 11/28) | ✅ Released 2026-11-28 (tag `v1.1.29`) |
 | **1.1.30** | Capital projects listed at underwriting and carried into the Asset Business Plan project by project, tied to the underwritten budget; the office / industrial mix by unit (use and office SF), at purchase, target and today (agreed 11/28) | Live |
 | **1.1.31** | Safety patch from the end-to-end review of 1.1.30 (`docs/review-1.1.30/FINDINGS.md`): data safety, security, and wrong figures that needed no decision. Nothing new. One database script, run 11/28 | ✅ Released 2026-11-28 (tag `v1.1.31`) |
-| **1.1.32** | The loan holdback (your rule, 11/28): the loan is the smallest of the sizing tests; lender-funded capex and TI dollars are held back inside it and drawn as the projects are built; a loan term sheet or agreement replaces the base case; sample data version 16 | In review |
-| **1.1.33** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28) | Planned |
+| **1.1.32** | The loan holdback (your rule, 11/28): the loan is the smallest of the sizing tests; lender-funded capex and TI dollars are held back inside it and drawn as the projects are built; a loan term sheet or agreement replaces the base case; sample data version 16 | ✅ Released 2026-11-29 (tag `v1.1.32`) |
+| **1.1.33** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28); the sample income statement and cash files written from the app; sample data version 17 | In review |
 | **1.1.34** | The manual brought up to date, names and wording, dead code and the old save mode removed, the remaining security items; capital projects in the IC memo and the business plan PDF; the plan document trimmed (agreed 11/28) | Planned |
 | **1.1.35** | Pipeline deals belong to no portfolio: every deal shows whichever portfolio is selected, and you choose the portfolio to model a deal in when you pick it for underwriting (your request, 11/29) | Planned |
 | **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals | Done with 1.1.28 |
@@ -5706,6 +5788,23 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.1.33
+
+One definition for each figure that two screens showed differently, from your eleven decisions of 11/28, and a test that compares the screens with each other. No database change is needed for the release. Sample data version 17 loads by itself. One optional script, at your request of 11/29.
+
+- **One definition each (§7.68):** occupancy (leases in effect on the screen's own date), WALT (by rent), LTV (the latest valuation, else price plus capex spent, on every screen and on the lender's certificate), loan covenants (the loan document, then the Debt tab, never the sizing limits), the gross multiple (the model's own), the hold year, and the year-1 NOI that sizes the loan (the cash flow's own).
+- **An asset held at cost** is carried at price plus capex spent by the date, not the whole budget. This follows from the loan holdback: the loan balance leaves out the undrawn holdback, so the value has to leave out the unspent capex.
+- **A realized sale's return** is measured on the sale date. The same sale used to read 158% sold after 1.48 years and 64% after 1.51, because the hold was rounded to whole years.
+- **Three cost figures, three names:** Cost (price + capex), All-in basis, Total capitalization.
+- **The screen-to-screen tie-out test** (`tests/node/screenTieOut1133.test.cjs`, 170 checks) compares Reports, Valuations, Portfolio Debt, the covenant certificate, Asset Summary, the Business Plan, Underwritten vs. Actual, the risk report and Portfolio Plan on all three sample portfolios. It runs with every test run.
+- **Sample files written from the app.** The sample income statement is each asset's own sample actuals, month by month, and the sample cash file is the app's projected cash for each asset held at 9/30/2026 (it was written by hand). The sample actuals' lines now add up to NOI to the cent.
+- **Sample data version 17.** No sample document changed. Sample records saved under the old definitions are rebuilt where they are still the sample's own; what you entered is left alone.
+- **The sample load, three fixes.** A limit you changed on Model Fund I is kept, and a sample item you removed stays removed (from the next release on). A failed upload no longer causes the sample documents to be deleted and uploaded again at every open: this was reproduced in a browser test against 1.1.32 (14 documents deleted and re-uploaded) and is fixed.
+- **One set of number and date formats** (`lib/format.js`): $1,500 reads $1,500 on every screen. Six helper copies with real bugs were fixed (a negative shown as "$-1,234", a blank date shown as "undefined/undefined/0", a month added to January 31 landing on March 3).
+- **Tests for maths that had none:** the Underwriter tab against the full model, cash yield, the sell and refinance branches of Sell / Hold, the NAV trend, the risk report's LTV flag, a loan at 0%, and blank or zero inputs.
+- **Model Fund I's capital activity (your request, 11/29).** The eight rows on your firm's data were typed by hand in round amounts and stopped tying when 1.1.32 changed the loans. `supabase/model_fund_capital_activity.sql` clears them (you run it); the version 17 load then adds the sample's own rows, one line draw per purchase at each asset's equity.
+- **Found and not fixed here (finding H8, for 1.1.34):** when the live rate feed answers, a default screening copy is added to an asset that has none and counted as an unsaved change.
 
 ### What's in 1.1.32
 

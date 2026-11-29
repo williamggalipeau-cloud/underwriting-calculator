@@ -21,7 +21,7 @@ import FundDebt from "@/components/FundDebt";
 import PropertyMgmt from "@/components/PropertyMgmt";
 import MarketData from "@/components/MarketData";
 import { importConstruction, parseInvoices, parseJobs } from "@/lib/construction";
-import { addSamplePlans } from "@/lib/samplePlans";
+import { addSamplePlans, samplePlanFor } from "@/lib/samplePlans";
 import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { addSampleCredit, mergeCreditUpdate } from "@/lib/sampleCredit";
@@ -83,7 +83,7 @@ import { sampleFundData, samplePipelineCandidate, withSampleBenchmarks, SAMPLE_I
 import { isSampleVentureDeal, sampleVenturesToAdd, withSampleMoveOut, withSampleSetupTerms, withSampleVentureFacts, SAMPLE_VENTURE_NAMES } from "@/lib/sampleVentures";
 import { withSampleTenantInsurance } from "@/lib/sampleTenantInsurance";
 import { sampleVentureFundData, sampleVenturePlan, sampleVenturesFull, withSampleVentureData } from "@/lib/sampleVentureData";
-import { refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
+import { refreshSampleActuals, refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
 import { buildSampleDeals, currentSampleDate, currentSampleHold, sampleUnitCount, snapshotDeal, withSizingConstraints, SAMPLE_FUND_NAME, OLD_SAMPLE_FUND_NAME, SAMPLE_FUND_COMMITMENTS, SAMPLE_FUND_FEE_TERMS, SAMPLE_DATA_VERSION, withSampleCmFeeBasis } from "@/lib/samplePortfolio";
 import { DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { anchorCurveToLive, fetchNyFedRates } from "@/lib/nyfed";
@@ -1657,12 +1657,19 @@ export default function Home() {
       // a property manager. Only empty fields are filled: nothing the user
       // entered is replaced.
       const fromVersion = terms.sampleDataVersion ?? 0;
+      // 1.1.33 (finding C3): a sample item the person removed or cleared stays that way. The steps below that add
+      // "only where there is none" ran at every release, so a removed sample limit, sale, research item, insurance
+      // record, Property Management section or prospect came back each time. They now run only on a fund that has
+      // not been through this release (version 17); a later release gates its own new step on its own version.
+      const SAMPLE_LIMITS_SINCE = 17, firstPass = fromVersion < 17;
       const withDocs = (d) => {
+        if (!firstPass) return d; // 1.1.33: the steps below have run on this fund; a later release puts its own step, gated on its own version, above this line
         // 1.1.27: the joint venture's and separate account's assets: building and site facts (only where none) and the tenant that moved out (only where the asset has no move-out).
         if (isSampleVentureDeal(d.id)) {
           let v = withSampleVentureData(withSampleMoveOut(withSampleVentureFacts(d.inputs, d.id), d.id), d.id, { todayISO });
           // 1.1.32 (version 16): the loan holdback changed the loan. The sample sale's loan payoff and the one sample plan revision are rebuilt from the model as it is now; a plan a person has revised is left alone.
-          if (fromVersion < 16) { v = refreshSampleClosedSale(v, d.id); v = refreshSamplePlan(v, sampleVenturePlan(v, d.id, { todayISO })); }
+          // 1.1.33 (version 17): and again, for the plan's WALT target (now weighted by rent).
+          if (fromVersion < 17) { v = refreshSampleClosedSale(v, d.id); v = refreshSamplePlan(v, sampleVenturePlan(v, d.id, { todayISO })); }
           return v === d.inputs ? d : { ...d, inputs: v };
         } // 1.1.28: and the business plan, leasing, tenant credit story and Property Management rows, each only where the asset has none
         if (!d.id.startsWith("sample-deal-")) return d;
@@ -1679,6 +1686,10 @@ export default function Home() {
         inp = withSampleResearchExtra(inp, d.id, { valuations: applySampleDocMarks(latestData.current?.valuations ?? cur.valuations ?? {}) }); // 1.1.23: research items of the remaining types, each only where the asset does not have it
         inp = withSampleTenantInsurance(inp, d.id); // 1.1.29: when proof of insurance was requested and received, for the tenants with a sample lease (only where the asset has no record for the tenant)
         inp = withSampleCapitalJobs(withSample1130(inp, d.id), d.id); // 1.1.30: the Capex Budget as capital projects (in the plan too), the sample capital jobs their spending is read from (only jobs the asset does not have), and a use and office SF on every unit with mix targets, each only where the asset has none
+        // 1.1.33 (version 17): the one sample plan revision (its WALT target is now weighted by rent) and the sample actuals (lines that add up to the cent), each only where it is still the sample's own.
+        if (fromVersion < 17 && inp.businessPlan && inp.acquisitionDate && inp.acquisitionDate <= todayISO) {
+          try { const fresh = samplePlanFor(inp, { todayISO, seed: Number(d.id.replace(/\D/g, "")) || 1 }); inp = refreshSampleActuals(refreshSamplePlan(inp, fresh), fresh); } catch { /* the plan stays as it is */ }
+        }
         if (!String(inp.propertyManager ?? "").trim() && !inp.propertyManagementFirm) inp = { ...inp, ...samplePropertyManager(Number(d.id.replace("sample-deal-", "")) - 1) };
         const q = d.quick ? withSampleCmFeeBasis(d.quick, d.id) : d.quick; // the asset's screening copy follows, by the same rule
         return inp === d.inputs && q === d.quick ? d : { ...d, inputs: inp, ...(q !== d.quick ? { quick: q } : {}) };
@@ -1687,7 +1698,7 @@ export default function Home() {
       noteAudit("Model Fund I sample data updated automatically (tenant credit, aged rent, sample documents and the terms they state, property managers, legal entities, GP partners)");
       setDeals((prev) => prev.map(withDocs));
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
-      setValuations((prev) => {
+      if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
         for (const id of Object.keys(next)) for (const q of Object.keys(next[id] ?? {})) if (prev[id]?.[q] && prev[id][q].source !== "internal") next[id] = { ...next[id], [q]: prev[id][q] };
         return next;
@@ -1707,7 +1718,17 @@ export default function Home() {
       for (let i = 0; i < 100 && dbSaving.current; i++) await new Promise((r) => setTimeout(r, 200)); // 1.1.31: a save already running is waited for, so this one is not skipped
       await saveRef.current?.();
       const { removeSupersededSampleDocs } = await import("@/lib/sampleDocs");
-      const replaced = (await removeSupersededSampleDocs(l.id, { fromVersion, fundName: SAMPLE_FUND_NAME })).total; // earlier sample documents, sale documents and leases, by their file names
+      // 1.1.33 (finding C4): the removal is recorded on its own. If an upload then fails, the version is not
+      // stamped and the load runs again at the next open; without this record that run removed (and uploaded
+      // again, under new ids) the sample documents the failed run had just added, at every open until it succeeded.
+      const removedFor = terms.sampleDocsRemovedFor ?? 0;
+      const replaced = removedFor >= SAMPLE_DATA_VERSION ? 0 : (await removeSupersededSampleDocs(l.id, { fromVersion, fundName: SAMPLE_FUND_NAME })).total; // earlier sample documents, sale documents and leases, by their file names
+      if (removedFor < SAMPLE_DATA_VERSION) {
+        setFunds((prev) => (prev[SAMPLE_FUND_NAME] ? { ...prev, [SAMPLE_FUND_NAME]: { ...prev[SAMPLE_FUND_NAME], sampleDocsRemovedFor: SAMPLE_DATA_VERSION } } : prev));
+        await new Promise((r) => setTimeout(r, 900));
+        for (let i = 0; i < 100 && dbSaving.current; i++) await new Promise((r) => setTimeout(r, 200));
+        await saveRef.current?.();
+      }
       const { addSampleDocuments, addSampleGpPartners } = await import("@/lib/sampleDocs");
       const docs = await addSampleDocuments({
         workspaceId: l.id, email, deals: allDeals, funds: allFunds,
@@ -1758,17 +1779,18 @@ export default function Home() {
       const cand = samplePipelineCandidate(dealsNow, now.pipeline?.deals);
       const fundRecords = (t) => { try { return sampleFundData(dealsNow, t, { todayISO, valuations: applySampleDocMarks(now.valuations ?? {}), curve: effectiveCurve(baseCurveRef.current, anchorToLive, live), candidates: cand ? [cand] : [], benchmarks: benchmarksNow }); } catch { return {}; } };
       setFunds((prev) => {
-        const t = { ...applyAgreements({ ...DEFAULT_FUND_TERMS, ...(prev[SAMPLE_FUND_NAME] ?? {}), name: SAMPLE_FUND_NAME }, SAMPLE_FUND_NAME, gp), ...sampleFundTermsPatch(prev[SAMPLE_FUND_NAME] ?? {}, { keepExisting: true }), ...((prev[SAMPLE_FUND_NAME]?.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency && sameData(prev[SAMPLE_FUND_NAME]?.delinquency ?? null, terms.delinquency ?? null) ? { delinquency: credit.delinquency } : {}) }; // 1.1.31: the aged receivables only where they are still what they were at the start (a file uploaded during the load is kept)
+        const t = { ...applyAgreements({ ...DEFAULT_FUND_TERMS, ...(prev[SAMPLE_FUND_NAME] ?? {}), name: SAMPLE_FUND_NAME }, SAMPLE_FUND_NAME, gp), ...sampleFundTermsPatch(prev[SAMPLE_FUND_NAME] ?? {}, { keepExisting: true, addMissing: fromVersion < SAMPLE_LIMITS_SINCE }), ...((prev[SAMPLE_FUND_NAME]?.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency && sameData(prev[SAMPLE_FUND_NAME]?.delinquency ?? null, terms.delinquency ?? null) ? { delinquency: credit.delinquency } : {}) }; // 1.1.31: the aged receivables only where they are still what they were at the start (a file uploaded during the load is kept)
         // 1.1.28: the joint venture's and separate account's aged receivables and last quarter's distribution proposal, each only where the portfolio has none.
         // 1.1.29: and what New Portfolio Setup records (the investor, target return, agreement dates and restrictions), each only where the portfolio has none.
         // 1.1.32 (version 16): sample records saved with the old loan figures (capital activity, the original plan and its targets, the issued report, distribution proposals) are rebuilt by the same builders; only the sample's own records, by id or author.
         const ventureCurve = effectiveCurve(baseCurveRef.current, anchorToLive, live);
         const venRecords = Object.fromEntries(SAMPLE_VENTURE_NAMES.filter((n) => prev[n]).map((n) => { try {
           const withNew = { ...withSampleSetupTerms(prev[n], n), ...sampleVentureFundData(n, dealsNow, prev[n], { todayISO, curve: ventureCurve }) };
-          return [n, fromVersion < 16 ? refreshSampleFundRecords(withNew, sampleVentureFundData(n, dealsNow, withoutSampleRecords(prev[n]), { todayISO, curve: ventureCurve })) : withNew];
+          return [n, fromVersion < 17 ? refreshSampleFundRecords(withNew, sampleVentureFundData(n, dealsNow, withoutSampleRecords(prev[n]), { todayISO, curve: ventureCurve })) : withNew];
         } catch { return [n, prev[n]]; } }));
         let mf = { ...t, ...fundRecords(t) };
-        if (fromVersion < 16) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
+        // 1.1.33 (version 17): and for the figures 1.1.33 redefined (the gross multiple, the value of an asset held at cost, occupancy and WALT in the issued report).
+        if (fromVersion < 17) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
         return { ...prev, ...venRecords, [SAMPLE_FUND_NAME]: { ...mf, ...(failed.length ? {} : { sampleDataVersion: SAMPLE_DATA_VERSION }) } };
       });
       setTimeout(() => saveRef.current?.(), 1500); // after the unsaved-changes check has seen the new data

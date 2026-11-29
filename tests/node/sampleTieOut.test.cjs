@@ -258,6 +258,28 @@ for (const l of leaseIndex) {
   ok(amts, "each delinquency scenario is an occupied unit of the fund");
   const cash = parseCSV(fs.readFileSync(Y + "/cash-balances-2026-09.csv", "utf8")).filter((r) => r[1] && r[0] !== "Property Code" && r[0] !== "Total");
   ok(cash.length > 0 && cash.every((r) => dealOf(r[1])), `cash balances: every property is an asset of the fund (${cash.length} rows)`);
+  // 1.1.33 (findings C1, C2): the income statement and cash files are the app's own figures, row by row.
+  {
+    const BP = j(R + "/lib/businessPlan.js"), PL = j(R + "/lib/samplePlans.js"), DIST = j(R + "/lib/distributions.js");
+    const parsed = BP.parseIncomeStatement(parseCSV(fs.readFileSync(Y + "/income-statement-2026.csv", "utf8")));
+    const planned = PL.addSamplePlans(fund.deals, { todayISO: AS_OF });
+    const offIS = []; let nIS = 0;
+    for (const d of fund.deals.filter((x) => x.inputs.acquisitionDate <= AS_OF)) {
+      const app = (planned.updates?.[d.id]?.businessPlan ?? d.inputs.businessPlan)?.actuals ?? {};
+      const file = Object.values(parsed.properties).find((x) => x.name === d.inputs.propertyName)?.months ?? {};
+      if (Object.keys(app).sort().join() !== Object.keys(file).sort().join()) offIS.push(`${d.inputs.propertyName}: months ${Object.keys(file).length} in the file, ${Object.keys(app).length} in the app`);
+      for (const m of Object.keys(app)) { nIS++; for (const k of ["rent", "recoveries", "vacancy", "taxes", "insurance", "utilities", "repairs", "management", "otherOpex", "noi"]) if (!near(file[m]?.[k], app[m][k], 0.005)) { offIS.push(`${d.inputs.propertyName} ${m} ${k}: file ${file[m]?.[k]}, app ${app[m][k]}`); break; } }
+    }
+    ok(nIS > 20 && offIS.length === 0 && parsed.warnings.length === 0, `income statement file: every month of every asset is the app's sample actual, line by line (${nIS} months${offIS.length ? "; " + offIS.slice(0, 3).join("; ") : ""})`);
+    const terms = { ...DEFAULT_FUND_TERMS, ...sampleFundTermsPatch({}), name: "Model Fund I" };
+    const snaps = fund.deals.map((d) => SP.snapshotDeal(d.inputs, d.id));
+    const rep = DIST.parseCashReport(parseCSV(fs.readFileSync(Y + "/cash-balances-2026-09.csv", "utf8")), snaps);
+    const heldQ = snaps.map((d) => DIST.assetDistributable(d, terms, "2026-09-30")).filter((a) => a.status === "held");
+    const offC = heldQ.filter((a) => !near(rep.rows.find((r) => r.dealId === a.id)?.balance, Math.round(a.projected * 100) / 100, 0.005)).map((a) => a.name);
+    ok(rep.unmatched.length === 0 && rep.rows.length === heldQ.length && heldQ.length > 0 && offC.length === 0, `cash balances file: one row per asset held at 9/30/2026, each the app's projected cash (${rep.rows.length} rows${offC.length ? "; off: " + offC.join(", ") : ""})`);
+    const codes = new Set(parseCSV(fs.readFileSync(Y + "/income-statement-2026.csv", "utf8")).map((r) => r[0]).filter((c) => /^mf1-/.test(c)));
+    ok(cash.every((r) => codes.has(r[0]) || !fund.deals.find((d) => d.inputs.propertyName === r[1] && d.inputs.acquisitionDate <= "2026-10-31")), "and the cash file uses the same property codes as the income statement");
+  }
 }
 
 // 11. The automatic load on a firm's saved data (app/page.jsx syncSampleData): the same result, and nothing of the user's is touched.

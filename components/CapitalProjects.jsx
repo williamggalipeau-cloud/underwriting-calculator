@@ -2,10 +2,11 @@
 // 1.1.30: the capital projects of the underwriting, where the Capex Budget
 // field was. The list's total is the Capex Budget the model uses; an asset
 // with no list keeps its single figure, shown as one line that can be split.
+import { money as fmtMoney } from "@/lib/format";
 import { PROJECT_TYPES, blankProject, budgetTies, hasProjects, projectsShown, projectsTotal, setProjects } from "@/lib/capitalProjects";
 
 const inp = "w-full rounded border border-gray-200 bg-white px-1.5 py-1 text-xs";
-const money = (v) => `$${Math.round(Number(v) || 0).toLocaleString("en-US")}`;
+const money = (v) => fmtMoney(Number(v) || 0); // 1.1.33: the shared format
 
 export default function CapitalProjectsEditor({ inputs, onChange }) {
   const listed = hasProjects(inputs);

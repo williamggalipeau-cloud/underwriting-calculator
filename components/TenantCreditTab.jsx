@@ -4,6 +4,7 @@
 // workspace for every tenant, one asset or all (lib/creditReview.js). The risk
 // report's Tenant Credit section is its flagged rows. Credit is reviewed at
 // renewal.
+import { money } from "@/lib/format";
 import InfoNote from "@/components/InfoNote";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import CreditForm from "@/components/CreditForm";
@@ -17,7 +18,7 @@ import { OWN_RATINGS, RESULTS, SCORE_TYPE_SHORT, STATUS_LABEL, creditFilter, cre
 import { todayLocalISO } from "@/lib/today";
 
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
-const fmtM = (n) => (n == null || !isFinite(n) ? "—" : `$${Math.round(n).toLocaleString("en-US")}`);
+const fmtM = (v) => money(v);
 const STATUS_CLS = { weak: "bg-red-100 text-red-800", watch: "bg-amber-100 text-amber-800", missing: "bg-gray-100 text-gray-700", ok: "bg-emerald-50 text-emerald-800" };
 const btn = "rounded border px-2 py-0.5 text-[11px] font-medium";
 

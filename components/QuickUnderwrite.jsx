@@ -1,5 +1,6 @@
 "use client";
 
+import { usDate } from "@/lib/format";
 import { assetSF, breakEvenOccupancy } from "@/lib/assetMetrics";
 import { useMemo, useState } from "react";
 import { capStrikeByYear, quickUnderwrite, quickSensitivity, sofrForYear } from "@/lib/quickUnderwrite";
@@ -9,8 +10,7 @@ import { curveFromFile, curveFromText, PENSFORD_URL } from "@/lib/pensfordImport
 import { todayLocalISO } from "@/lib/today";
 
 function fmtISO(iso) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${m}/${d}/${y}`;
+  return usDate(iso); // 1.1.33: the shared format (a blank date no longer prints "undefined/undefined/0" or throws)
 }
 
 const GROWTH_STEPS = [0, 5, 10, 15, 20, 25, 30, 35];

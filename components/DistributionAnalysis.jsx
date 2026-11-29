@@ -4,6 +4,7 @@
 // Return). Each quarter's distributable cash (asset cash from Yardi or entered,
 // else the model's projected cash), reserves, the LP / GP split per the LPA,
 // yields, the last 4 quarters, proposals and recording a paid distribution.
+import { moneyShort } from "@/lib/format";
 import { useMemo, useRef, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { fundOptionLabel } from "@/lib/fundTypes";
@@ -28,12 +29,7 @@ import { quarterKey } from "@/lib/fundTimeline";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { todayLocalISO } from "@/lib/today";
 
-const fmtM = (n) => {
-  if (n == null || !isFinite(n)) return "—";
-  const a = Math.abs(n);
-  const s = a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : `$${Math.round(a).toLocaleString("en-US")}`;
-  return n < 0 ? `(${s})` : s;
-};
+const fmtM = (v) => moneyShort(v);
 const fmtP = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}%`);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
 const today = () => todayLocalISO();

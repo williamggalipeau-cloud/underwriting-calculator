@@ -1,5 +1,6 @@
 "use client";
 
+import { moneyShort } from "@/lib/format";
 import { useMemo, useRef, useState } from "react";
 import {
   COMP_FIELDS,
@@ -25,7 +26,7 @@ export const DEFAULT_COMPS_STATE = {
 
 const fmt = (n, d = 0) =>
   n == null || !isFinite(n) ? "—" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmtM = (n) => (n == null || !isFinite(n) ? "—" : Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${fmt(n)}`);
+const fmtM = (v) => moneyShort(v);
 const fmtPSF = (n) => (n == null || !isFinite(n) ? "—" : `$${fmt(n, 0)}`);
 const fmtPct = (n, d = 2) => (n == null || !isFinite(n) ? "—" : `${n.toFixed(d)}%`);
 const fmtDate = (iso) => {
