@@ -1,6 +1,7 @@
 "use client";
 
 // Phase M: Pipeline tab (Acquisitions, first). Every deal being watched.
+import { moneyShort } from "@/lib/format";
 import { CONTRACT_DATES } from "@/lib/contractDates";
 import { useMemo, useRef, useState } from "react";
 import { gridFromFile } from "@/lib/comps";
@@ -28,12 +29,7 @@ import { todayLocalISO } from "@/lib/today";
 // Purchase contract dates (11/24); the deal closing is Expected close.
 const PURCHASE_DATES = CONTRACT_DATES.filter(([k]) => k !== "closingDate");
 
-const fmtM = (n) => {
-  if (n == null || !isFinite(n)) return "—";
-  const a = Math.abs(n);
-  const s = a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : `$${Math.round(a).toLocaleString("en-US")}`;
-  return n < 0 ? `-${s}` : s; // 1.1.12: a negative amount shows its sign
-};
+const fmtM = (v) => moneyShort(v);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "");
 const th = "px-2 py-1.5 font-medium";
 const td = "px-2 py-1";

@@ -1,5 +1,6 @@
 "use client";
 
+import { money as fmtMoney } from "@/lib/format";
 import { UnitMixEditor } from "@/components/UnitMix";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { downloadBlob } from "@/lib/fundTerms";
@@ -133,7 +134,7 @@ function TextCell({ value, onChange, placeholder, label }) {
 
 // ─── Summary stats ────────────────────────────────────────────────────────────
 
-const money = (v) => (isFinite(v) ? `$${Math.round(v).toLocaleString()}` : "—");
+const money = (v) => fmtMoney(v); // 1.1.33: the shared format (a negative in parentheses, a blank as a dash)
 const fmtDate = (iso) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "2-digit", timeZone: "UTC" }) : "—");
 
 function SummaryStats({ units, inputs, la }) {

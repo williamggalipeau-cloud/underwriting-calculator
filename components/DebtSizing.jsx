@@ -1,10 +1,11 @@
 "use client";
 
+import { moneyShort } from "@/lib/format";
 import { covenantsOf } from "@/lib/covenants";
 import RateCapSchedule from "@/components/RateCapSchedule";
 
 function fmt(n, decimals = 0) {
-  if (!isFinite(n)) return "—";
+  if (n == null || !isFinite(n)) return "—"; // 1.1.33: a blank no longer throws
   return n.toLocaleString("en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
@@ -21,11 +22,7 @@ function fmtDollar(n, decimals = 0) {
   return `$${fmt(n, decimals)}`;
 }
 
-function fmtM(n) {
-  if (!isFinite(n) || n == null) return "—";
-  if (Math.abs(n) >= 1_000_000) return `$${fmt(n / 1_000_000, 2)}M`;
-  return fmtDollar(n);
-}
+const fmtM = (v) => moneyShort(v);
 
 function StatusBadge({ status, label }) {
   const colors = {

@@ -1,5 +1,6 @@
 "use client";
 
+import { moneyShort } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { underwrite } from "@/lib/calculations";
 import { feeRevenue, feeRevenueXlsx, gpEconomics } from "@/lib/assetFees";
@@ -7,7 +8,7 @@ import { writeXlsx } from "@/lib/xlsx";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 
 function fmt(n, decimals = 0) {
-  if (!isFinite(n)) return "—";
+  if (n == null || !isFinite(n)) return "—"; // 1.1.33: a blank no longer throws
   return n.toLocaleString("en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
@@ -15,11 +16,7 @@ function fmt(n, decimals = 0) {
 }
 function fmtPct(n, d = 1) { return isFinite(n) ? `${fmt(n, d)}%` : "—"; }
 function fmtDollar(n, d = 0) { return isFinite(n) ? `$${fmt(n, d)}` : "—"; }
-function fmtM(n) {
-  if (!isFinite(n)) return "—";
-  if (Math.abs(n) >= 1_000_000) return `$${fmt(n / 1_000_000, 2)}M`;
-  return fmtDollar(n);
-}
+const fmtM = (v) => moneyShort(v);
 
 function tier(val, great, good, ok) {
   if (val >= great) return "great";

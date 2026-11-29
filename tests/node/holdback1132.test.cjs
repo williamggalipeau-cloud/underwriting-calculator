@@ -112,7 +112,7 @@ const eq = { ...base, capexLenderFunded: false };
     if (i.loanAmountActual && (i.loanTerms?.holdbackCapex !== i.capexBudget || i.executedCaps?.[0]?.notional !== i.loanAmountActual)) bad.push(`${i.propertyName}: its loan agreement's holdback or its cap's notional`);
   }
   check(all.length === 13 && bad.length === 0, `all 13 sample assets: the capital budget is held back inside a loan no larger than its tests allow, equity is cost less the loan, and the two loan agreements state the holdback (${bad.slice(0, 3).join("; ")})`);
-  check(SP.SAMPLE_DATA_VERSION === 16, "sample data version 16");
+  check(SP.SAMPLE_DATA_VERSION >= 16, "sample data version 16 or later");
   const ch = require(R + "/lib/sampleTermChanges.json")["16"], dc = require(R + "/lib/sampleDocChanges.json");
   check(ch.some((c) => c[0] === "sample-deal-1" && c[1] === "loanAmountActual" && c[2] === 4980000 && c[3] === 4680000) && ch.every((c) => typeof c[2] !== "object") && dc["16"].includes("airport-flex-loan.pdf") && dc.sales["16"].includes("example-gateway-industrial-park-closing-disp.pdf"), "version 16 lists each restated figure (old and new, one value each) and each rewritten document");
   const loan = JSON.parse(fs.readFileSync(R + "/public/sample-docs/deals/airport-flex-loan.json", "utf8")), fv = (k) => loan.fields.find((x) => x.key === k)?.value;

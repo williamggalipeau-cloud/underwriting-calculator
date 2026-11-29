@@ -4,6 +4,7 @@
 // only since 1.1.8 (Baywise is used inside the firm and doesn't produce
 // official client documents), with an editable letter; issued versions keep
 // their figures frozen. PDF and Excel.
+import { moneyShort } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
@@ -20,12 +21,7 @@ import FundLimits from "@/components/FundLimits";
 import RiskReport from "@/components/RiskReport";
 import { todayLocalISO } from "@/lib/today";
 
-const fmtM = (n) => {
-  if (n == null || !isFinite(n)) return "—";
-  const a = Math.abs(n);
-  const s = a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : `$${Math.round(a).toLocaleString("en-US")}`;
-  return n < 0 ? `(${s})` : s;
-};
+const fmtM = (v) => moneyShort(v);
 const pct = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(1)}%`);
 const x2 = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");

@@ -7,6 +7,7 @@
 // nobody's revenue) and its share of the promote; Revenue Yield is its
 // measure. Each portfolio names its parties (this firm or outside companies);
 // totals count only the portfolios where this firm has the role. Internal.
+import { moneyShort } from "@/lib/format";
 import { useMemo, useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { FUND_TYPES, filterFundsByType } from "@/lib/fundTypes";
@@ -15,7 +16,7 @@ import { firmPartyEconomics, firmRoleLabel, fundGpEconomics, partyXlsx, ryBasisL
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
-const fmtM = (v) => (v == null || !isFinite(v) ? "—" : `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e6).toFixed(2)}M`);
+const fmtM = (v) => moneyShort(v, { wholeM: true });
 const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 const mult = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";

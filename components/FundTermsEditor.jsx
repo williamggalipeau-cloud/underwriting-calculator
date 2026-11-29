@@ -1,5 +1,6 @@
 "use client";
 
+import { usDate } from "@/lib/format";
 import { fundType } from "@/lib/fundTypes";
 import { useEffect, useState } from "react";
 import { FEE_KEYS, FEE_PAYEES, gpPartiesOf, partiesOf, firmRoleLabel } from "@/lib/gpEconomics";
@@ -22,8 +23,7 @@ import { AUTHORITIES, INVESTOR_TYPES, RESTRICTION_KINDS, SOURCE_LABEL, addRestri
 import FundTypeBadge from "@/components/FundTypeBadge";
 
 function fmtDate(iso) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${m}/${d}/${y}`;
+  return usDate(iso); // 1.1.33: the shared format (an empty date printed "undefined/undefined/0"; a missing one threw)
 }
 
 function Num({ label, value, onChange, suffix, prefix, step = 1, min = 0, hint }) {

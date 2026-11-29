@@ -1,6 +1,7 @@
 "use client";
 
 // Phase L: the internal risk report (Reports tab, owners and editors only).
+import { moneyShort } from "@/lib/format";
 import { useEffect, useMemo, useState } from "react";
 import { listDealDocs } from "@/lib/dealDocs";
 import { listLeases } from "@/lib/leaseDocs";
@@ -14,12 +15,7 @@ import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
-const fmtM = (n) => {
-  if (n == null || !isFinite(n)) return "—";
-  const a = Math.abs(n);
-  const s = a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : `$${Math.round(a).toLocaleString("en-US")}`;
-  return n < 0 ? `(${s})` : s;
-};
+const fmtM = (v) => moneyShort(v);
 const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 const usDate = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}/${iso.slice(0, 4)}` : "—");
 const th = "px-2 py-1.5 font-medium";

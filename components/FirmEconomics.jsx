@@ -4,6 +4,7 @@
 // the portfolios where it is both GP and sponsor, counted once (fees, both
 // sides of the promote, profit on its own capital). lib/firmEconomics.js holds
 // the rules. Shown only when the firm is both GP and sponsor somewhere.
+import { moneyShort } from "@/lib/format";
 import InfoNote from "@/components/InfoNote";
 import { useMemo, useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
@@ -13,7 +14,7 @@ import { firmEconomics, firmXlsx } from "@/lib/firmEconomics";
 import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
-const fmtM = (v) => (v == null || !isFinite(v) ? "—" : `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e6).toFixed(2)}M`);
+const fmtM = (v) => moneyShort(v, { wholeM: true });
 const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}%`);
 const mult = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const btn = "rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700";

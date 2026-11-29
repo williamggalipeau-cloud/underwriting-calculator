@@ -1,5 +1,6 @@
 "use client";
 
+import { moneyShort } from "@/lib/format";
 import { useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { FUND_TYPES, filterFundsByType } from "@/lib/fundTypes";
@@ -43,12 +44,7 @@ function fmt(n, decimals = 0) {
 }
 function fmtPct(n, d = 1) { return isFinite(n) && n != null ? `${fmt(n, d)}%` : "—"; }
 function fmtX(n, d = 2) { return isFinite(n) && n != null ? `${fmt(n, d)}x` : "—"; }
-function fmtM(n) {
-  if (!isFinite(n) || n == null) return "—";
-  if (Math.abs(n) >= 1_000_000) return `$${fmt(n / 1_000_000, 2)}M`;
-  if (Math.abs(n) >= 1_000) return `$${fmt(n / 1_000, 1)}k`;
-  return `$${fmt(n)}`;
-}
+const fmtM = (v) => moneyShort(v);
 
 // Group deals by fund name (empty string → "(No Fund)")
 function groupByFund(deals) {

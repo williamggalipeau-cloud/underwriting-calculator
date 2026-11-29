@@ -13,14 +13,10 @@ import { listLeases } from "@/lib/leaseDocs";
 import { leaseSummaryByDeal } from "@/lib/leaseViews";
 import { IcVarianceTable } from "@/components/Documents";
 import { todayLocalISO } from "@/lib/today";
+import { moneyShort } from "@/lib/format";
 
 const fmt = (v, d = 0) => (v == null || !isFinite(v) ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
-const fmtM = (v) => {
-  if (v == null || !isFinite(v)) return "—";
-  const a = Math.abs(v);
-  const s = a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : a >= 1e3 ? `$${(a / 1e3).toFixed(0)}k` : `$${fmt(a)}`;
-  return v < 0 ? `(${s})` : s;
-};
+const fmtM = (v) => moneyShort(v);
 const fmtPct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 const fmtX = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const fmtDate = (iso) => {
