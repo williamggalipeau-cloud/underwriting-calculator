@@ -110,7 +110,7 @@ for (const [name, terms] of Object.entries(v.funds)) {
   check(f("amount") === usd(sd.amount) && f("to_partner") === usd(sd.lp) && f("to_sponsor") === usd(sd.gp) && f("promote") === "$0" && f("distribution_date") === "July 15, 2026", `the distribution notice states the same amounts (${f("to_partner")} to the partner, ${f("to_sponsor")} to the sponsor side)`);
   const SDOC = j(R + "/lib/sampleDocs.js"), CH = require(R + "/lib/sampleDocChanges.json");
   const stored = [{ id: "n", deal_id: "sample-jv-1", title: "[sale:sample-jv-1-sale-1] Distribution notice: example-gateway-industrial-park-distribution-notice.pdf", abstract: { app: { made_with: "Sample (fictional)" } }, files: [{ name: "example-gateway-industrial-park-distribution-notice.pdf" }] }, { id: "c", deal_id: "sample-jv-1", title: "[sale:sample-jv-1-sale-1] Closing statement: example-gateway-industrial-park-closing-disp.pdf", abstract: { app: { made_with: "Sample (fictional)" } }, files: [{ name: "example-gateway-industrial-park-closing-disp.pdf" }] }];
-  check(SDOC.supersededSampleSaleDocs(stored, CH, { fromVersion: 12 }).map((x) => x.id).join() === "n" && SDOC.supersededSampleSaleDocs(stored, CH, { fromVersion: 13 }).length === 0, "a firm that already has the earlier notice gets it replaced; the closing statement is left");
+  check(SDOC.supersededSampleSaleDocs(stored, CH, { fromVersion: 12 }).map((x) => x.id).sort().join() === "c,n" && SDOC.supersededSampleSaleDocs(stored, CH, { fromVersion: 16 }).length === 0, "a firm that has the earlier notice and closing statement gets both replaced (1.1.32 restates the loan payoff); a firm at the latest version keeps its own");
 }
 
 // ── The load: only where missing, only its own fields ──
@@ -130,7 +130,7 @@ for (const [name, terms] of Object.entries(v.funds)) {
   check(Object.keys(VD.sampleVentureFundData(V.SAMPLE_JV_NAME, deals, have, { todayISO: T })).length === 0, "a portfolio that has aged receivables and a proposal keeps its own");
   const full = VD.sampleVenturesFull({ deals: [], funds: {}, valuations: {}, gp: null, pipeline: [] }, { baseInputs: DEFAULT_INPUTS, todayISO: T }, V.sampleVenturesToAdd);
   check(full.deals.filter((d) => V.isSampleVentureDeal(d.id)).every((d) => d.inputs.businessPlan?.revisions?.length === 1) && Object.values(full.funds).every((t) => t.distributions?.proposals?.filter((x) => x.status === "proposed").length === 1 && Object.keys(t.delinquency?.months ?? {}).length === 2), "a firm that has neither portfolio gets them with all of this data");
-  check(SP.SAMPLE_DATA_VERSION === 15, "the sample data version is 15 (1.1.30 raised it)");
+  check(SP.SAMPLE_DATA_VERSION === 16, "the sample data version is 16 (1.1.32 raised it)");
 }
 
 console.log(`ventures1128: ${pass} passed, ${fail} failed`);

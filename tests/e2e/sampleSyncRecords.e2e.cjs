@@ -147,7 +147,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
       const ven = rows.filter((r) => r.kind === "deal" && /^sample-(deal|jv|sma)-\d+$/.test(r.key)).map((r) => r.data?.inputs ?? r.data).filter((i) => i.sampleVenture);
       check(ven.length === 4 && ven.every((i) => sum(i.uwBaseline?.inputs?.capitalProjects ?? [], (x) => x.budget) === i.uwBaseline?.inputs?.capexBudget && (i.uwBaseline?.inputs?.units ?? []).every((u) => u.use)), "1.1.30 saved: the joint venture's and separate account's closing models hold the projects and the unit mix too");
     }
-  check(fund?.data?.sampleDataVersion === 15 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
+  check(fund?.data?.sampleDataVersion === 16 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
   {
     // 1.1.22: the fund-level sample records, in the saved fund record.
     const fd = fund?.data ?? {};

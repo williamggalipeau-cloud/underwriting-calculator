@@ -52,6 +52,10 @@
   ],
   "13": [
    "example-gateway-industrial-park-distribution-notice.pdf"
+  ],
+  "16": [
+   "example-gateway-industrial-park-closing-disp.pdf",
+   "example-gateway-industrial-park-distribution-notice.pdf"
   ]
  },
  "leases": {
@@ -69,5 +73,20 @@
    "10-lakeshore-north-texas-fleet.pdf",
    "10a-lakeshore-north-texas-fleet-first-amendment.pdf"
   ]
- }
+ },
+ "16": [
+  "airport-flex-cap-2026.pdf",
+  "airport-flex-closing-acq.pdf",
+  "airport-flex-ic-memo.pdf",
+  "airport-flex-ic-presentation.pdf",
+  "airport-flex-lender-appraisal.pdf",
+  "airport-flex-loan-term-sheet.pdf",
+  "airport-flex-loan.pdf",
+  "airport-flex-snda-evergreen-food-distributors.pdf",
+  "airport-flex-snda-ironwood-electrical-contractors.pdf",
+  "route9-cap-2026.pdf",
+  "route9-loan.pdf",
+  "route9-snda-pinnacle-electronics.pdf",
+  "route9-snda-sagebrush-landscape-supply.pdf"
+ ]
 }
