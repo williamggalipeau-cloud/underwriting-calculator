@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.1.33** (2026-11-29). The version shows next to the Baywise
+Version: **1.1.34** (2026-11-29). The version shows next to the Baywise
 name in the header and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -565,7 +565,7 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32 and 1.1.33; no new connector or skill was used in any of them,
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33 and 1.1.34; no new connector or skill was used in any of them,
 and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table; for 1.1.33 the one change to your firm's live data is yours to run, at your request of 11/29: `supabase/model_fund_capital_activity.sql` clears the capital activity rows typed by hand on Model Fund I so the sample's own take their place) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
@@ -593,6 +593,13 @@ session record on 11/27.
 
 - **web-fetch** — used to read the Pensford pages while working out how to
   get the forward curve and cap prices.
+- **general-purpose (1.1.34)** — one helper agent corrected this manual
+  against the code (the twelve items of §G in the review of 1.1.30). It
+  edited this file only; Claude checked its report and fixed the wording
+  slips it found in the app. For 1.1.34 the live database was only read
+  (eight read-only queries, to confirm version 17 and Model Fund I's capital
+  activity after 1.1.33). The release has one script for you to run,
+  `supabase/release_1_1_34.sql` (§12.2).
 - **general-purpose** — helper agents given a self-contained job: the code
   review behind 1.1.12, parts of the sample-document rewrite in 1.1.13, and
   the seven read-only reviewers of the end-to-end review of 1.1.30
@@ -940,7 +947,8 @@ underwriting-calculator/
 │   ├── dispositions_doc_types.sql, acquisition_doc_types.sql, portfolio_doc_types.sql  More document types
 │   ├── release_1_1_15.sql    1.1.15: every member reads documents; a save can't replace a new record
 │   ├── release_1_1_31.sql    1.1.31: confirmed-email invites; a firm can't be deleted; old save refused
-│   └── model_fund_capital_activity.sql  One-off (11/29): clears hand-typed capital activity on Model Fund I
+│   ├── model_fund_capital_activity.sql  One-off (11/29): clears hand-typed capital activity on Model Fund I
+│   └── release_1_1_34.sql    1.1.34: the database's own change-log line per save; a changed credit row re-checked
 ├── scripts/                  Generators for the fictional sample material (run by hand; not part of the site)
 │   ├── sample-deal-docs/     export_fund.cjs (Model Fund I as the app builds it → fund.json), deal_docs.py,
 │   │                         disposition_docs.py, more_docs.cjs, asset_facts.cjs, pm_docs.cjs, research_docs.cjs,
@@ -1943,6 +1951,17 @@ the table with:
 **Export to Excel** writes every row plus the total.
 
 ### 7.17 Change log (`lib/audit.js`)
+
+**The database's own lines (1.1.34).** Once `supabase/release_1_1_34.sql`
+has been run, the database itself writes one line for every record that is
+created, changed, deleted or restored (area **Saved record**, note "Recorded
+by the database"). The app's field-by-field lines are sent by the browser
+with each save; someone going around the app could leave them out or make
+them up. The database's own line cannot be left out or altered, so it shows
+that a save happened, who made it and when, whatever came with it. The
+Change log leaves these lines out of the list unless **Show the database's
+own lines** is ticked (the box shows how many there are), since an ordinary
+save already has its field-by-field lines.
 
 **How changes are detected.** A moment after each edit (a fraction of a
 second; this is the change log noticing the edit, not the save to the
@@ -3371,7 +3390,12 @@ loaded; the only thing it saves is which actions were marked done.
    entered, a milestone done, a job completed, a sale closed).
 2. **Upcoming Events:** critical action and milestone dates by month: the
    next three months by default, **Show all** for a year ahead, and **Show
-   the past 12 months** for history (user, 11/24). It covers lease expirations (rent roll) and the
+   the past 12 months** for history (user, 11/24). **Since 1.1.34 (your
+   request, 11/29)** only the first month in the list is open. Each later
+   month in the three-month view shows its name and how many events it
+   holds, with a button under it (**Show December 2026 (7)**) that opens
+   that month only; the button then reads **Hide December 2026**. Show all
+   and the past 12 months list every month open, as before. It covers lease expirations (rent roll) and the
    lease abstracts' critical dates (signed in), loan maturities, extension
    notices (the loan's notice period, **Ext. Notice** on Debt; 60 days when
    not set), quarterly covenant tests, rate caps expiring (one line, saying
@@ -4852,7 +4876,11 @@ month, a number of months and an expected return.
 
 **The Capital plan in the Asset Business Plan.** A new plan (revision 1)
 carries the projects one by one. Columns: Project, Type, Source, Scope,
-Budget, Spent, Remaining, Start, End, Status, Expected return.
+Budget, Spent, Remaining, Start, End, Status, Expected return. **Since
+1.1.34 the business plan PDF prints the same table** (`capitalPdfTable` in
+`lib/capitalProjects.js`): the same rows, "(invoices)" beside a spent figure
+read from the construction invoices, a total row, and the tie-out sentence
+under it. Before, the PDF printed the plan's own rows with spent as typed.
 
 - **Source** is **Underwriting** for a project from the list and
   **Unbudgeted** for one added afterwards (with Add project, or from a
@@ -5933,8 +5961,8 @@ and nothing is saved; nothing is ever saved in the browser.
    For each one, go to **SQL Editor → + New query**, paste the whole file
    and click **Run**. You should see "Success. No rows returned" (the last
    script shows rows). Run them in this order. Every one is safe to run
-   again. Scripts 1 to 13 have been run on the firm's project; script 14 is
-   for you to run for 1.1.33.
+   again. Scripts 1 to 14 have been run on the firm's project (you ran 14
+   on 11/29); script 15 is for you to run for 1.1.34.
    - "Syntax error at end of input, LINE 0" means the editor was empty or
      only highlighted text was run. Paste again with nothing selected.
 
@@ -5954,6 +5982,7 @@ and nothing is saved; nothing is ever saved in the browser.
    | 12 | `release_1_1_15.sql` | Every member reads every deal document; a save with no version can't replace a record that exists. `firm_records.sql` now holds the same save rule | One-off for 1.1.15 |
    | 13 | `release_1_1_31.sql` | An invite needs a confirmed email; the rule that let an owner delete the whole firm is removed; the old one-file save refuses a firm that is archived or saved record by record. `setup.sql` and `leases.sql` now hold the same final state | One-off for 1.1.31 (run 11/28) |
    | 14 | `model_fund_capital_activity.sql` | Clears the capital activity typed by hand on the sample portfolio Model Fund I, so the sample's own rows take their place. It touches nothing else. Close Baywise in every tab before running it | One-off for 1.1.33 (11/29) |
+   | 15 | `release_1_1_34.sql` | The database writes its own change-log line for every saved record (§7.17); changing a tenant credit file's row re-checks that its lease belongs to the same firm. `tenant_credit.sql` now holds the same credit rule. No data is read, changed or removed | One-off for 1.1.34 (to run) |
 
    Also check, under **Authentication → Sign In / Providers**, that
    **Confirm email** is on and **Allow new users to sign up** is off.
@@ -6219,9 +6248,10 @@ putting that back would lose everything since.
 
    It should report one row updated. Zero rows means the deal id or the
    version number didn't match; nothing was changed.
-4. **Note it in the change log,** because a change made in the SQL Editor is
-   not logged by itself (the row will show no user, since the SQL Editor is
-   not a signed-in person):
+4. **Note it in the change log.** Once `release_1_1_34.sql` has been run the
+   database writes its own line for the change (area Saved record), but that
+   line says only that the record changed. Add the reason (the row will show
+   no user, since the SQL Editor is not a signed-in person):
 
    ```sql
    insert into audit_log (workspace_id, area, item, field, note)
@@ -6332,7 +6362,7 @@ Every future release is checked against these:
 | **1.1.31** | Safety patch from the end-to-end review of 1.1.30 (`docs/review-1.1.30/FINDINGS.md`): data safety, security, and wrong figures that needed no decision. Nothing new. One database script, run 11/28 | ✅ Released 2026-11-28 (tag `v1.1.31`) |
 | **1.1.32** | The loan holdback (your rule, 11/28): the loan is the smallest of the sizing tests; lender-funded capex and TI dollars are held back inside it and drawn as the projects are built; a loan term sheet or agreement replaces the base case; sample data version 16 | ✅ Released 2026-11-29 (tag `v1.1.32`) |
 | **1.1.33** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28); the sample income statement and cash files written from the app; sample data version 17 | In review |
-| **1.1.34** | The manual brought up to date, names and wording, dead code and the old save mode removed, the remaining security items; capital projects in the IC memo and the business plan PDF; the plan document trimmed (agreed 11/28) | Planned |
+| **1.1.34** | The manual corrected against the app (twelve items); one name for each screen and plainer words; Home's Upcoming Events shows the first month open; the screening-copy bug; dead code removed; the remaining security items (the database's own change-log line, with a script to run); the business plan PDF prints the screen's capital plan; one date format, one number reader and one month count; the plan document's shipped detail moved to an archive. **Not in it:** removing the old save mode (it is used by 50 of the 56 browser test suites, so it gets a patch of its own) and the capital projects in the sample IC memo | In review |
 | **1.1.35** | Pipeline deals belong to no portfolio: every deal shows whichever portfolio is selected, and you choose the portfolio to model a deal in when you pick it for underwriting (your request, 11/29) | Planned |
 | **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals | Done with 1.1.28 |
 | **1.2** | Workflow: approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; and, by your decision of 11/28: IC Memos tabs in Acquisitions and Dispositions, a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and locking a sold asset from further editing | Planned |
@@ -6353,6 +6383,31 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.1.34
+
+The tidy-up from the end-to-end review of 1.1.30: the manual, names, dead code and the last security items, plus the change you asked for on Home. No figure in the model changes. One database script to run: `supabase/release_1_1_34.sql`.
+
+- **Home's Upcoming Events is shorter (your request, 11/29).** The first month is open. Each later month in the three-month view is one line with its count and a button to open it (§7.42).
+- **This manual, corrected against the app (review items G1 to G12).** The worked example (§8) is recomputed from the real defaults; the navigation, the Sample data menu (14 actions) and the database buttons are described as they are; where your firm's data is stored and how to restore a record are rewritten for record-by-record saving (§11, §12.6); all 15 database scripts are listed in run order (§12.2); the save timing reads 2 minutes everywhere; the roadmap has its missing rows; "workspace" is "your firm's data" except where it is a database name.
+- **One name per screen (D9) and plainer words (D16).** "Rent Roll" (the screen said Unit Lease Roll), "Open in Underwriter", "Home" (not Dashboard), "Portfolio limits" under Reports (not a screen called Portfolio Limits, and not "Fund limits" for a joint venture). "Valuation" instead of "mark", "Risk indicators" instead of "KRI", "Concentration index (HHI)" explained where it shows, pipeline stages by their names (LOI, Under contract), and the asset count reads "18 assets · 3 saved snapshots".
+- **A bug found on 11/29 (H8).** When the live interest-rate feed answered, every asset with no screening copy was given a default one (with a made-up $10,000,000 price) and that counted as an unsaved change, so the unsaved-changes box could come straight back after Discard. The rate curve is now put only on a deal that has a screening copy.
+- **Security, the remaining items.**
+  - **The change log cannot be bypassed (F4).** With `release_1_1_34.sql` run, the database writes its own line for every saved record. The Change log hides those lines unless you tick **Show the database's own lines** (§7.17).
+  - **Tenant credit (F5).** Changing a credit file's row re-checks that its lease belongs to your firm.
+  - **The validation tick (F6)** now reads "Marked validated by the Claude session": Baywise shows what the session said and has not checked it itself. Figures still enter the model only field by field with your tick.
+  - **Forward rates (F9).** When the rates come through a public relay site rather than from CME directly, the screen says so and asks you to check them.
+  - **CSV export (F9).** A portfolio name that starts with = + - or @ can no longer open as a formula in Excel.
+  - **Libraries (F9).** Next.js 16.4.6 and the build-time fixes. The PDF library's next major version is still to do, with the PDF tests.
+  - **No database script names a firm.** The one-time migration that did was taken out of `firm_records.sql` (it ran on 11/23).
+- **The business plan PDF** prints the Capital plan as the screen shows it: each project's source (Underwriting or Unbudgeted), spent from the construction invoices, remaining, status, a total row and the tie-out to the underwritten budget (§7.67). It used to print the plan's own rows with the spent figure as typed.
+- **One helper each (the rest of H1).** One date format on the screens (23 copies; a malformed date is blank, never "NaN/NaN"), one reader for typed or pasted numbers ("(1,234)" is negative in every import; six readers dropped it), one way to add years (Feb 29 plus a year is Feb 28), and the two month counts named once: months held (days over the average month, for the loan balance and holdback draws) and calendar months between two dates.
+- **Dead code removed (H6):** one unused screen, 19 unused functions, five leftover image files and one old script.
+- **The plan document** keeps what is live and what is next; what was decided and built in releases 1.1.6 to 1.1.30 moved, unchanged, to `docs/DEAL_DOCUMENTS_PLAN_ARCHIVE.md`.
+- **Not in this patch, and why.**
+  - **Removing the old one-file save mode (H4, H7).** Your firm cannot reach it, but 50 of the 56 browser test suites still run on it (the review counted 26). Removing it means moving all 50 to record-by-record saving, which touches how every test saves. That is a patch of its own, with its own test run, not something to bundle with a wording release.
+  - **Capital projects in the sample IC memo.** Adding the list to that one fictional document would make the release reload sample documents on your firm's data, for one paragraph. Left for your word.
+- **Tests:** a new suite for this release (94 checks), the Upcoming Events checks in the Home browser suite, and the updated wording wherever a test reads it.
 
 ### What's in 1.1.33
 
