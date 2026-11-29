@@ -79,7 +79,7 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
         <Stat label="Value" value={fmtM(v.end)} sub={`${v.basis}${v.impliedCap != null ? ` · ${pct(v.impliedCap)} cap` : ""}`} />
         <Stat label="Change in quarter" value={v.change != null ? fmtM(v.change) : "—"} sub={v.changePct != null ? pct(v.changePct) : "first quarter"} />
         <Stat label="Unrealized gain" value={fmtM(v.unrealized)} sub={`cost ${fmtM(v.cost)}`} />
-        <Stat label="Equity IRR to date" value={r.returns.irr != null ? pct(r.returns.irr) : "n/m"} sub="at the mark" />
+        <Stat label="Equity IRR to date" value={r.returns.irr != null ? pct(r.returns.irr) : "n/m"} sub="at the valuation" />
         <Stat label="Equity multiple" value={x2(r.returns.tvpi)} />
         <Stat label="Occupancy" value={pct(o.occupancy)} sub={o.occupancyTarget != null ? `plan ${pct(o.occupancyTarget)}` : ""} />
       </div>

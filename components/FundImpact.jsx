@@ -104,8 +104,8 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
           </div>
           <div className="space-y-3">
             <div className="rounded-xl border border-gray-200 p-3 text-xs" data-testid="impact-tab-limits">
-              <h4 className="mb-1 font-semibold text-gray-800">Fund limits</h4>
-              {res.limits.length === 0 ? <p className="text-gray-500">No limits set (Reports → Fund limits).</p> : (
+              <h4 className="mb-1 font-semibold text-gray-800">Portfolio limits</h4>
+              {res.limits.length === 0 ? <p className="text-gray-500">No limits set (Reports → Portfolio limits).</p> : (
                 <ul className="space-y-0.5">{res.limits.map((l) => <li key={`${l.source}-${l.key}`} className={l.newBreach ? "font-semibold text-red-700" : l.status === "breached" ? "text-red-600" : l.status === "near" ? "text-amber-700" : "text-gray-700"}>{l.label}: {l.before?.actual != null ? l.before.actual.toFixed(1) : "—"} → {l.actual != null ? l.actual.toFixed(1) : "—"} (limit {String(l.limit)}){l.newBreach ? " · new breach" : ""}</li>)}</ul>
               )}
             </div>

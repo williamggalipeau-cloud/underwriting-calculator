@@ -83,7 +83,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.openTab(p, /^Rent Roll/);
   await p.waitForTimeout(800);
   t = await main.innerText();
-  check(/2 open/.test(t), `asset list scoped: ${(t.match(/\d+ open[^\n]*/) || [""])[0]}`);
+  check(/2 assets in /.test(t), `asset list scoped: ${(t.match(/\d+ assets?[^\n]*/) || [""])[0]}`);
   check(saves === savesBefore, "choosing a fund changes no data (nothing saved)");
   check(metaPuts.some((d) => d.data?.working_on === JV), "remembered on the person's sign-in (user metadata)");
 

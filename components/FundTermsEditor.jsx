@@ -506,7 +506,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
           {step === "restrictions" && (
             <section className="space-y-3" data-testid="restrictions">
               <h3 className="text-sm font-semibold text-gray-900">{isFund ? "Investment limits and restrictions" : "Restrictions"}</h3>
-              <p className="text-[11px] text-gray-500">From the {W.docLong} (Document step: Use each one), or added here. The ones Baywise can measure show actual against limit on Portfolio Limits; the rest are listed for reference.</p>
+              <p className="text-[11px] text-gray-500">From the {W.docLong} (Document step: Use each one), or added here. The ones Baywise can measure show actual against limit under Reports (Portfolio limits); the rest are listed for reference.</p>
               {restrictionsOf(t).length > 0 && (
                 <table className="w-full text-sm" data-testid="restriction-table">
                   <thead><tr className="text-left text-[10px] uppercase tracking-wide text-gray-500"><th className="py-1">Restriction</th><th>Limit</th><th>Clause</th><th>Checked</th><th /></tr></thead>
@@ -679,7 +679,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                 <Num label="Spread over SOFR" suffix="%" step={0.05} value={t.subLineSpreadPct} onChange={set("subLineSpreadPct")} hint="30-day average SOFR" />
                 <Num label="Unused fee" suffix="%/yr" step={0.05} value={t.subLineUnusedFeePct} onChange={set("subLineUnusedFeePct")} />
                 <Num label="Max days outstanding" suffix="days" step={30} value={t.subLineMaxDays} onChange={set("subLineMaxDays")} hint="Then repaid by an LP call" />
-                <label className="flex flex-col gap-0.5 text-xs text-gray-600">Facility maturity<input aria-label="Sub line maturity" type="date" value={t.subLineMaturity ?? ""} onChange={(e) => set("subLineMaturity")(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm" /><span className="text-[11px] text-gray-500">Shown on the Dashboard&apos;s Calendar</span></label>
+                <label className="flex flex-col gap-0.5 text-xs text-gray-600">Facility maturity<input aria-label="Sub line maturity" type="date" value={t.subLineMaturity ?? ""} onChange={(e) => set("subLineMaturity")(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm" /><span className="text-[11px] text-gray-500">Shown on Home&apos;s Upcoming Events</span></label>
               </div>
             )}
           </section>}

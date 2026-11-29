@@ -41,10 +41,10 @@ export default function FundLimits({ fundName, terms, deals, values, lineBalance
     <div className="space-y-3 rounded-xl border border-gray-200 p-3" data-testid="fund-limits">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-gray-800">Fund limits · actual vs. limit</h3>
+          <h3 className="text-sm font-semibold text-gray-800">Portfolio limits · actual vs. limit</h3>
           <p className="text-xs text-gray-500">Limits from the LPA / PPM (apply them on the Documents tab) and internal limits. Near = at 90% of the limit or more.{rows.length ? ` ${counts.breached ?? 0} breached, ${counts.near ?? 0} near, ${counts.within ?? 0} within, ${counts.review ?? 0} to review.` : ""}</p>
         </div>
-        {rows.length > 0 && <button type="button" onClick={() => downloadBlob(writeXlsx(limitsXlsx(fundName, rows), { sheetName: "Fund limits", title: `Baywise · ${fundName} fund limits` }), `${safeFileName(fundName)}-fund-limits.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700">Excel</button>}
+        {rows.length > 0 && <button type="button" onClick={() => downloadBlob(writeXlsx(limitsXlsx(fundName, rows), { sheetName: "Portfolio limits", title: `Baywise · ${fundName} fund limits` }), `${safeFileName(fundName)}-fund-limits.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700">Excel</button>}
       </div>
       {rows.length === 0 ? (
         <p className="text-xs text-gray-500" data-testid="no-limits">No limits yet. Upload the fund&apos;s LPA or PPM on the Documents tab and use its investment limits, or add an internal limit below.</p>

@@ -315,14 +315,14 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
         {rows.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No closed sales yet. Record a closing statement on Assets for Sale.</p> : (
           <>
             <div className="overflow-x-auto rounded-xl border border-gray-200"><table className="w-full text-xs tabular-nums">
-              <thead className="bg-gray-50 text-gray-500"><tr>{["Asset", "Bought", "Purchase", "Sold", "Sale price", "Net proceeds", "Hold", "IRR", "UW IRR", "Multiple", "UW multiple", "Profit", "vs. last mark", ...(docCtx ? ["Documents"] : [])].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
+              <thead className="bg-gray-50 text-gray-500"><tr>{["Asset", "Bought", "Purchase", "Sold", "Sale price", "Net proceeds", "Hold", "IRR", "UW IRR", "Multiple", "UW multiple", "Profit", "vs. last valuation", ...(docCtx ? ["Documents"] : [])].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody>{rows.map((r) => (
                 <tr key={r.saleId} className="border-t border-gray-100">
                   <td className="px-2 py-1">{r.asset}{r.partial && <span className="ml-1 rounded bg-amber-50 px-1 text-[10px] text-amber-800">part · {Math.round(r.sf).toLocaleString("en-US")} SF</span>}<div className="text-[10px] text-gray-500">{r.fund}</div></td>
                   <td className="px-2 py-1">{usDate(r.purchaseDate)}</td><td className="px-2 py-1">{money(r.purchasePrice)}</td><td className="px-2 py-1">{usDate(r.saleDate)}</td><td className="px-2 py-1">{money(r.salePrice)}</td><td className="px-2 py-1">{money(r.netProceeds)}</td>
                   <td className="px-2 py-1">{r.holdYears != null ? `${r.holdYears.toFixed(1)} yr` : "—"}</td><td className="px-2 py-1 font-semibold">{pct(r.irr)}</td><td className="px-2 py-1 text-gray-500">{pct(r.uw?.irr)}</td>
                   <td className="px-2 py-1">{r.multiple != null && Number.isFinite(r.multiple) ? `${r.multiple.toFixed(2)}x` : "—"}</td><td className="px-2 py-1 text-gray-500">{r.uw?.multiple != null && Number.isFinite(r.uw.multiple) ? `${r.uw.multiple.toFixed(2)}x` : "—"}</td>
-                  <td className="px-2 py-1">{money(r.profit)}</td><td className="px-2 py-1">{r.vsMarkPct != null ? `${r.vsMarkPct >= 0 ? "+" : ""}${r.vsMarkPct.toFixed(1)}%` : "no mark"}</td>
+                  <td className="px-2 py-1">{money(r.profit)}</td><td className="px-2 py-1">{r.vsMarkPct != null ? `${r.vsMarkPct >= 0 ? "+" : ""}${r.vsMarkPct.toFixed(1)}%` : "no valuation"}</td>
                   <td className="px-2 py-1"><DocBox compact docs={docsFor(r.saleId).filter((d) => CLOSED_DOC_TYPES.includes(d.type))} types={CLOSED_DOC_TYPES} docCtx={docCtx && { ...docCtx, at: { dealId: r.dealId, saleId: r.saleId } }} /></td>
                 </tr>
               ))}</tbody>

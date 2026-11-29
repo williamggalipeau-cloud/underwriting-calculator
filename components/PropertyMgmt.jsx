@@ -159,7 +159,7 @@ function TenantInsurance({ list, scope, ed, leases, certs, todayISO, signedIn, o
       {!signedIn && <p className="text-xs text-gray-500" data-testid="ti-signed-out">Leases and certificates are your firm&apos;s documents: sign in to check each tenant against them. Until then every tenant shows as having no lease on file.</p>}
       {sum.noLease > 0 && signedIn && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900" data-testid="ti-no-lease-note">
-          {sum.noLease} tenant{sum.noLease === 1 ? " is" : "s are"} on the rent roll with no lease on file, so what insurance {sum.noLease === 1 ? "it" : "they"} must carry is unknown. This is on the Dashboard as an action.{" "}
+          {sum.noLease} tenant{sum.noLease === 1 ? " is" : "s are"} on the rent roll with no lease on file, so what insurance {sum.noLease === 1 ? "it" : "they"} must carry is unknown. This is on Home as an action.{" "}
           {onOpenTab && <button type="button" onClick={() => onOpenTab("leases")} className="font-medium text-blue-700 hover:underline" data-testid="ti-upload-lease">Upload leases</button>}
         </p>
       )}
@@ -186,7 +186,7 @@ function TenantInsurance({ list, scope, ed, leases, certs, todayISO, signedIn, o
           ))}</tbody>
         </table></div>
       )}
-      <p className="text-[11px] text-gray-500">A tenant&apos;s certificate is uploaded below (Insurance certificates) and linked to its lease. Expiry dates are on the Dashboard&apos;s Upcoming Events; missing proof and shortfalls are in Actions Needed.</p>
+      <p className="text-[11px] text-gray-500">A tenant&apos;s certificate is uploaded below (Insurance certificates) and linked to its lease. Expiry dates are on Home&apos;s Upcoming Events; missing proof and shortfalls are in Actions Needed.</p>
     </section>
   );
 }

@@ -104,7 +104,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(tabIrr.includes(irrWith), `the Screener's net LP IRR with the deal (${irrWith}) is the one Portfolio Impact shows`);
   await FX.openTab(p, /^Pipeline/);
   await p.waitForTimeout(800);
-  check((await pl.getByTestId("pipeline-row").filter({ hasText: "Glendale Commerce Center" }).getByRole("button", { name: "Open in Screener" }).count()) === 1 && (await pl.getByLabel("Stage Glendale Commerce Center").inputValue()) === "screening", "screened: linked to its deal, moved to Screening");
+  check((await pl.getByTestId("pipeline-row").filter({ hasText: "Glendale Commerce Center" }).getByRole("button", { name: "Open in Underwriter" }).count()) === 1 && (await pl.getByLabel("Stage Glendale Commerce Center").inputValue()) === "screening", "screened: linked to its deal, moved to Screening");
 
   // Convert a closed deal to an asset of Model Fund I
   await pl.getByLabel("Stage Riverbend Flex").selectOption("closed");

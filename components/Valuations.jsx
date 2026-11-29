@@ -208,7 +208,7 @@ function ImportPanel({ deals, valuation, onImport, onClose }) {
       onImport(res.updates);
       setMsg({
         ok: true,
-        text: `Imported ${res.count} mark${res.count === 1 ? "" : "s"}.` +
+        text: `Imported ${res.count} valuation${res.count === 1 ? "" : "s"}.` +
           (res.skipped ? ` ${res.skipped} row${res.skipped === 1 ? "" : "s"} skipped (no date or value).` : "") +
           (res.unmatched.length ? ` Not matched to an asset: ${res.unmatched.join(", ")}.` : ""),
       });
@@ -219,7 +219,7 @@ function ImportPanel({ deals, valuation, onImport, onClose }) {
   return (
     <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-2">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-semibold text-gray-800">Import marks</h4>
+        <h4 className="text-sm font-semibold text-gray-800">Import valuations</h4>
         <button type="button" onClick={onClose} className="text-xs text-gray-500 hover:text-gray-800">Close</button>
       </div>
       <p className="text-xs text-gray-600">
@@ -307,7 +307,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
               </select>
             </label>
           )}
-          <button type="button" onClick={() => setShowImport((v) => !v)} className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700">Import marks</button>
+          <button type="button" onClick={() => setShowImport((v) => !v)} className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700">Import valuations</button>
           <button
             type="button"
             disabled={!quarters.length}
@@ -435,7 +435,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                         <td className="px-2.5 py-2 text-right">{fmtX(r.dpi)}</td>
                         <td className="px-2.5 py-2 text-right">
                           <button type="button" onClick={() => setOpen(isOpen ? null : a.id)} className="rounded-md border border-gray-300 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50">
-                            {isOpen ? "Close" : "Marks"}
+                            {isOpen ? "Close" : "Valuations"}
                           </button>
                         </td>
                       </tr>
@@ -460,7 +460,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
             const tagged = checks.filter((x) => x.c.submarket);
             return (
               <div className="space-y-1.5" data-testid="valuation-market-check">
-                <h3 className="text-sm font-semibold text-gray-900">Market check <span className="font-normal text-gray-500">· latest mark and assumptions vs. each asset&apos;s submarket (Research → Market Data)</span></h3>
+                <h3 className="text-sm font-semibold text-gray-900">Market check <span className="font-normal text-gray-500">· latest valuation and assumptions vs. each asset&apos;s submarket (Research → Market Data)</span></h3>
                 {tagged.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500">No asset in {fundName} is tagged to a submarket yet. Tag assets on Research → Market Data to compare them with the market.</p> : (
                   <div className="overflow-x-auto rounded-xl border border-gray-200">
                     <table className="w-full text-xs tabular-nums">

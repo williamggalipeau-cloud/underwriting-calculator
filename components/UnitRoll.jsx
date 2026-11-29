@@ -435,7 +435,7 @@ export default function UnitRoll({ units, inputs, onChange, onInputs = () => {},
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Unit Lease Roll</h2>
+          <h2 className="text-base font-semibold text-gray-900">Rent Roll</h2>
           <p className="text-xs text-gray-500 mt-0.5">
             {units.length === 0
               ? "No units — model uses portfolio-level vacancy & rollover assumptions"

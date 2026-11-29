@@ -216,7 +216,7 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
             ))}</tbody>
           </table>
         </div>
-        <p className="text-[11px] text-gray-500">Unlevered, NCREIF style: income = NOI ÷ (value at start + ½ capex − ⅓ NOI); appreciation = change in value less capex, over the same base. Values are the quarterly marks (Valuation tab), held at cost in the first quarters and rolled forward between appraisals.</p>
+        <p className="text-[11px] text-gray-500">Unlevered, NCREIF style: income = NOI ÷ (value at start + ½ capex − ⅓ NOI); appreciation = change in value less capex, over the same base. Values are the quarterly valuations (Valuation tab), held at cost in the first quarters and rolled forward between appraisals.</p>
       </div>
     </section>
   );

@@ -69,7 +69,7 @@ export default function FundNav({ deals, funds = {}, marks = {}, curve, onOpenVa
             </select>
           </label>
           {onOpenValuation && (
-            <button type="button" onClick={onOpenValuation} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-blue-600 hover:bg-gray-50" title="Marks by asset and the valuation PDF are on the Valuation tab">
+            <button type="button" onClick={onOpenValuation} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-blue-600 hover:bg-gray-50" title="Valuations by asset and the valuation PDF are on the Valuation tab">
               Valuation PDF and marks →
             </button>
           )}

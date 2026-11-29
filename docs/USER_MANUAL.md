@@ -34,7 +34,7 @@ underwrites a single asset, stress-tests it, and rolls a set of assets up
 into a closed-end fund with a dated LP/GP waterfall, a subscription line and
 a dry-powder calculation. It also has a sales comps tool.
 
-**What Baywise is, and isn't (user, 11/25).** Baywise is a workspace that
+**What Baywise is, and isn't (user, 11/25).** Baywise is one place that
 brings everything a CRE investment manager needs into one workbench:
 acquisitions, asset and portfolio management, dispositions, treasury,
 reporting and the firm's economics. It is **not a book of record**. It
@@ -76,11 +76,11 @@ performance inquiries**, prepared by the firm's team and marked unofficial
   the shared database are handled by Supabase (see
   [Signing in](#signing-in) and §12).
 - **Your work is saved only in the database.** Sign in and every change
-  saves to your workspace in the Supabase database. Nothing is kept in the
+  saves to your firm's data in the Supabase database. Nothing is kept in the
   browser. See [Saving your work](#saving-your-work).
 - **Sign in to change data.** Anyone can open the site and look around,
   but entering or changing data requires signing in (**☁ Sign in** on the
-  yellow View only banner). Viewers of a shared database workspace stay view-only. See
+  yellow View only banner). Viewers stay view-only. See
   [Signing in](#signing-in).
 - **Changes are logged.** The Change Log tab records what changed, when and
   who changed it, using your signed-in email (§7.17).
@@ -94,14 +94,14 @@ once to confirm a new account, and if you ever click **Forgot password?**.
 
 **What works without signing in.** You can open every tab, look at the
 sample deals, sort tables and read results. Anything you type is not kept,
-and a yellow **View only** banner appears at the top. Opening or importing
-workspace files, loading samples and resetting are also blocked until you
+and a yellow **View only** banner appears at the top. Restoring from a
+backup and the **Sample data (test)** actions are also blocked until you
 sign in.
 
 **First time: create an account**
 1. Click **☁ Sign in** on the yellow View only banner, above the tabs.
-   (Once you're signed in, the **☁** button in the top header, next to
-   **User manual**, opens the Database panel instead.)
+   (Once you're signed in, the Database panel opens from **⋯** at the right
+   of the header → **Database and people…**.)
 2. Click **Create an account**.
 3. Enter your email and a password (at least 8 characters), type the
    password again, and click **Create account**.
@@ -112,8 +112,9 @@ sign in.
 **Every time after that: sign in**
 1. Click **☁ Sign in**.
 2. Enter your email and password and click **Sign in**.
-3. The header shows ☁ with your workspace name (or **Database**), and the
-   View only banner disappears.
+3. Your firm's data opens and the View only banner disappears. (If your
+   firm's data can't be opened, the header shows a **☁ Database** button
+   and the reason.)
 
 Your browser can save the password for you; the app labels the fields so
 password managers recognise them.
@@ -132,8 +133,8 @@ browsers and devices need their own sign-in.
 
 Reset links work once and expire after about an hour.
 
-**Changing your password.** While signed in, open **☁ Database** and click
-**Change password** next to "Signed in as …".
+**Changing your password.** While signed in, open **⋯ → Database and
+people…** and click **Change password** next to "Signed in as …".
 
 **After you sign in** the firm's data opens straight away: there are no
 workspaces to choose (phase Q, 11/22).
@@ -144,32 +145,34 @@ workspaces to choose (phase Q, 11/22).
 - Anything an older version of the app left in this browser is cleared, not
   imported.
 
-**What you can do depends on your role** in a shared database workspace:
+**What you can do depends on your role** in your firm:
 
-| Role | Can view | Can change data and save | Can add or remove people | Can delete the workspace |
+| Role | Can view | Can change data and save | Can add or remove people | Can restore from a backup and use Sample data (test) |
 |---|---|---|---|---|
 | Owner | ✓ | ✓ | ✓ | ✓ |
 | Editor | ✓ | ✓ | — | — |
 | Viewer | ✓ | — (stays View only) | — | — |
 
-Editing needs an open database workspace. While one is opening, the app
-stays View only for a moment.
+Editing needs your firm's data to be open. While it is opening, the app
+stays View only for a moment ("Opening your firm's data…"). Nobody can
+delete a firm from the app.
 
-**Signing out.** Open **☁ Database** and click **Sign out** next to
-"Signed in as …". Any unsaved changes are saved first, then the page
-reloads with the starting sample deals in View only. Your workspace stays
-in the database and opens again when you sign in. Sign out on shared or
+**Signing out.** Open **⋯ → Database and people…** and click **Sign out**
+next to "Signed in as …". Any unsaved changes are saved first (if they
+can't be saved, the app asks before signing out), then the page reloads
+with the sample data in View only. Your firm's data stays in the database
+and opens again when you sign in. Sign out on shared or
 public computers.
 
-**Getting access to someone else's workspace.** Ask an owner to add your
-email under **☁ Database → People with access**. You don't need an account
-first: the invite waits, and the workspace appears the first time you sign
-in with that email. Create your account with the exact email the owner
+**Getting access to a firm's data.** Ask an owner to add your email under
+**⋯ → Database and people… → People with access**. You don't need an
+account first: the invite waits, and the firm's data opens the first time
+you sign in with that email (once the email is confirmed). Create your account with the exact email the owner
 entered.
 
 **How your data is protected**
 - **The database checks who you are on every request.** You can only read
-  workspaces you are a member of, and only owners and editors can save.
+  the data of a firm you are a member of, and only owners and editors can save.
   These rules are enforced by the database itself, not just by the screen.
 - **Signed-out visitors can't call the database.** Only signed-in users can
   run saves, sharing and invites.
@@ -177,7 +180,7 @@ entered.
   the server's clock. Nobody can type in someone else's name or edit the
   verified change log.
 - **Passwords are handled by Supabase**, stored scrambled (hashed), and
-  never seen by the app or saved in the workspace. Use a password you don't
+  never seen by the app or saved with the firm's data. Use a password you don't
   use anywhere else.
 
 **Sign-in problems**
@@ -190,8 +193,8 @@ entered.
 | No confirmation or reset email | Check spam and wait a minute. The email sender allows only a few emails per hour, so don't request many in a row. |
 | The reset link says it is invalid or expired | It was already used or is over an hour old. Request a new one. |
 | A link opens a page that isn't the app | The project's sign-in address isn't set. An admin fixes it (§12.2 step 2). |
-| Signed in, but still View only | You are a viewer on this workspace. Ask an owner for editor access. |
-| Signed in, but a shared workspace is missing | The owner may have used a different email. Ask them to check **People with access**, then click **Refresh** under **Your workspaces**. |
+| Signed in, but still View only | You are a viewer. Ask an owner for editor access. |
+| Signed in, but "You don't have access to the firm's data yet" | The owner may have used a different email. Ask them to check **People with access** (⋯ → Database and people…), then reload the page. |
 | Signed in on one computer but not another | Each browser needs its own sign-in. |
 
 For administrators: sign-in settings, the database setup and optional
@@ -208,8 +211,9 @@ automatically.
 - **Sign in first.** Signed out, the app is View only and nothing is saved.
 - **The firm opens on sign-in:** deals, fund terms, valuation marks, comps
   and the forward curve. There are no workspaces to open, create or delete.
-- **When it saves (1.1.6):** automatically **2 minutes after your last
-  change** (it was about one second before 1.1.6). You can save any time
+- **When it saves (1.1.6):** automatically **2 minutes after the first
+  change that hasn't been saved yet** (it was about one second before
+  1.1.6). Typing more doesn't push the save back. You can save any time
   before that with **Save changes** on the save bar. It also saves when you
   move to another tab, Home or another portfolio (after asking), and when you
   switch away from or close the browser tab; the browser warns before closing
@@ -220,10 +224,10 @@ automatically.
 - **Save bar (user, 11/24):** as soon as you change anything, a bar appears
   at the bottom of the screen: "Unsaved changes" with a **Save changes**
   button. After a save it shows "✓ Saved" for a few seconds, then hides.
-  If someone else saved the same record first it offers **Open latest** or
-  **Keep mine**; if the save fails it shows "Couldn't save: …". Autosave
-  still runs in the background as a safety net. The header save label is
-  gone; **Database and people…** is under **⋯ More**.
+  If the save fails it shows "Couldn't save: …" with the same button. The
+  automatic save still runs in the background as a safety net. The header
+  save label is gone; **Database and people…** is under **⋯** at the right
+  of the header.
 - **Leaving with unsaved changes:** moving to another tab, Home, or another
   portfolio in **Select Portfolio** asks first (see the three buttons below). If the save doesn't go through it
   asks whether to leave anyway. Closing the browser tab also asks.
@@ -233,40 +237,44 @@ automatically.
 - **Two people editing (1.1.12):** if someone else saved while you were
   editing, your changes and theirs are merged field by field. Where you both
   changed the same field, yours is kept and the notice lists those fields.
-- **Longest wait (1.1.12):** if you keep typing, it still saves within about
-  2 minutes of the first unsaved change.
+- **Longest wait (1.1.12):** if you keep typing, it still saves 2 minutes
+  after the first unsaved change.
 - **Two people editing the same thing:** nothing is overwritten. If someone
-  saved that deal (or fund, or setting) after you opened it, your save of it
-  is refused. The app reloads their version and shows "*Name* was changed by
-  *email*; reloaded. Your other changes are kept." Re-enter your change if
-  it's still needed. Edits to different deals never clash.
+  saved that deal (or fund, or setting) after you opened it, the database
+  refuses your first save of it; the app then merges the two versions as
+  above, saves again and shows "*Name* was also changed by *email*. Both
+  sets of changes were merged". Edits to different deals never clash.
 - **The asset on screen** is remembered per browser; it isn't firm data.
-- **Sharing:** owners add people under **☁ Database → People with access**
+- **Sharing:** owners add people under **⋯ → Database and people… → People with access**
   as owner, editor or viewer. People who haven't signed in yet get access on
   their first sign-in with that email.
 - **Verified change log:** the database records every changed field with
   the signed-in email and the server's time, and no one can edit or delete
   those entries.
 
-**Backups (optional, by hand; 11/23: the "workspace" buttons are gone):**
+**Backups (optional, by hand; both under ⋯ at the right of the header):**
 - **Download backup** saves a `.json` copy of all the firm's data (deals,
-  funds, capital activity, valuations, comps, curve and change log) for you
-  to keep. You never need it to save: every change is saved automatically.
-- **Restore from backup** (owners only) replaces **all** of the firm's data,
+  funds, capital activity, valuations, comps, the pipeline, curve and change
+  log) for you to keep. You never need it to save: every change is saved automatically.
+- **⚠ Restore from backup (replaces all data)** (owners only) replaces **all** of the firm's data,
   for everyone, with a backup file. A backup of the current data downloads
   first; anything not in the file is removed from the app; every record it
   changes is saved and logged as usual. Only for recovering from a mistake.
-- There is no Reset button any more; **Sample data → Load Model Fund I**
-  still loads the sample deals.
+- To put back one field, one asset or one deleted record, use the
+  **Change log** instead (Revert, Restore as of a date, Recently deleted;
+  §7.41). It changes only that record.
+- There is no Reset button any more; **Setup & Maintenance → Sample data
+  (test) → Load Model Fund I** still loads the sample deals.
 
-**What the browser still keeps:** only your sign-in, so you don't have to
-sign in on every visit (`sb-nydqmigxorahfkfpkjnq-auth-token`). It holds no
-deals or other data and is removed when you sign out.
+**What the browser still keeps:** your sign-in, so you don't have to sign
+in on every visit (`sb-nydqmigxorahfkfpkjnq-auth-token`; removed when you
+sign out), and which asset was last on screen. Neither holds any deals or
+other data.
 
 One-time setup (full detail, table layout and admin queries in §12):
 1. In Supabase, open **SQL Editor → New query**, paste
-   [`supabase/setup.sql`](../supabase/setup.sql) and click **Run**. It's safe
-   to run again.
+   [`supabase/setup.sql`](../supabase/setup.sql) and click **Run**, then the
+   other scripts in the order listed in §12.2. Each is safe to run again.
 2. Under **Authentication → URL Configuration**, set the **Site URL** and a
    **Redirect URL** to
    `https://baywise.baysidecre.com/` (and the Redirect URLs listed in §12.1).
@@ -280,45 +288,61 @@ One-time setup (full detail, table layout and admin queries in §12):
 ## 2. Using the app, tab by tab
 
 **Header.** **Baywise**, *Industrial Real Estate Management*, then a
-firm-wide strip that is the same on every tab. It covers every fund in the
-workspace and owned assets only (no sold, pipeline, Underwriter or
-unassigned deals). Hover over a figure for its definition:
+firm-wide strip that is the same on every tab. It covers every portfolio in
+your firm, or only the one chosen in **Select Portfolio**, and owned assets
+only (no sold, pipeline, Underwriter or unassigned deals). Hover over a
+figure for its definition; click it to open the tab it comes from:
 
 | Figure | Definition |
 |---|---|
-| **AUM** | Sum of each owned asset's latest fair value (Valuation mark on or before today); purchase price while in the 6-month cost hold or with no mark |
+| **AUM** | Sum of each owned asset's latest fair value (its valuation mark, meaning the valuation entry for a quarter, on or before today); purchase price while in the 6-month cost hold or with no mark |
 | **Square feet** | Total SF of owned assets |
-| **Assets** | Owned assets, "across N funds" |
+| **Assets** | Owned assets, "across N portfolios" |
 | **Tenants** | Occupied units on the rent rolls, each tenant counted once per asset |
 | **Occupancy** | Leased SF ÷ total SF |
 
-**Home**, **User manual** and **Change log** sit side by side next to the Baywise name (11/24); then the **Select Portfolio** picker, the figures and **Sign in**; **Database and people…** is under **⋯ More**, and unsaved changes show in the save bar at the bottom (§2). The live NY
+**Home**, **User manual** and **Change log** sit side by side next to the Baywise name (11/24); then the **Select Portfolio** picker (one portfolio, or **All portfolios**) and the figures. **⋯** at the right of the header holds **Database and people…** (when signed in), **Download backup** and, for owners, **⚠ Restore from backup (replaces all data)**. Signed out, **☁ Sign in** is on the yellow View only banner under the header. Unsaved changes show in the save bar at the bottom right (§1, Saving your work). The live NY
 Fed SOFR and forward-curve panel is at the top of the **Debt** tab; **Shift
 curve to live rate** there moves the whole curve so it starts at today's
 30-day average SOFR.
 
-The left panel holds the deals (tabs across the top of the panel) and the
-full-model inputs for the active deal: it is where you type an asset's
-assumptions by hand. Click a tab to switch assets; **+** sets up a new asset.
-The tabs have no ✕: an asset can't be deleted from here (to take one out of
-a fund, use Remove on the Portfolio Return tab, which keeps the deal). Phase O
-replaces this with New / Edit asset and New / Edit fund buttons.
+**Where an asset's inputs are typed (phase O).** There is no left panel and
+no row of asset tabs any more. An asset's full-model inputs open in the
+**Asset inputs** panel, which slides over the page and closes with **Done**.
+It opens three ways:
+- **Setup & Maintenance → New asset** creates an asset and opens the panel;
+- **Setup & Maintenance → Edit asset…** opens the asset you pick;
+- **Edit inputs**, next to the **Asset** dropdown on the single-asset tabs,
+  opens the asset on screen.
 
-**Functions** (the tab bar). One button per function area; choosing an area shows its tabs (11/24, §7.42). **Home**, in the header, returns to the Dashboard after saving your edits.
+You switch assets with the **Asset** dropdown (below), not with tabs. An
+asset can't be deleted from the panel (to take one out of a portfolio, use
+Remove on the Portfolio Return tab, which keeps the deal).
+
+**Setup & Maintenance** is the last button on the Functions bar. Its row
+holds **New asset**, **New Portfolio Setup**, **Edit asset…** and **Edit
+Portfolio…** (each lists the assets or portfolios of the portfolio chosen in
+Select Portfolio), then shortcuts that open the tab where the work is done:
+**Upload rent roll** (Rent Roll), **Upload Yardi actuals** (Asset Business
+Plan), **Import marks** (Valuation), **Record capital activity** (Portfolio
+Return) and **New report** (Reports). Owners also see **Sample data (test)
+▾** at the right of this row (see Sample portfolio below).
+
+**Functions** (the tab bar). One button per function area; choosing an area shows its tabs (11/24, §7.42). A number on an area or tab counts work in progress there (active pipeline deals, sales in progress, offers on them); the number on Rent Roll is the asset's units and on Portfolio Return the assets in view. On a phone the areas fold into one **☰ Menu** button. **Home**, in the header, returns to the Home page; with unsaved edits it asks first.
 
 | Group | Tabs (left to right) | Coming later |
 |---|---|---|
 | **Acquisitions** | Pipeline · Underwriter · Portfolio Impact · Comps · Acquisition Documents | |
 | **Dispositions** | Disposition Candidates (1.1.5) · Sell/Hold Analysis · Assets for Sale · Offers · Track Record · Disposition Documents | |
-| **Asset Management** | Asset Summary · Asset Business Plan · Rent Roll · Leases · Active Leasing · Valuation · Debt · Cash Flow · Asset Return · Return Sensitivity | |
+| **Asset Management** | Asset Summary · Asset Business Plan · Rent Roll · Leases · Tenant Credit · Active Leasing · Valuation · Debt · Cash Flow · Asset Return · Return Sensitivity | |
 | **Property Management** | Property Taxes · Insurance · Property Condition · Service Contracts | |
 | **Portfolio Management** | Portfolio Summary (with Plan vs. actual) · Portfolio Return · Portfolio Debt · Distribution Analysis · Stress Testing · Benchmarking | |
-| **Finance** | GP Economics, Sponsor Economics (11/24; §7.55) · Firm Economics (1.1.9; §7.63) · GP Partners (1.1.10; §7.64) | |
+| **Finance** | GP Economics · Sponsor Economics (11/24; §7.55) · Firm Economics (1.1.9; §7.63) · GP Partners (1.1.10; §7.64) | |
 | **Research** | Market Data | |
 | **Library** | Documents · Reports | |
 
-**Comps** (11/24; named Research until later on 11/24) holds the asset's **Sales Comps** (moved here from Asset
-Management, where it was "Sales Comps") and its **Third-Party** research
+**Comps** (11/24; named Research until later on 11/24) holds two sections: the asset's **Acquisition Comps** (the Sales Comps tool, moved here from Asset
+Management) and its **Third-Party** research
 (§7.48). Both belong to the asset, not the fund.
 
 **11/24 changes:** Fund Impact, Fund Summary, Fund Return and Fund Debt are now **Portfolio Impact**, **Portfolio Summary**, **Portfolio Return** and **Portfolio Debt** (a portfolio is a fund, joint venture or separate account; some, mainly separate accounts, hold one asset). A **Finance** area holds GP Economics; the Market area is now **Research**; Acquisitions → Research is now **Comps**. Sell/Hold Analysis moved to Dispositions (first, since
@@ -326,17 +350,17 @@ it leads to Start sale); Asset Summary is the first Asset Management tab;
 **Unit Roll** is now **Rent Roll** and **Leasing** is now **Active
 Leasing**; the Fund Plan tab is now **Plan vs. actual** on Portfolio Summary. New
 fields: **Asset Manager** and, since 1.1.13, **Property manager** (Edit asset) and **Portfolio manager** (Edit Portfolio)
-name the Owner on the dashboard; **Ext. Notice** (Debt) and **Sub line
+name the Owner on Home; **Ext. Notice** (Debt) and **Sub line
 maturity** (Edit Portfolio) feed Upcoming Events; sale contracts and pipeline
 deals carry P&S, deposit, hard money, due diligence, loan closing and
-closing dates. Older sections of this manual may still use the old names.
+closing dates.
 
 A group's header appears once it has tabs. Each fund carries a **type tag**
-(Fund, Separate Account or Joint Venture), chosen in **New fund** and
-editable in the fund's terms. It shows as a badge next to the fund's name on
+(Fund, Separate Account or Joint Venture), chosen in **New Portfolio Setup**
+and editable in the portfolio's terms (**Edit Portfolio…**). It shows as a badge next to the fund's name on
 Asset Summary, Valuation and Portfolio Return, in fund pickers (e.g. "Fund II ·
-Separate Account") and on the valuation and business plan PDF covers. Fund
-Return has an **All types** filter when there is more than one fund. The tag
+Separate Account") and on the valuation and business plan PDF covers. Portfolio
+Return has an **All types** filter when there is more than one portfolio. The tag
 is a label only: every type uses the same fund model. The Change Log opens from the **Change log** button
 in the header, next to User manual.
 
@@ -352,11 +376,11 @@ in the header, next to User manual.
 |---|---|
 | **Asset Business Plan** | **Market check** (1.1, §7.57): the plan's exit cap, lease-up rents, vacancy and rent growth against the asset's submarket, flagged at the portfolio's levels. The asset's business plan by revision (§7.30): thesis and strategy, KPIs vs target, leasing plan unit by unit, capital plan (spent vs budget), operating, financing and exit plans, milestones (late ones flagged; open ones on Leases → Critical dates), risks and a hold / sell / refinance recommendation. **Create business plan (revision 1)** seeds it from the IC memo and the closing model and locks the closing budget; **Edit plan** → **Save as revision n** (revision 1 never changes); **Compare with** any revision; a banner offers a new revision when the rent roll, loan, exit or capex budget changes. **Import actuals** (monthly income statement, CSV or Excel, for the whole fund) and **Budget vs. plan vs. actual** by month, quarter, year to date or since closing, in $ and $/SF, flagged amber / red over the threshold, with a comment per line. **PDF** (any revision) and **Excel**. Portfolio Return shows NOI vs budget by asset. Below the plan: **photos** (caption, date, order, cover), a **location map** (Google Maps, map or satellite) and a **floor plan** (uploaded image with unit boxes colored by lease status, or a schematic), where vacant units can be **demised** or **combined** (§7.31). |
 | **Asset Summary** | One row per asset in a fund, with a Details panel per asset (leases, terms, year-by-year cash flow, returns, valuation history, capital activity). A **Leases abstracted** column (e.g. 3 of 4) and the Details' leases line (WALT, next critical date, risk flags, Open Leases tab) come from the Leases tab when signed in. Columns: status, dates, SF, price, loan, equity, funding, underwriting (NOI, caps, exit value, IRR, multiple, CoC, DSCR) and latest valuation (fair value, NAV, unrealized gain, TVPI), with fund totals. Sortable; Excel export; click an asset to open it. Details also has **Underwritten vs. actual** (freeze a baseline; by-year and returns comparison, the IRR gap by cause, Excel and a PDF report; §7.32). |
-| **Unit Roll** | Unit-by-unit rent roll and leases: generate, edit, or import a CSV or Excel rent roll (**Download template** / **Download Excel**). Summary tiles (units, leased, occupancy, WALT, in-place vs market rent, rent rolling in 12 months), lease expirations by year, critical dates for the next 12 months, tenant industries by **SIC code**, and **▸ Lease details** per unit (dates, deposit, guarantor, recoveries, renewal and termination options, other rights, notes). See §7.19. The rent roll drives the cash flow only while the deal uses rent-roll NOI; under Direct NOI it is reference data. **Rent delinquency** (below the roll): upload Yardi's aged receivables each month (§7.29); a red **$ late** badge marks units with past-due balances and **⚠ estoppel** marks units whose estoppel differs from the lease. |
-| **Leases** | Lease documents for each asset, stored privately in the database. **Add a lease**: tenant, the rent roll unit(s) it covers, and its PDFs (base lease first, then amendments; drag to reorder; each marked Lease, Amendment or Other). Each lease card lists its documents (click to open; links last an hour), with **+ Add documents**, **Edit tenant / units** and **Delete lease**. **Abstract with Claude** makes a prompt (1-hour document links, the Model Fund I template) for a Claude session with the CREparser connector and saves the finished abstract; **View abstract** shows key terms by group, rent schedule, critical dates and risk flags, each with its clause, quote and a link to the PDF page, and amended terms with their earlier value (§7.24). **This asset / Whole fund** switches between the selected asset's leases and every lease in its fund. Viewers can open documents and abstracts; owners and editors can change them. **Apply to rent roll** compares the abstract with a rent roll unit field by field (tick the fields to change) or adds a new unit prefilled from it, shows the effect on units, occupancy, WALT and mark to market before you apply, marks the lease "Applied to rent roll" and logs each field as from the abstract (§7.25). A flag on each abstracted lease shows whether its unit matches the lease, differs (which fields) or is not on the rent roll yet. **Critical dates** and **Risk flags** (views at the top, for this asset or the whole fund) list every deadline and flagged clause from the abstracts, filterable, with Excel export and a printable **Abstraction report (PDF)** (§7.26). **Tenant credit** on each lease holds credit reports and tenant / guarantor financial statements with key figures and flags (owners and editors only; §7.27). Needs sign-in and an open database workspace. |
+| **Rent Roll** | Unit-by-unit rent roll and leases: generate, edit, or import a CSV or Excel rent roll (**Download template** / **Download Excel**). Summary tiles (units, leased, occupancy, WALT, in-place vs market rent, rent rolling in 12 months), lease expirations by year, critical dates for the next 12 months, tenant industries by **SIC code**, and **▸ Lease details** per unit (dates, deposit, guarantor, recoveries, renewal and termination options, other rights, notes). See §7.19. The rent roll drives the cash flow only while the deal uses rent-roll NOI; under Direct NOI it is reference data. **Rent delinquency** (below the roll): upload Yardi's aged receivables each month (§7.29); a red **$ late** badge marks units with past-due balances and **⚠ estoppel** marks units whose estoppel differs from the lease. |
+| **Leases** | Lease documents for each asset, stored privately in the database. **Add a lease**: tenant, the rent roll unit(s) it covers, and its PDFs (base lease first, then amendments; drag to reorder; each marked Lease, Amendment or Other). Each lease card lists its documents (click to open; links last an hour), with **+ Add documents**, **Edit tenant / units** and **Delete lease**. **Abstract with Claude** makes a prompt (1-hour document links, the Model Fund I template) for a Claude session with the CREparser connector and saves the finished abstract; **View abstract** shows key terms by group, rent schedule, critical dates and risk flags, each with its clause, quote and a link to the PDF page, and amended terms with their earlier value (§7.24). **This asset / Whole fund** switches between the selected asset's leases and every lease in its fund. Viewers can open documents and abstracts; owners and editors can change them. **Apply to rent roll** compares the abstract with a rent roll unit field by field (tick the fields to change) or adds a new unit prefilled from it, shows the effect on units, occupancy, WALT and mark to market before you apply, marks the lease "Applied to rent roll" and logs each field as from the abstract (§7.25). A flag on each abstracted lease shows whether its unit matches the lease, differs (which fields) or is not on the rent roll yet. **Critical dates** and **Risk flags** (views at the top, for this asset or the whole fund) list every deadline and flagged clause from the abstracts, filterable, with Excel export and a printable **Abstraction report (PDF)** (§7.26). **Tenant credit** on each lease holds credit reports and tenant / guarantor financial statements with key figures and flags (owners and editors only; §7.27). Needs sign-in. |
 | **Tenant Credit** (1.1.8) | The credit review of every tenant, one asset or all: latest credit record, score vs. threshold, status (Weak / Watch / Missing / OK), flags, rent 60+ days late, review due at renewal; **Add credit record**, **Flag credit change**, **Clear flag** (§7.62). Prospects need a credit screening on Active Leasing before they can be marked Signed. |
 | **Valuation** | **Market check** (1.1, §7.57): each asset's latest mark cap rate, rent, vacancy and growth against its submarket, flagged at the portfolio's levels. Quarterly fair value for each fund asset: Q2/Q4 appraisals, Q1/Q3 roll-forward, appraisal schedule, asset NAV and interim returns, each asset's quarter-over-quarter value change for the last four quarters ($ and %) with each asset's planned exit cap, a PDF report of valuation adjustments and their effect on returns, import and export of marks. (Fund NAV and the fund's gross / net LP interim returns and value change are on Portfolio Return.) |
-| **Research** (Acquisitions) | **Comps**: import CoStar / Crexi / broker exports or add comps by hand. Filters, time and per-comp adjustments, statistics, a comparison with your deal, and a button that sets your exit cap from the comps. Each asset keeps its own comps. **Third-Party**: the reports the underwriting used (market reports, appraisals, BOVs, rent surveys, environmental, PCA, credit, zoning), each a PDF or a link with a summary of what it supports; Excel and PDF (§7.48). |
+| **Comps** (Acquisitions) | **Acquisition Comps** (the Sales Comps tool): import CoStar / Crexi / broker exports or add comps by hand. Filters, time and per-comp adjustments, statistics, a comparison with your deal, and a button that sets your exit cap from the comps. Each asset keeps its own comps. **Third-Party**: the reports the underwriting used (market reports, appraisals, BOVs, rent surveys, environmental, PCA, credit, zoning), each a PDF or a link with a summary of what it supports; Excel and PDF (§7.48). |
 | **Debt** | Loan sizing (LTV, DSCR, LTC and debt-yield limits; the smallest wins; DSCR 1.25×, LTC 75% and debt yield 8% are on by default), **rate cap** (initial strike, cap term, renewal strike, market or manual pricing, and the full schedule: each hold year's SOFR and all-in strike, each cap's cost and the institution that wrote it; §7.5), rate schedule, covenant tests by year, TI reserve. The live NY Fed SOFR and forward-curve panel is at the top of this tab. |
 | **Cash Flow** | Sources and uses, annual cash-flow statement, levered vs. unlevered returns, cumulative cash chart, peak equity and payback. |
 | **Asset Return** | Deal returns, projected cash-on-cash yield by hold year (§7.21), the deal-level LP/GP waterfall and a comparison with the other saved deals. IRR, equity multiple, year-1 cash-on-cash and DSCR turn red below 14%, 2.0x, 7% and 1.25x (hover for the threshold). The waterfall summary shows **GP profit** (GP distributions − GP equity: upside above capital returned; formerly "GP Promote"), **GP promote** (GP distributions − the GP's share of equity × all distributions: upside above its pro-rata share) and **GP ROE** (GP profit ÷ GP equity, total, not annualized). Example: GP 10% of equity ($1.0M), the deal distributes $20M, the GP gets $2.6M: GP profit $1.6M, GP promote $0.6M, GP ROE 160%. **Projected fee revenue**: property management and construction management fees by hold year, the total and its present value at a discount rate you set (default 8%); Excel. The asset management fee is the fund's management fee (Portfolio Return), so it isn't counted per asset, and promote is never fee revenue (phase L, 11/23). |
@@ -368,7 +392,7 @@ in the header, next to User manual.
 | Tab | What it does |
 |---|---|
 | **Portfolio Summary** | One page of key facts about a fund: key dates, capital raised / called / deployed / available, every key term, legal entities with an ownership chart, org chart and formation document uploads, links to the tabs that hold the rest; fact sheet (PDF) and Excel (§7.38). |
-| **Fund Plan** | The fund's frozen plan (and re-forecasts) against actuals to date and today's forecast: capital called, deployment, distributions, DPI, NAV, projected returns vs. targets, GP promote, a cumulative chart, attribution by asset and cause; Excel and PDF report (§7.33). |
+| **Plan vs. actual** (on Portfolio Summary; the Fund Plan tab until 11/24) | The fund's frozen plan (and re-forecasts) against actuals to date and today's forecast: capital called, deployment, distributions, DPI, NAV, projected returns vs. targets, GP promote, a cumulative chart, attribution by asset and cause; Excel and PDF report (§7.33). |
 | **Portfolio Return** | **Fund terms** (final close, investment period, term, extensions) at the top of each fund card, under its name (1.1.6). Funds: cost of capital against the fund's hurdle rate (default: its pref; §7.22), fund expenses and fund cash (§7.20), projected cash-on-cash yield (§7.21), fund terms (upload or edit), the asset roster and timeline, gross / net fund / net LP IRR and multiple, quarterly income distributions, the dated waterfall, the subscription line, and capital called / dry powder. At the top: **Fund NAV and interim returns** (fund NAV, gross and net LP interim IRR / TVPI / DPI for the As of quarter, and the fund's quarter-by-quarter totals; moved from Valuation on 11/23), with a link to the Valuation tab for the marks and the valuation PDF. Then **Underwritten vs. actual + projected**: each asset with a frozen baseline ranked by IRR gap (§7.32). |
 | **Distribution Analysis** | Each quarter's distributable cash: asset cash (Yardi upload or entered; projected where none is entered, labelled), less reserves, committed TI / capex and 3 months of asset expenses; fund cash less 6 months of fund expenses; less any sub line repayment. Choose the distribution (% or amount), LP / GP split per the waterfall, yield on LP contributed capital and NAV, last 4 quarters; save a proposal and record it as paid; Excel and PDF (§7.34). |
 | **Stress Testing** | Sliders for vacancy, rent growth, interest rate, exit cap, opex and construction overruns. Shows base vs. stressed results for the deal and the effect on the portfolio IRR. |
@@ -381,10 +405,14 @@ in the header, next to User manual.
 | **Change log** (header button, next to User manual) | Every change to deals, fund terms, capital activity, valuations, comps and the forward curve: when, who (your signed-in email), what, from → to. Filter, search, export to Excel. |
 
 
-**Asset dropdown.** Underwriter, Unit Roll, Debt, Cash Flow, Asset
-Return, Return Sensitivity and Research have an **Asset** dropdown at the top,
-grouped by fund, listing every open deal; choosing one switches the active
-deal (the same as clicking its tab in the left panel). Saved fund snapshots
+**Asset dropdown.** The tabs that show one asset have an **Asset** dropdown
+at the top: Comps, Sell/Hold Analysis, Asset Business Plan, Rent Roll,
+Leases, Tenant Credit, Active Leasing, Debt, Cash Flow, Asset Return, Return
+Sensitivity and the four Property Management tabs. It is grouped by
+portfolio and lists every open deal; choosing one switches the asset on
+screen, and **Edit inputs** next to it opens the Asset inputs panel. With
+more than eight assets a **Find…** box sits beside it. (Underwriter has its
+own **Pipeline Deal** dropdown instead, §7.61.) Saved fund snapshots
 (**Add to Fund** copies) are listed under "Saved snapshots"; choosing one
 opens it as an editable deal and takes it off the saved list, so the fund
 still counts it once. Stress Testing keeps its own asset dropdown.
@@ -393,47 +421,66 @@ still counts it once. Stress Testing keeps its own asset dropdown.
 address, city, state, ZIP). The Asset Summary shows city and state. Model
 Fund I's twelve assets have fictional addresses in California, Nevada,
 Washington and Texas, matching the sample leases (`docs/sample-leases`);
-workspaces saved before locations existed get them when they open.
+data saved before locations existed gets them when it opens.
 
 **Units.** The Property section of the inputs has a **Units** field. When a
 deal has a rent roll, the count comes from the rent roll instead.
 
 **Linked deals.** A linked deal's Underwriter inputs are mapped onto the
 full model (`toMainInputs`, §7.3), so every tab analyses the same deal.
-Edits to the same fields in the left panel are overwritten by the next Quick
-Underwrite edit. Unlink the deal to edit the full model directly.
+Edits to the same fields in the Asset inputs panel are overwritten by the
+next Underwriter edit. Unlink the deal to edit the full model directly.
 
 **Funds and the Fund field.** A deal belongs to the fund named in its Fund
 field.
 - **Matching:** names match regardless of capitals or extra spaces, so
   "Model Fund I" and "model fund i " are one fund. The sample fund's former
   name, "Light Industrial Fund I", is merged into Model Fund I, and so is
-  "Fund I", the separate fund the test scenario used to create. Workspaces
-  saved under any of these names are cleaned up when they load. (Because of
+  "Fund I", the separate fund the test scenario used to create. Data
+  saved under any of these names is cleaned up when it loads. (Because of
   this, a fund can't be named "Fund I"; use another name.)
 - **Open deals with no fund:** these (for example after **Remove** in a fund's
   roster) are listed on Portfolio Return with an **Add to fund** button.
   Until then they are left out of fund returns, attribution, capital
   activity, valuations and the asset summary.
 - **Capital activity Purpose list:** shows this fund's assets first, then
-  every other property in the workspace.
+  every other property in your firm.
 
 **Sample portfolio.** The app opens with "Model Fund I": nine
-illustrative light-industrial assets (§7.13). The **Sample data ▾** menu
-(left, under the header; owners only, 11/23) holds three actions, each with
-a warning and a confirm because they change the firm's data for everyone:
-**Load Model Fund I** restores them and **Clear test data** removes them.
-**Add drawn photos to the sample assets** gives each sample asset that has
-no photos or floor plan four drawn photos (front, truck court, interior,
-street; the front is the cover) and a drawn floor plan with its units boxed
-(fictional drawings, not photographs; edits to the assets are kept). Load
-Model Fund I includes them too.
+illustrative light-industrial assets (§7.13). Sample material loads by
+itself: when a release adds some, it is added the next time an owner opens
+Baywise, with no clicks (§7.13). The **Sample data (test) ▾** menu is for
+loading or clearing it by hand. It is at the right of the **Setup &
+Maintenance** row (the last button on the Functions bar; under ⋯ until
+1.1.11) and is shown to owners only. Each action has a warning and a
+confirm, because it changes the firm's data for everyone and is logged in
+the change log. There are 14:
+
+| Action | What it does |
+|---|---|
+| **Load Model Fund I** | Rebuilds the nine sample assets (edits to them are lost) with everything below: plans, actuals, prospects, marks and market data, construction data, documents, pipeline deals, tenant credit and aged rent |
+| **Add drawn photos to the sample assets** | Four drawn photos (front, truck court, interior, street; the front is the cover) and a drawn floor plan with its units boxed, on each sample asset that has none. Fictional drawings, not photographs; edits are kept |
+| **Add risk test data to the sample assets** | Made-up lenders, rate cap providers and environmental entries, where empty |
+| **Add sample documents** | The fictional Model Fund I documents with their abstracts, into the Document Library; skips any already there (§7.58) |
+| **Add sample business plans** | A business plan and monthly actuals for each Model Fund I asset (§7.59); plans you made are kept |
+| **Add sample prospects** | A leasing pipeline for each Model Fund I asset, leasing managers and rent comps where an asset has none (§7.60); yours are kept |
+| **Add sample marks and market data** | A submarket for each Model Fund I asset and quarterly marks after each asset's first six months; yours are kept |
+| **Add sample GP partners** | Two outside GP partners of Model Fund I and their agreements, waiting to be checked in Finance → GP Partners (§7.64) |
+| **Add sample tenant credit and aged rent** | Credit records, a credit-change flag, prospect screenings and an aged receivables report (§7.62); yours are kept |
+| **Add sample comps** | Sales comps (Comps) and rent comps (Active Leasing) for sample assets with none (§7.54) |
+| **Add sample pipeline deals** | Three deals (under contract, LOI, screening) on the Pipeline; deals already there are not changed |
+| **Add construction test data** | TI and capital jobs with invoices for the sample assets; replaces earlier sample jobs |
+| **Load test scenario** | Adds three test deals to Model Fund I (below) |
+| **Clear test data** | Removes every sample and test deal; your own deals are not touched |
+
+The sample joint venture and separate account (§7.13) have no menu action:
+they come with the automatic load.
 **Load test scenario** adds three more saved deals to Model Fund I, all closed after the fund's
 final close: Eastside Distribution Hub (5/29/26), Northgate Flex Center
 (8/31/26) and Riverside Commerce Park (10/30/26), for twelve assets.
 (The former opening deal "Light Industrial (30k SF)" and the test deal
 "Small Bay Industrial — Phase I" were removed from the sample and test
-data; saved workspaces drop them once when they open.)
+data; data saved earlier drops them once when it opens.)
 
 **NOI source.** Every Model Fund I asset, and every new deal, runs on
 **rent-roll NOI**: the cash flow is built from the rent roll (§7.1). Direct
@@ -464,7 +511,7 @@ NOI (an entered year-1 NOI and growth rate) is still available per deal
   about 1.5 points of the direct-NOI figures (re-leasing costs and downtime).
 - **Eastside, Northgate and Riverside** were already on rent-roll NOI; their
   market rent is 20–40% above in-place and raises rents on rollover.
-- Saved workspaces get these once when they open (`rentRollModel`, then
+- Data saved earlier gets these once when it opens (`rentRollModel`, then
   `noiModel` for the rent-roll NOI switch and calibration), saved as a new
   version. Vacancy, occupancy and WALT in the Asset Summary come from
   the rent rolls and update whenever a unit's status changes or a unit is
@@ -489,7 +536,7 @@ nine sample assets and the three test-scenario deals. Change
 it per deal under **Hold** (Underwriter, for linked deals) or **Hold
 Period** (deal inputs, for unlinked deals). Deals you already have keep the
 hold they were saved with, except sample and test-scenario deals still on an
-earlier default hold, which move to 4 years when the workspace opens.
+earlier default hold, which move to 4 years when the firm's data opens.
 
 ---
 

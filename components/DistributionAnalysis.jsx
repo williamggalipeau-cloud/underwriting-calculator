@@ -317,7 +317,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
               ))}
             </ul>
           )}
-          <p className="mt-2 text-[11px] text-gray-500">No approval step yet (that comes with automated workflow, phase V). Recording a payment adds a &quot;Distribution paid&quot; entry to the fund&apos;s capital activity; it feeds this history and doesn&apos;t change the fund model.</p>
+          <p className="mt-2 text-[11px] text-gray-500">No approval step yet. Recording a payment adds a &quot;Distribution paid&quot; entry to the fund&apos;s capital activity; it feeds this history and doesn&apos;t change the fund model.</p>
         </div>
       </div>
     </section>
