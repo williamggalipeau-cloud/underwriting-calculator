@@ -82,7 +82,8 @@ import { TAB_GROUPS, TABS, TAB_COUNT_TITLES, DEAL_TABS } from "@/lib/tabs";
 import { sampleFundData, samplePipelineCandidate, withSampleBenchmarks, SAMPLE_IMPACT_PIPELINE_ID } from "@/lib/sampleFundData";
 import { isSampleVentureDeal, sampleVenturesToAdd, withSampleMoveOut, withSampleSetupTerms, withSampleVentureFacts, SAMPLE_VENTURE_NAMES } from "@/lib/sampleVentures";
 import { withSampleTenantInsurance } from "@/lib/sampleTenantInsurance";
-import { sampleVentureFundData, sampleVenturesFull, withSampleVentureData } from "@/lib/sampleVentureData";
+import { sampleVentureFundData, sampleVenturePlan, sampleVenturesFull, withSampleVentureData } from "@/lib/sampleVentureData";
+import { refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
 import { buildSampleDeals, currentSampleDate, currentSampleHold, sampleUnitCount, snapshotDeal, withSizingConstraints, SAMPLE_FUND_NAME, OLD_SAMPLE_FUND_NAME, SAMPLE_FUND_COMMITMENTS, SAMPLE_FUND_FEE_TERMS, SAMPLE_DATA_VERSION, withSampleCmFeeBasis } from "@/lib/samplePortfolio";
 import { DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { anchorCurveToLive, fetchNyFedRates } from "@/lib/nyfed";
@@ -1658,7 +1659,12 @@ export default function Home() {
       const fromVersion = terms.sampleDataVersion ?? 0;
       const withDocs = (d) => {
         // 1.1.27: the joint venture's and separate account's assets: building and site facts (only where none) and the tenant that moved out (only where the asset has no move-out).
-        if (isSampleVentureDeal(d.id)) { const v = withSampleVentureData(withSampleMoveOut(withSampleVentureFacts(d.inputs, d.id), d.id), d.id, { todayISO }); return v === d.inputs ? d : { ...d, inputs: v }; } // 1.1.28: and the business plan, leasing, tenant credit story and Property Management rows, each only where the asset has none
+        if (isSampleVentureDeal(d.id)) {
+          let v = withSampleVentureData(withSampleMoveOut(withSampleVentureFacts(d.inputs, d.id), d.id), d.id, { todayISO });
+          // 1.1.32 (version 16): the loan holdback changed the loan. The sample sale's loan payoff and the one sample plan revision are rebuilt from the model as it is now; a plan a person has revised is left alone.
+          if (fromVersion < 16) { v = refreshSampleClosedSale(v, d.id); v = refreshSamplePlan(v, sampleVenturePlan(v, d.id, { todayISO })); }
+          return v === d.inputs ? d : { ...d, inputs: v };
+        } // 1.1.28: and the business plan, leasing, tenant credit story and Property Management rows, each only where the asset has none
         if (!d.id.startsWith("sample-deal-")) return d;
         let inp = mergeCreditUpdate(d.inputs, credit.updates[d.id], startInputs.get(d.id)); // 1.1.31: only where the credit is still what it was when the load started
         inp = withSampleCmFeeBasis(inp, d.id); // 1.1.27: construction management on construction spending, only where the asset still holds the earlier sample fee // 1.1.18: only the credit fields, onto the asset as it is now
@@ -1755,8 +1761,15 @@ export default function Home() {
         const t = { ...applyAgreements({ ...DEFAULT_FUND_TERMS, ...(prev[SAMPLE_FUND_NAME] ?? {}), name: SAMPLE_FUND_NAME }, SAMPLE_FUND_NAME, gp), ...sampleFundTermsPatch(prev[SAMPLE_FUND_NAME] ?? {}, { keepExisting: true }), ...((prev[SAMPLE_FUND_NAME]?.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency && sameData(prev[SAMPLE_FUND_NAME]?.delinquency ?? null, terms.delinquency ?? null) ? { delinquency: credit.delinquency } : {}) }; // 1.1.31: the aged receivables only where they are still what they were at the start (a file uploaded during the load is kept)
         // 1.1.28: the joint venture's and separate account's aged receivables and last quarter's distribution proposal, each only where the portfolio has none.
         // 1.1.29: and what New Portfolio Setup records (the investor, target return, agreement dates and restrictions), each only where the portfolio has none.
-        const venRecords = Object.fromEntries(SAMPLE_VENTURE_NAMES.filter((n) => prev[n]).map((n) => { try { return [n, { ...withSampleSetupTerms(prev[n], n), ...sampleVentureFundData(n, dealsNow, prev[n], { todayISO, curve: effectiveCurve(baseCurveRef.current, anchorToLive, live) }) }]; } catch { return [n, prev[n]]; } }));
-        return { ...prev, ...venRecords, [SAMPLE_FUND_NAME]: { ...t, ...fundRecords(t), ...(failed.length ? {} : { sampleDataVersion: SAMPLE_DATA_VERSION }) } };
+        // 1.1.32 (version 16): sample records saved with the old loan figures (capital activity, the original plan and its targets, the issued report, distribution proposals) are rebuilt by the same builders; only the sample's own records, by id or author.
+        const ventureCurve = effectiveCurve(baseCurveRef.current, anchorToLive, live);
+        const venRecords = Object.fromEntries(SAMPLE_VENTURE_NAMES.filter((n) => prev[n]).map((n) => { try {
+          const withNew = { ...withSampleSetupTerms(prev[n], n), ...sampleVentureFundData(n, dealsNow, prev[n], { todayISO, curve: ventureCurve }) };
+          return [n, fromVersion < 16 ? refreshSampleFundRecords(withNew, sampleVentureFundData(n, dealsNow, withoutSampleRecords(prev[n]), { todayISO, curve: ventureCurve })) : withNew];
+        } catch { return [n, prev[n]]; } }));
+        let mf = { ...t, ...fundRecords(t) };
+        if (fromVersion < 16) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
+        return { ...prev, ...venRecords, [SAMPLE_FUND_NAME]: { ...mf, ...(failed.length ? {} : { sampleDataVersion: SAMPLE_DATA_VERSION }) } };
       });
       setTimeout(() => saveRef.current?.(), 1500); // after the unsaved-changes check has seen the new data
       setRecordNotice(failed.length

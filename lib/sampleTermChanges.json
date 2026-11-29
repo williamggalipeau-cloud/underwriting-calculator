@@ -97,35 +97,15 @@
   ],
   [
    "sample-deal-1",
-   "executedCaps",
-   [
-    {
-     "holdYear": 1,
-     "provider": "Atlas Derivatives Bank",
-     "rating": "A+",
-     "strikePct": 3.91,
-     "effective": "2026-01-30",
-     "termination": "2027-01-30",
-     "notional": 4980000,
-     "premium": 27858,
-     "index": "1-month Term SOFR",
-     "tradeDate": "2026-01-26"
-    }
-   ],
-   [
-    {
-     "holdYear": 1,
-     "provider": "Atlas Derivatives Bank",
-     "rating": "A+",
-     "strikePct": 3.91,
-     "effective": "2026-01-30",
-     "termination": "2027-01-30",
-     "notional": 4680000,
-     "premium": 26180,
-     "index": "1-month Term SOFR",
-     "tradeDate": "2026-01-26"
-    }
-   ]
+   "executedCaps.0.notional",
+   4980000,
+   4680000
+  ],
+  [
+   "sample-deal-1",
+   "executedCaps.0.premium",
+   27858,
+   26180
   ],
   [
    "sample-deal-1",
@@ -159,35 +139,15 @@
   ],
   [
    "sample-deal-2",
-   "executedCaps",
-   [
-    {
-     "holdYear": 1,
-     "provider": "Atlas Derivatives Bank",
-     "rating": "A+",
-     "strikePct": 3.91,
-     "effective": "2026-03-16",
-     "termination": "2027-03-16",
-     "notional": 9125000,
-     "premium": 51045,
-     "index": "1-month Term SOFR",
-     "tradeDate": "2026-03-12"
-    }
-   ],
-   [
-    {
-     "holdYear": 1,
-     "provider": "Atlas Derivatives Bank",
-     "rating": "A+",
-     "strikePct": 3.91,
-     "effective": "2026-03-16",
-     "termination": "2027-03-16",
-     "notional": 8125000,
-     "premium": 45451,
-     "index": "1-month Term SOFR",
-     "tradeDate": "2026-03-12"
-    }
-   ]
+   "executedCaps.0.notional",
+   9125000,
+   8125000
+  ],
+  [
+   "sample-deal-2",
+   "executedCaps.0.premium",
+   51045,
+   45451
   ],
   [
    "sample-deal-2",
