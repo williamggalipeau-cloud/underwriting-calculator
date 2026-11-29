@@ -152,6 +152,7 @@ What was checked and is right: every tab name and area, every formula in section
 | H5 | No test at all: the Underwriter tab's maths, cash yield, the sell and refinance branches of portfolio Sell/Hold, valuation entries and the NAV trend, the file importers, the Risk report's LTV and rate flags. Blank and zero inputs (zero SF, zero price, exit cap of 0) are untested and give blank or infinite figures. | Medium |
 | H6 | Dead code, safe to delete: one unused screen (`CapitalAnalysis.jsx`), 26 unused functions, five leftover image files, one old script. Six half-built features have tests but no screen (check before deleting). | Small |
 | H7 | The old one-file save mode can no longer be reached by your firm; remove it together with H4. Test-only branches in the app make the browser tests save every second where real users wait 2 minutes. | Medium |
+| H8 | Found 11/29 on PR #138: when the live interest-rate feed answers, the app puts a default screening copy (with a made-up $10,000,000 price) on every asset that has none, and counts it as an unsaved change. After "Discard changes" the reload does it again, so the unsaved-changes box can come straight back. Fix in 1.1.34: the curve is applied only to an asset that has a screening copy. The browser tests no longer depend on the outside feed (closed in `tests/e2e/clock.cjs`). | Small |
 
 ---
 
