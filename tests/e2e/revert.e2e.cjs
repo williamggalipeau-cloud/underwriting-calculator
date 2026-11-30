@@ -87,9 +87,11 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // saved data; the database stamps who and when. The working log on screen
   // shows the same entry with the person and the time.
   const sent = DB.saves.flatMap((x) => x.changes.map((c) => ({ ...c, items: x.items.map((i) => `${i.kind}/${i.key}`) })));
-  const rev = sent.find((e) => e.note === "Revert");
+  // 1.1.36 (user, 11/30): the line names the change that was reverted (its day and who made it), so the database's log carries the link.
+  const isRevert = (e) => /^Revert of the change of \d{1,2}\/\d{1,2}\/\d{4} by \S+@\S+$/.test(e.note ?? "");
+  const rev = sent.find(isRevert);
   const revRow = await row("Old Airport Flex").filter({ hasText: "Property nameRevert" }).first().innerText().catch(() => "");
-  check(rev && rev.from === "Airport Flex Park" && rev.to === "Old Airport Flex" && JSON.stringify(rev.path) === JSON.stringify(["deals", "sample-deal-1", "inputs", "propertyName"]) && rev.items.join() === "deal/sample-deal-1" && sent.filter((e) => e.note === "Revert").length === 1
+  check(rev && rev.from === "Airport Flex Park" && rev.to === "Old Airport Flex" && JSON.stringify(rev.path) === JSON.stringify(["deals", "sample-deal-1", "inputs", "propertyName"]) && rev.items.join() === "deal/sample-deal-1" && sent.filter(isRevert).length === 1 && sent.filter((e) => /^Revert/.test(e.note ?? "")).length === 1
     && /^\d{1,2}\/\d{1,2}\/\d{4}, \d{1,2}:\d\d [AP]M\tt@example\.com\tDeal\tAirport Flex Park\t/.test(revRow), "logged as a revert, by whom and when");
   const sd2 = sd;
   check(sd2?.funds?.[FUND]?.prefPct === 8 && sd2?.funds?.[FUND]?.mgmtFeePct === 1.5, "saved: pref restored to 8; the fee (changed before the date) kept");

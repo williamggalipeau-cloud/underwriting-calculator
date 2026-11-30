@@ -77,5 +77,13 @@ const src = (f) => fs.readFileSync(R + "/" + f, "utf8");
   check(abs.fields.find((f) => f.key === "capex").value === `$${af.capex.toLocaleString("en-US")}` && abs.app.made_with === "Sample (fictional)", "the memo's abstract is unchanged: the same capex figure, marked sample");
 }
 
+// ── A revert's line names the change it put back (user, 11/30: "database log too") ──
+{
+  const RV = j(R + "/lib/revert.js");
+  check(RV.revertLabel({ at: "2026-11-05T14:03:00Z", user: "pat@example.com" }) === "Revert of the change of 11/5/2026 by pat@example.com", "the note names the day of the change and who made it");
+  check(RV.revertLabel({ at: "2026-11-05T14:03:00Z" }) === "Revert of the change of 11/5/2026" && RV.revertLabel({ user: "pat@example.com" }) === "Revert of the change by pat@example.com" && RV.revertLabel({}) === "Revert" && RV.revertLabel(null) === "Revert", "with only one of the two, or neither, it says what it can");
+  check(/label: revertLabel\(entry\)/.test(src("app/page.jsx")), "the Change Log's Revert logs with that note, which is sent to the database with the save");
+}
+
 console.log(fail ? `${fail} FAILED, ${pass} passed` : `ALL PASS (${pass})`);
 process.exit(fail ? 1 : 0);

@@ -125,7 +125,7 @@ on the firm's own data warehouse 2.3.
 - **A bug found by that work and fixed:** the asset on screen was not remembered through a reload (the default id was written to `baywise:activeDealId` at start-up, before `openFirm` read it). The write now waits for the firm to be open. Checked in `acq116.e2e`.
 - **A test hook added:** `window.__baywiseSaveSeconds` sets the save delay for a browser test. The 1-second delay under automation (`navigator.webdriver`) stays; the real 2 minutes is still not run in a test.
 - **The sample IC memo:** `export_fund.cjs` exports each asset's `capitalProjects`; `deal_docs.py` writes one line per project and the total; `lib/sampleDocChanges.json` "19" names the one file, so the load replaces it. Tie-out: each line against the asset, the total against the Capex Budget, the loaded copy against the generated one.
-- **Recorded for the user:** a revert's link to the change it reverted (`revertOf`) is in the browser's working log only, not in the line sent to the database's change log.
+- **A revert names the change it put back (user, 11/30: "database log too"):** `revert.revertLabel(entry)` is the note the revert is logged with ("Revert of the change of 11/5/2026 by …"), so the line sent to the database's change log carries the link; the working log's `revertOf` id stays as it was.
 
 **Live: version 1.1.35, pipeline deals belong to no portfolio** (built 11/29 to 11/30 from the approved mockup; `SAMPLE_DATA_VERSION` 18; no database change; **not to be merged without the user's OK**).
 - **What's live:** 1.1.34. **Next:** 1.1.36 (the old save mode and the sample IC memo), the design release, then v1.2 in a new session.

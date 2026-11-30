@@ -3368,7 +3368,7 @@ On the **Change log** tab (working log or the database's verified log):
   for asset inputs (including a unit's fields), fund terms, capital activity
   amounts and dates, valuation marks and pipeline deals. A whole record added
   or removed, a note, and saved copies (fixed snapshots) have no Revert. The
-  revert is saved and logged as a **Revert** entry, by whom and when; it can
+  revert is saved and logged as a **Revert of the change of [date] by [person]** entry (1.1.36: the note names the change it put back, and goes to the database log with the save); it can
   itself be reverted.
 - **Restore a deal or fund as of a date…**: choose an asset, fund or
   pipeline deal and a date, **Preview** (each field: now → restored), then
@@ -6525,7 +6525,7 @@ Housekeeping you agreed to on 11/29, plus one bug it turned up. No database chan
 - **The old one-file save mode is gone from the app.** Your firm has saved record by record since 11/22, and since 1.1.31 the database has refused the old mode for it, so nothing you can do reached that code. Removed with it: the "Someone else saved a newer version, Open latest / Keep mine" bar (record saving reloads just the record that changed elsewhere and keeps the rest) and the one-time "Import changes made in the old app" offer. A firm still in the old format is told so instead of being opened.
 - **The browser tests now save the way your firm does.** 49 of the 55 suites tested against the old mode (the other 6 already saved record by record). Those 49 now run on one shared mock of record-by-record saving. Twelve suites had depended on the old mode's behaviour and were corrected; none was weakened.
 - **The sample IC memo lists the capital projects** for Airport Flex Park, one line each, totalling the $300,000 capex budget. The tie-out test checks each line against the asset.
-- **One thing a test no longer sees.** When you revert a change, the line sent to the database's change log reads "Revert" with the field and its old and new values; the link back to the change that was reverted is kept only in this browser's working log, as before. Say if you want that link kept in the database log too.
+- **A revert names the change it put back (your word, 11/30: "database log too").** When you revert a change from the Change log, the line now reads "Revert of the change of 11/5/2026 by pat@example.com", with the field and its old and new values. It is sent to the database's change log with the save, so the link is there for everyone, not only in your browser's working log.
 - **Tests:** `tests/e2e/mockFirm.cjs` (the shared mock), a new check that the asset is remembered through a reload, the load suites at version 19 with the replaced document checked on what is saved, and the tie-out test's new IC memo checks.
 
 ### What's in 1.1.35

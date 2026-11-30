@@ -73,7 +73,7 @@ import FundImpact from "@/components/FundImpact";
 import FundSummary from "@/components/FundSummary";
 import { entityDates } from "@/lib/fundSummary";
 import ScreenerFundImpact, { ScreenerPicker, ScreenerRowCard } from "@/components/ScreenerFundImpact";
-import { revertRoot, revertCheck, applyRevert, restoreAsOf, recentlyDeleted } from "@/lib/revert";
+import { revertRoot, revertCheck, applyRevert, restoreAsOf, recentlyDeleted, revertLabel } from "@/lib/revert";
 import { ALL_FUNDS, workingOnOptions, validWorkingOn, scopeDeals, scopeFunds, scopeOpenDeals, scopeLabel } from "@/lib/workingOn";
 import { isPipeline } from "@/lib/fundImpact";
 import { withSampleComps } from "@/lib/sampleComps";
@@ -1342,7 +1342,7 @@ export default function Home() {
     const root = revertRoot({ deals, funds, valuations, pipeline });
     const r = applyRevert(entry, root);
     if (!r.ok) return r;
-    auditSource.current = { label: "Revert", entries: [r.log] };
+    auditSource.current = { label: revertLabel(entry), entries: [r.log] }; // 1.1.36: names the change that was reverted
     const key = entry.path[0];
     if (key === "deals") setDeals(r.root.deals);
     else if (key === "funds") setFunds(r.root.funds);
