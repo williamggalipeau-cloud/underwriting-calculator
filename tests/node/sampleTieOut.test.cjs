@@ -389,7 +389,7 @@ for (const l of leaseIndex) {
   const offAsset = fund.deals.filter((d) => { const a = g.assets.find((x) => x.id === d.id); const u = C.underwrite(d.inputs); const pm = u.annualCashFlows.reduce((s2, y) => s2 + Math.max(0, y.managementFee ?? 0), 0); return !a || Math.abs(a.pm - pm) > 1 || a.pmPayee !== (PMG.pmFirmOf(d.inputs).type === "third" ? "third" : "sponsor") || a.pmThird !== 0; }).map((d) => d.id);
   ok(offAsset.length === 0, `each asset's property management fee is its model's, and it is paid to the firm its asset setup names (all nine: this firm)${offAsset.length ? ": " + offAsset.join(", ") : ""}`);
   const sumPm = g.assets.reduce((s2, a) => s2 + a.pm, 0), fe = FE.firmEconomics([g]);
-  ok(Math.abs(g.fees.pm - sumPm) < 1 && Math.abs(g.parties.sponsor.feesByType.pm - sumPm) < 1 && g.parties.third.fees === 0 && Math.abs(fe.feesByType.find((x) => x.key === "pm").life - sumPm) < 1 && Math.abs(fe.totals.fees - g.fees.total) < 1, "asset to fund to firm: the nine assets' fees are the fund's property management fee, the sponsor's, and the firm's in Firm Economics");
+  ok(Math.abs(g.fees.pm - sumPm) < 1 && Math.abs(g.parties.sponsor.feesByType.pm - sumPm) < 1 && g.parties.third.fees === 0 && Math.abs(fe.feesByType.find((x) => x.key === "pm").life - sumPm) < 1 && Math.abs(fe.totals.fees - g.fees.total) < 1, "asset to fund to firm: the nine assets' fees are the fund's property management fee, the sponsor's, and the firm's in Total Economics");
 }
 
 // 1.1.27: the sample joint venture's and separate account's documents say

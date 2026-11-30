@@ -151,12 +151,12 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
     // 1.1.33 (version 17), on what is saved: the removal of superseded documents is recorded on its own; Model Fund I's capital activity is the sample's own rows, each the asset's equity; every sample actual's lines add up to its NOI to the cent.
     const mfInputs = rows.filter((r) => r.kind === "deal" && /^sample-deal-\d+$/.test(r.key)).map((r) => [r.key, r.data?.inputs ?? r.data]);
     const ca = fund?.data?.capitalActivity ?? [];
-    check(fund?.data?.sampleDocsRemovedFor === 20, `saved: the document removal is recorded for the current version (${fund?.data?.sampleDocsRemovedFor})`);
+    check(fund?.data?.sampleDocsRemovedFor === 21, `saved: the document removal is recorded for the current version (${fund?.data?.sampleDocsRemovedFor})`);
     check(ca.length > 0 && ca.every((a) => /^sca-sample-deal-\d+$/.test(a.id) && a.type === "draw" && a.amount > 0 && a.purpose === `acq:${a.id.slice(4)}` && mfInputs.some(([k, i]) => k === a.id.slice(4) && i.acquisitionDate === a.date)), `1.1.33 saved: Model Fund I's capital activity is one sample line draw per purchase, on its purchase date (${ca.length})`);
     const offCents = mfInputs.flatMap(([k, i]) => Object.entries(i.businessPlan?.actuals ?? {}).filter(([, L]) => Math.abs(L.rent + L.recoveries + L.vacancy + L.taxes + L.insurance + L.utilities + L.repairs + L.management + L.otherOpex - L.noi) >= 0.005).map(([m]) => `${k} ${m}`));
     check(mfInputs.some(([, i]) => Object.keys(i.businessPlan?.actuals ?? {}).length > 3) && offCents.length === 0, `1.1.33 saved: every sample actual's lines add up to its NOI to the cent (${offCents.length} months off${offCents.length ? ": " + offCents.slice(0, 3).join(", ") : ""})`);
   }
-  check(fund?.data?.sampleDataVersion === 20 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
+  check(fund?.data?.sampleDataVersion === 21 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
   {
     // 1.1.22: the fund-level sample records, in the saved fund record.
     const fd = fund?.data ?? {};

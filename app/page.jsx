@@ -72,6 +72,8 @@ import { withSampleMedia } from "@/lib/sampleMedia";
 import { ACTIVE_STAGES as PIPELINE_ACTIVE, EMPTY_PIPELINE, makePipelineDeal, toQuickInputs } from "@/lib/pipeline";
 import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPartners, removeAgreement, saveAgreement } from "@/lib/gpPartners";
 import Pipeline from "@/components/Pipeline";
+import ClosingCalendar from "@/components/ClosingCalendar";
+import { withSampleMilestones, withSampleSaleMilestones } from "@/lib/closingCalendar";
 import FundImpact from "@/components/FundImpact";
 import FundSummary from "@/components/FundSummary";
 import { entityDates } from "@/lib/fundSummary";
@@ -1335,8 +1337,8 @@ export default function Home() {
   const viewFunds = useMemo(() => scopeFunds(funds, scope), [funds, scope]);
   // Rent Delinquency: a portfolio's deals as they are now (the asset on screen included).
   const delinquencyDealsOf = useMemo(() => (name) => fundDeals.filter((d) => resolveFund(d.inputs.fundName) === name).map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs })), [fundDeals, deals, resolveFund]);
-  // Firm Economics (1.1.9): shown when there is a portfolio with assets
-  // (1.1.10: the firm is always the sponsor, so every portfolio counts).
+  // Total Economics (1.1.9): shown when there is a portfolio with assets
+  // (1.1.10: the firm is always the operator, so every portfolio counts).
   const firmBoth = useMemo(() => firmFundDeals.some((d) => d.inputs?.fundName?.trim()), [firmFundDeals]);
   const viewDeals = useMemo(() => scopeOpenDeals(deals, scope, resolveFund, pipeline), [deals, scope, resolveFund, pipeline]);
   // Document Library (user, 11/24): every deal, open or saved, firm-wide.
@@ -1741,6 +1743,13 @@ export default function Home() {
       const built = cur.deals.map(withDocs);
       noteAudit("Model Fund I sample data updated automatically (tenant credit, aged rent, sample documents and the terms they state, property managers, legal entities, GP partners)");
       setDeals((prev) => prev.map(withDocs));
+      // 1.2.2 (version 21): the closing calendar's added dates on the sample
+      // purchases and sales in process, each worked out from the dates the
+      // deal holds now and only where the date is blank.
+      if (fromVersion < 21) {
+        setPipeline((p) => (p?.deals?.some((d) => String(d.id).startsWith("sample-pl-") && withSampleMilestones(d) !== d) ? { ...p, deals: p.deals.map((d) => (String(d.id).startsWith("sample-pl-") ? withSampleMilestones(d) : d)) } : p));
+        setDeals((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleMilestones); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
+      }
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -2344,8 +2353,8 @@ export default function Home() {
         </div>
       )}
 
-      {/* Chat (user, 11/30): a placeholder under the bar and the picker on Home. Chat itself is the last part of 1.2. */}
-      {activeTab === "home" && (
+      {/* Chat (user, 11/30): a placeholder under the bar and the picker. 1.2.2 (user, 11/30): on every tab, not only Home. Chat itself is the last part of 1.2. */}
+      {(
         <div className="border-b border-gray-200 bg-white" data-testid="chat-placeholder">
           <div className="mx-auto max-w-screen-2xl px-4 py-2 sm:px-6">
             <div className="mb-1 flex items-center gap-2 text-xs font-medium text-gray-600">Chat <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600">Coming later in 1.2</span></div>
@@ -2706,6 +2715,9 @@ export default function Home() {
               const pl = (pipeline?.deals ?? []).find((r) => r.id === convertAsk);
               return pl ? <ConvertDialog row={pl} options={convertOptions(pl, deals, uwFigures)} close={pl.expectedClose || todayLocalISO()} onCancel={() => setConvertAsk(null)} onConvert={(id) => convertPipelineFrom(pl, id)} /> : null;
             })()}
+            {activeTab === "calendar" && (
+              <ClosingCalendar pipeline={pipeline?.deals ?? []} deals={fundDeals} onOpenTab={goTab} onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); goTab(tab); }} />
+            )}
             {activeTab === "pipeline" && (
               <Pipeline
                 key={`pipeline-${scope}`}

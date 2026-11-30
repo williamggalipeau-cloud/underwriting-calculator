@@ -95,7 +95,7 @@ const open = async (b, viewport) => {
   await FX.openTab(p, "Market Data");
   await p.waitForTimeout(500);
   check(/Market Data/.test(await main.locator("h2").first().innerText()), "and opens the Market Data screen");
-  check((await p.getByTestId("chat-placeholder").count()) === 0, "the Chat placeholder is on Home only");
+  check((await p.getByTestId("chat-placeholder").count()) === 1, "the Chat placeholder is on every tab (1.2.2; it was on Home only)");
 
   // ── D · "Choose a portfolio" ──
   check((await p.getByTestId("working-on").inputValue()) === "", "All portfolios is chosen");

@@ -1,5 +1,5 @@
 // 1.1.26 Playwright: the sample joint venture and separate account on the
-// screens: the Track Record, Firm Economics, GP Partners, the Pipeline and
+// screens: the Track Record, Total Economics, GP Partners, the Pipeline and
 // the Dashboard open with them and show their figures, with no page errors.
 // Fictional fixture; Supabase mocked. Today is fixed at 2026-11-27.
 const { chromium } = require("playwright");
@@ -59,11 +59,11 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const tr = await text();
   check(/Example Gateway Industrial Park/.test(tr) && /6\/30\/2026/.test(tr) && /6\/15\/2022/.test(tr), `the Track Record lists the asset sold 6/30/2026 (${tr.slice(0, 160)})`);
 
-  // ── Firm Economics and GP Partners ──
-  await FX.openTab(p, "Firm Economics");
+  // ── Total Economics and GP Partners ──
+  await FX.openTab(p, "Total Economics");
   await p.waitForTimeout(2500);
   const fe = await text();
-  check(/Sample Industrial Venture I/.test(fe) && /Sample Separate Account A/.test(fe), "Firm Economics lists both portfolios");
+  check(/Sample Industrial Venture I/.test(fe) && /Sample Separate Account A/.test(fe), "Total Economics lists both portfolios");
   await FX.openTab(p, "GP Partners");
   await p.waitForTimeout(1200);
   const gp = await text();

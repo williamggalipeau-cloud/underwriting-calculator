@@ -1,4 +1,4 @@
-// 1.1.9 (user, 11/26): Finance → Firm Economics (lib/firmEconomics.js) on the
+// 1.1.9 (user, 11/26): Finance → Total Economics (lib/firmEconomics.js) on the
 // fictional fixture (Model Fund I test copy).
 const R = require("path").resolve(__dirname, "..", "..");
 const j = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } });
@@ -26,7 +26,7 @@ ok(close(t.equity, px.gp.equity) && t.spEquity === 0, `firm equity = all the GP 
 ok(run({ ...base, sponsorCommitPct: 2 }).fe.totals.equity === t.equity, "an older sponsor co-invest % adds nothing (1.1.10)");
 ok(close(t.fees, f.fees.total) && close(t.fees, px.sponsor.fees + px.gp.fees), `fees counted once: ${(t.fees / 1e6).toFixed(2)}M = the portfolio's fees`);
 ok(close(t.promote, f.promote.total) && close(t.coinvest, px.gp.coinvest + px.sponsor.coinvest), "both sides of the promote and both co-invests reach the firm");
-ok(close(t.total, px.gp.total + px.sponsor.total), "Firm Economics = GP Economics + Sponsor Economics when the firm is both");
+ok(close(t.total, px.gp.total + px.sponsor.total), "Total Economics = GP Economics + Operator Economics when the firm is both");
 ok(close(fe.years.reduce((s, y) => s + y.total, 0), t.total) && close(fe.years.at(-1).cumulative, t.total), "by year adds up to the total; cumulative ends at it");
 ok(close(fe.feesByType.reduce((s, x) => s + x.life, 0), t.fees) && close(fe.feesByType.reduce((s, x) => s + x.toDate, 0), t.feesToDate), "fees by type add up (life and to date)");
 ok(close(t.roe, ((t.promote + t.coinvest) / t.equity) * 100, 0.01) && close(t.roeWithFees, (t.total / t.equity) * 100, 0.01) && t.multiple > 1 && t.multipleWithFees > t.multiple, `ROE on capital only ${t.roe.toFixed(0)}%, with fees ${t.roeWithFees.toFixed(0)}%`);
@@ -44,7 +44,7 @@ ok(close(ext.fe.years.reduce((s, y) => s + y.total, 0), e.total), "outside partn
 
 // 1.1.10: the GP earns no fees (an older fee to the GP reads as the sponsor's, all the firm's); outsourced fees count for nobody.
 const gpFee = run({ ...base, feeToPm: "gp", feeToCm: "third", gpParties: [{ id: "gp1", who: "firm", capitalPct: 60, promotePct: 70 }, { id: "gp2", who: "external", name: "X", capitalPct: 40, promotePct: 0 }] }).fe;
-ok(close(gpFee.feesByType.find((x) => x.key === "pm").life, f.fees.pm) && gpFee.feesByType.find((x) => x.key === "cm").life === 0, "an older PM fee to the GP: all the firm's (sponsor); outsourced CM: not counted");
+ok(close(gpFee.feesByType.find((x) => x.key === "pm").life, f.fees.pm) && gpFee.feesByType.find((x) => x.key === "cm").life === 0, "an older PM fee to the GP: all the firm's (operator); outsourced CM: not counted");
 
 // The firm is always the sponsor: every portfolio counts, even with no GP capital of its own.
 const noGp = run({ ...base, sponsorWho: "external", gpParties: [{ id: "gp1", who: "external", name: "X", capitalPct: 100, promotePct: 100 }] }).fe;

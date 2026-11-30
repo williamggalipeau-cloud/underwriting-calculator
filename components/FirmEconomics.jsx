@@ -1,9 +1,9 @@
 "use client";
 
-// Finance → Firm Economics (user, 11/26, 1.1.9): everything the firm earns in
-// the portfolios where it is both GP and sponsor, counted once (fees, both
+// Finance → Total Economics (user, 11/26, 1.1.9): everything the firm earns in
+// the portfolios where it is both GP and operator, counted once (fees, both
 // sides of the promote, profit on its own capital). lib/firmEconomics.js holds
-// the rules. Shown only when the firm is both GP and sponsor somewhere.
+// the rules. Shown only when the firm is both GP and operator somewhere.
 import { moneyShort } from "@/lib/format";
 import InfoNote from "@/components/InfoNote";
 import { useMemo, useState } from "react";
@@ -18,7 +18,7 @@ const fmtM = (v) => moneyShort(v, { wholeM: true });
 const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}%`);
 const mult = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const btn = "rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700";
-const PAID = { sponsor: "Sponsor (this firm)", third: "Third party (not counted)" };
+const PAID = { sponsor: "Operator (this firm)", third: "Third party (not counted)" };
 
 function Card({ label, value, sub, testId, tone = "" }) {
   const c = tone === "total" ? "border-blue-300 bg-blue-50/60" : "border-gray-200 bg-white";
@@ -60,15 +60,15 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
   if (!fe.shown) return <p className="text-sm text-gray-500" data-testid="firm-economics-none">Put deals in a portfolio to see the firm&apos;s economics here.</p>;
   const tab = (k, l) => <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-md px-3 py-1 text-xs font-medium ${view === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}>{l}</button>;
   const exportPdf = async () => { const { firmPdf } = await import("@/lib/gpEconomicsPdf"); downloadBlob(await firmPdf(fe, { title, todayISO }), `firm-economics-${todayISO}.pdf`); };
-  const exportXlsx = async () => downloadBlob(await writeXlsx(firmXlsx(fe, { title }), { sheetName: "Firm Economics", title: `Baywise · ${title} Firm Economics (internal)` }), `firm-economics-${todayISO}.xlsx`);
+  const exportXlsx = async () => downloadBlob(await writeXlsx(firmXlsx(fe, { title }), { sheetName: "Total Economics", title: `Baywise · ${title} Total Economics (internal)` }), `firm-economics-${todayISO}.xlsx`);
   const bar = [[t.feesShare, "bg-blue-400"], [t.promoteShare, "bg-blue-700"], [t.coinvestShare, "bg-blue-300"]];
 
   return (
     <section className="space-y-4" data-testid="firm-economics">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Firm Economics <span className="text-sm font-normal text-gray-500">· {title}</span></h2>
-          <InfoNote short="Everything the firm earns as the sponsor and a GP, counted once." testId="fe-info" className="max-w-4xl">Fees, both sides of the promote and the profit on its own capital. An outside GP partner&apos;s share is never counted: the firm&apos;s equity and co-invest profit follow its share of the GP capital commitment; its promote follows the agreements (the GP side vs. the sponsor, and its promote % with the partner). Projected over each portfolio&apos;s life, with to-date figures from actual dates. ROE, IRR and multiple are on capital only: fees need almost no capital, so with fees the IRR can&apos;t be measured and ROE loses its meaning. Fees are measured by Revenue Yield.</InfoNote>
+          <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Total Economics <span className="text-sm font-normal text-gray-500">· {title}</span></h2>
+          <InfoNote short="Everything the firm earns as the operator and a GP, counted once." testId="fe-info" className="max-w-4xl">Fees, both sides of the promote and the profit on its own capital. An outside GP partner&apos;s share is never counted: the firm&apos;s equity and co-invest profit follow its share of the GP capital commitment; its promote follows the agreements (the GP side vs. the operator, and its promote % with the partner). Projected over each portfolio&apos;s life, with to-date figures from actual dates. ROE, IRR and multiple are on capital only: fees need almost no capital, so with fees the IRR can&apos;t be measured and ROE loses its meaning. Fees are measured by Revenue Yield.</InfoNote>
         </div>
         <div className="flex gap-2"><button type="button" onClick={exportXlsx} className={btn}>Export Excel</button><button type="button" onClick={exportPdf} className={btn}>Export PDF</button></div>
       </div>
@@ -77,7 +77,7 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="firm-cards">
         <Card testId="fe-equity" label="Firm equity" value={fmtM(t.equity)} sub="its share of the GP capital commitment" />
         <Card testId="fe-fees" label="Fees (counted once)" value={fmtM(t.fees)} sub={`${fmtM(t.feesToDate)} earned to date · outsourced fees not counted`} />
-        <Card testId="fe-promote" label="Promote, both sides" value={fmtM(t.promote)} sub={`GP side ${fmtM(t.gpPromote)} + sponsor side ${fmtM(t.sponsorPromote)} · ${fmtM(t.promoteRealized)} realized`} />
+        <Card testId="fe-promote" label="Promote, both sides" value={fmtM(t.promote)} sub={`GP side ${fmtM(t.gpPromote)} + operator side ${fmtM(t.sponsorPromote)} · ${fmtM(t.promoteRealized)} realized`} />
         <Card testId="fe-coinvest" label="Co-invest profit" value={fmtM(t.coinvest)} sub="on its GP capital · on sale" />
         <Card testId="fe-total" tone="total" label="Total to the firm" value={fmtM(t.total)}
           sub={<><span>fees {pct(t.feesShare, 0)} · promote {pct(t.promoteShare, 0)} · co-invest {pct(t.coinvestShare, 0)}</span><span className="mt-1.5 flex h-2 overflow-hidden rounded bg-gray-200">{bar.map(([w, c], i) => <span key={i} className={c} style={{ width: `${Math.max(0, w ?? 0)}%` }} />)}</span></>} />
@@ -90,7 +90,7 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
       </div>
       <p className="text-xs text-gray-500">ROE, IRR and multiple are on capital only: fees need almost no capital, so with fees the IRR can&apos;t be measured and ROE loses its meaning. Fees are measured by Revenue Yield.{ry.anyFallback ? " * total equity where no commitments are entered." : ""}</p>
 
-      <div role="tablist" aria-label="Firm Economics view" className="flex w-fit gap-1 rounded-lg bg-gray-100 p-1">{tab("portfolio", "By portfolio")}{tab("year", "By year")}{tab("fees", "Fees by type")}{tab("promote", "Promote split")}{tab("asset", "By asset")}</div>
+      <div role="tablist" aria-label="Total Economics view" className="flex w-fit gap-1 rounded-lg bg-gray-100 p-1">{tab("portfolio", "By portfolio")}{tab("year", "By year")}{tab("fees", "Fees by type")}{tab("promote", "Promote split")}{tab("asset", "By asset")}</div>
 
       {view === "portfolio" && (<>
         <T testId="fe-by-portfolio" right={[3, 4, 5, 6, 7, 8, 9, 10]} head={["Portfolio", "Type", "Outside GP partner", "Firm equity", "Fees", "Promote", "Co-invest profit", "Total", "ROE*", "IRR*", "Multiple*"]}
@@ -108,13 +108,13 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
         <T testId="fe-fees-by-type" right={[2, 3]} head={["Fee", "Paid to", "Life", "To date"]}
           rows={fe.feesByType.map((x) => [x.label, x.paidTo.map((p) => PAID[p] ?? p).join(", "), fmtM(x.life), fmtM(x.toDate)])}
           foot={["Total", "", fmtM(t.fees), fmtM(t.feesToDate)]} />
-        <p className="text-xs text-gray-500">Each fee counts once: every fee is the sponsor&apos;s (this firm&apos;s), except one outsourced to a third party, which is nobody&apos;s revenue. The GP earns no fees.</p>
+        <p className="text-xs text-gray-500">Each fee counts once: every fee is the operator&apos;s (this firm&apos;s), except one outsourced to a third party, which is nobody&apos;s revenue. The GP earns no fees.</p>
       </>)}
       {view === "promote" && (<>
-        <T testId="fe-promote-split" right={[1, 2, 3, 4, 5, 6]} head={["Portfolio", "GP side of the promote", "Firm's share of the GP side", "GP side to the firm", "Sponsor side", "Promote to the firm", "Realized"]}
+        <T testId="fe-promote-split" right={[1, 2, 3, 4, 5, 6]} head={["Portfolio", "GP side of the promote", "Firm's share of the GP side", "GP side to the firm", "Operator side", "Promote to the firm", "Realized"]}
           rows={fe.rows.map((r) => [r.fund, pct(r.promoteGpPct, 0), pct(r.gpPromoteShare, 0), fmtM(r.gpPromote), fmtM(r.sponsorPromote), fmtM(r.promote), fmtM(r.promoteRealized)])}
           foot={["Total", "", "", fmtM(t.gpPromote), fmtM(t.sponsorPromote), fmtM(t.promote), fmtM(t.promoteRealized)]} />
-        <p className="text-xs text-gray-500">From the agreements, set on each portfolio&apos;s terms (Parties and economics): the GP side&apos;s share of the promote vs. the sponsor, and the firm&apos;s promote % with any outside GP partner (not its capital share).</p>
+        <p className="text-xs text-gray-500">From the agreements, set on each portfolio&apos;s terms (Parties and economics): the GP side&apos;s share of the promote vs. the operator, and the firm&apos;s promote % with any outside GP partner (not its capital share).</p>
       </>)}
       {view === "asset" && (
         <T testId="fe-by-asset" right={[3, 4, 5]} head={["Asset", "Portfolio", "Status", "Fees", "Promote to the firm", "Co-invest profit (on sale)"]}

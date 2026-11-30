@@ -46,7 +46,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(at("leasing manager") >= 0 && at("property manager") === at("leasing manager") + 1 && at("property management firm") === at("property manager") + 1, "Property Manager and Property Management Firm sit right under Leasing Manager");
   await field("Property Manager").fill("Pat Lee");
   const firm = panel.getByTestId("pm-firm");
-  check((await firm.locator("select").inputValue()) === "sponsor" && (await firm.getByLabel("Property management firm name").count()) === 0 && /paid to this firm/.test(await firm.getByTestId("pm-fee-note").innerText()), "the firm starts as this firm (sponsor): no name box; the fee is paid to this firm");
+  check((await firm.locator("select").inputValue()) === "sponsor" && (await firm.getByLabel("Property management firm name").count()) === 0 && /paid to this firm/.test(await firm.getByTestId("pm-fee-note").innerText()), "the firm starts as this firm (operator): no name box; the fee is paid to this firm");
   await firm.locator("select").selectOption("third");
   await firm.getByLabel("Property management firm name").fill("Fictional Property Services LLC");
   await p.waitForTimeout(300);
@@ -63,13 +63,13 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await pm.count()) === 1 && /Property manager: Pat Lee, Fictional Property Services LLC/.test(await pm.innerText()), "the Property Management tabs show it, read-only");
   check((await p.getByTestId("pm-insurance").locator("input[aria-label='Property management firm name']").count()) === 0, "it can only be changed in the asset's inputs");
   // 1.1.19: the asset's property management fee is then the servicer's, not this firm's.
-  await FX.openTab(p, "Sponsor Economics");
+  await FX.openTab(p, "Operator Economics");
   await p.waitForTimeout(2500);
   await p.locator("main").getByRole("tab", { name: "By asset" }).click();
   await p.waitForTimeout(600);
   const arow = p.getByTestId("gp-assets").locator("tr", { hasText: "Harbor Light Industrial" });
   const others = await p.getByTestId("gp-assets").getByTestId("asset-pm-third").count();
-  check((await arow.getByTestId("asset-pm-third").count()) === 1 && /Third party \(Fictional Property Services LLC\)/.test(await arow.innerText()) && others === 1, "Sponsor Economics, by asset: Harbor Light's property management fee shows as the servicer's; every other asset's is this firm's");
+  check((await arow.getByTestId("asset-pm-third").count()) === 1 && /Third party \(Fictional Property Services LLC\)/.test(await arow.innerText()) && others === 1, "Operator Economics, by asset: Harbor Light's property management fee shows as the servicer's; every other asset's is this firm's");
   await p.waitForTimeout(2500);
   const d3 = ws.data.deals.find((d) => d.id === "sample-deal-3")?.inputs;
   check(saves > 0 && d3?.propertyManager === "Pat Lee" && d3?.propertyManagementFirm?.type === "third" && d3.propertyManagementFirm.name === "Fictional Property Services LLC", "saved on the asset");

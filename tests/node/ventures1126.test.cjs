@@ -90,7 +90,7 @@ for (const { name, deals, f } of res) {
   check(near(fe.fees, f.fees.total, 2) && near(firm.equity, out.equity, 2) && near(firm.promote, 3 * out.promote, 2) && near(firm.promote + out.promote, f.promote.total, 2) && near(fe.promote, firm.promote, 2), `${name}: the firm earns every fee, half the GP capital and three quarters of the promote; the partner the rest`);
 }
 const all = FE.firmEconomics(res.map((r) => r.f)).totals;
-check(near(all.fees, res.reduce((s, r) => s + r.f.fees.total, 0), 2) && near(all.promote, res.reduce((s, r) => s + FE.firmEconomics([r.f]).totals.promote, 0), 2) && all.promote > 0, "Firm Economics for both is the sum of the two portfolios");
+check(near(all.fees, res.reduce((s, r) => s + r.f.fees.total, 0), 2) && near(all.promote, res.reduce((s, r) => s + FE.firmEconomics([r.f]).totals.promote, 0), 2) && all.promote > 0, "Total Economics for both is the sum of the two portfolios");
 check(res.every((r) => r.f.promote.total > 0), "each portfolio earns a promote (the joint venture's is held down by the asset behind plan)");
 
 // ── Screens that list leases read today's leases on these assets (1.1.25) ──

@@ -1,7 +1,7 @@
 // 1.1.10 (user, 11/26): Finance → GP Partners. An agreement read by Claude
 // (its abstract on the PDF) is checked and saved; a deal-level agreement is
 // entered by hand; committed capital by partner with this firm's row; the
-// portfolio's Parties follow; Firm Economics counts only the firm's share.
+// portfolio's Parties follow; Total Economics counts only the firm's share.
 // Fictional fixture; Supabase mocked.
 const { chromium } = require("playwright");
 const FX = require("./fixture.cjs");
@@ -43,18 +43,18 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.saveLoadUpgrade(p);
   const money = async (loc) => Number((await loc.locator("p").nth(1).innerText()).replace(/[$M,]/g, ""));
 
-  // Firm Economics before: the firm has all of the GP capital.
-  await FX.openTab(p, "Firm Economics");
+  // Total Economics before: the firm has all of the GP capital.
+  await FX.openTab(p, "Total Economics");
   await p.waitForTimeout(2000);
   const eq0 = await money(p.getByTestId("fe-equity"));
   const tabs = await p.getByRole("group", { name: "Finance" }).getByRole("button").allInnerTexts();
-  check(tabs.map((x) => x.trim()).join("|") === "GP Economics|Sponsor Economics|Firm Economics|GP Partners", `Finance tabs: ${tabs.join(", ")}`);
+  check(tabs.map((x) => x.trim()).join("|") === "GP Economics|GP Partners|Operator Economics|Total Economics", `Finance tabs: ${tabs.join(", ")}`);
 
   // ── GP Partners: empty, then a partner, then Claude's reading of its agreement ──
   await FX.openTab(p, "GP Partners");
   await p.waitForTimeout(2000);
   const gpp = p.getByTestId("gp-partners");
-  check((await gpp.getByTestId("gpp-empty").count()) === 1 && (await gpp.getByTestId("gpp-row").count()) === 1 && /This firm \(sponsor\)/.test(await gpp.getByTestId("gpp-row").first().innerText()), "no partners yet: only this firm's row, which has all the GP capital");
+  check((await gpp.getByTestId("gpp-empty").count()) === 1 && (await gpp.getByTestId("gpp-row").count()) === 1 && /This firm \(operator\)/.test(await gpp.getByTestId("gpp-row").first().innerText()), "no partners yet: only this firm's row, which has all the GP capital");
   check(/Agreements read by Claude, to check \(1\)/.test(await gpp.getByTestId("gpp-to-check").innerText()), "the agreement PDF Claude read waits to be checked");
   await gpp.getByLabel("New partner name").fill("Fictional Capital Partners LP");
   await gpp.getByRole("button", { name: "Add partner" }).click();
@@ -69,7 +69,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const rowOf = (n) => gpp.getByTestId("gpp-row").filter({ hasText: n });
   const fcp = await rowOf("Fictional Capital Partners LP").innerText();
   check(/Model Fund I \(fund-wide\)/.test(fcp) && /40%/.test(fcp) && /1 checked/.test(fcp), `committed capital by partner: ${fcp.replace(/\s+/g, " ").slice(0, 120)}`);
-  check(/60%/.test(await rowOf("This firm (sponsor)").innerText()), "this firm's row: the other 60% of the GP capital");
+  check(/60%/.test(await rowOf("This firm (operator)").innerText()), "this firm's row: the other 60% of the GP capital");
   check((await gpp.getByTestId("gpp-to-check").count()) === 0, "nothing left to check");
 
   // ── A deal-level agreement, entered by hand ──
@@ -100,8 +100,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(/GP Partners/.test(txt) && /Fictional Capital Partners LP/.test(txt) && /INTERNAL/.test(txt), "GP Partners PDF");
   await p.screenshot({ path: `${S}/gp-partners.png`, fullPage: true });
 
-  // ── Firm Economics now counts only the firm's share ──
-  await FX.openTab(p, "Firm Economics");
+  // ── Total Economics now counts only the firm's share ──
+  await FX.openTab(p, "Total Economics");
   await p.waitForTimeout(2000);
   const eq1 = await money(p.getByTestId("fe-equity"));
   check(eq1 < eq0 && Math.abs(eq1 - eq0 * 0.6) < 0.15, `firm equity ${eq0}M → ${eq1}M (its 60%, less Granite Ave's deal-level share)`);
@@ -119,7 +119,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await parties.getByTestId("gp-party-from-agreement").count()) === 2 && /This firm/.test(await parties.innerText()) && (await parties.getByLabel("Sponsor / operator: who").count()) === 0 && (await parties.getByLabel("Sponsor co-invest").count()) === 0, "Parties: the two partners from their agreements; the sponsor is this firm (no outside-sponsor choice, no sponsor co-invest)");
   check((await parties.getByLabel("GP 2: partner").locator("option:checked").innerText()) === "Fictional Capital Partners LP", "the partner is picked from GP Partners, not typed");
   await FX.setupStep(p, "capital");
-  check(/Sponsor \(this firm\)/.test(await parties.getByTestId("fee-payees").innerText()) && (await parties.getByLabel("Property management: paid to").locator("option").allInnerTexts()).join("|") === "Sponsor (this firm)|Third party (outsourced)", "fees: the sponsor or a third party; never the GP");
+  check(/Operator \(this firm\)/.test(await parties.getByTestId("fee-payees").innerText()) && (await parties.getByLabel("Property management: paid to").locator("option").allInnerTexts()).join("|") === "Operator (this firm)|Third party (outsourced)", "fees: the sponsor or a third party; never the GP");
   await p.keyboard.press("Escape");
 
   // Saved with the firm's data.

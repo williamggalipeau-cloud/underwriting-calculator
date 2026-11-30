@@ -6,6 +6,10 @@
 const { chromium } = require("playwright");
 const FX = require("./fixture.cjs");
 const data = FX.workspaceData();
+// 1.2.2 (version 21): a sample purchase under contract saved before the closing calendar, with none of its added dates, and one date the user typed.
+const CC122 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/closingCalendar.js");
+const today122 = new Date().toISOString().slice(0, 10);
+data.pipeline = { mappings: {}, deals: [{ id: "sample-pl-1", name: "Example Crossroads Logistics", address: "1200 Example Crossroads Blvd", stage: "psa", askingPrice: 9600000, sf: 48000, psaDate: CC122.addDays(today122, -20), depositDue: CC122.addDays(today122, -17), ddStart: CC122.addDays(today122, -20), ddDeadline: CC122.addDays(today122, 10), hardDate: CC122.addDays(today122, 10), loanClosing: CC122.addDays(today122, 40), expectedClose: CC122.addDays(today122, 45), appraisalDue: "2027-01-02" }, { id: "my-own-deal", name: "My Own Deal", stage: "psa", psaDate: CC122.addDays(today122, -5), ddDeadline: CC122.addDays(today122, 20), expectedClose: CC122.addDays(today122, 60) }] };
 const now = Math.floor(Date.now() / 1000);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
@@ -103,7 +107,18 @@ const removed = [], removedLeases = [];
   check(docs.filter((d) => d.deal_id === "sample-deal-1" && names(d).includes("airport-flex-om.pdf")).length === 1 && !docs.some((d) => !/^\[sale:/.test(d.title ?? "") && names(d).includes("route9-closing-disp.pdf")), "the rewritten offering memo is there once; the retired Route 9 test sale statement is gone");
   for (let i = 0; i < 60 && !(saved?.new_data ?? saved?.data)?.funds?.["Model Fund I"]?.sampleDataVersion; i++) await p.waitForTimeout(500);
   const sd = saved?.new_data ?? saved?.data;
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 20, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  {
+    // 1.2.2 (version 21): the closing calendar's dates, on what is saved.
+    const pl = sd?.pipeline?.deals ?? [], s1 = pl.find((d) => d.id === "sample-pl-1"), mine = pl.find((d) => d.id === "my-own-deal");
+    const want = CC122.withSampleMilestones({ ...data.pipeline.deals[0] });
+    check(s1 && CC122.NEW_PURCHASE_KEYS.every((k) => s1[k] && s1[k] === want[k]) && s1.appraisalDue === "2027-01-02", `1.2.2 saved: the sample purchase has its eleven added dates, worked out from its own dates; the date already typed is kept (${CC122.NEW_PURCHASE_KEYS.filter((k) => !s1?.[k]).join()})`);
+    check(mine && CC122.NEW_PURCHASE_KEYS.every((k) => !mine[k]), "1.2.2 saved: a deal of the firm's own gets none");
+    const jvp = pl.find((d) => d.id === "sample-pl-jv-1");
+    check(jvp && CC122.NEW_PURCHASE_KEYS.every((k) => jvp[k]), "1.2.2 saved: the joint venture's sample purchase has them too");
+    const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
+    check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
+  }
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 21, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];

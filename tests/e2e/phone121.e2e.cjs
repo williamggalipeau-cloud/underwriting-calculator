@@ -161,7 +161,7 @@ const phoneTab = async (p, name) => {
       }
     }
   }
-  check(wide.length === 0, `phone: none of the 40 tabs or their sub-tabs is wider than the screen ${wide.join("; ")}`);
+  check(wide.length === 0, `phone: none of the 41 tabs or their sub-tabs is wider than the screen ${wide.join("; ")}`);
 
   // Portfolio Return on a phone
   await phoneTab(p, "Portfolio Return");

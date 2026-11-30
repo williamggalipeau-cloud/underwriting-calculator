@@ -53,7 +53,7 @@ check(PS.agreementEvents(t).map(([d, l]) => `${d} ${l}`).join("|") === "2031-03-
 // Review page and Portfolio Summary
 const rev = PS.reviewSections({ ...t, name: "Harbor Venture", partnerName: "Example Pension Fund", termSources: { partnerName: "doc" } });
 const flat = rev.flatMap((s) => s.rows);
-check(rev.map((s) => s.id).join("|") === "doc|investor|capital|returns|restrictions" && flat.find((r) => r.label === "Capital partner").source === "doc" && flat.find((r) => r.label === "Investor type").source === "unset" && flat.find((r) => r.label === "Ownership: partner / sponsor").value === "90% / 10%", "review: by step, with what came from the agreement and what is not set");
+check(rev.map((s) => s.id).join("|") === "doc|investor|capital|returns|restrictions" && flat.find((r) => r.label === "Capital partner").source === "doc" && flat.find((r) => r.label === "Investor type").source === "unset" && flat.find((r) => r.label === "Ownership: partner / operator").value === "90% / 10%", "review: by step, with what came from the agreement and what is not set");
 check(PS.reviewSections({ ...sma0, incentiveFeePct: 15 }).find((s) => s.id === "returns").rows.some((r) => r.label === "Incentive fee") && !PS.reviewSections({ ...sma0, incentiveFeePct: 15 }).find((s) => s.id === "returns").rows.some((r) => /Promote/.test(r.label)), "review: an SMA's incentive fee in place of the promote");
 check(PS.investorSummary(f0).length === 0 && PS.investorSummary({ ...t, partnerName: "Example Pension Fund" }).some(([k, v]) => k === "Restrictions" && v === "3 (1 measured, 2 for reference)"), "Portfolio Summary: investor rows for a JV, none for a fund");
 
