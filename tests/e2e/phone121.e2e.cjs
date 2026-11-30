@@ -140,11 +140,18 @@ const phoneTab = async (p, name) => {
   await p.getByTestId("phone-menu").click();
 
   // Every screen fits the phone
+  await p.addStyleTag({ content: "html.test-wide-font * { letter-spacing: 0.45px !important; }" });
   const wide = [];
   for (const t of TAB_GROUPS.flatMap((g) => g.tabs.map((x) => x.label))) {
     await phoneTab(p, t);
     const w = await pageWidth(p);
     if (w > 390) wide.push(`${t} ${w}`);
+    // And with every letter a little wider, as another computer's fonts can be (GitHub's test run drew Property Taxes 393 wide and Distribution Analysis 398, 11/30).
+    await p.evaluate(() => document.documentElement.classList.add("test-wide-font"));
+    await p.waitForTimeout(120);
+    const ww = await pageWidth(p);
+    if (ww > 390) wide.push(`${t} ${ww} (wider letters)`);
+    await p.evaluate(() => document.documentElement.classList.remove("test-wide-font"));
     for (const id of ["pr-subtabs", "plan-subtabs"]) {
       if (!(await p.getByTestId(id).count())) continue;
       for (const s of (await p.getByTestId(id).getByRole("tab").allInnerTexts()).slice(1)) {

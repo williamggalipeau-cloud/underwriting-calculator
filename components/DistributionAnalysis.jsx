@@ -222,9 +222,9 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
           <div className="flex justify-between"><span>Less fund minimum ({FUND_MONTHS} months of fee and sub line costs)</span><span className="tabular-nums">{fmtM(-calc.fund.min)}</span></div>
           <div className="flex justify-between font-medium"><span>Fund cash available</span><span className="tabular-nums">{fmtM(calc.fund.excess)}</span></div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2">
-            <label className="flex items-center gap-1.5">
+            <label className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5">{/* 1.2.1: the long choice no longer pushes the screen wider than a phone */}
               <span>Sub line term sheet</span>
-              <select aria-label="Sub line rule" disabled={!canEdit} value={calc.subLine.rule} onChange={(e) => saveStore({ subLine: { ...(store.subLine ?? {}), rule: e.target.value } })} className="rounded border border-gray-300 px-1.5 py-1">
+              <select aria-label="Sub line rule" disabled={!canEdit} value={calc.subLine.rule} onChange={(e) => saveStore({ subLine: { ...(store.subLine ?? {}), rule: e.target.value } })} className="min-w-0 max-w-full rounded border border-gray-300 px-1.5 py-1">
                 {SUB_LINE_RULES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
             </label>
