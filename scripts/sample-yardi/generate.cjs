@@ -52,6 +52,7 @@ const COLS = ["Property", "Property Name", "Tenant Code", "Tenant", "Unit", "Cha
 const esc = (v) => (/[",]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 const csv = (rows) => rows.map((r) => r.map(esc).join(",")).join("\n") + "\n";
 const expected = { months: {} };
+const extra = []; // [folder under docs, file, text]: the other systems' sample reports
 for (const m of MONTHS) {
   const rows = [];
   let total = 0;
@@ -69,6 +70,21 @@ for (const m of MONTHS) {
   const title = [`Aged Receivables Report as of ${Number(mo)}/${Number(d)}/${y}`];
   const note = ["SAMPLE – FICTIONAL – FOR TESTING ONLY (generic layout, not a Yardi template)"];
   fs.writeFileSync(path.join(OUT, `aged-receivables-${m.slice(0, 7)}.csv`), csv([title, note, [], COLS, ...rows]));
+  // 1.1.37: the same month in the layouts of two other accounting systems
+  // (docs/sample-mri, docs/sample-appfolio), from the same rows, so the three
+  // files give the same past-due figures. Generic layouts in the style of
+  // each system's report, not its template.
+  if (m === MONTHS.at(-1)) {
+    const sum = (i) => r2(rows.reduce((a, r) => a + r[i], 0));
+    const mriRows = rows.map((r) => [r[0].toUpperCase(), r[1], `L-${r[2].slice(1)}`, r[3], r[4], r[5] === "cam" ? "CAM" : "RNT", r[6], r[7], r[8], r[9], r2(r[10] + r[11]), r2(-r[12]), r[13]]);
+    extra.push(["sample-mri", `aged-delinquency-${m.slice(0, 7)}.csv`, csv([[`Aged Delinquency Report as of ${Number(mo)}/${Number(d)}/${y}`], ["SAMPLE – FICTIONAL – FOR TESTING ONLY (generic layout in the style of an MRI report, not an MRI template)"], [],
+      ["Building ID", "Building Name", "Lease ID", "Occupant Name", "Suite", "Income Category", "Current", "30 Days", "60 Days", "90 Days", "120+ Days", "Prepaid", "Total Due"], ...mriRows,
+      ["Total", "", "", "", "", "", sum(6), sum(7), sum(8), sum(9), r2(sum(10) + sum(11)), r2(-sum(12)), sum(13)]])]);
+    const af = rows.filter((r) => r[7] + r[8] + r[9] + r[10] + r[11] > 0).map((r) => [r[1], r[4], r[3], r[5] === "cam" ? "4100 - CAM Reimbursement" : "4000 - Rent Income", r[7], r[8], r[9], r2(r[10] + r[11]), r2(r[7] + r[8] + r[9] + r[10] + r[11])]);
+    const afSum = (i) => r2(af.reduce((a, r) => a + r[i], 0));
+    extra.push(["sample-appfolio", `aged-receivables-${m.slice(0, 7)}.csv`, csv([[`Aged Receivables Detail as of ${Number(mo)}/${Number(d)}/${y}`], ["SAMPLE – FICTIONAL – FOR TESTING ONLY (generic layout in the style of an AppFolio report, not an AppFolio template)"], [],
+      ["Property", "Unit", "Tenant", "GL Account", "0-30", "31-60", "61-90", "91+", "Total"], ...af, ["Total", "", "", "", afSum(4), afSum(5), afSum(6), afSum(7), afSum(8)]])]);
+  }
   expected.months[m] = { rows: rows.length, total: r2(total) };
 }
 
@@ -195,7 +211,10 @@ fs.writeFileSync(path.join(OUT, "construction-jobs-2026-10.csv"), csv([["Constru
 fs.writeFileSync(path.join(OUT, "construction-invoices-2026-10.csv"), csv([["Construction Invoice Detail through 10/31/2026"], cmNote, [], ...invRows]));
 expected.construction = construction;
 fs.writeFileSync(path.join(OUT, "expected.json"), JSON.stringify({ properties: props.map((p) => ({ code: p.code, name: p.name })), scenarios: SC.map(([a, u, ch, , note]) => ({ asset: a, unit: u, charge: ch, note })), ...expected }, null, 1));
+if (!CHECK) for (const [dir, file, text] of extra) { fs.mkdirSync(path.join(R, "docs", dir), { recursive: true }); fs.writeFileSync(path.join(R, "docs", dir, file), text); }
 if (CHECK) {
+  const off = extra.filter(([dir, file, text]) => { const f = path.join(R, "docs", dir, file); return !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== text; }).map(([dir, file]) => `${dir}/${file}`);
+  if (off.length) { console.error("stale: docs/" + off.join(", docs/") + ": run node scripts/sample-yardi/generate.cjs"); process.exit(1); }
   const stale = fs.readdirSync(OUT).filter((f) => !fs.existsSync(path.join(REAL, f)) || fs.readFileSync(path.join(OUT, f), "utf8") !== fs.readFileSync(path.join(REAL, f), "utf8"));
   if (stale.length) { console.error("docs/sample-yardi is stale (" + stale.join(", ") + "): run node scripts/sample-yardi/generate.cjs and update lib/sampleConstruction.js"); process.exit(1); }
   console.log("docs/sample-yardi is current");

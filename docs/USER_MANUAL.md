@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.1.36** (2026-11-30). The version shows next to the Baywise
+Version: **1.1.37** (2026-11-30). The version shows next to the Baywise
 name in the header and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -339,7 +339,7 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 | **Acquisitions** | Pipeline · Underwriter · Portfolio Impact · Comps · Acquisition Documents | |
 | **Dispositions** | Disposition Candidates (1.1.5) · Sell/Hold Analysis · Assets for Sale · Offers · Track Record · Disposition Documents | |
 | **Asset Management** | Asset Summary · Asset Business Plan · Rent Roll · Leases · Tenant Credit · Active Leasing · Valuation · Debt · Cash Flow · Asset Return · Return Sensitivity | |
-| **Property Management** | Property Taxes · Insurance · Property Condition · Service Contracts | |
+| **Property Management** | Rent Delinquency · Property Taxes · Insurance · Property Condition · Service Contracts | |
 | **Portfolio Management** | Portfolio Summary (with Plan vs. actual) · Portfolio Return · Portfolio Debt · Distribution Analysis · Stress Testing · Benchmarking | |
 | **Finance** | GP Economics · Sponsor Economics (11/24; §7.55) · Firm Economics (1.1.9; §7.63) · GP Partners (1.1.10; §7.64) | |
 | **Research** | Market Data | |
@@ -568,7 +568,7 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34, 1.1.35 and 1.1.36; no new connector or skill was used in any of them,
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34, 1.1.35, 1.1.36 and 1.1.37; no new connector or skill was used in any of them,
 and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table; for 1.1.33 the one change to your firm's live data is yours to run, at your request of 11/29: `supabase/model_fund_capital_activity.sql` clears the capital activity rows typed by hand on Model Fund I so the sample's own take their place) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
@@ -752,7 +752,8 @@ underwriting-calculator/
 │   ├── LeaseHistory.jsx      Rent Roll: leases in effect today, a unit's lease history, move-outs
 │   ├── UnderwritingBar.jsx   Model in, the underwriting tabs, the comparison and the conversion choice (1.1.35)
 │   ├── UnitMix.jsx           Office and industrial mix (Rent Roll editor; Asset Business Plan view)
-│   ├── Delinquency.jsx       Rent Roll: rent delinquency from the Yardi aged receivables upload
+│   ├── Delinquency.jsx       The aged receivables upload (any accounting system) and the Rent Roll's delinquency line
+│   ├── RentDelinquency.jsx   Property Management → Rent Delinquency tab (1.1.37)
 │   ├── Leases.jsx            Leases tab (lease documents, abstracts, apply to rent roll, mismatch flags)
 │   ├── LeaseViews.jsx        Leases tab: Critical dates and Risk flags views
 │   ├── SndaView.jsx          Leases tab: SNDA status by lease
@@ -835,7 +836,9 @@ underwriting-calculator/
 │   ├── creditDocs.js         Tenant credit documents (Supabase rows and files)
 │   ├── creditReview.js       Tenant Credit tab: the credit review of every tenant
 │   ├── agedRent.js           Aged Rent: past-due rent by age from the Yardi upload
-│   ├── delinquency.js        Yardi aged receivables import and matching to units
+│   ├── delinquency.js        Aged receivables import (Yardi, MRI, AppFolio, other) and matching to units
+│   ├── rentDelinquency.js    Rent Delinquency tab: totals, charges, property managers, status and notes (1.1.37)
+│   ├── sampleDelinquency.js  Its sample status, next step and notes (1.1.37)
 │   ├── tenantInsurance.js    Tenant insurance: what each lease requires and the proof on file
 │   ├── leasing.js            Active Leasing: leasing pipeline and rent comps
 │   ├── leasingDocs.js        Documents on leasing prospects and rent comps
@@ -1616,6 +1619,14 @@ steps to rebuild the documents are in `docs/sample-deal-docs/README.md`.
   $30,000), and says they total the $300,000 capex budget. The load removes
   the earlier copy of that one document and files the new one. Nothing else
   in the sample data changes, and the memo's approved figures are the same.
+- **Version 20 (1.1.37):** Rent Delinquency's sample records. Every tenant
+  past due in Model Fund I, the sample joint venture and the sample separate
+  account gets a collection status (from how old its balance is), a "next
+  step by" date and dated notes, marked "Sample data (fictional)"; a tenant
+  you have already given a status or a note is left alone. Model Fund I's
+  latest sample aged report also gains two charges for the tenant that is
+  furthest behind: its CAM share for two months (15% of its rent) and a late
+  fee (5% of its rent past due), so the tab's charges have sample rows.
 - **Version 18 (1.1.35):** the sample pipeline deals' sample underwritings
   (§7.69). The five sample pipeline deals no longer carry a target
   portfolio. Each has one underwriting, in its sample portfolio (Model Fund
@@ -2790,8 +2801,10 @@ and PPM, with abstracts (see its README).
 
 ### 7.29 Rent delinquency, estoppels, CAM and billing (`lib/delinquency.js`, `lib/dealDocApply.js`)
 
-**Aged receivables.** Upload Yardi's aged receivables report (CSV or Excel)
-on the Rent Roll tab, one per month-end. The report date comes from the
+**Aged receivables.** Upload the accounting system's aged receivables report
+(CSV or Excel), one per month-end, on **Property Management → Rent
+Delinquency** or from the Rent Roll (1.1.37: the tab, the accounting systems
+and the charges are in §7.70). For Yardi: The report date comes from the
 title ("as of 10/31/2026"); the header row is found by its column names
 (Property, Tenant Code, Tenant, Unit, Charge Code, Current, 0-30, 31-60,
 61-90, 91-180, Over 180, Prepayments, Total). Property codes are mapped to
@@ -2807,8 +2820,10 @@ unit; the map is kept for later months. Credits (prepayments) are negative.
 | Change vs last month | this month's fund past due − last month's |
 | Collections (tenant ledger) | payments ÷ charges, vs 100% − the asset's credit loss % |
 
-Each tenant shows its lease's default and cure terms. Stored on the fund as
-`funds[name].delinquency` (§11.7).
+Stored on the fund as `funds[name].delinquency` (§11.7). Since 1.1.37 the
+Rent Roll shows one line for the open asset (past due, % of monthly rent,
+tenants, 61+ days, the report's date), a link to Rent Delinquency and the
+same upload; the tenant and asset tables are on the new tab.
 
 **Estoppel check.** Each estoppel row compares the estoppel with the lease
 abstract and the rent roll unit: expiration and commencement dates, monthly
@@ -3658,8 +3673,9 @@ changes nothing. The Debt tab stays for one asset's loan.
 
 ### 7.46 Property Management (`lib/propertyMgmt.js`, phase T)
 
-A **Property Management** group sits after Asset Management, with four
-tabs. Each shows the open asset, with editable tables (**+ Add** a row; ✕
+A **Property Management** group sits after Asset Management, with five
+tabs. The first, **Rent Delinquency** (1.1.37), covers a whole portfolio and
+is described in §7.70. The other four each show the open asset, with editable tables (**+ Add** a row; ✕
 removes one). **All assets** gives a read-only whole-fund view by asset.
 Each tab has a summary line, a **Coming up (120 days)** list and Excel.
 Everything is kept on the asset, so edits save and log like any other.
@@ -5138,6 +5154,102 @@ browser, including what is saved after a copy and after a conversion), the
 load's browser tests for version 18, and two lines in the sample-data
 coverage test (`tests/node/coverage1122.test.cjs`).
 
+### 7.70 Rent Delinquency (`lib/rentDelinquency.js`, `lib/delinquency.js`, version 1.1.37)
+
+Your request, 11/30: "we need to add one new tab called Rent Delinquency. It
+should be the first tab, and it should show all the delinquent rents we've
+already coded into the app. This data should all be linked to Yardi or
+whatever GL the company uses." And: "make sure the new tab identifies the
+name of the responsible property manager."
+
+**Where it is.** Property Management → Rent Delinquency, the first tab. It
+follows **Select Portfolio**: one portfolio shows that portfolio's report;
+**All portfolios** shows a roll-up table (each portfolio's latest report, a
+total, and a mark on a portfolio whose report is older than the newest) and
+one list of every tenant with its portfolio named.
+
+**One data set.** The tab reads the same monthly aged receivables uploads as
+the Rent Roll, the Portfolio Return card, the Risk Report's Aged Rent and the
+60+ days flag in Tenant Credit. Nothing is entered twice, and the tie-out
+test fails if any of them disagree.
+
+**What it shows.**
+
+| Part | What it is |
+|---|---|
+| Header | The report's date, accounting system and file, and who uploaded it and when. A month picker when there is more than one report |
+| Tiles | Past due (all charges); net of security deposits; the change from the report before; 1–30 days; 31–60 days; 61+ days with the number of tenants |
+| By charge | Past due and 61+ days for Rent, CAM, Taxes, Insurance, Utilities, Late fees, Repairs billed back and Other. The amounts add up to the tiles |
+| By property manager | For each asset's property manager and firm: assets, tenants, past due and 61+ days. An asset with no manager entered is **Not assigned**. Click a name to filter the list |
+| Tenants past due | Anyone with any amount past due (1 day or more), largest first: tenant, asset, unit, property manager, status, each age bucket, security deposit, net, the change from the last report (or "new this month"), and the next-step date. 61+ days is in red. Filters: asset, property manager, charge, age, status |
+| A tenant, opened | Status, **Next step by**, the property manager, each charge by age, the deposit and what it covers, and the notes. Buttons open the asset's Rent Roll and Tenant Credit |
+| Aged receivables reports | The upload (below) and the reports on file |
+
+**Charges.** A report's charge code is sorted into a type by its wording:
+
+| Type | Codes that sort to it (examples) |
+|---|---|
+| Rent | rent, RNT, base rent; a blank code |
+| CAM | cam, common area maintenance, opex, recovery, escalation |
+| Taxes | tax, RE tax, RTX |
+| Insurance | ins, insurance |
+| Utilities (1.1.37) | util, water, sewer, electric, gas, trash |
+| Late fees (1.1.37) | late fee, LF, NSF, penalty, interest |
+| Repairs billed back (1.1.37) | repair, billback, chargeback, damages, maintenance, work order |
+| Other | anything else, shown with its code so nothing a tenant owes is left out |
+
+**Status and notes.** Each tenant has one of six statuses: No status yet,
+Contacted, Payment plan, Default notice sent, Legal, Write-off proposed. A
+status change and a note are each kept with the day and the person, newest
+first, and each is its own line in the Change log (who it is about, from and
+to). **Next step by** is a date; it shows on Home's Upcoming Events while the
+tenant is still past due. Status and notes follow the tenant from month to
+month. When a tenant is no longer past due it drops off the list and Home;
+its history is kept and comes back if the tenant falls behind again. The one
+free-text note a tenant could have before 1.1.37 shows as an "Earlier note".
+
+Who can change status and notes: anyone who can edit the portfolio, as with
+any other field. A separate access rule is to be defined in a later release
+(your answer, 11/30).
+
+**The upload, from any accounting system.** Choose the system, then upload
+the month's report. The same upload is on the Rent Roll (**Upload a
+report**); a report uploaded in either place shows in both.
+
+| System | How the report is read |
+|---|---|
+| Yardi Voyager | By its column names (§7.29) |
+| MRI | Building ID, Building Name, Lease ID, Occupant Name, Suite, Income Category, Current, 30 Days, 60 Days, 90 Days, 120+ Days, Prepaid, Total Due |
+| AppFolio | Property, Unit, Tenant, GL Account, 0-30, 31-60, 61-90, 91+, Total. It has no tenant or property code, so the property, unit and tenant name stand in for them |
+| Other | You match the report's columns to Baywise's fields once, on a form that opens with the upload. The match is saved for next month |
+
+A report that stops at "91+" or "120+" days is shown in the 91–180 column,
+with a warning. Total and grand-total rows are skipped. If a file does not
+look like the chosen system's report, the matching form opens instead of an
+error. The MRI and AppFolio layouts are written from the usual column names
+of those reports, not from either company's template; check the first upload
+of your own export, and use **Other** if a column is named differently.
+
+**No live connection.** The report is uploaded; Baywise does not log in to
+the accounting system. A direct connection needs the system's licensed
+interface and a server, and is not in this version. The upload button is the
+only part of the tab a connection would replace.
+
+**Excel.** The button exports the totals, the charges, the property managers
+and the tenant list as filtered.
+
+**Sample files.** `docs/sample-yardi/aged-receivables-2026-10.csv`,
+`docs/sample-mri/aged-delinquency-2026-10.csv` and
+`docs/sample-appfolio/aged-receivables-2026-10.csv` hold the same fictional
+rows in the three layouts and read to the same figures (checked by the
+tie-out test).
+
+Tests: `tests/node/delinquency1137.test.cjs` (63 checks),
+`tests/e2e/delinquency1137.e2e.cjs` (28 checks in the browser, including that
+the tab fits a phone), `tests/e2e/phaseH.e2e.cjs` (the upload from the Rent
+Roll and from the tab), `tests/e2e/sampleSync.e2e.cjs` (the sample records as
+saved) and `tests/node/sampleTieOut.test.cjs`.
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -5700,7 +5812,7 @@ column.
 | `subLineUnusedFeePct` | `funds["Fund name"].subLineUnusedFeePct` | Sub line unused fee (% / yr) | % | 0.25 | On the undrawn facility |
 | `subLineMaxDays` | `funds["Fund name"].subLineMaxDays` | Sub line max days outstanding | days | 365 | Each draw repaid by an LP call after this |
 | `capitalActivity` | `funds["Fund name"].capitalActivity` | — | list of §11.8 | [] | Actual capital calls and line activity |
-| `delinquency` | `funds["Fund name"].delinquency` | — | `{ mapping: { properties: {code: deal id}, tenants: {code: unit id} }, months: { "YYYY-MM-DD": { rows, file, uploadedAt } }, notes: {tenant code: text}, ledger }` | none | Yardi aged receivables by month-end (§7.29) |
+| `delinquency` | `funds["Fund name"].delinquency` | — | `{ mapping: { properties: {code: deal id}, tenants: {code: unit id} }, months: { "YYYY-MM-DD": { rows, file, uploadedAt } }, notes: {tenant code: text}, ledger, work }` | none | Aged receivables by month-end (§7.29). 1.1.37: `mapping.system` (`yardi`, `mri`, `appfolio`, `other`) and `mapping.columns` (a hand-matched layout); each month also has `system` and `by`; `work: { tenant code: { status, nextBy, history: [{ id, at, by, text, from, to }] } }` is each tenant's collection status, next step and dated notes (§7.70). `notes` is the one free-text note from before 1.1.37, shown as an earlier note |
 
 **More portfolio fields:**
 
@@ -6493,13 +6605,14 @@ Every future release is checked against these:
 | **1.1.30** | Capital projects listed at underwriting and carried into the Asset Business Plan project by project, tied to the underwritten budget; the office / industrial mix by unit (use and office SF), at purchase, target and today (agreed 11/28) | Live |
 | **1.1.31** | Safety patch from the end-to-end review of 1.1.30 (`docs/review-1.1.30/FINDINGS.md`): data safety, security, and wrong figures that needed no decision. Nothing new. One database script, run 11/28 | ✅ Released 2026-11-28 (tag `v1.1.31`) |
 | **1.1.32** | The loan holdback (your rule, 11/28): the loan is the smallest of the sizing tests; lender-funded capex and TI dollars are held back inside it and drawn as the projects are built; a loan term sheet or agreement replaces the base case; sample data version 16 | ✅ Released 2026-11-29 (tag `v1.1.32`) |
-| **1.1.33** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28); the sample income statement and cash files written from the app; sample data version 17 | In review |
+| **1.1.33** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28); the sample income statement and cash files written from the app; sample data version 17 | Released 11/29 |
 | **1.1.34** | The manual corrected against the app (twelve items); one name for each screen and plainer words; Home's Upcoming Events shows the first month open; the screening-copy bug; dead code removed; the remaining security items (the database's own change-log line, with a script to run); the business plan PDF prints the screen's capital plan; one date format, one number reader and one month count; the plan document's shipped detail moved to an archive. **Not in it:** removing the old save mode and the capital projects in the sample IC memo: both in 1.1.36 (your word, 11/29) | Released 11/29 |
-| **1.1.35** | Pipeline deals belong to no portfolio (your request, 11/29): every deal shows whichever portfolio is selected; you choose the portfolio to model a deal in on the Underwriter (**Model in**); one saved underwriting per deal and portfolio, a new one starting as a copy of the most recent; a side-by-side comparison; on conversion you choose which underwriting becomes the asset. Sample data version 18 | In review |
-| **1.1.36** | The old one-file save mode removed from the app (no firm can reach it); the 49 browser test suites that ran on it moved to record-by-record saving, the way your firm saves; the asset on screen is remembered through a reload (it was not); the sample IC memo lists the capital projects (sample data version 19) | In review |
-| **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals | Done with 1.1.28 |
-| **1.2** | Workflow: approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; and, by your decision of 11/28: IC Memos tabs in Acquisitions and Dispositions, a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and locking a sold asset from further editing | Planned |
-| **1.3** | Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Planned |
+| **1.1.35** | Pipeline deals belong to no portfolio (your request, 11/29): every deal shows whichever portfolio is selected; you choose the portfolio to model a deal in on the Underwriter (**Model in**); one saved underwriting per deal and portfolio, a new one starting as a copy of the most recent; a side-by-side comparison; on conversion you choose which underwriting becomes the asset. Sample data version 18 | Released 11/30 |
+| **1.1.36** | The old one-file save mode removed from the app (no firm can reach it); the 49 browser test suites that ran on it moved to record-by-record saving, the way your firm saves; the asset on screen is remembered through a reload (it was not); the sample IC memo lists the capital projects (sample data version 19) | Released 11/30 |
+| **1.1.37** | **Rent Delinquency**, a new first tab of Property Management (your request, 11/30): every tenant past due, by age, by charge and by property manager, with a collection status, a next-step date and dated notes; the upload takes Yardi, MRI, AppFolio or any layout matched by hand, from the tab and from the Rent Roll; sample data version 20 | In review |
+| **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals . **1.1.37 is the last 1.1 release (your decision, 11/30)** | Done with 1.1.37 |
+| **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
+| **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Planned |
 | **1.5** | Construction Management: capital project budgets, costs to date and changes; schedules and milestones; contractor bids and contracts; draw requests and lien waivers; the status of each project underway. Imported from Yardi Construction Manager or entered and updated by hand. A new **Construction Management** button in Functions opens on a list of every project underway, tied to its asset and unit (building on the construction jobs and invoices the app tracks today) | Planned (added 11/25) |
 | **1.6** | Treasury Management (fund and asset bank accounts): cash position, unrestricted vs. restricted; bank concentration (flag above 25% at one bank); cash above FDIC limits (per entity, per bank); the interest rate cash earns and its cash drag against the fund's target and actual IRR; accounts a loan requires at the lender; **Lender Cash Sweep** (accounts swept after a covenant failure, and how much); a quarterly forecast for a rolling year against minimum cash of one quarter of planned expenses. Imports from manual entry, CSV, BAI2, CAMT.053 / MT940 and Yardi, built so treasury systems such as Kyriba can connect later. New **Treasury**, **Bank Accounts** and **Cash Forecast** tabs at the front of **Finance**; Distribution Analysis reads its balances from Treasury; the Dashboard alerts on Lender Cash Sweeps | Planned (added 11/25) |
@@ -6516,6 +6629,21 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.1.37
+
+One new screen, from your request of 11/30, built from the mockup you marked up. No database change. Sample data version 20 loads by itself.
+
+- **Rent Delinquency is the first tab of Property Management.** Every tenant with a balance past due, from the aged receivables reports Baywise already held, with totals by age, the change from the last report, and the amount net of security deposits. It follows Select Portfolio, with a roll-up for All portfolios. See §7.70.
+- **The responsible property manager is on every row**, in the opened tenant, in a filter, and in a subtotal by manager. An asset with no manager entered reads "Not assigned".
+- **All charges a tenant owes.** Utilities, late fees and repairs billed back join rent, CAM, taxes and insurance. A charge code Baywise does not recognise is "Other", shown with its code.
+- **Status, next step and notes per tenant.** Six statuses (No status yet, Contacted, Payment plan, Default notice sent, Legal, Write-off proposed), a "Next step by" date that shows on Home's Upcoming Events, and notes kept with the day and the person. Each change is its own line in the Change log.
+- **Upload from any accounting system.** Yardi, MRI and AppFolio layouts are built in; any other report is matched to Baywise's columns once and the match is saved. The upload is on the new tab and on the Rent Roll, with one data set behind both. No live connection in this version.
+- **The Rent Roll's delinquency section is now one line and a link** to the new tab, with the upload one click away. Its tenant and asset tables moved to the new tab.
+- **Home.** The Property Management card leads with rent past due.
+- **Found while building and fixed:** a "Grand Total" row in a report could be read as a tenant; three edits made within a second of each other were logged as one line.
+- **Not in this version:** a rule for who may change status and notes (you will define user access in a later release), and a live connection to the accounting system.
+- **Tests:** 63 new checks of the figures and 28 in the browser; the tie-out test now requires the new tab, the Risk Report, the Portfolio Return card and the Rent Roll to show the same past due, and the three sample report files to read to the same figures.
 
 ### What's in 1.1.36
 

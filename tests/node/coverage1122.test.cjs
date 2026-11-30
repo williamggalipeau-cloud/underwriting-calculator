@@ -56,6 +56,10 @@ const { withSampleComps } = j(R + "/lib/sampleComps.js");
 const deals = f.deals.map((d) => withSampleComps(d, T)), any = (fn) => deals.some((d) => fn(d.inputs)), all = (fn) => deals.every((d) => fn(d.inputs));
 const n = (x) => (Array.isArray(x) ? x.length : x && typeof x === "object" ? Object.keys(x).length : 0);
 const sales = deals.flatMap((d) => d.inputs.dispositions ?? []);
+// 1.1.37: Rent Delinquency's tabs for the three sample portfolios, with the sample work the load adds.
+const RD = j(R + "/lib/rentDelinquency.js"), SDQ = j(R + "/lib/sampleDelinquency.js");
+const dqTabs = [[SAMPLE_FUND_NAME, terms, deals], ...Object.entries(venFunds).map(([name, t]) => [name, t, venDeals.filter((d) => d.inputs.fundName === name)])]
+  .map(([name, t, ds]) => RD.delinquencyTab(name, SDQ.withSampleDelinquencyWork(name, t, ds, { todayISO: T }).delinquency, ds)).filter(Boolean);
 
 // 1.1.35: the sample pipeline deals' sample underwritings, as the load makes them (lib/samplePipelineUw.js).
 const { sampleUnderwritingPlan } = j(R + "/lib/samplePipelineUw.js");
@@ -92,6 +96,11 @@ const DATA = [
   ["plan", "business plans with actuals on the joint venture's and separate account's assets", venAssets.every((a) => n(a.businessPlan?.revisions) > 0 && n(a.businessPlan?.actuals) > 0)],
   ["leasing", "leasing prospects on their held assets", venHeld.length === 3 && venHeld.every((a) => n(a.leasing?.prospects) > 0)],
   ["credit", "tenant credit stories on their held assets", venHeld.every((a) => a.units.some((u) => u.sampleCreditStory))],
+  // 1.1.37: Rent Delinquency. Each sample portfolio's tab, as the load leaves it (lib/sampleDelinquency.js).
+  ["delinquency", "tenants past due in Model Fund I, each with its property manager", dqTabs[0].tenants.length > 0 && dqTabs[0].tenants.every((t) => t.manager && t.manager !== RD.NOT_ASSIGNED)],
+  ["delinquency", "charges other than rent (CAM and a late fee)", ["cam", "late"].every((k) => dqTabs[0].byCharge.find((c) => c.key === k).pastDue > 0)],
+  ["delinquency", "a collection status, next step and notes on every tenant past due, in all three sample portfolios", dqTabs.length === 3 && dqTabs.every((t) => t.tenants.length > 0 && t.tenants.every((x) => x.work.status && x.work.nextBy && x.work.history.length > 0))],
+  ["delinquency", "sample reports for Yardi, MRI and AppFolio", ["sample-yardi/aged-receivables-2026-10.csv", "sample-mri/aged-delinquency-2026-10.csv", "sample-appfolio/aged-receivables-2026-10.csv"].every((x) => fs.existsSync(`${R}/docs/${x}`))],
   ["credit", "aged receivables on the joint venture and separate account", Object.values(venFunds).every((t) => n(t.delinquency?.months) > 0)],
   ...PM.PM_TAB_IDS.flatMap((tab) => PM.PM_TABS[tab].sections.filter((s) => !["appeals", "claims"].includes(s.key)).map((s) => [tab, `${s.label ?? s.key} on their held assets`, venHeld.every((a) => PM.rowsOf(a, s.key).length > 0)])),
   ["distributions", "distribution proposals on the joint venture and separate account", Object.values(venFunds).every((t) => n(t.distributions?.proposals) > 0)],

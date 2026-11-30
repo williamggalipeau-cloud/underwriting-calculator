@@ -1,17 +1,18 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { BUCKETS, CHARGE_TYPES, PAST_DUE, aggregate, collections, parseAgedReport, suggestMapping, trend } from "@/lib/delinquency";
+import { BUCKETS, PAST_DUE, REPORT_FIELDS, SYSTEMS, likelyHeader, parseAgedReport, suggestMapping, systemLabel, trend } from "@/lib/delinquency";
+import { assetLine } from "@/lib/rentDelinquency";
+import { usDate } from "@/lib/format";
 import { parseCSV } from "@/lib/fundTerms";
 import { readXlsxGrid } from "@/lib/xlsx";
-import { fieldOf } from "@/lib/leaseAbstract";
 
 const usd = (n) => (n == null || !isFinite(n) ? "—" : `${n < 0 ? "−" : ""}$${Math.abs(Math.round(n)).toLocaleString("en-US")}`);
 const pct = (n, d = 1) => (n == null || !isFinite(n) ? "—" : `${n.toFixed(d)}%`);
 const btn = "rounded-lg border px-2.5 py-1 text-xs font-medium disabled:opacity-40";
-const monthLabel = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+export const monthLabel = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-async function readGrid(file) {
+export async function readGrid(file) {
   if (/\.xlsx$/i.test(file.name)) return readXlsxGrid(await file.arrayBuffer());
   return parseCSV(await file.text());
 }
@@ -24,7 +25,7 @@ export function DelinquencySummary({ delinq, deals, title = "Rent delinquency", 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-3 text-xs" data-testid="delinquency-summary">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-semibold">{title} · {monthLabel(last.month)} (Yardi)</p>
+        <p className="font-semibold">{title} · {monthLabel(last.month)} ({systemLabel(delinq?.months?.[last.month]?.system ?? delinq?.mapping?.system)})</p>
         {onOpen && <button type="button" onClick={onOpen} className="text-blue-600 hover:underline">Details</button>}
       </div>
       <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
@@ -44,81 +45,102 @@ export function DelinquencySummary({ delinq, deals, title = "Rent delinquency", 
   );
 }
 
-// Upload, map and review the aged receivables report.
-export default function Delinquency({ fundName, deals, dealId, delinq, leases = [], canEdit, onChange }) {
-  const [scope, setScope] = useState(dealId ? "asset" : "fund");
-  const [assetPick, setAssetPick] = useState(null);
-  const [draft, setDraft] = useState(null); // { parsed, mapping, file }
+// The upload of the aged receivables report, from any accounting system
+// (1.1.37). The same component on Property Management → Rent Delinquency and
+// on the Rent Roll: one data set behind both (the user's answer 2, 11/30).
+export function DelinquencyUpload({ deals, delinq, canEdit, email = "", onChange, onSaved }) {
+  const [draft, setDraft] = useState(null); // { parsed, mapping, file, columns? }
+  const [match, setMatch] = useState(null); // { grid, file, headerIndex, columns } : an unknown layout, matched by hand
   const [err, setErr] = useState("");
   const fileRef = useRef(null);
   const ledgerRef = useRef(null);
+  const system = delinq?.mapping?.system ?? "yardi";
   const months = Object.keys(delinq?.months ?? {}).sort();
-  const [monthPick, setMonthPick] = useState(null);
-  const month = monthPick && months.includes(monthPick) ? monthPick : months.at(-1);
-  const agg = month ? aggregate(delinq.months[month], delinq.mapping, deals) : null;
-  const tr = trend(delinq, deals);
-  const coll = delinq?.ledger?.grid ? collections(delinq.ledger.grid, delinq.mapping, deals) : [];
-  const focus = scope === "asset" ? assetPick ?? dealId : null;
-  const tenants = (agg?.tenants ?? []).filter((t) => !focus || t.dealId === focus);
-  const leaseFor = (unitId) => leases.find((l) => (l.unit_ids ?? []).includes(unitId));
+  const setSystem = (k) => onChange((cur) => ({ ...(cur ?? {}), mapping: { ...((cur ?? {}).mapping ?? {}), system: k } }), `Rent delinquency: accounting system set to ${systemLabel(k)}`);
 
+  const read = (grid, file, columns, headerIndex = null) => {
+    const parsed = parseAgedReport(grid, { columnMap: columns ?? {}, headerIndex });
+    setDraft({ parsed, mapping: suggestMapping(parsed.rows, deals, delinq?.mapping ?? {}), file, columns });
+    setMatch(null);
+  };
   const upload = async (file) => {
-    setErr("");
+    setErr(""); setDraft(null); setMatch(null);
+    let grid;
+    try { grid = await readGrid(file); } catch (e) { return setErr(e.message || String(e)); }
+    const saved = delinq?.mapping?.columns ?? {};
     try {
-      const parsed = parseAgedReport(await readGrid(file), { columnMap: delinq?.mapping?.columns ?? {} });
-      setDraft({ parsed, mapping: suggestMapping(parsed.rows, deals, delinq?.mapping ?? {}), file: file.name });
+      read(grid, file.name, saved);
     } catch (e) {
-      setErr(e.message || String(e));
+      // A layout Baywise does not know: the columns are matched by hand, once.
+      const hi = likelyHeader(grid);
+      if (hi < 0) return setErr(e.message || String(e));
+      setMatch({ grid, file: file.name, headerIndex: hi, columns: { ...saved } });
+      if (system !== "other") setErr(`This file does not look like a ${systemLabel(system)} aged receivables report. Match its columns below; the match is saved for next month.`);
     }
   };
   const save = () => {
-    const { parsed, mapping, file } = draft;
+    const { parsed, mapping, file, columns } = draft;
     if (!parsed.asOf) return setErr("Choose the report's month-end date.");
-    onChange((cur) => ({ ...(cur ?? {}), mapping: { ...mapping, columns: (cur ?? {}).mapping?.columns ?? {} }, months: { ...((cur ?? {}).months ?? {}), [parsed.asOf]: { rows: parsed.rows, file, uploadedAt: new Date().toISOString() } }, notes: (cur ?? {}).notes ?? {} }),
-      `Imported Yardi aged receivables for ${parsed.asOf} (${parsed.rows.length} rows, ${file})`);
-    setDraft(null);
-    setMonthPick(parsed.asOf);
+    onChange((cur) => ({ ...(cur ?? {}), mapping: { ...mapping, system, columns: columns ?? (cur ?? {}).mapping?.columns ?? {} }, months: { ...((cur ?? {}).months ?? {}), [parsed.asOf]: { rows: parsed.rows, file, system, uploadedAt: new Date().toISOString(), by: email } }, notes: (cur ?? {}).notes ?? {} }),
+      `Imported ${systemLabel(system)} aged receivables for ${parsed.asOf} (${parsed.rows.length} rows, ${file})`);
+    setDraft(null); setErr("");
+    onSaved?.(parsed.asOf);
   };
   const uploadLedger = async (file) => {
     try {
       const grid = await readGrid(file);
-      onChange((cur) => ({ ...(cur ?? {}), ledger: { grid, file: file.name, uploadedAt: new Date().toISOString() } }), `Imported Yardi tenant ledger (${file.name})`);
+      onChange((cur) => ({ ...(cur ?? {}), ledger: { grid, file: file.name, uploadedAt: new Date().toISOString() } }), `Imported tenant ledger (${file.name})`);
     } catch (e) { setErr(e.message || String(e)); }
   };
-  const setNote = (code, text) => onChange((cur) => ({ ...(cur ?? {}), notes: { ...((cur ?? {}).notes ?? {}), [code]: text } }), null);
 
   const unmappedProps = draft ? [...new Set(draft.parsed.rows.filter((r) => !draft.mapping.properties[r.property]).map((r) => r.property))] : [];
-  const unmappedTenants = draft ? draft.parsed.rows.filter((r) => draft.mapping.properties[r.property] && !draft.mapping.tenants[r.tenantCode]) : [];
+  const unmappedTenants = draft ? [...new Map(draft.parsed.rows.filter((r) => draft.mapping.properties[r.property] && !draft.mapping.tenants[r.tenantCode]).map((r) => [r.tenantCode, r])).values()] : [];
+  const headers = match ? (match.grid[match.headerIndex] ?? []).map((h) => String(h ?? "").trim()).filter(Boolean) : [];
 
   return (
-    <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 text-xs text-gray-900" data-testid="delinquency">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold">Rent delinquency (Yardi aged receivables)</h3>
-          <p className="text-[11px] text-gray-500">Upload Yardi&apos;s aged receivables report each month (CSV or Excel). Past due = 1–30 through over 180 days; current charges aren&apos;t late yet.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
-            {[["asset", "This asset"], ["fund", `Whole fund (${fundName})`]].map(([k, l]) => (
-              <button key={k} type="button" onClick={() => setScope(k)} className={`rounded-md px-2.5 py-1 font-medium ${scope === k ? "bg-white text-blue-700 shadow-sm" : "text-gray-500"}`}>{l}</button>
+    <div className="space-y-2" data-testid="delinquency-upload">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-1">Accounting system
+          <select value={system} disabled={!canEdit} onChange={(e) => setSystem(e.target.value)} className="rounded-md border border-gray-300 px-2 py-1" aria-label="Accounting system" data-testid="delinquency-system">
+            {Object.entries(SYSTEMS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </label>
+        {canEdit && (
+          <>
+            <input ref={fileRef} type="file" accept=".csv,.xlsx" className="sr-only" aria-label="Upload aged receivables" onChange={(e) => { if (e.target.files?.[0]) upload(e.target.files[0]); e.target.value = ""; }} />
+            <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Upload aged receivables</button>
+            <input ref={ledgerRef} type="file" accept=".csv,.xlsx" className="sr-only" aria-label="Upload tenant ledger" onChange={(e) => { if (e.target.files?.[0]) uploadLedger(e.target.files[0]); e.target.value = ""; }} />
+            <button type="button" onClick={() => ledgerRef.current?.click()} className={`${btn} border-gray-300 bg-white text-gray-700`}>Upload tenant ledger</button>
+          </>
+        )}
+      </div>
+      <p className="text-[11px] text-gray-500">{system === "other" ? "Any aged receivables report as CSV or Excel: you match its columns once, and the match is saved for next month." : `The ${systemLabel(system)} aged receivables report as CSV or Excel, each month.`} Past due = 1–30 through over 180 days; current charges aren&apos;t late yet. No live connection: the report is uploaded.</p>
+      {err && <p className="rounded border border-red-200 bg-red-50 px-2 py-1 text-red-800" data-testid="delinquency-error">{err}</p>}
+
+      {match && (
+        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50/50 p-3" data-testid="delinquency-match">
+          <p className="font-medium">{match.file}: match the report&apos;s columns</p>
+          <label className="flex items-center gap-1">Header row
+            <select value={match.headerIndex} onChange={(e) => setMatch({ ...match, headerIndex: Number(e.target.value) })} className="rounded border border-gray-300 px-1" aria-label="Header row">
+              {match.grid.slice(0, 15).map((r, i) => <option key={i} value={i}>{`Row ${i + 1}: ${(r ?? []).filter(Boolean).slice(0, 4).join(", ").slice(0, 60)}`}</option>)}
+            </select>
+          </label>
+          <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            {REPORT_FIELDS.map(([field, label]) => (
+              <label key={field} className="flex items-center justify-between gap-2">{label}
+                <select value={match.columns[field] ?? ""} onChange={(e) => setMatch({ ...match, columns: { ...match.columns, [field]: e.target.value } })} className="w-40 rounded border border-gray-300 px-1" aria-label={`Column for ${label}`}>
+                  <option value="">(not in the report)</option>
+                  {headers.map((h) => <option key={h} value={h}>{h}</option>)}
+                </select>
+              </label>
             ))}
           </div>
-          {months.length > 1 && (
-            <select value={month} onChange={(e) => setMonthPick(e.target.value)} className="rounded-md border border-gray-300 px-2 py-1" aria-label="Month">
-              {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
-            </select>
-          )}
-          {canEdit && (
-            <>
-              <input ref={fileRef} type="file" accept=".csv,.xlsx" className="sr-only" aria-label="Upload aged receivables" onChange={(e) => { if (e.target.files?.[0]) upload(e.target.files[0]); e.target.value = ""; }} />
-              <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Upload aged report</button>
-              <input ref={ledgerRef} type="file" accept=".csv,.xlsx" className="sr-only" aria-label="Upload tenant ledger" onChange={(e) => { if (e.target.files?.[0]) uploadLedger(e.target.files[0]); e.target.value = ""; }} />
-              <button type="button" onClick={() => ledgerRef.current?.click()} className={`${btn} border-gray-300 bg-white text-gray-700`}>Upload tenant ledger</button>
-            </>
-          )}
+          <div className="flex gap-2">
+            <button type="button" onClick={() => { try { setErr(""); read(match.grid, match.file, Object.fromEntries(Object.entries(match.columns).filter(([, h]) => h)), match.headerIndex); } catch (e) { setErr(e.message || String(e)); } }} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Read the report</button>
+            <button type="button" onClick={() => { setMatch(null); setErr(""); }} className={`${btn} border-gray-200 bg-white text-gray-600`}>Cancel</button>
+          </div>
         </div>
-      </div>
-      {err && <p className="rounded border border-red-200 bg-red-50 px-2 py-1 text-red-800">{err}</p>}
+      )}
 
       {draft && (
         <div className="space-y-2 rounded-lg border border-blue-200 bg-blue-50/40 p-3" data-testid="delinquency-draft">
@@ -126,7 +148,7 @@ export default function Delinquency({ fundName, deals, dealId, delinq, leases = 
           {!draft.parsed.asOf && <label className="flex items-center gap-1">Month-end <input type="date" onChange={(e) => setDraft({ ...draft, parsed: { ...draft.parsed, asOf: e.target.value } })} className="rounded border border-gray-300 px-1" aria-label="Report date" /></label>}
           {draft.parsed.warnings.map((w, i) => <p key={i} className="text-amber-800">⚠ {w}</p>)}
           {unmappedProps.map((code) => (
-            <label key={code} className="flex items-center gap-2">Yardi property <span className="font-mono">{code}</span> →
+            <label key={code} className="flex items-center gap-2">Property <span className="font-mono">{code}</span> →
               <select value="" onChange={(e) => setDraft({ ...draft, mapping: suggestMapping(draft.parsed.rows, deals, { ...draft.mapping, properties: { ...draft.mapping.properties, [code]: e.target.value } }) })} className="rounded border border-gray-300 px-1" aria-label={`Asset for ${code}`}>
                 <option value="">Choose asset…</option>
                 {deals.map((d) => <option key={d.id} value={d.id}>{d.inputs.propertyName}</option>)}
@@ -152,73 +174,32 @@ export default function Delinquency({ fundName, deals, dealId, delinq, leases = 
         </div>
       )}
 
-      {!agg ? (
-        <p className="text-gray-500">No delinquency report yet. Sample Yardi exports are in the repository under docs/sample-yardi.</p>
-      ) : (
-        <>
-          {scope === "fund" ? (
-            <>
-              <DelinquencySummary delinq={{ ...delinq, months: Object.fromEntries(months.filter((m) => m <= month).map((m) => [m, delinq.months[m]])) }} deals={deals} title={`${fundName} rent delinquency`} />
-              <div className="overflow-x-auto rounded-lg border border-gray-100" data-testid="delinquency-assets">
-                <table className="w-full tabular-nums">
-                  <thead className="bg-gray-50 text-gray-500"><tr>{["Asset", ...PAST_DUE.map((k) => BUCKETS.find((b) => b[0] === k)[1]), "Past due", "% of rent", "Tenants"].map((h) => <th key={h} className="px-2 py-1.5 text-right font-medium first:text-left">{h}</th>)}</tr></thead>
-                  <tbody>
-                    {agg.assets.filter((a) => a.tenants > 0).map((a) => (
-                      <tr key={a.dealId} className="border-t border-gray-100">
-                        <td className="px-2 py-1"><button type="button" onClick={() => { setScope("asset"); setAssetPick(a.dealId); }} className="text-blue-700 hover:underline">{a.asset}</button></td>
-                        {PAST_DUE.map((k) => <td key={k} className="px-2 py-1 text-right">{a.buckets[k] ? usd(a.buckets[k]) : ""}</td>)}
-                        <td className="px-2 py-1 text-right font-medium">{usd(a.delinquent)}</td>
-                        <td className={`px-2 py-1 text-right ${a.pctRent > 5 ? "font-medium text-red-700" : ""}`}>{pct(a.pctRent)}</td>
-                        <td className="px-2 py-1 text-right">{a.tenantsDelinquent}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {tr.length > 1 && (
-                <p className="text-[11px] text-gray-600" data-testid="delinquency-trend">Trend: {tr.map((t) => `${monthLabel(t.month)} ${usd(t.delinquent)} (${pct(t.pctRent)})`).join(" → ")}</p>
-              )}
-            </>
-          ) : (
-            <p className="font-medium">{deals.find((d) => d.id === focus)?.inputs?.propertyName}: {usd(agg.assets.find((a) => a.dealId === focus)?.delinquent)} past due ({pct(agg.assets.find((a) => a.dealId === focus)?.pctRent)} of monthly rent) · {monthLabel(month)}</p>
-          )}
-          <div className="overflow-x-auto rounded-lg border border-gray-100" data-testid="delinquency-tenants">
-            <table className="w-full tabular-nums">
-              <thead className="bg-gray-50 text-gray-500"><tr>{["Tenant", "Asset · unit", ...BUCKETS.map((b) => b[1]), "Prepaid", "Past due", "% rent", "Deposit covers", "Default and cure (lease)", "Notes"].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
-              <tbody>
-                {tenants.map((t) => {
-                  const lease = t.unitId ? leaseFor(t.unitId) : null;
-                  const cure = lease?.abstract ? fieldOf(lease.abstract, "default_cure")?.value : "";
-                  return (
-                    <tr key={t.tenantCode} className={`border-t border-gray-100 align-top ${t.buckets.d180 + t.buckets.over180 > 0 ? "bg-red-50/50" : t.delinquent > 0 ? "" : "text-gray-500"}`}>
-                      <td className="px-2 py-1"><span className="font-medium">{t.tenant}</span><p className="font-mono text-[10px] text-gray-500">{t.tenantCode}{Object.keys(t.byCharge).filter((k) => t.byCharge[k] > 0).map((k) => ` · ${CHARGE_TYPES[k]}`).join("")}</p></td>
-                      <td className="px-2 py-1">{t.asset} · {t.unitName}</td>
-                      {BUCKETS.map(([k]) => <td key={k} className="px-2 py-1 text-right">{t.buckets[k] ? usd(t.buckets[k]) : ""}</td>)}
-                      <td className="px-2 py-1 text-right text-emerald-700">{t.buckets.prepay ? usd(t.buckets.prepay) : ""}</td>
-                      <td className="px-2 py-1 text-right font-medium">{usd(t.delinquent)}</td>
-                      <td className="px-2 py-1 text-right">{pct(t.pctRent, 0)}</td>
-                      <td className="px-2 py-1 text-right">{t.deposit ? `${usd(t.depositCovers)} of ${usd(t.deposit)}` : "—"}{t.guarantor ? <p className="text-[10px] text-gray-500">Guarantor: {t.guarantor}</p> : null}</td>
-                      <td className="max-w-[16rem] px-2 py-1 text-[11px] text-gray-600">{cure || "—"}</td>
-                      <td className="px-2 py-1">
-                        <input defaultValue={delinq.notes?.[t.tenantCode] ?? ""} disabled={!canEdit} onBlur={(e) => e.target.value !== (delinq.notes?.[t.tenantCode] ?? "") && setNote(t.tenantCode, e.target.value)} placeholder="Collection actions" aria-label={`Notes for ${t.tenantCode}`} className="w-44 rounded border border-gray-200 px-1.5 py-0.5" />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {agg.unmapped.length > 0 && <p className="text-amber-800">⚠ {agg.unmapped.length} rows have a property code not mapped to an asset: upload the report again to map them.</p>}
-          {coll.length > 0 && (
-            <div className="rounded-lg border border-gray-100 p-2" data-testid="collections">
-              <p className="font-medium">Collections vs credit-loss assumption (tenant ledger {delinq.ledger.file})</p>
-              {coll.filter((c) => !focus || c.dealId === focus).map((c) => (
-                <p key={c.dealId} className={c.belowAssumption ? "text-red-700" : ""}>{c.asset}: collected {pct(c.collectedPct)} of {usd(c.charged)} charged (underwriting assumes {pct(c.expectedPct)}){c.belowAssumption ? " ⚠ below the assumption" : ""}</p>
-              ))}
-            </div>
-          )}
-        </>
+      {months.length > 0 && (
+        <p className="text-[11px] text-gray-600" data-testid="delinquency-files">Reports on file: {[...months].reverse().map((m) => { const f = delinq.months[m]; return `${usDate(m)} (${systemLabel(f.system ?? delinq.mapping?.system)}${f.file ? `, ${f.file}` : ""}${f.by ? `, by ${f.by}` : ""})`; }).join(" · ")}</p>
       )}
+    </div>
+  );
+}
+
+// Rent Roll: this asset's line, a link to the tab, and the same upload
+// (1.1.37, the user's answers 2 and 5: the upload in both places; the Rent
+// Roll's section a summary line and a link).
+export default function Delinquency({ fundName, deals, dealId, delinq, canEdit, email, onChange, onOpen }) {
+  const line = assetLine(delinq, deals, dealId);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-4 text-xs text-gray-900" data-testid="delinquency">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p data-testid="delinquency-line">
+          <span className="text-sm font-semibold">Rent delinquency</span>{" · "}
+          {line ? <>{usd(line.pastDue)} past due ({pct(line.pctRent)} of monthly rent) · {line.tenants} tenant{line.tenants === 1 ? "" : "s"}{line.late60 > 0 ? <span className="font-medium text-red-700"> · 61+ days {usd(line.late60)}</span> : null} · as of {usDate(line.asOf)}</> : <span className="text-gray-500">no report yet for {fundName}</span>}
+        </p>
+        <span className="flex gap-3">
+          {onOpen && <button type="button" onClick={onOpen} className="text-blue-600 hover:underline" data-testid="delinquency-open">Open Rent Delinquency</button>}
+          {canEdit && <button type="button" onClick={() => setOpen(!open)} className="text-blue-600 hover:underline" data-testid="delinquency-upload-toggle">{open ? "Hide upload" : "Upload a report"}</button>}
+        </span>
+      </div>
+      {open && <DelinquencyUpload deals={deals} delinq={delinq} canEdit={canEdit} email={email} onChange={onChange} />}
     </div>
   );
 }

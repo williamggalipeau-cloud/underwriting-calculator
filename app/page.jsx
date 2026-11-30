@@ -94,6 +94,8 @@ import { applyExecutedCap } from "@/lib/dealDocApply";
 import { dealFileLink, listDealDocs } from "@/lib/dealDocs";
 import LoanAgreementPanel from "@/components/LoanAgreement";
 import Delinquency, { DelinquencySummary } from "@/components/Delinquency";
+import RentDelinquency from "@/components/RentDelinquency";
+import { withSampleDelinquencyWork } from "@/lib/sampleDelinquency";
 import BusinessPlan, { BudgetVsActualSummary } from "@/components/BusinessPlan";
 import { aggregate as aggregateDelinquency } from "@/lib/delinquency";
 import CloudPanel from "@/components/CloudPanel";
@@ -1082,9 +1084,16 @@ export default function Home() {
   }
   // Rent Roll → rent delinquency (Yardi) stored with the fund. An import is
   // logged as one note; per-tenant notes as normal changes.
-  function setDelinquency(fundName, updater, note) {
+  function setDelinquency(fundName, updater, note, log) {
     if (!requireEdit()) return;
     if (note) noteAudit(note);
+    // 1.1.37: a tenant's status, next step or note is logged as its own line (who it is about, from and to).
+    // Edits made one after another (a status, then a date, then a note) are each kept: the lines not yet written are added to, not replaced.
+    if (log) {
+      const entry = { area: "Rent delinquency", item: log.item, field: log.field, path: ["funds", fundName, "delinquency", "work", ...(log.key ?? [])], from: log.from, to: log.to }; // its own path, so the log does not fold a status, a date and a note into one line
+      const waiting = auditSource.current?.label === "Rent Delinquency" ? auditSource.current.entries : [];
+      auditSource.current = { label: "Rent Delinquency", entries: [...waiting, entry] };
+    }
     setFunds((prev) => {
       const cur = prev[fundName] ?? { ...DEFAULT_FUND_TERMS, name: fundName };
       return { ...prev, [fundName]: { ...cur, delinquency: updater(cur.delinquency) } };
@@ -1321,6 +1330,8 @@ export default function Home() {
   const scope = validWorkingOn(workingOn, workingOptions);
   const fundDeals = useMemo(() => scopeDeals(firmFundDeals, scope, resolveFund), [firmFundDeals, scope, resolveFund]);
   const viewFunds = useMemo(() => scopeFunds(funds, scope), [funds, scope]);
+  // Rent Delinquency: a portfolio's deals as they are now (the asset on screen included).
+  const delinquencyDealsOf = useMemo(() => (name) => fundDeals.filter((d) => resolveFund(d.inputs.fundName) === name).map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs })), [fundDeals, deals, resolveFund]);
   // Firm Economics (1.1.9): shown when there is a portfolio with assets
   // (1.1.10: the firm is always the sponsor, so every portfolio counts).
   const firmBoth = useMemo(() => firmFundDeals.some((d) => d.inputs?.fundName?.trim()), [firmFundDeals]);
@@ -1825,6 +1836,12 @@ export default function Home() {
         let mf = { ...t, ...fundRecords(t) };
         // 1.1.33 (version 17): and for the figures 1.1.33 redefined (the gross multiple, the value of an asset held at cost, occupancy and WALT in the issued report).
         if (fromVersion < 17) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
+        // 1.1.37 (version 20): Rent Delinquency's sample status, next step and notes for each tenant past due in the three sample portfolios, only for a tenant with none.
+        if (fromVersion < 20) {
+          const dealsIn = (n) => dealsNow.filter((d) => d.inputs?.fundName === n);
+          try { mf = withSampleDelinquencyWork(SAMPLE_FUND_NAME, mf, dealsIn(SAMPLE_FUND_NAME), { todayISO }); } catch { /* left as it is */ }
+          for (const n of Object.keys(venRecords)) { try { venRecords[n] = withSampleDelinquencyWork(n, venRecords[n], dealsIn(n), { todayISO }); } catch { /* left as it is */ } }
+        }
         return { ...prev, ...venRecords, [SAMPLE_FUND_NAME]: { ...mf, ...(failed.length ? {} : { sampleDataVersion: SAMPLE_DATA_VERSION }) } };
       });
       setTimeout(() => saveRef.current?.(), 1500); // after the unsaved-changes check has seen the new data
@@ -2519,6 +2536,17 @@ export default function Home() {
                 label={`${viewDeals.length} asset${viewDeals.length === 1 ? "" : "s"}${scope ? ` in ${scope}` : ""}${savedDeals.length ? ` · ${savedDeals.length} saved snapshot${savedDeals.length === 1 ? "" : "s"}` : ""}`}
               />
             )}
+            {activeTab === "delinquency" && (
+              <RentDelinquency
+                funds={viewFunds}
+                dealsOf={delinquencyDealsOf}
+                canEdit={!locked}
+                email={session?.user?.email ?? ""}
+                onChange={setDelinquency}
+                onOpenTab={async (tab, dealId) => { if (dealId && deals.some((d) => d.id === dealId)) setActiveDealId(dealId); goTab(tab); }}
+                scopeLabel={scope ? scopeLabel(scope, funds) : ""}
+              />
+            )}
             {["taxes", "insurance", "condition", "contracts"].includes(activeTab) && (
               <PropertyMgmt
                 key={activeTab}
@@ -2587,6 +2615,8 @@ export default function Home() {
                   fundName={resolveFund(inputs.fundName)}
                   deals={fundDeals.filter((d) => resolveFund(d.inputs.fundName) === resolveFund(inputs.fundName)).map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs }))}
                   dealId={activeDeal.id}
+                  email={session?.user?.email ?? ""}
+                  onOpen={() => goTab("delinquency")}
                   delinq={funds[resolveFund(inputs.fundName)]?.delinquency ?? {}}
                   canEdit={!locked}
                   onChange={(updater, note) => setDelinquency(resolveFund(inputs.fundName), updater, note)}
@@ -2797,7 +2827,7 @@ export default function Home() {
                     delinq={f.delinquency}
                     deals={fundDeals.filter((d) => resolveFund(d.inputs.fundName) === name).map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs }))}
                     title={`${name} rent delinquency`}
-                    onOpen={() => setActiveTab("units")}
+                    onOpen={() => setActiveTab("delinquency")}
                   />
                 </div>
               ))}

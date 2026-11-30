@@ -264,6 +264,20 @@ for (const l of leaseIndex) {
   ok(n > 0 && off.length === 0, `aged receivables and tenant ledger: every row is a unit of the fund with its tenant, and each rent charge is that unit's monthly rent (${n} rows${off.length ? "; not in the fund: " + off.slice(0, 4).join("; ") : ""})`);
   const amts = exp.scenarios.every((sc) => { const d = dealOf(sc.asset), u = d?.inputs.units.find((x) => x.name === sc.unit); return u && u.leaseStatus === "occupied"; });
   ok(amts, "each delinquency scenario is an occupied unit of the fund");
+  // 1.1.37: Rent Delinquency. The sample MRI and AppFolio reports are the Yardi report's rows in another layout, so all three read to the same figures; and the tab's figures are the ones the other screens show.
+  {
+    const DQ = j(R + "/lib/delinquency.js"), RDQ = j(R + "/lib/rentDelinquency.js"), AGED = j(R + "/lib/agedRent.js");
+    const ds = bare.deals.map((d) => ({ id: d.id, inputs: d.inputs }));
+    const read = (file) => { const p = DQ.parseAgedReport(parseCSV(fs.readFileSync(`${R}/docs/${file}`, "utf8"))); return { rows: p.rows, tab: RDQ.delinquencyTab("F", { mapping: DQ.suggestMapping(p.rows, ds, {}), months: { [p.asOf]: { rows: p.rows } } }, ds) }; };
+    const y = read("sample-yardi/aged-receivables-2026-10.csv"), m = read("sample-mri/aged-delinquency-2026-10.csv"), a = read("sample-appfolio/aged-receivables-2026-10.csv");
+    ok([m, a].every((x) => near(x.tab.totals.pastDue, y.tab.totals.pastDue, 0.011) && near(x.tab.totals.late60, y.tab.totals.late60, 0.011) && near(x.tab.totals.net, y.tab.totals.net, 0.011) && x.tab.totals.tenants === y.tab.totals.tenants && x.tab.unmapped.length === 0), `the sample MRI and AppFolio reports read to the Yardi report's figures (past due ${y.tab.totals.pastDue}, 61+ days ${y.tab.totals.late60}, ${y.tab.totals.tenants} tenants)`);
+    ok(near(y.tab.totals.pastDue, exp.months["2026-10-31"].total - y.rows.reduce((t, r) => t + r.current + r.prepay, 0), 0.011), "and that past due is the file's total less current charges and prepayments");
+    const dq = fund.credit.delinquency, t = RDQ.delinquencyTab("Model Fund I", dq, fund.deals), ar = AGED.agedRent(dq, fund.deals), ag = DQ.aggregate(dq.months[t.asOf], dq.mapping, fund.deals);
+    ok(near(t.totals.pastDue, ar.fund.pastDue, 0.011) && near(t.totals.pastDue, ag.fund.delinquent, 0.011) && near(t.totals.net, ar.fund.net, 0.011) && near(t.totals.late60, ar.late60.amount, 0.011) && near(t.totals.change, ar.fund.change, 0.011), `Rent Delinquency, the Risk Report's Aged Rent and the Portfolio Return card show one past due (${t.totals.pastDue}), net, 61+ days and change`);
+    ok(near(t.byCharge.reduce((x, c) => x + c.pastDue, 0), t.totals.pastDue, 0.011) && near(t.byManager.reduce((x, c) => x + c.pastDue, 0), t.totals.pastDue, 0.011) && near(fund.deals.reduce((x, d) => x + RDQ.assetLine(dq, fund.deals, d.id).pastDue, 0), t.totals.pastDue, 0.011), "its charges, its property managers and the Rent Roll's lines each add up to that past due");
+    const top = t.tenants.find((x) => (x.byCharge.cam ?? 0) > 0), rent = top.monthlyRent;
+    ok(top && near(top.byCharge.cam, 2 * Math.round(0.15 * rent), 0.011) && near(top.byCharge.late, Math.round(0.05 * top.byCharge.rent), 1.01), `the sample CAM and late fee are that tenant's own: 15% of its rent for two months and 5% of its rent past due (${top.byCharge.cam}, ${top.byCharge.late})`);
+  }
   const cash = parseCSV(fs.readFileSync(Y + "/cash-balances-2026-09.csv", "utf8")).filter((r) => r[1] && r[0] !== "Property Code" && r[0] !== "Total");
   ok(cash.length > 0 && cash.every((r) => dealOf(r[1])), `cash balances: every property is an asset of the fund (${cash.length} rows)`);
   // 1.1.33 (findings C1, C2): the income statement and cash files are the app's own figures, row by row.
