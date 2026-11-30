@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { moneyShort } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { applyStress } from "@/lib/stress";
@@ -208,6 +209,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
             Adjust risk factors below to see how returns shift under adverse scenarios.
             Base case values shown in grey; stressed values in colour.
           </p>
+          <HowThisWorks tab="stress" />
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {!isBaseCase && (

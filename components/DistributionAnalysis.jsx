@@ -4,6 +4,7 @@
 // Return). Each quarter's distributable cash (asset cash from Yardi or entered,
 // else the model's projected cash), reserves, the LP / GP split per the LPA,
 // yields, the last 4 quarters, proposals and recording a paid distribution.
+import HowThisWorks from "@/components/HowThisWorks";
 import { moneyShort } from "@/lib/format";
 import { useMemo, useRef, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
@@ -149,6 +150,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
             <FundTypeBadge type={funds[fundName]?.type} />
           </h2>
           <p className="text-xs text-gray-500">Distributable cash for the quarter, after {WC_MONTHS} months of asset expenses, {FUND_MONTHS} months of fund expenses and any sub line repayment; split LP / GP by the fund&apos;s waterfall.</p>
+          <HowThisWorks tab="distributions" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {fundNames.length > 1 && (

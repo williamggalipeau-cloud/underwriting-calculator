@@ -5535,6 +5535,62 @@ From your six answers and the mockup you approved on 11/30 ("yes to all"). None 
 
 **Checked in** `tests/node/loans125.test.cjs` (32 checks: each recourse amount by hand, the three choices of guarantor, two-way crossing within a portfolio, the tightest covenants, the document's terms applied with their quotes, a typed-over term, the sample data against the documents and the fund, and the same figures on Portfolio Debt and the risk report) and `tests/e2e/loans125.e2e.cjs` (the Debt tab from a loan agreement and by hand, typing a change, Portfolio Debt, a sale, the risk report, and a phone).
 
+### 7.75 "How this works" on nine more tabs (`lib/howItWorks.js`, `components/HowThisWorks.jsx`, version 1.2.6)
+
+You asked on 11/30 for the **ⓘ How this works** link that Home has on the Underwriter, Portfolio Impact, Distribution Analysis, Stress Testing and Sell/Hold Analysis, and then on every Finance tab. Each of those tabs now has one short line under its heading and the link beside it; the link opens the rules below and **Hide** closes them. GP Partners and Total Economics already had the link and keep their own wording. The notes are held in one file and printed here word for word; a test fails if the screen and this section differ.
+
+**Underwriter** (the full rules are in §7.2). A deal's returns from its NOI, its loan and its sale.
+- NOI: Quick takes year 1 NOI and a growth rate. Detailed builds each year from the rent roll, leasing assumptions and expenses.
+- Loan: the smallest of the loan-to-value limit and, in Detailed, the debt service coverage and debt yield tests. Floating is SOFR (limited by the rate cap) plus the spread; fixed is the rate you type.
+- Equity at closing = price + closing costs + loan fees + rate cap + capital plan − the loan.
+- Sale price = exit NOI ÷ exit cap rate, less sale costs and the loan payoff.
+- IRR and equity multiple are worked out on the equity in and each year's cash to equity, sale included.
+- Returns by exit cap rate reruns the whole model at each cap rate from 4.0% to 7.0%; the deal's own exit cap is the Base case row.
+
+**Portfolio Impact** (the full rules are in §7.37). What a portfolio looks like with a pipeline deal in it, before you buy it.
+- Choose the portfolio and tick the candidates: pipeline deals not yet in a portfolio. Nothing changes the portfolio until you press Add to fund.
+- With vs. without: the portfolio's IRR and multiple (gross and net to investors), GP promote, equity, dry powder, largest tenant and state shares, loan to value, and each limit before and after. New breaches are in red.
+- Compare candidates ranks each deal alone by its effect on the net investor IRR.
+- Break-even price is the highest price at which the portfolio's net investor IRR stays at or above its target with no new breach.
+- A saved scenario is frozen with its inputs, results, who saved it and when.
+
+**Distribution Analysis** (the full rules are in §7.34). How much the portfolio can distribute for a quarter, and how it splits.
+- Asset cash: each asset's cash at quarter end (uploaded from Yardi, typed, or the model's projection), less lender reserves, committed tenant and capital costs, and 3 months of operating expenses kept back.
+- Portfolio cash: the portfolio's own cash less 6 months of its expenses, then any repayment the subscription line requires.
+- Distributable cash = asset cash + portfolio cash available − the subscription line repayment.
+- The distribution (a percent of distributable cash or an amount) is split between investors and the GP by the portfolio's waterfall.
+- Yield = the investors' distribution × 4 ÷ their contributed capital, and ÷ their net asset value.
+
+**Stress Testing** (the full rules are in §7.18). How the returns move when things go worse than planned.
+- Each slider worsens one input and reruns the asset's model: vacancy, rent or NOI growth, interest rate, exit cap, operating expenses, and construction, tenant and capital costs.
+- Base case figures are in grey; stressed figures are in colour.
+- Vacancy also lowers renewal probability and lengthens downtime on a rent-roll asset.
+- A rate increase is added to the spread (floating) or to the fixed rate.
+- The portfolio effect reruns the stressed asset's cash flows inside its portfolio and recomputes the portfolio's IRR.
+
+**Sell/Hold Analysis** (the full rules are in §7.23). Sell now, hold, or refinance and hold, compared on the same footing.
+- Value on the decision date = NOI over the next 12 months ÷ the cap rate. Net proceeds = value − sale costs − the loan balance.
+- Sell now: the net proceeds today.
+- Hold to year n: the cash flows after the decision date, then a sale valued the same way.
+- Refinance and hold: a new loan sized to the lower of loan to value and debt service coverage repays the old one; any cash out is paid on the decision date.
+- Forward IRR treats today's net proceeds as the money invested by holding. It is compared with the portfolio's hurdle.
+
+**GP Economics** (the full rules are in §7.49). What the GP side earns: its return on invested capital and its share of the promote.
+- Promote: what the portfolio's waterfall pays the GP beyond its capital's own share. It is a capital gain, counted in the year each asset is sold.
+- Co-invest profit: the GP's return on its own capital at its share, also counted when an asset is sold.
+- Shown in total, then split by GP party, using each party's share of the GP capital and of the promote.
+- The parties, fees and promote split come from each portfolio's terms (Edit Portfolio, step 2, Parties and economics).
+- Where a portfolio has actual capital activity, actuals are used to date and the model after that, as on Portfolio Return.
+
+**Operator Economics** (the full rules are in §7.55). The operator's fee revenue, fee by fee and portfolio by portfolio.
+- One row a portfolio: asset management, property management, construction management and acquisition / disposition fees, then Total fees.
+- The last row, All portfolios, totals each fee.
+- A fee paid to an outside provider (outsourced property or construction management) is nobody's revenue here and is shown separately.
+- Revenue Yield = fee income over the portfolio's life ÷ committed capital.
+- The operator's share of the promote is on Total Economics, not here.
+
+**Checked in** `tests/node/release126.test.cjs` (each of the nine tabs has a note; the manual carries each word for word) and `tests/e2e/how126.e2e.cjs` (on a computer and a phone: the link is under each heading, opens every line of the note, Hide closes it, and it fits a phone).
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in

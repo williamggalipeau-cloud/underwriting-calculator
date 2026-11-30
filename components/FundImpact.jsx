@@ -2,6 +2,7 @@
 
 // Phase M: Portfolio Impact tab (Acquisitions, last). Candidates from the
 // pipeline modeled into a fund, never changing it until "Add to fund".
+import HowThisWorks from "@/components/HowThisWorks";
 import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { fundOptionLabel } from "@/lib/fundTypes";
@@ -65,6 +66,7 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
         <div>
           <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">Portfolio Impact <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-medium text-indigo-800">Scenario — not actual</span></h2>
           <p className="text-xs text-gray-500">Model pipeline deals into a fund before buying them. Nothing changes the fund until you press Add to fund.</p>
+          <HowThisWorks tab="impact" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <select aria-label="Fund" value={fund} onChange={(e) => { setPick(e.target.value); setView(null); }} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}</select>

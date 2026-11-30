@@ -131,6 +131,12 @@ const removed = [], removedLeases = [];
       const mf = (sd?.deals ?? []).filter((d) => /^sample-deal-\d+$/.test(d.id));
       if (mf.length) check(mf.every((d) => LR125.recourseOf(d).entered) && mf.some((d) => LR125.fieldSource(d.inputs.loanTerms, "recourse") === "document") && mf.filter((d) => LR125.crossedWith(d, mf).length).length === 2 && mf.filter((d) => d.inputs.loanTerms?.recourse === "partial").length === 1, `1.2.5 saved: every Model Fund I loan has its recourse terms (some from the loan agreement), one is partial recourse and two are crossed (${mf.length} loans)`);
     }
+    // 1.2.6 (version 25): every sample underwriting is on the sample exit cap (5.00%), in the Underwriter's inputs and in its asset model, on what is saved.
+    {
+      const SU126 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/samplePipelineUw.js");
+      const uws = (sd?.deals ?? []).filter((d) => String(d.id).startsWith("sample-uw-"));
+      check(uws.length > 0 && uws.every((d) => d.quick?.exitCapPct === SU126.SAMPLE_EXIT_CAP_PCT && (!d.linked || d.inputs?.exitCapRatePct === SU126.SAMPLE_EXIT_CAP_PCT)), `1.2.6 saved: the ${uws.length} sample underwritings are on a ${SU126.SAMPLE_EXIT_CAP_PCT}% exit cap (${uws.map((d) => d.quick?.exitCapPct).join(", ")})`);
+    }
     // 1.2.4 (version 23): its capital plan, loan terms and exit, on what is saved; the asset model carries the same list and loan.
     if (uwd.length) {
       const QU124 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/quickUnderwrite.js");
@@ -144,7 +150,7 @@ const removed = [], removedLeases = [];
     const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
     check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 24, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 25, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];
