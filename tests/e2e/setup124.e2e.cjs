@@ -1,0 +1,136 @@
+// 1.2.4 Playwright (user, 11/30): Setup is its own page with three sections;
+// the ⋯ button is gone; Database and people, the backup and the restore are
+// for administrators only; Sign out is always in reach; the "owner" role
+// reads "Administrator". Fictional fixture; Supabase mocked.
+const { chromium } = require("playwright");
+const FX = require("./fixture.cjs");
+const data = FX.workspaceData();
+data.activeDealId = "sample-deal-1";
+const now = Math.floor(Date.now() / 1000);
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
+const sess = { access_token: jwt, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "r", user: { id: "u1", email: "t@example.com" } };
+const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new Date().toISOString(), updated_by_email: "t@example.com" };
+let fails = 0, saved = null;
+const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
+const open = async (b, viewport, role = "owner") => {
+  const ctx = await b.newContext({ viewport });
+  // try: the map on Photos and map is a frame of another site, where this script may not use storage
+  await ctx.addInitScript((v) => { try { localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v); window.__baywiseLeaveModal = true; } catch { /* a frame of another site */ } }, JSON.stringify(sess));
+  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; } });
+  await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
+    const req = r.request(); const u = req.url();
+    const m = DB.handle(req);
+    if (m) return r.fulfill(m);
+    let body = "[]";
+    if (u.includes("/rpc/claim_invites")) body = "0";
+    else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, email: "t@example.com" }]);
+    r.fulfill({ status: 200, contentType: "application/json", body });
+  });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(e.message));
+  await p.goto(FX.BASE_URL);
+  await p.waitForTimeout(4000);
+  await FX.saveLoadUpgrade(p);
+  return { p, errs, ctx };
+};
+const shown = (loc) => loc.first().isVisible().catch(() => false);
+const selected = (p, id) => p.getByTestId(id).getByRole("tab", { selected: true }).innerText();
+const pageWidth = (p) => p.evaluate(() => document.documentElement.scrollWidth);
+// On a phone the tabs are in the ☰ menu.
+const phoneTab = async (p, name) => {
+  if (!(await p.getByTestId("function-area").first().isVisible())) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(200); }
+  await FX.openTab(p, name);
+  await p.waitForTimeout(500);
+};
+
+(async () => {
+  const b = await chromium.launch();
+  const S = process.env.E2E_SHOTS || "/tmp";
+  const pageWidthOf = (p) => p.evaluate(() => document.documentElement.scrollWidth);
+
+  // ── An administrator, on a computer ──
+  let { p, errs, ctx } = await open(b, { width: 1440, height: 1000 });
+  const main = p.locator("main");
+  await FX.openTab(p, "Change log");
+  await p.waitForTimeout(500);
+  check(await shown(main.getByRole("heading", { name: "Change Log" })), "on the Change log to start with");
+  check((await p.getByRole("button", { name: "More", exact: true }).count()) === 0 && (await p.getByTestId("more-menu").count()) === 0, "the ⋯ button is gone from the bar");
+  await p.getByTestId("setup-area").click();
+  await p.waitForTimeout(400);
+  const page = main.getByTestId("setup-page");
+  check((await shown(page)) && !(await shown(main.getByRole("heading", { name: "Change Log" }))) && (await p.getByTestId("setup-area").getAttribute("aria-pressed")) === "true", "Setup opens as its own page: the Change log is no longer underneath it");
+  const heads = await page.locator("h3").allInnerTexts();
+  check(heads.length === 3 && /^Assets and portfolios/.test(heads[0]) && /^Uploads and records/.test(heads[1]) && /^Firm data and people/.test(heads[2]), `three sections: ${heads.map((h) => h.replace(/\s+/g, " ")).join(" | ")}`);
+  const a1 = page.getByTestId("setup-assets"), a2 = page.getByTestId("setup-records"), a3 = page.getByTestId("setup-firm");
+  check((await a1.getByRole("button", { name: "New asset" }).count()) === 1 && (await a1.getByRole("button", { name: "New Portfolio Setup" }).count()) === 1 && (await a1.getByLabel("Edit asset").count()) === 1 && (await a1.getByLabel("Edit portfolio").count()) === 1, "Assets and portfolios: New asset, New Portfolio Setup, Edit asset, Edit portfolio");
+  check((await a2.getByRole("button").allInnerTexts()).join(" | ") === "Upload rent roll | Upload Yardi actuals | Import valuations | Record capital activity | New report", "Uploads and records: the five that open their tab");
+  check(/Administrators only/.test(await a3.innerText()) && (await a3.getByRole("button", { name: /Database and people/ }).count()) === 1 && (await a3.getByRole("button", { name: "Download backup" }).count()) === 1 && (await a3.getByRole("button", { name: /Restore from backup/ }).count()) === 1 && /Replaces all of your firm's data/.test(await a3.innerText()), "Firm data and people, marked Administrators only: Database and people, Download backup, Restore from backup with its warning");
+  check((await p.getByTestId("top-bar").boundingBox()).height <= 52, "the bar is still one row");
+  await page.screenshot({ path: S + "/setup124_computer.png" });
+  // The buttons work from the page.
+  await a1.getByRole("button", { name: "New Portfolio Setup" }).click();
+  await p.waitForTimeout(500);
+  check((await p.getByRole("dialog", { name: "New portfolio setup" }).count()) === 1, "New Portfolio Setup opens the setup window");
+  await p.getByRole("dialog", { name: "New portfolio setup" }).getByRole("button", { name: /Cancel|Close/ }).first().click();
+  await p.waitForTimeout(300);
+  await a2.getByRole("button", { name: "Upload rent roll" }).click();
+  await p.waitForTimeout(600);
+  check((await main.getByTestId("setup-page").count()) === 0 && /Rent Roll/.test(await main.innerText()), "Upload rent roll opens the Rent Roll tab");
+  await p.getByTestId("setup-area").click();
+  await p.waitForTimeout(300);
+  const dl = p.waitForEvent("download", { timeout: 8000 }).catch(() => null);
+  await a3.getByRole("button", { name: "Download backup" }).click();
+  const file = await dl;
+  check(!!file && /\.json$/.test(file.suggestedFilename()), `Download backup downloads the firm's data (${file?.suggestedFilename()})`);
+  // The role's name on screen.
+  await a3.getByRole("button", { name: /Database and people/ }).click();
+  await p.waitForTimeout(700);
+  const panel = await p.locator("body").innerText();
+  check(/you're an administrator/.test(panel) && !/you're owner/.test(panel) && /Administrator \(manage access, backups\)/.test(await p.locator('select:has(option[value="owner"])').innerText()), "the database panel calls the role Administrator (\"you're an administrator\"), and offers Administrator when adding a person");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(200);
+  // Sign out is on the screen for everyone, without opening anything.
+  const so = p.getByTestId("picker-row").getByTestId("sign-out");
+  check((await shown(so)) && (await so.innerText()) === "Sign out", "Sign out sits beside the saved time");
+  check(errs.length === 0, `administrator: no page errors ${errs.slice(0, 2).join(" | ")}`);
+  await ctx.close();
+
+  // ── An editor: no firm data section ──
+  ({ p, errs, ctx } = await open(b, { width: 1440, height: 1000 }, "editor"));
+  await p.getByTestId("setup-area").click();
+  await p.waitForTimeout(400);
+  const pe = p.locator("main").getByTestId("setup-page");
+  check((await pe.locator("h3").count()) === 2 && (await pe.getByTestId("setup-firm").count()) === 0, "an editor sees two sections: no Firm data and people");
+  check((await p.getByRole("button", { name: /Database and people|Download backup|Restore from backup|Sample data/ }).count()) === 0, "and none of its buttons anywhere on the screen");
+  check(await shown(pe.getByTestId("setup-not-admin")), "with a line saying the firm's administrators look after those");
+  check((await pe.getByRole("button", { name: "New asset" }).isEnabled()) && (await shown(p.getByTestId("picker-row").getByTestId("sign-out"))), "an editor can still add an asset, and sign out");
+  check(errs.length === 0, `editor: no page errors ${errs.slice(0, 2).join(" | ")}`);
+  await ctx.close();
+
+  // ── A viewer ──
+  ({ p, errs, ctx } = await open(b, { width: 1440, height: 1000 }, "viewer"));
+  await p.getByTestId("setup-area").click();
+  await p.waitForTimeout(400);
+  check((await p.locator("main").getByTestId("setup-firm").count()) === 0 && (await p.getByRole("button", { name: /Download backup|Restore from backup|Database and people/ }).count()) === 0 && (await shown(p.getByTestId("picker-row").getByTestId("sign-out"))), "a viewer has no firm data functions either, and can sign out");
+  await ctx.close();
+
+  // ── A phone ──
+  ({ p, errs, ctx } = await open(b, { width: 390, height: 844 }));
+  await p.getByTestId("phone-menu").click();
+  await p.waitForTimeout(200);
+  check((await shown(p.getByTestId("sign-out-menu"))) && !(await shown(p.getByTestId("sign-out"))), "phone: Sign out is in the menu");
+  await p.getByTestId("setup-area").click();
+  await p.waitForTimeout(500);
+  const pp = p.locator("main").getByTestId("setup-page");
+  check((await shown(pp)) && !(await shown(p.getByTestId("setup-area"))) && (await pageWidthOf(p)) <= 390, `phone: Setup opens as a page, the menu closes, and it fits the screen (${await pageWidthOf(p)})`);
+  const small = await pp.getByRole("button").evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.textContent));
+  check(small.length === 0, `phone: every button is at least 40 pixels tall ${small.join(", ")}`);
+  await pp.screenshot({ path: S + "/setup124_phone.png" });
+  check(errs.length === 0, `phone: no page errors ${errs.slice(0, 2).join(" | ")}`);
+  await b.close();
+  console.log(fails ? `\n${fails} FAILED` : "\nAll passed");
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

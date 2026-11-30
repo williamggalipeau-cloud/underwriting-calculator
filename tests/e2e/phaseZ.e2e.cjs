@@ -125,14 +125,17 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const areaNames = await p.getByTestId("function-areas").getByRole("button").evaluateAll((els) => els.map((e) => e.textContent.replace(/[▾▴\d]/g, "").trim()));
   const an = areaNames.map((t) => t.replace(/^⚙\s*/, "").replace(/^Setup(?=Setup)/, "")); // 1.2.1: the button reads "Setup" on a computer and its full name on a phone
   check(an.indexOf("Setup & Maintenance") === an.indexOf("Library") + 1 && (await p.getByTestId("setup-maintenance").count()) === 0, `Setup & Maintenance comes right after the last area (the gear, 1.2.0), closed by default (${an.join(" | ")})`);
-  await FX.openSetup(p);
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(200);
   const ys = [];
-  for (const id of ["top-bar", "setup-maintenance", "attention", "calendar", "assets-watch"]) ys.push((await p.getByTestId(id).boundingBox())?.y ?? -1);
-  check(ys.every((y, i) => y >= 0 && (i === 0 || y > ys[i - 1])), `order: Functions, its Setup & Maintenance row, Actions Needed, Upcoming Events, Asset Watch List (${ys.map(Math.round).join(", ")})`);
-  check((await p.getByTestId("home").getByTestId("setup-maintenance").count()) === 0, "Setup & Maintenance is in the bar, not inside the dashboard");
-  check(/^Actions Needed/.test(await p.getByTestId("attention").locator("h3").innerText()) && (await p.getByTestId("setup-maintenance").getByRole("button", { name: "New asset" }).count()) === 1, "Actions Needed; Setup & Maintenance holds the quick actions");
+  for (const id of ["top-bar", "attention", "calendar", "assets-watch"]) ys.push((await p.getByTestId(id).boundingBox())?.y ?? -1);
+  check(ys.every((y, i) => y >= 0 && (i === 0 || y > ys[i - 1])), `order: the bar, Actions Needed, Upcoming Events, Asset Watch List (${ys.map(Math.round).join(", ")})`);
+  check((await p.getByTestId("home").getByTestId("setup-maintenance").count()) === 0 && /^Actions Needed/.test(await p.getByTestId("attention").locator("h3").innerText()), "Actions Needed; Setup & Maintenance is not inside the dashboard");
+  // 1.2.4: the gear opens Setup as its own page (it used to open a row above the dashboard).
+  await FX.openSetup(p);
+  check((await p.getByTestId("home").count()) === 0 && (await p.locator("main").getByTestId("setup-maintenance").getByRole("button", { name: "New asset" }).count()) === 1, "the gear opens the Setup page, which holds the quick actions");
+  await p.getByRole("button", { name: "Home", exact: true }).click();
+  await p.waitForTimeout(800);
   const aw = await p.getByTestId("assets-watch").innerText();
   check(/^Asset Watch List/.test(aw) && /business plan/.test(aw) && !/risk report/i.test(aw) && ((await p.getByTestId("watch-asset").count()) > 0 || /No assets under plan/.test(aw)), `Asset Watch List: plan performance only: ${aw.replace(/\s+/g, " ").slice(0, 140)}`);
 
@@ -155,6 +158,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.openSetup(p);
   const qa = await p.getByTestId("quick-actions").innerText();
   check(["New asset", "New Portfolio Setup", "Upload rent roll", "Upload Yardi actuals", "Import valuations", "Record capital activity", "New report"].every((x) => qa.includes(x)), "all seven quick actions");
+  await p.getByRole("button", { name: "Home", exact: true }).click(); // 1.2.4: Setup is its own page, so back to Home for what follows
+  await p.waitForTimeout(800);
 
   // ── Working on: the JV only ──
   await p.getByTestId("working-on").selectOption(JV);

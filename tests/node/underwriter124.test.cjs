@@ -118,5 +118,25 @@ check(cap10 > 0 && near(Q.quickUnderwrite({ ...BASE, exitCapPct: cap10 }).irr, 1
 check(Q.exitCapForIrr(BASE, 500) === null, "no answer when no cap rate gives the target");
 check(near(U.breakEvenOccupancy({ baseRent: 600_000, recoveries: 150_000, vacancyAtMarket: 50_000, opex: 200_000 }, { pmFee: 20_000, debtService: 380_000 }), 75, 1e-9) && U.breakEvenOccupancy({}, {}) === null, "break-even occupancy: (expenses + management fee + debt service) ÷ potential income = 75%");
 
+// ── At closing: the rent roll becomes the asset's ──
+{
+  const H = j(R + "/lib/underwriterHandover.js");
+  const d = U.newDetail();
+  d.units = [U.makeUnit({ id: "a", name: "Bay 1", tenant: "Example Freight Co", sf: 30_000, rentPSF: 13.5, bumpPct: 2.5, start: "2025-01-01", expiry: "2028-03-31", type: "mg" }), U.makeUnit({ id: "b", name: "Bay 2", tenant: "", sf: 20_000 })];
+  d.leasing.marketRentPSF = 15; d.leasing.renewalProbPct = 70; d.expenses = [];
+  const q = U.withDetail({ ...BASE, acquisitionDate: "2026-12-01", detail: d });
+  const inputs = Q.toMainInputs(q, { ...DEFAULT_INPUTS, units: [] });
+  const blank = (name, squareFeet, inp, occupied, monthsRemaining) => ({ id: "x", name, squareFeet, leaseStatus: occupied ? "occupied" : "vacant", monthsRemaining: occupied ? monthsRemaining : 0, currentRentPSF: inp.rentPerSF, insurancePSF: inp.insurancePSF });
+  const deal = H.withUnderwrittenRentRoll({ id: "d1", quick: q, inputs }, "2026-12-15", blank);
+  const [u1, u2] = deal.inputs.units;
+  check(deal.inputs.units.length === 2 && deal.inputs.squareFootage === 50_000 && deal.inputs.unitCount === 2, "closing: the asset gets the two units, 50,000 SF");
+  check(u1.tenantName === "Example Freight Co" && u1.currentRentPSF === 13.5 && u1.leaseEnd === "2028-03-31" && u1.leaseStart === "2025-01-01" && u1.monthsRemaining === 16 && u1.annualEscalationPct === 2.5 && u1.leaseType === "MG" && u1.leaseStatus === "occupied" && u1.id === "uw-a", "the lease in place: tenant, rent, dates, 16 months left from closing, bumps and lease type");
+  check(u2.leaseStatus === "vacant" && u2.tenantName === "" && u2.currentRentPSF === 15 && u2.monthsRemaining === 0, "the empty bay is vacant at the market rent");
+  check(u1.renewalProbabilityPct === 70 && u1.newLeaseTerm === 60 && u1.downtimeBetweenLeases === 6 && u1.tiNewPSF === 8 && u1.tiRenewalPSF === 2 && u1.leasingCommissionNewPct === 6 && u1.insurancePSF === inputs.insurancePSF, "each unit carries the Leasing sub-tab's rollover assumptions, and every other field of an asset's unit");
+  const before = C.underwrite(inputs), after = C.underwrite(deal.inputs);
+  check(near(before.returns.irr, after.returns.irr, 1e-9) && before.annualCashFlows.every((cf, i) => near(cf.noi, after.annualCashFlows[i].noi, 1e-6) && near(cf.pretaxCashFlow, after.annualCashFlows[i].pretaxCashFlow, 1e-6)), "the asset's NOI, cash flow and IRR are the underwriting's, unchanged by the hand-over");
+  check(H.withUnderwrittenRentRoll(deal, "2026-12-15", blank) === deal && H.withUnderwrittenRentRoll({ id: "q", quick: BASE, inputs }, "2026-12-15", blank).inputs === inputs, "done once; a Quick underwriting has no rent roll to hand over");
+}
+
 console.log(`underwriter124: ${pass} passed${fail ? `, ${fail} failed` : ""}`);
 process.exit(fail ? 1 : 0);

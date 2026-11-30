@@ -11,7 +11,8 @@ import AssetPicker from "@/components/AssetPicker";
 import PipelineDealPicker from "@/components/PipelineDealPicker";
 import TenantCreditTab from "@/components/TenantCreditTab";
 import { screenerOptions, screenerState, selectedRow } from "@/lib/screenerPicker";
-import HomeView, { SetupMaintenance } from "@/components/Home";
+import HomeView from "@/components/Home";
+import SetupPage from "@/components/SetupPage";
 import Manual from "@/components/Manual";
 import { ONE_PORTFOLIO_TABS } from "@/lib/tabs";
 import AcquisitionDocs from "@/components/AcquisitionDocs";
@@ -45,7 +46,7 @@ import DispositionCandidates from "@/components/DispositionCandidates";
 import { withLocation } from "@/lib/assetLocations";
 import { MTM_MODEL, mtmIndex, toRentRollNOI, withMarkToMarket } from "@/lib/sampleRentRolls";
 import { withSicCodes } from "@/lib/sicCodes";
-import UnitRoll from "@/components/UnitRoll";
+import UnitRoll, { newUnit } from "@/components/UnitRoll";
 import FundAnalysis from "@/components/FundAnalysis";
 import StressTest from "@/components/StressTest";
 import QuickUnderwrite from "@/components/QuickUnderwrite";
@@ -74,6 +75,7 @@ import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPa
 import Pipeline from "@/components/Pipeline";
 import ClosingCalendar from "@/components/ClosingCalendar";
 import { withSampleMilestones, withSampleSaleMilestones } from "@/lib/closingCalendar";
+import { withUnderwrittenRentRoll } from "@/lib/underwriterHandover";
 import { withSampleDetail, withSamplePart2, withSamplePropertyFacts } from "@/lib/sampleUnderwriterDetail";
 import FundImpact from "@/components/FundImpact";
 import FundSummary from "@/components/FundSummary";
@@ -615,7 +617,7 @@ export default function Home() {
         const firm = await loadFirm(userId);
         if (stop || dbLinkRef.current) return;
         if (!firm) {
-          setDbLink({ id: null, name: "", error: "You don't have access to the firm's data yet. Ask an owner to add you (⋯ → Database and people… → People with access)." });
+          setDbLink({ id: null, name: "", error: "You don't have access to the firm's data yet. Ask an administrator to add you (Setup → Firm data and people → Database and people → People with access)." });
           return;
         }
         // 1.1.36: only a firm saved record by record opens. One still in the old one-file format is not opened (it used to be, in a save mode that no longer exists).
@@ -770,7 +772,7 @@ export default function Home() {
       return;
     }
     if (session && dbLink?.role !== "owner") {
-      setImportMsg({ ok: false, text: "Only an owner can restore from a backup." });
+      setImportMsg({ ok: false, text: "Only an administrator can restore from a backup." });
       return;
     }
     if (!window.confirm(`Restore from ${file.name}? This replaces ALL of the firm's data, for everyone, with the backup (${plural(saved.deals.length, "deal")}). Anything not in the backup is removed from the app. A backup of the current data downloads first.`)) return;
@@ -1288,7 +1290,8 @@ export default function Home() {
     const close = pl.expectedClose || todayLocalISO();
     const others = plan.underwritings.filter((u) => u.dealId !== plan.assetId).map((u) => u.fund || "no portfolio");
     noteAudit(`Converted pipeline deal ${pl.name} to an asset of ${plan.fund}${others.length ? ` (its underwriting${others.length === 1 ? "" : "s"} in ${others.join(", ")} kept as history)` : ""}`);
-    setDeals((prev) => applySwap(prev, plan.swap).map((d) => (d.id === plan.assetId ? { ...d, inputs: { ...d.inputs, fundName: plan.fund, acquisitionDate: close }, ...(d.quick ? { quick: { ...d.quick, acquisitionDate: close } } : {}) } : d)));
+    // 1.2.4: a detailed underwriting's rent roll becomes the asset's Rent Roll (lib/underwriterHandover.js); its returns stay on the build-up's years.
+    setDeals((prev) => applySwap(prev, plan.swap).map((d) => (d.id === plan.assetId ? withUnderwrittenRentRoll({ ...d, inputs: { ...d.inputs, fundName: plan.fund, acquisitionDate: close }, ...(d.quick ? { quick: { ...d.quick, acquisitionDate: close } } : {}) }, close, newUnit) : d)));
     setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? afterConvert(x, plan, close) : x)) }));
     setConvertAsk(null);
   }
@@ -1475,7 +1478,6 @@ export default function Home() {
   }
 
   const [sampleOpen, setSampleOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false); // asset inputs slide-over (phase O)
   const testLoaded = savedDeals.some((d) => d.id.startsWith("test-"));
 
@@ -2083,11 +2085,11 @@ export default function Home() {
       { label: "New Portfolio Setup", disabled: locked, run: () => setFundEditor({ mode: "new" }) },
       { label: "Edit asset", kind: "select", placeholder: "Edit asset…", options: deals.filter((d) => !scope || d.inputs.fundName === scope).sort((x, y) => (x.inputs.propertyName || "").localeCompare(y.inputs.propertyName || "")).map((d) => ({ value: d.id, label: `${d.inputs.propertyName || "Unnamed deal"}${d.inputs.fundName ? ` · ${d.inputs.fundName}` : " · pipeline"}` })), run: (id) => { setActiveDealId(id); setPanelOpen(true); } },
       { label: "Edit portfolio", kind: "select", placeholder: "Edit portfolio…", options: Object.keys(funds).filter((n) => !scope || n === scope).sort().map((n) => ({ value: n, label: fundOptionLabel(n, funds) })), run: (name) => setFundEditor({ mode: "edit", name }) },
-      { label: "Upload rent roll", title: "Rent Roll tab: upload a rent roll for the asset", run: () => setActiveTab("units") },
-      { label: "Upload Yardi actuals", title: "Asset Business Plan tab: upload monthly actuals", run: () => setActiveTab("plan") },
-      { label: "Import valuations", title: "Valuation tab: import quarterly valuations", run: () => setActiveTab("valuations") },
-      { label: "Record capital activity", title: "Portfolio Return tab: capital calls, distributions and line draws", run: () => setActiveTab("fund") },
-      { label: "New report", title: "Reports tab: quarterly and risk reports", run: () => setActiveTab("reports") },
+      { label: "Upload rent roll", section: "records", title: "Rent Roll tab: upload a rent roll for the asset", run: () => setActiveTab("units") },
+      { label: "Upload Yardi actuals", section: "records", title: "Asset Business Plan tab: upload monthly actuals", run: () => setActiveTab("plan") },
+      { label: "Import valuations", section: "records", title: "Valuation tab: import quarterly valuations", run: () => setActiveTab("valuations") },
+      { label: "Record capital activity", section: "records", title: "Portfolio Return tab: capital calls, distributions and line draws", run: () => setActiveTab("fund") },
+      { label: "New report", section: "records", title: "Reports tab: quarterly and risk reports", run: () => setActiveTab("reports") },
     ];
 
   // Home (user, 11/24): save any unsaved edits, then go to the landing page.
@@ -2134,10 +2136,25 @@ export default function Home() {
   async function goHome() {
     setNavOpen(false);
     setPanelOpen(false);
-    setMoreOpen(false);
     if (!(await confirmLeave())) return;
     setOpenArea("");
     setActiveTab("home");
+  }
+  // 1.2.4: Sign out, from the bar (everyone) and from the database panel.
+  async function handleSignOut() {
+    // 1.1.31: sign out only once everything is saved. A save already
+    // running is waited for; a failed save asks before going on.
+    try {
+      for (let i = 0; i < 50 && dbSaving.current; i++) await new Promise((r) => setTimeout(r, 200));
+      await saveToDbNow();
+      for (let i = 0; i < 50 && (dbSaving.current || dbLinkRef.current?.dirty); i++) { await new Promise((r) => setTimeout(r, 200)); if (!dbSaving.current && dbLinkRef.current?.dirty) await saveToDbNow(); }
+      if (dbLinkRef.current?.dirty && dbLinkRef.current.role !== "viewer") throw new Error("not saved");
+    } catch {
+      if (!window.confirm("Your latest changes could not be saved. Sign out anyway and lose them?\n\nOK signs out. Cancel stays signed in so you can try Save changes again.")) return;
+    }
+    await signOut();
+    // Clear the workspace from the screen: nothing stays in the browser.
+    window.location.reload();
   }
   // "Saved ✓" for a few seconds after each save.
   const [justSaved, setJustSaved] = useState(false);
@@ -2152,7 +2169,7 @@ export default function Home() {
   const needsChoice = !scope && ONE_PORTFOLIO_TABS.has(activeTab) && workingOptions.filter((o) => o.value).length > 1;
   const areaOf = (id) => TAB_GROUPS.find((g) => g.tabs.some((t) => t.id === id))?.label ?? "";
   const shownArea = openArea ?? areaOf(activeTab);
-  const SETUP_AREA = "Setup & Maintenance";
+  const isAdmin = !session || dbLink?.role === "owner"; // 1.2.4: the site administrator (the "owner" role in the database); signed out there is no firm, only this browser
   // 1.2.0: the bar's buttons. On a computer a row in the dark bar; on a phone full-width rows of the ☰ menu.
   const NAV_BTN = "flex items-center justify-between gap-1.5 whitespace-nowrap text-[13px] font-medium transition-colors sm:h-8 sm:rounded-md sm:px-2 2xl:px-2.5 max-sm:h-11 max-sm:w-full max-sm:border-t max-sm:border-gray-200 max-sm:px-4";
   const NAV_ON = "sm:bg-white/15 sm:text-white max-sm:bg-primary-soft max-sm:text-primary";
@@ -2241,85 +2258,17 @@ export default function Home() {
             })}
             <span className="max-sm:hidden sm:flex-1" />
             {/* Setup & Maintenance (user, 11/30): out of the list of areas; a gear at the right of the bar, at the bottom of the phone menu. */}
-            <button type="button" data-testid="setup-area" aria-expanded={shownArea === SETUP_AREA} onClick={() => setOpenArea(shownArea === SETUP_AREA ? "" : SETUP_AREA)} className={`${NAV_BTN} ${shownArea === SETUP_AREA ? "sm:bg-primary-soft sm:text-primary sm:ring-2 sm:ring-white max-sm:bg-primary-soft max-sm:text-primary" : "sm:bg-white sm:text-ink sm:shadow sm:hover:bg-primary-soft max-sm:bg-white max-sm:text-gray-900"} sm:!h-9 sm:!px-3 sm:!text-sm sm:font-semibold`} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports">
+            {/* 1.2.4 (user, 11/30: "the setup button now just displays the change log"): Setup is its own page (components/SetupPage.jsx), not a strip above the tab that was open. */}
+            <button type="button" data-testid="setup-area" aria-expanded={activeTab === "setup"} aria-pressed={activeTab === "setup"} onClick={() => { setNavOpen(false); setActiveTab("setup"); }} className={`${NAV_BTN} ${activeTab === "setup" ? "sm:bg-primary-soft sm:text-primary sm:ring-2 sm:ring-white max-sm:bg-primary-soft max-sm:text-primary" : "sm:bg-white sm:text-ink sm:shadow sm:hover:bg-primary-soft max-sm:bg-white max-sm:text-gray-900"} sm:!h-9 sm:!px-3 sm:!text-sm sm:font-semibold`} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports">
               {/* 1.2.1 (user, 11/30: "I can't find the setup and maintenance tab"; "make the gear icon bigger as well. It should pop off the page"): a bigger gear with the word Setup, set apart from the areas. */}
               <span className="flex items-center gap-1.5"><span aria-hidden="true" className="text-xl leading-none">⚙</span><span className="max-sm:hidden" data-testid="setup-word">Setup</span><span className="sm:hidden">Setup &amp; Maintenance</span></span>
             </button>
-            {shownArea === SETUP_AREA && (
-              <div className={`${TAB_ROW} flex flex-wrap items-start justify-between gap-2`}>
-                <SetupMaintenance actions={setupActions} />
-                {/* 1.1.11 (UI review): Sample data sits here, apart from everyday actions. */}
-                  {(!session || dbLink?.role === "owner") && (
-                    <div className="relative ml-auto" data-testid="sample-data-menu">{/* ml-auto: at the right of its row even when the row wraps, so the menu (which opens leftward) stays on the screen */}
-                      <button
-                        type="button"
-                        aria-expanded={sampleOpen}
-                        aria-haspopup="menu"
-                        onClick={() => setSampleOpen((o) => !o)}
-                        title="Load or remove the fictional sample portfolios and test deals (owners only when signed in)"
-                        className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
-                      >
-                        Sample data (test) ▾
-                      </button>
-                      {sampleOpen && (
-                        <div role="menu" className="absolute right-0 z-30 mt-1 max-h-[calc(100vh-12rem)] w-96 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-lg border border-amber-200 bg-white p-2 shadow-lg">
-                          <p className="mb-2 rounded bg-amber-50 px-2 py-1.5 text-xs leading-snug text-amber-900">
-                            For demos and testing. These change the firm&apos;s data for everyone and are logged in the change log. The sample assets and addresses are fictional.
-                          </p>
-                          {[
-                            { label: "Load Model Fund I", sub: "The complete test fund: rebuild the nine fictional sample assets (edits to them are lost) with sample business plans, actuals, prospects, valuations and market data, construction data and documents (tenant-named leases replace unnamed ones); the sample pipeline deals, pre-screened; portfolio manager Taylor Brooks; sample tenant credit and aged rent", run: handleLoadSamplePortfolio, ask: "Load Model Fund I? This rebuilds the nine fictional sample assets in the firm's data for everyone, with sample business plans, actuals, prospects, valuations, construction data and documents; any edits to them are lost. Lease records on the sample assets with no tenant name are replaced by the tenant-named sample leases. The sample pipeline deals are added and screened." },
-                            { label: "Add drawn photos to the sample assets", sub: "Drawn photos and floor plans for sample assets with none (edits kept)", run: handleAddSampleMedia, ask: "Add drawn (fictional) photos and floor plans to the sample assets that have none? Nothing else on them changes." },
-                            { label: "Add risk test data to the sample assets", sub: "Made-up lenders, cap providers and environmental entries (where empty)", run: handleAddRiskTestData, ask: "Add made-up lenders, rate cap providers and environmental entries to the sample assets where they're empty? Nothing else changes." },
-                            { label: "Add sample documents", sub: "Fictional Model Fund I documents (LPA, PPM, asset, sale and lease documents) with their abstracts, into the Document Library (skips any already there)", run: handleAddSampleDocs, ask: "Upload the fictional Model Fund I sample documents to the firm's document store, with their abstracts? Documents already there are skipped. Disposition documents go on a sale (a new fictional sample sale where an asset has none)." },
-                            { label: "Add sample business plans", sub: "A fictional business plan and monthly actuals for each Model Fund I asset; Route 9 runs At Risk and Harbor Light Off Plan (replaces earlier sample plans; plans you made are kept)", run: handleAddSamplePlans, ask: "Add fictional business plans and monthly actuals to the Model Fund I sample assets? Earlier sample plans are replaced; plans you made yourself are kept, and nothing else changes." },
-                            { label: "Add sample prospects", sub: "A fictional leasing pipeline for each Model Fund I asset (prospects on the vacant units and a renewal), leasing managers, and rent comps where an asset has none (replaces earlier sample prospects; yours are kept)", run: handleAddSampleLeasing, ask: "Add a fictional leasing pipeline to the Model Fund I sample assets, with rent comps where an asset has none? Earlier sample prospects are replaced; prospects and comps you entered are kept." },
-                            { label: "Add sample valuations and market data", sub: "A fictional submarket for each Model Fund I asset (Market Data, with the asset tagged) and quarterly valuations after each asset's first six months (Valuation); replaces earlier sample entries, keeps yours", run: handleAddSampleMarket, ask: "Add fictional market data (a submarket per Model Fund I asset) and sample valuations? Earlier sample entries are replaced; your own submarkets, valuations and asset tags are kept." },
-                            { label: "Add sample GP partners", sub: "Two fictional outside GP partners of Model Fund I and their agreements (one fund-wide, one for Granite Ave only), read by Claude and waiting to be checked in Finance → GP Partners", run: handleAddSampleGpPartners, ask: "Add two fictional outside GP partners and upload their agreements to Model Fund I's documents? Nothing changes in the fund until you check and save each agreement's terms in Finance → GP Partners." },
-                            { label: "Add sample tenant credit and aged rent", sub: "Fictional credit records, a credit-change flag and prospect screenings for the Model Fund I tenants, and a sample aged receivables report (replaces earlier sample entries; yours are kept)", run: handleAddSampleCredit, ask: "Add fictional tenant credit records, a credit-change flag, prospect screenings and a sample aged receivables report to Model Fund I? Earlier sample entries are replaced; records, flags and uploads you made are kept." },
-                            { label: "Add sample comps", sub: "Fictional sales comps (Comps) and rent comps (Active Leasing) for sample assets with none (edits kept)", run: handleAddSampleComps, ask: "Add fictional sales and rent comps to the sample assets that have none? Assets with comps of their own are not changed." },
-                            { label: "Add sample pipeline deals", sub: "Three fictional deals (under contract, LOI, screening) in Acquisitions → Pipeline", run: handleAddSamplePipeline, ask: "Add three fictional pipeline deals to the Pipeline? Deals already there are not changed." },
-                            { label: "Add construction test data", sub: "Fictional TI and capital jobs with invoices for the sample assets (replaces earlier sample jobs)", run: handleAddConstructionTestData, ask: "Add the fictional construction jobs and invoices (mock TI actuals) to the sample assets? Earlier sample jobs are replaced; nothing else changes." },
-                            { label: "Load test scenario", sub: "Add three fictional test deals to Model Fund I", run: handleLoadTest, ask: "Load the test scenario? This adds three fictional test deals to the firm's data for everyone." },
-                            { label: "Clear test data", sub: "Remove all sample and test deals", run: handleClearTest, ask: "Clear test data? This removes every sample and test deal from the firm's data for everyone. Your own deals are not touched." },
-                          ].map((a) => (
-                            <button
-                              key={a.label}
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setSampleOpen(false);
-                                setMoreOpen(false);
-                                if (window.confirm(a.ask)) a.run();
-                              }}
-                              className="block w-full rounded px-2 py-1.5 text-left hover:bg-gray-50"
-                            >
-                              <span className={`block text-xs font-medium ${a.label.startsWith("Clear") ? "text-red-600" : "text-gray-800"}`}>{a.label}</span>
-                              <span className="block text-xs text-gray-500">{a.sub}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-              </div>
-            )}
             {/* The manual opens inside the app (1.2.0, D17; it used to open a file on GitHub). */}
             <button type="button" onClick={() => goTab("manual")} aria-pressed={activeTab === "manual"} data-testid="manual-button" className={`${NAV_BTN} ${activeTab === "manual" ? NAV_ON : NAV_OFF}`} title="How every screen and calculation works">User manual</button>
             <button type="button" onClick={() => goTab("changes")} aria-pressed={activeTab === "changes"} className={`${NAV_BTN} ${activeTab === "changes" ? NAV_ON : NAV_OFF}`} title="What changed, when, and who changed it">Change log</button>
-            {/* ⋯ More (11/24): database, backup and restore, off the main view. */}
-            <div className="relative" data-testid="more-menu">
-              <button type="button" aria-label="More" aria-expanded={moreOpen} aria-haspopup="menu" onClick={() => setMoreOpen((o) => !o)} title="Database, backup and restore" className={`${NAV_BTN} ${NAV_OFF} sm:px-2`}>⋯</button>
-              {moreOpen && (
-                <div className="absolute right-0 z-30 mt-1 text-gray-900 max-sm:left-0 max-sm:right-auto max-h-[calc(100vh-7rem)] w-80 overflow-y-auto rounded-lg border border-gray-200 bg-white p-2 shadow-lg" data-testid="more-menu-panel">{/* 1.1.10: scrolls when the Sample data list is taller than the window */}
-                  {session && dbLink?.id && <button type="button" onClick={() => { setMoreOpen(false); setCloudOpen(true); }} title="The firm's database: people with access, sign out" className="block w-full rounded px-2 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50">Database and people…</button>}
-                  <button type="button" onClick={() => { setMoreOpen(false); handleExportWorkspace(); }} title="Download a copy of all the firm's data (deals, funds, capital activity, valuations, comps, curve, change log) to keep" className="block w-full rounded px-2 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50">Download backup</button>
-                  {(!session || dbLink?.role === "owner") && (
-                    <button type="button" onClick={() => { setMoreOpen(false); importRef.current?.click(); }} title="Owners only: replace all of the firm's data with a backup file (a backup of the current data downloads first)" className="mt-1 block w-full rounded border-t border-gray-100 px-2 pt-2 pb-1.5 text-left text-xs font-medium text-red-600 hover:bg-red-50">⚠ Restore from backup (replaces all data)</button>
-                  )}
-
-                </div>
-              )}
-            </div>
+            {/* 1.2.4 (user, 11/30: the ⋯ button "is confusing"; "only site administrators should have access to those 3 functions"): the ⋯ menu is gone. Database and people, the backup and the restore are on the Setup page, for administrators; Sign out is here for everyone. */}
+            {/* On a phone Sign out is the last line of the menu; on a computer it sits beside the saved time, under the bar (the bar stays one row). */}
+            {session && <button type="button" data-testid="sign-out-menu" onClick={handleSignOut} className={`${NAV_BTN} ${NAV_OFF} sm:hidden`}>Sign out</button>}
             <span className="max-sm:hidden sm:w-4" />
           </nav>
         </div>
@@ -2346,6 +2295,7 @@ export default function Home() {
           {session && !dbLink?.id && (
             <button type="button" onClick={() => setCloudOpen(true)} title={`Signed in as ${session.user.email}. Open the database panel.`} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 hover:bg-gray-50">Database</button>
           )}
+          {session && <button type="button" data-testid="sign-out" onClick={handleSignOut} title={`Signed in as ${session.user.email}. Saves your changes, then signs out.`} className="order-last whitespace-nowrap rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 max-sm:hidden">Sign out</button>}
           <span className="ml-auto whitespace-nowrap text-xs text-gray-500" data-testid="saved-at">
             {!session ? <>Not saved<span className="max-sm:hidden">. Sign in to save to the database</span></> : lastSavedAt && !dbLink?.dirty ? `Saved ${savedClock(lastSavedAt)}` : ""}
           </span>
@@ -2358,7 +2308,7 @@ export default function Home() {
             <span>
               <span className="font-semibold">View only.</span>{" "}
               {viewerOnly
-                ? `You have viewer access to ${dbLink.name}. Ask an owner for editor access to make changes.`
+                ? `You have viewer access to ${dbLink.name}. Ask an administrator for editor access to make changes.`
                 : noWorkspace
                   ? dbLink?.error
                     ? `Couldn't open your firm's data: ${dbLink.error}`
@@ -2422,21 +2372,7 @@ export default function Home() {
             onRecoveryDone={() => setPwRecovery(false)}
             onClose={() => setCloudOpen(false)}
             onSaveNow={() => saveToDbNow(true)}
-            onSignOut={async () => {
-              // 1.1.31: sign out only once everything is saved. A save already
-              // running is waited for; a failed save asks before going on.
-              try {
-                for (let i = 0; i < 50 && dbSaving.current; i++) await new Promise((r) => setTimeout(r, 200));
-                await saveToDbNow();
-                for (let i = 0; i < 50 && (dbSaving.current || dbLinkRef.current?.dirty); i++) { await new Promise((r) => setTimeout(r, 200)); if (!dbSaving.current && dbLinkRef.current?.dirty) await saveToDbNow(); }
-                if (dbLinkRef.current?.dirty && dbLinkRef.current.role !== "viewer") throw new Error("not saved");
-              } catch {
-                if (!window.confirm("Your latest changes could not be saved. Sign out anyway and lose them?\n\nOK signs out. Cancel stays signed in so you can try Save changes again.")) return;
-              }
-              await signOut();
-              // Clear the workspace from the screen: nothing stays in the browser.
-              window.location.reload();
-            }}
+            onSignOut={handleSignOut}
           />
         )}
       {/* Asset inputs slide-over (phase O): opens only from New asset / Edit asset. */}
@@ -2475,6 +2411,61 @@ export default function Home() {
           {/* Panel */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3">
             {activeTab === "manual" && <Manual />}
+            {activeTab === "setup" && (
+              <SetupPage actions={setupActions} isAdmin={isAdmin} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
+                  {(!session || dbLink?.role === "owner") && (
+                    <div className="relative ml-auto" data-testid="sample-data-menu">{/* ml-auto: at the right of its row even when the row wraps, so the menu (which opens leftward) stays on the screen */}
+                      <button
+                        type="button"
+                        aria-expanded={sampleOpen}
+                        aria-haspopup="menu"
+                        onClick={() => setSampleOpen((o) => !o)}
+                        title="Load or remove the fictional sample portfolios and test deals (administrators only when signed in)"
+                        className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
+                      >
+                        Sample data (test) ▾
+                      </button>
+                      {sampleOpen && (
+                        <div role="menu" className="absolute right-0 z-30 mt-1 max-h-[calc(100vh-12rem)] w-96 max-w-[calc(100vw-4rem)] overflow-y-auto rounded-lg border border-amber-200 bg-white p-2 shadow-lg">
+                          <p className="mb-2 rounded bg-amber-50 px-2 py-1.5 text-xs leading-snug text-amber-900">
+                            For demos and testing. These change the firm&apos;s data for everyone and are logged in the change log. The sample assets and addresses are fictional.
+                          </p>
+                          {[
+                            { label: "Load Model Fund I", sub: "The complete test fund: rebuild the nine fictional sample assets (edits to them are lost) with sample business plans, actuals, prospects, valuations and market data, construction data and documents (tenant-named leases replace unnamed ones); the sample pipeline deals, pre-screened; portfolio manager Taylor Brooks; sample tenant credit and aged rent", run: handleLoadSamplePortfolio, ask: "Load Model Fund I? This rebuilds the nine fictional sample assets in the firm's data for everyone, with sample business plans, actuals, prospects, valuations, construction data and documents; any edits to them are lost. Lease records on the sample assets with no tenant name are replaced by the tenant-named sample leases. The sample pipeline deals are added and screened." },
+                            { label: "Add drawn photos to the sample assets", sub: "Drawn photos and floor plans for sample assets with none (edits kept)", run: handleAddSampleMedia, ask: "Add drawn (fictional) photos and floor plans to the sample assets that have none? Nothing else on them changes." },
+                            { label: "Add risk test data to the sample assets", sub: "Made-up lenders, cap providers and environmental entries (where empty)", run: handleAddRiskTestData, ask: "Add made-up lenders, rate cap providers and environmental entries to the sample assets where they're empty? Nothing else changes." },
+                            { label: "Add sample documents", sub: "Fictional Model Fund I documents (LPA, PPM, asset, sale and lease documents) with their abstracts, into the Document Library (skips any already there)", run: handleAddSampleDocs, ask: "Upload the fictional Model Fund I sample documents to the firm's document store, with their abstracts? Documents already there are skipped. Disposition documents go on a sale (a new fictional sample sale where an asset has none)." },
+                            { label: "Add sample business plans", sub: "A fictional business plan and monthly actuals for each Model Fund I asset; Route 9 runs At Risk and Harbor Light Off Plan (replaces earlier sample plans; plans you made are kept)", run: handleAddSamplePlans, ask: "Add fictional business plans and monthly actuals to the Model Fund I sample assets? Earlier sample plans are replaced; plans you made yourself are kept, and nothing else changes." },
+                            { label: "Add sample prospects", sub: "A fictional leasing pipeline for each Model Fund I asset (prospects on the vacant units and a renewal), leasing managers, and rent comps where an asset has none (replaces earlier sample prospects; yours are kept)", run: handleAddSampleLeasing, ask: "Add a fictional leasing pipeline to the Model Fund I sample assets, with rent comps where an asset has none? Earlier sample prospects are replaced; prospects and comps you entered are kept." },
+                            { label: "Add sample valuations and market data", sub: "A fictional submarket for each Model Fund I asset (Market Data, with the asset tagged) and quarterly valuations after each asset's first six months (Valuation); replaces earlier sample entries, keeps yours", run: handleAddSampleMarket, ask: "Add fictional market data (a submarket per Model Fund I asset) and sample valuations? Earlier sample entries are replaced; your own submarkets, valuations and asset tags are kept." },
+                            { label: "Add sample GP partners", sub: "Two fictional outside GP partners of Model Fund I and their agreements (one fund-wide, one for Granite Ave only), read by Claude and waiting to be checked in Finance → GP Partners", run: handleAddSampleGpPartners, ask: "Add two fictional outside GP partners and upload their agreements to Model Fund I's documents? Nothing changes in the fund until you check and save each agreement's terms in Finance → GP Partners." },
+                            { label: "Add sample tenant credit and aged rent", sub: "Fictional credit records, a credit-change flag and prospect screenings for the Model Fund I tenants, and a sample aged receivables report (replaces earlier sample entries; yours are kept)", run: handleAddSampleCredit, ask: "Add fictional tenant credit records, a credit-change flag, prospect screenings and a sample aged receivables report to Model Fund I? Earlier sample entries are replaced; records, flags and uploads you made are kept." },
+                            { label: "Add sample comps", sub: "Fictional sales comps (Comps) and rent comps (Active Leasing) for sample assets with none (edits kept)", run: handleAddSampleComps, ask: "Add fictional sales and rent comps to the sample assets that have none? Assets with comps of their own are not changed." },
+                            { label: "Add sample pipeline deals", sub: "Three fictional deals (under contract, LOI, screening) in Acquisitions → Pipeline", run: handleAddSamplePipeline, ask: "Add three fictional pipeline deals to the Pipeline? Deals already there are not changed." },
+                            { label: "Add construction test data", sub: "Fictional TI and capital jobs with invoices for the sample assets (replaces earlier sample jobs)", run: handleAddConstructionTestData, ask: "Add the fictional construction jobs and invoices (mock TI actuals) to the sample assets? Earlier sample jobs are replaced; nothing else changes." },
+                            { label: "Load test scenario", sub: "Add three fictional test deals to Model Fund I", run: handleLoadTest, ask: "Load the test scenario? This adds three fictional test deals to the firm's data for everyone." },
+                            { label: "Clear test data", sub: "Remove all sample and test deals", run: handleClearTest, ask: "Clear test data? This removes every sample and test deal from the firm's data for everyone. Your own deals are not touched." },
+                          ].map((a) => (
+                            <button
+                              key={a.label}
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setSampleOpen(false);
+                                if (window.confirm(a.ask)) a.run();
+                              }}
+                              className="block w-full rounded px-2 py-1.5 text-left hover:bg-gray-50"
+                            >
+                              <span className={`block text-xs font-medium ${a.label.startsWith("Clear") ? "text-red-600" : "text-gray-800"}`}>{a.label}</span>
+                              <span className="block text-xs text-gray-500">{a.sub}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+              </SetupPage>
+            )}
             {needsChoice ? (
               // 1.2.0 (the user's decision of 11/28): a screen that shows one portfolio never picks one quietly.
               <div className="mx-auto max-w-md py-6 text-center" data-testid="choose-portfolio">

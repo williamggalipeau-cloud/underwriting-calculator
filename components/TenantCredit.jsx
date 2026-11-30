@@ -133,7 +133,7 @@ export default function TenantCredit({ lease, docs, workspaceId, units, onApply,
     <div className="mt-2 space-y-2 rounded-lg border border-violet-200 bg-violet-50/40 p-3 text-xs" data-testid="tenant-credit">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-semibold text-gray-800">Tenant credit</p>
-        <span className="text-xs text-gray-500">Credit reports and tenant / guarantor financial statements. Owners and editors only: viewers can&apos;t see or open these.</span>
+        <span className="text-xs text-gray-500">Credit reports and tenant / guarantor financial statements. Administrators and editors only: viewers can&apos;t see or open these.</span>
         {rating && linked[0] && (
           linked[0].creditRating === rating.rating ? (
             <span className="ml-auto text-xs text-emerald-700">Unit {linked[0].name} credit rating: {rating.rating} ✓</span>

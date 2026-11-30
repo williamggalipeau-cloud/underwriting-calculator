@@ -52,7 +52,7 @@ const open = async (b, viewport) => {
   check((await p.locator("header").count()) === 1 && (await bar.count()) === 1, "one bar at the top");
   const ink = await bar.evaluate((e) => getComputedStyle(e).backgroundColor);
   check(ink === "rgb(15, 42, 67)", `the bar is the dark ink colour (${ink})`);
-  check((await bar.getByTestId("home-button").count()) === 1 && (await bar.getByTestId("setup-area").count()) === 1 && (await bar.getByTestId("manual-button").count()) === 1 && (await bar.getByRole("button", { name: "Change log" }).count()) === 1 && (await bar.getByRole("button", { name: "More", exact: true }).count()) === 1, "Home, the gear, User manual, Change log and ⋯ are in the bar");
+  check((await bar.getByTestId("home-button").count()) === 1 && (await bar.getByTestId("setup-area").count()) === 1 && (await bar.getByTestId("manual-button").count()) === 1 && (await bar.getByRole("button", { name: "Change log" }).count()) === 1 && (await bar.getByRole("button", { name: "More", exact: true }).count()) === 0 && (await p.getByTestId("picker-row").getByTestId("sign-out").count()) === 1, "Home, the gear, User manual and Change log are in the bar; the ⋯ button is gone (1.2.4) and Sign out sits beside the saved time");
   const areas = await FX.areas(p);
   check(areas.join(" | ") === "Acquisitions | Asset Management | Property Management | Portfolio Management | Dispositions | Finance | Library", `the areas in the order of an asset's life: ${areas.join(" | ")}`);
   check((await bar.getByTestId("function-area").count()) === 7, "the seven areas are in the bar (Research is gone)");
