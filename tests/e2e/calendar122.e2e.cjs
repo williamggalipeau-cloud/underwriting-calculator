@@ -103,7 +103,7 @@ const phoneTab = async (p, name) => {
   await cal.getByRole("tab", { name: "By deal" }).click();
   check((await cal.getByTestId("cal-deal").count()) === rows.length, "By deal: one card a deal");
   const cross = cal.getByTestId("cal-deal").filter({ hasText: "Example Crossroads Logistics" });
-  check((await cross.getByTestId("cal-milestone").count()) === 18 && !(await cross.innerText()).includes("No date yet"), "By deal: the sample purchase has all 18 milestones dated");
+  check((await cross.locator('[data-testid="cal-milestone"]:not([data-key^="event:"])').count()) === 18 && !(await cross.innerText()).includes("No date yet"), "By deal: the sample purchase has all 18 milestones dated (and, since 1.2.5, an event of its own)");
   check((await cross.locator('[data-key="loiDate"]').innerText()).includes("LOI signed") && (await cross.locator('[data-key="rateLock"]').innerText()).includes("Rate lock") && (await cross.locator('[data-key="insuranceBound"]').innerText()).includes("Insurance bound"), "By deal: the user's added milestones are named");
   const saleCard = cal.getByTestId("cal-deal").filter({ hasText: "Sale" }).last();
   check(!/Loan application|Rate lock|Loan closing/.test(await saleCard.innerText()) && (await saleCard.getByTestId("cal-milestone").count()) === 8, "By deal: a sale has its eight milestones and no loan dates");

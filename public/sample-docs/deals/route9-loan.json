@@ -326,6 +326,138 @@
     }
    ],
    "clause": "5"
+  },
+  {
+   "key": "recourse",
+   "value": "Non-recourse",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "The Loan is non-recourse to Borrower, except for the recourse carve-outs for fraud, misappropriation of funds, waste and voluntary bankruptcy.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "bad_boy_by",
+   "value": "GP entity and GP Principal",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Guarantor means, jointly and severally, Example Fund GP LLC, the general partner entity, and Jordan Example, an individual who is its principal, each of whom guarantees the recourse carve-outs.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "guarantor_entity",
+   "value": "Example Fund GP LLC",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Guarantor means, jointly and severally, Example Fund GP LLC, the general partner entity, and Jordan Example, an individual who is its principal, each of whom guarantees the recourse carve-outs.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "guarantor_principal",
+   "value": "Jordan Example",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Guarantor means, jointly and severally, Example Fund GP LLC, the general partner entity, and Jordan Example, an individual who is its principal, each of whom guarantees the recourse carve-outs.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "completion_guarantee",
+   "value": "Yes",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Example Fund GP LLC guarantees the lien-free completion of the capital improvements in the approved budget.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "completion_guarantor",
+   "value": "Example Fund GP LLC",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Example Fund GP LLC guarantees the lien-free completion of the capital improvements in the approved budget.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "payment_guarantee",
+   "value": "No",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "No guaranty of payment of principal or interest, and no guaranty of carry costs, is given.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "environmental_indemnity",
+   "value": "Yes",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Example Fund GP LLC and Jordan Example indemnify Lender against environmental losses at the Property.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "environmental_indemnitor",
+   "value": "Example Fund GP LLC and Jordan Example",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Example Fund GP LLC and Jordan Example indemnify Lender against environmental losses at the Property.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "guarantor_min_net_worth",
+   "value": "$15,000,000",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Guarantor shall maintain a Net Worth of not less than $15,000,000 and Liquid Assets of not less than $1,500,000.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
+  },
+  {
+   "key": "guarantor_min_liquidity",
+   "value": "$1,500,000",
+   "status": "found",
+   "evidence": [
+    {
+     "quote": "Guarantor shall maintain a Net Worth of not less than $15,000,000 and Liquid Assets of not less than $1,500,000.",
+     "page": 1
+    }
+   ],
+   "clause": "6"
   }
  ],
  "critical_dates": [

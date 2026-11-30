@@ -352,6 +352,13 @@ build("model-fund-i-ppm", "Private Placement Memorandum – Model Fund I, L.P. (
 CAP_MAX_STRIKE = 4.00  # the lender's maximum strike on SOFR; both executed caps are under it
 
 
+# 1.2.5: who stands behind the fund's loans (fictional). The entity is the app's sample GP entity.
+GP_ENTITY = "Example Fund GP LLC"
+GP_PRINCIPAL = "Jordan Example"
+GUARANTOR_NET_WORTH = 15_000_000
+GUARANTOR_LIQUIDITY = 1_500_000
+
+
 def loan_doc(name, A):
     ln = A["loan"]
     prop, amount, spread, ext_fee, lender = A["name"], ln["amount"], ln["spreadPct"], ln["extensionFee"], ln["lender"]
@@ -379,10 +386,20 @@ def loan_doc(name, A):
         "prep": "The Loan may be prepaid in whole after 12 months; before then a 1% exit fee applies.",
         "res": "Borrower shall fund monthly tax and insurance escrows.",
         "rep": "Borrower shall deliver quarterly operating statements within 45 days after each quarter and annual statements within 120 days after each year.",
+        # 1.2.5 (user, 11/30): recourse, guaranties and the guarantor's covenants. The app does not hold these until the
+        # document is read, so they are written here and read into the app from the abstract (make_terms.cjs). The GP
+        # entity's name is the app's own (lib/sampleFund.js SAMPLE_GP_ENTITY; tests/node/loans125.test.cjs checks it).
+        "rec": "The Loan is non-recourse to Borrower, except for the recourse carve-outs for fraud, misappropriation of funds, waste and voluntary bankruptcy.",
+        "gtor": f"Guarantor means, jointly and severally, {GP_ENTITY}, the general partner entity, and {GP_PRINCIPAL}, an individual who is its principal, each of whom guarantees the recourse carve-outs.",
+        "comp": f"{GP_ENTITY} guarantees the lien-free completion of the capital improvements in the approved budget.",
+        "pay": "No guaranty of payment of principal or interest, and no guaranty of carry costs, is given.",
+        "env": f"{GP_ENTITY} and {GP_PRINCIPAL} indemnify Lender against environmental losses at the Property.",
+        "gcov": f"Guarantor shall maintain a Net Worth of not less than ${GUARANTOR_NET_WORTH:,} and Liquid Assets of not less than ${GUARANTOR_LIQUIDITY:,}.",
     }
     build(name, f"Loan Agreement – {prop} (excerpt)", [
         ("1. The loan", [q["parties"], q["amt"], q["hb"], q["hbc"], q["rate"]]), ("2. Term", [q["mat"], q["ext"], q["extc"], q["io"]]), ("3. Rate cap", [q["cap"], q["capr"]]),
         ("4. Financial covenants", [q["dscr"], q["cure"]]), ("5. Other", [q["prep"], q["res"], q["rep"]]),
+        ("6. Recourse and guaranties", [q["rec"], q["gtor"], q["comp"], q["pay"], q["env"], q["gcov"]]),
     ], {
         "doc_type": "loan", "title": f"{prop} loan agreement", "summary": f"${amount:,} floating-rate loan from {lender} at Term SOFR + {spread:.2f}% (0.50% floor), maturing {maturity_long} with {ln['extensionCount']} {ln['extensionTermYears']}-year extensions; rate cap and a {ln['dscrMin']:.2f}x DSCR covenant.",
         "fields": [F("lender", lender, q["parties"], "1"), F("loan_date", date_long, q["parties"], "1"), F("loan_amount", f"${amount:,}", q["amt"], "1"),
@@ -399,7 +416,13 @@ def loan_doc(name, A):
                    F("cure", "Within 10 business days by a principal paydown or a cash collateral deposit", q["cure"], "4"),
                    F("prepayment", "In whole after 12 months; 1% exit fee before then", q["prep"], "5"),
                    F("reserves", "Monthly tax and insurance escrows", q["res"], "5"),
-                   F("reporting", "Quarterly within 45 days; annual within 120 days", q["rep"], "5")],
+                   F("reporting", "Quarterly within 45 days; annual within 120 days", q["rep"], "5"),
+                   F("recourse", "Non-recourse", q["rec"], "6"), F("bad_boy_by", "GP entity and GP Principal", q["gtor"], "6"),
+                   F("guarantor_entity", GP_ENTITY, q["gtor"], "6"), F("guarantor_principal", GP_PRINCIPAL, q["gtor"], "6"),
+                   F("completion_guarantee", "Yes", q["comp"], "6"), F("completion_guarantor", GP_ENTITY, q["comp"], "6"),
+                   F("payment_guarantee", "No", q["pay"], "6"),
+                   F("environmental_indemnity", "Yes", q["env"], "6"), F("environmental_indemnitor", f"{GP_ENTITY} and {GP_PRINCIPAL}", q["env"], "6"),
+                   F("guarantor_min_net_worth", f"${GUARANTOR_NET_WORTH:,}", q["gcov"], "6"), F("guarantor_min_liquidity", f"${GUARANTOR_LIQUIDITY:,}", q["gcov"], "6")],
         "critical_dates": [D(maturity_iso, "Initial maturity", q["mat"], "Repay or extend", "2"),
                            {"date": notice_iso, "kind": "deadline", "label": "First extension notice deadline", "action": "Give written notice to extend", "clause": "2", "status": "calculated",
                             "calculation": f"{maturity_long} − {ln['extensionNoticeDays']} days = {long(notice_iso)}", "evidence": [{"quote": q["extc"], "page": 1}]}],

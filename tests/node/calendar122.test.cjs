@@ -69,7 +69,7 @@ const alpha = sells[0], beta = sells[1];
 check(alpha.price === 13_150_000 && alpha.priceLabel === "offer" && alpha.close === "2027-01-20" && alpha.next.key === "ddDeadline" && alpha.next.risk, "a sale under contract: its contract price, closing date and next milestone");
 check(beta.price === 10_000_000 && beta.priceLabel === "target" && beta.bestOffer === 10_100_000 && beta.nextStep === "Choose an offer" && beta.close === "2027-02-01" && beta.milestones.find((m) => m.key === "closingDate").label === "Target sale close", "a sale at offers: target price, best offer, 'Choose an offer', the target close");
 const cross = buys.find((r) => r.pipelineId === "sample-pl-1");
-check(cross.stageLabel === "Under contract" && cross.dated === 18 && cross.milestones.filter((m) => m.done).length === cross.milestones.filter((m) => m.date < T).length && cross.next.date >= T, "a purchase: every milestone, the passed ones ticked, the next one found");
+check(cross.stageLabel === "Under contract" && cross.milestones.filter((m) => m.date && !m.custom).length === 18 && cross.milestones.filter((m) => m.past).length === cross.milestones.filter((m) => m.date && m.date < T).length && cross.milestones.every((m) => !m.done) && cross.next.date >= T, "a purchase: every milestone, the passed ones known (none is done until a person marks it, 1.2.5), the next one found");
 const ev = CC.calendarEvents(rows);
 check(ev.length === rows.reduce((s, r) => s + r.dated, 0) && ev.every((e, i) => i === 0 || ev[i - 1].date <= e.date), "the list is every dated milestone once, in date order");
 check(ev.filter((e) => e.risk).length === 5 && ev.filter((e) => e.risk).every((e) => /Due diligence ends|Hard money due|Buyer's due diligence ends/.test(e.label)), "five dates are money at risk (two on each purchase under contract, one on the sale)");
@@ -92,7 +92,7 @@ check(missS.length === 0, `and the sale's dates ${missS.map((e) => e.label).join
 
 // ── The screens ──
 const home_ = read("components/Home.jsx"), cal = read("components/ClosingCalendar.jsx"), page = read("app/page.jsx");
-check(/calendarDeals\(\{ pipeline, deals, today: todayISO \}\)/.test(home_) && /calendarDeals\(\{ pipeline, deals, today \}\)/.test(cal), "Home's deals in process and the Closing Calendar read the same rows");
+check(/calendarDeals\(\{ pipeline, deals, today: todayISO \}\)/.test(home_) && /calendarDeals\(\{ pipeline, deals, today, done \}\)/.test(cal), "Home's deals in process and the Closing Calendar read the same rows");
 check(home_.indexOf('bg-white p-4" data-testid="attention"') < home_.indexOf('data-testid="deals-in-process"') && home_.indexOf('data-testid="deals-in-process"') < home_.indexOf('bg-white p-4" data-testid="calendar"'), "Deals in process sits under Actions Needed, above Upcoming Events");
 check(/max-width: 639px\)"\)\.matches \? "list" : "month"/.test(cal) && ["month", "list", "deal"].every((k) => cal.includes(`tab("${k}"`)), "three views; a phone opens on List, a computer on Month");
 check(/activeTab === "calendar" && \(\s*<ClosingCalendar pipeline=\{pipeline\?\.deals \?\? \[\]\} deals=\{fundDeals\}/.test(page) && /pipeline=\{pipeline\?\.deals \?\? \[\]\}[\s\S]{0,400}deals=\{fundDeals\}/.test(page), "the tab is given the same deals as Home");
@@ -100,7 +100,7 @@ check(read("components/Pipeline.jsx").includes("PURCHASE_DATE_FIELDS") && /estop
 
 // ── The menu ──
 const acq = TAB_GROUPS.find((g) => g.label === "Acquisitions").tabs.map((t) => t.label);
-check(acq[0] === "Pipeline" && acq[1] === "Closing Calendar" && TABS.length === 41, "Closing Calendar is in Acquisitions right after Pipeline (41 tabs)");
+check(acq[0] === "Pipeline" && acq.at(-1) === "Closing Calendar" && TABS.length === 41, "Closing Calendar is the last tab of Acquisitions (1.2.5; it was right after Pipeline) (41 tabs)");
 const fin = TAB_GROUPS.find((g) => g.label === "Finance").tabs;
 check(fin.map((t) => t.label).join(" · ") === "GP Economics · GP Partners · Operator Economics · Total Economics" && fin.map((t) => t.id).join() === "gpecon,gppartners,sponsorecon,firmecon", "Finance: GP Economics · GP Partners · Operator Economics · Total Economics (the tabs' ids are unchanged)");
 

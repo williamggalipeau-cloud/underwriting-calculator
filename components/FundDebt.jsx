@@ -3,6 +3,7 @@
 // Phase S: Portfolio Debt tab (Portfolio Management, after Portfolio Return). Every
 // loan in the fund: maturity ladder, extension tests, refinance planner,
 // rate exposure and caps, lender concentration. Read-only.
+import { portfolioRecourse } from "@/lib/loanRecourse";
 import { sndaByLoan } from "@/lib/snda";
 import { useMemo, useState } from "react";
 import { certificates, certificatesXlsx, extensionTest, fundDebtXlsx, fundLoans, fundLtvPct, lenderConcentration, maturityLadder, quarterEnds, rateExposure, refinance } from "@/lib/fundDebt";
@@ -97,6 +98,32 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
               {ex.caps.length > 0 && <table className="mt-2 w-full text-xs tabular-nums"><thead className="text-gray-500"><tr><th className="text-left font-medium">Cap</th><th className="text-right font-medium">Notional</th><th className="text-right font-medium">Strike</th><th className="text-right font-medium">Expires</th></tr></thead><tbody>{ex.caps.map((c) => <tr key={c.name} className={c.months <= 6 ? "text-red-700" : ""}><td>{c.name}</td><td className="text-right">{money(c.notional)}</td><td className="text-right">{pct(c.strikePct, 2)}</td><td className="text-right">{usDate(c.expires)} ({c.months} mo){c.beforeMaturity ? " · before maturity" : ""}</td></tr>)}</tbody></table>}
             </Card>
           </div>
+
+          {/* 1.2.5 (user, 11/30): recourse, guarantees and crossed loans, loan by loan, and the tightest covenant the guarantor must meet. */}
+          {(() => { const pr = portfolioRecourse(loans.map((l) => ({ deal: fd.find((d) => d.id === l.id), loanAmount: l.loanAmount })).filter((x) => x.deal), fd); return (
+            <Card title="Recourse and guarantees by loan" testid="debt-recourse">
+              <div className="mb-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-testid="debt-recourse-summary">
+                {[["Recourse to the guarantor", pr.recourseLoans ? `${money(pr.recourseExposure)} on ${pr.recourseLoans} loan${pr.recourseLoans === 1 ? "" : "s"}` : "None beyond the carve-outs"], ["Tightest net worth covenant", pr.tightestNetWorth ? `${money(pr.tightestNetWorth.amount)} (${pr.tightestNetWorth.name})` : "Not entered"], ["Tightest liquidity covenant", pr.tightestLiquidity ? `${money(pr.tightestLiquidity.amount)} (${pr.tightestLiquidity.name})` : "Not entered"], ["Crossed loans", pr.crossedLoans ? `${pr.crossedLoans} loans in ${pr.crossedPairs} pair${pr.crossedPairs === 1 ? "" : "s"}` : "None"]].map(([k, v]) => (
+                  <div key={k} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"><p className="text-xs text-gray-500">{k}</p><p className="text-sm font-semibold">{v}</p></div>
+                ))}
+              </div>
+              <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
+                <thead className="text-gray-500"><tr>{["Asset", "Loan", "Recourse", "Guarantor answers for", "Bad boy guarantee", "Other guarantees", "Min. net worth", "Min. liquidity", "Crossed with"].map((h) => <th key={h} className="px-1.5 py-1 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
+                <tbody>{pr.rows.map((r) => (
+                  <tr key={r.dealId} className="border-t border-gray-100" data-testid="debt-recourse-row">
+                    <td className="px-1.5 py-1 font-medium">{r.name}</td><td className="px-1.5 py-1">{money(r.loanAmount)}</td>
+                    <td className="px-1.5 py-1">{r.type ? <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${r.type === "non" ? "bg-emerald-100 text-emerald-800" : r.type === "partial" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>{r.label}{r.type === "partial" && r.pct != null && r.amount == null ? ` ${r.pct}%` : ""}</span> : <span className="text-gray-500">not entered</span>}</td>
+                    <td className="px-1.5 py-1">{r.type === "non" ? "Carve-outs only" : r.exposure != null ? money(r.exposure) : "—"}</td>
+                    <td className="px-1.5 py-1">{r.badBoyLabel ? <span title={r.guarantors.join(" · ") || undefined}>{r.badBoyLabel}</span> : <span className="text-gray-500">not entered</span>}</td>
+                    <td className="px-1.5 py-1">{r.guarantees.filter((g) => g.given).map((g) => g.name.replace(/ guarantee| indemnity/, "")).join(", ") || (r.guarantees.every((g) => g.given === false) ? "None" : "—")}</td>
+                    <td className="px-1.5 py-1">{r.minNetWorth != null ? money(r.minNetWorth) : "—"}</td><td className="px-1.5 py-1">{r.minLiquidity != null ? money(r.minLiquidity) : "—"}</td>
+                    <td className="px-1.5 py-1">{r.crossed.length ? <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800" data-testid="debt-crossed">Crossed: {r.crossed.map((c) => c.name).join(", ")}</span> : "—"}</td>
+                  </tr>
+                ))}</tbody>
+              </table></div>
+              <p className="mt-2 text-xs text-gray-500">Entered on each asset&apos;s Debt tab (Recourse and guarantees), from the loan document or by hand. The tightest covenant is the largest minimum any of these loans sets: meeting it meets them all.{pr.notEntered ? ` ${pr.notEntered} loan${pr.notEntered === 1 ? " has" : "s have"} nothing entered yet.` : ""}</p>
+            </Card>
+          ); })()}
 
           {/* 1.1.17: how much of each loan's rent is under a signed SNDA */}
           <Card title="SNDA coverage by loan" testid="debt-snda">

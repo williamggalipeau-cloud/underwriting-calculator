@@ -74,8 +74,9 @@ import { ACTIVE_STAGES as PIPELINE_ACTIVE, EMPTY_PIPELINE, makePipelineDeal, toQ
 import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPartners, removeAgreement, saveAgreement } from "@/lib/gpPartners";
 import Pipeline from "@/components/Pipeline";
 import ClosingCalendar from "@/components/ClosingCalendar";
-import { withSampleMilestones, withSampleSaleMilestones } from "@/lib/closingCalendar";
+import { makeEvent, withSampleEvent, withSampleMilestones, withSampleSaleEvent, withSampleSaleMilestones } from "@/lib/closingCalendar";
 import { withUnderwrittenRentRoll } from "@/lib/underwriterHandover";
+import { withSampleRecourse } from "@/lib/sampleLoans";
 import { withSampleDetail, withSamplePart2, withSamplePropertyFacts } from "@/lib/sampleUnderwriterDetail";
 import FundImpact from "@/components/FundImpact";
 import FundSummary from "@/components/FundSummary";
@@ -101,6 +102,7 @@ import { appendChanges, auditSnapshot, BULK_LIMIT, diffWorkspace, linesToSend } 
 import { applyExecutedCap } from "@/lib/dealDocApply";
 import { dealFileLink, listDealDocs } from "@/lib/dealDocs";
 import LoanAgreementPanel from "@/components/LoanAgreement";
+import LoanRecourse from "@/components/LoanRecourse";
 import Delinquency, { DelinquencySummary } from "@/components/Delinquency";
 import RentDelinquency from "@/components/RentDelinquency";
 import { withSampleDelinquencyWork } from "@/lib/sampleDelinquency";
@@ -1729,6 +1731,7 @@ export default function Home() {
         let inp = mergeCreditUpdate(d.inputs, credit.updates[d.id], startInputs.get(d.id)); // 1.1.31: only where the credit is still what it was when the load started
         inp = withSampleCmFeeBasis(inp, d.id); // 1.1.27: construction management on construction spending, only where the asset still holds the earlier sample fee // 1.1.18: only the credit fields, onto the asset as it is now
         inp = withSampleSale(applySampleDocTerms(inp, d.id, { keepExisting: true }), d.id); // the sales in progress, as their documents state them
+        inp = withSampleRecourse(inp, d.id); // 1.2.5: recourse and guarantees, typed-by-hand style, on the sample loans with no loan agreement (only where the loan has none)
         inp = withSampleTermChanges(inp, d.id, { fromVersion }); // 1.1.21: sample figures that changed, only where the asset still holds the earlier sample value
         inp = withSampleLeaseSteps(inp, d.id); // 1.1.21: each sample lease's rent steps, on its tenant's unit (only where the unit has none)
         inp = withSampleSaleComps(inp); // 1.1.16: each sample sale's comps, copied from the asset's acquisition comps
@@ -1769,6 +1772,11 @@ export default function Home() {
       if (fromVersion < 21) {
         setPipeline((p) => (p?.deals?.some((d) => String(d.id).startsWith("sample-pl-") && withSampleMilestones(d) !== d) ? { ...p, deals: p.deals.map((d) => (String(d.id).startsWith("sample-pl-") ? withSampleMilestones(d) : d)) } : p));
         setDeals((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleMilestones); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
+      }
+      // 1.2.5 (version 24), after version 21's dates (it reads them): one event of the user's kind on each sample purchase under contract and each sample sale in process (only when it has none).
+      if (fromVersion < 24) {
+        setPipeline((p) => (p?.deals?.some((d) => withSampleEvent(d) !== d) ? { ...p, deals: p.deals.map(withSampleEvent) } : p));
+        setDeals((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleEvent); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
       }
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
@@ -2139,6 +2147,13 @@ export default function Home() {
     if (!(await confirmLeave())) return;
     setOpenArea("");
     setActiveTab("home");
+  }
+  // 1.2.5: an event added on the Closing Calendar is kept on its deal: the pipeline deal for a purchase, the sale for a sale.
+  function setCalendarEvents(row, fn, note) {
+    if (!row || !requireEdit()) return;
+    if (row.kind === "purchase") setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map((d) => (d.id === row.pipelineId ? { ...d, calendarEvents: fn(d.calendarEvents ?? []) } : d)) }));
+    else setDeals((prev) => prev.map((d) => (d.id === row.dealId ? { ...d, inputs: { ...d.inputs, dispositions: (d.inputs.dispositions ?? []).map((s) => (s.id === row.saleId ? { ...s, calendarEvents: fn(s.calendarEvents ?? []) } : s)) } } : d)));
+    noteAudit(note);
   }
   // 1.2.4: Sign out, from the bar (everyone) and from the database panel.
   async function handleSignOut() {
@@ -2705,6 +2720,10 @@ export default function Home() {
                 onOpenDocuments={() => setActiveTab("documents")}
               />
             )}
+            {/* 1.2.5 (user, 11/30): recourse, guarantees, guarantor covenants and crossed loans. */}
+            {activeTab === "debt" && (
+              <LoanRecourse deal={activeDeal} deals={deals} loanAmount={results?.debt?.loanAmount ?? null} canEdit={!locked} onChange={setInputs} onOpenDocuments={() => setActiveTab("documents")} />
+            )}
 {activeTab === "returns" && (
               <ReturnsAnalysis returns={returns} cashFlows={annualCashFlows} waterfall={waterfall} inputs={inputs} savedDeals={fundDeals.filter((d) => d.id !== activeDealId)} dscr={debt.dscr} />
             )}
@@ -2728,7 +2747,11 @@ export default function Home() {
               return pl ? <ConvertDialog row={pl} options={convertOptions(pl, deals, uwFigures)} close={pl.expectedClose || todayLocalISO()} onCancel={() => setConvertAsk(null)} onConvert={(id) => convertPipelineFrom(pl, id)} /> : null;
             })()}
             {activeTab === "calendar" && (
-              <ClosingCalendar pipeline={pipeline?.deals ?? []} deals={fundDeals} onOpenTab={goTab} onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); goTab(tab); }} />
+              <ClosingCalendar pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
+                onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
+                onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
+                onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}
+                onOpenTab={goTab} onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); goTab(tab); }} />
             )}
             {activeTab === "pipeline" && (
               <Pipeline

@@ -323,6 +323,15 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
           <T head={["State", "% value", "% NOI", "Assets"]} right={[1, 2, 3]} rows={r.geography.states.map((s) => [s.name, over(s.valuePct, lim.statePct), pct(s.noiPct), s.assets])} />
           <T head={["Metro (city)", "% value", "% NOI", "Assets"]} right={[1, 2, 3]} rows={r.geography.metros.map((s) => [s.name, over(s.valuePct, lim.metroPct), pct(s.noiPct), s.assets])} />
         </Sec>
+      {/* 1.2.5 (user, 11/30): two lines on recourse and crossed loans. */}
+      {r.recourse && (
+        <Sec title="Recourse and crossed loans" testId="risk-recourse">
+          <ul className="space-y-1 text-xs">
+            <li data-testid="risk-recourse-line"><span className="font-medium">Recourse to the guarantor:</span> {r.recourse.recourseLoans ? `${fmtM(r.recourse.recourseExposure)} on ${r.recourse.recourseLoans} of ${r.recourse.rows.length} loans (${r.recourse.rows.filter((x) => x.type === "partial" || x.type === "full").map((x) => `${x.name}: ${x.label.toLowerCase()}`).join("; ")})` : `none beyond the bad boy carve-outs on ${r.recourse.rows.length - r.recourse.notEntered} of ${r.recourse.rows.length} loans`}{r.recourse.notEntered ? `; ${r.recourse.notEntered} not entered` : ""}. {r.recourse.tightestNetWorth ? `The guarantor must hold a net worth of ${fmtM(r.recourse.tightestNetWorth.amount)}${r.recourse.tightestLiquidity ? ` and liquidity of ${fmtM(r.recourse.tightestLiquidity.amount)}` : ""} to meet every loan.` : ""}</li>
+            <li data-testid="risk-crossed-line"><span className="font-medium">Crossed loans:</span> {r.recourse.crossedLoans ? r.recourse.crossedList.map((c) => `${c.a} with ${c.b} (${c.typeLabel.toLowerCase()})`).join("; ") + ". A default on one is a default on the other, and a sale of one needs the lender's release." : "none."}</li>
+          </ul>
+        </Sec>
+      )}
       <div className="grid gap-3 lg:grid-cols-2">
         <Sec title={`Debt by lender · concentration index (HHI) ${r.lenders.hhi.toLocaleString("en-US")} · limit ${lim.lenderPct}%`} testId="risk-lenders">
           <T head={["Lender", "Balance", "% of debt", "Loans", "Spread", "Maturities"]} right={[1, 2, 3, 4]} rows={r.lenders.rows.map((l) => [l.lender, fmtM(l.balance), over(l.pct, lim.lenderPct), l.loans, pct(l.spreadPct, 2), l.maturities.map(usDate).join(", ")])} />

@@ -63,6 +63,138 @@
     "Quarterly within 45 days; annual within 120 days"
    ],
    [
+    "loanTerms.recourse",
+    "non"
+   ],
+   [
+    "loanTerms.recourseSource.recourse",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.badBoyBy",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.guarantorEntity",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.guarantorPrincipal",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.completionGuarantee",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.completionBy",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.paymentGuarantee",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.environmentalIndemnity",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.environmentalBy",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.guarantorMinNetWorth",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.guarantorMinLiquidity",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseQuotes.recourse",
+    "The Loan is non-recourse to Borrower, except for the recourse carve-outs for fraud, misappropriation of funds, waste and voluntary bankruptcy."
+   ],
+   [
+    "loanTerms.recourseQuotes.badBoyBy",
+    "Guarantor means, jointly and severally, Example Fund GP LLC, the general partner entity, and Jordan Example, an individual who is its principal, each of whom guarantees the recourse carve-outs."
+   ],
+   [
+    "loanTerms.recourseQuotes.guarantorEntity",
+    "Guarantor means, jointly and severally, Example Fund GP LLC, the general partner entity, and Jordan Example, an individual who is its principal, each of whom guarantees the recourse carve-outs."
+   ],
+   [
+    "loanTerms.recourseQuotes.guarantorPrincipal",
+    "Guarantor means, jointly and severally, Example Fund GP LLC, the general partner entity, and Jordan Example, an individual who is its principal, each of whom guarantees the recourse carve-outs."
+   ],
+   [
+    "loanTerms.recourseQuotes.completionGuarantee",
+    "Example Fund GP LLC guarantees the lien-free completion of the capital improvements in the approved budget."
+   ],
+   [
+    "loanTerms.recourseQuotes.completionBy",
+    "Example Fund GP LLC guarantees the lien-free completion of the capital improvements in the approved budget."
+   ],
+   [
+    "loanTerms.recourseQuotes.paymentGuarantee",
+    "No guaranty of payment of principal or interest, and no guaranty of carry costs, is given."
+   ],
+   [
+    "loanTerms.recourseQuotes.environmentalIndemnity",
+    "Example Fund GP LLC and Jordan Example indemnify Lender against environmental losses at the Property."
+   ],
+   [
+    "loanTerms.recourseQuotes.environmentalBy",
+    "Example Fund GP LLC and Jordan Example indemnify Lender against environmental losses at the Property."
+   ],
+   [
+    "loanTerms.recourseQuotes.guarantorMinNetWorth",
+    "Guarantor shall maintain a Net Worth of not less than $15,000,000 and Liquid Assets of not less than $1,500,000."
+   ],
+   [
+    "loanTerms.recourseQuotes.guarantorMinLiquidity",
+    "Guarantor shall maintain a Net Worth of not less than $15,000,000 and Liquid Assets of not less than $1,500,000."
+   ],
+   [
+    "loanTerms.badBoyBy",
+    "both"
+   ],
+   [
+    "loanTerms.guarantorEntity",
+    "Example Fund GP LLC"
+   ],
+   [
+    "loanTerms.guarantorPrincipal",
+    "Jordan Example"
+   ],
+   [
+    "loanTerms.completionGuarantee",
+    true
+   ],
+   [
+    "loanTerms.completionBy",
+    "Example Fund GP LLC"
+   ],
+   [
+    "loanTerms.paymentGuarantee",
+    false
+   ],
+   [
+    "loanTerms.environmentalIndemnity",
+    true
+   ],
+   [
+    "loanTerms.environmentalBy",
+    "Example Fund GP LLC and Jordan Example"
+   ],
+   [
+    "loanTerms.guarantorMinNetWorth",
+    15000000
+   ],
+   [
+    "loanTerms.guarantorMinLiquidity",
+    1500000
+   ],
+   [
     "yearBuilt",
     1998
    ],
@@ -301,6 +433,138 @@
    [
     "loanTerms.reporting",
     "Quarterly within 45 days; annual within 120 days"
+   ],
+   [
+    "loanTerms.recourse",
+    "non"
+   ],
+   [
+    "loanTerms.recourseSource.recourse",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.badBoyBy",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.guarantorEntity",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.guarantorPrincipal",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.completionGuarantee",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.completionBy",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.paymentGuarantee",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.environmentalIndemnity",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.environmentalBy",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.guarantorMinNetWorth",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseSource.guarantorMinLiquidity",
+    "doc"
+   ],
+   [
+    "loanTerms.recourseQuotes.recourse",
+    "The Loan is non-recourse to Borrower, except for the recourse carve-outs for fraud, misappropriation of funds, waste and voluntary bankruptcy."
+   ],
+   [
+    "loanTerms.recourseQuotes.badBoyBy",
+    "Guarantor means, jointly and severally, Example Fund GP LLC, the general partner entity, and Jordan Example, an individual who is its principal, each of whom guarantees the recourse carve-outs."
+   ],
+   [
+    "loanTerms.recourseQuotes.guarantorEntity",
+    "Guarantor means, jointly and severally, Example Fund GP LLC, the general partner entity, and Jordan Example, an individual who is its principal, each of whom guarantees the recourse carve-outs."
+   ],
+   [
+    "loanTerms.recourseQuotes.guarantorPrincipal",
+    "Guarantor means, jointly and severally, Example Fund GP LLC, the general partner entity, and Jordan Example, an individual who is its principal, each of whom guarantees the recourse carve-outs."
+   ],
+   [
+    "loanTerms.recourseQuotes.completionGuarantee",
+    "Example Fund GP LLC guarantees the lien-free completion of the capital improvements in the approved budget."
+   ],
+   [
+    "loanTerms.recourseQuotes.completionBy",
+    "Example Fund GP LLC guarantees the lien-free completion of the capital improvements in the approved budget."
+   ],
+   [
+    "loanTerms.recourseQuotes.paymentGuarantee",
+    "No guaranty of payment of principal or interest, and no guaranty of carry costs, is given."
+   ],
+   [
+    "loanTerms.recourseQuotes.environmentalIndemnity",
+    "Example Fund GP LLC and Jordan Example indemnify Lender against environmental losses at the Property."
+   ],
+   [
+    "loanTerms.recourseQuotes.environmentalBy",
+    "Example Fund GP LLC and Jordan Example indemnify Lender against environmental losses at the Property."
+   ],
+   [
+    "loanTerms.recourseQuotes.guarantorMinNetWorth",
+    "Guarantor shall maintain a Net Worth of not less than $15,000,000 and Liquid Assets of not less than $1,500,000."
+   ],
+   [
+    "loanTerms.recourseQuotes.guarantorMinLiquidity",
+    "Guarantor shall maintain a Net Worth of not less than $15,000,000 and Liquid Assets of not less than $1,500,000."
+   ],
+   [
+    "loanTerms.badBoyBy",
+    "both"
+   ],
+   [
+    "loanTerms.guarantorEntity",
+    "Example Fund GP LLC"
+   ],
+   [
+    "loanTerms.guarantorPrincipal",
+    "Jordan Example"
+   ],
+   [
+    "loanTerms.completionGuarantee",
+    true
+   ],
+   [
+    "loanTerms.completionBy",
+    "Example Fund GP LLC"
+   ],
+   [
+    "loanTerms.paymentGuarantee",
+    false
+   ],
+   [
+    "loanTerms.environmentalIndemnity",
+    true
+   ],
+   [
+    "loanTerms.environmentalBy",
+    "Example Fund GP LLC and Jordan Example"
+   ],
+   [
+    "loanTerms.guarantorMinNetWorth",
+    15000000
+   ],
+   [
+    "loanTerms.guarantorMinLiquidity",
+    1500000
    ],
    [
     "loanAmountActual",
