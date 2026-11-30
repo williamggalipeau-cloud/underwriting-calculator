@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.6 mockup: IC memos</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  /* 1.2.6 mockup additions: the memo's paper */
+  .paper { background:#fff; border:1px solid var(--line-strong); border-radius:4px; padding:16px 14px; box-shadow:0 2px 8px rgba(16,24,40,.08); }
+  .paper .mh { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:10px; }
+  .paper .mh b { font-size:15px; } .paper .mh span { color:var(--t3); font-size:12px; }
+  .paper h4 { font-size:14px; line-height:20px; margin:14px 0 4px; color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:2px; }
+  .paper h4:first-of-type { margin-top:0; }
+  .paper p { margin:0 0 6px; }
+  .paper table.f td, .paper table.f th { padding:5px 5px; font-size:12px; line-height:16px; }
+  .paper .src { color:var(--t3); font-size:11px; line-height:14px; margin-top:3px; }
+  .ai { background:var(--primary-soft); border-left:3px solid var(--primary); padding:6px 8px; border-radius:0 6px 6px 0; }
+  .pics { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+  .pic { height:62px; border-radius:4px; background:linear-gradient(135deg,#CBD5E1,#94A3B8); display:flex; align-items:flex-end; padding:3px 5px; color:#fff; font-size:11px; line-height:13px; }
+  .map { height:120px; border-radius:4px; background:#E5EDF5; position:relative; overflow:hidden; border:1px solid var(--line); }
+  .map i { position:absolute; background:#fff; } .map .pin { position:absolute; font-size:11px; line-height:14px; background:var(--neg); color:#fff; border-radius:999px; padding:1px 7px; font-weight:600; }
+  .map .cp { position:absolute; width:16px; height:16px; border-radius:999px; background:var(--primary); color:#fff; font-size:10px; line-height:16px; text-align:center; }
+  .bays { display:flex; height:74px; border:1px solid var(--line-strong); border-radius:3px; overflow:hidden; }
+  .bay { border-right:1px solid var(--line-strong); padding:3px 4px; font-size:11px; line-height:13px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  .bay:last-child { border-right:0; } .bay b { font-size:11px; }
+  .bay.s { background:var(--neg-soft); } .bay.m { background:var(--warn-soft); } .bay.l { background:var(--pos-soft); } .bay.v { background:repeating-linear-gradient(45deg,#fff,#fff 5px,#EEF0F3 5px,#EEF0F3 10px); }
+  .chk { display:grid; grid-template-columns:22px 1fr auto; gap:8px; padding:9px 14px; border-top:1px solid var(--line); align-items:start; }
+  .chk .bx { width:18px; height:18px; border-radius:4px; background:var(--primary); color:#fff; text-align:center; line-height:18px; font-size:12px; margin-top:1px; }
+  .chk .ex { color:var(--t3); font-size:12px; line-height:16px; display:block; }
+</style></head><body><main class="doc">
+<h1 class="doc">Baywise 1.2.6 · mockup for your mark-up</h1>
+<p class="docsub">Investment committee memos created by the app, for a purchase and for a sale, as decided on 11/30. Nothing is built until you have marked this up. Fictional sample data: the figures are the sample deal's own in the app today; deposit, SIC codes and guarantee terms are examples for the picture.</p>
+<section class="screen" id="A"><span class="tag">A · Where it starts</span><h2>Create a memo from the deal</h2><p class="why">One button on a Pipeline deal (a purchase) or an asset for sale. The memo is kept with the deal's documents, as a PDF and an editable Word file.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Acquisitions</div><h3 class="title">Pipeline</h3><div class="card" style="padding:0"><div style="padding:10px 14px"><b>Example Canyon Flex</b> <span class="pill buy">LOI</span><br><span class="muted">88 Example Canyon Way, Boise, ID · 36,000 SF · $6.85M asking</span></div><div class="ms"><span>Underwriting<br><span class="ex">Detailed · Model Fund I</span></span><span><b>23.8% IRR · 2.37x</b></span></div><div class="ms"><span>IC memo <span class="new">new</span><br><span class="ex">None yet</span></span><span class="btn p" style="height:34px">Create IC memo</span></div></div><div class="sub3">Once there is one: Acquisition Documents → IC memos</div><div class="card" style="padding:0"><div class="ms"><span><b>IC memo · Example Canyon Flex</b><br><span class="ex">Draft 1 · made 11/30/2026 from the underwriting saved 2:58 PM</span></span><span class="pill w">Draft</span></div><div class="ms"><span class="ex">The figures are the underwriting's as of the moment it was made. If the underwriting changes, the memo says so and offers to refresh.</span><span></span></div><div style="display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap"><span class="btn" style="height:34px">Open</span><span class="btn" style="height:34px">PDF</span><span class="btn" style="height:34px">Word</span><span class="btn p" style="height:34px">Mark final</span></div></div><p class="muted">A sale memo starts the same way from Assets for Sale and is kept in Disposition Documents. Both also appear in the Library.</p></div></div></section>
+<section class="screen" id="B"><span class="tag">B · What goes in</span><h2>Sixteen sections, each with its source</h2><p class="why">Everything you listed. Most come straight from the app; three are drafted for you to edit; one needs your photos.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Acquisitions · Example Canyon Flex</div><h3 class="title">New IC memo</h3><p class="lede">Tick the sections to include. Each says where its content comes from.</p><div class="card" style="padding:0"><div class="chk"><span class="bx">✓</span><span>1. Recommendation and the ask<span class="ex">The words are drafted for you to edit; the amounts are the underwriting's</span></span><span><span class="pill buy">Drafted by Claude</span></span></div><div class="chk"><span class="bx">✓</span><span>2. Deal summary and key terms<span class="ex">Price, deposit, due diligence and closing dates from the LOI or offer letter</span></span><span><span class="pill sell">From a document</span></span></div><div class="chk"><span class="bx">✓</span><span>3. Current owner<span class="ex">Placeholder Partners LP, from the Pipeline deal</span></span><span><span class="pill g">From the app</span></span></div><div class="chk"><span class="bx">✓</span><span>4. Property<span class="ex">Description from the Pipeline deal</span></span><span><span class="pill g">From the app</span></span></div><div class="chk"><span class="bx">✓</span><span>5. Pictures<span class="ex">0 of up to 6 added</span></span><span><span class="pill w">Needs you</span></span></div><div class="chk"><span class="bx">✓</span><span>6. Map<span class="ex">The property and its comps</span></span><span><span class="pill g">From the app</span></span></div><div class="chk"><span class="bx">✓</span><span>7. Diagram of all the units<span class="ex">Drawn from the rent roll, or your own site plan</span></span><span><span class="pill g">From the app</span></span></div><div class="chk"><span class="bx">✓</span><span>8. Tenant roster with SIC code<span class="ex">4 tenants; SIC codes suggested from each tenant's business</span></span><span><span class="pill g">From the app</span></span></div><div class="chk"><span class="bx">✓</span><span>9. Rent roll: in place and planned<span class="ex">From the Detailed Underwriter</span></span><span><span class="pill g">From the app</span></span></div><div class="chk"><span class="bx">✓</span><span>10. Market and comps<span class="ex">Comps and Market Data tabs; the commentary is drafted</span></span><span><span class="pill buy">Drafted by Claude</span></span></div><div class="chk"><span class="bx">✓</span><span>11. Capital plan<span class="ex">4 projects, $455,000</span></span><span><span class="pill g">From the app</span></span></div><div class="chk"><span class="bx">✓</span><span>12. Underwriting and returns<span class="ex">With the returns by exit cap rate table</span></span><span><span class="pill g">From the app</span></span></div><div class="chk"><span class="bx">✓</span><span>13. Expected cash flows<span class="ex">Year by year, from the Underwriter</span></span><span><span class="pill g">From the app</span></span></div><div class="chk"><span class="bx">✓</span><span>14. Debt<span class="ex">Loan terms, recourse and guarantees from the term sheet</span></span><span><span class="pill sell">From a document</span></span></div><div class="chk"><span class="bx">✓</span><span>15. Risks and mitigants<span class="ex">Drafted from the lease expiries, the vacancy, the capital plan and the debt</span></span><span><span class="pill buy">Drafted by Claude</span></span></div><div class="chk"><span class="bx">✓</span><span>16. Portfolio impact<span class="ex">The Portfolio Impact tab: the portfolio before and after</span></span><span><span class="pill g">From the app</span></span></div></div><span class="btn p full">Create the draft</span><p class="muted" style="margin-top:8px">Every figure in the memo is the app's own. Claude writes sentences around them and never supplies a number.</p></div></div></section>
+<section class="screen" id="C"><span class="tag">C · Memo, page 1</span><h2>The ask, the terms, the owner, the property</h2><p class="why">How the memo itself reads. Blue blocks are drafted wording.</p><div class="paper"><div class="mh"><b>Investment Committee Memo</b><span>Example Canyon Flex · Draft 1 · page 1</span></div><h4>1. Recommendation and the ask</h4><p class="ai">Approve the purchase of Example Canyon Flex for <b>$6,850,000</b> ($190 per SF) in Model Fund I, with <b>$3,332,069</b> of equity and a <b>$4,452,500</b> loan. <i>(draft wording, yours to edit)</i></p><table class="f"><tr><th>Underwritten return</th><th></th></tr><tr><td>IRR</td><td>23.8%</td></tr><tr><td>Equity multiple</td><td>2.37x</td></tr><tr><td>Profit</td><td>$4,551,967</td></tr><tr><td>Going-in cap rate</td><td>6.46%</td></tr><tr><td>Hold</td><td>4 years</td></tr></table><h4>2. Deal summary and key terms</h4><table class="f"><tr><td>Price</td><td>$6,850,000</td></tr><tr><td>Deposit</td><td>$150,000, hard at end of due diligence</td></tr><tr><td>Due diligence</td><td>30 days from the P&amp;S</td></tr><tr><td>Closing</td><td>3/2/2027</td></tr><tr><td>Closing costs</td><td>$400,000</td></tr></table><p class="src">Deposit and due diligence: from the LOI, "…a deposit of $150,000 which shall become non-refundable…" (example wording). Price, closing and costs: the underwriting.</p><h4>3. Current owner</h4><p>Placeholder Partners LP. Source of the deal: Broker (fictional).</p><h4>4. Property</h4><table class="f"><tr><td>Address</td><td>88 Example Canyon Way, Boise, ID</td></tr><tr><td>Size</td><td>36,000 SF · 5 units · 2.6 acres</td></tr><tr><td>Built</td><td>1998 · 22 ft clear</td></tr><tr><td>Loading</td><td>6 dock doors · 4 drive-ins</td></tr><tr><td>Leased</td><td>91.7%</td></tr></table></div></section>
+<section class="screen" id="D"><span class="tag">D · Memo, page 2</span><h2>Pictures, map, unit diagram, tenant roster</h2><p class="why">The unit diagram and the SIC codes are new to the app.</p><div class="paper"><div class="mh"><b>Investment Committee Memo</b><span>Example Canyon Flex · Draft 1 · page 2</span></div><h4>5. Pictures</h4><div class="pics"><div class="pic">Front</div><div class="pic">Loading side</div><div class="pic">Bay 5 (vacant)</div></div><p class="src">Your own photos, added on the Pipeline deal. Up to 6.</p><h4>6. Map</h4><div class="map"><i style="left:0;right:0;top:52px;height:7px"></i><i style="top:0;bottom:0;left:120px;width:6px"></i><i style="top:0;bottom:0;left:270px;width:5px"></i><i style="left:0;right:0;top:96px;height:4px"></i><span class="pin" style="left:132px;top:30px">Example Canyon Flex</span><span class="cp" style="left:60px;top:70px">1</span><span class="cp" style="left:290px;top:22px">2</span><span class="cp" style="left:230px;top:92px">3</span></div><p class="src">The property and the numbered comps of section 10.</p><h4>7. Diagram of all the units</h4><div class="bays"><div class="bay m" style="flex:10.5"><b>Bay 1</b><span>Example Freight<br>10,500 SF</span></div><div class="bay l" style="flex:9"><b>Bay 2</b><span>Sample Tool<br>9,000 SF</span></div><div class="bay s" style="flex:7.5"><b>Bay 3</b><span>Demo Pkg<br>7,500 SF</span></div><div class="bay l" style="flex:6"><b>Bay 4</b><span>Placeholder<br>6,000</span></div><div class="bay v" style="flex:3"><b>5</b><span>Vac.</span></div></div><p class="src"><span class="dot" style="background:var(--neg-soft);border:1px solid var(--neg)"></span>expires within 12 months <span class="dot" style="background:var(--warn-soft);border:1px solid var(--warn)"></span>12 to 24 <span class="dot" style="background:var(--pos-soft);border:1px solid var(--pos)"></span>later <span class="dot" style="background:#EEF0F3;border:1px solid var(--line-strong)"></span>vacant. Each unit is drawn to its share of the building.</p><h4>8. Tenant roster</h4><table class="f"><tr><th>Tenant</th><th>SIC</th><th>SF</th><th>% of rent</th></tr><tr><td>Example Freight Co</td><td>4213 Trucking</td><td>10,500</td><td>30.7%</td></tr><tr><td>Sample Tool Supply</td><td>5085 Industrial supplies</td><td>9,000</td><td>27.2%</td></tr><tr><td>Demo Packaging</td><td>2653 Boxes</td><td>7,500</td><td>23.1%</td></tr><tr><td>Placeholder Labs</td><td>8734 Testing labs</td><td>6,000</td><td>19.0%</td></tr></table><p class="src">SIC codes are examples for the picture; the app suggests one from each tenant's business and you can change it.</p></div></section>
+<section class="screen" id="E"><span class="tag">E · Memo, page 3</span><h2>Rent roll (in place and planned), capital plan, debt</h2><p class="why">The planned column is the underwriting's plan for each unit.</p><div class="paper"><div class="mh"><b>Investment Committee Memo</b><span>Example Canyon Flex · Draft 1 · page 3</span></div><h4>9. Rent roll: in place and planned</h4><table class="f"><tr><th>Unit</th><th>In place</th><th>Expires</th><th class="sumc">Planned</th></tr><tr><td>Bay 1 · 10,500</td><td>$13.64</td><td>7/2028</td><td class="sumc">Renew at market, 7/2028</td></tr><tr><td>Bay 2 · 9,000</td><td>$14.06</td><td>12/2029</td><td class="sumc">In place, 3% bumps</td></tr><tr><td>Bay 3 · 7,500</td><td>$14.34</td><td>5/2027</td><td class="sumc">Renew or re-lease at $15.00</td></tr><tr><td>Bay 4 · 6,000</td><td>$14.77</td><td>10/2030</td><td class="sumc">In place, 3% bumps</td></tr><tr><td>Bay 5 · 3,000</td><td>Vacant</td><td></td><td class="sumc">Leased month 6 at $15.00</td></tr><tr class="tot"><td>36,000 SF</td><td>91.7% leased</td><td></td><td class="sumc">95% after general vacancy</td></tr></table><p class="src">Market rent $15.00 per SF growing 3.5% a year; 65% renewal probability; the vacant bay leased in month 6. All from the Detailed Underwriter's Leasing tab.</p><h4>11. Capital plan</h4><table class="f"><tr><th>Project</th><th>Year</th><th>Budget</th><th>Paid by</th></tr><tr><td>Roof, Bays 3 to 5</td><td>1</td><td>$235,000</td><td>Loan</td></tr><tr><td>Paving and striping</td><td>1</td><td>$90,000</td><td>Loan</td></tr><tr><td>Vacant bay: spec office</td><td>1</td><td>$75,000</td><td>Loan</td></tr><tr><td>LED lighting</td><td>2</td><td>$55,000</td><td>Equity</td></tr><tr class="tot"><td>Total</td><td></td><td>$455,000</td><td>$400,000 loan</td></tr></table><p class="src">Plus a capital reserve of $0.15 per SF ($5,400 a year).</p><h4>14. Debt</h4><table class="f"><tr><td>Loan</td><td>$4,452,500 · 65% of price</td></tr><tr><td>Rate</td><td>Floating, SOFR + 1.75% (5.66% in year 1)</td></tr><tr><td>Term</td><td>3 years + 2 one-year extensions</td></tr><tr><td>Origination fee</td><td>1.00% · $44,525</td></tr><tr><td>Recourse</td><td>Non-recourse, bad boy carve-outs</td></tr><tr><td>Bad boy guarantee</td><td>GP and GP Principal</td></tr><tr><td>Sized by</td><td>Loan to value (coverage and debt yield allow more)</td></tr></table><p class="src">Recourse and guarantees: from the lender's term sheet once it is uploaded (example terms shown); typed by hand until then.</p></div></section>
+<section class="screen" id="F"><span class="tag">F · Memo, page 4</span><h2>Expected cash flows, returns, risks, portfolio impact</h2><p class="why">The same figures as the Underwriter, to the dollar.</p><div class="paper"><div class="mh"><b>Investment Committee Memo</b><span>Example Canyon Flex · Draft 1 · page 4</span></div><h4>13. Expected cash flows</h4><table class="f"><tr><th></th><th>Close</th><th>Yr 1</th><th>Yr 2</th><th>Yr 3</th><th>Yr 4</th></tr><tr><td>NOI</td><td></td><td>420</td><td>458</td><td>501</td><td>493</td></tr><tr><td>Debt service</td><td></td><td>(241)</td><td>(272)</td><td>(269)</td><td>(269)</td></tr><tr><td>Leasing, fees, reserve, cap</td><td></td><td>(223)</td><td>(211)</td><td>(251)</td><td>(202)</td></tr><tr><td>Sale, net of costs and loan</td><td></td><td></td><td></td><td></td><td>7,950</td></tr><tr class="tot"><td>To equity</td><td>(3,332)</td><td>(44)</td><td>(25)</td><td>(18)</td><td>7,971</td></tr></table><p class="src">$ thousands. The Underwriter's own years; the memo's PDF shows every line.</p><h4>12. Returns by exit cap rate</h4><table class="f"><tr><th>Exit cap</th><th>IRR</th><th>Multiple</th><th>Sale price</th></tr><tr><td class="sumc">4.0% · Base case</td><td class="sumc">23.8%</td><td class="sumc">2.37x</td><td class="sumc">$13.19M</td></tr><tr><td>4.5%</td><td>18.0%</td><td>1.95x</td><td>$11.73M</td></tr><tr><td>5.0%</td><td>12.7%</td><td>1.62x</td><td>$10.56M</td></tr><tr><td>5.5%</td><td>7.7%</td><td>1.35x</td><td>$9.60M</td></tr><tr><td>6.0%</td><td>3.0%</td><td>1.13x</td><td>$8.80M</td></tr><tr><td>6.5%</td><td class="negn">(1.7%)</td><td>0.93x</td><td>$8.12M</td></tr><tr><td>7.0%</td><td class="negn">(6.2%)</td><td>0.77x</td><td>$7.54M</td></tr></table><h4>15. Risks and mitigants</h4><p class="ai"><b>Bay 3 expires 5/2027</b>, three months after closing (23.1% of rent). <i>Mitigant:</i> underwritten at a 65% renewal probability with downtime and leasing costs.<br><b>The return depends on the exit cap:</b> at 5.5% the IRR is 7.7%. <i>Mitigant:</i> …<br><b>Roof, Bays 3 to 5:</b> $235,000 in year 1, held back in the loan. <i>(draft wording, yours to edit)</i></p><h4>16. Portfolio impact</h4><table class="f"><tr><th>Model Fund I</th><th>Before</th><th>After</th></tr><tr><td>Assets</td><td>…</td><td>…</td></tr><tr><td>Loan to value</td><td>…</td><td>…</td></tr><tr><td>Portfolio IRR</td><td>…</td><td>…</td></tr><tr><td>Largest tenant</td><td>…</td><td>…</td></tr></table><p class="src">The Portfolio Impact tab's own table, filled in when built.</p></div></section>
+<section class="screen" id="G"><span class="tag">G · The sale memo</span><h2>The same idea for a sale</h2><p class="why">Layout only for now; its figures come from the asset, Offers, Sell/Hold Analysis and Distribution Analysis.</p><div class="paper"><div class="mh"><b>Investment Committee Memo: Sale</b><span>layout only</span></div><h4>1. Recommendation and the ask</h4><p class="ai">Approve the sale of [asset] to [buyer] for [price]. <i>(drafted, yours to edit)</i></p><h4>2. The offer and its key terms</h4><p>Price, deposit, due diligence, closing and conditions, read from the buyer's offer letter, with the letter's own words. The other offers received, side by side (the Offers tab).</p><h4>3. Property, pictures, map, unit diagram, tenant roster</h4><p>As in the purchase memo, from the asset as it is today.</p><h4>4. What we did</h4><p>Purchase price and date, capital spent against the plan, leasing done, NOI at purchase and now.</p><h4>5. Returns: sell now or hold</h4><p>Realized IRR and multiple at this price against the underwriting, and the Sell/Hold Analysis.</p><h4>6. Debt</h4><p>The payoff, any prepayment cost, and a flag if the loan is crossed with another.</p><h4>7. Proceeds and distributions</h4><p>Net proceeds and what each investor and the GP receive (Distribution Analysis).</p><h4>8. Risks, and the portfolio after the sale</h4></div></section>
+<section class="screen" id="Q"><span class="tag">Q · Questions for you</span><h2>Ten choices</h2><p class="why">Most have my recommendation. "Yes to all" works, or name the ones to change.</p><ol class="q">
+<li><b>Who writes the words.</b> Claude drafts the recommendation, the market commentary and the risks; every number is the app's own; you edit before it is final. <span class="rec">Recommended.</span></li>
+<li><b>Draft, then Final.</b> A Final memo is frozen with its date and figures. A later change makes a new version; old versions are kept. <span class="rec">Recommended.</span></li>
+<li><b>The committee's decision.</b> Record approved, approved with conditions or declined, with the date. It fills the Closing Calendar's "IC approval" date. <span class="rec">Recommended.</span></li>
+<li><b>Pictures.</b> Up to 6 of your own photos, added on the Pipeline deal or the asset. OK?</li>
+<li><b>Map.</b> A real map needs a map service. I will check the cost and tell you before building it; until then the memo shows the address and the comps list. OK?</li>
+<li><b>Unit diagram.</b> Drawn by the app from the rent roll (each unit to its share of the building, colored by lease expiry), or your own site plan if you upload one. <span class="rec">Both.</span></li>
+<li><b>SIC codes.</b> Suggested from each tenant's business; you can change them. <span class="rec">Recommended.</span></li>
+<li><b>Planned rent roll.</b> I have read this as: each unit as it is today beside what the underwriting plans for it. Is that what you mean, or a full rent roll at the end of the hold?</li>
+<li><b>The sale memo's sections</b> (picture G). Anything to add or drop?</li>
+<li><b>The sample exit cap.</b> At 5.5% this sample deal's IRR is 7.7%, so the sample would look like a poor deal. I'd move the sample to 5.0% (12.7% IRR) instead. OK?</li>
+</ol></section>
+</main></body></html>
