@@ -156,8 +156,8 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
             <Tile label={`61+ days · ${model.totals.late60Tenants} tenant${model.totals.late60Tenants === 1 ? "" : "s"}`} value={<span className={model.totals.late60 > 0 ? "text-red-700" : ""}>{usd(model.totals.late60)}</span>} tone={model.totals.late60 > 0 ? "border-red-200 bg-red-50" : ""} testId="dq-late60" />
           </div>
 
-          <div className="grid gap-3 lg:grid-cols-2">
-            <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white" data-testid="dq-bycharge">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white" data-testid="dq-bycharge">{/* a short table: it fits a phone as it is, so it is not one of the sideways-scrolling tables (app/globals.css) */}
               <table className="w-full tabular-nums">
                 <thead className="bg-gray-50 text-gray-500"><tr>{["By charge", "Past due", "61+ days"].map((h) => <th key={h} className="px-2 py-1.5 text-right font-medium first:text-left">{h}</th>)}</tr></thead>
                 <tbody>
@@ -170,9 +170,9 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
                 </tbody>
               </table>
             </div>
-            <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white" data-testid="dq-bymanager">
+            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white" data-testid="dq-bymanager">{/* a short table: it fits a phone as it is, so it is not one of the sideways-scrolling tables (app/globals.css) */}
               <table className="w-full tabular-nums">
-                <thead className="bg-gray-50 text-gray-500"><tr>{["By property manager", "Assets", "Tenants", "Past due", "61+ days"].map((h) => <th key={h} className="px-2 py-1.5 text-right font-medium first:text-left">{h}</th>)}</tr></thead>
+                <thead className="bg-gray-50 text-gray-500"><tr>{["By property manager", "Assets", "Tenants", "Past due", "61+"].map((h) => <th key={h} className="px-2 py-1.5 text-right font-medium first:text-left">{h}</th>)}</tr></thead>
                 <tbody>
                   {model.byManager.map((m) => (
                     <tr key={m.manager} className="border-t border-gray-100">

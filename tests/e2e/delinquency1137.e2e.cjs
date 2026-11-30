@@ -38,7 +38,10 @@ let saved = null; const changes = [];
 let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1500, height: 1100 } });
+  // SHOT=<folder>: phone-width pictures of the tab for the release notes (the checks still run).
+  const SHOT = process.env.SHOT || "";
+  const ctx = await b.newContext({ viewport: { width: 1500, height: 1100 }, ...(SHOT ? { deviceScaleFactor: 2 } : {}) });
+  const shot = async (loc, name) => { if (!SHOT) return; await p.setViewportSize({ width: 430, height: 900 }); await p.waitForTimeout(300); await loc.screenshot({ path: `${SHOT}/${name}.png` }); await p.setViewportSize({ width: 1500, height: 1100 }); await p.waitForTimeout(300); };
   const errs = [];
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
   const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; changes.push(...(s.changes ?? [])); } });
@@ -82,6 +85,14 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   check((await rd.getByTestId("dq-status-chip").allInnerTexts()).join("|") === tab.tenants.map((t) => RD.statusLabel(t.work.status)).join("|"), "each shows its status");
   check(tab.byManager.some((m) => m.manager === RD.NOT_ASSIGNED) === bm.includes(RD.NOT_ASSIGNED), "an asset with no manager entered reads Not assigned");
 
+  // At phone width nothing on the tab is wider than the screen (tables scroll inside their own box).
+  await p.setViewportSize({ width: 430, height: 900 }); await p.waitForTimeout(300);
+  const wide = await p.evaluate(() => { const el = document.querySelector('[data-testid="rent-delinquency"]'); return { doc: document.documentElement.scrollWidth, boxes: [...el.querySelectorAll(".rounded-xl, .rounded-lg")].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).length }; });
+  const seen = await p.evaluate(() => ["dq-bycharge", "dq-bymanager"].map((id) => { const t = document.querySelector(`[data-testid="${id}"] table`); return t.getBoundingClientRect().right <= window.innerWidth; }));
+  check(seen.every(Boolean), "phone width: the by-charge and by-manager tables show all their columns without scrolling");
+  check(wide.doc <= 430 && wide.boxes === 0, `phone width: the tab fits the screen (page ${wide.doc}px wide, ${wide.boxes} boxes past the edge)`);
+  if (SHOT) await p.screenshot({ path: `${SHOT}/1137-built-view.png`, fullPage: true });
+  await p.setViewportSize({ width: 1500, height: 1100 }); await p.waitForTimeout(300);
   // ── Filter by manager ──
   const first = tab.byManager[0];
   await rd.getByTestId("dq-filter-manager").selectOption(first.manager);
@@ -107,6 +118,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   const notes = await det.getByTestId("dq-note").allInnerTexts();
   check(notes.length === t0.work.history.length + 2 && /Spoke with the owner/.test(notes[0]) && /t@example\.com/.test(notes[0]) && new RegExp(`→ ${RD.statusLabel(to)}`).test(notes[1]), "the note and the status change are in the history, newest first, with the day and the person");
 
+  await shot(rows.first(), "1137-built-tenant");
   await p.waitForTimeout(6000);
   const w = saved?.new_data?.funds?.[FUND]?.delinquency?.work?.[t0.tenantCode];
   check(w && w.status === to && w.nextBy === "2027-01-15" && w.history.length === t0.work.history.length + 2 && w.history.at(-1).by === "t@example.com", "saved on the portfolio: status, next step and the two new history entries");
