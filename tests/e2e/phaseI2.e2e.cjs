@@ -41,8 +41,11 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const errs = [];
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
   await ctx.route("**/maps.google.com/**", (r) => { mapLoads.push(r.request().url()); r.fulfill({ status: 200, contentType: "text/html", body: "<html><body>map</body></html>" }); });
+  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; allChanges.push(...(s.changes ?? [])); } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = req.url(); const acc = req.headers()["accept"] || "";
+    const m = DB.handle(req); // the firm's records (tests/e2e/mockFirm.cjs)
+    if (m) return r.fulfill(m);
     if (u.includes("/storage/v1/object/sign/") && req.method() === "GET") return r.fulfill({ status: 200, contentType: "image/png", body: u.includes("floorplan") ? PLAN : IMG });
     if (u.includes("/storage/v1/object/sign/asset-photos")) {
       const { paths } = JSON.parse(req.postData());
@@ -52,10 +55,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
     if (u.includes("/storage/v1/object/asset-photos/")) { const path = decodeURIComponent(u.split("/storage/v1/object/asset-photos/")[1]); uploads.push(path); return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ Key: `asset-photos/${path}` }) }); }
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
-    else if (u.includes("/rpc/save_workspace")) { saved = JSON.parse(req.postData()); allChanges.push(...(saved.changes ?? [])); body = String(++ws.version); }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
     else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
-    else if (u.includes("/workspaces")) body = acc.includes("vnd.pgrst.object") ? JSON.stringify(ws) : JSON.stringify([ws]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();

@@ -156,7 +156,7 @@ const sampleRows = [...samplePipelineDeals(T), ...V.sampleVenturePipeline(T)];
   check(noJv.addDeals.length === 3 && sampleRows.map(noJv.patchRow).filter((r) => (r.underwritings ?? []).length).length === 3, "where the sample joint venture is absent, its deals and the second underwriting are skipped");
   const conv = SU.sampleUnderwritingPlan([{ ...sampleRows[0], converted: true }], [], { names, today: T, makeDeal, remodel });
   check(!conv.changed, "a converted deal is left alone");
-  check(SAMPLE_DATA_VERSION === 18 && /fromVersion < 18\) addSampleUnderwritings/.test(fs.readFileSync(R + "/app/page.jsx", "utf8")), "the automatic load adds them once, at sample data version 18");
+  check(SAMPLE_DATA_VERSION >= 18 && /fromVersion < 18\) addSampleUnderwritings/.test(fs.readFileSync(R + "/app/page.jsx", "utf8")), "the automatic load adds them once, at sample data version 18");
 }
 
 // ── A4: the pipeline report lists every deal ──

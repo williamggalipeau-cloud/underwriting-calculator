@@ -42,14 +42,15 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const ctx = await b.newContext({ viewport: { width: 1600, height: 1200 }, acceptDownloads: true });
   const errs = [];
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
+  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; allChanges.push(...(s.changes ?? [])); } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = req.url(); const acc = req.headers()["accept"] || "";
+    const m = DB.handle(req); // the firm's records (tests/e2e/mockFirm.cjs)
+    if (m) return r.fulfill(m);
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
-    else if (u.includes("/rpc/save_workspace")) { saved = JSON.parse(req.postData()); allChanges.push(...(saved.changes ?? [])); body = String(++ws.version); }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
     else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
-    else if (u.includes("/workspaces")) body = acc.includes("vnd.pgrst.object") ? JSON.stringify(ws) : JSON.stringify([ws]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   await ctx.route("**/maps.google.com/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<html><body>map</body></html>" }));
@@ -61,6 +62,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const main = p.locator("main");
 
   await FX.openTab(p, /^Asset Return/);
+  await p.waitForTimeout(1500);
+  // 1.1.36: the asset on screen is not saved with the firm any more, so Route 9 is picked here.
+  await p.locator("#asset-picker").selectOption({ label: "Route 9 Small Bay" });
   await p.waitForTimeout(1500);
   const labels = (await main.getByTestId("wf-row").allInnerTexts()).map((t) => t.split("\n")[0].trim());
   check(!labels.includes("GP Promote") && labels.includes("GP profit") && labels.includes("GP promote") && labels.includes("GP ROE"), `waterfall rows: ${labels.join(", ")}`);

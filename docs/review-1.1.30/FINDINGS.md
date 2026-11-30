@@ -184,6 +184,11 @@ These are definitions, not bugs, so the fix depends on your answer. My recommend
 - **Not done, with the reason:** H4 and H7. 50 of the 56 browser suites mock the old save mode, not about 26, so removing it is a patch of its own (proposed as 1.1.36). The sample IC memo's project list (it would force a sample-document reload on the live firm). jsPDF 4 (a major version, with the PDF tests). The newer lint rules (19 errors in existing screens).
 - **For the user (F7 and the two settings):** "Confirm email" on and "Allow new users to sign up" off, in Supabase.
 
+## Status after 1.1.36 (11/30)
+
+- **Done in 1.1.36:** H4 and H7 (the old one-file save mode removed; every browser suite on record saving through `tests/e2e/mockFirm.cjs`). The sample IC memo lists the capital projects.
+- **Still open from section H:** the 1-second save delay under automation remains (item 11 of the dead-code review), now with `window.__baywiseSaveSeconds` for a test that needs another delay; no test runs the real 2 minutes. jsPDF 4 and the newer lint rules, as recorded after 1.1.34.
+
 ## What I recommend
 
 Three patches, each small enough to test properly, before any v1.2 work:

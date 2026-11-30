@@ -33,14 +33,15 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const ctx = await b.newContext({ viewport: { width: 1600, height: 1200 } });
   const errs = [];
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
+  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = req.url(); const acc = req.headers()["accept"] || "";
+    const m = DB.handle(req); // the firm's records (tests/e2e/mockFirm.cjs)
+    if (m) return r.fulfill(m);
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
-    else if (u.includes("/rpc/save_workspace")) { saved = JSON.parse(req.postData()); body = String(++ws.version); }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
     else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
-    else if (u.includes("/workspaces")) body = acc.includes("vnd.pgrst.object") ? JSON.stringify(ws) : JSON.stringify([ws]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   await ctx.route("**/maps.google.com/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<html></html>" }));
@@ -115,11 +116,14 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(sd?.dispositions?.[0]?.comps?.comps?.length === 2 && sd.dispositions[0].comps.comps.every((c) => /^dc-/.test(c.id)) && sd.salesComps.comps.length === 2 && sd.salesComps.comps[0].id === "ac-1", "saved: the sale holds its own two comps; the acquisition comps are untouched");
   // Underwriter: purchase price and all-in basis per SF, break-even occupancy.
   // A deal still in the pipeline (no portfolio yet) is the open deal.
-  ws.data = { ...data, activeDealId: "pipe-t1" };
+  // 1.1.36: the asset on screen is not saved with the firm any more, so the
+  // deal is picked on the Underwriter after the reload, as a person would.
   await p.reload();
   await p.waitForTimeout(3500);
   await FX.saveLoadUpgrade(p);
   await FX.openTab(p, "Underwriter");
+  await p.waitForTimeout(1500);
+  await p.locator("#pipeline-deal-picker").selectOption("deal:pipe-t1");
   await p.waitForTimeout(1500);
   const sm = p.getByTestId("screener-metrics");
   if (await sm.count()) {

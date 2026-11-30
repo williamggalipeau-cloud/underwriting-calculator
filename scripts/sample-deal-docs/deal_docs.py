@@ -212,8 +212,16 @@ m = {
     "c3": "Condition 3: Tenant estoppels from at least 75% of leased square feet by January 20, 2026.",
     "c4": "Condition 4: Asset management plan presented to the Committee by April 30, 2026.",
 }
+# 1.1.36: the capex budget project by project, as the underwriting holds it
+# (fund.json capitalProjects). The lines add up to the capex budget.
+_cp = AF.get("capitalProjects", [])
+assert not _cp or sum(p["budget"] for p in _cp) == AF["capex"], ("capital projects do not total the capex budget", AF["capex"])
+m_cp = [f"Capital project {i + 1}: {p['project']} ({p['type']}), ${p['budget']:,}." for i, p in enumerate(_cp)]
+if _cp:
+    m_cp.append(f"The {len(_cp)} capital projects total ${sum(p['budget'] for p in _cp):,}, the approved capex budget.")
 build("airport-flex-ic-memo", "Final Investment Committee Memo – Airport Flex Park", [
     ("Approval", [m["appr"], m["who"]]), ("Approved terms", [m["price"], m["cost"], m["loan"], m["eq"], m["noi"], m["gic"], m["xc"], m["irr"], m["em"], m["hold"], m["capex"]]),
+    *([("Capital projects in the approved budget", m_cp)] if m_cp else []),
     ("Conditions of approval", [m["c1"], m["c2"], m["c3"], m["c4"]]),
 ], {
     "doc_type": "ic_memo", "title": "Airport Flex Park final IC memo", "summary": f"IC approved Airport Flex Park on December 18, 2025 at ${AF['price']:,} ({_m['irrPct']:.1f}% IRR, {_m['multiple']:.2f}x) subject to four conditions.",

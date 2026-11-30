@@ -28,18 +28,21 @@ const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com",
 const sess = { access_token: jwt, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "r", user: { id: "u1", email: "t@example.com" } };
 const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new Date().toISOString(), updated_by_email: "t@example.com" };
 let saved = null; const uploads = [];
+const allChanges = []; // 1.1.36: each record save carries only its own change-log lines, so they are collected across saves
 let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1600, height: 1100 } });
   const errs = [];
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
+  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; allChanges.push(...(s.changes ?? [])); } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = decodeURIComponent(req.url()); const acc = req.headers()["accept"] || "";
+    const m = DB.handle(req); // the firm's records (tests/e2e/mockFirm.cjs)
+    if (m) return r.fulfill(m);
     let body = "[]";
     const one = (x) => (acc.includes("vnd.pgrst.object") ? JSON.stringify(x) : JSON.stringify([x]));
     if (u.includes("/rpc/claim_invites")) body = "0";
-    else if (u.includes("/rpc/save_workspace")) { saved = JSON.parse(req.postData()); body = String(++ws.version); }
     else if (u.includes("/rpc/save_deal_abstract")) { const a = JSON.parse(req.postData()); const d = docs.find((x) => x.id === a.doc); d.abstract = a.abstract; d.status = "abstracted"; body = '"abstracted"'; }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
     else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
@@ -50,7 +53,6 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
       else if (req.method() === "PATCH") { const id = u.match(/id=eq\.([^&]+)/)[1]; const d = docs.find((x) => x.id === id); Object.assign(d, JSON.parse(req.postData())); body = one(d); }
       else body = JSON.stringify(docs);
     } else if (u.includes("/lease_documents")) body = JSON.stringify(leases);
-    else if (u.includes("/workspaces")) body = acc.includes("vnd.pgrst.object") ? JSON.stringify(ws) : JSON.stringify([ws]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();
@@ -147,7 +149,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
 
   // Change log + database save
   await p.waitForTimeout(22000);
-  const ch = (saved?.changes ?? []).map((c) => `${c.field} | ${c.note}`); console.log("  CH:", ch.filter((x) => /Limit|Fund|limit/.test(x)).join(" // ").slice(0, 600), (saved?.changes ?? []).length);
+  const ch = allChanges.map((c) => `${c.field} | ${c.note}`); console.log("  CH:", ch.filter((x) => /Limit|Fund|limit/.test(x)).join(" // ").slice(0, 600), allChanges.length);
   check(ch.some((c) => /Real estate tax \$\/SF \| From T-12/.test(c)), "database log: T-12 field with its source");
   check(ch.some((c) => /Limit: Single state.*From Fund LPA/.test(c)), "database log: LPA limit with its source");
   check(JSON.stringify(saved?.new_data?.funds?.["Model Fund I"]?.limits ?? []).includes("6.2(c)"), "fund limits saved with clause");

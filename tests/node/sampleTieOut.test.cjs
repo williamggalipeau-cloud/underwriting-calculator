@@ -89,6 +89,14 @@ for (const n of names) {
     const tol = { money: 0.5, pct: 0.051, years: 0, number: 0.0051 };
     const off = DA.icVariance(inp.icApproved, inp, underwrite(inp)).filter((r) => !(Math.abs(r.diff) <= (r.key === "multiple" ? 0.0051 : tol[r.kind] ?? 0.5)));
     ok(off.length === 0, `${n}: the approved figures are the model's${off.length ? " — " + off.map((r) => `${r.label}: approved ${r.approved} / model ${r.current}`).join("; ") : ""}`);
+    // 1.1.36: the memo lists the underwriting's capital projects, one line each, and their total.
+    const html = fs.readFileSync(`${R}/docs/sample-deal-docs/deals/html/${n}.html`, "utf8");
+    const lines = [...html.matchAll(/<p>Capital project (\d+): (.+?) \(([^()]+)\), \$([\d,]+)\.<\/p>/g)].map((m) => ({ project: m[2], type: m[3], budget: Number(m[4].replace(/,/g, "")) }));
+    const cp = inp.capitalProjects ?? [];
+    ok(cp.length > 0 && lines.length === cp.length && lines.every((l, i) => l.project === cp[i].project && l.type === cp[i].type && l.budget === Math.round(cp[i].budget)), `${n}: the memo's capital projects are the asset's, project by project (${lines.length} of ${cp.length})`);
+    const tot = html.match(/The (\d+) capital projects total \$([\d,]+), the approved capex budget\./);
+    ok(tot && Number(tot[1]) === cp.length && Number(tot[2].replace(/,/g, "")) === inp.capexBudget && lines.reduce((x, l) => x + l.budget, 0) === inp.capexBudget, `${n}: they total the Capex Budget (${tot?.[2]} / ${inp.capexBudget})`);
+    ok(fs.readFileSync(`${R}/public/sample-docs/deals/${n}.pdf`).equals(fs.readFileSync(`${R}/docs/sample-deal-docs/deals/${n}.pdf`)) && require(R + "/lib/sampleDocChanges.json")["19"].includes(`${n}.pdf`), `${n}: the copy the app loads is this one, and the load replaces the earlier copy (sample data version 19)`);
   }
   if (doc.doc_type === "closing_acq") {
     const ab = inp.actualBasis, cc = Object.values(inp.closingCosts).reduce((s, x) => s + (Number(x) || 0), 0);

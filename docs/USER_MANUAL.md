@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.1.35** (2026-11-30). The version shows next to the Baywise
+Version: **1.1.36** (2026-11-30). The version shows next to the Baywise
 name in the header and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -246,6 +246,9 @@ automatically.
   above, saves again and shows "*Name* was also changed by *email*. Both
   sets of changes were merged". Edits to different deals never clash.
 - **The asset on screen** is remembered per browser; it isn't firm data.
+  Until 1.1.36 this did not work: every reload opened on the first sample
+  asset, because the default was written over the remembered asset before
+  the firm was read. A reload now reopens the asset you were last on.
 - **Sharing:** owners add people under **⋯ → Database and people… → People with access**
   as owner, editor or viewer. People who haven't signed in yet get access on
   their first sign-in with that email.
@@ -565,7 +568,7 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34 and 1.1.35; no new connector or skill was used in any of them,
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34, 1.1.35 and 1.1.36; no new connector or skill was used in any of them,
 and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table; for 1.1.33 the one change to your firm's live data is yours to run, at your request of 11/29: `supabase/model_fund_capital_activity.sql` clears the capital activity rows typed by hand on Model Fund I so the sample's own take their place) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
@@ -593,6 +596,12 @@ session record on 11/27.
 
 - **web-fetch** — used to read the Pensford pages while working out how to
   get the forward curve and cap prices.
+- **general-purpose (1.1.36)** — three helper agents each corrected a set of
+  browser test suites that had depended on the old save mode (eleven suites
+  in all). They edited test files only, weakened no check, and reported one
+  bug in the app (the asset on screen not remembered through a reload),
+  which Claude then fixed. The live database was read twice, read-only, to
+  confirm version 18 after 1.1.35. No new connector or skill.
 - **1.1.35** — no agent, skill or new connector. The live database was read
   twice (read-only), both times to confirm that the 1.1.34 script you ran
   had taken. The release has no database script.
@@ -990,6 +999,7 @@ underwriting-calculator/
 │   │       samplePlans, ventures1126/1127/1128  Each piece of sample data
 │   ├── e2e/                  Browser tests (Playwright; the database is mocked), one file per phase or release:
 │   │   ├── fixture.cjs, clock.cjs     The fictional test firm; "today" fixed at 11/27/2026
+│   │   ├── mockFirm.cjs               The firm's database for the browser suites, saved record by record (1.1.36)
 │   │   ├── sampleSync.e2e.cjs, sampleSyncRecords.e2e.cjs, sampleUpgrade1132/1133.e2e.cjs,
 │   │   │   sampleLoadFail1133.e2e.cjs The automatic sample load, checked on what is saved
 │   │   ├── sampleDocs.e2e.cjs, samplePlans.e2e.cjs  Sample data menu actions
@@ -1600,6 +1610,12 @@ steps to rebuild the documents are in `docs/sample-deal-docs/README.md`.
   report and distribution proposals) are rebuilt by the load. Only the
   sample's own records are touched: a plan you revised, your own proposal
   or capital activity row, and any figure you changed are left as they are.
+- **Version 19 (1.1.36):** the sample IC memo for Airport Flex Park lists
+  the underwriting's four capital projects, one line each (roof replacement
+  $180,000, LED lighting $50,000, exterior painting $40,000, contingency
+  $30,000), and says they total the $300,000 capex budget. The load removes
+  the earlier copy of that one document and files the new one. Nothing else
+  in the sample data changes, and the memo's approved figures are the same.
 - **Version 18 (1.1.35):** the sample pipeline deals' sample underwritings
   (§7.69). The five sample pipeline deals no longer carry a target
   portfolio. Each has one underwriting, in its sample portfolio (Model Fund
@@ -3352,7 +3368,7 @@ On the **Change log** tab (working log or the database's verified log):
   for asset inputs (including a unit's fields), fund terms, capital activity
   amounts and dates, valuation marks and pipeline deals. A whole record added
   or removed, a note, and saved copies (fixed snapshots) have no Revert. The
-  revert is saved and logged as a **Revert** entry, by whom and when; it can
+  revert is saved and logged as a **Revert of the change of [date] by [person]** entry (1.1.36: the note names the change it put back, and goes to the database log with the save); it can
   itself be reverted.
 - **Restore a deal or fund as of a date…**: choose an asset, fund or
   pipeline deal and a date, **Preview** (each field: now → restored), then
@@ -6050,8 +6066,10 @@ and nothing is saved; nothing is ever saved in the browser.
     never shown, never deleted;
   - `workspaces.data` was left as a fallback, and `records_from_version`
     notes the version it was copied from.
-- **Old-app saves:** if an older copy of the app saved after the move, owners
-  see **Import changes made in the old app**, a one-time import.
+- **Old-app saves (removed in 1.1.36):** an older copy of the app could once
+  save after the move, and owners were offered **Import changes made in the
+  old app**. Since 1.1.31 the database refuses such a save, so there is never
+  anything to import; the offer and the old save mode are gone from the app.
 
 ### 12.1 Project and keys
 
@@ -6152,8 +6170,11 @@ working log (§7.17). More than 60 changes in one save are sent as a single
 **The old one-file save.** `create_workspace` and `save_workspace` (one row
 of `workspaces` holding everything, with each earlier copy in
 `workspace_versions`) are how the app saved before 11/22. The functions
-still exist; since 1.1.31 `save_workspace` refuses a firm that is archived
-or saved record by record, so your firm's data can't be written that way.
+still exist in the database; since 1.1.31 `save_workspace` refuses a firm
+that is archived or saved record by record, so your firm's data can't be
+written that way. **Since 1.1.36 the app no longer calls either of them.**
+A firm still in the one-file format is not opened: the app says so and
+points to `supabase/firm_records.sql`, which moves a firm to records.
 
 ### 12.4 Table layout
 
@@ -6475,6 +6496,7 @@ Every future release is checked against these:
 | **1.1.33** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28); the sample income statement and cash files written from the app; sample data version 17 | In review |
 | **1.1.34** | The manual corrected against the app (twelve items); one name for each screen and plainer words; Home's Upcoming Events shows the first month open; the screening-copy bug; dead code removed; the remaining security items (the database's own change-log line, with a script to run); the business plan PDF prints the screen's capital plan; one date format, one number reader and one month count; the plan document's shipped detail moved to an archive. **Not in it:** removing the old save mode and the capital projects in the sample IC memo: both in 1.1.36 (your word, 11/29) | Released 11/29 |
 | **1.1.35** | Pipeline deals belong to no portfolio (your request, 11/29): every deal shows whichever portfolio is selected; you choose the portfolio to model a deal in on the Underwriter (**Model in**); one saved underwriting per deal and portfolio, a new one starting as a copy of the most recent; a side-by-side comparison; on conversion you choose which underwriting becomes the asset. Sample data version 18 | In review |
+| **1.1.36** | The old one-file save mode removed from the app (no firm can reach it); the 49 browser test suites that ran on it moved to record-by-record saving, the way your firm saves; the asset on screen is remembered through a reload (it was not); the sample IC memo lists the capital projects (sample data version 19) | In review |
 | **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals | Done with 1.1.28 |
 | **1.2** | Workflow: approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; and, by your decision of 11/28: IC Memos tabs in Acquisitions and Dispositions, a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and locking a sold asset from further editing | Planned |
 | **1.3** | Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Planned |
@@ -6494,6 +6516,18 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.1.36
+
+Housekeeping you agreed to on 11/29, plus one bug it turned up. No database change. Sample data version 19 loads by itself and replaces one document.
+
+- **A bug fixed: the asset you were on is remembered.** After a reload, Baywise always reopened on the first sample asset instead of the asset you were last on. It now reopens where you were.
+- **The old one-file save mode is gone from the app.** Your firm has saved record by record since 11/22, and since 1.1.31 the database has refused the old mode for it, so nothing you can do reached that code. Removed with it: the "Someone else saved a newer version, Open latest / Keep mine" bar (record saving reloads just the record that changed elsewhere and keeps the rest) and the one-time "Import changes made in the old app" offer. A firm still in the old format is told so instead of being opened.
+- **The browser tests now save the way your firm does.** 49 of the 55 suites tested against the old mode (the other 6 already saved record by record). Those 49 now run on one shared mock of record-by-record saving. Twelve suites had depended on the old mode's behaviour and were corrected; none was weakened.
+- **The sample IC memo lists the capital projects** for Airport Flex Park, one line each, totalling the $300,000 capex budget. The tie-out test checks each line against the asset.
+- **A revert names the change it put back (your word, 11/30: "database log too").** When you revert a change from the Change log, the line now reads "Revert of the change of 11/5/2026 by pat@example.com", with the field and its old and new values. It is sent to the database's change log with the save, so the link is there for everyone, not only in your browser's working log.
+- **A change-log line is no longer lost when it is written during a save.** A few screens write their own line to the Change log (a cover photo, a map point entered by hand, a field filled from a lease abstract). If one was written in the second or so that a save was on its way to the database, it was left out of the database log, and the change showed there under a generic field name instead. Found by the browser tests of this release; the change itself was always saved. The lines to send are now counted from the last line already sent, not from the moment the save finished.
+- **Tests:** `tests/e2e/mockFirm.cjs` (the shared mock), a new check that the asset is remembered through a reload, the load suites at version 19 with the replaced document checked on what is saved, and the tie-out test's new IC memo checks.
 
 ### What's in 1.1.35
 
