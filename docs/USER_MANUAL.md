@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.2** (2026-11-30). The version shows next to the Baywise
+Version: **1.2.3** (2026-11-30). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -398,6 +398,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.2.** **Closing Calendar** (Acquisitions, right after Pipeline) shows every dated milestone of the deals in process: purchases from LOI onward and sales from listing through closing. Three views: **Month**, **List** and **By deal**; a phone opens on List, a computer on Month. The day due diligence ends and the day the deposit goes hard are red ("money at risk from this date"). Nothing is typed on the calendar: a purchase's dates are in Pipeline (the **Contract dates** box on the deal's row, 17 dates plus the closing date) and a sale's are in Assets for Sale (Listed for sale, Call for offers, and the dates under **Under contract**). A blank date is left off. **Home** has a new section, **Deals in process**, under Actions Needed: each purchase and sale with its stage, price, next milestone and expected close; a row opens the deal. The **Chat** box (still a placeholder until Chat itself is built) is at the top of every tab, not only Home. In **Finance** the tabs are GP Economics · GP Partners · Operator Economics · Total Economics, and the app says **operator** wherever it said sponsor. On **Offers**, each offer shows the **IRR and multiple if it closes**, with a line under each asset's offers summing up the best one against the underwriting, and the buyer's **offer document** has its own column (§7.43, §7.55, §7.71).
 
+**New in 1.2.3.** The **Underwriter** has two modes, **Quick** and **Detailed**. Quick is the screen as it was: one Year 1 NOI and a growth rate. Detailed builds the NOI from the property itself, in five sub-tabs: **Summary** (the Year 1 NOI built up line by line, beside the seller's figure, and each year of the hold), **Property** (size, units, occupancy, the building, and what the price works out to per square foot and as a cap rate), **Rent roll** (each unit: tenant, square feet, rent, dates, bumps, lease type; and what expires in each year), **Leasing** (market rent and growth, and what happens when a lease expires, renewal against new tenant) and **Expenses** (each expense, what is billed back to tenants, and property taxes reassessed on your price). Everything below the card (cash flow, returns, the loan) follows the built-up NOI. Capital, debt structure, exit and sensitivities in the same detail are the next release. In **Pipeline** each deal has a **Details** link beside its name for the property's description (square feet, units, occupancy, year built, clear height, doors, land, parking); the Underwriter reads it from there, so it is typed once (§7.72).
+
 **Comps** (11/24; named Research until later on 11/24) holds two sections: the asset's **Acquisition Comps** (the Sales Comps tool, moved here from Asset
 Management) and its **Third-Party** research
 (§7.48). Both belong to the asset, not the fund.
@@ -425,7 +427,7 @@ in the top bar, next to User manual.
 
 | Tab | What it does |
 |---|---|
-| **Underwriter** (named Quick Underwrite until 11/22/2026, then Deal Screener until 1.1.25) | **Pipeline Deal** dropdown (1.1.6, §7.61): every deal on the Pipeline, grouped **Active** and **History**; picking one not screened yet builds its model from the Pipeline figures; **Portfolio Impact →** and **Comps →** open on the deal; passed deals are read-only and closed deals point to their asset. The fast NOI-driven model: price, closing costs, year-1 NOI and growth, hold, exit cap, loan (LTV, SOFR + spread, IO, 3+1+1 term, extension fee), a one-line rate cap summary (the cap itself is set on the Debt tab), AM / PM / CM fees, forward curve controls. When the deal is **linked** (the default), these inputs drive every other tab. |
+| **Underwriter** (named Quick Underwrite until 11/22/2026, then Deal Screener until 1.1.25) | **Pipeline Deal** dropdown (1.1.6, §7.61): every deal on the Pipeline, grouped **Active** and **History**; picking one not screened yet builds its model from the Pipeline figures; **Portfolio Impact →** and **Comps →** open on the deal; passed deals are read-only and closed deals point to their asset. The fast NOI-driven model: price, closing costs, year-1 NOI and growth, hold, exit cap, loan (LTV, SOFR + spread, IO, 3+1+1 term, extension fee), a one-line rate cap summary (the cap itself is set on the Debt tab), AM / PM / CM fees, forward curve controls. When the deal is **linked** (the default), these inputs drive every other tab. **Since 1.2.3: Quick | Detailed.** Detailed builds the NOI from the rent roll, leasing assumptions, expenses, recoveries and the property tax reassessment, in five sub-tabs (Summary, Property, Rent roll, Leasing, Expenses); see §7.72. |
 
 **Asset Management**
 
@@ -621,7 +623,7 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34, 1.1.35, 1.1.36, 1.1.37, 1.2.0, 1.2.1 and 1.2.2; no new connector or skill was used in any of them,
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34, 1.1.35, 1.1.36, 1.1.37, 1.2.0, 1.2.1, 1.2.2 and 1.2.3; no new connector or skill was used in any of them,
 and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table; for 1.1.33 the one change to your firm's live data is yours to run, at your request of 11/29: `supabase/model_fund_capital_activity.sql` clears the capital activity rows typed by hand on Model Fund I so the sample's own take their place) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
@@ -670,6 +672,12 @@ session record on 11/27.
   look for example investment committee memos, for 1.2.3. The live database
   was not read or changed, and the release has no database script.
 - **1.2.2** — no agent, skill or new connector. The session record shows
+  one connector call, a cloud-session tool already in the table:
+  `subscribe_pr_activity` (watching this release's pull request). The pull
+  request was opened and its test runs read with the `gh` command line, a
+  built-in tool. The live database was not read or changed, and the release
+  has no database script.
+- **1.2.3** — no agent, skill or new connector. The session record shows
   one connector call, a cloud-session tool already in the table:
   `subscribe_pr_activity` (watching this release's pull request). The pull
   request was opened and its test runs read with the `gh` command line, a
@@ -798,6 +806,7 @@ underwriting-calculator/
 │   ├── Home.jsx              Home page (the firm figures, Actions Needed, Upcoming Events, Asset Watch List) and the Setup & Maintenance row
 │   ├── CardSwitch.jsx        Cards | Table on a phone list (1.2.1)
 │   ├── ClosingCalendar.jsx   Closing Calendar tab: Month, List, By deal (1.2.2)
+│   ├── UnderwriterDetail.jsx Underwriter: Quick | Detailed, and Detailed's five sub-tabs (1.2.3)
 │   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
 │   ├── MoneyInput.jsx        The one box for a dollar amount: commas as you type (1.2.0)
 │   ├── CloudPanel.jsx        Database panel (sign in, password, Save now, people with access)
@@ -954,6 +963,9 @@ underwriting-calculator/
 │   ├── researchPdf.js        Third-Party research PDF
 │   ├── acquisitionDocs.js    Acquisition document types by deal stage
 │   ├── contractDates.js      Contract dates on a purchase or a sale
+│   ├── underwriterDetail.js  The detailed Underwriter: the NOI built from leases and expenses (1.2.3)
+│   ├── noiOverride.js        The NOI of a year when it is entered directly; read by both models (1.2.3)
+│   ├── sampleUnderwriterDetail.js  Sample property details and one sample detailed underwriting (1.2.3)
 │   ├── closingCalendar.js    The closing calendar: milestones of a purchase and a sale, deals in process, month grid (1.2.2)
 │   ├── sellHold.js           Sell / hold / refinance analysis and portfolio scenarios
 │   ├── dispositionCandidates.js Assets whose planned exit is within 12 months or has passed
@@ -3287,6 +3299,8 @@ them).
 
 ### 7.35 Pipeline (phase M)
 
+> **Since 1.2.3: the property's details.** A **Details** link beside each deal's name opens the property's description: total square feet, number of units, occupancy today, office share, year built, clear height, dock doors, drive-in doors, land and parking spaces, with one line summing it up (size, units, average unit size, occupancy, price per square foot). They are fields of the pipeline deal (`PROPERTY_FACTS` in `lib/pipeline.js`), filled by hand or from an imported list (a CoStar export's or a broker's columns: Number of Units, Percent Leased, Year Built, Clear Height, Dock Doors and so on are matched by name). The Underwriter's Property sub-tab shows the same fields and writes to the same deal.
+
 The **Pipeline** tab (first under Acquisitions) lists every deal being
 watched, one row each: name, address, market, SF, asking price, $/SF, cap
 rate (or NOI), broker or source, seller, **stage**, probability of closing,
@@ -5376,6 +5390,29 @@ saved) and `tests/node/sampleTieOut.test.cjs`.
 
 **Checked in** `tests/node/calendar122.test.cjs` (54 checks: the milestones, the sample dates, the month grid, the list, the tie to Home's events), `tests/e2e/calendar122.e2e.cjs` (the three views on a computer and a phone, a date typed in Pipeline showing on the calendar, Home's Deals in process) and `tests/e2e/sampleSync.e2e.cjs` (the sample dates as saved).
 
+### 7.72 The detailed Underwriter, part 1: the NOI (`lib/underwriterDetail.js`, `lib/noiOverride.js`, version 1.2.3)
+
+**Quick and Detailed.** The Underwriter's card has a switch. **Quick** is the model of §7.2: a Year 1 NOI you type, grown at one rate. **Detailed** builds a NOI for each year of the hold from the rent roll, the leasing assumptions and the expenses, and the model of §7.2 then runs on those years instead of the typed figure. Switching to Detailed keeps the NOI you typed (it is shown as the seller's figure, and it comes back if you switch to Quick). Until the rent roll has at least one paying lease, the typed NOI still drives the model.
+
+**The build-up, month by month from the acquisition date.**
+- **A lease in place** pays its rent per square foot, stepped up by its bump on each anniversary of its start date, through the month it expires. A unit with no tenant or no rent is vacant.
+- **When a lease expires** the space rolls on **blended** terms, the usual expected-value method: with renewal probability *p*, each term is *p* × the Renewal column + (1 − *p*) × the New tenant column. Downtime is rounded to whole months and the lease term to whole months. The new rent is the **market rent of the month the new lease starts** (market rent today grown monthly at the market growth rate), with the blended bump each year after. **Free rent** is the blended number of months of the new rent. **Tenant improvements** are the blended dollars per square foot × the unit's square feet; the **commission** is the blended percent of the new lease's rent over its whole term. Both are charged in the month the lease starts. The space rolls again each time that lease ends.
+- **A vacant unit** leases in the month you set (counted from closing) on the New tenant column, with no further downtime.
+- **Expenses.** Each line is its amount today grown at its own rate from year 2. **Property taxes** follow the seller's bill until the reassessment year; from then they are the purchase price × the tax rate you type, grown at the tax growth rate. A change to the purchase price moves them.
+- **Recoveries**, by lease type. **NNN:** the tenant pays its share (its square feet ÷ the building's) of the expenses marked "billed back". **Modified gross:** its share of the increase in those expenses over the lease's first year. **Gross:** nothing. An optional **cap** limits a lease's recovery to its first year's amount grown at the cap rate. A tenant in a free-rent month still pays its recoveries. Vacant space pays none, which is how a tax increase "falls on the vacant bay".
+- **General vacancy** = the general vacancy percent × potential income (rent, recoveries, and vacant space at market rent), **less the vacancy already in the rent roll**, never below zero. So an empty unit is not counted twice.
+- **NOI of the year** = base rent − free rent + recoveries − general vacancy − expenses. This is **before the property management fee**, which the model takes from the Underwriter's own fee setting exactly as in Quick (§7.2).
+
+**Into the models (`lib/noiOverride.js`).** The years are saved on the deal as `noiByYear`, with tenant improvements and commissions as `leasingCostsByYear`. Both models read a year's NOI from one function, `overrideNoiGross`: the Underwriter's (§7.2) and the asset model (§7.7), which a linked deal's other tabs use. So the two agree in every year. Leasing costs come out of cash flow below NOI in the year the lease starts. The Year 1 NOI and the growth rate the years imply are kept as well, so everything that moves them still works on a detailed deal: Stress Testing's vacancy shock scales every year, and a change in the growth rate (the sensitivity grids, the rent shock) tilts the later years by the difference.
+
+**Property.** Total square feet, number of units, unit size and occupancy today are **counted from the rent roll** once there is one, so they cannot disagree with it; before that they are the pipeline deal's. Average remaining lease term is weighted by rent, as of today. Building and site facts are the pipeline deal's (§7.35); for a deal that is not in the pipeline they are kept with the underwriting. **What the price means:** price ÷ square feet; the model's Year 1 NOI (after the management fee) ÷ price, beside the seller's NOI ÷ price; price ÷ units.
+
+**Not in this part (the next release):** capital projects by year and reserves, the debt structure and sizing tests, the exit on forward NOI, detailed sensitivities and break-evens; and handing the rent roll to the asset's Rent Roll tab when the deal closes (today the closed asset keeps the built-up NOI by year, so its returns are unchanged, but not the unit-by-unit rent roll).
+
+**Sample data (version 22).** Every sample pipeline deal has its property details. One, **Example Canyon Flex** (at LOI), has a detailed underwriting: five bays cut from its 36,000 square feet (the last vacant), rents that add up to the NOI the pipeline holds for it, lease dates running from its closing date, three expenses per square foot and a tax reassessment at 1.10%. Its NOI is worked out by the Underwriter's own function. The automatic load adds both, only where they are missing.
+
+**Checked in** `tests/node/underwriter123.test.cjs` (57 checks, each figure against arithmetic done by hand: a re-let lease's rent, free rent, tenant improvements and commission; recoveries by lease type and under a cap; the reassessment; general vacancy; the Underwriter's model and the asset model agreeing in every year), `tests/e2e/underwriter123.e2e.cjs` (the five sub-tabs on a computer and a phone, an edit to a rent moving the NOI, Quick and back, the pipeline deal's details edited from both places, and what is saved) and `tests/e2e/sampleSync.e2e.cjs` (the sample data as saved).
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -6740,6 +6777,7 @@ Every future release is checked against these:
 | **1.2.0** | **The design release, part 1: the frame** (from the mockup you marked up on 11/30). One dark bar at the top; the areas in the order of an asset's life, with Asset Management in three groups and Market Data in Acquisitions; Home as the Executive Dashboard, with the firm figures and a Chat placeholder; "Choose a portfolio" on one-portfolio screens; commas in dollar amounts; an empty new asset; the manual inside the app; one type scale and palette. No calculation, database or sample data change. Part 2 (1.2.1) is the phone pass: sub-tabs, cards and tables | Live (11/30, PR #144) |
 | **1.2.1** | **The design release, part 2: the phone pass** (mockup pictures E and F, which you approved on 11/30). Portfolio Return and the Asset Business Plan in four sub-tabs each; every screen fits a phone; a wide table says how many columns are off the screen; Asset Summary, Pipeline, Offers and the Document Library as cards on a phone. Your requests of the night of 11/30: a bigger **⚙ Setup** button; Annual Distributions and Projected fee revenue removed from Asset Return. | Live (11/30, PR #145) |
 | **1.2.2** | **The closing calendar, Home's deals in process and the Finance tabs** (from the mockup you approved on 11/30: "yes to all"). A **Closing Calendar** tab in Acquisitions for purchases and sales, with eleven new milestone dates on a purchase and three on a sale; **Deals in process** on Home; the **Chat** box at the top of every tab; Finance as GP Economics · GP Partners · **Operator Economics** (fee revenue only, each fee then the total, by portfolio and across all portfolios) · **Total Economics**; "operator" wherever the app said sponsor; and, asked for that night, each offer's **IRR and multiple if it closes** with a summary against the underwriting, the offer document in its own column, and Sell/Hold's charts no longer cut off. Sample data version 21. No database change. | Live (11/30, PR #146) |
+| **1.2.3** | **The detailed Underwriter, part 1: the NOI** (from the mockup you approved on 11/30: "mock up looks good"). The Underwriter has Quick and Detailed. Detailed builds the NOI from the property: a rent roll, market leasing assumptions (renewal against new tenant), expenses line by line, recoveries (NNN, modified gross, gross, with an optional cap) and property taxes reassessed on your price, in five sub-tabs with a Summary against the seller's NOI. Pipeline has a Details link on each deal for the property's description, which the Underwriter reads. Sample data version 22. No database change. | In review |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Planned |
@@ -6758,6 +6796,22 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.3
+
+The detailed Underwriter, part 1, from the mockup you approved on 11/30 ("mock up looks good") and your answers that day. No database change. Sample data version 22 (it loads by itself).
+
+- **The Underwriter has two modes: Quick and Detailed.** Quick is the screen as it was. Detailed builds the NOI from the property instead of taking one typed number.
+- **Summary:** the Year 1 NOI built up (base rent, free rent, recoveries, general vacancy, expenses, management fee), beside the seller's NOI, and every year of the hold.
+- **Property:** total square feet, units, unit size, occupancy, average remaining lease term, the building and site, and what the price works out to (per square foot, as a cap rate on your NOI and on the seller's, per unit).
+- **Rent roll:** each unit's tenant, square feet, rent, dates, bumps and lease type, and what expires in each year.
+- **Leasing:** market rent and growth, general vacancy, renewal probability, and the renewal and new-tenant terms (downtime, free rent, tenant improvements, commission, term, bumps) with the blended column each expiring lease rolls on.
+- **Expenses:** each expense with its growth and whether it is billed back; property taxes reassessed on your price from the year you choose; recoveries as NNN, modified gross or gross, with an optional cap.
+- **The returns follow.** The cash flow, IRR and loan figures under the card use the built-up NOI of each year, and tenant improvements and commissions come out of cash flow in the year a lease starts. The asset's other tabs use the same years.
+- **Pipeline: a Details link beside each deal's name** opens the property's description. It is typed once, there or in the Underwriter, and an imported list fills it from its columns.
+- **Fixed on the way:** on a phone the Underwriter was wider than the screen once a pipeline deal was open (the row of curve buttons did not wrap).
+- **Not yet (the next release):** capital projects and reserves, debt structure and sizing tests, the exit and sensitivities in the same detail; and the rent roll carrying over to the asset's Rent Roll tab at closing.
+- **Next:** the detailed Underwriter part 2, then loans, IC memos, locking a sold asset, reports and Chat.
 
 ### What's in 1.2.2
 

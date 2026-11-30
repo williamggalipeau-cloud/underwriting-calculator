@@ -70,7 +70,7 @@ const manual = read("docs/USER_MANUAL.md"), planDoc = read("docs/DEAL_DOCUMENTS_
 check(V.APP_VERSION === JSON.parse(read("package.json")).version && V.APP_VERSION.localeCompare("1.2.1", undefined, { numeric: true }) >= 0, "version 1.2.1 or later, the same in lib/version.js and package.json");
 check(/Version: \*\*1\.2\.\d+\*\*/.test(manual) && manual.includes("### What's in 1.2.1") && manual.includes("| **1.2.1** |"), "the manual: version line, What's in 1.2.1 and the roadmap row");
 check(planDoc.includes("| 1.2.1 |") && planDoc.includes("version 1.2.1, the design release part 2") && planDoc.includes("Live (11/30, PR #144)"), "the plan: 1.2.1's entry and row, and 1.2.0 marked live");
-check(["| 1.2.2 |", "| 1.2.3 |", "| 1.2.4 |", "| 1.2.5 |", "| 1.2.6 |", "| 1.2.7 |"].every((r) => planDoc.includes(r)) && planDoc.includes("title and survey objection deadline") && planDoc.includes("Operator Economics") && planDoc.includes("Total Economics") && /non-recourse/.test(planDoc) && /cross indemnified/.test(planDoc), "the plan records the rest of v1.2 (1.2.2 to 1.2.7), the calendar's milestones, the Finance tab names and the loan fields");
+check(["1.2.2", "1.2.3", "1.2.4", "1.2.5", "1.2.6", "1.2.7"].every((v) => planDoc.includes(`| ${v} |`) || planDoc.includes(`| ${v} (was `)) && planDoc.includes("title and survey objection deadline") && planDoc.includes("Operator Economics") && planDoc.includes("Total Economics") && /non-recourse/.test(planDoc) && /cross indemnified/.test(planDoc), "the plan records the rest of v1.2 (1.2.2 to 1.2.7), the calendar's milestones, the Finance tab names and the loan fields");
 
 console.log(`${pass} passed${fail ? `, ${fail} failed` : ""}`);
 process.exit(fail ? 1 : 0);

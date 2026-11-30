@@ -115,10 +115,17 @@ const removed = [], removedLeases = [];
     check(mine && CC122.NEW_PURCHASE_KEYS.every((k) => !mine[k]), "1.2.2 saved: a deal of the firm's own gets none");
     const jvp = pl.find((d) => d.id === "sample-pl-jv-1");
     check(jvp && CC122.NEW_PURCHASE_KEYS.every((k) => jvp[k]), "1.2.2 saved: the joint venture's sample purchase has them too");
+    // 1.2.3 (version 22): the property details and the detailed underwriting, on what is saved.
+    const PL123 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/pipeline.js");
+    const SU123 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/sampleUnderwriterDetail.js");
+    const samplePl = pl.filter((d) => String(d.id).startsWith("sample-pl-"));
+    check(samplePl.length >= 3 && samplePl.every((d) => PL123.PROPERTY_FACTS.every(([k]) => d[k] != null)) && PL123.PROPERTY_FACTS.every(([k]) => mine?.[k] == null), `1.2.3 saved: every sample pipeline deal has its property details; a deal of the firm's own has none (${samplePl.length} sample deals)`);
+    const uwd = (sd?.deals ?? []).filter((d) => d.pipelineId === SU123.SAMPLE_DETAIL_ROW);
+    if (uwd.length) check(uwd.some((d) => d.quick?.detail?.enabled && d.quick.detail.units.length > 1 && Array.isArray(d.quick.noiByYear) && JSON.stringify(d.inputs.noiByYear) === JSON.stringify(d.quick.noiByYear)), "1.2.3 saved: the sample deal's underwriting has its detailed build-up, and the asset model the same years");
     const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
     check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 21, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 22, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];
