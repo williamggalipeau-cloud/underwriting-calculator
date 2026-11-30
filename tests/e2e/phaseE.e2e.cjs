@@ -28,13 +28,14 @@ const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com",
 const sess = { access_token: jwt, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "r", user: { id: "u1", email: "t@example.com" } };
 const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new Date().toISOString(), updated_by_email: "t@example.com" };
 let saved = null; const uploads = [];
+const allChanges = []; // 1.1.36: each record save carries only its own change-log lines, so they are collected across saves
 let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1600, height: 1100 } });
   const errs = [];
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
-  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; } });
+  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; allChanges.push(...(s.changes ?? [])); } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = decodeURIComponent(req.url()); const acc = req.headers()["accept"] || "";
     const m = DB.handle(req); // the firm's records (tests/e2e/mockFirm.cjs)
@@ -148,7 +149,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
 
   // Change log + database save
   await p.waitForTimeout(22000);
-  const ch = (saved?.changes ?? []).map((c) => `${c.field} | ${c.note}`); console.log("  CH:", ch.filter((x) => /Limit|Fund|limit/.test(x)).join(" // ").slice(0, 600), (saved?.changes ?? []).length);
+  const ch = allChanges.map((c) => `${c.field} | ${c.note}`); console.log("  CH:", ch.filter((x) => /Limit|Fund|limit/.test(x)).join(" // ").slice(0, 600), allChanges.length);
   check(ch.some((c) => /Real estate tax \$\/SF \| From T-12/.test(c)), "database log: T-12 field with its source");
   check(ch.some((c) => /Limit: Single state.*From Fund LPA/.test(c)), "database log: LPA limit with its source");
   check(JSON.stringify(saved?.new_data?.funds?.["Model Fund I"]?.limits ?? []).includes("6.2(c)"), "fund limits saved with clause");

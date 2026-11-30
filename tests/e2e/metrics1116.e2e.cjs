@@ -116,11 +116,14 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(sd?.dispositions?.[0]?.comps?.comps?.length === 2 && sd.dispositions[0].comps.comps.every((c) => /^dc-/.test(c.id)) && sd.salesComps.comps.length === 2 && sd.salesComps.comps[0].id === "ac-1", "saved: the sale holds its own two comps; the acquisition comps are untouched");
   // Underwriter: purchase price and all-in basis per SF, break-even occupancy.
   // A deal still in the pipeline (no portfolio yet) is the open deal.
-  ws.data = { ...data, activeDealId: "pipe-t1" };
+  // 1.1.36: the asset on screen is not saved with the firm any more, so the
+  // deal is picked on the Underwriter after the reload, as a person would.
   await p.reload();
   await p.waitForTimeout(3500);
   await FX.saveLoadUpgrade(p);
   await FX.openTab(p, "Underwriter");
+  await p.waitForTimeout(1500);
+  await p.locator("#pipeline-deal-picker").selectOption("deal:pipe-t1");
   await p.waitForTimeout(1500);
   const sm = p.getByTestId("screener-metrics");
   if (await sm.count()) {

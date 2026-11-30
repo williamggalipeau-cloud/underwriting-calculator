@@ -63,6 +63,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   await FX.openTab(p, /^Asset Return/);
   await p.waitForTimeout(1500);
+  // 1.1.36: the asset on screen is not saved with the firm any more, so Route 9 is picked here.
+  await p.locator("#asset-picker").selectOption({ label: "Route 9 Small Bay" });
+  await p.waitForTimeout(1500);
   const labels = (await main.getByTestId("wf-row").allInnerTexts()).map((t) => t.split("\n")[0].trim());
   check(!labels.includes("GP Promote") && labels.includes("GP profit") && labels.includes("GP promote") && labels.includes("GP ROE"), `waterfall rows: ${labels.join(", ")}`);
   const row = (l) => main.getByTestId("wf-row").filter({ hasText: new RegExp(`^${l}`) }).first();

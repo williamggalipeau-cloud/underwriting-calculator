@@ -158,6 +158,11 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // Save bar and leave prompt (user, 11/24): a Save button appears with each
   // change; leaving with unsaved changes asks first (OK saves, Cancel stays).
   check((await p.locator("header").getByText(/Save now/).count()) === 0, "no save button in the header");
+  // 1.1.36: under automation a change saves itself after 1 second. These
+  // checks need it still unsaved while they act, so they set the old 20-second
+  // window (read by the app each time a save is scheduled).
+  await p.waitForTimeout(1500); // anything still waiting from the checks above is saved first
+  await p.evaluate(() => { window.__baywiseSaveSeconds = 20; });
   let before = saves;
   await p.getByTestId("attention").getByRole("combobox", { name: /^Status: / }).first().selectOption("Completed");
   await p.waitForTimeout(900);

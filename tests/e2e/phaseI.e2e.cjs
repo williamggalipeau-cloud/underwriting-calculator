@@ -35,6 +35,7 @@ const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com",
 const sess = { access_token: jwt, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "r", user: { id: "u1", email: "t@example.com" } };
 const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new Date().toISOString(), updated_by_email: "t@example.com" };
 let saved = null; const posted = []; const patched = [];
+const allChanges = []; // 1.1.36: each record save carries only its own change-log lines, so they are collected across saves
 let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch();
@@ -43,7 +44,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
   // The Asset Business Plan tab embeds a Google map; serve a stub offline.
   await ctx.route("**/maps.google.com/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<html><body>map</body></html>" }));
-  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; } });
+  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; allChanges.push(...(s.changes ?? [])); } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = decodeURIComponent(req.url()); const acc = req.headers()["accept"] || "";
     const m = DB.handle(req); // the firm's records (tests/e2e/mockFirm.cjs)
@@ -151,7 +152,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   await p.waitForTimeout(20000);
   const sbp = saved?.new_data?.deals?.find((d) => d.id === "sample-deal-1")?.inputs?.businessPlan;
   check(sbp?.revisions?.length === 2 && Object.keys(sbp.actuals ?? {}).length === 10 && Object.values(sbp.comments ?? {}).includes("Summer HVAC load; new tenant meters in Q1"), "saved: 2 revisions, 10 months of actuals, the comment");
-  check((saved?.changes ?? []).some((c) => /Business plan/.test(c.note ?? "") || /Business plan/.test(c.field ?? "")), "database log: business plan changes");
+  check(allChanges.some((c) => /Business plan/.test(c.note ?? "") || /Business plan/.test(c.field ?? "")), "database log: business plan changes");
   console.log("errors", errs);
   if (errs.length) fails++;
   console.log(fails ? `${fails} FAILED` : "ALL PASS");

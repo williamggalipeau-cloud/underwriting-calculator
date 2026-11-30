@@ -128,6 +128,10 @@ import { sampleUnderwritingPlan, sampleUwId } from "@/lib/samplePipelineUw";
 // unsaved edits. Automated browser tests (navigator.webdriver) keep a
 // 1-second delay so they don't wait 2 minutes for each save.
 const RECORD_SAVE_SECONDS = typeof navigator !== "undefined" && navigator.webdriver ? 1 : 120;
+// 1.1.36: a browser test can set the delay itself (window.__baywiseSaveSeconds),
+// to leave time to act on unsaved changes or to run the real 2 minutes on a
+// test clock. It is read when a save is scheduled; real users never set it.
+const recordSaveSeconds = () => (typeof window !== "undefined" && Number(window.__baywiseSaveSeconds) > 0 ? Number(window.__baywiseSaveSeconds) : RECORD_SAVE_SECONDS);
 // The asset on screen is per person and per browser, not firm data.
 const ACTIVE_DEAL_KEY = "baywise:activeDealId";
 
@@ -629,9 +633,12 @@ export default function Home() {
   // The asset on screen is remembered per browser.
   useEffect(() => {
     try {
-      if (activeDealId) localStorage.setItem(ACTIVE_DEAL_KEY, activeDealId);
+      // 1.1.36: only once the firm is open. Written at start-up it replaced the
+      // remembered asset with the default before the firm was read, so every
+      // reload opened on the first sample asset.
+      if (activeDealId && dbLinkRef.current?.id) localStorage.setItem(ACTIVE_DEAL_KEY, activeDealId);
     } catch {}
-  }, [activeDealId]);
+  }, [activeDealId, dbLink?.id]);
   // Verified change log for the Change Log tab.
   useEffect(() => {
     if (activeTab !== "changes" || !dbLink?.id || !session) return;
@@ -721,7 +728,7 @@ export default function Home() {
         // 1.1.12 (code review): the wait is counted from the first unsaved
         // edit, so continuous editing can't put the save off for ever.
         firstUnsavedAt.current ??= Date.now();
-        const wait = RECORD_SAVE_SECONDS * 1000;
+        const wait = recordSaveSeconds() * 1000;
         clearTimeout(dbTimer.current);
         dbTimer.current = setTimeout(() => saveRef.current?.(), Math.max(1000, Math.min(wait, firstUnsavedAt.current + wait - Date.now())));
       } else firstUnsavedAt.current = null;

@@ -63,6 +63,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── Start sale from Sell/Hold (Route 9, the open asset) ──
   await FX.openTab(p, "Sell/Hold Analysis");
+  // 1.1.36: the asset on screen is kept per browser, not with the firm's
+  // data, so the fixture's activeDealId no longer chooses it: pick Route 9.
+  await p.locator("#asset-picker").selectOption("sample-deal-2");
   await p.waitForTimeout(1500);
   await p.locator("main").getByRole("button", { name: "Start sale" }).click();
   await p.waitForTimeout(800);

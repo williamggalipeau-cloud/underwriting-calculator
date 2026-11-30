@@ -119,7 +119,9 @@ const docs = []; // the documents store (1.1.29: the Dashboard reads it for tena
   await p.waitForTimeout(22000);
   const sd = saved?.new_data ?? saved?.data;
   check(sd?.comps?.benchmarks?.index?.npiInd?.rows?.length === 31 && sd.comps.benchmarks.monthly.STAG.rows.length === 94 && sd.comps.benchmarks.vintage.preqin.by === "t@example.com", "saved with the firm's settings");
-  const logged = (sd?.auditLog ?? []).filter((e) => e.area === "Benchmarks");
+  // 1.1.36: saved record by record, the change-log lines go with each save
+  // (not inside the saved data), and the uploads land in several saves.
+  const logged = DB.saves.flatMap((s) => s.changes).filter((e) => e.area === "Benchmarks");
   check(logged.length >= 11 && logged.every((e) => /rows from/.test(e.to)), `change log: ${logged.length} summary entries`);
   await p.screenshot({ path: `${S}/benchmarking.png`, fullPage: true });
 

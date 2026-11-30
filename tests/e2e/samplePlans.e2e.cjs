@@ -158,7 +158,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(800);
 
   // ── The live case: plans already there, no actuals → actuals added, plans kept ──
-  ws.data = data2; ws.version += 1;
+  // The firm's truth is its records (mockFirm): replace them with the live case's, then reload.
+  DB.rows.splice(0, DB.rows.length, ...require("./mockFirm.cjs").mockFirm({ ...ws, data: data2 }).rows);
+  DB.sync(); ws.version += 1;
   await p.goto(FX.BASE_URL);
   await p.waitForTimeout(3500);
   await FX.saveLoadUpgrade(p);

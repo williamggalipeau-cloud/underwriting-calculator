@@ -108,6 +108,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── Asset Business Plan: market check on the plan ──
   await FX.openTab(p, "Asset Business Plan");
+  // 1.1.36: the asset on screen is kept per browser, not with the firm's
+  // data, so the fixture's activeDealId no longer chooses it: pick Route 9.
+  await p.locator("#asset-picker").selectOption("sample-deal-2");
   await p.waitForTimeout(1200);
   const pm = main.getByTestId("plan-market-check");
   check((await pm.getByTestId("market-check-row").count()) === 4 && /Exit cap rate/.test(await pm.innerText()) && /plan assumptions/.test(await pm.innerText()), "Business Plan: exit cap, lease-up rent, vacancy and growth vs. the market");

@@ -133,6 +133,19 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const samples = active.filter((t) => /^Example /.test(t));
   check(samples.length === 5 && samples.every((t) => / · screened$/.test(t)), `the five sample pipeline deals (three for Model Fund I, two for the sample joint venture) are pre-screened (${samples.join(" | ")})`);
 
+  // ── 1.1.36: the asset on screen is remembered through a reload ──
+  // (It always came back on the first sample asset: the default was written over the remembered one at start-up.)
+  await FX.openTab(p, "Rent Roll");
+  await p.waitForTimeout(800);
+  await p.locator("#asset-picker").selectOption("sample-deal-4");
+  await p.waitForTimeout(2500);
+  await p.reload();
+  await p.waitForTimeout(3500);
+  await FX.saveLoadUpgrade(p);
+  await FX.openTab(p, "Rent Roll");
+  await p.waitForTimeout(800);
+  check((await p.locator("#asset-picker").inputValue()) === "sample-deal-4", `after a reload the Rent Roll opens on the asset last on screen (${await p.locator("#asset-picker").inputValue()})`);
+
   check(errs.length === 0, `no page errors${errs.length ? `: ${errs.join("; ")}` : ""}`);
   await b.close();
   console.log(fails ? `${fails} failed` : "all passed");

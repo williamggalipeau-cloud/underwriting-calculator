@@ -15,7 +15,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1600, height: 1100 } });
   const errs = [];
-  await ctx.addInitScript((v) => { localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v); window.__baywiseLeaveModal = true; }, JSON.stringify(sess));
+  await ctx.addInitScript((v) => { localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v); window.__baywiseLeaveModal = true; window.__baywiseSaveSeconds = 20; /* 1.1.36: time to act on the unsaved change before it saves */ }, JSON.stringify(sess));
   const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saves++; } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = req.url(); const acc = req.headers()["accept"] || "";

@@ -3,7 +3,9 @@
 // - an edit saves within ~2 s, only the changed record, via save_records;
 // - a newer version elsewhere (conflict) reloads that record with a notice;
 // - a remote change (realtime) appears on screen and isn't saved back;
-// - the old app's later JSON save is offered as a one-time import (owners).
+// - the one-time "import what the old app saved" banner is gone (1.1.36): it is
+//   not offered even when the firm's version is above records_from_version, and
+//   the old save_workspace is never called.
 const { chromium } = require("playwright");
 const FX = require("./fixture.cjs");
 const R = FX.R;
@@ -16,7 +18,6 @@ const rows = Q.recordsFromData(data).map((r) => ({ ...r, deleted: false, version
 // A deal deleted earlier: kept in the database, marked deleted (Recently deleted).
 rows.push({ kind: "deal", key: "gone-1", sort: 99, data: { ...data.deals[1], id: "gone-1", inputs: { ...data.deals[1].inputs, propertyName: "Fictional Retired Dock" } }, deleted: true, version: 3, updated_at: "2026-11-21T18:00:00Z", updated_by_email: "colleague@example.com" });
 const firm = { id: "w1", name: "Baywise", version: 20, storage: "records", archived: false, records_from_version: 19, updated_at: "2026-11-22T20:00:00Z" };
-const legacy = { data: { ...data, deals: data.deals.map((d) => (d.id === "deal-1" ? { ...d, inputs: { ...d.inputs, propertyName: "Edited in the old app" } } : d)) }, version: 20 };
 
 const now = Math.floor(Date.now() / 1000);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -25,7 +26,8 @@ const sess = { access_token: jwt, token_type: "bearer", expires_in: 3600, expire
 const saves = [];
 const blindSaves = []; // saves that tried to replace a live record without its version
 let conflictOnce = null; // { kind, key } to refuse once
-const workspaceSaves = [];
+const workspaceSaves = []; // calls of the old save_workspace: there must be none
+const oldCopyReads = []; // reads of the old one-file copy (workspaces.data): there must be none
 let fails = 0;
 const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 const nameInput0 = async (p) => p.locator("aside div.flex.flex-col", { has: p.locator("label", { hasText: /^Property Name$/ }) }).locator("input").inputValue().catch((e) => "ERR " + e.message.slice(0, 80));
@@ -81,8 +83,8 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
       const key = u.match(/key=eq\.([^&]+)/)?.[1];
       body = kind ? JSON.stringify(findRow(kind, key) ?? null) : JSON.stringify(rows);
     } else if (u.includes("/workspaces")) {
-      if (u.includes("select=data")) body = single ? JSON.stringify(legacy) : JSON.stringify([legacy]);
-      else body = single ? JSON.stringify(firm) : JSON.stringify([firm]);
+      if (u.includes("select=data")) oldCopyReads.push(u); // the old one-file copy: nothing asks for it any more
+      body = single ? JSON.stringify(firm) : JSON.stringify([firm]);
     } else if (u.includes("/audit_log")) body = "[]";
     r.fulfill({ status, contentType: "application/json", body });
   });
@@ -153,13 +155,12 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
   await p.getByRole("button", { name: "Done" }).click();
   await p.waitForTimeout(300);
 
-  // One-time import of the old app's later save (owner).
-  const imp = p.getByTestId("import-old-app");
-  check((await imp.count()) === 1, "the owner is offered: Import changes made in the old app");
-  await imp.getByRole("button").click();
-  await p.waitForTimeout(3000);
-  const impSave = saves.find((s) => s.items.some((i) => i.key === "deal-1" && i.data?.inputs?.propertyName === "Edited in the old app"));
-  check(!!impSave && impSave.items.some((i) => i.kind === "settings" && i.data.importedFromVersion === 20), "import saves the old app's change and records importedFromVersion");
+  // 1.1.36: the one-time import of the old app's later save is removed. The
+  // database has refused old-mode saves for a record-mode firm since 1.1.31, so
+  // there is never anything to import: no banner, even with the firm's version
+  // (20) above records_from_version (19), and the old copy is not read.
+  check(firm.version > firm.records_from_version && (await p.getByTestId("import-old-app").count()) === 0, "no import from the old app is offered, even with the firm's version above records_from_version");
+  check(oldCopyReads.length === 0, `the old one-file copy is not read (${oldCopyReads.length} reads)`);
 
   // Recently deleted (Change log): listed, and Restore brings it back.
   check(!(await p.locator("body").innerText()).includes("Fictional Retired Dock"), "a deleted deal isn't loaded");
@@ -176,6 +177,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
   check(back && back.deleted === false && back.expected_version === 3 && back.data.inputs.propertyName === "Fictional Retired Dock", "Restore saves it back as it was (undeleted, with its version)");
   check(!(await p.getByTestId("recently-deleted").innerText().catch(() => "")).includes("Fictional Retired Dock"), "and it leaves the list");
 
+  check(workspaceSaves.length === 0, "the old save_workspace is never called, to the end of the session");
   check(blindSaves.length === 0, `no save tried to replace a live record without its version${blindSaves.length ? ` (${blindSaves.join(", ")})` : ""}`);
   console.log("errors", errs);
   if (errs.length) fails++;

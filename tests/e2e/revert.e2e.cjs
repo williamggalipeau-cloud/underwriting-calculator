@@ -78,15 +78,24 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await panel.getByRole("button", { name: "Apply restore" }).click();
   await p.waitForTimeout(2500);
   check(/Restored 1 field/.test(await p.getByTestId("restore-msg").innerText()), "restore applied");
-  await p.waitForTimeout(22000); // the workspace autosave
+  await p.waitForTimeout(4000); // each change saves itself a second after it is made
   const sd = saved?.new_data ?? saved?.data;
   check(sd?.deals?.find((d) => d.id === "sample-deal-1")?.inputs?.propertyName === "Old Airport Flex", "the reverted value is saved");
   check(sd?.deals?.find((d) => d.id === "sample-deal-2")?.inputs?.propertyName === data.deals.find((d) => d.id === "sample-deal-2").inputs.propertyName, "nothing else changed");
-  const rev = (sd?.auditLog ?? []).find((e) => e.revertOf === "a4");
-  check(rev && rev.from === "Airport Flex Park" && rev.to === "Old Airport Flex" && rev.user === "t@example.com" && rev.source === "Revert", "logged as a revert, by whom and when");
+  // 1.1.36: saved record by record, the change-log lines go to the database
+  // with the save that follows (one save per change here), not inside the
+  // saved data; the database stamps who and when. The working log on screen
+  // shows the same entry with the person and the time.
+  const sent = DB.saves.flatMap((x) => x.changes.map((c) => ({ ...c, items: x.items.map((i) => `${i.kind}/${i.key}`) })));
+  const rev = sent.find((e) => e.note === "Revert");
+  const revRow = await row("Old Airport Flex").filter({ hasText: "Property nameRevert" }).first().innerText().catch(() => "");
+  check(rev && rev.from === "Airport Flex Park" && rev.to === "Old Airport Flex" && JSON.stringify(rev.path) === JSON.stringify(["deals", "sample-deal-1", "inputs", "propertyName"]) && rev.items.join() === "deal/sample-deal-1" && sent.filter((e) => e.note === "Revert").length === 1
+    && /^\d{1,2}\/\d{1,2}\/\d{4}, \d{1,2}:\d\d [AP]M\tt@example\.com\tDeal\tAirport Flex Park\t/.test(revRow), "logged as a revert, by whom and when");
   const sd2 = sd;
   check(sd2?.funds?.[FUND]?.prefPct === 8 && sd2?.funds?.[FUND]?.mgmtFeePct === 1.5, "saved: pref restored to 8; the fee (changed before the date) kept");
-  check((sd2?.auditLog ?? []).some((e) => e.source === "Restore as of 2026-11-05" && e.from === 9 && e.to === 8), "the restore is logged");
+  const rest = sent.filter((e) => e.note === "Restore as of 2026-11-05");
+  const restRow = await row("Restore as of 2026-11-05").first().innerText().catch(() => "");
+  check(rest.length === 1 && rest[0].from === 9 && rest[0].to === 8 && JSON.stringify(rest[0].path) === JSON.stringify(["funds", FUND, "prefPct"]) && rest[0].items.join() === `fund/${FUND}` && /\tt@example\.com\tFund terms\t/.test(restRow), "the restore is logged");
   await p.screenshot({ path: `${S}/revert.png` });
   check(errs.length === 0, `no page errors${errs.length ? ": " + errs.slice(0, 2).join(" / ") : ""}`);
   await b.close();

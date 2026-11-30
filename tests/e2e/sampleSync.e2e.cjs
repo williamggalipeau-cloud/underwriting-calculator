@@ -19,6 +19,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 // own documents on the same assets are never touched, even one that shares a
 // sample file name.
 const old = (id, deal, name, extra = {}) => ({ id, workspace_id: "w1", deal_id: deal, fund_name: "Model Fund I", doc_type: "other", title: name, files: [{ name, path: `w1/${deal}/${id}/${name}` }], status: "abstracted", abstract: { app: { made_with: "Sample (fictional)" } }, created_at: "2026-11-25T00:00:00Z", ...extra });
+// 1.1.36 (version 19): the earlier copy of the IC memo, which now lists the capital projects.
+docs.push(old("old-icmemo", "sample-deal-1", "airport-flex-ic-memo.pdf"));
 docs.push(old("old-om", "sample-deal-1", "airport-flex-om.pdf"), old("old-r9sale", "sample-deal-2", "route9-closing-disp.pdf"),
   old("mine-1", "sample-deal-1", "my-own-inspection.pdf"), old("mine-2", "sample-deal-1", "airport-flex-loi.pdf", { abstract: { app: { made_with: "CREparser Deal Review", validated: true } } }));
 // An earlier sample lease (a tenant that was never on the rent roll), an
@@ -73,7 +75,7 @@ const removed = [], removedLeases = [];
   const notice = () => p.getByText(/Model Fund I sample data updated:/).first();
   for (let i = 0; i < 120 && !(await notice().isVisible().catch(() => false)); i++) await p.waitForTimeout(500);
   const msg = (await notice().innerText().catch(() => "")) || "";
-  check(/tenant credit and aged rent, \d+ sample documents and \d+ GP agreements? added, 5 earlier sample documents and leases replaced/.test(msg), `the update ran by itself: ${msg.slice(0, 240)}`);
+  check(/tenant credit and aged rent, \d+ sample documents and \d+ GP agreements? added, 6 earlier sample documents and leases replaced/.test(msg), `the update ran by itself: ${msg.slice(0, 240)}`);
   check(leases.length === 10 && leaseAbs.length === 9 && leases.some((l) => l.id === "my-lease"), `the 9 sample leases with abstracts, and the user's own lease (${leases.length}, ${leaseAbs.length})`);
   check(removedLeases.map((l) => l.id).join() === "old-lease" && leases.some((l) => l.deal_id === "sample-deal-1" && l.tenant === "Blue Mesa Fulfillment") && !leases.some((l) => /Desert Aero/.test(l.tenant)), "the earlier sample lease (a tenant not on the rent roll) is replaced by the lease of a tenant that is; the user's lease is kept");
   // 1.1.27: the joint venture's and separate account's documents are counted on their own, below.
@@ -97,11 +99,11 @@ const removed = [], removedLeases = [];
   check(dlp.length === 1 && dlp[0].stage === "leaseout" && lsgDocs.length === 5 && lsgDocs.every((d) => d.title.startsWith("[leasing:sample-dlp-airport-flex-park-1] ") && d.abstract), `1.1.23: the prospect with fixed terms is saved once, with its 5 documents; no rent comp report, because this firm has no rent comps (${dlp.length} prospect, ${lsgDocs.length} documents)`);
   check(credit.length === 8 && gpa.length >= 1 && facts.length === 16 && facts.every((d) => d.abstract) && mfDocs.length === 18 + 10 + credit.length + gpa.length + facts.length + pmDocs.length + rsDocs.length + acqDocs.length + lsgDocs.length + billDocs.length + 2, `18 fund and asset documents, 10 sale documents, 8 credit reports, ${gpa.length} GP agreement(s), 16 asset documents and SNDAs (1.1.17, each with its abstract) and 1.1.23's, with the user's 2, among ${mfDocs.length} documents (the sample LOI is skipped: the user already has a document of that name)`);
   const names = (d) => (d.files ?? []).map((f) => f.name);
-  check(removed.map((d) => d.id).sort().join() === "old-jva,old-om,old-r9sale,old-sale-doc" && docs.some((d) => d.id === "mine-1") && docs.some((d) => d.id === "mine-2"), `the earlier sample copies were removed; the user's own documents were kept (removed: ${removed.map((d) => d.id).join(", ")})`);
+  check(removed.map((d) => d.id).sort().join() === "old-icmemo,old-jva,old-om,old-r9sale,old-sale-doc" && docs.some((d) => d.id === "mine-1") && docs.some((d) => d.id === "mine-2"), `the earlier sample copies were removed; the user's own documents were kept (removed: ${removed.map((d) => d.id).join(", ")})`);
   check(docs.filter((d) => d.deal_id === "sample-deal-1" && names(d).includes("airport-flex-om.pdf")).length === 1 && !docs.some((d) => !/^\[sale:/.test(d.title ?? "") && names(d).includes("route9-closing-disp.pdf")), "the rewritten offering memo is there once; the retired Route 9 test sale statement is gone");
   for (let i = 0; i < 60 && !(saved?.new_data ?? saved?.data)?.funds?.["Model Fund I"]?.sampleDataVersion; i++) await p.waitForTimeout(500);
   const sd = saved?.new_data ?? saved?.data;
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 18, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 19, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];
@@ -235,7 +237,11 @@ const removed = [], removedLeases = [];
   const s9 = sd?.deals?.find((d) => d.id === "sample-deal-2")?.inputs?.dispositions ?? [], s3 = sd?.deals?.find((d) => d.id === "sample-deal-3")?.inputs?.dispositions ?? [];
   check(s9.length === 1 && s9[0].id === "oldsale" && s9[0].stage === "contract" && s9[0].bovs.length === 1 && s9[0].offers.length === 1 && s9[0].contract.closingDate === "2027-01-20" && !s9[0].closing, `Route 9's sample sale kept its id and is under contract as its documents state (BOV $${s9[0]?.bovs?.[0]?.price?.toLocaleString("en-US")}, offer $${s9[0]?.offers?.[0]?.price?.toLocaleString("en-US")}, closing ${s9[0]?.contract?.closingDate}); nothing is sold`);
   check(s3.length === 1 && s3[0].stage === "offers" && saleDocs.length === 10 && saleDocs.filter((d) => /Listing agreement|Offering memo|Estoppel/.test(d.title)).every((d) => d.deal_id === "sample-deal-3" && d.title.startsWith(`[sale:${s3[0].id}]`)) && saleDocs.filter((d) => d.deal_id === "sample-deal-2").every((d) => d.title.startsWith("[sale:oldsale")) && !saleDocs.some((d) => /closing/.test(d.title)), "the 10 sale documents are filed on those sales (Route 9's on the sale it already had; 1.1.23's listing agreement, offering memo and estoppel on Harbor Light's); the earlier closing statement is gone");
-  check((sd?.auditLog ?? []).some((e) => /sample data updated automatically/.test(JSON.stringify(e))), "logged in the change log");
+  // 1.1.36: with record saving the note goes to the database's change log with the save (the working log is not re-saved).
+  check(DB.saves.some((s) => (s.changes ?? []).some((c) => /sample data updated automatically/.test(JSON.stringify(c)))), "logged in the change log");
+  // 1.1.36 (version 19): the IC memo is the new copy, once, and its file is the one in the repository.
+  const ic = docs.filter((d) => d.deal_id === "sample-deal-1" && names(d).includes("airport-flex-ic-memo.pdf"));
+  check(ic.length === 1 && ic[0].id !== "old-icmemo" && ic[0].abstract?.app?.made_with === "Sample (fictional)", `version 19: the earlier IC memo was replaced by the one that lists the capital projects (${ic.length} on file)`);
   // A second open: already current, so nothing is added.
   const nDocs = docs.length, nUp = uploads.length;
   await p.reload();
