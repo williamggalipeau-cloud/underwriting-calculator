@@ -1755,7 +1755,7 @@ export default function Home() {
       // underwriting of the one sample deal that has it (only when its underwriting has none).
       if (fromVersion < 22) {
         setPipeline((p) => (p?.deals?.some((d) => withSamplePropertyFacts(d) !== d) ? { ...p, deals: p.deals.map(withSamplePropertyFacts) } : p));
-        const rowsNow22 = [...(latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? []), ...ven.pipeline];
+        const rowsNow22 = latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? []; // the pipeline as it is (the sample deal with a detailed underwriting is one of Model Fund I's)
         setDeals((prev) => prev.map((d) => (d.pipelineId ? withSampleDetail(d, rowsNow22.find((r) => r.id === d.pipelineId), sampleRemodel) : d)));
       }
       if (fromVersion < 21) {
