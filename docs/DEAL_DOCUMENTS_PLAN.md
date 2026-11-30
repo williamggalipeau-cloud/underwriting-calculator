@@ -138,7 +138,7 @@ on the firm's own data warehouse 2.3.
   - On a phone the month grid uses short names (DD ends, Rate lock).
   - A sale's "Deal closing" shows its target close until the contract has a closing date.
   - Past milestone dates show on Home as Past Due until set to Completed, as Deposit due already did; with eleven more dates there are more of them. Said to the user in the release notes.
-- **Tests:** `tests/node/calendar122.test.cjs` (51) and `tests/e2e/calendar122.e2e.cjs` are new; `tests/e2e/sampleSync.e2e.cjs` checks the sample dates as saved; `tests/node/coverage1122.test.cjs` has the calendar's line. Older suites that named the old tab names, the tab count, the sample data version, "sponsor" or the promote on Operator Economics were updated to the new behaviour.
+- **Tests:** `tests/node/calendar122.test.cjs` (54) and `tests/e2e/calendar122.e2e.cjs` are new; `tests/e2e/sampleSync.e2e.cjs` checks the sample dates as saved; `tests/node/coverage1122.test.cjs` has the calendar's line. Older suites that named the old tab names, the tab count, the sample data version, "sponsor" or the promote on Operator Economics were updated to the new behaviour.
 
 **Live: version 1.2.1, the design release part 2 (the phone pass)** (built 11/30, overnight, on the mockup the user marked up that day, pictures E and F, and on four things the user asked for that night; no calculation change, no database change, no sample data change, `SAMPLE_DATA_VERSION` stays 20; **not to be merged without the user's OK**).
 - **What's live:** 1.2.0 (merged 11/30 as PR #144, `50193a5`, on the user's "ok to merge"; published by the user, who reloaded the site). **Next after 1.2.1:** 1.2.2 the closing calendar and Home's deals in process (mockup first); see "v1.2 from here" below.

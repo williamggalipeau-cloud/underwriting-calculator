@@ -150,5 +150,13 @@ check(j(R + "/lib/propertyManager.js").pmFirmLabel({}) === "This firm (operator)
 // Sell/Hold: the bar charts are no longer in a box exactly as tall as the tallest bar.
 check(/minHeight: 132/.test(read("components/SellHold.jsx")) && !/style=\{\{ height: 110 \}\}/.test(read("components/SellHold.jsx")), "Sell/Hold's forward IRR charts have room for their labels");
 
+// The manual and the plan carry the release.
+{
+  const manual = read("docs/USER_MANUAL.md"), plan = read("docs/DEAL_DOCUMENTS_PLAN.md"), V = j(R + "/lib/version.js");
+  check(V.APP_VERSION === JSON.parse(read("package.json")).version && V.APP_VERSION.localeCompare("1.2.2", undefined, { numeric: true }) >= 0, "version 1.2.2 or later, the same in lib/version.js and package.json");
+  check(/Version: \*\*1\.2\.\d+\*\*/.test(manual) && manual.includes("### What's in 1.2.2") && manual.includes("| **1.2.2** |") && manual.includes("### 7.71 Closing Calendar"), "the manual: version line, What's in 1.2.2, the roadmap row and the Closing Calendar section");
+  check(plan.includes("version 1.2.2, the closing calendar") && plan.includes("| 1.2.2 | **The closing calendar"), "the plan: the 1.2.2 entry and its row in Releases");
+}
+
 console.log(`calendar122: ${pass} passed${fail ? `, ${fail} failed` : ""}`);
 process.exit(fail ? 1 : 0);

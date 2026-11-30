@@ -5374,7 +5374,7 @@ saved) and `tests/node/sampleTieOut.test.cjs`.
 
 **Sample data (version 21).** The sample purchases under contract (Example Crossroads Logistics, and the joint venture's Example Ironworks Distribution Center) have every milestone dated. Their eleven added dates are worked out from the dates the deal already holds (LOI 15 days before the P&S; title objections 20 days into due diligence; the reports 4 and 3 days before due diligence ends; IC approval 5 days before; loan application 5 days after the P&S, commitment 7 days after due diligence ends, rate lock 16 days before the loan closing; insurance bound 7 days before closing), and the automatic load adds them only where a date is blank. A sample sale in process gets its listing date and, under contract, its estoppels and IC approval dates the same way. A deal or sale of your own is never touched.
 
-**Checked in** `tests/node/calendar122.test.cjs` (51 checks: the milestones, the sample dates, the month grid, the list, the tie to Home's events), `tests/e2e/calendar122.e2e.cjs` (the three views on a computer and a phone, a date typed in Pipeline showing on the calendar, Home's Deals in process) and `tests/e2e/sampleSync.e2e.cjs` (the sample dates as saved).
+**Checked in** `tests/node/calendar122.test.cjs` (54 checks: the milestones, the sample dates, the month grid, the list, the tie to Home's events), `tests/e2e/calendar122.e2e.cjs` (the three views on a computer and a phone, a date typed in Pipeline showing on the calendar, Home's Deals in process) and `tests/e2e/sampleSync.e2e.cjs` (the sample dates as saved).
 
 ## 8. Worked example: the default deal
 
