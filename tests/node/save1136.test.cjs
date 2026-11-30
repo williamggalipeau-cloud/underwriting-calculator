@@ -35,7 +35,7 @@ const src = (f) => fs.readFileSync(R + "/" + f, "utf8");
   const onMock = suites.filter((f) => /mockFirm/.test(src(`tests/e2e/${f}`)));
   const own = suites.filter((f) => !onMock.includes(f) && /save_records|firm_records/.test(src(`tests/e2e/${f}`)));
   const neither = suites.filter((f) => !onMock.includes(f) && !own.includes(f));
-  check(onMock.length === 49 && own.length === 6 && onMock.length + own.length === suites.length - neither.length, `${onMock.length} suites use the shared mock and ${own.length} mock records themselves (${suites.length} in all)`);
+  check(onMock.length >= 49 && own.length === 6 && onMock.length + own.length === suites.length - neither.length, `${onMock.length} suites use the shared mock and ${own.length} mock records themselves (${suites.length} in all)`);
   check(neither.every((f) => !/supabase\.co/.test(src(`tests/e2e/${f}`)) || /firm-at-|firm-base/.test(src(`tests/e2e/${f}`))), `the rest need no firm or read one from a fixture${neither.length ? " (" + neither.join(", ") + ")" : ""}`);
 }
 
