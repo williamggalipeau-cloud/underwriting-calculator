@@ -102,10 +102,7 @@ import {
   claimInvites,
   fetchAudit,
   getSession,
-  listWorkspaces,
-  loadWorkspace as dbLoadWorkspace,
   onAuthChange,
-  saveWorkspace as dbSaveWorkspace,
   saveWorkingOn,
   signOut,
   supabase,
@@ -118,7 +115,7 @@ import MarketCheck from "@/components/MarketCheck";
 import { flagsOf, marketCheck } from "@/lib/marketCheck";
 import { clearLegacyBrowserData, clearLegacyExtras, isWorkspace } from "@/lib/workspace";
 import { FIGURE_DEFS, firmSummary, fmtAum } from "@/lib/enterprise";
-import { applyRecord, dataFromRecords, loadFirm, loadLegacyJson, loadRecord, loadRecords, mergeData, recId, recordItems, sameData, savableRecords, saveRecords, subscribeRecords } from "@/lib/records";
+import { applyRecord, dataFromRecords, loadFirm, loadRecord, loadRecords, mergeData, recId, recordItems, sameData, savableRecords, saveRecords, subscribeRecords } from "@/lib/records";
 import { todayLocalISO } from "@/lib/today";
 
 import { afterConvert, applySwap, assignFund, underwritingCards, convertOptions, convertPlan, copyUnderwritingDeal, currentUnderwriting, fundOfDeal, liveUnderwritings, modelInAction, savedAt, underwritingFor, underwritingsOf, withUnderwriting } from "@/lib/pipelineUnderwritings";
@@ -134,9 +131,9 @@ const RECORD_SAVE_SECONDS = typeof navigator !== "undefined" && navigator.webdri
 // The asset on screen is per person and per browser, not firm data.
 const ACTIVE_DEAL_KEY = "baywise:activeDealId";
 
-// Workspaces are saved only in the database, never in the browser. Changes
-// save this many seconds after the last edit, on Save changes, and when you leave.
-const DB_SAVE_SECONDS = 20;
+// 1.1.36: the old one-file save mode (the whole firm as one document, saved
+// 20 seconds after an edit) is gone. No firm can reach it: the database has
+// refused it for a firm saved record by record since 1.1.31.
 // 1.1.31: the Hold Period is stored as whole years, at least 1. An emptied
 // or zero field used to be stored as 0, which stopped the screen.
 const safeHold = (inp) => {
@@ -608,8 +605,9 @@ export default function Home() {
           setDbLink({ id: null, name: "", error: "You don't have access to the firm's data yet. Ask an owner to add you (⋯ → Database and people… → People with access)." });
           return;
         }
-        if (firm.storage === "records") await openFirm(firm);
-        else await openDbWorkspace(firm);
+        // 1.1.36: only a firm saved record by record opens. One still in the old one-file format is not opened (it used to be, in a save mode that no longer exists).
+        if (firm.storage !== "records") { setDbLink({ id: null, name: "", error: "Your firm's data is in the old one-file format, which Baywise no longer opens. Run supabase/firm_records.sql to move it to record-by-record saving." }); return; }
+        await openFirm(firm);
       })
       .catch((e) => !stop && setDbLink({ id: null, name: "", error: e.message }));
     return () => {
@@ -647,7 +645,7 @@ export default function Home() {
     };
   }, [activeTab, dbLink?.id, dbLink?.version, session]);
 
-  // Save to the database RECORD_SAVE_SECONDS (firm records) or DB_SAVE_SECONDS
+  // Save to the database RECORD_SAVE_SECONDS
   // after the last change (scheduled in the effect below), on Save changes,
   // and when the tab is hidden or closed.
   // Leaving with unsaved changes asks first, because nothing is kept in the
@@ -713,14 +711,6 @@ export default function Home() {
           }
           schedule = true;
         }
-      } else if (dbLinkRef.current) {
-        if (!dbBaseline.current || dbBaseline.current === "pending") dbBaseline.current = snap;
-        else if (dbLinkRef.current.dirty) schedule = true;
-        else if (diffWorkspace(dbBaseline.current, snap).length) {
-          dbLinkRef.current = { ...dbLinkRef.current, dirty: true };
-          setDbLink((l) => (l ? { ...l, dirty: true } : l));
-          schedule = true;
-        }
       }
       if (log !== auditLogRef.current) {
         auditLogRef.current = log;
@@ -731,11 +721,11 @@ export default function Home() {
         // 1.1.12 (code review): the wait is counted from the first unsaved
         // edit, so continuous editing can't put the save off for ever.
         firstUnsavedAt.current ??= Date.now();
-        const wait = (dbLinkRef.current?.mode === "records" ? RECORD_SAVE_SECONDS : DB_SAVE_SECONDS) * 1000;
+        const wait = RECORD_SAVE_SECONDS * 1000;
         clearTimeout(dbTimer.current);
         dbTimer.current = setTimeout(() => saveRef.current?.(), Math.max(1000, Math.min(wait, firstUnsavedAt.current + wait - Date.now())));
       } else firstUnsavedAt.current = null;
-    }, dbLinkRef.current?.mode === "records" ? 150 : 400);
+    }, 150);
     return () => clearTimeout(t);
     // auditLog/auditUser are read through refs/closure; changes to them alone don't need a save.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -806,20 +796,6 @@ export default function Home() {
     setDbLink(link);
   }
 
-  // Opens a database workspace (replacing what's on screen).
-  async function openDbWorkspace(w) {
-    clearTimeout(dbTimer.current);
-    const meta = (await listWorkspaces()).find((x) => x.id === w.id);
-    if (!meta) throw new Error("You no longer have access to that workspace.");
-    const row = await dbLoadWorkspace(w.id);
-    if (!isWorkspace(row.data)) throw new Error("Your firm has no assets yet, so there is nothing to open. What is on screen is sample data (fictional).");
-    applyWorkspace(row.data, `Opened database workspace ${row.name} (version ${row.version})`);
-    // Baseline = the stored version, so updates applied on open (new terms,
-    // dates, fees) count as changes and are saved as a new version.
-    dbBaseline.current = auditSnapshot({ deals: [], savedDeals: [], funds: {}, comps: null, valuations: {}, baseCurve: null, ...row.data });
-    linkDb({ ...meta, version: row.version }, { savedAt: row.updated_at });
-  }
-
   // Phase Q: opens the firm from its records.
   async function openFirm(firm) {
     clearTimeout(dbTimer.current);
@@ -834,11 +810,8 @@ export default function Home() {
     importedRef.current = data.importedFromVersion; // 1.1.31: kept through later saves, so the import banner does not come back
     applyWorkspace({ ...data, activeDealId: active || data.activeDealId }, `Opened ${firm.name}`);
     dbBaseline.current = auditSnapshot({ deals: [], savedDeals: [], funds: {}, comps: null, valuations: {}, baseCurve: null, ...data });
-    // The old app may have saved the workspace JSON after the migration.
-    const imported = Math.max(firm.records_from_version ?? 0, data.importedFromVersion ?? 0);
-    const importPending = firm.records_from_version != null && firm.version > imported;
     const savedAt = rows.reduce((m, r) => (r.updated_at && r.updated_at > m ? r.updated_at : m), "") || null;
-    linkDb(firm, { mode: "records", savedAt, importPending });
+    linkDb(firm, { mode: "records", savedAt });
   }
 
   // Puts one record into what's on screen without logging it as this
@@ -921,21 +894,6 @@ export default function Home() {
     }
   }
 
-  // One-time import of what the old app saved after the move (owners).
-  async function importFromOldApp() {
-    const l = dbLinkRef.current;
-    if (!l || l.mode !== "records") return;
-    const legacy = await loadLegacyJson(l.id);
-    const data = { ...legacy.data, importedFromVersion: legacy.version };
-    const items = recordItems(recBase.current, savableRecords(data));
-    await saveRecords(l.id, items, [{ area: "Workspace", item: l.name, field: "Import", note: `Imported changes saved by the old app (version ${legacy.version})` }]);
-    dbLinkRef.current = null;
-    await openFirm(await loadFirm(session.user.id));
-    setRecordNotice(`Imported ${items.length} change${items.length === 1 ? "" : "s"} saved by the old app.`);
-  }
-
-
-
   // Saves to the linked database workspace with the field-level changes since
   // the last save (stamped with the signed-in user by the database).
   async function saveToDbNow(force = false) {
@@ -959,24 +917,7 @@ export default function Home() {
     }
     if (changes.length > BULK_LIMIT) changes = [{ area: "Workspace", item: "Bulk change", field: `${changes.length} fields changed`, note: "Bulk change" }];
     changes.push(...sourced.map((e) => ({ area: e.area, item: e.item, field: e.field, path: e.path, from: e.from, to: e.to, note: e.source })));
-    if (l.mode === "records") return saveRecordsNow(l, data, snap, [...notes, ...changes]);
-    dbSaving.current = true;
-    try {
-      const version = await dbSaveWorkspace(l.id, l.version, data, [...notes, ...changes]);
-      dbBaseline.current = snap;
-      const at = new Date().toISOString();
-      const still = !!latestData.current && diffWorkspace(snap, auditSnapshot(latestData.current)).length > 0; // 1.1.31: edited during the save
-      const next = { ...l, version, savedAt: at, dirty: still, error: null, conflict: false };
-      dbLinkRef.current = next;
-      setDbLink(next);
-      if (still) saveAgainSoon();
-      if (activeTab === "changes") fetchAudit(l.id).then(setDbLog).catch(() => {});
-    } catch (e) {
-      setDbLink((x) => (x ? { ...x, error: e.message, conflict: !!e.conflict } : x));
-      throw e;
-    } finally {
-      dbSaving.current = false;
-    }
+    return saveRecordsNow(l, data, snap, [...notes, ...changes]);
   }
 
   // Phase Q: saves only the records that changed, each checked against the
@@ -1024,17 +965,6 @@ export default function Home() {
     }
   }
 
-  // Conflict: keep this browser's version and save it over the newer one
-  // (the newer one stays in the database's version history).
-  async function overwriteDb() {
-    const l = dbLinkRef.current;
-    if (!l) return;
-    const row = await dbLoadWorkspace(l.id);
-    const next = { ...l, version: row.version, conflict: false, error: null, dirty: true };
-    dbLinkRef.current = next;
-    setDbLink(next);
-    await saveToDbNow(true);
-  }
 
 
 
@@ -2121,7 +2051,7 @@ export default function Home() {
     if (choice === "discard") {
       try {
         // Reload what is saved: the unsaved edits are dropped.
-        if (l.mode === "records") await openFirm(l); else await openDbWorkspace(l);
+        await openFirm(l);
         return true;
       } catch (e) {
         return window.confirm(`Couldn't reload the saved data (${e.message || e}). Leave anyway? Your unsaved changes stay in this window.`);
@@ -2164,13 +2094,7 @@ export default function Home() {
       {/* Save bar (user, 11/24): appears whenever there are unsaved changes. */}
       {session && dbLink?.id && dbLink.role !== "viewer" && (dbLink.dirty || dbLink.conflict || dbLink.error || justSaved) && (
         <div role="status" data-testid="save-bar" className={`fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-xl border px-4 py-2.5 text-sm shadow-lg ${dbLink.conflict || dbLink.error ? "border-red-200 bg-red-50 text-red-800" : dbLink.dirty ? "border-amber-300 bg-white text-gray-900" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
-          {dbLink.conflict ? (
-            <>
-              <span>Someone else saved a newer version.</span>
-              <button type="button" onClick={() => openDbWorkspace(dbLink).catch((e) => setDbLink((l) => ({ ...l, error: e.message })))} className="rounded-lg border border-red-300 bg-white px-3 py-1 font-medium">Open latest</button>
-              <button type="button" onClick={() => window.confirm("Save your version over the newer one? The newer one stays in the database's version history.") && overwriteDb().catch(() => {})} className="rounded-lg border border-red-300 bg-white px-3 py-1 font-medium">Keep mine</button>
-            </>
-          ) : dbLink.dirty || dbLink.error ? (
+          {dbLink.dirty || dbLink.error ? (
             <>
               <span className="font-medium">{dbLink.error ? `Couldn't save: ${dbLink.error}` : "Unsaved changes"}</span>
               <button type="button" data-testid="save-button" onClick={() => saveToDbNow(true).catch(() => {})} className="rounded-lg bg-blue-600 px-4 py-1.5 font-semibold text-white hover:bg-blue-700">Save changes</button>
@@ -2297,18 +2221,12 @@ export default function Home() {
             e.target.value = "";
           }}
         />
-      {(recordNotice || (dbLink?.importPending && dbLink.role === "owner") || importMsg) && (
+      {(recordNotice || importMsg) && (
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-end gap-2">
         {recordNotice && (
           <span className="flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900" role="status" data-testid="record-notice">
             {recordNotice}
             <button type="button" onClick={() => setRecordNotice(null)} aria-label="Dismiss" className="text-amber-700">✕</button>
-          </span>
-        )}
-        {dbLink?.importPending && dbLink.role === "owner" && (
-          <span className="flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs text-violet-900" data-testid="import-old-app">
-            Changes were saved by the old app after the move.
-            <button type="button" onClick={() => { if (window.confirm("This replaces your firm's data with the copy the old app last saved. Anything added or changed since then is moved to Recently deleted or put back to the older value.\n\nOK imports the old copy. Cancel leaves your data as it is.")) importFromOldApp().catch((e) => setRecordNotice(e.message)); }} className="rounded border border-violet-300 bg-white px-1.5 py-0.5 font-medium">Import changes made in the old app</button>
           </span>
         )}
         {importMsg && (

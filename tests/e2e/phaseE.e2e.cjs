@@ -34,12 +34,14 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   const ctx = await b.newContext({ viewport: { width: 1600, height: 1100 } });
   const errs = [];
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
+  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = decodeURIComponent(req.url()); const acc = req.headers()["accept"] || "";
+    const m = DB.handle(req); // the firm's records (tests/e2e/mockFirm.cjs)
+    if (m) return r.fulfill(m);
     let body = "[]";
     const one = (x) => (acc.includes("vnd.pgrst.object") ? JSON.stringify(x) : JSON.stringify([x]));
     if (u.includes("/rpc/claim_invites")) body = "0";
-    else if (u.includes("/rpc/save_workspace")) { saved = JSON.parse(req.postData()); body = String(++ws.version); }
     else if (u.includes("/rpc/save_deal_abstract")) { const a = JSON.parse(req.postData()); const d = docs.find((x) => x.id === a.doc); d.abstract = a.abstract; d.status = "abstracted"; body = '"abstracted"'; }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
     else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
@@ -50,7 +52,6 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
       else if (req.method() === "PATCH") { const id = u.match(/id=eq\.([^&]+)/)[1]; const d = docs.find((x) => x.id === id); Object.assign(d, JSON.parse(req.postData())); body = one(d); }
       else body = JSON.stringify(docs);
     } else if (u.includes("/lease_documents")) body = JSON.stringify(leases);
-    else if (u.includes("/workspaces")) body = acc.includes("vnd.pgrst.object") ? JSON.stringify(ws) : JSON.stringify([ws]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();

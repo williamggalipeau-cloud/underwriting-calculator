@@ -29,11 +29,13 @@ let creditReads = 0;
   const ctx = await b.newContext({ viewport: { width: 1600, height: 1100 }, acceptDownloads: true });
   const errs = [];
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
+  const DB = require("./mockFirm.cjs").mockFirm(ws);
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = decodeURIComponent(req.url()); const acc = req.headers()["accept"] || "";
+    const m = DB.handle(req); // the firm's records (tests/e2e/mockFirm.cjs)
+    if (m) return r.fulfill(m);
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
-    else if (u.includes("/rpc/save_workspace")) body = String(++ws.version);
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
     else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, email: "t@example.com" }]);
     else if (u.includes("/storage/v1/object/leases/")) { uploads.push(u.replace(/^.*object\/leases\//, "")); body = JSON.stringify({ Key: "leases/x" }); }
@@ -52,7 +54,6 @@ let creditReads = 0;
         body = acc.includes("vnd.pgrst.object") ? JSON.stringify(l) : JSON.stringify([l]);
       } else body = JSON.stringify(leases);
     }
-    else if (u.includes("/workspaces")) body = acc.includes("vnd.pgrst.object") ? JSON.stringify(ws) : JSON.stringify([ws]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();

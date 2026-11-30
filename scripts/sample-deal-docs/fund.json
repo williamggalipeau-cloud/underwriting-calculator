@@ -39,6 +39,28 @@
    "acquisitionDate": "2026-01-30",
    "closingCosts": 288000,
    "capex": 300000,
+   "capitalProjects": [
+    {
+     "project": "Roof replacement, Building B",
+     "type": "Roof",
+     "budget": 180000
+    },
+    {
+     "project": "LED lighting",
+     "type": "Electrical",
+     "budget": 50000
+    },
+    {
+     "project": "Exterior painting",
+     "type": "Painting",
+     "budget": 40000
+    },
+    {
+     "project": "Contingency",
+     "type": "Contingency",
+     "budget": 30000
+    }
+   ],
    "holdYears": 4,
    "exitCapPct": 6.75,
    "noiYear1Input": 486000,
@@ -645,6 +667,33 @@
    "acquisitionDate": "2026-03-16",
    "closingCosts": 500000,
    "capex": 1000000,
+   "capitalProjects": [
+    {
+     "project": "LED lighting",
+     "type": "Electrical",
+     "budget": 275000
+    },
+    {
+     "project": "Exterior painting",
+     "type": "Painting",
+     "budget": 220000
+    },
+    {
+     "project": "Landscaping and irrigation",
+     "type": "Landscaping",
+     "budget": 165000
+    },
+    {
+     "project": "Domestic water line replacement",
+     "type": "Plumbing",
+     "budget": 245000
+    },
+    {
+     "project": "Contingency",
+     "type": "Contingency",
+     "budget": 95000
+    }
+   ],
    "holdYears": 4,
    "exitCapPct": 6.5,
    "noiYear1Input": 800000,
@@ -1267,6 +1316,23 @@
    "acquisitionDate": "2026-04-30",
    "closingCosts": 392000,
    "capex": 400000,
+   "capitalProjects": [
+    {
+     "project": "Parking lot resurfacing",
+     "type": "Parking lot / paving",
+     "budget": 95000
+    },
+    {
+     "project": "Roof and dock repairs",
+     "type": "Roof",
+     "budget": 265000
+    },
+    {
+     "project": "Contingency",
+     "type": "Contingency",
+     "budget": 40000
+    }
+   ],
    "holdYears": 4,
    "exitCapPct": 7,
    "noiYear1Input": 686000,
@@ -1851,6 +1917,33 @@
    "acquisitionDate": "2026-06-15",
    "closingCosts": 336000,
    "capex": 600000,
+   "capitalProjects": [
+    {
+     "project": "Monument and tenant signage",
+     "type": "Signage",
+     "budget": 50000
+    },
+    {
+     "project": "Fire sprinkler upgrades",
+     "type": "Fire / life safety",
+     "budget": 125000
+    },
+    {
+     "project": "Dock and slab repairs",
+     "type": "Structure",
+     "budget": 155000
+    },
+    {
+     "project": "Parking lot and truck court",
+     "type": "Parking lot / paving",
+     "budget": 210000
+    },
+    {
+     "project": "Contingency",
+     "type": "Contingency",
+     "budget": 60000
+    }
+   ],
    "holdYears": 4,
    "exitCapPct": 6.25,
    "noiYear1Input": 525000,
@@ -2395,6 +2488,33 @@
    "acquisitionDate": "2026-07-15",
    "closingCosts": 216000,
    "capex": 250000,
+   "capitalProjects": [
+    {
+     "project": "Demise the corner unit",
+     "type": "Demise / Combine",
+     "budget": 40000
+    },
+    {
+     "project": "Dock and slab repairs",
+     "type": "Structure",
+     "budget": 40000
+    },
+    {
+     "project": "Roof replacement",
+     "type": "Roof",
+     "budget": 90000
+    },
+    {
+     "project": "Spec suites in the vacant units",
+     "type": "Interior",
+     "budget": 55000
+    },
+    {
+     "project": "Contingency",
+     "type": "Contingency",
+     "budget": 25000
+    }
+   ],
    "holdYears": 4,
    "exitCapPct": 6.75,
    "noiYear1Input": 365000,
@@ -2869,6 +2989,33 @@
    "acquisitionDate": "2026-08-14",
    "closingCosts": 592000,
    "capex": 1200000,
+   "capitalProjects": [
+    {
+     "project": "Domestic water line replacement",
+     "type": "Plumbing",
+     "budget": 160000
+    },
+    {
+     "project": "Roof replacement",
+     "type": "Roof",
+     "budget": 600000
+    },
+    {
+     "project": "LED lighting",
+     "type": "Electrical",
+     "budget": 175000
+    },
+    {
+     "project": "Exterior painting",
+     "type": "Painting",
+     "budget": 140000
+    },
+    {
+     "project": "Contingency",
+     "type": "Contingency",
+     "budget": 125000
+    }
+   ],
    "holdYears": 4,
    "exitCapPct": 6.5,
    "noiYear1Input": 962000,
@@ -3537,6 +3684,33 @@
    "acquisitionDate": "2026-09-30",
    "closingCosts": 364000,
    "capex": 700000,
+   "capitalProjects": [
+    {
+     "project": "Drainage and fencing",
+     "type": "Site",
+     "budget": 170000
+    },
+    {
+     "project": "LED lighting",
+     "type": "Electrical",
+     "budget": 155000
+    },
+    {
+     "project": "HVAC replacement",
+     "type": "HVAC",
+     "budget": 215000
+    },
+    {
+     "project": "Landscaping and irrigation",
+     "type": "Landscaping",
+     "budget": 90000
+    },
+    {
+     "project": "Contingency",
+     "type": "Contingency",
+     "budget": 70000
+    }
+   ],
    "holdYears": 4,
    "exitCapPct": 6.25,
    "noiYear1Input": 610000,
@@ -4095,6 +4269,33 @@
    "acquisitionDate": "2026-10-15",
    "closingCosts": 304000,
    "capex": 350000,
+   "capitalProjects": [
+    {
+     "project": "Parking lot and truck court",
+     "type": "Parking lot / paving",
+     "budget": 125000
+    },
+    {
+     "project": "HVAC replacement",
+     "type": "HVAC",
+     "budget": 85000
+    },
+    {
+     "project": "Monument and tenant signage",
+     "type": "Signage",
+     "budget": 30000
+    },
+    {
+     "project": "Fire sprinkler upgrades",
+     "type": "Fire / life safety",
+     "budget": 75000
+    },
+    {
+     "project": "Contingency",
+     "type": "Contingency",
+     "budget": 35000
+    }
+   ],
    "holdYears": 4,
    "exitCapPct": 6.75,
    "noiYear1Input": 520000,
@@ -4611,6 +4812,33 @@
    "acquisitionDate": "2026-11-13",
    "closingCosts": 464000,
    "capex": 900000,
+   "capitalProjects": [
+    {
+     "project": "Spec suites in the vacant units",
+     "type": "Interior",
+     "budget": 305000
+    },
+    {
+     "project": "Monument and tenant signage",
+     "type": "Signage",
+     "budget": 70000
+    },
+    {
+     "project": "Demise the corner unit",
+     "type": "Demise / Combine",
+     "budget": 225000
+    },
+    {
+     "project": "Dock and slab repairs",
+     "type": "Structure",
+     "budget": 210000
+    },
+    {
+     "project": "Contingency",
+     "type": "Contingency",
+     "budget": 90000
+    }
+   ],
    "holdYears": 4,
    "exitCapPct": 7,
    "noiYear1Input": 760000,

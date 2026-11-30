@@ -28,7 +28,10 @@ function fundJson() {
     return {
       id: d.id, name: a.propertyName, address: a.address, city: a.city, state: a.state, zip: a.zip,
       sf: a.squareFootage, unitCount: a.unitCount, price: a.purchasePrice, acquisitionDate: a.acquisitionDate,
-      closingCosts: closing, capex: a.capexBudget ?? 0, holdYears: a.holdPeriodYears, exitCapPct: a.exitCapRatePct, noiYear1Input: a.noiYear1,
+      closingCosts: closing, capex: a.capexBudget ?? 0,
+      // 1.1.36: the underwriting's capital projects, for the IC memo (they total the capex budget).
+      capitalProjects: (a.capitalProjects ?? []).map((p) => ({ project: p.project, type: p.type, budget: Math.round(Number(p.budget) || 0) })),
+      holdYears: a.holdPeriodYears, exitCapPct: a.exitCapRatePct, noiYear1Input: a.noiYear1,
       assetManager: a.assetManager, leasingManager: a.leasingManager,
       expensesPSF: { realEstateTax: a.realEstateTaxPSF, insurance: a.insurancePSF, utilities: a.utilitiesPSF, maintenance: a.maintenancePSF, janitorial: a.janitorialPSF, otherIncome: a.otherIncomePSF },
       managementFeePct: a.managementFeePct,
