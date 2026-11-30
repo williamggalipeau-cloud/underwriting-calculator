@@ -114,7 +114,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
       discarded = true;
       await FX.openTab(p, "Debt").catch(() => {});
       const dlg = p.getByTestId("leave-dialog");
-      if (await dlg.isVisible().catch(() => false)) { sawDialog = true; await dlg.getByRole("button", { name: "Discard changes" }).click(); }
+      if (await dlg.isVisible().catch(() => false)) { sawDialog = true; await dlg.getByRole("button", { name: "Leave without saving" }).click(); }
     }
     if (saves.some((s) => s.items.some((x) => x.kind === "fund" && x.data?.sampleDataVersion >= 3))) break;
   }

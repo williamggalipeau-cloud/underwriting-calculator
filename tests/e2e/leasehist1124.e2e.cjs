@@ -42,7 +42,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── Dashboard: a lease that has ended with nothing newer recorded ──
   const att = p.getByTestId("attention");
-  const attText = async () => (await att.innerText()).replace(/\s+/g, " ");
+  const attText = async () => (await FX.attentionText(p)).replace(/\s+/g, " ");
   check(/Airport Flex Park Now Lease ended 1 lease has ended with no newer lease recorded/.test(await attText()) && !/Alpha Fictional Co expires/.test(await attText()), "the Dashboard lists the asset's ended lease once under Actions Needed, not also as a lease that expires");
 
   // ── Rent Roll: leases in effect today ──

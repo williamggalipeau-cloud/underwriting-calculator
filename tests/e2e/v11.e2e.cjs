@@ -84,7 +84,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(patched.some((x) => x.status === "applied"), "the document is marked applied");
   await FX.openTab(p, "Offers");
   await p.waitForTimeout(800);
-  check((await main.getByLabel("Offer price").first().inputValue()) === "14400000" && (await main.getByLabel("DD days").first().inputValue()) === "30", "Offers: the offer takes the LOI's price and due diligence");
+  check((await main.getByLabel("Offer price").first().inputValue()) === "14,400,000" && (await main.getByLabel("DD days").first().inputValue()) === "30", "Offers: the offer takes the LOI's price and due diligence");
   await main.getByTestId("offer-history").first().locator("summary").click();
   check(/History \(1\)/.test(await main.getByTestId("offer-history").first().innerText()) && /\$13,900,000/.test(await main.getByTestId("offer-history").first().innerText()), "the earlier terms are in the offer's history (user, 11/25)");
 

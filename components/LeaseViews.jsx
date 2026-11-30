@@ -47,7 +47,7 @@ export function CriticalDatesView({ leases, assetName, title, asOf, credit, docs
         <Select label="Show" value={show} onChange={setShow} options={[["upcoming", "Upcoming and last 90 days"], ["all", "All dates, incl. history"]]} />
         <span className="text-xs text-gray-500">{shown.length} dates · <span className="text-red-700">{counts.past} past</span> · <span className="text-amber-700">{counts.soon} within 90 days</span></span>
         <div className="ml-auto flex gap-2">
-          <button type="button" onClick={exportXlsx} disabled={!shown.length} className={`${btn} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>Export to Excel</button>
+          <button type="button" onClick={exportXlsx} disabled={!shown.length} className={`${btn} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>Export Excel</button>
           <button type="button" onClick={onReport} className={`${btn} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>Abstraction report (PDF)</button>
         </div>
       </div>
@@ -66,19 +66,19 @@ export function CriticalDatesView({ leases, assetName, title, asOf, credit, docs
                   <tr key={i} className={`border-t border-gray-100 align-top ${ROW_STYLE[r.status]}`} data-status={r.status}>
                     <td className="whitespace-nowrap px-2.5 py-1.5 tabular-nums">{fmtISO(r.date)}</td>
                     <td className="whitespace-nowrap px-2.5 py-1.5">
-                      {badge && <span className={`rounded px-1 py-px text-[10px] font-medium ${bs}`}>{badge}</span>}
-                      {isFinite(r.days) && r.status !== "standing" && <span className="ml-1 text-[10px] text-gray-500">{r.days < 0 ? `${-r.days}d ago` : `in ${r.days}d`}</span>}
+                      {badge && <span className={`rounded px-1 py-px text-xs font-medium ${bs}`}>{badge}</span>}
+                      {isFinite(r.days) && r.status !== "standing" && <span className="ml-1 text-xs text-gray-500">{r.days < 0 ? `${-r.days}d ago` : `in ${r.days}d`}</span>}
                     </td>
                     <td className="px-2.5 py-1.5">{r.asset}</td>
                     <td className="px-2.5 py-1.5">{r.tenant}</td>
                     <td className="px-2.5 py-1.5 font-medium">
                       {r.label}
-                      <span className="ml-1 text-[10px] font-normal text-gray-500">{r.kindLabel}</span>
-                      {r.calculation && <p className="text-[10px] font-normal text-blue-700">= {r.calculation}</p>}
+                      <span className="ml-1 text-xs font-normal text-gray-500">{r.kindLabel}</span>
+                      {r.calculation && <p className="text-xs font-normal text-blue-700">= {r.calculation}</p>}
                     </td>
                     <td className="px-2.5 py-1.5">{r.notice || "—"}</td>
                     <td className="px-2.5 py-1.5">{r.action || "—"}</td>
-                    <td className="px-2.5 py-1.5 text-[11px] text-gray-500" title={r.quote}>{r.clause ? `§ ${r.clause}` : ""}</td>
+                    <td className="px-2.5 py-1.5 text-xs text-gray-500" title={r.quote}>{r.clause ? `§ ${r.clause}` : ""}</td>
                   </tr>
                 );
               })}
@@ -86,7 +86,7 @@ export function CriticalDatesView({ leases, assetName, title, asOf, credit, docs
           </table>
         </div>
       )}
-      <p className="text-[11px] text-gray-500">
+      <p className="text-xs text-gray-500">
         Dates come from each lease&apos;s abstract and each reviewed document on the Documents tab (calculated dates show their arithmetic; insurance turns amber 60 days before expiry); SNDA and estoppel response periods run from a request, so they have no date.
         {credit ? " Financial statements due come from lease clauses requiring statements and the statements on file under Tenant credit." : ""}{" "}
         Reminders: nothing is sent from the app. A Claude scheduled task could check these dates weekly and notify you before notice deadlines; ask Claude to set one up if you want it.
@@ -113,7 +113,7 @@ export function RiskFlagsView({ leases, assetName, title, onReport }) {
         <Select label="Severity" value={sev} onChange={setSev} options={[["all", "All"], ["high", "High"], ["medium", "Medium"], ["low", "Low"]]} />
         <span className="text-xs text-gray-500">{rows.length} flag{rows.length === 1 ? "" : "s"} · {rows.filter((r) => r.severity === "high").length} high</span>
         <div className="ml-auto flex gap-2">
-          <button type="button" onClick={exportXlsx} disabled={!rows.length} className={`${btn} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>Export to Excel</button>
+          <button type="button" onClick={exportXlsx} disabled={!rows.length} className={`${btn} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>Export Excel</button>
           <button type="button" onClick={onReport} className={`${btn} border-gray-300 bg-white text-gray-700 hover:bg-gray-50`}>Abstraction report (PDF)</button>
         </div>
       </div>
@@ -124,14 +124,14 @@ export function RiskFlagsView({ leases, assetName, title, onReport }) {
           {rows.map((r, i) => (
             <div key={i} className={`rounded-lg border px-3 py-2 text-xs ${SEV_STYLE[r.severity] ?? SEV_STYLE.low}`} data-testid="risk-row">
               <p className="font-semibold">
-                <span className="mr-1.5 rounded bg-white/70 px-1 text-[10px] uppercase">{r.severity}</span>
+                <span className="mr-1.5 rounded bg-white/70 px-1 text-xs uppercase">{r.severity}</span>
                 {r.title}
                 <span className="ml-2 font-normal opacity-80">{r.asset} · {r.tenant}</span>
-                {r.clause && <span className="ml-1 text-[10px] font-normal opacity-70">§ {r.clause}</span>}
-                <span className="ml-2 rounded bg-white/60 px-1 text-[10px] font-normal">{r.typeLabel}</span>
+                {r.clause && <span className="ml-1 text-xs font-normal opacity-70">§ {r.clause}</span>}
+                <span className="ml-2 rounded bg-white/60 px-1 text-xs font-normal">{r.typeLabel}</span>
               </p>
-              <p className="text-[11px]">{r.detail}</p>
-              {r.quote && <p className="text-[11px] italic opacity-80">“{r.quote}”{r.page ? ` (p. ${r.page})` : ""}</p>}
+              <p className="text-xs">{r.detail}</p>
+              {r.quote && <p className="text-xs italic opacity-80">“{r.quote}”{r.page ? ` (p. ${r.page})` : ""}</p>}
             </div>
           ))}
         </div>

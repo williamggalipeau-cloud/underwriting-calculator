@@ -126,7 +126,7 @@ export default function SensitivityTables({ inputs, baseIRR, baseEM }) {
       {/* Axis selectors */}
       <div className="flex flex-wrap gap-4 text-sm">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Rows</span>
+          <span className="text-xs font-medium text-gray-500">Rows</span>
           <select
             value={rowVar}
             onChange={(e) => {
@@ -142,7 +142,7 @@ export default function SensitivityTables({ inputs, baseIRR, baseEM }) {
           </select>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Columns</span>
+          <span className="text-xs font-medium text-gray-500">Columns</span>
           <select
             value={colVar}
             onChange={(e) => {

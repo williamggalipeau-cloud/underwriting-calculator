@@ -72,12 +72,12 @@ function RowFigures({ row, dim = false }) {
   const f = [["Asking price", money(row.askingPrice)], ["NOI", money(row.noi)], ["Size", row.sf > 0 ? `${Math.round(row.sf).toLocaleString("en-US")} SF` : "—"], ["Expected close", usDate(row.expectedClose)]];
   return (
     <div className={`mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4 ${dim ? "opacity-60" : ""}`} data-testid="row-figures">
-      {f.map(([k, v]) => <div key={k} className="rounded-md bg-white/70 px-2 py-1 text-[11px] text-gray-500">{k}<b className="block text-sm text-gray-900">{v}</b></div>)}
+      {f.map(([k, v]) => <div key={k} className="rounded-md bg-white/70 px-2 py-1 text-xs text-gray-500">{k}<b className="block text-sm text-gray-900">{v}</b></div>)}
     </div>
   );
 }
 
-const linkBtn = "rounded-md border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-50";
+const linkBtn = "rounded-md border border-blue-200 bg-white px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50";
 
 // Underwriter (user, 11/25, 1.1.6): what the picked Pipeline row shows
 // above the screener (lib/screenerPicker.js screenerState).
@@ -90,7 +90,7 @@ export function ScreenerRowCard({ row, state, justScreened = false, canEdit = fa
         <span className="font-semibold">{row.name}</span> · Closed{histDate(row) ? ` ${usDate(histDate(row))}` : ""}{" "}
         {state.asset ? (
           <>→ now an asset of {state.asset.inputs.fundName}. {onOpenAsset && <button type="button" onClick={onOpenAsset} className={`${linkBtn} ml-1`}>Open asset →</button>}
-            <span className="mt-1 block text-[11px]">Opens on its Asset Business Plan, like every owned asset; its screening is kept with the asset.</span></>
+            <span className="mt-1 block text-xs">Opens on its Asset Business Plan, like every owned asset; its screening is kept with the asset.</span></>
         ) : (
           <>, not converted to an asset yet. {onOpenPipeline && <button type="button" onClick={onOpenPipeline} className={`${linkBtn} ml-1`}>Convert it on the Pipeline →</button>}</>
         )}
@@ -101,9 +101,9 @@ export function ScreenerRowCard({ row, state, justScreened = false, canEdit = fa
     return (
       <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700" data-testid="screener-passed">
         <span className="font-semibold">{row.name}</span> · Passed / lost{histDate(row) ? ` ${usDate(histDate(row))}` : ""}
-        <span className="ml-2 rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-bold text-gray-600">READ-ONLY</span>
+        <span className="ml-2 rounded bg-gray-200 px-1.5 py-0.5 text-xs font-bold text-gray-600">READ-ONLY</span>
         {row.passReason && <span className="mt-1 block">Reason: &ldquo;{row.passReason}&rdquo;</span>}
-        <span className="mt-1 block text-[11px]">
+        <span className="mt-1 block text-xs">
           {state.model ? "The screening as it stood is shown below, greyed. " : "It was never screened; the Pipeline figures are below. "}
           To change it, move the deal back to an active stage on the Pipeline.
           {onOpenPipeline && <button type="button" onClick={onOpenPipeline} className={`${linkBtn} ml-2`}>Open Pipeline →</button>}
@@ -131,9 +131,9 @@ export function ScreenerRowCard({ row, state, justScreened = false, canEdit = fa
       )}
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900" data-testid="screener-next">
         <span>Next for this deal:</span>
-        {onImpact && <button type="button" onClick={onImpact} className="rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700">Portfolio Impact{uwFund ? ` in ${uwFund}` : ""} →</button>}
+        {onImpact && <button type="button" onClick={onImpact} className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700">Portfolio Impact{uwFund ? ` in ${uwFund}` : ""} →</button>}
         {onComps && <button type="button" onClick={onComps} className={linkBtn}>Comps →</button>}
-        <span className="text-[11px] text-emerald-800">{uwFund ? `Modelled in ${uwFund}. ` : "Not in a portfolio yet: choose one under Model in. "}Both tabs open on this deal.</span>
+        <span className="text-xs text-emerald-800">{uwFund ? `Modelled in ${uwFund}. ` : "Not in a portfolio yet: choose one under Model in. "}Both tabs open on this deal.</span>
       </div>
     </div>
   );
@@ -162,7 +162,7 @@ export default function ScreenerFundImpact({ activeDeal, deals, funds, todayISO,
   return (
     <section className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs text-gray-800" data-testid="screener-impact">
       <span className="font-semibold text-gray-900">In {fundOptionLabel(fund, funds)}</span>
-      <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-800">Scenario — not actual</span>
+      <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-medium text-indigo-800">Scenario — not actual</span>
       {!r ? <span className="text-gray-500">Couldn&apos;t run the fund with this deal.</span> : (
         <>
           <span data-testid="impact-line-irr">{irr[1]} <span className="tabular-nums">{fmt(r.without.returns[irr[0]], irr[2])} → <b>{fmt(r.with.returns[irr[0]], irr[2])}</b></span> <span className={`tabular-nums ${tone(r.change[irr[0]])}`}>({fmtD(r.change[irr[0]], irr[2])})</span></span>
@@ -175,7 +175,7 @@ export default function ScreenerFundImpact({ activeDeal, deals, funds, todayISO,
           </span>
         </>
       )}
-      {onOpenImpact && <button type="button" onClick={() => onOpenImpact(fund)} className="ml-auto rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700" data-testid="impact-open">Full comparison in Portfolio Impact →</button>}
+      {onOpenImpact && <button type="button" onClick={() => onOpenImpact(fund)} className="ml-auto rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700" data-testid="impact-open">Full comparison in Portfolio Impact →</button>}
     </section>
   );
 }

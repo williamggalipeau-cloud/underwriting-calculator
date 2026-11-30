@@ -41,7 +41,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.saveLoadUpgrade(p);
 
   const att = p.getByTestId("attention");
-  const attText = async () => (await att.innerText()).replace(/\s+/g, " ");
+  const attText = async () => (await FX.attentionText(p)).replace(/\s+/g, " ");
   check(/1 lease has ended with no newer lease recorded/.test(await attText()), "before: the Dashboard lists the ended lease under Actions Needed");
 
   await FX.openTab(p, "Rent Roll");

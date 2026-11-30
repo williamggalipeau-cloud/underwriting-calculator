@@ -182,7 +182,7 @@ These are definitions, not bugs, so the fix depends on your answer. My recommend
 
 - **Done in 1.1.34:** all of G (the manual); D9 and D16; H6; H8; the rest of H1; F4, F5 (the rule on a changed credit row), F6 and F9 (relay notice, CSV export, Next 16.4.6, the firm ids out of the SQL file); the business plan PDF's capital plan; the plan document's archive; Home's Upcoming Events (the user's request of 11/29).
 - **Not done, with the reason:** H4 and H7. 50 of the 56 browser suites mock the old save mode, not about 26, so removing it is a patch of its own (proposed as 1.1.36). The sample IC memo's project list (it would force a sample-document reload on the live firm). jsPDF 4 (a major version, with the PDF tests). The newer lint rules (19 errors in existing screens).
-- **For the user (F7 and the two settings):** "Confirm email" on and "Allow new users to sign up" off, in Supabase.
+- **For the user (F7 and the two settings):** "Confirm email" on and "Allow new users to sign up" off, in Supabase. **Confirmed by the user 11/30: "Confirm email" is on and "Allow new users to sign up" is off.**
 
 ## Status after 1.1.36 (11/30)
 

@@ -17,12 +17,12 @@ function Bars({ items }) {
           <div className="flex h-[84px] items-end gap-0.5">
             {i.values.map((v) => (
               <div key={v.key} title={`${i.label} ${v.key}: ${pct(v.value)}`} className="flex flex-col items-center justify-end">
-                <span className="text-[9px] tabular-nums text-gray-500">{isFinite(v.value) ? v.value.toFixed(1) : ""}</span>
+                <span className="text-xs tabular-nums text-gray-500">{isFinite(v.value) ? v.value.toFixed(1) : ""}</span>
                 <div className={`w-4 rounded-t ${v.value < 0 ? "bg-red-400" : v.color}`} style={{ height: `${Math.max(2, (Math.abs(v.value) / max) * 64)}px` }} />
               </div>
             ))}
           </div>
-          <span className="text-[10px] text-gray-500">{i.label}</span>
+          <span className="text-xs text-gray-500">{i.label}</span>
         </div>
       ))}
     </div>
@@ -40,7 +40,7 @@ export function AssetCashYield({ data, equity }) {
         </span>
       </div>
       <Bars items={data.rows.map((r) => ({ label: `Y${r.year}`, values: [{ key: "yield", value: r.yield, color: "bg-blue-500" }] }))} />
-      <p className="mt-1 text-[11px] text-gray-500">Each hold year&apos;s pre-tax cash flow (after debt service, caps and asset fees) ÷ equity invested at closing.</p>
+      <p className="mt-1 text-xs text-gray-500">Each hold year&apos;s pre-tax cash flow (after debt service, caps and asset fees) ÷ equity invested at closing.</p>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export function FundCashYield({ data }) {
           ],
         }))}
       />
-      <div className="mt-1 flex gap-3 text-[11px] text-gray-500">
+      <div className="mt-1 flex gap-3 text-xs text-gray-500">
         <span><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-blue-500" />Gross (assets)</span>
         <span><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-emerald-500" />Net to investors</span>
       </div>
@@ -92,7 +92,7 @@ export function FundCashYield({ data }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-1 text-[11px] text-gray-500">
+      <p className="mt-1 text-xs text-gray-500">
         Equity invested = equity in assets held, weighted by days held in the year. Gross = the assets&apos; operating cash flow (after debt
         service and asset fees). Net = operating income distributed to investors after fund expenses, sub line costs and the fund cash
         reserve. Sale proceeds are excluded. Life average = total cash ÷ total equity-years.

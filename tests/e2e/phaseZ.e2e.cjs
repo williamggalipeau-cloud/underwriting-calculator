@@ -52,7 +52,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── Actions Needed (urgent) and Calendar (upcoming), user 11/24 ──
   const att = p.getByTestId("attention");
-  const at = await att.innerText();
+  const at = await FX.attentionText(p); // 1.2.0: both lists, every row; the Due now list is left open
   const leaseRow = att.getByTestId("action-row").filter({ hasText: "Example Tenant Co expires" });
   check((await leaseRow.count()) === 1 && (await leaseRow.getByTestId("cell-asset").innerText()) === "Airport Flex Park" && /30 d/.test(await leaseRow.innerText()), "Actions Needed: the lease expiring in 30 days, its asset in the first column");
   // Columns (user, 11/24): Asset name, Due date, Action type, Owner, Status
@@ -61,12 +61,17 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const calHeads = (await p.getByTestId("calendar").locator("thead th").allInnerTexts()).map((t) => t.trim().toUpperCase()).filter(Boolean);
   check(calHeads.join("|") === "ASSET NAME|DUE DATE|ACTION TYPE|OWNER|STATUS|DETAILS", "Upcoming Events: the same headers");
   check((await leaseRow.getByTestId("status").inputValue()) === "Due now" && (await leaseRow.getByTestId("cell-owner").innerText()).trim().length > 0, `the lease row: Due now, owner ${await leaseRow.getByTestId("cell-owner").innerText()}`);
-  const stats = new Set(await att.getByTestId("status").evaluateAll((els) => els.map((e) => e.value ?? e.textContent)));
-  check([...stats].every((x) => ["Due now", "Past Due"].includes(x)) && stats.has("Past Due"), `Actions Needed statuses: ${[...stats].join(", ")}`);
+  // 1.2.0: one list per status. Due now holds only Due now; Past due only Past Due.
+  const statsOf = async () => new Set(await att.getByTestId("status").evaluateAll((els) => els.map((e) => e.value ?? e.textContent)));
+  const dueStats = await statsOf();
+  await FX.openActions(p, "past");
+  const pastStats = await statsOf();
+  check([...dueStats].join() === "Due now" && [...pastStats].join() === "Past Due", `Actions Needed statuses: Due now list ${[...dueStats].join(", ")}; Past due list ${[...pastStats].join(", ")}`);
+  await FX.openActions(p, "due");
   check(/without a \d{4}-\d{2}-\d{2} valuation/.test(at) && !/Rate cap expires/.test(at), "Actions Needed: missing marks (overdue); rate caps months away are not urgent");
-  const color = async (re) => att.getByTestId("action-row").filter({ hasText: re }).locator("[data-overdue]").evaluate((e) => [e.dataset.overdue, e.className]);
-  const [od, odCls] = await color(/without a \d{4}-\d{2}-\d{2} valuation/);
-  const [soon, soonCls] = await color(/Example Tenant Co expires/);
+  const color = async (re, list) => { await FX.openActions(p, list); return att.getByTestId("action-row").filter({ hasText: re }).locator("[data-overdue]").evaluate((e) => [e.dataset.overdue, e.className]); };
+  const [soon, soonCls] = await color(/Example Tenant Co expires/, "due");
+  const [od, odCls] = await color(/without a \d{4}-\d{2}-\d{2} valuation/, "past"); // the Past due list stays open for the checks below
   check(od === "yes" && !/red/.test(odCls) && soon === "no" && /text-gray-900/.test(soonCls) && !/red/.test(soonCls), "1.1.11: red only on the status chip (overdue marked by its Past Due chip), not the text");
   // Done: the overdue item leaves Actions Needed and shows done on the Calendar
   const nAct = await att.getByTestId("action-row").count();
@@ -75,14 +80,14 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await att.getByRole("button", { name: /^Done/ }).count()) === 0, "no Done button: Status marks it");
   await att.getByRole("combobox", { name: /^Status: .*without a \d{4}-\d{2}-\d{2} valuation/ }).selectOption("Completed");
   await p.waitForTimeout(500);
-  check((await total()) === nTotal - 1 && (await att.getByTestId("action-row").count()) <= nAct && !/without a \d{4}-\d{2}-\d{2} valuation/.test(await att.innerText()), "Status set to Completed: it leaves Actions Needed");
+  check((await total()) === nTotal - 1 && nAct >= 1 && !/without a \d{4}-\d{2}-\d{2} valuation/.test(await FX.attentionText(p)), "Status set to Completed: it leaves Actions Needed");
   await p.getByTestId("calendar").getByRole("button", { name: /Show the past 12 months/ }).click();
   await p.waitForTimeout(300);
   const doneRow = p.getByTestId("calendar-item").filter({ hasText: /without a \d{4}-\d{2}-\d{2} valuation/ });
   check((await doneRow.getAttribute("data-state")) === "done" && (await doneRow.getByTestId("status").inputValue()) === "Completed" && /✓ done \d+\/\d+\/\d{4} by t@example\.com/.test(await doneRow.innerText()), "and shows done (who and when) in Upcoming Events' past 12 months");
   await doneRow.getByRole("combobox", { name: /^Status: / }).selectOption("Past Due");
   await p.waitForTimeout(400);
-  check(/without a \d{4}-\d{2}-\d{2} valuation/.test(await att.innerText()), "setting Status back to Past Due puts it back");
+  check(/without a \d{4}-\d{2}-\d{2} valuation/.test(await FX.attentionText(p)), "setting Status back to Past Due puts it back");
   await p.getByTestId("calendar").getByRole("button", { name: /Hide the past 12 months/ }).click();
   await p.waitForTimeout(300);
   const cal = p.getByTestId("calendar");
@@ -114,23 +119,25 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── Removed (user 11/24): Funds, Workflows, Recent activity ──
   check((await p.getByTestId("fund-card").count()) === 0 && (await p.getByTestId("lanes").count()) === 0 && (await p.getByTestId("recent-activity").count()) === 0, "no Funds, Workflows or Recent activity sections");
-  check((await p.getByTestId("functions-title").innerText()) === "Functions" && (await p.getByRole("navigation", { name: "Functions" }).count()) === 1, "the tab bar is titled Functions");
+  check((await p.locator("header").getByRole("navigation", { name: "Functions" }).count()) === 1, "the areas are in the top bar (1.2.0)");
 
   // ── Order: Functions (Setup & Maintenance is its last area, 1.1.1); then Actions Needed, Upcoming Events, Asset Watch List ──
   const areaNames = await p.getByTestId("function-areas").getByRole("button").evaluateAll((els) => els.map((e) => e.textContent.replace(/[▾▴\d]/g, "").trim()));
-  check(areaNames.at(-1) === "Setup & Maintenance" && (await p.getByTestId("setup-maintenance").count()) === 0, `Setup & Maintenance is the last Functions area, closed by default (${areaNames.join(" | ")})`);
+  const an = areaNames.map((t) => t.replace(/^⚙\s*/, ""));
+  check(an.indexOf("Setup & Maintenance") === an.indexOf("Library") + 1 && (await p.getByTestId("setup-maintenance").count()) === 0, `Setup & Maintenance comes right after the last area (the gear, 1.2.0), closed by default (${an.join(" | ")})`);
   await FX.openSetup(p);
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(200);
   const ys = [];
-  for (const id of ["functions-title", "setup-maintenance", "attention", "calendar", "assets-watch"]) ys.push((await p.getByTestId(id).boundingBox())?.y ?? -1);
+  for (const id of ["top-bar", "setup-maintenance", "attention", "calendar", "assets-watch"]) ys.push((await p.getByTestId(id).boundingBox())?.y ?? -1);
   check(ys.every((y, i) => y >= 0 && (i === 0 || y > ys[i - 1])), `order: Functions, its Setup & Maintenance row, Actions Needed, Upcoming Events, Asset Watch List (${ys.map(Math.round).join(", ")})`);
-  check((await p.getByTestId("home").getByTestId("setup-maintenance").count()) === 0, "Setup & Maintenance is under Functions, not inside the dashboard");
+  check((await p.getByTestId("home").getByTestId("setup-maintenance").count()) === 0, "Setup & Maintenance is in the bar, not inside the dashboard");
   check(/^Actions Needed/.test(await p.getByTestId("attention").locator("h3").innerText()) && (await p.getByTestId("setup-maintenance").getByRole("button", { name: "New asset" }).count()) === 1, "Actions Needed; Setup & Maintenance holds the quick actions");
   const aw = await p.getByTestId("assets-watch").innerText();
   check(/^Asset Watch List/.test(aw) && /business plan/.test(aw) && !/risk report/i.test(aw) && ((await p.getByTestId("watch-asset").count()) > 0 || /No assets under plan/.test(aw)), `Asset Watch List: plan performance only: ${aw.replace(/\s+/g, " ").slice(0, 140)}`);
 
   // ── The lease opens its asset on Leases ──
+  await FX.openActions(p, "due");
   await att.getByTestId("action-row").filter({ hasText: "Example Tenant Co" }).getByRole("button", { name: /^Open / }).click();
   await p.waitForTimeout(1000);
   const main = await p.locator("main").innerText();
@@ -153,7 +160,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.getByTestId("working-on").selectOption(JV);
   await p.waitForTimeout(1000);
   check(!/Model Fund I/.test(await p.getByTestId("assets-watch").innerText()), "Home follows the Working on picker: the JV's watch list only");
-  check(!/Example Tenant Co/.test(await p.getByTestId("attention").innerText()), "and only the JV's attention items");
+  check(!/Example Tenant Co/.test(await FX.attentionText(p)), "and only the JV's attention items");
   check(/Example JV II \(Joint Venture\)/.test(await p.getByTestId("home").locator("p").first().innerText()), "the page says which portfolio it shows");
   // Save bar and leave prompt (user, 11/24): a Save button appears with each
   // change; leaving with unsaved changes asks first (OK saves, Cancel stays).

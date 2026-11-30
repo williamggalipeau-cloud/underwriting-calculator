@@ -64,7 +64,7 @@ const CSV = [
   const lp = p.getByTestId("leasing-pipeline");
 
   // ── A prospect for the vacant unit ──
-  await lp.getByRole("button", { name: "+ Prospect" }).click();
+  await lp.getByRole("button", { name: "Add prospect" }).click();
   await p.waitForTimeout(300);
   const row = p.getByTestId("prospect-row").first();
   check((await row.getByLabel("Unit").inputValue()) === "u1", "a new prospect starts on the vacant unit");
@@ -84,7 +84,7 @@ const CSV = [
   check(/mo/.test(await row.innerText()), "downtime against the plan");
 
   // ── A renewal ──
-  await lp.getByRole("button", { name: "+ Renewal" }).click();
+  await lp.getByRole("button", { name: "Add renewal" }).click();
   await p.waitForTimeout(300);
   const ren = p.getByTestId("prospect-row").nth(1);
   check((await ren.getByLabel("Unit").inputValue()) === "u2" && (await ren.getByLabel("Prospect", { exact: true }).inputValue()) === "Example Co" && /Renewal/.test(await ren.innerText()), "a renewal starts on the next expiring lease, with its tenant");
@@ -110,7 +110,7 @@ const CSV = [
   await p.getByTestId("rent-comp-mapping").getByRole("button", { name: "Import" }).click();
   await p.waitForTimeout(400);
   check(/3 added/.test(await p.getByTestId("leasing-msg").innerText()) && (await p.getByTestId("rent-comp-row").count()) === 3, "three comps imported");
-  await rc.getByRole("button", { name: "+ Comp" }).click();
+  await rc.getByRole("button", { name: "Add comp" }).click();
   await p.waitForTimeout(300);
   check((await p.getByTestId("rent-comp-row").count()) === 4, "a comp added by hand");
   await p.getByTestId("rent-comp-row").nth(3).getByLabel("Use comp").uncheck();
@@ -124,7 +124,7 @@ const CSV = [
 
   const [dl] = await Promise.all([p.waitForEvent("download"), p.getByTestId("leasing").getByRole("button", { name: "Excel" }).click()]);
   check(/^leasing-.*\.xlsx$/.test(dl.suggestedFilename()), "Excel export");
-  const [dp] = await Promise.all([p.waitForEvent("download"), p.getByTestId("leasing").getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [dp] = await Promise.all([p.waitForEvent("download"), p.getByTestId("leasing").getByRole("button", { name: "Export PDF", exact: true }).click()]);
   check(/^leasing-.*\.pdf$/.test(dp.suggestedFilename()), "PDF export");
 
   // ── Uploads (part 2) ──

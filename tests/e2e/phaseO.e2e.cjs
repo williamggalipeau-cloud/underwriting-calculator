@@ -85,7 +85,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.openSetup(p);
   await sb.getByRole("button", { name: "New asset" }).click();
   await p.waitForTimeout(800);
-  check((await p.getByTestId("asset-panel").count()) === 1 && /New Deal/.test(await p.getByTestId("asset-panel").innerText()), "New asset opens the panel on a new deal");
+  check((await p.getByTestId("asset-panel").count()) === 1 && /Unnamed deal/.test(await p.getByTestId("asset-panel").innerText()), "New asset opens the panel on a new, empty asset (1.2.0: no made-up name or figures)");
   const np = p.getByTestId("asset-panel");
   await np.locator("div.flex.flex-col", { has: p.locator("label", { hasText: /^Property Name$/ }) }).locator("input").fill("Fictional Test Park");
   const fundIn = np.getByPlaceholder(/Type or select a fund/);

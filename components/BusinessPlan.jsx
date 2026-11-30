@@ -49,9 +49,9 @@ export function BudgetVsActualSummary({ deals, onOpen }) {
   const f = fundVariance(deals, { kind: "ytd", end });
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-3 text-xs" data-testid="budget-summary">
-      <div className="flex items-center justify-between"><div><h3 className="text-sm font-semibold">NOI vs budget · year to date {end}</h3><p className="text-[11px] text-gray-500">Fund variance compares the {f.total.comparedAssets} asset{f.total.comparedAssets === 1 ? "" : "s"} with both a budget and actuals.</p></div>{onOpen && <button type="button" onClick={onOpen} className={`${btn} border-gray-200 text-blue-700`}>Asset business plan</button>}</div>
+      <div className="flex items-center justify-between"><div><h3 className="text-sm font-semibold">NOI vs budget · year to date {end}</h3><p className="text-xs text-gray-500">Fund variance compares the {f.total.comparedAssets} asset{f.total.comparedAssets === 1 ? "" : "s"} with both a budget and actuals.</p></div>{onOpen && <button type="button" onClick={onOpen} className={`${btn} border-gray-200 text-blue-700`}>Asset business plan</button>}</div>
       <Table head={["Asset", "Plan (rev. 1)", "Current budget", "Actual", "Variance", "%"]} rows={[...f.rows.map((r) => (
-        <tr key={r.dealId} className={`border-t border-gray-100 ${FLAG[r.flag] ?? ""}`}><td className="px-2 py-1">{r.asset}{r.noPlan ? <span className="ml-1 text-[10px] text-gray-500">(no plan yet)</span> : ""}</td><td className="px-2 py-1">{money(r.plan)}</td><td className="px-2 py-1">{money(r.current)}</td><td className="px-2 py-1">{money(r.actual)}</td><td className="px-2 py-1">{money(r.variance)}</td><td className="px-2 py-1">{pct(r.variancePct)}</td></tr>
+        <tr key={r.dealId} className={`border-t border-gray-100 ${FLAG[r.flag] ?? ""}`}><td className="px-2 py-1">{r.asset}{r.noPlan ? <span className="ml-1 text-xs text-gray-500">(no plan yet)</span> : ""}</td><td className="px-2 py-1">{money(r.plan)}</td><td className="px-2 py-1">{money(r.current)}</td><td className="px-2 py-1">{money(r.actual)}</td><td className="px-2 py-1">{money(r.variance)}</td><td className="px-2 py-1">{pct(r.variancePct)}</td></tr>
       )), <tr key="t" className="border-t border-gray-300 font-semibold"><td className="px-2 py-1">Fund</td><td className="px-2 py-1">{money(f.total.plan)}</td><td className="px-2 py-1">{money(f.total.current)}</td><td className="px-2 py-1">{money(f.total.actual)}</td><td className="px-2 py-1">{money(f.total.variance)}</td><td className="px-2 py-1">{pct(f.total.variancePct)}</td></tr>]} />
     </div>
   );
@@ -77,7 +77,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
   if (!cur) {
     return (
       <div className="space-y-3 text-gray-900" data-testid="business-plan">
-        <h2 className="text-lg font-bold">Asset business plan · {name}</h2>
+        <h2 className="text-[22px] leading-7 font-semibold">Asset business plan · {name}</h2>
         <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-600">
           <p>No business plan yet. Revision 1 is the plan at closing: seeded from the IC memo and the closing underwriting, with the budget locked from the model. It is never overwritten; later changes are new revisions.</p>
           {canEdit && <button type="button" className={`${btn} mt-3 border-blue-600 bg-blue-600 text-white`} onClick={() => {
@@ -152,7 +152,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
     <div className="space-y-3 text-gray-900" data-testid="business-plan">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold">Asset business plan · {name}</h2>
+          <h2 className="text-[22px] leading-7 font-semibold">Asset business plan · {name}</h2>
           <p className="text-xs text-gray-500">Revision {shown.n} of {revs.length}{shown.n === revs.length ? " (current)" : ""} · {shown.at.slice(0, 10)}{shown.by ? ` · ${shown.by}` : ""} · {shown.reason}{shown.note ? `: ${shown.note}` : ""} · budget: {shown.budget?.label}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -176,8 +176,8 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
             } finally {
               setPdfBusy(false);
             }
-          }} disabled={pdfBusy} title="The whole plan in one PDF: plan, KPIs, budget, budget vs. actual, photos, floor plan, location, actual NOI and underwritten vs. actual">{pdfBusy ? "Making PDF…" : "PDF"}</button>
-          <button type="button" className={`${btn} border-gray-300`} onClick={async () => downloadBlob(await writeXlsx([...budgetRows(bp), [], ...(rep ? varianceRows(rep) : [])], { sheetName: "Budget", colWidths: [34, 14, 14, 14, 14, 14, 14, 10, 30] }), `${safeFileName(name)}-budget.xlsx`)}>Excel</button>
+          }} disabled={pdfBusy} title="The whole plan in one PDF: plan, KPIs, budget, budget vs. actual, photos, floor plan, location, actual NOI and underwritten vs. actual">{pdfBusy ? "Making PDF…" : "Export PDF"}</button>
+          <button type="button" className={`${btn} border-gray-300`} onClick={async () => downloadBlob(await writeXlsx([...budgetRows(bp), [], ...(rep ? varianceRows(rep) : [])], { sheetName: "Budget", colWidths: [34, 14, 14, 14, 14, 14, 14, 10, 30] }), `${safeFileName(name)}-budget.xlsx`)}>Export Excel</button>
           {canEdit && !editing && shown.n === revs.length && <button type="button" className={`${btn} border-blue-600 bg-blue-600 text-white`} onClick={() => { setDraft(structuredClone(cur.plan)); setMsg(null); }}>Edit plan</button>}
         </div>
       </div>
@@ -191,7 +191,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
       )}
       {cmp && (
         <Section title={`Revision ${Math.min(cmpN, shown.n)} → ${Math.max(cmpN, shown.n)}: ${cmp.length} change${cmp.length === 1 ? "" : "s"}`}>
-          <Table testid="plan-compare" head={["Field", "Was", "Now"]} rows={cmp.length ? cmp.map((c) => <tr key={c.field} className="border-t border-gray-100"><td className="px-2 py-1 font-mono text-[11px]">{c.field}</td><td className="px-2 py-1">{String(c.from)}</td><td className="px-2 py-1">{String(c.to)}</td></tr>) : [<tr key="n"><td className="px-2 py-1 text-gray-500" colSpan={3}>No plan changes (budget or model only)</td></tr>]} />
+          <Table testid="plan-compare" head={["Field", "Was", "Now"]} rows={cmp.length ? cmp.map((c) => <tr key={c.field} className="border-t border-gray-100"><td className="px-2 py-1 font-mono text-xs">{c.field}</td><td className="px-2 py-1">{String(c.from)}</td><td className="px-2 py-1">{String(c.to)}</td></tr>) : [<tr key="n"><td className="px-2 py-1 text-gray-500" colSpan={3}>No plan changes (budget or model only)</td></tr>]} />
         </Section>
       )}
 
@@ -237,10 +237,10 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
               <tr key={c.id} className="border-t border-gray-100" data-testid="plan-capital-row" data-source={c.source}>
                 <td className="px-2 py-1">{field(["capital", i, "project"], "text", "w-40")}</td>
                 <td className="px-2 py-1">{editing ? <select value={c.type ?? "Other"} onChange={(e) => set(["capital", i, "type"], e.target.value)} className={inp} aria-label={`capital ${i} type`}>{PROJECT_TYPES.map((t) => <option key={t}>{t}</option>)}</select> : c.type ?? "—"}</td>
-                <td className="px-2 py-1"><span className={`whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] ${c.source === "unbudgeted" ? "border-amber-300 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`} data-testid="plan-capital-source">{c.source === "unbudgeted" ? "Unbudgeted" : "Underwriting"}</span></td>
+                <td className="px-2 py-1"><span className={`whitespace-nowrap rounded-full border px-1.5 py-0.5 text-xs ${c.source === "unbudgeted" ? "border-amber-300 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`} data-testid="plan-capital-source">{c.source === "unbudgeted" ? "Unbudgeted" : "Underwriting"}</span></td>
                 <td className="px-2 py-1">{field(["capital", i, "scope"], "text", "w-40")}</td>
                 <td className="px-2 py-1">{field(["capital", i, "budget"], "number", "w-24")}</td>
-                <td className="px-2 py-1 whitespace-nowrap" data-testid="plan-capital-spent">{c.spentFrom === "invoices" ? <span title={`From the construction invoices of ${c.jobs.join(", ")}`}>{money(c.spent)} <span className="text-[10px] text-gray-500">invoices</span></span> : <>{field(["capital", i, "spent"], "number", "w-24")}{!editing && <span className="text-[10px] text-gray-500"> {c.spent ? "entered" : "no job linked"}</span>}</>}</td>
+                <td className="px-2 py-1 whitespace-nowrap" data-testid="plan-capital-spent">{c.spentFrom === "invoices" ? <span title={`From the construction invoices of ${c.jobs.join(", ")}`}>{money(c.spent)} <span className="text-xs text-gray-500">invoices</span></span> : <>{field(["capital", i, "spent"], "number", "w-24")}{!editing && <span className="text-xs text-gray-500"> {c.spent ? "entered" : "no job linked"}</span>}</>}</td>
                 <td className={`px-2 py-1 whitespace-nowrap ${c.remaining < 0 ? "text-red-700" : ""}`}>{money(c.remaining)}</td>
                 <td className="px-2 py-1">{field(["capital", i, "start"], "date", "w-32")}</td>
                 <td className="px-2 py-1">{field(["capital", i, "end"], "date", "w-32")}</td>
@@ -249,9 +249,9 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
                 <td className="px-2 py-1">{editing && <button type="button" className="text-gray-500 hover:text-red-600" onClick={() => delRow("capital", i)} aria-label="Remove project">✕</button>}</td>
               </tr>
             )) : [<tr key="n"><td colSpan={12} className="px-2 py-1 text-gray-500">No capital projects</td></tr>]} />
-            {tie.rows.length > 0 && <p className="text-[11px] text-gray-500">Spent {money(tie.spent)} of {money(tie.budget)} budgeted.</p>}
+            {tie.rows.length > 0 && <p className="text-xs text-gray-500">Spent {money(tie.spent)} of {money(tie.budget)} budgeted.</p>}
             {(tie.rows.length > 0 || tie.underwritten > 0) && <p className={`rounded-lg border px-2.5 py-1.5 text-xs ${tie.ties ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"}`} data-testid="plan-capital-tie">{tie.text}{!tie.ties && tie.unbudgetedCount ? " The approval step comes with Workflow in version 1.2; until then it is marked and counted." : ""}</p>}
-            <p className="text-[11px] text-gray-500">Spent is read from the construction invoices booked to a project&apos;s jobs (Property Condition → construction upload; a job is matched by its name, its link to a finding in the project, or a link set on the job). A project with no job shows the figure entered here.</p>
+            <p className="text-xs text-gray-500">Spent is read from the construction invoices booked to a project&apos;s jobs (Property Condition → construction upload; a job is matched by its name, its link to a finding in the project, or a link set on the job). A project with no job shows the figure entered here.</p>
           </>);
         })()}
       </Section>
@@ -281,7 +281,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
             </tr>
           );
         })} />
-        <p className="text-[11px] text-gray-500">Open milestones also appear on Leases → Critical dates.</p>
+        <p className="text-xs text-gray-500">Open milestones also appear on Leases → Critical dates.</p>
       </Section>
 
       <Section title="Risks and mitigants" right={editing && <button type="button" className={`${btn} border-gray-300`} onClick={() => addRow("risks", { risk: "", mitigant: "" })}>Add risk</button>}>
@@ -314,7 +314,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
       }>
         {!rep ? <p className="text-xs text-gray-500">No actuals yet. Import a monthly income statement (CSV or Excel: a Month column and one column per line, by property for the whole fund) or a T-12. Plan = revision 1&apos;s budget; current budget = revision {cur.n}&apos;s ({cur.budget?.label}).</p> : (
           <>
-            <p className="text-[11px] text-gray-500">{rep.months.length} month{rep.months.length === 1 ? "" : "s"} of actuals ({rep.from} to {rep.to}){bp.actualsSource ? ` · from ${bp.actualsSource.file}` : ""}. Plan: {rep.planLabel} (revision 1); current: {rep.currentLabel} (revision {rep.currentRevision}). Variance = actual − current budget (positive is favorable); flagged amber over {bp.thresholdPct ?? 5}%, red over {2 * (bp.thresholdPct ?? 5)}%.</p>
+            <p className="text-xs text-gray-500">{rep.months.length} month{rep.months.length === 1 ? "" : "s"} of actuals ({rep.from} to {rep.to}){bp.actualsSource ? ` · from ${bp.actualsSource.file}` : ""}. Plan: {rep.planLabel} (revision 1); current: {rep.currentLabel} (revision {rep.currentRevision}). Variance = actual − current budget (positive is favorable); flagged amber over {bp.thresholdPct ?? 5}%, red over {2 * (bp.thresholdPct ?? 5)}%.</p>
             <Table testid="plan-variance" head={["Line", "Plan (rev. 1)", "Current budget", "Actual", "Variance", "%", "Actual $/SF", "Comment"]} rows={rep.rows.map((r) => (
               <tr key={r.key} className={`border-t border-gray-100 tabular-nums ${r.kind === "total" ? "font-semibold" : ""} ${FLAG[r.flag] ?? ""}`} data-testid="variance-row" data-line={r.key} data-flag={r.flag}>
                 <td className="px-2 py-1">{r.label}</td><td className="px-2 py-1">{money(r.plan)}</td><td className="px-2 py-1">{money(r.current)}</td><td className="px-2 py-1">{money(r.actual)}</td>
@@ -331,7 +331,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
           <Table testid="plan-revisions" head={["Rev.", "Date", "By", "Reason", "Note", "Changes", "Budget"]} rows={[...revs].reverse().map((r) => <tr key={r.n} className="border-t border-gray-100"><td className="px-2 py-1">{r.n}</td><td className="px-2 py-1">{r.at.slice(0, 10)}</td><td className="px-2 py-1">{r.by}</td><td className="px-2 py-1">{r.reason}</td><td className="px-2 py-1">{r.note}</td><td className="px-2 py-1">{r.changes?.length ?? 0}</td><td className="px-2 py-1">{r.budget?.label}</td></tr>)} />
         </Section>
       )}
-      <p className="text-[11px] text-gray-500">Budget lines follow the model by hold year (÷ 12 a month); on NNN deals recoverable expenses are grossed up as both an expense and a recovery so they compare with an income statement. {LINES.length} lines.</p>
+      <p className="text-xs text-gray-500">Budget lines follow the model by hold year (÷ 12 a month); on NNN deals recoverable expenses are grossed up as both an expense and a recovery so they compare with an income statement. {LINES.length} lines.</p>
     </div>
   );
 }

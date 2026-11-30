@@ -127,7 +127,7 @@ export default function AssetMedia({ dealId, inputs, canEdit, workspaceId, onApp
             <figure className="overflow-hidden rounded-lg border border-gray-200 bg-gray-50" data-testid="cover-photo">
               {links[cover.path] ? <img src={links[cover.path]} alt={cover.caption || name} className="aspect-[4/3] w-full object-cover" /> : <div className="aspect-[4/3] w-full animate-pulse bg-gray-100" />}
               <figcaption className="px-3 py-2 text-xs text-gray-600">
-                <span className="mr-1.5 rounded bg-blue-50 px-1 text-[10px] font-semibold text-blue-700">Cover</span>
+                <span className="mr-1.5 rounded bg-blue-50 px-1 text-xs font-semibold text-blue-700">Cover</span>
                 {cover.caption || cover.name}{cover.date ? ` · ${cover.date}` : ""}
               </figcaption>
             </figure>
@@ -143,7 +143,7 @@ export default function AssetMedia({ dealId, inputs, canEdit, workspaceId, onApp
                       <input type="date" defaultValue={p.date} aria-label="Photo date"
                         onBlur={(e) => e.target.value !== p.date && saveMedia((m) => updatePhoto(m, p.id, { date: e.target.value }), [{ key: "assetMedia.photos", field: `Photo ${i + 1} date`, from: p.date, to: e.target.value }], "Asset photos")}
                         className="mt-1 w-full rounded border border-gray-200 px-1.5 py-1 text-xs" />
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px]">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1 text-xs">
                         <button type="button" disabled={i === 0} onClick={() => saveMedia((m) => movePhoto(m, p.id, -1), [], "Asset photos")} className={`${btn} border-gray-300`} aria-label="Move earlier">←</button>
                         <button type="button" disabled={i === photos.length - 1} onClick={() => saveMedia((m) => movePhoto(m, p.id, 1), [], "Asset photos")} className={`${btn} border-gray-300`} aria-label="Move later">→</button>
                         <button type="button" disabled={p.id === cover.id} onClick={() => saveMedia((m) => setCover(m, p.id), [{ key: "assetMedia.photos", field: "Cover photo", from: cover.caption || cover.name, to: p.caption || p.name }], "Asset photos")} className={`${btn} border-gray-300`}>Make cover</button>
@@ -151,7 +151,7 @@ export default function AssetMedia({ dealId, inputs, canEdit, workspaceId, onApp
                       </div>
                     </>
                   ) : (
-                    <p className="mt-1 text-[11px] text-gray-600">{p.caption || p.name}{p.date ? ` · ${p.date}` : ""}</p>
+                    <p className="mt-1 text-xs text-gray-600">{p.caption || p.name}{p.date ? ` · ${p.date}` : ""}</p>
                   )}
                 </li>
               ))}
@@ -201,7 +201,7 @@ function ActualNoiNote({ inputs }) {
   const a = actualNoi(inputs, today());
   if (!a.months) return null;
   return (
-    <p className="text-[11px] text-gray-500" data-testid="actual-noi-note">
+    <p className="text-xs text-gray-500" data-testid="actual-noi-note">
       Actual NOI {a.months < 12 ? `(${a.months} months, annualized)` : "(trailing 12 months)"}: <span className="font-semibold text-gray-700">${fmt(a.noi)}</span>, {a.from} to {a.to}. Valuation and Sell/Hold Analysis show it next to the underwritten NOI.
     </p>
   );
@@ -255,7 +255,7 @@ function LocationMap({ inputs, geo, canEdit, onSave }) {
       {q ? (
         <>
           <iframe title={`Map of ${inputs.propertyName || "the asset"}`} src={googleEmbedUrl(q, { view })} className="h-72 w-full rounded-lg border border-gray-200" loading="lazy" referrerPolicy="no-referrer-when-downgrade" data-testid="map-frame" />
-          <p className="mt-1 text-[10px] text-gray-500">Map from Google Maps{GOOGLE_EMBED_KEY ? "" : " (keyless embed)"}, found from the {handPoint ? "coordinates entered" : "address"}. If the pin is off (for example a new street Google doesn&apos;t know), enter the coordinates.</p>
+          <p className="mt-1 text-xs text-gray-500">Map from Google Maps{GOOGLE_EMBED_KEY ? "" : " (keyless embed)"}, found from the {handPoint ? "coordinates entered" : "address"}. If the pin is off (for example a new street Google doesn&apos;t know), enter the coordinates.</p>
         </>
       ) : (
         <p className="text-xs text-gray-500">Add the address in the Property inputs (or enter coordinates) to show the map.</p>
@@ -317,7 +317,7 @@ function FloorPlan({ name, units, media, planUrl, canEdit, canUpload, busy, onUp
         <p className="text-xs text-gray-500">No rent roll units for {name}. Add units on the Rent Roll to see them here.</p>
       ) : (
         <>
-          <div className="mb-2 flex flex-wrap items-center gap-3 text-[11px] text-gray-600">
+          <div className="mb-2 flex flex-wrap items-center gap-3 text-xs text-gray-600">
             {Object.entries(STATUS_COLORS).map(([k, c]) => (
               <span key={k} className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm border" style={{ background: c.fill, borderColor: c.stroke }} />{c.label}</span>
             ))}
@@ -378,7 +378,7 @@ function FloorPlan({ name, units, media, planUrl, canEdit, canUpload, busy, onUp
                 </>
               )}
               {picked.length > 0 && <button type="button" onClick={() => setPicked([])} className={`${btn} border-gray-300`}>Clear</button>}
-              <span className="w-full text-[10px] text-gray-500">Only vacant units can be demised or combined. New units are vacant at the unit&apos;s market rent; the rent roll, cash flow and Rent Roll update, and each change is in the change log.</span>
+              <span className="w-full text-xs text-gray-500">Only vacant units can be demised or combined. New units are vacant at the unit&apos;s market rent; the rent roll, cash flow and Rent Roll update, and each change is in the change log.</span>
             </div>
           )}
         </>

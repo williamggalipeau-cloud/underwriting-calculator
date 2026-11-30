@@ -9,7 +9,7 @@ export default function PipelineDealPicker({ groups, value = "", onPick, onEdit 
   const opt = (o) => <option key={o.value} value={o.value}>{o.name} · {o.meta}</option>;
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-gray-100 pb-4">
-      <label htmlFor="pipeline-deal-picker" className="text-xs font-medium uppercase tracking-wide text-gray-500">Pipeline Deal</label>
+      <label htmlFor="pipeline-deal-picker" className="text-xs font-medium text-gray-500">Pipeline Deal</label>
       <select
         id="pipeline-deal-picker"
         data-testid="pipeline-deal-picker"

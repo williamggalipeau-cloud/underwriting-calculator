@@ -94,11 +94,11 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
   return (
     <section className="space-y-3" data-testid="fund-summary">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">Portfolio Summary <span className="text-sm font-normal text-gray-500">· {fund}</span><FundTypeBadge type={terms.type} /></h2>
+        <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">Portfolio Summary <span className="text-sm font-normal text-gray-500">· {fund}</span><FundTypeBadge type={terms.type} /></h2>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {names.length > 1 && <select aria-label="Fund" value={fund} onChange={(e) => setPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}</select>}
           <button type="button" onClick={async () => { const { fundFactSheetPdf } = await import("@/lib/fundSummaryPdf"); downloadBlob(await fundFactSheetPdf(fund, terms, dates, cap, entities), `${safeFileName(fund)}-fact-sheet.pdf`); }} className={`${btn} border-gray-300 bg-white text-gray-700`}>Fact sheet (PDF)</button>
-          <button type="button" onClick={() => downloadBlob(writeXlsx(summaryXlsx(fund, terms, dates, cap, entities), { sheetName: "Fund summary", title: `Baywise · ${fund} fund summary` }), `${safeFileName(fund)}-fund-summary.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Excel</button>
+          <button type="button" onClick={() => downloadBlob(writeXlsx(summaryXlsx(fund, terms, dates, cap, entities), { sheetName: "Fund summary", title: `Baywise · ${fund} fund summary` }), `${safeFileName(fund)}-fund-summary.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
         <Box title="Capital" testId="fs-capital">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs tabular-nums">
             <dt className="text-gray-500">Raised (commitments)</dt><dd>{fmtM(cap.commitments)}</dd>
-            <dt className="text-gray-500">Called</dt><dd>{fmtM(cap.called)} {cap.pctCalled != null && <span className="text-gray-500">({cap.pctCalled.toFixed(1)}% of commitments)</span>} <span className="text-[10px] text-gray-500">{cap.calledSource}</span></dd>
+            <dt className="text-gray-500">Called</dt><dd>{fmtM(cap.called)} {cap.pctCalled != null && <span className="text-gray-500">({cap.pctCalled.toFixed(1)}% of commitments)</span>} <span className="text-xs text-gray-500">{cap.calledSource}</span></dd>
             <dt className="text-gray-500">Deployed in assets</dt><dd>{fmtM(cap.deployed)} <span className="text-gray-500">({cap.assets} assets)</span></dd>
             <dt className="text-gray-500">Available (dry powder)</dt><dd>{fmtM(cap.dryPowder)}</dd>
             <dt className="text-gray-500">After fund reserves</dt><dd>{fmtM(cap.dryPowderAfterReserves)}</dd>
@@ -125,7 +125,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
       </div>
 
       {investorSummary(terms).length > 0 && (
-        <Box title={fundType(terms.type) === "Joint Venture" ? "Capital partner and agreement" : "Client and agreement"} testId="fs-investor" right={<span className="text-[11px] text-gray-500">Setup &amp; Maintenance → Edit Portfolio</span>}>
+        <Box title={fundType(terms.type) === "Joint Venture" ? "Capital partner and agreement" : "Client and agreement"} testId="fs-investor" right={<span className="text-xs text-gray-500">Setup &amp; Maintenance → Edit Portfolio</span>}>
           <table className="w-full text-xs"><tbody>
             {investorSummary(terms).map(([k, v]) => <tr key={k} className="border-t border-gray-100 first:border-0"><td className="w-48 py-1 align-top text-gray-500">{k}</td><td className="py-1">{v}</td></tr>)}
           </tbody></table>
@@ -134,7 +134,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
 
       {fundDeals.length > 0 && <Box title="Office and industrial mix" testId="fs-mix-box"><PortfolioMix deals={fundDeals} asOf={today} /></Box>}
 
-      <Box title="Key terms" testId="fs-terms" right={<span className="text-[11px] text-gray-500">From the fund&apos;s terms (Setup &amp; Maintenance → Edit Portfolio; its agreement on the Documents tab)</span>}>
+      <Box title="Key terms" testId="fs-terms" right={<span className="text-xs text-gray-500">From the fund&apos;s terms (Setup &amp; Maintenance → Edit Portfolio; its agreement on the Documents tab)</span>}>
         <table className="w-full text-xs"><tbody>
           {keyTerms(terms).filter(([k]) => k !== "Key person" && k !== "GP removal").map(([k, v]) => <tr key={k} className="border-t border-gray-100 first:border-0"><td className="w-48 py-1 align-top text-gray-500">{k}</td><td className="py-1">{v}</td></tr>)}
           {[["keyPerson", "Key person"], ["removal", "GP removal"]].map(([k, l]) => (
@@ -170,7 +170,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
                   ))}
                 </tbody>
               </table>
-              <p className="mt-1 text-[11px] text-gray-500">Only the last 4 digits of an EIN are kept. Annual-report due dates appear on Leases → Critical dates.</p>
+              <p className="mt-1 text-xs text-gray-500">Only the last 4 digits of an EIN are kept. Annual-report due dates appear on Leases → Critical dates.</p>
             </div>
             <div data-testid="org-chart"><div className="mb-1 text-xs font-medium text-gray-600">Ownership chart</div>{tree.map((e) => <OrgNode key={e.id} e={e} />)}</div>
           </div>

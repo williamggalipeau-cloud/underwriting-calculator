@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { moneyShort } from "@/lib/format";
 import { StatusChip } from "@/components/MarketCheck";
 import { flagsOf, gapLabel, latestMark, marketCheck } from "@/lib/marketCheck";
@@ -38,9 +39,9 @@ const tone = (n) => (n > 0 ? "text-emerald-700" : n < 0 ? "text-red-600" : "text
 
 function Change({ c }) {
   if (!c) return null;
-  if (c.acquired) return <div className="text-[10px] text-gray-500">Acquired</div>;
+  if (c.acquired) return <div className="text-xs text-gray-500">Acquired</div>;
   return (
-    <div className={`text-[10px] ${tone(c.change)}`}>
+    <div className={`text-xs ${tone(c.change)}`}>
       {signed(c.change, fmtM)} <span className="text-gray-500">·</span> {signed(c.changePct, (n) => fmtPct(n, 1))}
     </div>
   );
@@ -53,7 +54,7 @@ function ValueTrend({ trend }) {
     <div className="overflow-x-auto rounded-xl border border-gray-200" data-testid="value-trend">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-100 bg-gray-50 px-3 py-2">
         <h4 className="text-xs font-semibold text-gray-700">Value change, quarter over quarter</h4>
-        <span className="text-[10px] text-gray-500">Last four quarters to {quarterLabel(trend.quarters.at(-1))} · change from the prior quarter in $ and %</span>
+        <span className="text-xs text-gray-500">Last four quarters to {quarterLabel(trend.quarters.at(-1))} · change from the prior quarter in $ and %</span>
       </div>
       <table className="w-full text-xs tabular-nums">
         <thead className="text-gray-500">
@@ -80,13 +81,13 @@ function ValueTrend({ trend }) {
           <tr className="border-t-2 border-gray-200 bg-gray-50/60">
             <td className="px-2.5 py-1.5 text-left font-semibold text-gray-800">
               Fund total
-              <div className="text-[10px] font-normal text-gray-500">Same-store: assets valued in both quarters</div>
+              <div className="text-xs font-normal text-gray-500">Same-store: assets valued in both quarters</div>
             </td>
             {trend.fund.map((f) => (
               <td key={f.quarterEnd} className="px-2.5 py-1.5 text-right align-top">
                 <div className="font-semibold text-gray-900">{fmtM(f.value)}</div>
-                <div className={`text-[10px] ${tone(f.change)}`}>{signed(f.change, fmtM)} · {signed(f.changePct, (n) => fmtPct(n, 1))}</div>
-                <div className={`text-[10px] ${tone(f.sameStoreChange)}`}>same-store {signed(f.sameStorePct, (n) => fmtPct(n, 1))}</div>
+                <div className={`text-xs ${tone(f.change)}`}>{signed(f.change, fmtM)} · {signed(f.changePct, (n) => fmtPct(n, 1))}</div>
+                <div className={`text-xs ${tone(f.sameStoreChange)}`}>same-store {signed(f.sameStorePct, (n) => fmtPct(n, 1))}</div>
               </td>
             ))}
             <td className="px-2.5 py-1.5 text-right align-top font-semibold" title="Weighted by fair value">{fmtPct(trend.fundExitCapPct, 2)}</td>
@@ -106,10 +107,10 @@ const BASIS = {
   held: { label: "Cost (first 6 mo)", cls: "bg-gray-50 text-gray-500 border-gray-200" },
 };
 function BasisBadge({ row }) {
-  if (row.overdue) return <span className="rounded border border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-700">Appraisal overdue</span>;
-  if (row.appraisalPending) return <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">Appraisal due</span>;
+  if (row.overdue) return <span className="rounded border border-red-200 bg-red-50 px-1.5 py-0.5 text-xs font-medium text-red-700">Appraisal overdue</span>;
+  if (row.appraisalPending) return <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700">Appraisal due</span>;
   const b = BASIS[row.heldAtCost ? "held" : row.basis];
-  return <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${b.cls}`}>{b.label}</span>;
+  return <span className={`rounded border px-1.5 py-0.5 text-xs font-medium ${b.cls}`}>{b.label}</span>;
 }
 
 function MarkEditor({ asset, marks, onChange, onOpenDoc }) {
@@ -141,7 +142,7 @@ function MarkEditor({ asset, marks, onChange, onOpenDoc }) {
                 <td className="px-2 py-1 whitespace-nowrap font-medium text-gray-700">{quarterLabel(r.quarterEnd)}</td>
                 <td className="px-2 py-1 whitespace-nowrap text-gray-500" title={r.heldAtCost ? "Held at cost for the first 6 months after acquisition" : ""}>{r.heldAtCost ? "At cost (first 6 mo)" : r.appraisalQuarter ? "Appraisal" : "Internal"}</td>
                 <td className="px-2 py-1">
-                  <input
+                  <MoneyInput
                     type="number"
                     step="10000"
                     value={m.value ?? ""}
@@ -166,14 +167,14 @@ function MarkEditor({ asset, marks, onChange, onOpenDoc }) {
                 <td className="px-2 py-1">
                   <input value={m.appraiser ?? ""} onChange={(e) => set(r.quarterEnd, { appraiser: e.target.value })} className="w-32 rounded border border-gray-300 px-1.5 py-0.5" />
                   {m.docId && onOpenDoc && (
-                    <button type="button" onClick={() => onOpenDoc(m.docId, m.page)} className="ml-1 text-[11px] text-blue-600 hover:underline" title={m.notes || "Open the appraisal"} data-testid="mark-pdf">PDF{m.page ? ` p. ${m.page}` : ""}</button>
+                    <button type="button" onClick={() => onOpenDoc(m.docId, m.page)} className="ml-1 text-xs text-blue-600 hover:underline" title={m.notes || "Open the appraisal"} data-testid="mark-pdf">PDF{m.page ? ` p. ${m.page}` : ""}</button>
                   )}
                 </td>
                 <td className="px-2 py-1">
                   <input type="number" step="0.05" value={m.capRate ?? ""} onChange={(e) => set(r.quarterEnd, { capRate: numIn(e.target.value) })} className="w-16 rounded border border-gray-300 px-1.5 py-0.5 text-right" />
                 </td>
                 <td className="px-2 py-1">
-                  <input type="number" step="10000" value={m.capex ?? ""} onChange={(e) => set(r.quarterEnd, { capex: numIn(e.target.value) })} className="w-24 rounded border border-gray-300 px-1.5 py-0.5 text-right" />
+                  <MoneyInput type="number" step="10000" value={m.capex ?? ""} onChange={(e) => set(r.quarterEnd, { capex: numIn(e.target.value) })} className="w-24 rounded border border-gray-300 px-1.5 py-0.5 text-right" />
                 </td>
                 <td className="px-2 py-1">
                   <input value={m.notes ?? ""} onChange={(e) => set(r.quarterEnd, { notes: e.target.value })} className="w-36 rounded border border-gray-300 px-1.5 py-0.5" />
@@ -188,7 +189,7 @@ function MarkEditor({ asset, marks, onChange, onOpenDoc }) {
           })}
         </tbody>
       </table>
-      <p className="mt-1.5 text-[10px] text-gray-500">
+      <p className="mt-1.5 text-xs text-gray-500">
         Quarters ending within 6 months of acquisition are held at cost (purchase price + capex budget, plus capex added), whatever the quarter; no appraisal is due for them. After that, leave Fair value blank to use the roll-forward (last mark plus capex since). An entered Q1/Q3 value overrides the roll-forward.
       </p>
     </div>
@@ -287,7 +288,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">Valuation <FundTypeBadge type={funds[fundName]?.type} /></h2>
+          <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">Valuation <FundTypeBadge type={funds[fundName]?.type} /></h2>
           <p className="text-xs text-gray-500">
             Quarterly fair value by asset. Q2 and Q4 are independent appraisals; Q1 and Q3 roll the last mark forward (plus capex). Fund NAV
             and interim returns are on Portfolio Return.
@@ -340,7 +341,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
       <div className="rounded-xl border border-gray-200 bg-white px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-xs font-semibold text-gray-700">Appraisal schedule (Q2 & Q4)</h4>
-          <div className="flex flex-wrap gap-2 text-[11px]">
+          <div className="flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-red-50 px-2 py-0.5 font-medium text-red-700">{overdue.length} overdue</span>
             <span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">{due.length} due now</span>
             <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">{doneCount} done</span>
@@ -356,7 +357,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                 disabled={s.status === "upcoming"}
                 onClick={() => { setOpen(s.assetId); setAsOfPick(null); }}
                 title={s.status === "upcoming" ? "Not yet due" : "Open this asset to enter the appraisal"}
-                className={`rounded-lg border px-2 py-1 text-[11px] ${
+                className={`rounded-lg border px-2 py-1 text-xs ${
                   s.status === "overdue" ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
                     : s.status === "due" ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
                     : "border-gray-200 bg-gray-50 text-gray-500"
@@ -369,7 +370,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
             ))}
           </div>
         )}
-        <p className="mt-1.5 text-[10px] text-gray-500">
+        <p className="mt-1.5 text-xs text-gray-500">
           An appraisal is due at each Q2 and Q4 end after the acquisition quarter (assets are held at cost in that quarter) and is overdue {DUE_DAYS} days
           after quarter end. Until it is entered, the asset is carried at its roll-forward value.
         </p>
@@ -405,7 +406,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                       <tr className={`border-t border-gray-100 ${isOpen ? "bg-blue-50/40" : "hover:bg-gray-50"}`}>
                         <td className="px-2.5 py-2 text-left">
                           <div className="font-medium text-gray-800">{a.name}</div>
-                          <div className="text-[10px] text-gray-500">Acquired {fmtDate(a.acq)} · exit {fmtDate(a.exit)}</div>
+                          <div className="text-xs text-gray-500">Acquired {fmtDate(a.acq)} · exit {fmtDate(a.exit)}</div>
                         </td>
                         <td className="px-2.5 py-2 text-right font-semibold text-gray-900">{fmtM(r.value)}</td>
                         <td className="px-2.5 py-2 text-right whitespace-nowrap"><BasisBadge row={r} /></td>
@@ -419,7 +420,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                             const act = actualNoi(fundDeals.find((d) => d.id === a.id)?.inputs, asOf);
                             if (!act.months) return null;
                             return (
-                              <div className="text-[10px] text-gray-500" data-testid="actual-noi-cap" title={`Actual NOI ${act.months < 12 ? `(${act.months} months, annualized)` : "(trailing 12 months)"} ${fmtM(act.noi)}, ${act.from} to ${act.to}, ÷ this quarter's value`}>
+                              <div className="text-xs text-gray-500" data-testid="actual-noi-cap" title={`Actual NOI ${act.months < 12 ? `(${act.months} months, annualized)` : "(trailing 12 months)"} ${fmtM(act.noi)}, ${act.from} to ${act.to}, ÷ this quarter's value`}>
                                 {fmtPct(capOnActual(act.noi, r.value), 2)} on actual
                               </div>
                             );
@@ -434,7 +435,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                         <td className={`px-2.5 py-2 text-right ${r.tvpi < 1 ? "text-red-600" : ""}`}>{fmtX(r.tvpi)}</td>
                         <td className="px-2.5 py-2 text-right">{fmtX(r.dpi)}</td>
                         <td className="px-2.5 py-2 text-right">
-                          <button type="button" onClick={() => setOpen(isOpen ? null : a.id)} className="rounded-md border border-gray-300 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50">
+                          <button type="button" onClick={() => setOpen(isOpen ? null : a.id)} className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50">
                             {isOpen ? "Close" : "Valuations"}
                           </button>
                         </td>
@@ -475,14 +476,14 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                     </table>
                   </div>
                 )}
-                <p className="text-[10px] text-gray-500">Difference = this asset minus the market (cap rate in bp, rent in %, vacancy and growth in points). Cap rate is the latest mark&apos;s, else the exit cap. Flags at {fundName}&apos;s levels: ±{flags.capBp} bp, ±{flags.rentPct}%, ±{flags.vacancyPts} pts, ±{flags.growthPts} pt; red past {flags.redMultiple}× (Edit fund → Market check flag levels).</p>
+                <p className="text-xs text-gray-500">Difference = this asset minus the market (cap rate in bp, rent in %, vacancy and growth in points). Cap rate is the latest mark&apos;s, else the exit cap. Flags at {fundName}&apos;s levels: ±{flags.capBp} bp, ±{flags.rentPct}%, ±{flags.vacancyPts} pts, ±{flags.growthPts} pt; red past {flags.redMultiple}× (Edit fund → Market check flag levels).</p>
               </div>
             );
           })()}
 
           <ValueTrend trend={valueTrend(val, asOf, 4)} />
 
-          <p className="text-[11px] text-gray-500 leading-relaxed">
+          <p className="text-xs text-gray-500 leading-relaxed">
             <span className="font-medium text-gray-500">Method:</span>{" "}assets are held at cost (price + capex budget) in the acquisition quarter.
             Each later quarter uses the entered mark if there is one, otherwise the last mark plus capex since. Equity NAV = fair value − loan
             balance + the asset&apos;s cash reserve. Interim returns use actual cash flows to date plus NAV as the ending value; IRRs under one year

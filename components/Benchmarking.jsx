@@ -94,7 +94,7 @@ function Chart({ chart }) {
         <text x={W - P} y={H - 8} fontSize="9" fill="#6b7280" textAnchor="end">{qLabel(chart.fund.at(-1).q)}</text>
         {lines.map(([k, , c]) => <polyline key={k} fill="none" stroke={c} strokeWidth={k === "fund" ? 2.5 : 1.5} points={chart[k].map((p, i) => xy(i, p.v).join(",")).join(" ")} />)}
       </svg>
-      <p className="text-[11px] text-gray-500">{lines.map(([k, l, c]) => <span key={k} className="mr-3"><span style={{ color: c }}>■</span> {l} {chart[k].at(-1).v.toFixed(1)}</span>)}</p>
+      <p className="text-xs text-gray-500">{lines.map(([k, l, c]) => <span key={k} className="mr-3"><span style={{ color: c }}>■</span> {l} {chart[k].at(-1).v.toFixed(1)}</span>)}</p>
     </figure>
   );
 }
@@ -127,19 +127,19 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
     <section className="space-y-4" data-testid="benchmarking">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">Benchmarking <span className="text-sm font-normal text-gray-500">· {fundName}</span></h2>
+          <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Benchmarking <span className="text-sm font-normal text-gray-500">· {fundName}</span></h2>
           <p className="text-xs text-gray-500">Through {qLabel(r.endQ)} · vintage {r.vintage ?? "—"}. Unlevered time-weighted returns vs. NCREIF, net returns vs. Preqin and Cambridge quartiles, and a public market equivalent.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {names.length > 1 && <select aria-label="Fund" value={fundName} onChange={(e) => setPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{n}</option>)}</select>}
           {canEdit && <button type="button" onClick={() => setShowUpload(!showUpload)} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Upload benchmark</button>}
-          <button type="button" onClick={async () => downloadBlob(await writeXlsx(benchmarkXlsx(r, b), { sheetName: "Benchmarking", title: `Baywise · ${fundName} benchmarking (internal)` }), `benchmarking-${todayISO}.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Excel</button>
-          <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white text-gray-700`}>PDF</button>
+          <button type="button" onClick={async () => downloadBlob(await writeXlsx(benchmarkXlsx(r, b), { sheetName: "Benchmarking", title: `Baywise · ${fundName} benchmarking (internal)` }), `benchmarking-${todayISO}.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
+          <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export PDF</button>
         </div>
       </div>
       <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="bm-license">Licensed data: benchmark figures come from the firm&apos;s own subscriptions and are internal by default. Check each license before using them in LP reports.</p>
       {showUpload && canEdit && <Upload b={b} onSave={save} email={email} />}
-      <p className="text-[11px] text-gray-500" data-testid="bm-sources">{loaded.length ? <>Loaded: {loaded.map(([k, l]) => `${l}${srcOf(k).source ? ` (${srcOf(k).source})` : ""}, ${String(srcOf(k).at).slice(0, 10)}`).join(" · ")}</> : "No benchmarks uploaded yet: the fund's own returns are shown. Upload NCREIF, Preqin / Cambridge and monthly REIT returns to compare."}</p>
+      <p className="text-xs text-gray-500" data-testid="bm-sources">{loaded.length ? <>Loaded: {loaded.map(([k, l]) => `${l}${srcOf(k).source ? ` (${srcOf(k).source})` : ""}, ${String(srcOf(k).at).slice(0, 10)}`).join(" · ")}</> : "No benchmarks uploaded yet: the fund's own returns are shown. Upload NCREIF, Preqin / Cambridge and monthly REIT returns to compare."}</p>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="space-y-1">
@@ -175,7 +175,7 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
                 <p className="mb-1 font-semibold">{l}{v?.irr?.row?.strategy ? <span className="font-normal text-gray-500"> · {v.irr.row.strategy}</span> : null}</p>
                 {!v ? <p className="text-gray-500">Not uploaded.</p> : (
                   <table className="w-full tabular-nums"><thead className="text-gray-500"><tr><th className="text-left font-medium">Net</th><th className="text-right font-medium">Fund</th><th className="text-right font-medium">Top</th><th className="text-right font-medium">Median</th><th className="text-right font-medium">Bottom</th><th className="text-right font-medium">Quartile</th></tr></thead>
-                    <tbody>{["irr", "tvpi", "dpi"].map((m) => <tr key={m} className="border-t border-gray-100"><td className="py-1">{m.toUpperCase()}</td><td className="text-right font-semibold">{metricFmt(m, v[m].value)}</td><td className="text-right">{metricFmt(m, v[m].row?.uq)}</td><td className="text-right">{metricFmt(m, v[m].row?.median)}</td><td className="text-right">{metricFmt(m, v[m].row?.lq)}</td><td className="text-right">{v[m].quartile ? <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${Q_CLS[v[m].quartile]}`}>{QUARTILE_LABEL[v[m].quartile]}</span> : <span className="text-gray-500">{v[m].row ? "—" : `no ${r.vintage} row`}</span>}</td></tr>)}</tbody>
+                    <tbody>{["irr", "tvpi", "dpi"].map((m) => <tr key={m} className="border-t border-gray-100"><td className="py-1">{m.toUpperCase()}</td><td className="text-right font-semibold">{metricFmt(m, v[m].value)}</td><td className="text-right">{metricFmt(m, v[m].row?.uq)}</td><td className="text-right">{metricFmt(m, v[m].row?.median)}</td><td className="text-right">{metricFmt(m, v[m].row?.lq)}</td><td className="text-right">{v[m].quartile ? <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${Q_CLS[v[m].quartile]}`}>{QUARTILE_LABEL[v[m].quartile]}</span> : <span className="text-gray-500">{v[m].row ? "—" : `no ${r.vintage} row`}</span>}</td></tr>)}</tbody>
                   </table>
                 )}
               </div>
@@ -197,7 +197,7 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
             ))}</tbody>
           </table>
         </div>
-        <p className="text-[11px] text-gray-500">KS-PME (Kaplan-Schoar): above 1.00 the fund beat the index. Then the fund&apos;s net LP IRR vs. the index-equivalent IRR (the same cash flows in the index). Listed REITs carry less leverage (about 25–35%) than a value-add fund (about 60%), so part of any gap is leverage.</p>
+        <p className="text-xs text-gray-500">KS-PME (Kaplan-Schoar): above 1.00 the fund beat the index. Then the fund&apos;s net LP IRR vs. the index-equivalent IRR (the same cash flows in the index). Listed REITs carry less leverage (about 25–35%) than a value-add fund (about 60%), so part of any gap is leverage.</p>
       </div>
 
       <div className="space-y-1">
@@ -216,7 +216,7 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
             ))}</tbody>
           </table>
         </div>
-        <p className="text-[11px] text-gray-500">Unlevered, NCREIF style: income = NOI ÷ (value at start + ½ capex − ⅓ NOI); appreciation = change in value less capex, over the same base. Values are the quarterly valuations (Valuation tab), held at cost in the first quarters and rolled forward between appraisals.</p>
+        <p className="text-xs text-gray-500">Unlevered, NCREIF style: income = NOI ÷ (value at start + ½ capex − ⅓ NOI); appreciation = change in value less capex, over the same base. Values are the quarterly valuations (Valuation tab), held at cost in the first quarters and rolled forward between appraisals.</p>
       </div>
     </section>
   );

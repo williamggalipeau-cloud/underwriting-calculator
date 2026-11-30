@@ -2,8 +2,8 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.1.37** (2026-11-30). The version shows next to the Baywise
-name in the header and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
+Version: **1.2.0** (2026-11-30). The version shows next to the Baywise
+name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
 The detailed plan (what was decided and built in each release, and what is
@@ -291,30 +291,72 @@ One-time setup (full detail, table layout and admin queries in §12):
 
 ## 2. Using the app, tab by tab
 
-**Header.** **Baywise**, *Industrial Real Estate Management*, then a
-firm-wide strip that is the same on every tab. It covers every portfolio in
-your firm, or only the one chosen in **Select Portfolio**, and owned assets
-only (no sold, pipeline, Underwriter or unassigned deals). Hover over a
-figure for its definition; click it to open the tab it comes from:
+**The top bar (1.2.0, the design release).** One dark bar is at the top of
+every screen and stays there as you scroll: **Baywise** with the version,
+**Home**, the seven areas (below), then **⚙ Setup & Maintenance**, **User
+manual**, **Change log** and **⋯**. On a phone the bar shows only Baywise and
+**☰**; tapping ☰ opens the same list as a full-height menu, each area opening
+to its tabs, and the menu closes once you pick a tab.
+
+Under the bar is one row with the **Select Portfolio** picker (one
+portfolio, or **All portfolios**) and, beside it, when your work was last
+saved ("Saved 2:14 PM"). It is the only portfolio picker for the app.
+**Unsaved changes** and the **Save changes** button show in the dark bar
+itself, so they are always in view and never cover a button (before 1.2.0
+they floated over the bottom right of the page). Signed out, or with viewer
+access, one blue line under the picker says **View only** and, signed out,
+carries **Sign in**.
+
+**⋯** holds **Database and people…** (when signed in), **Download backup**
+and, for owners, **⚠ Restore from backup (replaces all data)**. **User
+manual** opens this manual inside the app (before 1.2.0 it opened a file on
+GitHub): pick a section at the left, or type in **Search the manual** to list
+the sections that contain a word. The live NY Fed SOFR and forward-curve
+panel is at the top of the **Debt** tab; **Shift curve to live rate** there
+moves the whole curve so it starts at today's 30-day average SOFR.
+
+**The firm figures are on Home only (1.2.0).** They were chips at the top of
+every screen. They cover every portfolio in your firm, or only the one chosen
+in **Select Portfolio**, and owned assets only (no sold, pipeline,
+Underwriter or unassigned deals). Hover over a figure for its definition;
+click it to open the tab it comes from:
 
 | Figure | Definition |
 |---|---|
-| **AUM** | Sum of each owned asset's latest fair value (its valuation mark, the valuation entered for a quarter, on or before today); purchase price while in the 6-month cost hold or with no mark |
+| **Assets under management** | Sum of each owned asset's latest fair value (its valuation mark, the valuation entered for a quarter, on or before today); purchase price while in the 6-month cost hold or with no mark |
 | **Square feet** | Total SF of owned assets |
 | **Assets** | Owned assets, "across N portfolios" |
 | **Tenants** | Occupied units on the rent rolls, each tenant counted once per asset |
 | **Occupancy** | Leased SF ÷ total SF |
 
-**Home**, **User manual** and **Change log** sit side by side next to the Baywise name (11/24); then the **Select Portfolio** picker (one portfolio, or **All portfolios**) and the figures. **⋯** at the right of the header holds **Database and people…** (when signed in), **Download backup** and, for owners, **⚠ Restore from backup (replaces all data)**. Signed out, **☁ Sign in** is on the yellow View only banner under the header. Unsaved changes show in the save bar at the bottom right (§1, Saving your work). The live NY
-Fed SOFR and forward-curve panel is at the top of the **Debt** tab; **Shift
-curve to live rate** there moves the whole curve so it starts at today's
-30-day average SOFR.
+**"Choose a portfolio" (1.2.0; your decision of 11/28).** Nine screens show
+one portfolio at a time: Asset Summary, Valuation, Portfolio Summary,
+Portfolio Return, Portfolio Debt, Distribution Analysis, Stress Testing,
+Benchmarking and Reports. With **All portfolios** chosen in a firm that has
+more than one portfolio, they show **Choose a portfolio** and a button for
+each portfolio, with no figures; they no longer pick a portfolio quietly.
+Choosing one sets Select Portfolio for the whole app. In a firm with one
+portfolio they show that portfolio. Home, Pipeline, Rent Delinquency,
+Documents and the other screens keep working with All portfolios.
+
+**Dollar amounts are typed with commas (1.2.0).** A dollar box shows
+7,200,000, not 7200000: the commas appear as you type and stay when you
+leave the box. You can paste "$7,200,000" or type "7.2M", "450k" or
+"(1,250)" for a negative. This covers the Asset inputs panel, the
+Underwriter, the rent roll's dollar cells, rate caps, portfolio terms and
+fund size, capital activity and capital projects, valuations, the sale and
+offer amounts in Dispositions and the planned call on the risk report.
+Percent, per-square-foot and count boxes are unchanged.
 
 **Where an asset's inputs are typed (phase O).** There is no left panel and
 no row of asset tabs any more. An asset's full-model inputs open in the
 **Asset inputs** panel, which slides over the page and closes with **Done**.
 It opens three ways:
-- **Setup & Maintenance → New asset** creates an asset and opens the panel;
+- **Setup & Maintenance → New asset** creates an asset and opens the panel.
+  Since 1.2.0 it starts empty: no name, price, size, unit count or closing
+  costs are filled in (it used to open with $9,000,000 and 60,000 SF), and
+  every result reads "—" until you enter them. The other assumptions (rent
+  growth, expenses, loan terms, hold period) keep their starting values;
 - **Setup & Maintenance → Edit asset…** opens the asset you pick;
 - **Edit inputs**, next to the **Asset** dropdown on the single-asset tabs,
   opens the asset on screen.
@@ -323,7 +365,9 @@ You switch assets with the **Asset** dropdown (below), not with tabs. An
 asset can't be deleted from the panel (to take one out of a portfolio, use
 Remove on the Portfolio Return tab, which keeps the deal).
 
-**Setup & Maintenance** is the last button on the Functions bar. Its row
+**Setup & Maintenance** is the gear at the right of the top bar (1.2.0; at
+the bottom of the phone menu). It is apart from the seven areas because it is
+used now and then, not at a step in an asset's life. Its row
 holds **New asset**, **New Portfolio Setup**, **Edit asset…** and **Edit
 Portfolio…** (each lists the assets or portfolios of the portfolio chosen in
 Select Portfolio), then shortcuts that open the tab where the work is done:
@@ -332,18 +376,21 @@ Plan), **Import marks** (Valuation), **Record capital activity** (Portfolio
 Return) and **New report** (Reports). Owners also see **Sample data (test)
 ▾** at the right of this row (see Sample portfolio below).
 
-**Functions** (the tab bar). One button per function area; choosing an area shows its tabs (11/24, §7.42). A number on an area or tab counts work in progress there (active pipeline deals, sales in progress, offers on them); the number on Rent Roll is the asset's units and on Portfolio Return the assets in view. On a phone the areas fold into one **☰ Menu** button. **Home**, in the header, returns to the Home page; with unsaved edits it asks first.
+**The areas (1.2.0).** One button per area in the top bar; choosing an area shows its tabs in a white row under the bar. The areas follow the life of an asset: buy it, manage it, manage the property, manage the portfolio, sell it. A number beside a tab says what it counts: "3 active" pipeline deals, sales "in progress", "offers" on them, the asset's "units" on Rent Roll and the "assets" in view on Portfolio Return. **Home**, in the bar, returns to the Home page; with unsaved edits it asks first.
 
-| Group | Tabs (left to right) | Coming later |
-|---|---|---|
-| **Acquisitions** | Pipeline · Underwriter · Portfolio Impact · Comps · Acquisition Documents | |
-| **Dispositions** | Disposition Candidates (1.1.5) · Sell/Hold Analysis · Assets for Sale · Offers · Track Record · Disposition Documents | |
-| **Asset Management** | Asset Summary · Asset Business Plan · Rent Roll · Leases · Tenant Credit · Active Leasing · Valuation · Debt · Cash Flow · Asset Return · Return Sensitivity | |
-| **Property Management** | Rent Delinquency · Property Taxes · Insurance · Property Condition · Service Contracts | |
-| **Portfolio Management** | Portfolio Summary (with Plan vs. actual) · Portfolio Return · Portfolio Debt · Distribution Analysis · Stress Testing · Benchmarking | |
-| **Finance** | GP Economics · Sponsor Economics (11/24; §7.55) · Firm Economics (1.1.9; §7.63) · GP Partners (1.1.10; §7.64) | |
-| **Research** | Market Data | |
-| **Library** | Documents · Reports | |
+| Area | Tabs (left to right) |
+|---|---|
+| **Acquisitions** | Pipeline · Underwriter · Portfolio Impact · Comps · Market Data (moved here in 1.2.0; the Research area is gone) · Acquisition Documents |
+| **Asset Management** | *Overview:* Asset Summary · Asset Business Plan. *Leasing:* Rent Roll · Leases · Tenant Credit · Active Leasing. *Financials:* Valuation · Debt · Cash Flow · Asset Return · Return Sensitivity |
+| **Property Management** | Rent Delinquency · Property Taxes · Insurance · Property Condition · Service Contracts |
+| **Portfolio Management** | Portfolio Summary (with Plan vs. actual) · Portfolio Return · Portfolio Debt · Distribution Analysis · Stress Testing · Benchmarking |
+| **Dispositions** | Disposition Candidates (1.1.5) · Sell/Hold Analysis · Assets for Sale · Offers · Track Record · Disposition Documents |
+| **Finance** | GP Economics · Sponsor Economics (11/24; §7.55) · Firm Economics (1.1.9; §7.63) · GP Partners (1.1.10; §7.64) |
+| **Library** | Documents · Reports |
+
+**Leaving with unsaved changes (1.2.0 wording).** The app's own box asks **Save your changes?** with three buttons: **Save and leave**, **Leave without saving** (drops only what hasn't been saved and reloads the saved data) and **Stay on this screen**. Closing the browser tab itself can only show the browser's own warning.
+
+**One look (1.2.0).** Text is never smaller than 12 points; page titles are one size; labels are in sentence case. Colour is kept for status (red past due or negative, amber due now or a warning, green in place) and for the one main action on a screen; types (Fund, Lease, Loan) are plain grey. Export buttons read **Export Excel** and **Export PDF**; add buttons read **Add** and the thing (Add lease, Add prospect). Negative amounts are in brackets, ($1,250).
 
 **Comps** (11/24; named Research until later on 11/24) holds two sections: the asset's **Acquisition Comps** (the Sales Comps tool, moved here from Asset
 Management) and its **Third-Party** research
@@ -366,7 +413,7 @@ Asset Summary, Valuation and Portfolio Return, in fund pickers (e.g. "Fund II ·
 Separate Account") and on the valuation and business plan PDF covers. Portfolio
 Return has an **All types** filter when there is more than one portfolio. The tag
 is a label only: every type uses the same fund model. The Change Log opens from the **Change log** button
-in the header, next to User manual.
+in the top bar, next to User manual.
 
 **Acquisitions**
 
@@ -555,7 +602,7 @@ Claude Code) built and maintains it, using the tools below.
 | Connector | What it was used for | Tools called |
 |---|---|---|
 | **GitHub** | Opening, updating and merging pull requests; checking the test runs and their logs; checking that a release was published. | `create_pull_request`, `update_pull_request`, `merge_pull_request`, `pull_request_read`, `list_pull_requests`, `actions_list`, `actions_run_trigger`, `get_job_logs`, `get_latest_release`, `get_release_by_tag`, `list_tags`, `add_reply_to_pull_request_comment` |
-| **Claude Code Remote** (cloud session tools) | Creating the cloud environment that allows `pensford.com` and `markets.newyorkfed.org`, watching pull requests, and scheduling check-ins. | `create_environment`, `get_environment`, `update_environment`, `create_session`, `create_trigger`, `get_trigger`, `list_triggers`, `update_trigger`, `delete_trigger`, `send_later`, `subscribe_pr_activity`, `unsubscribe_pr_activity`, `read_documentation`, `list_computer_folders`, `list_computer_folders`, `read_documentation` |
+| **Claude Code Remote** (cloud session tools) | Creating the cloud environment that allows `pensford.com` and `markets.newyorkfed.org`, watching pull requests, and scheduling check-ins. | `create_environment`, `get_environment`, `update_environment`, `create_session`, `create_trigger`, `get_trigger`, `list_triggers`, `update_trigger`, `delete_trigger`, `send_later`, `subscribe_pr_activity`, `unsubscribe_pr_activity`, `read_documentation`, `list_computer_folders` |
 | **Supabase** | Checking the database against `supabase/setup.sql`, running Supabase's security advisor (§12.5), and creating the first database workspace, "Model Fund I" (§12.9). Since 11/25 (user's choice; all data is test data): **reading** the live firm data to check features against it, and **writing** sample data only when the user asks, each write stamped "Claude (sample data, on request)", version-checked and logged in the audit log. New tables, types and policies stay in `supabase/*.sql` for the user to run. One exception, at the user's request (11/27, "shut the restriction off"): Claude put the two document read rules back as `deal_documents.sql` has them and removed two helper functions, after a draft of the 1.1.15 script had restricted them (§12.5). | `list_projects`, `list_tables`, `execute_sql`, `apply_migration`, `get_advisors` |
 | **Vercel** | Setting up hosting in 1.1.7: getting access to the team, checking the project's environment variable names (never their values) and checking that deployments were Ready. On 11/27, when a browser still showed 1.1.20 after 1.1.22 went out: checking that the 1.1.21 and 1.1.22 production builds were Ready and that `baywise.baysidecre.com` pointed at the 1.1.22 build (it did; the browser was showing a cached page). Read-only. | `authorize_team_access`, `filter_project_envs`, `list_deployments`, `list_aliases`, `search_vercel_documentation`, `get_project` (1.1.25: how to turn on Web Analytics; reading the project's settings) |
 | **OloLand** | Early in the project: listing deals and running a CRE debt-sizing check on the deal, to cross-check the loan sizing. | `list_deals`, `run_cre_debt_sizing` |
@@ -568,7 +615,7 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34, 1.1.35, 1.1.36 and 1.1.37; no new connector or skill was used in any of them,
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34, 1.1.35, 1.1.36, 1.1.37 and 1.2.0; no new connector or skill was used in any of them,
 and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table; for 1.1.33 the one change to your firm's live data is yours to run, at your request of 11/29: `supabase/model_fund_capital_activity.sql` clears the capital activity rows typed by hand on Model Fund I so the sample's own take their place) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
@@ -596,6 +643,17 @@ session record on 11/27.
 
 - **web-fetch** — used to read the Pensford pages while working out how to
   get the forward curve and cap prices.
+- **1.2.0** — no agent, skill or new connector. The session record shows five
+  connector calls, all for the pull request: GitHub `create_pull_request`,
+  `pull_request_read` and `update_pull_request`, and the cloud session's
+  `subscribe_pr_activity` and `send_later`. The
+  `update_pull_request` call was refused, because the GitHub connector was
+  switched off for the firm's account part-way through the session; the pull
+  request's title and description were then updated, and its test runs read,
+  with the `gh` command line instead, which is a built-in tool and not a
+  connector. The live database was not read or changed, and the release has
+  no database script. (Two tools were listed twice in the table above; the
+  repeats were removed.)
 - **general-purpose (1.1.36)** — three helper agents each corrected a set of
   browser test suites that had depended on the old save mode (eleven suites
   in all). They edited test files only, weakened no check, and reported one
@@ -716,7 +774,9 @@ underwriting-calculator/
 │   └── favicon.ico
 ├── components/               One file per tab or panel (React, client side)
 │   │  Header, Home and shared parts
-│   ├── Home.jsx              Home page (Actions Needed, Upcoming Events, Asset Watch List) and the Setup & Maintenance row
+│   ├── Home.jsx              Home page (the firm figures, Actions Needed, Upcoming Events, Asset Watch List) and the Setup & Maintenance row
+│   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
+│   ├── MoneyInput.jsx        The one box for a dollar amount: commas as you type (1.2.0)
 │   ├── CloudPanel.jsx        Database panel (sign in, password, Save now, people with access)
 │   ├── ChangeLog.jsx         Change log (Revert, Restore as of a date, Recently deleted)
 │   ├── AssetPicker.jsx       Asset dropdown above the single-asset tabs, with Edit inputs
@@ -813,6 +873,9 @@ underwriting-calculator/
 │   ├── stress.js             Stress Testing: applies the sliders to a deal's inputs
 │   ├── stressSigma.js        Stress tests in standard deviations, and the simulation
 │   ├── format.js             The one set of number and date formats for the screens (1.1.33)
+│   ├── moneyInput.js         Reading and showing a typed dollar amount: commas, 7.2M, (1,250) (1.2.0)
+│   ├── miniMarkdown.js       Reads the manual's text for the in-app manual (1.2.0)
+│   ├── tabs.js               The areas and tabs in order, Asset Management's groups, the one-portfolio screens
 │   ├── today.js              Today's date on the person's own clock
 │   ├── xlsx.js               Dependency-free .xlsx reader and writer
 │   │  Assets, leases and tenants
@@ -901,7 +964,7 @@ underwriting-calculator/
 │   ├── gpEconomicsPdf.js     GP Economics PDF
 │   ├── firmEconomics.js      Firm Economics: what the firm earns as GP and sponsor, counted once
 │   ├── gpPartners.js         Outside GP partners and their agreements
-│   ├── enterprise.js         Firm-wide header figures (AUM, SF, assets, tenants, occupancy)
+│   ├── enterprise.js         The firm figures on Home (AUM, SF, assets, tenants, occupancy)
 │   ├── home.js               Home page: actions, upcoming events, asset watch list
 │   ├── market.js             Market Data: submarket statistics by quarter, trends
 │   ├── marketPdf.js          Market Data PDF
@@ -967,7 +1030,7 @@ underwriting-calculator/
 │   ├── release_1_1_31.sql    1.1.31: confirmed-email invites; a firm can't be deleted; old save refused
 │   ├── model_fund_capital_activity.sql  One-off (11/29): clears hand-typed capital activity on Model Fund I
 │   └── release_1_1_34.sql    1.1.34: the database's own change-log line per save; a changed credit row re-checked
-├── scripts/                  Generators for the fictional sample material (run by hand; not part of the site)
+├── scripts/                  Generators for the fictional sample material (run by hand; not part of the site); `copy-manual.cjs` copies this manual into the site before each build (1.2.0)
 │   ├── sample-deal-docs/     export_fund.cjs (Model Fund I as the app builds it → fund.json), deal_docs.py,
 │   │                         disposition_docs.py, more_docs.cjs, asset_facts.cjs, pm_docs.cjs, research_docs.cjs,
 │   │                         gp_agreements.cjs, tenant_credit.cjs, tenant_screening.cjs, venture_docs.cjs (the
@@ -1010,6 +1073,7 @@ underwriting-calculator/
 │   │   ├── phaseO.e2e.cjs, portfolioSetup1129.e2e.cjs  New / Edit asset and portfolio
 │   │   ├── phaseQ.e2e.cjs, leaveDialog.e2e.cjs, revert.e2e.cjs  Saving, leaving with unsaved changes, revert
 │   │   ├── layout.e2e.cjs, review1131.e2e.cjs  Header and tabs; review fixes on the screens
+│   │   ├── design120.e2e.cjs  The design release: bar, menu, Home, Choose a portfolio, manual, dollar boxes, empty new asset, phone
 │   │   └── acq116, acqdocs, research, metrics1116, v11, ventures1126, credit118, facts1117, gpPartners,
 │   │       leasehist1124, leasetoday1125, moveout1127, tenantIns1129, capitalMix1130, pm1113  By release
 │   ├── regression/           regression.test.cjs: the nine sample deals' returns against expected.json
@@ -3422,25 +3486,37 @@ portfolio chosen in **Select Portfolio** (was Working on) (§7.40) and is comput
 loaded; the only thing it saves is which actions were marked done.
 
 **Getting around (user, 11/24).**
-- **Home** sits in the header next to the Baywise logo (the logo works too).
-  It always returns to Home. With unsaved edits it asks first (**Stay
-  here**, **Discard changes** or **Save and continue**); if the save doesn't
-  go through it asks before leaving. Changing tab or portfolio asks the same way (§2).
-- **Functions:** one button per function area (Acquisitions, Dispositions,
-  Asset Management, Property Management, Portfolio Management, Finance,
-  Research, Library), with a count badge where there's work (active pipeline
+- **Home** is the first button in the top bar (the logo works too).
+  It always returns to Home. With unsaved edits it asks first (**Save and
+  leave**, **Leave without saving** or **Stay on this screen**); if the save
+  doesn't go through it asks before leaving. Changing tab or portfolio asks the same way (§2).
+- **The areas (1.2.0):** one button per area in the bar (Acquisitions, Asset
+  Management, Property Management, Portfolio Management, Dispositions,
+  Finance, Library), with a count where there's work (active pipeline
   deals, sales in progress and offers on them). Choosing an area
-  shows its tabs on a second row; choosing it again closes it. The area of
-  the tab you're on opens by itself when a link on Home
-  takes you to one of its tabs.
-- **Setup & Maintenance**, the last button in Functions (1.1.1): opening it
+  shows its tabs in a white row under the bar; choosing it again closes it.
+  The area of the tab you're on opens by itself when a link on Home
+  takes you to one of its tabs. On a phone all of this is in the ☰ menu.
+- **Setup & Maintenance**, the gear at the right of the bar (1.2.0; an area
+  of its own since 1.1.1): opening it
   shows a row with New asset, New Portfolio Setup, Edit asset…, Edit Portfolio…, Upload
   rent roll, Upload Yardi actuals, Import marks, Record capital activity and
   New report. Choosing it again closes it; the page below stays on the tab
   you were on.
 - Download backup and Restore from backup are under **⋯** at the right of
-  the header. The owner-only **Sample data (test)** menu is at the right of
+  the bar. The owner-only **Sample data (test)** menu is at the right of
   the Setup & Maintenance row (since 1.1.11).
+
+**Home in 1.2.0 (the design release).** Under the title the line reads
+**Executive Dashboard** (your wording, 11/30), with the portfolio's name
+when one is chosen. Directly under the top bar and the picker, on Home only,
+is a greyed-out **Chat** box marked "Coming later in 1.2": a placeholder for
+the Chat that is the last part of 1.2. Nothing can be typed in it yet. Then
+the five firm figures as cards (§2). **Actions Needed** is in two short
+lists, **Past due** and **Due now**, ten rows each with **Show all**, and a
+third tab, **Upcoming**, that jumps to Upcoming Events below. Status is the
+only colour: red past due, amber due now, green completed, grey upcoming.
+Action types (Lease, Loan, Appraisal…) are plain grey.
 
 **Sections, top to bottom:**
 1. **Actions Needed:** urgent items: undated issues to fix now (a covenant
@@ -6611,6 +6687,7 @@ Every future release is checked against these:
 | **1.1.36** | The old one-file save mode removed from the app (no firm can reach it); the 49 browser test suites that ran on it moved to record-by-record saving, the way your firm saves; the asset on screen is remembered through a reload (it was not); the sample IC memo lists the capital projects (sample data version 19) | Released 11/30 |
 | **1.1.37** | **Rent Delinquency**, a new first tab of Property Management (your request, 11/30): every tenant past due, by age, by charge and by property manager, with a collection status, a next-step date and dated notes; the upload takes Yardi, MRI, AppFolio or any layout matched by hand, from the tab and from the Rent Roll; sample data version 20 | In review |
 | **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals . **1.1.37 is the last 1.1 release (your decision, 11/30)** | Done with 1.1.37 |
+| **1.2.0** | **The design release, part 1: the frame** (from the mockup you marked up on 11/30). One dark bar at the top; the areas in the order of an asset's life, with Asset Management in three groups and Market Data in Acquisitions; Home as the Executive Dashboard, with the firm figures and a Chat placeholder; "Choose a portfolio" on one-portfolio screens; commas in dollar amounts; an empty new asset; the manual inside the app; one type scale and palette. No calculation, database or sample data change. Part 2 (1.2.1) is the phone pass: sub-tabs, cards and tables | In review |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Planned |
@@ -6629,6 +6706,24 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.0
+
+The first part of the design release, built from the mockup you marked up on 11/30 (`docs/mockups/design_12_*`). It changes how the app looks and how you move around it. No calculation changes, no database change, no sample data change (sample data version stays 20).
+
+- **One dark bar at the top of every screen**, with the areas in it. The page now starts right under it: on a phone Home's title used to start 665 pixels down and now starts about 300 down; other screens started up to 2,274 down.
+- **The areas follow the life of an asset:** Home · Acquisitions · Asset Management · Property Management · Portfolio Management · Dispositions · Finance · Library. Asset Management's 11 tabs are in three groups (Overview, Leasing, Financials). Market Data moved into Acquisitions beside Comps, and the Research area is gone. Setup & Maintenance is a gear at the right of the bar (at the bottom of the phone menu).
+- **On a phone** the bar shows Baywise and ☰. The menu opens full height, each area opens to its tabs, and it closes when you pick one.
+- **Home reads "Executive Dashboard"** under its title, and has a greyed-out **Chat** placeholder under the bar (both your changes of 11/30). The five firm figures are cards on Home and no longer sit at the top of every screen. Actions Needed is two short lists, Past due and Due now.
+- **"Choose a portfolio."** With All portfolios chosen, the nine screens that show one portfolio ask which one and show no figures, in a firm with more than one portfolio (your decision of 11/28).
+- **Dollar amounts have commas as you type** (7,200,000). "7.2M", "450k" and "$7,200,000" are all read.
+- **New asset starts empty.** No made-up $9,000,000, 60,000 SF, unit count or closing costs; results read "—" until you enter them.
+- **The user manual opens inside the app**, by section, with a search box. It used to open a file on GitHub.
+- **Unsaved changes show in the bar**, with Save changes, so they are always in view and never cover a button. The box that asks before you leave reads Save and leave · Leave without saving · Stay on this screen.
+- **One look:** nothing smaller than 12-point text; one page title size; labels in sentence case; colour only for status and the main action; "Export Excel", "Export PDF" and "Add" and the thing on buttons; a number beside a tab says what it counts.
+- **Already in place, so not rebuilt:** the app has asked about unsaved changes in its own box since 1.1.12 (this release restyles it), and negatives have been in brackets since 1.1.33.
+- **Not in this version (1.2.1, the phone pass):** Portfolio Return and the Asset Business Plan in sub-tabs; wide tables in a scroll box with a count of the columns off-screen; lists as cards on a phone. Five screens are still wider than a phone: Portfolio Return, Stress Testing, Benchmarking, Reports and Distribution Analysis. The shared buttons, colours and boxes are used in the frame, Home and the screens named above; the other screens are converted with the phone pass.
+- **Tests:** 41 new checks of the menu order, the dollar box, the empty new asset and the manual's reader, and 65 in the browser on a computer and at phone width. 29 of the existing browser suites named the old layout (the area order, the firm figures in the header, one list of actions, plain numbers in dollar boxes, the old button wording) and were updated to the new one; no check was removed, and the tests that open a one-portfolio screen now answer "Choose a portfolio" first.
 
 ### What's in 1.1.37
 

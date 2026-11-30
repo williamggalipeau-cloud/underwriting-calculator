@@ -44,11 +44,12 @@ const KIND = {
 };
 // The asset has its own column: drop "(Asset)" / ", Asset)" from the text.
 const shortText = (a) => (a.asset ? a.text.replace(` (${a.asset})`, "").replace(`, ${a.asset})`, ")") : a.text);
-const STATUS_CLS = { "Past Due": "bg-red-50 text-red-700", "Due now": "bg-gray-900 text-white", Completed: "bg-emerald-50 text-emerald-700", Upcoming: "bg-gray-100 text-gray-600" };
-const Status = ({ s }) => <span className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold ${STATUS_CLS[s] ?? ""}`} data-testid="status">{s}</span>;
-const Kind = ({ k }) => <span className={`inline-block w-24 shrink-0 rounded px-1.5 py-0.5 text-center text-[10px] font-semibold ${KIND[k]?.[1] ?? ""}`}>{KIND[k]?.[0] ?? k}</span>;
+// 1.2.0 (the design release): colour only for status. Red past due, amber due now, grey upcoming ("Due now" was solid black, the loudest); action types are plain grey.
+const STATUS_CLS = { "Past Due": "bg-neg-soft text-neg", "Due now": "bg-warn-soft text-warn", Completed: "bg-pos-soft text-pos", Upcoming: "bg-gray-100 text-gray-600" };
+const Status = ({ s }) => <span className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-semibold ${STATUS_CLS[s] ?? ""}`} data-testid="status">{s}</span>;
+const Kind = ({ k }) => <span className="inline-block w-28 shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-center text-xs font-medium text-gray-600" data-testid="kind">{KIND[k]?.[0] ?? k}</span>;
 const Owner = ({ o }) => (o ? <span>{o}</span> : <span className="text-gray-500" title="Set the asset manager on the asset (Edit asset) or the portfolio manager on the portfolio (Edit Portfolio)">Unassigned</span>);
-const TH = "px-2 py-1.5 text-left text-[11px] font-semibold text-gray-600"; // 1.1.11: title case, like every other table
+const TH = "px-2 py-1.5 text-left text-xs font-semibold text-gray-600"; // 1.1.11: title case, like every other table
 const Head = () => (
   <thead className="border-b border-gray-200 bg-gray-50">
     <tr>
@@ -68,7 +69,7 @@ const StatusCell = ({ a, onMarkDone }) => {
   const open = a.date && a.days < 0 ? "Past Due" : a.days != null && a.days > 30 ? "Upcoming" : "Due now";
   const cur = a.done ? "Completed" : a.status;
   return (
-    <select aria-label={`Status: ${a.text}`} data-testid="status" value={cur} onChange={(e) => (e.target.value === "Completed" ? onMarkDone(a) : a.done && onMarkDone(a, true))} className={`rounded border-0 px-1.5 py-0.5 text-[10px] font-semibold ${STATUS_CLS[cur] ?? ""}`}>
+    <select aria-label={`Status: ${a.text}`} data-testid="status" value={cur} onChange={(e) => (e.target.value === "Completed" ? onMarkDone(a) : a.done && onMarkDone(a, true))} className={`rounded border-0 px-1.5 py-0.5 text-xs font-semibold ${STATUS_CLS[cur] ?? ""}`}>
       <option value={a.done ? open : cur}>{a.done ? open : cur}</option>
       <option value="Completed">Completed</option>
     </select>
@@ -76,7 +77,7 @@ const StatusCell = ({ a, onMarkDone }) => {
 };
 const monthLabel = (iso) => new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
-export default function Home({ deals = [], funds = {}, valuations = {}, curve, scopeName = "", tabLabels = {}, onOpenTab, onOpenDeal, actions = [], pipeline = [], workspaceId = null, done = {}, onMarkDone = null }) {
+export default function Home({ figures = [], deals = [], funds = {}, valuations = {}, curve, scopeName = "", tabLabels = {}, onOpenTab, onOpenDeal, actions = [], pipeline = [], workspaceId = null, done = {}, onMarkDone = null }) {
   const todayISO = todayLocalISO();
   // Lease abstracts (critical dates) when signed in to the firm's workspace.
   const [leases, setLeases] = useState(null);
@@ -113,7 +114,13 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
   const [allWatch, setAllWatch] = useState(false);
   const open = (a) => (a.dealId && onOpenDeal ? onOpenDeal(a.dealId, a.tab) : onOpenTab?.(a.tab));
   const [allAtt, setAllAtt] = useState(false);
-  const shown = allAtt ? attention : attention.slice(0, 12);
+  // 1.2.0: Actions Needed in two short lists (ten rows each) instead of one long one; "Upcoming" jumps to Upcoming Events.
+  const isPast = (a) => a.days != null && a.days < 0;
+  const pastDue = attention.filter(isPast), dueNow = attention.filter((a) => !isPast(a));
+  const [attTabRaw, setAttTab] = useState(null);
+  const attTab = attTabRaw === "past" && pastDue.length ? "past" : attTabRaw === "due" && dueNow.length ? "due" : pastDue.length ? "past" : "due";
+  const attList = attTab === "past" ? pastDue : dueNow;
+  const shown = allAtt ? attList : attList.slice(0, 10);
   // Day counts and dates change daily, but the page is pre-rendered when the
   // site is built: render them only in the browser, so the pre-rendered HTML
   // never disagrees with today's (no hydration mismatch).
@@ -124,15 +131,36 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
   return (
     <div className="space-y-5 text-gray-900" data-testid="home">
       <div>
-        <h2 className="text-lg font-bold">Home</h2>{/* 1.1.11 (UI review): one name, matching the Home button */}
-        <p className="text-xs text-gray-600">{scopeName ? `${scopeName}: ` : "All portfolios: "}what needs doing now, what&apos;s coming up and the assets on watch.</p>
+        <h2 className="text-[22px] leading-7 font-semibold">Home</h2>{/* 1.1.11 (UI review): one name, matching the Home button */}
+        <p className="text-sm text-gray-600" data-testid="home-lede">Executive Dashboard{scopeName ? <span className="text-gray-500"> · {scopeName}</span> : null}</p>{/* user, 11/30 */}
       </div>
+
+      {/* 1.2.0: the firm figures live here only (they were chips at the top of every screen). Each opens where it comes from. */}
+      {figures.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" data-testid="firm-figures">
+          {figures.map((f) => (
+            <button type="button" key={f.key} onClick={f.onOpen} title={f.title} data-testid="firm-figure" className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-left hover:border-blue-300">
+              <span className="block text-xs text-gray-600">{f.label}</span>
+              <span className="block text-[22px] font-semibold leading-7 tabular-nums text-gray-900">{f.value}</span>
+              {f.sub ? <span className="block text-xs text-gray-500">{f.sub}</span> : null}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* 1. Actions Needed (was "Today · needs attention"; user, 11/24) */}
       <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid="attention">
-        <h3 className="mb-0.5 text-sm font-semibold">Actions Needed {attention.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-[11px] text-gray-700">{attention.length}</span>}{attention.length > 0 && <span className="ml-1 text-xs font-normal text-gray-600" data-testid="attention-counts">· {attention.filter((a) => a.days != null && a.days < 0).length} past due · {attention.filter((a) => !(a.days != null && a.days < 0)).length} due now</span>}</h3>
+        <h3 className="mb-0.5 text-sm font-semibold">Actions Needed {attention.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-xs text-gray-700">{attention.length}</span>}{attention.length > 0 && <span className="ml-1 text-xs font-normal text-gray-600" data-testid="attention-counts">· {attention.filter((a) => a.days != null && a.days < 0).length} past due · {attention.filter((a) => !(a.days != null && a.days < 0)).length} due now</span>}</h3>
         {/* 1.1.11 (UI review): red only on the status chip; the rules behind ⓘ. */}
         <InfoNote short="What needs doing now, most urgent first." testId="attention-info">Past Due = after its date; Due now = within {ac.urgentDays} days, or an issue to fix now. Items roll on as they come due and leave once done{onMarkDone ? " (set Status to Completed)" : ""} or once the data shows them handled. Details opens the item where it&apos;s handled.</InfoNote>
+        {attention.length > 0 && (
+          <div className="mb-2 flex border-b border-gray-200" role="tablist" aria-label="Actions needed" data-testid="attention-tabs">
+            {[["past", "Past due", pastDue.length], ["due", "Due now", dueNow.length]].map(([k, label, n]) => (
+              <button key={k} type="button" role="tab" aria-selected={attTab === k} disabled={!n} onClick={() => { setAttTab(k); setAllAtt(false); }} data-testid={`attention-tab-${k}`} className={`-mb-px flex-1 whitespace-nowrap border-b-2 px-2 py-2 text-[13px] font-medium disabled:opacity-50 sm:flex-none sm:px-4 ${attTab === k ? "border-primary text-primary" : "border-transparent text-gray-600 hover:text-gray-900"}`}>{label} {n}</button>
+            ))}
+            <button type="button" role="tab" aria-selected="false" onClick={() => document.querySelector('[data-testid="calendar"]')?.scrollIntoView({ behavior: "smooth", block: "start" })} data-testid="attention-tab-upcoming" title="Jump to Upcoming Events, below" className="-mb-px flex-1 whitespace-nowrap border-b-2 border-transparent px-2 py-2 text-[13px] font-medium text-gray-600 hover:text-gray-900 sm:flex-none sm:px-4">Upcoming {calItems.length}</button>
+          </div>
+        )}
         {attention.length === 0 ? (
           <p className="text-xs text-gray-500">Nothing urgent: nothing overdue or due in the next {ac.urgentDays} days, no covenant breaches, immediate repairs, missing marks, rent 60+ days late or budgets in the red.</p>
         ) : (
@@ -145,12 +173,12 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
                   return (
                     <tr key={`${a.kind}-${a.dealId ?? ""}-${i}`} data-testid="action-row" data-phone-more={!allAtt && i >= 5 ? "true" : undefined} className="align-top">
                       <td className="px-2 py-1.5 font-medium" data-testid="cell-asset">{a.asset || "—"}</td>
-                      <td className="whitespace-nowrap px-2 py-1.5 tabular-nums text-gray-900">{a.date ? <>{usDate(a.date)}<span className="block text-[10px] text-gray-500">{od ? `${-a.days} d ago` : `${a.days} d`}</span></> : <span className="text-gray-500">Now</span>}</td>
+                      <td className="whitespace-nowrap px-2 py-1.5 tabular-nums text-gray-900">{a.date ? <>{usDate(a.date)}<span className="block text-xs text-gray-500">{od ? `${-a.days} d ago` : `${a.days} d`}</span></> : <span className="text-gray-500">Now</span>}</td>
                       <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={od ? "font-medium text-gray-900" : "text-gray-900"} data-overdue={od ? "yes" : "no"}>{shortText(a)}</span></div></td>
                       <td className="whitespace-nowrap px-2 py-1.5" data-testid="cell-owner"><Owner o={a.owner} /></td>
                       <td className="px-2 py-1.5"><StatusCell a={a} onMarkDone={onMarkDone} /></td>
                       <td className="whitespace-nowrap px-2 py-1.5 text-right">
-                        <button type="button" aria-label={`Open ${tabLabels[a.tab] ?? a.tab}: ${a.text}`} onClick={() => open(a)} className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-[11px] text-blue-700 hover:bg-blue-50">{tabLabels[a.tab] ?? "Open"} →</button>
+                        <button type="button" aria-label={`Open ${tabLabels[a.tab] ?? a.tab}: ${a.text}`} onClick={() => open(a)} className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-xs text-blue-700 hover:bg-blue-50">{tabLabels[a.tab] ?? "Open"} →</button>
                       </td>
                     </tr>
                   );
@@ -159,14 +187,14 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
             </table>
           </div>
         )}
-        {attention.length > 5 && <button type="button" onClick={() => setAllAtt(!allAtt)} className={`mt-1 text-[11px] text-blue-700 hover:underline ${attention.length <= 12 && !allAtt ? "sm:hidden" : ""}`}>{allAtt ? "Show fewer" : `Show all ${attention.length}`}</button>}
+        {attList.length > 5 && <button type="button" onClick={() => setAllAtt(!allAtt)} className={`mt-1 text-xs text-blue-700 hover:underline ${attList.length <= 10 && !allAtt ? "sm:hidden" : ""}`}>{allAtt ? "Show fewer" : `Show all ${attList.length}`}</button>}
       </section>
 
       {/* 1b. Upcoming Events (was Calendar): critical action and milestone dates, a year back to a year ahead (user, 11/24) */}
       <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid="calendar">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="mb-0.5 text-sm font-semibold">Upcoming Events {calItems.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-[11px] text-gray-700">{calItems.length}</span>}</h3>
-          {pastItems.length > 0 && <button type="button" onClick={() => setShowPast(!showPast)} className="text-[11px] text-blue-700 hover:underline">{showPast ? "Hide the past 12 months" : `Show the past 12 months (${pastItems.length})`}</button>}
+          <h3 className="mb-0.5 text-sm font-semibold">Upcoming Events {calItems.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-xs text-gray-700">{calItems.length}</span>}</h3>
+          {pastItems.length > 0 && <button type="button" onClick={() => setShowPast(!showPast)} className="text-xs text-blue-700 hover:underline">{showPast ? "Hide the past 12 months" : `Show the past 12 months (${pastItems.length})`}</button>}
         </div>
         <InfoNote short="Critical dates in the next three months: the first month open, the others one click away." testId="events-info">Show all: a year ahead; the past 12 months on request. Covers leases (rent roll and abstracts{workspaceId ? "" : ", when signed in"}), debt (maturities, caps, extension notices, covenant tests and lender reporting), appraisals, property management, construction, business plan milestones, purchase and sale contracts, fund dates and legal entities\u2019 annual reports. Status: Past Due, Due now (within {ac.urgentDays} days), Upcoming, or Completed (in gray). Owner: the asset&apos;s asset manager or the fund&apos;s portfolio manager, unless the item names one.</InfoNote>
         {calItems.length === 0 && !(yearItems.length > calItems.length) ? <p className="text-xs text-gray-500">Nothing scheduled in the next 12 months.</p> : (
@@ -178,19 +206,19 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
                   const closed = isClosed(mo);
                   return (
                   <tbody key={mo} data-testid="calendar-month" data-open={closed ? "false" : "true"} data-phone-more={!phoneAllCal && !closed && calIndex.get(xs[0]) >= 5 ? "true" : undefined} className="divide-y divide-gray-100">
-                    <tr><td colSpan={6} className="px-2 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{monthLabel(mo)}{collapsible && mi > 0 && <span className="ml-1 font-normal normal-case tracking-normal">· {xs.length} {xs.length === 1 ? "event" : "events"}</span>}</td></tr>
-                    {collapsible && mi > 0 && <tr><td colSpan={6} className="px-2 pb-1.5"><button type="button" aria-expanded={!closed} onClick={() => toggleMonth(mo)} className="text-[11px] text-blue-700 hover:underline" data-testid="calendar-month-toggle">{closed ? `Show ${monthLabel(mo)} (${xs.length})` : `Hide ${monthLabel(mo)}`}</button></td></tr>}
+                    <tr><td colSpan={6} className="px-2 pb-0.5 pt-2 text-xs font-semibold text-gray-500">{monthLabel(mo)}{collapsible && mi > 0 && <span className="ml-1 font-normal normal-case tracking-normal">· {xs.length} {xs.length === 1 ? "event" : "events"}</span>}</td></tr>
+                    {collapsible && mi > 0 && <tr><td colSpan={6} className="px-2 pb-1.5"><button type="button" aria-expanded={!closed} onClick={() => toggleMonth(mo)} className="text-xs text-blue-700 hover:underline" data-testid="calendar-month-toggle">{closed ? `Show ${monthLabel(mo)} (${xs.length})` : `Hide ${monthLabel(mo)}`}</button></td></tr>}
                     {!closed && xs.map((a, i) => {
                       const cls = a.state === "overdue" ? "font-medium text-gray-900" : a.state === "done" || a.state === "past" ? "text-gray-500" : "text-gray-900";
                       return (
                         <tr key={`${a.key}-${i}`} data-testid="calendar-item" data-state={a.state} data-days={a.days} data-phone-more={!phoneAllCal && calIndex.get(a) >= 5 ? "true" : undefined} className="align-top">
                           <td className={`px-2 py-1.5 font-medium ${a.state === "done" || a.state === "past" ? "text-gray-500" : ""}`} data-testid="cell-asset">{a.asset || "—"}</td>
-                          <td className={`whitespace-nowrap px-2 py-1.5 tabular-nums ${cls}`}>{usDate(a.date)}<span className="block text-[10px] text-gray-500">{a.days < 0 ? `${-a.days} d ago` : `${a.days} d`}</span></td>
+                          <td className={`whitespace-nowrap px-2 py-1.5 tabular-nums ${cls}`}>{usDate(a.date)}<span className="block text-xs text-gray-500">{a.days < 0 ? `${-a.days} d ago` : `${a.days} d`}</span></td>
                           <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={cls}>{shortText(a)}{a.state === "done" && a.done && <span className="ml-1 text-emerald-700">✓ done {usDate(String(a.done.at).slice(0, 10))}{a.done.by ? ` by ${a.done.by}` : ""}</span>}</span></div></td>
                           <td className="whitespace-nowrap px-2 py-1.5" data-testid="cell-owner"><Owner o={a.owner} /></td>
                           <td className="px-2 py-1.5"><StatusCell a={a} onMarkDone={onMarkDone} /></td>
                           <td className="whitespace-nowrap px-2 py-1.5 text-right">
-                            <button type="button" aria-label={`Open ${tabLabels[a.tab] ?? a.tab}: ${a.text}`} onClick={() => open(a)} className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-[11px] text-blue-700 hover:bg-blue-50">{tabLabels[a.tab] ?? "Open"} →</button>
+                            <button type="button" aria-label={`Open ${tabLabels[a.tab] ?? a.tab}: ${a.text}`} onClick={() => open(a)} className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-xs text-blue-700 hover:bg-blue-50">{tabLabels[a.tab] ?? "Open"} →</button>
                           </td>
                         </tr>
                       );
@@ -200,8 +228,8 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
                 })}
               </table>
             </div>
-            {listed.length > 5 && <button type="button" onClick={() => setPhoneAllCal(!phoneAllCal)} className="mr-3 text-[11px] text-blue-700 hover:underline sm:hidden" data-testid="calendar-phone-more">{phoneAllCal ? "Show fewer" : `Show all ${listed.length}`}</button>}{/* 1.1.31: a phone shows the first 5 */}
-            {(allCal || yearItems.length > calItems.length) && <button type="button" onClick={() => setAllCal(!allCal)} className="text-[11px] text-blue-700 hover:underline">{allCal ? "Show the next three months only" : `Show all ${yearItems.length}, a year out (${yearItems.length - calItems.length} more)`}</button>}
+            {listed.length > 5 && <button type="button" onClick={() => setPhoneAllCal(!phoneAllCal)} className="mr-3 text-xs text-blue-700 hover:underline sm:hidden" data-testid="calendar-phone-more">{phoneAllCal ? "Show fewer" : `Show all ${listed.length}`}</button>}{/* 1.1.31: a phone shows the first 5 */}
+            {(allCal || yearItems.length > calItems.length) && <button type="button" onClick={() => setAllCal(!allCal)} className="text-xs text-blue-700 hover:underline">{allCal ? "Show the next three months only" : `Show all ${yearItems.length}, a year out (${yearItems.length - calItems.length} more)`}</button>}
           </div>
         )}
       </section>
@@ -209,7 +237,7 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
       {/* 2. Asset Watch List (user, 11/24): plan performance only. NOI or IRR
           under plan: up to 10% under is Off Plan, more than 10% At Risk. */}
       <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid="assets-watch">
-        <h3 className="mb-0.5 text-sm font-semibold">Asset Watch List {watch.assets.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-[11px] text-gray-700">{watch.assets.length}</span>}</h3>
+        <h3 className="mb-0.5 text-sm font-semibold">Asset Watch List {watch.assets.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-xs text-gray-700">{watch.assets.length}</span>}</h3>
         <InfoNote short="Assets running under their business plan." testId="watch-info">Measured on NOI (year to date vs. the plan) or IRR (at the {usDate(watch.irrAsOf)} mark vs. the underwritten IRR, once held a year). At Risk: more than {watch.atRiskPct}% under; Off Plan: up to {watch.atRiskPct}% under.</InfoNote>
         {watch.assets.length === 0 ? (
           <p className="text-xs text-gray-600" data-testid="watch-empty">No assets under plan on NOI or IRR. An asset is measured once it has a business plan with actuals or a valuation.{onOpenTab && <> <button type="button" onClick={() => onOpenTab("plan")} className="font-medium text-blue-700 hover:underline">Open Asset Business Plan →</button></>}</p>
@@ -232,20 +260,20 @@ export default function Home({ deals = [], funds = {}, valuations = {}, curve, s
                 <tbody className="divide-y divide-gray-100">
                   {(allWatch ? watch.assets : watch.assets.slice(0, 8)).map((w) => (
                     <tr key={w.id} data-testid="watch-asset" className="align-top">
-                      <td className="px-2 py-1.5 font-medium" data-testid="cell-asset">{w.name}<span className="block text-[10px] font-normal text-gray-500">{w.fund}</span></td>
+                      <td className="px-2 py-1.5 font-medium" data-testid="cell-asset">{w.name}<span className="block text-xs font-normal text-gray-500">{w.fund}</span></td>
                       <td className="whitespace-nowrap px-2 py-1.5" data-testid="cell-owner"><Owner o={w.owner} /></td>
-                      <td className="px-2 py-1.5"><span data-testid="plan-status" className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold ${w.status === "At Risk" ? "bg-red-600 text-white" : "bg-amber-100 text-amber-800"}`}>{w.status}</span></td>
-                      <td className={`whitespace-nowrap px-2 py-1.5 text-right tabular-nums ${w.noi?.pct < 0 ? "text-red-700" : ""}`}>{w.noi ? <>{w.noi.pct.toFixed(1)}%<span className="block text-[10px] text-gray-500">${Math.round(w.noi.actual / 1000).toLocaleString("en-US")}K vs ${Math.round(w.noi.plan / 1000).toLocaleString("en-US")}K · {w.noi.months} mo</span></> : <span className="text-gray-500">—</span>}</td>
-                      <td className={`whitespace-nowrap px-2 py-1.5 text-right tabular-nums ${w.irr?.pct < 0 ? "text-red-700" : ""}`}>{w.irr ? <>{w.irr.actual.toFixed(1)}%<span className="block text-[10px] text-gray-500">vs {w.irr.plan.toFixed(1)}% plan</span></> : <span className="text-gray-500">—</span>}</td>
+                      <td className="px-2 py-1.5"><span data-testid="plan-status" className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-semibold ${w.status === "At Risk" ? "bg-red-600 text-white" : "bg-amber-100 text-amber-800"}`}>{w.status}</span></td>
+                      <td className={`whitespace-nowrap px-2 py-1.5 text-right tabular-nums ${w.noi?.pct < 0 ? "text-red-700" : ""}`}>{w.noi ? <>{w.noi.pct.toFixed(1)}%<span className="block text-xs text-gray-500">${Math.round(w.noi.actual / 1000).toLocaleString("en-US")}K vs ${Math.round(w.noi.plan / 1000).toLocaleString("en-US")}K · {w.noi.months} mo</span></> : <span className="text-gray-500">—</span>}</td>
+                      <td className={`whitespace-nowrap px-2 py-1.5 text-right tabular-nums ${w.irr?.pct < 0 ? "text-red-700" : ""}`}>{w.irr ? <>{w.irr.actual.toFixed(1)}%<span className="block text-xs text-gray-500">vs {w.irr.plan.toFixed(1)}% plan</span></> : <span className="text-gray-500">—</span>}</td>
                       <td className="px-2 py-1.5 text-gray-700">{w.goals.length ? w.goals.join(" · ") : <span className="text-gray-500">None</span>}</td>
-                      <td className="px-2 py-1.5">{w.next ? <>{usDate(w.next.date)}<span className="block text-[10px] text-gray-500">{shortText({ ...w.next, asset: w.name })}</span></> : <span className="text-gray-500">—</span>}</td>
-                      <td className="whitespace-nowrap px-2 py-1.5 text-right">{onOpenDeal && <button type="button" aria-label={`Open ${w.name}`} onClick={() => onOpenDeal(w.id, "plan")} className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-[11px] text-blue-700 hover:bg-blue-50">{tabLabels.plan ?? "Open"} →</button>}</td>
+                      <td className="px-2 py-1.5">{w.next ? <>{usDate(w.next.date)}<span className="block text-xs text-gray-500">{shortText({ ...w.next, asset: w.name })}</span></> : <span className="text-gray-500">—</span>}</td>
+                      <td className="whitespace-nowrap px-2 py-1.5 text-right">{onOpenDeal && <button type="button" aria-label={`Open ${w.name}`} onClick={() => onOpenDeal(w.id, "plan")} className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-xs text-blue-700 hover:bg-blue-50">{tabLabels.plan ?? "Open"} →</button>}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            {watch.assets.length > 8 && <button type="button" onClick={() => setAllWatch(!allWatch)} className="mt-1 text-[11px] text-blue-700 hover:underline">{allWatch ? "Show fewer" : `Show all ${watch.assets.length}`}</button>}
+            {watch.assets.length > 8 && <button type="button" onClick={() => setAllWatch(!allWatch)} className="mt-1 text-xs text-blue-700 hover:underline">{allWatch ? "Show fewer" : `Show all ${watch.assets.length}`}</button>}
           </>
         )}
       </section>

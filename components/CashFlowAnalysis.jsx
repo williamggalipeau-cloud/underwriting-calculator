@@ -268,7 +268,7 @@ export default function CashFlowAnalysis({ inputs, results }) {
           const total = items.reduce((a, b) => a + b.value, 0);
           return (
             <div key={title} className="rounded-xl border border-gray-200 overflow-hidden">
-              <p className="px-4 py-2 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wide">{title}</p>
+              <p className="px-4 py-2 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600">{title}</p>
               <table className="w-full text-sm tabular-nums">
                 <tbody>
                   {items.map((it) => (

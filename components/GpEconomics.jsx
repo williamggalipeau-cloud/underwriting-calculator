@@ -30,7 +30,7 @@ function Card({ label, value, sub, testId, tone = "" }) {
     <div className={`rounded-xl border px-4 py-3 ${c}`} data-testid={testId}>
       <p className="text-xs text-gray-500">{label}</p>
       <p className="text-lg font-bold tabular-nums text-gray-900">{value}</p>
-      {sub && <p className="text-[11px] text-gray-500">{sub}</p>}
+      {sub && <p className="text-xs text-gray-500">{sub}</p>}
     </div>
   );
 }
@@ -46,8 +46,8 @@ function T({ head, rows, right = [], testId, foot, dim = [] }) {
   );
 }
 const Who = ({ party, role }) => (party.who === "firm"
-  ? <span className="rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-px text-[10px] font-semibold text-emerald-700">This firm</span>
-  : <span className="rounded-full border border-orange-200 bg-orange-50 px-1.5 py-px text-[10px] font-semibold text-orange-700">{party.name || (role === "gp" ? "External GP" : "External operator")}</span>);
+  ? <span className="rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-px text-xs font-semibold text-emerald-700">This firm</span>
+  : <span className="rounded-full border border-orange-200 bg-orange-50 px-1.5 py-px text-xs font-semibold text-orange-700">{party.name || (role === "gp" ? "External GP" : "External operator")}</span>);
 
 export default function GpEconomics({ deals = [], funds = {}, curve, scopeName = "", role = "gp" }) {
   const isGp = role === "gp";
@@ -85,15 +85,15 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
     <section className="space-y-4" data-testid={slug}>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">{name} <span className="text-sm font-normal text-gray-500">· {title}</span></h2>
+          <h2 className="text-[22px] leading-7 font-semibold text-gray-900">{name} <span className="text-sm font-normal text-gray-500">· {title}</span></h2>
           <p className="text-xs text-gray-500">{isGp
             ? "The GP side (capital partners): its return on invested capital and its share of the promote, plus any fee the portfolio's setup pays to the GP. Shown in total, then split by GP party. Capital gains, counted in the year each asset is sold."
             : "The sponsor / operator: the fees it earns for managing the assets (outsourced property or construction management is nobody's revenue) and its share of the promote."} Each portfolio&apos;s parties, fees and promote split are set on its terms (Edit Portfolio → step 2, Parties and economics). Internal.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <select aria-label="Fund type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5"><option value="">All portfolio types</option>{FUND_TYPES.map((x) => <option key={x} value={x}>{x}</option>)}</select>
-          <button type="button" onClick={async () => downloadBlob(await writeXlsx(partyXlsx(role, firm, { title }), { sheetName: name, title: `Baywise · ${title} ${name} (internal)` }), `${slug}-${todayISO}.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Excel</button>
-          <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white text-gray-700`}>PDF</button>
+          <button type="button" onClick={async () => downloadBlob(await writeXlsx(partyXlsx(role, firm, { title }), { sheetName: name, title: `Baywise · ${title} ${name} (internal)` }), `${slug}-${todayISO}.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
+          <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export PDF</button>
         </div>
       </div>
       <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Internal: not for distribution. {isGp ? "No fee income here unless a fee is paid to the GP; the sponsor's fees are on Sponsor Economics." : "Fee income is kept apart from capital gains (the promote share)."}</p>
@@ -127,10 +127,10 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
           <T testId="gp-by-party" right={[1, 2, 3, 4, 5, 6]} head={["GP party", "Portfolios", "GP equity (capital share)", "Co-invest profit", "Promote share", "Total", "Return on invested capital"]}
             rows={firm.byParty.map((g) => [g.who === "firm" ? <b key="n">This firm</b> : g.label, g.portfolios, fmtM(g.equity), fmtM(g.coinvest), fmtM(g.promote), fmtM(g.total), pct(g.roe, 0)])}
             foot={["Total GP economics", firm.count, fmtM(t.equity), fmtM(t.coinvest), fmtM(t.promote), fmtM(t.total), pct(t.roe, 0)]} />
-          <p className="text-[11px] text-gray-500">Each GP party&apos;s co-invest follows its share of the GP capital; its promote follows its share of the promote (the GP earns no fees), as set on each portfolio&apos;s terms. This firm&apos;s share: {fmtM(t.firmShare)}.</p>
+          <p className="text-xs text-gray-500">Each GP party&apos;s co-invest follows its share of the GP capital; its promote follows its share of the promote (the GP earns no fees), as set on each portfolio&apos;s terms. This firm&apos;s share: {fmtM(t.firmShare)}.</p>
         </div>
       )}
-      {both && <p className="text-[11px] text-gray-500" data-testid="firm-both-total">Where this firm is both GP and sponsor, the two tabs add up to its total: {fmtM(t.total + other.totals.total)} ({isGp ? `GP ${fmtM(t.total)} + sponsor ${fmtM(other.totals.total)}` : `sponsor ${fmtM(t.total)} + GP ${fmtM(other.totals.total)}`}).</p>}
+      {both && <p className="text-xs text-gray-500" data-testid="firm-both-total">Where this firm is both GP and sponsor, the two tabs add up to its total: {fmtM(t.total + other.totals.total)} ({isGp ? `GP ${fmtM(t.total)} + sponsor ${fmtM(other.totals.total)}` : `sponsor ${fmtM(t.total)} + GP ${fmtM(other.totals.total)}`}).</p>}
 
       <div role="tablist" aria-label={`${name} view`} className="flex w-fit gap-1 rounded-lg bg-gray-100 p-1">{tab("consolidated", "Consolidated")}{tab("firm", "By year")}{tab("fund", "By portfolio")}{tab("asset", "By asset")}</div>
 
@@ -144,7 +144,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
             <T testId="gp-by-type" right={[1, 2, 3, 4, 5, 6, 7, 8]} head={["Portfolio type", "Portfolios", "Fee income", "Promote share", "Total sponsor economics", "Committed capital", "Revenue Yield", "Per year", "To date"]}
               rows={firm.byType.map((b) => [<FundTypeBadge key="b" type={b.type} />, b.portfolios, fmtM(b.fees), fmtM(b.promote), fmtM(b.total), fmtC(b.revenueYield), pct(b.revenueYield?.pct, 2), pct(b.revenueYield?.perYearPct, 2), pct(b.revenueYield?.toDatePct, 2)])}
               foot={["All portfolios", firm.count, fmtM(t.fees), fmtM(t.promote), fmtM(t.total), fmtC(t.revenueYield), pct(t.revenueYield?.pct, 2), pct(t.revenueYield?.perYearPct, 2), pct(t.revenueYield?.toDatePct, 2)]} />
-            <p className="text-[11px] text-gray-500" data-testid="gp-ry-note">Revenue Yield = the sponsor&apos;s fees (never promote, co-invest profit or outsourced fees) over the portfolio&apos;s life ÷ committed capital. <b>Per year</b> divides by the life in years (first acquisition to last projected sale). <b>To date</b> uses fees earned through today. Each portfolio measures against LP + GP or LP-only commitments as its LPA, JVA or SMA says (or as set on its terms; LP + GP by default).{t.revenueYield?.anyFallback ? " *No commitments entered: total equity is used instead." : ""}</p>
+            <p className="text-xs text-gray-500" data-testid="gp-ry-note">Revenue Yield = the sponsor&apos;s fees (never promote, co-invest profit or outsourced fees) over the portfolio&apos;s life ÷ committed capital. <b>Per year</b> divides by the life in years (first acquisition to last projected sale). <b>To date</b> uses fees earned through today. Each portfolio measures against LP + GP or LP-only commitments as its LPA, JVA or SMA says (or as set on its terms; LP + GP by default).{t.revenueYield?.anyFallback ? " *No commitments entered: total equity is used instead." : ""}</p>
           </div>
         )
       )}
@@ -159,7 +159,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
               rows={firm.years.map((y) => [y.year, fmtM(y.mgmt), fmtM(y.pm), fmtM(y.cm), fmtM(y.acq + y.disp), fmtM(y.fees), y.promote ? fmtM(y.promote) : "—", fmtM(y.total)])}
               foot={["Life of portfolios", fmtM(firm.years.reduce((s, y) => s + y.mgmt, 0)), fmtM(firm.years.reduce((s, y) => s + y.pm, 0)), fmtM(firm.years.reduce((s, y) => s + y.cm, 0)), fmtM(firm.years.reduce((s, y) => s + y.acq + y.disp, 0)), fmtM(t.fees), fmtM(t.promote), fmtM(firm.years.reduce((s, y) => s + y.total, 0))]} />
           )}
-          <p className="text-[11px] text-gray-500" data-testid="gp-years-note">{isGp ? "All GP parties together. Capital gains are not income: the GP's promote share and co-invest profit count in the year each asset is sold (the portfolio's totals allocated by each asset's share of gross profit, as in By asset)." : "Fee income is earned for services each year; the promote share is a capital gain, counted in the year each asset is sold. Outsourced fees aren't shown: they're nobody's revenue."}</p>
+          <p className="text-xs text-gray-500" data-testid="gp-years-note">{isGp ? "All GP parties together. Capital gains are not income: the GP's promote share and co-invest profit count in the year each asset is sold (the portfolio's totals allocated by each asset's share of gross profit, as in By asset)." : "Fee income is earned for services each year; the promote share is a capital gain, counted in the year each asset is sold. Outsourced fees aren't shown: they're nobody's revenue."}</p>
         </>
       )}
       {view === "fund" && (
@@ -169,9 +169,9 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
               rows={firm.rows.map((r) => [<span key="n" className="flex items-center gap-1.5">{r.fund}<FundTypeBadge type={r.type} /></span>, firmRoleLabel(r.firmRole), <Who key="w" party={r.party} role="gp" />, fmtM(r.x.equity), fmtM(r.x.coinvest), fmtM(r.x.promoteTotal), `${r.f.parties.parties.promoteGpPct}%${Object.keys(r.f.parties.parties.promoteGpPctByAsset).length ? "*" : ""}`, fmtM(r.x.promote), fmtM(r.x.total), `${pct(r.x.roe, 0)} · ${pct(r.x.irr)} / ${mult(r.x.multiple)}`])} />
           ) : (
             <T testId="gp-funds" dim={firm.rows.map((r) => !r.ours)} right={[2, 3, 4, 5, 6, 7, 8, 9, 11, 12]} head={["Portfolio", "Sponsor", "Asset mgmt", "Property mgmt", "Constr. mgmt", "Acq. / disp.", "Fee income", "Outsourced (not revenue)", "Promote share", "Committed", "Basis", "Revenue Yield", "Per year · to date"]}
-              rows={firm.rows.map((r) => { const b = r.x.feesByType; return [<span key="n" className="flex items-center gap-1.5">{r.fund}<FundTypeBadge type={r.type} /></span>, <Who key="w" party={r.party} role="sponsor" />, fmtM(b.mgmt), fmtM(b.pm), fmtM(b.cm), fmtM(b.acq + b.disp), fmtM(r.x.fees), r.third.fees ? fmtM(r.third.fees) : "—", fmtM(r.x.promote), fmtC(r.x.revenueYield), <span key="b" className="whitespace-nowrap text-[11px]" data-testid="gp-ry-basis">{ryBasisLabel(r.x.revenueYield, r.type).replace(" · total equity, no commitments entered", "")}</span>, pct(r.x.revenueYield?.pct, 2), `${pct(r.x.revenueYield?.perYearPct, 2)} · ${pct(r.x.revenueYield?.toDatePct, 2)}`]; })} />
+              rows={firm.rows.map((r) => { const b = r.x.feesByType; return [<span key="n" className="flex items-center gap-1.5">{r.fund}<FundTypeBadge type={r.type} /></span>, <Who key="w" party={r.party} role="sponsor" />, fmtM(b.mgmt), fmtM(b.pm), fmtM(b.cm), fmtM(b.acq + b.disp), fmtM(r.x.fees), r.third.fees ? fmtM(r.third.fees) : "—", fmtM(r.x.promote), fmtC(r.x.revenueYield), <span key="b" className="whitespace-nowrap text-xs" data-testid="gp-ry-basis">{ryBasisLabel(r.x.revenueYield, r.type).replace(" · total equity, no commitments entered", "")}</span>, pct(r.x.revenueYield?.pct, 2), `${pct(r.x.revenueYield?.perYearPct, 2)} · ${pct(r.x.revenueYield?.toDatePct, 2)}`]; })} />
           )}
-          <p className="text-[11px] text-gray-500">{isGp ? "IRR shows only when the GP has all of the promote (otherwise the waterfall's GP IRR would overstate or understate it). *Some assets have their own promote split." : "A fee outsourced to a third party isn't the sponsor's revenue. The property management fee is paid asset by asset: to this firm, or to the servicer named in the asset's setup."} {external ? "Greyed rows have an outside party in this role and aren't in the totals." : ""}</p>
+          <p className="text-xs text-gray-500">{isGp ? "IRR shows only when the GP has all of the promote (otherwise the waterfall's GP IRR would overstate or understate it). *Some assets have their own promote split." : "A fee outsourced to a third party isn't the sponsor's revenue. The property management fee is paid asset by asset: to this firm, or to the servicer named in the asset's setup."} {external ? "Greyed rows have an outside party in this role and aren't in the totals." : ""}</p>
         </>
       )}
       {view === "asset" && (
@@ -183,7 +183,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
             <T testId="gp-assets" right={[3, 4, 5, 6]} head={["Asset", "Portfolio", "Status", "Property mgmt", "Construction mgmt", "Acq. / disp.", "Promote share"]}
               rows={firm.assets.map((a) => { const to = feeToOf(a.fund); const v = (k, x) => (to[k] === "sponsor" ? fmtM(x) : <span key={k} className="text-gray-500">{payee[to[k]]}</span>); const pmCell = a.pmPayee ? (a.pmPayee === "third" ? <span key="pm" className="text-gray-500" data-testid="asset-pm-third" title={`${fmtM(a.pm)} paid to the servicer, not this firm`}>Third party{a.pmServicer ? ` (${a.pmServicer})` : ""}</span> : fmtM(a.pm)) : v("pm", a.pm); return [a.name, a.fund, a.sold ? "Realized" : "Held", pmCell, v("cm", a.cm), fmtM((to.acq === "sponsor" ? a.acqFee : 0) + (to.disp === "sponsor" ? a.dispFee : 0)), fmtM((a.promote ?? 0) * (100 - a.gpPct) / 100)]; })} />
           )}
-          <p className="text-[11px] text-gray-500">The waterfall runs on the whole portfolio, so an asset&apos;s promote is the portfolio&apos;s promote allocated by its share of gross profit, then split between GP and sponsor (the portfolio&apos;s split or the asset&apos;s own).{isGp ? "" : " The asset management fee is charged at the portfolio level, so it isn't shown per asset."}</p>
+          <p className="text-xs text-gray-500">The waterfall runs on the whole portfolio, so an asset&apos;s promote is the portfolio&apos;s promote allocated by its share of gross profit, then split between GP and sponsor (the portfolio&apos;s split or the asset&apos;s own).{isGp ? "" : " The asset management fee is charged at the portfolio level, so it isn't shown per asset."}</p>
         </>
       )}
     </section>

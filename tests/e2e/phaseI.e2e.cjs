@@ -125,10 +125,10 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   await bpEl.getByLabel("Period").selectOption("ytd");
   check((await util.getByLabel("Comment Utilities").inputValue()) === "Summer HVAC load; new tenant meters in Q1", "variance comment kept");
   // Exports
-  const [pdf] = await Promise.all([p.waitForEvent("download"), bpEl.getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [pdf] = await Promise.all([p.waitForEvent("download"), bpEl.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const pdfPath = S + "/i_plan.pdf"; await pdf.saveAs(pdfPath);
   check(fs.statSync(pdfPath).size > 5000 && pdf.suggestedFilename().includes("rev2"), `PDF ${pdf.suggestedFilename()} (${fs.statSync(pdfPath).size} bytes)`);
-  const [xl] = await Promise.all([p.waitForEvent("download"), bpEl.getByRole("button", { name: "Excel", exact: true }).click()]);
+  const [xl] = await Promise.all([p.waitForEvent("download"), bpEl.getByRole("button", { name: "Export Excel", exact: true }).click()]);
   check(xl.suggestedFilename().endsWith("-budget.xlsx"), "Excel budget export");
   await p.screenshot({ path: S + "/i_plan.png", fullPage: true });
   // Model change banner

@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { usDate } from "@/lib/format";
 import { fundType } from "@/lib/fundTypes";
 import { useEffect, useState } from "react";
@@ -22,6 +23,8 @@ import { fundDates } from "@/lib/fundTimeline";
 import { AUTHORITIES, INVESTOR_TYPES, RESTRICTION_KINDS, SOURCE_LABEL, addRestriction, agreementTerm, removeRestriction, restrictionsOf, reviewSections, setupSteps, setupWords, typeDefaults, withTarget } from "@/lib/portfolioSetup";
 import FundTypeBadge from "@/components/FundTypeBadge";
 
+// 1.2.0 (D6): a dollar field is typed and shown with commas.
+const MoneyOrNumber = ({ money, ...p }) => (money ? <MoneyInput {...p} /> : <input {...p} />);
 function fmtDate(iso) {
   return usDate(iso); // 1.1.33: the shared format (an empty date printed "undefined/undefined/0"; a missing one threw)
 }
@@ -29,10 +32,10 @@ function fmtDate(iso) {
 function Num({ label, value, onChange, suffix, prefix, step = 1, min = 0, hint }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">{label}</span>
+      <span className="text-xs font-medium text-gray-500">{label}</span>
       <span className="flex items-center border border-gray-200 rounded-lg bg-white focus-within:ring-2 focus-within:ring-blue-500 overflow-hidden">
         {prefix && <span className="px-2.5 py-1.5 bg-gray-50 border-r border-gray-200 text-gray-500 text-sm">{prefix}</span>}
-        <input
+        <MoneyOrNumber money={prefix === "$"}
           type="number"
           value={value ?? ""}
           min={min}
@@ -42,7 +45,7 @@ function Num({ label, value, onChange, suffix, prefix, step = 1, min = 0, hint }
         />
         {suffix && <span className="px-2.5 py-1.5 bg-gray-50 border-l border-gray-200 text-gray-500 text-sm">{suffix}</span>}
       </span>
-      {hint && <span className="text-[11px] text-gray-500">{hint}</span>}
+      {hint && <span className="text-xs text-gray-500">{hint}</span>}
     </label>
   );
 }
@@ -114,7 +117,7 @@ function LpaPanel({ workspaceId, email, fundName, terms, onUse, onUseLimit }) {
                     <tr key={r.key} className="border-t border-violet-100 align-top" data-testid={`lpa-row-${r.key}`}>
                       <td className="py-1 pr-2">{r.label}</td>
                       <td className="py-1 pr-2 text-gray-500">now {r.appValue == null || r.appValue === "" ? "—" : String(r.appValue)}</td>
-                      <td className="py-1 pr-2 font-medium">{String(r.docValue)}{r.limit?.clause ? <span className="ml-1 text-[10px] font-normal text-gray-500">§ {r.limit.clause}</span> : null}</td>
+                      <td className="py-1 pr-2 font-medium">{String(r.docValue)}{r.limit?.clause ? <span className="ml-1 text-xs font-normal text-gray-500">§ {r.limit.clause}</span> : null}</td>
                       <td className="py-1 text-right">
                         {r.differs ? (
                           <button type="button" onClick={() => (r.limit ? onUseLimit({ ...r.setValue, docId: d.id, quote: r.limit.evidence?.[0]?.quote ?? "" }) : onUse(r.target, r.setValue))} className="rounded border border-violet-300 bg-white px-2 py-0.5 text-violet-800">Use</button>
@@ -161,12 +164,12 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
   const isFund = ptype === "Fund", isJv = ptype === "Joint Venture", isSma = ptype === "Separate Account";
   const incentiveOn = isSma && Number(t.incentiveFeePct) > 0;
   const inp = "border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm text-gray-900";
-  const lbl = "text-xs font-medium text-gray-500 uppercase tracking-wide";
+  const lbl = "text-xs font-medium text-gray-500";
   const text = (label, key, placeholder = "") => (
     <label className="flex flex-col gap-1"><span className={lbl}>{label}</span><input type="text" aria-label={label} value={t[key] ?? ""} onChange={(e) => set(key)(e.target.value)} placeholder={placeholder} className={inp} /></label>
   );
   const dateIn = (label, key, hint) => (
-    <label className="flex flex-col gap-1"><span className={lbl}>{label}</span><input type="date" aria-label={label} value={t[key] ?? ""} onChange={(e) => set(key)(e.target.value)} className={inp} />{hint && <span className="text-[11px] text-gray-500">{hint}</span>}</label>
+    <label className="flex flex-col gap-1"><span className={lbl}>{label}</span><input type="date" aria-label={label} value={t[key] ?? ""} onChange={(e) => set(key)(e.target.value)} className={inp} />{hint && <span className="text-xs text-gray-500">{hint}</span>}</label>
   );
   const optNum = (label, key, suffix, step2, hint) => <Num label={label} suffix={suffix} step={step2} value={t[key] ?? ""} onChange={(v) => set(key)(v === "" ? null : v)} hint={hint} />;
   const at = agreementTerm(t);
@@ -301,7 +304,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                       <option value="">Not set</option>
                       {AUTHORITIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                     </select>
-                    <span className="text-[11px] text-gray-500">Recorded here; the approval step itself comes with Workflow (v1.2)</span>
+                    <span className="text-xs text-gray-500">Recorded here; the approval step itself comes with Workflow (v1.2)</span>
                   </label>
                 )}
                 {text(isJv ? "Partner's entity in the venture" : "Client's entity", "investorEntity")}
@@ -337,7 +340,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                     <option value="commitments-then-invested">Commitments, then invested</option>
                     <option value="invested">Invested capital</option>
                   </select>
-                  <span className="text-[10px] text-gray-500">{isFund ? "Commitments during the investment period, then invested capital in assets held" : "Invested capital in assets held is usual here"}</span>
+                  <span className="text-xs text-gray-500">{isFund ? "Commitments during the investment period, then invested capital in assets held" : "Invested capital in assets held is usual here"}</span>
                 </label>
                 <Num label="Acquisition fee" suffix="% of price" step={0.25} value={t.acqFeePct ?? 0} onChange={set("acqFeePct")} hint="Paid to the sponsor when an asset is bought" />
                 <Num label="Disposition fee" suffix="% of sale" step={0.25} value={t.dispFeePct ?? 0} onChange={set("dispFeePct")} hint="Paid to the sponsor when an asset is sold" />
@@ -347,7 +350,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                     <option value="lp+gp">LP + GP commitments (default)</option>
                     <option value="lp">LP commitments only</option>
                   </select>
-                  <span className="text-[10px] text-gray-500">{t.revenueYieldBasisSource === "doc" ? `Read in from the ${W.doc}` : t.revenueYieldBasisSource === "user" ? "Set by you" : "Default"}: the commitments GP fees are measured against on GP Economics</span>
+                  <span className="text-xs text-gray-500">{t.revenueYieldBasisSource === "doc" ? `Read in from the ${W.doc}` : t.revenueYieldBasisSource === "user" ? "Set by you" : "Default"}: the commitments GP fees are measured against on GP Economics</span>
                 </label>
               </div>
             </section>
@@ -367,10 +370,10 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                     <input type="number" aria-label="Hurdle rate" step={0.5} min={0} value={t.hurdleRatePct ?? ""} placeholder={`${t.prefPct ?? 9} (pref)`} onChange={(e) => set("hurdleRatePct")(e.target.value === "" ? null : Math.max(0, parseFloat(e.target.value) || 0))} className="w-full rounded-lg px-2.5 py-1.5 text-sm text-gray-900 outline-none" />
                     <span className="pr-2 text-xs text-gray-500">%/yr</span>
                   </div>
-                  <span className="text-[10px] text-gray-500">Cost of capital; blank = the preferred return</span>
+                  <span className="text-xs text-gray-500">Cost of capital; blank = the preferred return</span>
                 </label>
               </div>
-              <p className="text-[11px] text-gray-500">These are the targets the portfolio plan on Portfolio Summary tracks, beside the plan and the current projection. They change no calculation.</p>
+              <p className="text-xs text-gray-500">These are the targets the portfolio plan on Portfolio Summary tracks, beside the plan and the current projection. They change no calculation.</p>
               {isSma && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="sma-terms">
                   <Num label="Incentive fee" suffix="% of profit" step={1} value={t.incentiveFeePct ?? 0} onChange={(v) => set("incentiveFeePct")(v || null)} hint="Above the hurdle; replaces the promote tiers. 0 = preferred return and promote" />
@@ -383,7 +386,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
           {/* Market check flag levels (1.1, user 11/25): per portfolio. */}
           {step === "restrictions" && <section className="space-y-2" data-testid="market-flags">
             <h3 className="text-sm font-semibold text-gray-900">Market check flag levels</h3>
-            <p className="text-[11px] text-gray-500">When an asset&apos;s valuation or business plan assumption differs from its submarket (Research → Market Data) by more than these, it&apos;s flagged amber; past the multiple, red. Shown on the Valuation tab and the Asset Business Plan.</p>
+            <p className="text-xs text-gray-500">When an asset&apos;s valuation or business plan assumption differs from its submarket (Research → Market Data) by more than these, it&apos;s flagged amber; past the multiple, red. Shown on the Valuation tab and the Asset Business Plan.</p>
             <div className="grid grid-cols-5 gap-3">
               {MARKET_FLAG_FIELDS.map(([k, label, unit]) => (
                 <Num key={k} label={label} suffix={unit} step={k === "redMultiple" ? 0.25 : k === "capBp" ? 5 : 0.5} value={flagsOf(t)[k]} onChange={(v) => setT((p) => ({ ...p, marketFlags: { ...flagsOf(p), [k]: v === "" ? null : Number(v) } }))} />
@@ -408,9 +411,9 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
               <section className="space-y-3" data-testid="parties">
                 {step === "investor" && (<>
                 <h3 className="text-sm font-semibold text-gray-900">Parties and economics</h3>
-                <p className="text-[11px] text-gray-500">This firm is the sponsor (it manages the assets and earns the fees). The GP parties are the capital partners: this firm and any outside GP partners, each with its share of the GP capital commitment and of the promote, from their agreements (Finance → GP Partners). The GP earns no fees, only its share of the promote.</p>
+                <p className="text-xs text-gray-500">This firm is the sponsor (it manages the assets and earns the fees). The GP parties are the capital partners: this firm and any outside GP partners, each with its share of the GP capital commitment and of the promote, from their agreements (Finance → GP Partners). The GP earns no fees, only its share of the promote.</p>
                 <table className="w-full text-sm" data-testid="party-table">
-                  <thead><tr className="text-left text-[10px] uppercase tracking-wide text-gray-500"><th className="py-1">Role</th><th>Who</th><th>Name</th><th className="text-right">Share of GP capital</th><th className="text-right">Share of promote</th><th /></tr></thead>
+                  <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Role</th><th>Who</th><th>Name</th><th className="text-right">Share of GP capital</th><th className="text-right">Share of promote</th><th /></tr></thead>
                   <tbody>
                     <tr className="border-t border-gray-100">
                       <td className="py-1.5 pr-2 font-medium">Sponsor / operator</td>
@@ -433,7 +436,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                           </select>
                         ) : <span className="text-xs text-emerald-700">This firm</span>}</td>
                         {g.terms?.length ? (
-                          <td colSpan={2} className="text-right text-[11px] text-gray-500" data-testid="gp-party-from-agreement">{g.capitalPct}% · {g.promotePct}% today, from its agreement{g.terms.length > 1 ? "s" : ""} (Finance → GP Partners)</td>
+                          <td colSpan={2} className="text-right text-xs text-gray-500" data-testid="gp-party-from-agreement">{g.capitalPct}% · {g.promotePct}% today, from its agreement{g.terms.length > 1 ? "s" : ""} (Finance → GP Partners)</td>
                         ) : (<>
                           <td className="text-right"><span className="inline-flex items-center gap-1 whitespace-nowrap"><input aria-label={`GP ${i + 1}: share of GP capital`} type="number" min={0} max={100} step={5} value={g.capitalPct} onChange={(e) => setGp(i, "capitalPct", num(e.target.value))} className={`${sel} w-16 text-right`} />%</span></td>
                           <td className="text-right"><span className="inline-flex items-center gap-1 whitespace-nowrap"><input aria-label={`GP ${i + 1}: share of promote`} type="number" min={0} max={100} step={5} value={g.promotePct} onChange={(e) => setGp(i, "promotePct", num(e.target.value))} className={`${sel} w-16 text-right`} />%</span></td>
@@ -443,40 +446,40 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                     ))}
                   </tbody>
                 </table>
-                <div className="flex flex-wrap items-center gap-3 text-[11px]">
-                  <button type="button" onClick={() => setGps((gs) => [...gs, { id: `gp${Date.now().toString(36)}`, who: "external", name: "", capitalPct: 0, promotePct: 0 }])} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium" data-testid="add-gp-party">+ Add a GP party</button>
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <button type="button" onClick={() => setGps((gs) => [...gs, { id: `gp${Date.now().toString(36)}`, who: "external", name: "", capitalPct: 0, promotePct: 0 }])} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium" data-testid="add-gp-party">Add a GP party</button>
                   {!partnerList.length && <span className="text-gray-500">Outside GP partners are added in Finance → GP Partners (with their agreements).</span>}
                   <span className="text-gray-500">The GP commitment is {t.gpCommitPct ?? 0}% of equity; the GP parties&apos; capital shares split it{P.capitalPctTotal !== 100 ? "" : "."}</span>
                   {P.capitalPctTotal !== 100 && <span className="font-medium text-amber-700" data-testid="gp-capital-warning">Shares of GP capital add to {P.capitalPctTotal}%, not 100%.</span>}
                   {gps.reduce((a, g) => a + g.promotePct, 0) > 100 && <span className="font-medium text-amber-700">GP promote shares add to more than 100%.</span>}
                 </div>
-                <p className="text-[11px] text-gray-500">A partner&apos;s capital and promote shares come from its agreement with the firm, saved in Finance → GP Partners (often a separate agreement, not the {doc}); without one they can be entered here. The sponsor (this firm) has whatever promote the GP parties don&apos;t.</p>
+                <p className="text-xs text-gray-500">A partner&apos;s capital and promote shares come from its agreement with the firm, saved in Finance → GP Partners (often a separate agreement, not the {doc}); without one they can be entered here. The sponsor (this firm) has whatever promote the GP parties don&apos;t.</p>
                 <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs text-blue-900" data-testid="firm-role">This firm&apos;s role in this {unitLc}: <b>{firmRoleLabel(P.firmRole)}</b>. {P.firmRole === "both" ? "Its GP return and its fees appear on GP Economics and Sponsor Economics; Firm Economics adds them up." : "It is the sponsor, with no GP capital of its own here: its fees and the sponsor's promote appear on Sponsor Economics and Firm Economics."}</p>
                 </>)}
                 {step === "capital" && (<>
                 <h3 className="text-sm font-semibold text-gray-900">Who is paid each fee</h3>
                 <table className="w-full text-sm" data-testid="fee-payees">
-                  <thead><tr className="text-left text-[10px] uppercase tracking-wide text-gray-500"><th className="py-1">Fee</th><th>Terms</th><th>Paid to</th><th /></tr></thead>
+                  <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Fee</th><th>Terms</th><th>Paid to</th><th /></tr></thead>
                   <tbody>
                     {FEE_KEYS.map(([k, label, key]) => (
                       <tr key={k} className="border-t border-gray-100">
                         <td className="py-1.5 pr-2">{label}</td>
                         <td className="pr-2 text-xs text-gray-500">{termsOf(k)}</td>
                         <td className="pr-2">{k === "pm" || k === "cm" ? <select aria-label={`${label}: paid to`} value={P.feeTo[k]} onChange={(e) => set(key)(e.target.value)} className={sel}>{FEE_PAYEES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select> : <span className="text-xs text-gray-700" aria-label={`${label}: paid to`}>Sponsor (this firm)</span>}</td>
-                        <td>{k === "pm" && <span className="mr-2 text-[10px] text-gray-500" data-testid="pm-fee-default-note">Default only: an asset with its property management firm set in asset setup is paid as set there.</span>}{P.feeTo[k] === "third" && (k === "pm" || k === "cm") && <input aria-label={`${label}: third party`} value={t[k === "pm" ? "pmThirdParty" : "cmThirdParty"] ?? ""} onChange={(e) => set(k === "pm" ? "pmThirdParty" : "cmThirdParty")(e.target.value)} placeholder="Provider (optional)" className={`${sel} w-44`} />}</td>
+                        <td>{k === "pm" && <span className="mr-2 text-xs text-gray-500" data-testid="pm-fee-default-note">Default only: an asset with its property management firm set in asset setup is paid as set there.</span>}{P.feeTo[k] === "third" && (k === "pm" || k === "cm") && <input aria-label={`${label}: third party`} value={t[k === "pm" ? "pmThirdParty" : "cmThirdParty"] ?? ""} onChange={(e) => set(k === "pm" ? "pmThirdParty" : "cmThirdParty")(e.target.value)} placeholder="Provider (optional)" className={`${sel} w-44`} />}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <p className="text-[11px] text-gray-500">Outsourced property or construction management is still an expense of the asset (NOI and returns don&apos;t change), but nobody&apos;s revenue: it isn&apos;t counted for the sponsor, the GP or Revenue Yield.</p>
+                <p className="text-xs text-gray-500">Outsourced property or construction management is still an expense of the asset (NOI and returns don&apos;t change), but nobody&apos;s revenue: it isn&apos;t counted for the sponsor, the GP or Revenue Yield.</p>
                 </>)}
                 {step === "investor" && (<>
                 <div className="flex flex-wrap items-end gap-3">
                   <p className="text-xs text-gray-500">GP side of the promote: <b>{P.promoteGpPct}%</b> · sponsor <b>{P.sponsorPromotePct}%</b> (portfolio default). An asset can have its own GP-side share; the GP parties split it in proportion to their shares.</p>
                   {portfolioAssets.length > 0 && (
-                    <label className="flex flex-col gap-1 text-xs"><span className="font-medium uppercase tracking-wide text-gray-500">Asset with its own promote split</span>
+                    <label className="flex flex-col gap-1 text-xs"><span className="font-medium text-gray-500">Asset with its own promote split</span>
                       <select aria-label="Add an asset promote split" value="" onChange={(e) => e.target.value && setOverride(e.target.value, P.promoteGpPct)} className={sel}>
-                        <option value="">+ Add an asset…</option>
+                        <option value="">Add an asset…</option>
                         {portfolioAssets.filter((a) => !(a.id in P.promoteGpPctByAsset)).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                       </select>
                     </label>
@@ -484,7 +487,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                 </div>
                 {overrides.length > 0 && (
                   <table className="w-full text-sm" data-testid="promote-overrides">
-                    <thead><tr className="text-left text-[10px] uppercase tracking-wide text-gray-500"><th className="py-1">Asset</th><th className="text-right">GP side %</th><th className="text-right">Sponsor %</th><th /></tr></thead>
+                    <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Asset</th><th className="text-right">GP side %</th><th className="text-right">Sponsor %</th><th /></tr></thead>
                     <tbody>
                       {overrides.map(([id, v]) => (
                         <tr key={id} className="border-t border-gray-100">
@@ -506,10 +509,10 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
           {step === "restrictions" && (
             <section className="space-y-3" data-testid="restrictions">
               <h3 className="text-sm font-semibold text-gray-900">{isFund ? "Investment limits and restrictions" : "Restrictions"}</h3>
-              <p className="text-[11px] text-gray-500">From the {W.docLong} (Document step: Use each one), or added here. The ones Baywise can measure show actual against limit under Reports (Portfolio limits); the rest are listed for reference.</p>
+              <p className="text-xs text-gray-500">From the {W.docLong} (Document step: Use each one), or added here. The ones Baywise can measure show actual against limit under Reports (Portfolio limits); the rest are listed for reference.</p>
               {restrictionsOf(t).length > 0 && (
                 <table className="w-full text-sm" data-testid="restriction-table">
-                  <thead><tr className="text-left text-[10px] uppercase tracking-wide text-gray-500"><th className="py-1">Restriction</th><th>Limit</th><th>Clause</th><th>Checked</th><th /></tr></thead>
+                  <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Restriction</th><th>Limit</th><th>Clause</th><th>Checked</th><th /></tr></thead>
                   <tbody>
                     {restrictionsOf(t).map((r) => (
                       <tr key={r.key} className="border-t border-gray-100 align-top" data-testid="restriction-row">
@@ -530,7 +533,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                 <input aria-label="Restriction text" value={newR.label} onChange={(e) => setNewR((p) => ({ ...p, label: e.target.value }))} placeholder="What it says (optional for a measured limit)" className={`${inp} col-span-2 sm:col-span-3`} />
                 <input aria-label="Restriction limit" value={newR.limit} onChange={(e) => setNewR((p) => ({ ...p, limit: e.target.value }))} placeholder="Limit (e.g. 60)" className={inp} />
                 <input aria-label="Restriction clause" value={newR.clause} onChange={(e) => setNewR((p) => ({ ...p, clause: e.target.value }))} placeholder="Clause (e.g. 6.2)" className={inp} />
-                <button type="button" data-testid="add-restriction-btn" disabled={!newR.label.trim() && !String(newR.limit).trim()} onClick={() => { setT((p) => addRestriction(p, newR)); setNewR({ kind: "other", label: "", limit: "", clause: "" }); }} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium disabled:opacity-40">+ Add restriction</button>
+                <button type="button" data-testid="add-restriction-btn" disabled={!newR.label.trim() && !String(newR.limit).trim()} onClick={() => { setT((p) => addRestriction(p, newR)); setNewR({ kind: "other", label: "", limit: "", clause: "" }); }} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium disabled:opacity-40">Add restriction</button>
               </div>
 
               <h3 className="text-sm font-semibold text-gray-900">{isFund ? "Timeline" : "Term of the agreement"}</h3>
@@ -558,7 +561,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
               {isSma && (
                 <div className="grid grid-cols-2 gap-3" data-testid="sma-dates">
                   {optNum("Termination notice", "terminationNoticeDays", "days", 30, "Notice the client must give to end the agreement")}
-                  <p className="self-end text-[11px] text-gray-500">The term ends {at.end ? fmtDate(at.end) : "—"}{at.extensionCount ? `, or ${fmtDate(at.extendedEnd)} with every extension` : ""}.</p>
+                  <p className="self-end text-xs text-gray-500">The term ends {at.end ? fmtDate(at.end) : "—"}{at.extensionCount ? `, or ${fmtDate(at.extendedEnd)} with every extension` : ""}.</p>
                 </div>
               )}
             </section>
@@ -580,7 +583,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                 </select>
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Distribution policy</span>
+                <span className="text-xs font-medium text-gray-500">Distribution policy</span>
                 <select
                   value={t.distributionPolicy ?? "reserve"}
                   onChange={(e) => set("distributionPolicy")(e.target.value)}
@@ -596,7 +599,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                 <Num label="Quarterly income payout" suffix="%" step={5} value={t.incomePayoutPct} onChange={set("incomePayoutPct")} hint="Rest is reserved, returned at exit" />
               )}
               <label className="flex flex-col gap-1 col-span-2">
-                <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Income distributions</span>
+                <span className="text-xs font-medium text-gray-500">Income distributions</span>
                 <select
                   value={t.incomeTreatment ?? "prefThenROC"}
                   onChange={(e) => set("incomeTreatment")(e.target.value)}
@@ -659,7 +662,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                 </button>
               )}
             </div>}
-            {!incentiveOn && <p className="text-[11px] text-gray-500">
+            {!incentiveOn && <p className="text-xs text-gray-500">
               Distributions: pref → return of capital → {isSma ? "" : `${isFund ? "GP" : "sponsor"} catch-up → `}split by the tier the {unitLc}&apos;s IRR falls in. Leave the top tier&apos;s hurdle blank.
             </p>}
           </section>}
@@ -679,7 +682,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                 <Num label="Spread over SOFR" suffix="%" step={0.05} value={t.subLineSpreadPct} onChange={set("subLineSpreadPct")} hint="30-day average SOFR" />
                 <Num label="Unused fee" suffix="%/yr" step={0.05} value={t.subLineUnusedFeePct} onChange={set("subLineUnusedFeePct")} />
                 <Num label="Max days outstanding" suffix="days" step={30} value={t.subLineMaxDays} onChange={set("subLineMaxDays")} hint="Then repaid by an LP call" />
-                <label className="flex flex-col gap-0.5 text-xs text-gray-600">Facility maturity<input aria-label="Sub line maturity" type="date" value={t.subLineMaturity ?? ""} onChange={(e) => set("subLineMaturity")(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm" /><span className="text-[11px] text-gray-500">Shown on Home&apos;s Upcoming Events</span></label>
+                <label className="flex flex-col gap-0.5 text-xs text-gray-600">Facility maturity<input aria-label="Sub line maturity" type="date" value={t.subLineMaturity ?? ""} onChange={(e) => set("subLineMaturity")(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm" /><span className="text-xs text-gray-500">Shown on Home&apos;s Upcoming Events</span></label>
               </div>
             )}
           </section>}
@@ -700,7 +703,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                         <tr key={r.label} className="border-t border-gray-100 align-top" data-testid="review-row">
                           <td className="w-2/5 px-3 py-1.5 text-gray-600">{r.label}</td>
                           <td className={`px-3 py-1.5 ${r.source === "unset" ? "text-gray-400" : "text-gray-900"}`}>{r.value}</td>
-                          <td className={`px-3 py-1.5 text-right text-[11px] ${r.source === "doc" ? "text-emerald-700" : "text-gray-500"}`}>{SOURCE_LABEL[r.source]}</td>
+                          <td className={`px-3 py-1.5 text-right text-xs ${r.source === "doc" ? "text-emerald-700" : "text-gray-500"}`}>{SOURCE_LABEL[r.source]}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -41,7 +41,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(3500);
 
   const groups = await FX.areas(p);
-  check(groups.indexOf("Research") === groups.indexOf("Library") - 1, "a Research area (was Market, 11/24) right before Library");
+  check(!groups.includes("Research") && groups.at(-1) === "Library", "no Research area (1.2.0): Market Data is in Acquisitions, and Library is last");
   await FX.openTab(p, "Market Data");
   await p.waitForTimeout(600);
 
@@ -86,7 +86,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const [dl] = await Promise.all([p.waitForEvent("download"), p.getByTestId("market-data").getByRole("button", { name: "Excel" }).click()]);
   check(/market-data\.xlsx$/.test(dl.suggestedFilename()), "Excel export");
 
-  const [pdf] = await Promise.all([p.waitForEvent("download"), p.getByTestId("market-data").getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [pdf] = await Promise.all([p.waitForEvent("download"), p.getByTestId("market-data").getByRole("button", { name: "Export PDF", exact: true }).click()]);
   check(/market-summary\.pdf$/.test(pdf.suggestedFilename()), "market summary PDF");
 
   // ── Part 2: Stress Testing in standard deviations, and the simulation ──

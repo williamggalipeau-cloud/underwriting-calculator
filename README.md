@@ -4,7 +4,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel)
 
-**User manual:** [docs/USER_MANUAL.md](docs/USER_MANUAL.md) — tabs, data sources, file structure and every calculation.
+**User manual:** [docs/USER_MANUAL.md](docs/USER_MANUAL.md) — tabs, data sources, file structure and every calculation. Since 1.2.0 the app shows it too (the **User manual** button): `npm run dev` and `npm run build` copy it into `public/` first (`scripts/copy-manual.cjs`).
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 

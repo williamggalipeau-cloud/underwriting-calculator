@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { moneyShort } from "@/lib/format";
 import { useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
@@ -247,7 +248,7 @@ function FundTimeline({ deals, fund }) {
         <span className="flex items-center gap-1.5"><span className="w-3 h-2 rounded-sm bg-[#2a78d6]" />Hold</span>
       </div>
       <div className="rounded-xl border border-gray-200 bg-white px-3 py-3">
-        <div className="relative ml-40 h-5 text-[10px] text-gray-500">
+        <div className="relative ml-40 h-5 text-xs text-gray-500">
           {years.map((y) => (
             <span key={y} className="absolute -translate-x-1/2" style={{ left: `${x(`${y}-01-01`)}%` }}>{y}</span>
           ))}
@@ -275,7 +276,7 @@ function FundTimeline({ deals, fund }) {
                   />
                   {(ext || late) && (
                     <span
-                      className={`absolute top-0.5 whitespace-nowrap text-[10px] font-medium ${
+                      className={`absolute top-0.5 whitespace-nowrap text-xs font-medium ${
                         x(ex) > 85 ? "text-white" : late ? "text-red-600" : "text-amber-700"
                       }`}
                       // Near the right edge, sit the label inside the bar's end instead of past it.
@@ -289,7 +290,7 @@ function FundTimeline({ deals, fund }) {
             );
           })}
         </div>
-        <p className="text-[11px] text-gray-500 mt-2 ml-40">
+        <p className="text-xs text-gray-500 mt-2 ml-40">
           Final close {fmtDate(fund.finalClose)} · investment period to {fmtDate(fd.investmentPeriodEnd)} · term to {fmtDate(fd.fundEnd)} ·
           fully extended {fmtDate(fd.extendedEnd)}
         </p>
@@ -412,7 +413,7 @@ function DealRow({ deal, onRemove, fund }) {
         <p className="text-sm font-medium text-gray-800">
           {inputs.propertyName || "Unnamed"}
           {deal.live && (
-            <span className="ml-1.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-blue-700 bg-blue-50 border border-blue-200 rounded px-1 py-0.5">
+            <span className="ml-1.5 align-middle text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded px-1 py-0.5">
               Live
             </span>
           )}
@@ -481,9 +482,9 @@ function HurdleCard({ rate, pref, overridden, asOf, rows, onRate }) {
           />
           %/yr
           {overridden ? (
-            <button type="button" onClick={() => onRate(null)} className="text-[11px] text-blue-700 hover:underline">Use pref ({fmt(pref, 2)}%)</button>
+            <button type="button" onClick={() => onRate(null)} className="text-xs text-blue-700 hover:underline">Use pref ({fmt(pref, 2)}%)</button>
           ) : (
-            <span className="text-[11px] text-gray-500">= preferred return (default)</span>
+            <span className="text-xs text-gray-500">= preferred return (default)</span>
           )}
         </span>
       </div>
@@ -515,7 +516,7 @@ function HurdleCard({ rate, pref, overridden, asOf, rows, onRate }) {
           })}
         </tbody>
       </table>
-      <p className="mt-1 text-[10px] text-gray-500">
+      <p className="mt-1 text-xs text-gray-500">
         The hurdle rate is the fund&apos;s cost of capital: the annual return investors require. It defaults to the fund&apos;s preferred return; type a rate to override it. NPV discounts each dated cash flow to the final
         close ({fmtDate(asOf)}) at that rate; positive NPV means the fund creates value above it. Spread = IRR − hurdle. Profitability index =
         present value of money returned ÷ present value of money invested.
@@ -536,7 +537,7 @@ function FundExpensesCard({ fx, terms, ipEnd, todayISO, callsNeeded = [] }) {
     <div className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-semibold text-gray-700">Fund expenses &amp; fund cash</h4>
-        <span className="text-[11px] text-gray-500">
+        <span className="text-xs text-gray-500">
           {fmt(terms.mgmtFeePct ?? 0, 2)}% management fee, quarterly in advance, on {terms.mgmtFeeBasis === "invested" ? "LP invested capital" : `LP commitments to ${fmtDate(ipEnd)}, then LP invested capital`} · sub line costs monthly ·
           minimum cash {fmt(terms.cashReserveQuarters ?? 2, 0)} quarters of projected expenses
         </span>
@@ -553,18 +554,18 @@ function FundExpensesCard({ fx, terms, ipEnd, todayISO, callsNeeded = [] }) {
           <div key={label}>
             <p className="text-gray-500">{label}</p>
             <p className="text-sm font-bold tabular-nums text-gray-900">{value}</p>
-            <p className="text-[10px] text-gray-500">{sub}</p>
+            <p className="text-xs text-gray-500">{sub}</p>
           </div>
         ))}
       </div>
       {callsNeeded.length > 0 && (
-        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800">
+        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
           <span className="font-semibold">Capital call needed for fund expenses:</span>{" "}
           {callsNeeded.map((c) => `${c.quarter.replace("-", " ")} ${fmtM(c.amount)}`).join(" · ")}. Fund cash and the sub line were exhausted; the model
           assumes a call at quarter end until you enter it in Capital activity (Capital call, purpose Fees &amp; expenses or Sub line interest &amp; fees).
         </p>
       )}
-      <button type="button" onClick={() => setOpen((o) => !o)} className="mt-2 text-[11px] font-medium text-blue-700 hover:underline">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="mt-2 text-xs font-medium text-blue-700 hover:underline">
         {open ? "Hide" : "Show"} by quarter
       </button>
       {open && (
@@ -588,7 +589,7 @@ function FundExpensesCard({ fx, terms, ipEnd, todayISO, callsNeeded = [] }) {
               ))}
             </tbody>
           </table>
-          <p className="mt-1 text-[10px] text-gray-500">
+          <p className="mt-1 text-xs text-gray-500">
             Quarters after today (grey) are projections. Expenses are paid from fund cash, then drawn on the line up to its capacity;
             income repays the draws, then rebuilds the minimum cash, then is distributed. Capital is needed only when cash and the line are
             both exhausted (one call at quarter end; the fee part from LPs only).
@@ -785,9 +786,9 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
             { label: "Net LP", irr: netLpIRR, mult: fundWf.lpEquityMultiple, note: `After pref, promote & fees${usingActuals ? "; actual capital calls to date, model after" : ""}`, irrGood: 12, actuals: usingActuals },
           ].map((m) => (
             <div key={m.label} className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-right" title={m.note}>
-              <p className="text-[11px] font-medium text-gray-500">
+              <p className="text-xs font-medium text-gray-500">
                 {m.label}
-                {m.actuals && <span className="ml-1 rounded bg-blue-50 px-1 text-[9px] font-semibold text-blue-700">actual calls</span>}
+                {m.actuals && <span className="ml-1 rounded bg-blue-50 px-1 text-xs font-semibold text-blue-700">actual calls</span>}
               </p>
               <p className="text-base font-bold tabular-nums leading-tight">
                 <span className={isFinite(m.irr) && m.irr >= m.irrGood ? "text-emerald-700" : isFinite(m.irr) ? "text-red-600" : "text-gray-500"}>
@@ -796,26 +797,26 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
                 <span className="text-gray-300 font-normal"> · </span>
                 <span className="text-gray-900">{fmtX(m.mult)}</span>
               </p>
-              <p className="text-[10px] text-gray-500">IRR · multiple</p>
+              <p className="text-xs text-gray-500">IRR · multiple</p>
             </div>
           ))}
           <div
             className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-right"
             title="Projected cash-on-cash yield over the fund's life: operating cash ÷ equity invested (time-weighted). Gross = assets' operating cash flow; net = operating income distributed to investors after fund expenses and the cash reserve."
           >
-            <p className="text-[11px] font-medium text-gray-500">Cash-on-cash</p>
+            <p className="text-xs font-medium text-gray-500">Cash-on-cash</p>
             <p className="text-base font-bold tabular-nums leading-tight text-gray-900">
               {fmtPct(cashYield.grossAverage)}
               <span className="text-gray-300 font-normal"> · </span>
               {fmtPct(cashYield.netAverage)}
             </p>
-            <p className="text-[10px] text-gray-500">Gross · net, life avg.</p>
+            <p className="text-xs text-gray-500">Gross · net, life avg.</p>
           </div>
           <div className="text-right">
             <p className="text-xs text-gray-500">Total Equity</p>
             <p className="text-lg font-bold tabular-nums text-gray-900">{fmtM(totalEquity)}</p>
             {terms.targetEquity > 0 && (
-              <p className="text-[11px] text-gray-500 tabular-nums">
+              <p className="text-xs text-gray-500 tabular-nums">
                 {fmt((totalEquity / terms.targetEquity) * 100, 0)}% of {fmtM(terms.targetEquity)} commitments
               </p>
             )}
@@ -939,7 +940,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
             <h4 className="text-xs font-semibold text-gray-700">
               Subscription line{usingActuals && <span className="ml-1.5 font-normal text-gray-500">· projected from tomorrow (actual activity through {fmtDate(flows.actualThrough)})</span>}
             </h4>
-            <span className="text-[11px] text-gray-500">
+            <span className="text-xs text-gray-500">
               {fmtM(line.size)} facility ({fmt(terms.subLineSizePct, 0)}% of {line.sizedOn === "commitments" ? "commitments" : "planned calls — enter commitments to size on fund size"})
               {" "}· 30D avg SOFR + {fmt(terms.subLineSpreadPct, 2)}% · {fmt(terms.subLineUnusedFeePct, 2)}% unused · repaid within {fmt(terms.subLineMaxDays, 0)} days
             </span>
@@ -956,11 +957,11 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
               <div key={label}>
                 <p className="text-gray-500">{label}</p>
                 <p className="text-sm font-bold tabular-nums text-gray-900">{value}</p>
-                <p className="text-[10px] text-gray-500">{sub}</p>
+                <p className="text-xs text-gray-500">{sub}</p>
               </div>
             ))}
           </div>
-          <p className="mt-2 text-[10px] text-gray-500">
+          <p className="mt-2 text-xs text-gray-500">
             {usingActuals &&
               "Interest and fees on the line to date are in your actual calls; these figures cover tomorrow onward: draws still outstanding are repaid after the max days with interest, and future needs draw on the line. "}
             Purchases and shortfalls draw on the line first; each draw is repaid by an LP capital call after the max days outstanding
@@ -973,7 +974,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
       <div className="rounded-xl border border-gray-200 bg-white px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h4 className="scroll-mt-16 text-xs font-semibold text-gray-700" data-index="Capital and dry powder">Capital &amp; dry powder</h4>
-          <span className="text-[11px] text-gray-500">
+          <span className="text-xs text-gray-500">
             As of {fmtDate(todayISO)} · investment period {capital.ipOpen ? `open until ${fmtDate(fd.investmentPeriodEnd)}` : `ended ${fmtDate(fd.investmentPeriodEnd)}`}
           </span>
         </div>
@@ -982,7 +983,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
             <span className="text-gray-500">Total commitments</span>
             <span className="flex items-center border border-gray-200 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-blue-500">
               <span className="px-2 py-1 bg-gray-50 border-r border-gray-200 text-gray-500">$</span>
-              <input
+              <MoneyInput
                 type="number"
                 min={0}
                 step={1_000_000}
@@ -1005,17 +1006,17 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
             <div key={label}>
               <p className="text-gray-500">{label}</p>
               <p className={`text-sm font-bold tabular-nums ${bad ? "text-red-600" : "text-gray-900"}`}>{value}</p>
-              <p className="text-[10px] text-gray-500">{sub}</p>
+              <p className="text-xs text-gray-500">{sub}</p>
             </div>
           ))}
         </div>
         {capital.commitments > 0 && capital.uncommitted < 0 && (
-          <p className="mt-2 text-[11px] text-red-600">
+          <p className="mt-2 text-xs text-red-600">
             {`Planned deals need ${fmtM(-capital.uncommitted)} more than the fund's commitments.`}
           </p>
         )}
         {capital.actual ? (
-          <p className="mt-2 text-[11px] text-gray-500">
+          <p className="mt-2 text-xs text-gray-500">
             From your capital activity through {fmtDate(capital.lastDate)}: sub line outstanding today{" "}
             <span className="font-semibold text-gray-800">{fmtM(capital.lineToday)}</span>{" "}(deducted from dry powder, as it is repaid with
             future calls). Future needs are the model&apos;s purchases dated after today (except assets you&apos;ve tagged as funded),
@@ -1024,7 +1025,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           </p>
         ) : (
           line && (
-            <p className="mt-2 text-[11px] text-gray-500">
+            <p className="mt-2 text-xs text-gray-500">
               Modelled: every purchase is drawn on the sub line and repaid by a call after {fmt(terms.subLineMaxDays, 0)} days. Sub line
               outstanding today: <span className="font-semibold text-gray-800">{fmtM(capital.lineToday)}</span>. Enter your actual capital
               calls below to replace this with what happened.
@@ -1032,7 +1033,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           )
         )}
         {capital.actual && capital.untaggedPast.length > 0 && (
-          <p className="mt-2 text-[11px] text-amber-700">
+          <p className="mt-2 text-xs text-amber-700">
             No capital activity is tagged to{" "}
             {capital.untaggedPast
               .map((c) => `${deals.find((d) => d.id === c.dealId)?.inputs.propertyName ?? "an asset"} (bought ${fmtDate(c.date)})`)
@@ -1043,7 +1044,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           </p>
         )}
         {!(capital.commitments > 0) && (
-          <p className="mt-2 text-[11px] text-gray-500">Enter the fund&apos;s total commitments to see dry powder.</p>
+          <p className="mt-2 text-xs text-gray-500">Enter the fund&apos;s total commitments to see dry powder.</p>
         )}
         <CapitalActivity fundName={fundName} activity={activity} autoActivity={flows.autoActivity ?? []} deals={deals} otherAssets={otherAssets} commitments={terms.targetEquity ?? 0} onChange={(next) => onTermsChange({ capitalActivity: next })} />
       </div>

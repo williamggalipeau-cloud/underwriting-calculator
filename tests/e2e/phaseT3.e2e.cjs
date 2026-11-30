@@ -64,7 +64,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(/Roof replacement, Building B/.test(await p.getByTestId("capital-jobs").innerText()), "the capital job not tied to a unit");
 
   // Link the roof job to a condition finding.
-  await p.getByTestId("pm-section-items").getByRole("button", { name: "+ Add" }).click();
+  await p.getByTestId("pm-section-items").getByRole("button", { name: "Add entry" }).click();
   const ir = p.getByTestId("pm-row-items").first();
   await ir.getByLabel("System").selectOption("Roof");
   await ir.getByLabel("Yardi job").fill("mf1-01-J04");

@@ -25,7 +25,7 @@ function Tile({ label, value, tone = "", testId }) {
   return (
     <div className={`rounded-lg border px-2.5 py-1.5 ${tone || "border-gray-200 bg-white"}`} data-testid={testId}>
       <p className="text-sm font-semibold tabular-nums">{value}</p>
-      <p className="text-[11px] text-gray-500">{label}</p>
+      <p className="text-xs text-gray-500">{label}</p>
     </div>
   );
 }
@@ -68,7 +68,7 @@ function TenantDetail({ t, canEdit, email, onWork, onOpenTab }) {
         {t.work.history.length === 0 && <p className="text-gray-500">No notes yet.</p>}
         {t.work.history.map((e) => (
           <div key={e.id} className="mt-1 rounded-lg border border-gray-200 bg-white px-2 py-1" data-testid="dq-note">
-            <p className="text-[11px] text-gray-500">{e.earlier ? "Earlier note" : [usDate(String(e.at).slice(0, 10)), e.by, entryStatusText(e)].filter(Boolean).join(" · ")}</p>
+            <p className="text-xs text-gray-500">{e.earlier ? "Earlier note" : [usDate(String(e.at).slice(0, 10)), e.by, entryStatusText(e)].filter(Boolean).join(" · ")}</p>
             {e.text && <p>{e.text}</p>}
           </div>
         ))}
@@ -111,7 +111,7 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
     <div className="space-y-4 text-xs text-gray-900" data-testid="rent-delinquency">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold">Rent Delinquency</h2>
+          <h2 className="text-[22px] leading-7 font-semibold">Rent Delinquency</h2>
           {single && <p className="text-gray-600" data-testid="dq-asof">Report as of <span className="font-semibold text-gray-900">{usDate(single.asOf)}</span> · {single.systemLabel}{single.file ? ` · ${single.file}` : ""}{single.uploadedAt ? ` · uploaded ${usDate(single.uploadedAt.slice(0, 10))}` : ""}{single.by ? ` by ${single.by}` : ""}</p>}
           {!one && <p className="text-gray-600">{scopeLabel || "All portfolios"}: each portfolio&apos;s latest report.</p>}
         </div>
@@ -121,7 +121,7 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
               {single.months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
             </select>
           )}
-          {withData.length > 0 && <button type="button" onClick={exportXlsx} className={`${btn} border-gray-300 bg-white text-gray-700`} data-testid="dq-export">Excel</button>}
+          {withData.length > 0 && <button type="button" onClick={exportXlsx} className={`${btn} border-gray-300 bg-white text-gray-700`} data-testid="dq-export">Export Excel</button>}
         </div>
       </div>
 
@@ -204,7 +204,7 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
                       <span className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="text-sm font-semibold">{t.tenant}</span>
                         <span className="flex items-center gap-2">
-                          <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONE[t.work.status] ?? STATUS_TONE[""]}`} data-testid="dq-status-chip">{statusLabel(t.work.status)}</span>
+                          <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${STATUS_TONE[t.work.status] ?? STATUS_TONE[""]}`} data-testid="dq-status-chip">{statusLabel(t.work.status)}</span>
                           <span className="text-sm font-semibold tabular-nums">{usd(t.delinquent)}</span>
                         </span>
                       </span>
@@ -225,7 +225,7 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
           </div>
 
           {withData.some((t) => t.unmapped.length) && <p className="text-amber-800" data-testid="dq-unmapped">⚠ {withData.reduce((s, t) => s + t.unmapped.length, 0)} rows have a property code not matched to an asset: upload the report again to match them.</p>}
-          {tr.length > 1 && <p className="text-[11px] text-gray-600" data-testid="delinquency-trend">Trend: {tr.map((t) => `${monthLabel(t.month)} ${usd(t.delinquent)} (${pct(t.pctRent)})`).join(" → ")}</p>}
+          {tr.length > 1 && <p className="text-xs text-gray-600" data-testid="delinquency-trend">Trend: {tr.map((t) => `${monthLabel(t.month)} ${usd(t.delinquent)} (${pct(t.pctRent)})`).join(" → ")}</p>}
           {coll.length > 0 && (
             <div className="rounded-xl border border-gray-200 bg-white p-3" data-testid="collections">
               <p className="font-medium">Collections vs credit-loss assumption (tenant ledger {funds[one].delinquency.ledger.file})</p>

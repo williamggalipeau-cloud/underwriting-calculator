@@ -45,7 +45,7 @@ function ResearchForm({ initial, onSave, onCancel, canUpload }) {
         <label className="flex flex-col gap-0.5">Link (optional)<input aria-label="Research link" value={f.url} onChange={(e) => set("url", e.target.value)} placeholder="https://…" className={inp} /></label>
         {canUpload ? (
           <label className="flex flex-col gap-0.5">PDF (optional){initial?.fileName ? <span className="text-gray-500">On file: {initial.fileName}</span> : null}<input aria-label="Research PDF" type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-xs" /></label>
-        ) : <p className="self-end text-[11px] text-gray-500">Sign in to the firm workspace to attach a PDF; links work any time.</p>}
+        ) : <p className="self-end text-xs text-gray-500">Sign in to the firm workspace to attach a PDF; links work any time.</p>}
       </div>
       <fieldset className="flex flex-wrap gap-x-3 gap-y-1"><legend className="mb-0.5">Assumptions it supports</legend>
         {RESEARCH_ASSUMPTIONS.map(([k, l]) => <label key={k} className="flex items-center gap-1"><input type="checkbox" checked={f.assumptions.includes(k)} onChange={() => toggle(k)} />{l}</label>)}
@@ -113,18 +113,18 @@ function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeN
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label="Research view" value={scope} onChange={(e) => setScope(e.target.value)} className={inp}><option value="asset">This asset</option><option value="fund">All assets in view</option></select>
           {canEdit && scope === "asset" && <button type="button" onClick={() => setEditing("new")} className={`${btn} border-blue-600 bg-blue-600 text-white hover:bg-blue-700`}>Add research</button>}
-          <button type="button" onClick={exportX} disabled={!items.length} className={`${btn} border-gray-300 bg-white text-gray-700 disabled:opacity-40`}>Excel</button>
-          <button type="button" onClick={exportPdf} disabled={!items.length} className={`${btn} border-gray-300 bg-white text-gray-700 disabled:opacity-40`}>PDF</button>
+          <button type="button" onClick={exportX} disabled={!items.length} className={`${btn} border-gray-300 bg-white text-gray-700 disabled:opacity-40`}>Export Excel</button>
+          <button type="button" onClick={exportPdf} disabled={!items.length} className={`${btn} border-gray-300 bg-white text-gray-700 disabled:opacity-40`}>Export PDF</button>
         </div>
       </div>
       {msg && <p className="text-xs text-red-700">{msg}</p>}
       {editing && <ResearchForm key={editing} initial={editing === "new" ? {} : researchOf(deal.inputs).find((r) => r.id === editing)} canUpload={!!workspaceId} onCancel={() => setEditing(null)} onSave={save} />}
 
       <div className="grid gap-3 sm:grid-cols-3" data-testid="research-summary">
-        <div className="rounded-xl border border-gray-200 bg-white px-4 py-3"><p className="text-xs text-gray-500">Reports</p><p className="text-lg font-bold tabular-nums">{sum.count}</p><p className="text-[11px] text-gray-500">{sum.files} PDF{sum.files === 1 ? "" : "s"} · {sum.links} link{sum.links === 1 ? "" : "s"}</p></div>
+        <div className="rounded-xl border border-gray-200 bg-white px-4 py-3"><p className="text-xs text-gray-500">Reports</p><p className="text-lg font-bold tabular-nums">{sum.count}</p><p className="text-xs text-gray-500">{sum.files} PDF{sum.files === 1 ? "" : "s"} · {sum.links} link{sum.links === 1 ? "" : "s"}</p></div>
         <div className="rounded-xl border border-gray-200 bg-white px-4 py-3 sm:col-span-2"><p className="text-xs text-gray-500">Assumptions supported</p>
           <p className="text-xs">{sum.covered.length ? sum.covered.map(assumptionLabel).join(", ") : "None yet"}</p>
-          {sum.count > 0 && sum.missing.length > 0 && <p className="text-[11px] text-amber-700">No research yet for: {sum.missing.map(assumptionLabel).join(", ")}</p>}
+          {sum.count > 0 && sum.missing.length > 0 && <p className="text-xs text-amber-700">No research yet for: {sum.missing.map(assumptionLabel).join(", ")}</p>}
         </div>
       </div>
 
@@ -176,7 +176,7 @@ export default function Research({ deal, deals = [], firmComps, subject, onSetEx
     <div className="space-y-4" data-testid="research">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">Comps</h2>
+          <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Comps</h2>
           <p className="text-xs text-gray-500">Comps and third-party research for {deal.inputs.propertyName || "this asset"}. Everything here is saved with the asset. These are the asset&apos;s acquisition comps; a sale&apos;s own comps are in Dispositions → Assets for Sale.</p>
         </div>
         <div role="tablist" aria-label="Comps sections" className="flex gap-1 rounded-lg bg-gray-100 p-1">{tab("comps", "Acquisition Comps")}{tab("thirdparty", "Third-Party")}</div>

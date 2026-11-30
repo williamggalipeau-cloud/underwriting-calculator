@@ -34,9 +34,9 @@ function Bars({ options }) {
     <div className="flex items-end gap-2 overflow-x-auto" style={{ height: 110 }}>
       {options.map((o) => (
         <div key={o.key} className="flex min-w-[2.5rem] flex-col items-center justify-end gap-1">
-          <span className="text-[9px] tabular-nums text-gray-500">{isFinite(o.forwardIrr) ? o.forwardIrr.toFixed(0) : "n/m"}</span>
+          <span className="text-xs tabular-nums text-gray-500">{isFinite(o.forwardIrr) ? o.forwardIrr.toFixed(0) : "n/m"}</span>
           <div className={`w-5 rounded-t ${o.forwardIrr < 0 ? "bg-red-400" : "bg-blue-500"}`} style={{ height: `${isFinite(o.forwardIrr) ? Math.max(2, (Math.abs(o.forwardIrr) / max) * 70) : 2}px` }} />
-          <span className="text-[10px] text-gray-500">Y{o.years}</span>
+          <span className="text-xs text-gray-500">Y{o.years}</span>
         </div>
       ))}
     </div>
@@ -118,7 +118,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
     <div className="space-y-4 text-gray-900">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">Sell/Hold Analysis</h2>
+          <h2 className="text-[22px] leading-7 font-semibold">Sell/Hold Analysis</h2>
           <p className="text-xs text-gray-500">
             Sell now, hold, or refinance and hold: forward return of holding against the fund&apos;s hurdle ({pct(hurdle, 2)}), and the effect on {fundName}.
           </p>
@@ -136,7 +136,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
               <button key={k} type="button" onClick={() => setScope(k)} className={`rounded-md px-3 py-1 font-medium ${scope === k ? "bg-white text-blue-700 shadow-sm" : "text-gray-500"}`}>{l}</button>
             ))}
           </div>
-          <button type="button" onClick={exportXlsx} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50">Export to Excel</button>
+          <button type="button" onClick={exportXlsx} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>
         </div>
       </div>
 
@@ -295,7 +295,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
           </div>
         </div>
       )}
-      <p className="text-[11px] leading-relaxed text-gray-500">
+      <p className="text-xs leading-relaxed text-gray-500">
         Value = year-ahead NOI ÷ cap rate (the asset&apos;s exit cap unless changed), for selling now and selling later. Net proceeds = value − sale costs
         (the asset&apos;s sale cost %) − loan balance. Forward IRR = return on holding, with today&apos;s net proceeds as the amount re-invested; NPV discounts
         those flows at the fund&apos;s hurdle to the decision date (positive = holding beats selling). Breakeven exit cap = the exit cap at which holding just
@@ -328,9 +328,9 @@ function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi,
           ["Base plan", `Sell end of year ${a.baseHold}`],
         ].map(([l, v, s]) => (
           <div key={l} className="rounded-lg border border-gray-200 bg-white px-3 py-2">
-            <p className="text-[11px] text-gray-500">{l}</p>
+            <p className="text-xs text-gray-500">{l}</p>
             <p className="text-sm font-bold tabular-nums">{v}</p>
-            {s && <p className="text-[10px] text-gray-500">{s}</p>}
+            {s && <p className="text-xs text-gray-500">{s}</p>}
           </div>
         ))}
       </div>
@@ -342,10 +342,10 @@ function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi,
         const f0 = (v) => (v == null ? "—" : `$${v.toFixed(0)} / SF`);
         return (
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4" data-testid="sh-metrics">
-            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-price-psf"><p className="text-[11px] text-gray-500">Sale value per SF</p><p className="text-sm font-bold tabular-nums">{f0(vPsf)}</p><p className="text-[10px] text-gray-500">{m(a.valueNow)} over {Math.round(sf).toLocaleString("en-US")} SF</p></div>
-            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-basis-psf"><p className="text-[11px] text-gray-500">Basis per SF</p><p className={`text-sm font-bold tabular-nums ${vPsf != null && bPsf != null && vPsf < bPsf ? "text-amber-700" : ""}`}>{f0(bPsf)}</p><p className="text-[10px] text-gray-500">{m(basis)}: price + closing costs + capital plan{vPsf != null && bPsf != null && vPsf < bPsf ? " · the sale value is below basis" : ""}</p></div>
-            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-break-even"><p className="text-[11px] text-gray-500">Break-even occupancy</p><p className="text-sm font-bold tabular-nums">{be ? pct(be.breakEvenPct, 1) : "—"}</p><p className="text-[10px] text-gray-500">(operating expenses + the current loan&apos;s debt service) ÷ potential gross income{be ? `, hold year ${be.year}` : ""}</p></div>
-            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-cushion"><p className="text-[11px] text-gray-500">Occupancy cushion</p><p className={`text-sm font-bold tabular-nums ${be?.status === "red" ? "text-red-700" : be?.status === "amber" ? "text-amber-700" : ""}`}>{be ? `${be.cushionPts.toFixed(1)} pts` : "—"}</p><p className="text-[10px] text-gray-500">{be ? `Occupancy ${pct(be.occupancyPct, 1)} · ${be.label}` : ""}</p></div>
+            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-price-psf"><p className="text-xs text-gray-500">Sale value per SF</p><p className="text-sm font-bold tabular-nums">{f0(vPsf)}</p><p className="text-xs text-gray-500">{m(a.valueNow)} over {Math.round(sf).toLocaleString("en-US")} SF</p></div>
+            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-basis-psf"><p className="text-xs text-gray-500">Basis per SF</p><p className={`text-sm font-bold tabular-nums ${vPsf != null && bPsf != null && vPsf < bPsf ? "text-amber-700" : ""}`}>{f0(bPsf)}</p><p className="text-xs text-gray-500">{m(basis)}: price + closing costs + capital plan{vPsf != null && bPsf != null && vPsf < bPsf ? " · the sale value is below basis" : ""}</p></div>
+            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-break-even"><p className="text-xs text-gray-500">Break-even occupancy</p><p className="text-sm font-bold tabular-nums">{be ? pct(be.breakEvenPct, 1) : "—"}</p><p className="text-xs text-gray-500">(operating expenses + the current loan&apos;s debt service) ÷ potential gross income{be ? `, hold year ${be.year}` : ""}</p></div>
+            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-cushion"><p className="text-xs text-gray-500">Occupancy cushion</p><p className={`text-sm font-bold tabular-nums ${be?.status === "red" ? "text-red-700" : be?.status === "amber" ? "text-amber-700" : ""}`}>{be ? `${be.cushionPts.toFixed(1)} pts` : "—"}</p><p className="text-xs text-gray-500">{be ? `Occupancy ${pct(be.occupancyPct, 1)} · ${be.label}` : ""}</p></div>
           </div>
         );
       })()}
@@ -382,7 +382,7 @@ function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi,
               const best = o.key === a.best.key;
               return (
                 <tr key={o.key} className={`border-t border-gray-100 ${best ? "bg-emerald-50/60" : ""}`}>
-                  <td className="px-2.5 py-1.5 font-medium">{o.label}{best && <span className="ml-1 rounded bg-emerald-100 px-1 text-[9px] font-semibold text-emerald-800">suggested</span>}{o.beyondTerm && <span className="ml-1 text-[10px] text-amber-700">extension</span>}</td>
+                  <td className="px-2.5 py-1.5 font-medium">{o.label}{best && <span className="ml-1 rounded bg-emerald-100 px-1 text-xs font-semibold text-emerald-800">suggested</span>}{o.beyondTerm && <span className="ml-1 text-xs text-amber-700">extension</span>}</td>
                   <td className="px-2.5 py-1.5 text-right">{fmtDate(o.exitDate)}</td>
                   <td className="px-2.5 py-1.5 text-right">{m(o.value)}</td>
                   <td className="px-2.5 py-1.5 text-right">{m(o.proceeds)}</td>

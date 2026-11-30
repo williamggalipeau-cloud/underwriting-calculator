@@ -68,7 +68,7 @@ function BenchmarkSection({ bm }) {
           {bm.vintageRanks.length === 0 ? <p className="text-gray-500">No vintage quartiles loaded.</p> : bm.vintageRanks.map((v) => (
             <div key={v.source} className="mb-1">
               <p className="text-gray-600">{v.label}{v.strategy ? ` · ${v.strategy}` : ""}</p>
-              <div className="flex flex-wrap gap-1">{["irr", "tvpi", "dpi"].map((m) => <span key={m} className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${bm.netNm ? "bg-gray-100 text-gray-500" : QCLS[v.metrics[m].quartile] ?? "bg-gray-100 text-gray-500"}`}>{m === "irr" ? "Net IRR" : m.toUpperCase()}: {bm.netNm ? "n/m" : QSHORT[v.metrics[m].quartile] ?? "—"}</span>)}</div>
+              <div className="flex flex-wrap gap-1">{["irr", "tvpi", "dpi"].map((m) => <span key={m} className={`rounded px-1.5 py-0.5 text-xs font-semibold ${bm.netNm ? "bg-gray-100 text-gray-500" : QCLS[v.metrics[m].quartile] ?? "bg-gray-100 text-gray-500"}`}>{m === "irr" ? "Net IRR" : m.toUpperCase()}: {bm.netNm ? "n/m" : QSHORT[v.metrics[m].quartile] ?? "—"}</span>)}</div>
             </div>
           ))}
         </div>
@@ -79,7 +79,7 @@ function BenchmarkSection({ bm }) {
           )}
         </div>
       </div>
-      <p className="text-[11px] text-gray-500">Fund returns are property-level, time-weighted (NCREIF method), gross of fund fees. KS-PME above 1.00x: the fund beat the index. Sources: {bm.sources.map((x) => `${x.label}${x.source ? ` (${x.source})` : ""}`).join("; ")}. Frozen with the report when issued.</p>
+      <p className="text-xs text-gray-500">Fund returns are property-level, time-weighted (NCREIF method), gross of fund fees. KS-PME above 1.00x: the fund beat the index. Sources: {bm.sources.map((x) => `${x.label}${x.source ? ` (${x.source})` : ""}`).join("; ")}. Frozen with the report when issued.</p>
     </div>
   );
 }
@@ -87,7 +87,7 @@ function BenchmarkSection({ bm }) {
 function Stat({ label, value }) {
   return (
     <div className="rounded-lg border border-gray-200 px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wide text-gray-500">{label}</div>
+      <div className="text-xs text-gray-500">{label}</div>
       <div className="text-sm font-semibold tabular-nums text-gray-900">{value}</div>
     </div>
   );
@@ -184,7 +184,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
     <section className="space-y-4" data-testid="reports">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
+          <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">
             Reports <span className="text-sm font-normal text-gray-500">· {fundName}</span>
             <FundTypeBadge type={funds[fundName]?.type} />
           </h2>
@@ -208,7 +208,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
             {qs.map((q) => <option key={q} value={q}>{quarterLabel(q)}</option>)}
           </select>
           {!assetId && <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(r, { letter, notes, summary }, `${base}-draft.pdf`)}>{busy ? "Making PDF…" : "PDF (draft)"}</button>}
-          {!assetId && <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(reportXlsx(r, { letter, notes, summary }), { sheetName: "Quarterly report", title: `Baywise · ${fundName} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Excel</button>}
+          {!assetId && <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(reportXlsx(r, { letter, notes, summary }), { sheetName: "Quarterly report", title: `Baywise · ${fundName} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Export Excel</button>}
           {canEdit && !assetId && <button type="button" onClick={issue} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Issue report</button>}
         </div>
       </div>
@@ -249,13 +249,13 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
       <div className="grid gap-2 sm:grid-cols-3" data-testid="report-summary">
         {canEdit && (
           <div className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs" data-testid="report-summary-watch">
-            <p className="text-[11px] text-gray-500">Watch list <span className="text-red-700">(internal)</span></p>
+            <p className="text-xs text-gray-500">Watch list <span className="text-red-700">(internal)</span></p>
             <p className="text-sm font-semibold">{watch ? `${watch.length} asset${watch.length === 1 ? "" : "s"} flagged` : "—"}</p>
             <p className="text-gray-600">{watch?.slice(0, 3).map((w) => `${w.name} (${w.score})`).join(", ") || "Nothing flagged"}</p>
           </div>
         )}
         <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs" data-testid="report-summary-change">
-          <p className="text-[11px] text-gray-500">Change vs. last quarter{summary.prevLabel ? ` (${summary.prevLabel})` : ""}</p>
+          <p className="text-xs text-gray-500">Change vs. last quarter{summary.prevLabel ? ` (${summary.prevLabel})` : ""}</p>
           {!summary.change ? <p className="text-gray-500">No prior quarter to compare with.</p> : (
             <>
               <p className="text-sm font-semibold">{summary.moved.length ? `${summary.moved.length} measure${summary.moved.length === 1 ? "" : "s"} moved` : "No change"}</p>
@@ -264,7 +264,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           )}
         </div>
         <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs" data-testid="report-summary-issued">
-          <p className="text-[11px] text-gray-500">Issued reports · {r.quarterLabel}</p>
+          <p className="text-xs text-gray-500">Issued reports · {r.quarterLabel}</p>
           <p className="text-sm font-semibold">{summary.issued.latest ? `${summary.issued.count} issued · latest v${summary.issued.latest.v} (${summary.issued.latest.kind})` : "Draft (not issued)"}</p>
           <p className="text-gray-600">{summary.issued.latest ? `${usDate(String(summary.issued.latest.at).slice(0, 10))}${summary.issued.latest.by ? ` by ${summary.issued.latest.by}` : ""}` : "Issue it to freeze its figures."}</p>
         </div>
@@ -344,7 +344,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
             {issued.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="issued-report">
                 <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Internal"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · NAV {fmtM(x.report.nav.end)}</span></span>
-                <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { letter: x.letter, notes: x.notes, issued: x, summary: x.summary ?? null }, `${safeFileName(fundName)}-${x.quarter}-${x.kind}-report-v${x.v}.pdf`)}>PDF</button>
+                <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { letter: x.letter, notes: x.notes, issued: x, summary: x.summary ?? null }, `${safeFileName(fundName)}-${x.quarter}-${x.kind}-report-v${x.v}.pdf`)}>Export PDF</button>
               </li>
             ))}
           </ul>

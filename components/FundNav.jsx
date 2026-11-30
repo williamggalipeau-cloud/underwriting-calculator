@@ -24,9 +24,9 @@ const irrText = (irr, years) => (years < MIN_IRR_YEARS ? "n/m" : fmtPct(irr));
 function Stat({ label, value, sub, tone }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-wide text-gray-500">{label}</div>
+      <div className="text-xs text-gray-500">{label}</div>
       <div className={`text-sm font-semibold tabular-nums ${tone === "bad" ? "text-red-600" : "text-gray-900"}`}>{value}</div>
-      {sub && <div className="text-[10px] text-gray-500">{sub}</div>}
+      {sub && <div className="text-xs text-gray-500">{sub}</div>}
     </div>
   );
 }
@@ -98,7 +98,7 @@ export default function FundNav({ deals, funds = {}, marks = {}, curve, onOpenVa
         <div className="rounded-xl border border-gray-200 bg-white px-4 py-3">
           <h4 className="mb-2 text-xs font-semibold text-gray-700">
             Net LP (hypothetical liquidation at NAV)
-            {val.flowsMode === "actual" && <span className="ml-1.5 rounded bg-blue-50 px-1 text-[9px] font-semibold text-blue-700">actual calls</span>}
+            {val.flowsMode === "actual" && <span className="ml-1.5 rounded bg-blue-50 px-1 text-xs font-semibold text-blue-700">actual calls</span>}
           </h4>
           {fq.net.nm ? (
             <p className="text-xs text-gray-500">n/m — {fq.net.nm}. Sub line balance {fmtM(fq.lineBalance)}.</p>
@@ -144,7 +144,7 @@ export default function FundNav({ deals, funds = {}, marks = {}, curve, onOpenVa
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-gray-500 leading-relaxed">
+      <p className="text-xs text-gray-500 leading-relaxed">
         Interim returns use actual cash flows to date plus NAV as the ending value; IRRs under one year show n/m. Net LP assumes the fund sells
         everything at NAV on the quarter end, repays the sub line, and runs the proceeds through the fund waterfall. Asset marks come from the
         Valuation tab.

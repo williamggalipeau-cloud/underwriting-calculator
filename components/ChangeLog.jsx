@@ -96,7 +96,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
     <div className="space-y-4 text-gray-900">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">Change Log</h2>
+          <h2 className="text-[22px] leading-7 font-semibold">Change Log</h2>
           <p className="text-xs text-gray-500">
             Every change to deals, fund terms, capital activity, valuations, comps and the forward curve: what changed, when, and who made it.
           </p>
@@ -179,7 +179,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
         </label>
         <span className="ml-auto text-gray-500">{rows.length} of {log.length} changes</span>
         <button type="button" onClick={exportXlsx} disabled={!rows.length} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40">
-          Export to Excel
+          Export Excel
         </button>
       </div>
 
@@ -195,7 +195,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
                   <td className="py-1 text-gray-500">{d.type}</td>
                   <td className="py-1 font-medium">{d.name}</td>
                   <td className="py-1 text-gray-500">{d.at ? `deleted ${fmtTime(d.at)}` : ""}{d.by ? ` by ${d.by}` : ""}</td>
-                  <td className="py-1 text-right">{onUndelete && <button type="button" onClick={() => { if (window.confirm(`Restore ${d.type.toLowerCase()} ${d.name}?`)) onUndelete(d); }} className="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50">Restore</button>}</td>
+                  <td className="py-1 text-right">{onUndelete && <button type="button" onClick={() => { if (window.confirm(`Restore ${d.type.toLowerCase()} ${d.name}?`)) onUndelete(d); }} className="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-xs font-medium text-gray-700 hover:bg-gray-50">Restore</button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -226,7 +226,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
                   <td className="px-2.5 py-1.5 whitespace-nowrap font-medium">{e.user}</td>
                   <td className="px-2.5 py-1.5 whitespace-nowrap text-gray-600">{e.area}</td>
                   <td className="px-2.5 py-1.5">{e.item}</td>
-                  <td className="px-2.5 py-1.5">{noteOnly(e) ? <span className="text-gray-500">{e.field}</span> : e.field}{(e.source || (e.note && !noteOnly(e))) && <span className="ml-1.5 rounded bg-violet-50 px-1 py-px text-[10px] text-violet-700" title={e.source || e.note}>{e.source || e.note}</span>}</td>
+                  <td className="px-2.5 py-1.5">{noteOnly(e) ? <span className="text-gray-500">{e.field}</span> : e.field}{(e.source || (e.note && !noteOnly(e))) && <span className="ml-1.5 rounded bg-violet-50 px-1 py-px text-xs text-violet-700" title={e.source || e.note}>{e.source || e.note}</span>}</td>
                   <td className="px-2.5 py-1.5 text-red-700">{noteOnly(e) ? "" : formatValue(e.from)}</td>
                   <td className="px-2.5 py-1.5 text-emerald-700">{noteOnly(e) ? "" : formatValue(e.to)}</td>
                   {onRevert && (
@@ -243,11 +243,11 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
                               const r = onRevert(e);
                               setRevertMsg(r?.ok ? { ok: true, text: `Reverted ${e.item} › ${e.field} to ${formatValue(e.from)}.` } : { ok: false, text: r?.reason || "Couldn't revert." });
                             }}
-                            className="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-50"
+                            className="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                           >
                             Revert
                           </button>
-                        ) : c.reason ? <span className="text-[10px] text-gray-300" title={c.reason}>—</span> : null;
+                        ) : c.reason ? <span className="text-xs text-gray-300" title={c.reason}>—</span> : null;
                       })()}
                     </td>
                   )}
@@ -265,7 +265,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
         </div>
       )}
 
-      <p className="text-[11px] leading-relaxed text-gray-500">
+      <p className="text-xs leading-relaxed text-gray-500">
         Repeated edits to the same field by the same person within a minute are combined into one entry; an edit undone within that
         minute is dropped. Loading, importing or resetting a workspace and loading the sample fund are recorded as one entry. The working
         log is stored in the workspace data, so it is a working record rather than a tamper-proof audit trail; the database log is the

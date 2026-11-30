@@ -59,7 +59,7 @@ function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffi
         }`}>
           {value === 0 ? "Base" : value > 0 ? `+${value}${suffix}` : `${value}${suffix}`}
         </span>
-        {sigma != null && value !== 0 && <span className="mt-0.5 block text-[10px] font-semibold text-gray-500" data-testid="factor-sigma">= {sigma.toFixed(1)}σ</span>}
+        {sigma != null && value !== 0 && <span className="mt-0.5 block text-xs font-semibold text-gray-500" data-testid="factor-sigma">= {sigma.toFixed(1)}σ</span>}
       </div>
     </div>
   );
@@ -297,7 +297,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           <h3 className="text-sm font-semibold text-gray-700">How unusual is this stress?</h3>
           <span className="text-xs text-gray-600" data-testid="combined-sigma">{isBaseCase ? "Base case" : combined != null ? `All shocks together: ${combined.toFixed(1)}σ from the base case` : ""}</span>
         </div>
-        <p className="text-[11px] text-gray-500">Each shock is a one-year move measured against that factor&apos;s volatility (one standard deviation of a year&apos;s move). Vacancy, rent growth and cap rates come from the asset&apos;s submarket on Market Data when it has at least three years of history; the rest are defaults you can edit.</p>
+        <p className="text-xs text-gray-500">Each shock is a one-year move measured against that factor&apos;s volatility (one standard deviation of a year&apos;s move). Vacancy, rent growth and cap rates come from the asset&apos;s submarket on Market Data when it has at least three years of history; the rest are defaults you can edit.</p>
         <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
           <thead className="text-gray-500"><tr><th className="text-left font-medium">Factor</th><th className="text-left font-medium">1σ (one year)</th><th className="text-left font-medium">Source</th><th className="text-left font-medium">This stress</th></tr></thead>
           <tbody>{FACTORS.map((k) => (
@@ -319,7 +319,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
             <div className="flex h-16 items-end gap-px" role="img" aria-label="Simulated IRR distribution">
               {(() => { const mx = Math.max(...sim.histogram.map((h) => h.count), 1); return sim.histogram.map((h, i) => <div key={i} title={`${h.from.toFixed(1)}% to ${h.to.toFixed(1)}%: ${h.count}`} className={`flex-1 ${h.to <= sim.stressed ? "bg-red-400" : "bg-blue-300"}`} style={{ height: `${(h.count / mx) * 100}%` }} />); })()}
             </div>
-            <p className="text-[11px] text-gray-500">Simulated IRR over {sim.paths.toLocaleString("en-US")} one-year shock draws (factors moving together as they have historically): 5th percentile {fmtPct(sim.p5)}, median {fmtPct(sim.p50)}, 95th {fmtPct(sim.p95)}; base {fmtPct(sim.base)}. Red bars are as bad as the stressed case or worse.</p>
+            <p className="text-xs text-gray-500">Simulated IRR over {sim.paths.toLocaleString("en-US")} one-year shock draws (factors moving together as they have historically): 5th percentile {fmtPct(sim.p5)}, median {fmtPct(sim.p50)}, 95th {fmtPct(sim.p95)}; base {fmtPct(sim.base)}. Red bars are as bad as the stressed case or worse.</p>
           </div>
         )}
       </div>

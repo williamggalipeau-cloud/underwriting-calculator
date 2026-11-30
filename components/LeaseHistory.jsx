@@ -51,7 +51,7 @@ export function LeasesToday({ inputs, units, todayISO, onOpen }) {
                 <td className="px-2 py-1 text-right">{t.status === "gap" || t.status === "vacant" ? "—" : psf(t.rentPSF)}</td>
                 <td className="px-2 py-1">{t.start ? usDate(t.start) : "—"}</td>
                 <td className="px-2 py-1">{t.end ? usDate(t.end) : "—"}</td>
-                <td className="px-2 py-1"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${PILL[t.status]}`} data-testid="lease-today-status">{leaseTodayLabel(t)}</span></td>
+                <td className="px-2 py-1"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${PILL[t.status]}`} data-testid="lease-today-status">{leaseTodayLabel(t)}</span></td>
               </tr>
             ))}
           </tbody>
@@ -90,7 +90,7 @@ export function UnitLeaseHistory({ unit, inputs, units, canEdit = true, onUnits,
     <div className="border-t border-blue-100 px-3 py-3" data-testid="unit-lease-history">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-gray-800">Leases signed since purchase</h4>
-        {canEdit && !form && <button type="button" onClick={start} className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50" data-testid="add-later-lease">+ Add lease</button>}
+        {canEdit && !form && <button type="button" onClick={start} className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50" data-testid="add-later-lease">Add lease</button>}
         {canEdit && !form && !out && !mv && <button type="button" onClick={() => { setErr(""); setOut({ date: "", reason: "expired", note: "" }); }} className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50" data-testid="add-move-out">Tenant moved out</button>}
       </div>
       {hist.filter((h) => h.type !== "purchase").length === 0 && !form && !out && <p className="text-xs text-gray-500">None recorded. The model uses your rollover assumptions when the lease at purchase ends.</p>}
@@ -120,37 +120,37 @@ export function UnitLeaseHistory({ unit, inputs, units, canEdit = true, onUnits,
       {out && (
         <div className="mt-2 rounded-lg border border-blue-200 bg-white p-2" data-testid="move-out-form">
           <div className="grid gap-2 sm:grid-cols-3">
-            <label className="text-[11px] text-gray-600">Tenant&apos;s last day<input aria-label="Move-out date" type="date" value={out.date} onChange={(e) => setOut({ ...out, date: e.target.value })} className={field} /></label>
-            <label className="text-[11px] text-gray-600">Reason<select aria-label="Move-out reason" value={out.reason} onChange={(e) => setOut({ ...out, reason: e.target.value })} className={field}>{MOVE_OUT_REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-            <label className="text-[11px] text-gray-600">Note<input aria-label="Move-out note" value={out.note} onChange={(e) => setOut({ ...out, note: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">Tenant&apos;s last day<input aria-label="Move-out date" type="date" value={out.date} onChange={(e) => setOut({ ...out, date: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">Reason<select aria-label="Move-out reason" value={out.reason} onChange={(e) => setOut({ ...out, reason: e.target.value })} className={field}>{MOVE_OUT_REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+            <label className="text-xs text-gray-600">Note<input aria-label="Move-out note" value={out.note} onChange={(e) => setOut({ ...out, note: e.target.value })} className={field} /></label>
           </div>
           {err && <p role="alert" className="mt-2 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="move-out-error">{err}</p>}
           <div className="mt-2 flex gap-2">
             <button type="button" onClick={saveOut} className="rounded-md bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700" data-testid="save-move-out">Save move-out</button>
             <button type="button" onClick={() => { setOut(null); setErr(""); }} className="rounded-md border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 hover:bg-gray-50">Cancel</button>
           </div>
-          <p className="mt-1 text-[11px] text-gray-500">The lease running on that day ends then. The unit is vacant from the next day and the model re-lets it after the unit&apos;s downtime as a new lease, with no renewal chance. Add a lease when one is signed.</p>
+          <p className="mt-1 text-xs text-gray-500">The lease running on that day ends then. The unit is vacant from the next day and the model re-lets it after the unit&apos;s downtime as a new lease, with no renewal chance. Add a lease when one is signed.</p>
         </div>
       )}
       {form && (
         <div className="mt-2 rounded-lg border border-blue-200 bg-white p-2" data-testid="later-lease-form">
           <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
-            <label className="text-[11px] text-gray-600">Renewal or new tenant<select aria-label="Renewal or new tenant" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className={field}>{LATER_LEASE_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-            <label className="text-[11px] text-gray-600">Tenant<input aria-label="Tenant" value={form.tenantName} onChange={(e) => setForm({ ...form, tenantName: e.target.value })} className={field} /></label>
-            <label className="text-[11px] text-gray-600">Start<input aria-label="Lease start" type="date" value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} className={field} /></label>
-            <label className="text-[11px] text-gray-600">End<input aria-label="Lease end" type="date" value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} className={field} /></label>
-            <label className="text-[11px] text-gray-600">Rent / SF / yr at the start<input aria-label="Rent per SF" type="number" step="any" value={form.rentPSF} onChange={(e) => setForm({ ...form, rentPSF: e.target.value })} className={field} /></label>
-            <label className="text-[11px] text-gray-600">Increase, % a year<input aria-label="Annual increase" type="number" step="any" value={form.escalationPct} onChange={(e) => setForm({ ...form, escalationPct: e.target.value })} className={field} /></label>
-            <label className="text-[11px] text-gray-600">Free rent, months<input aria-label="Free rent months" type="number" step="any" value={form.freeMonths} onChange={(e) => setForm({ ...form, freeMonths: e.target.value })} className={field} /></label>
-            <label className="text-[11px] text-gray-600">TI / SF<input aria-label="TI per SF" type="number" step="any" value={form.tiPSF} onChange={(e) => setForm({ ...form, tiPSF: e.target.value })} className={field} /></label>
-            <label className="text-[11px] text-gray-600">Commission, % of the rent over the term<input aria-label="Commission percent" type="number" step="any" placeholder="Unit's rate" value={form.lcPct} onChange={(e) => setForm({ ...form, lcPct: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">Renewal or new tenant<select aria-label="Renewal or new tenant" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className={field}>{LATER_LEASE_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+            <label className="text-xs text-gray-600">Tenant<input aria-label="Tenant" value={form.tenantName} onChange={(e) => setForm({ ...form, tenantName: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">Start<input aria-label="Lease start" type="date" value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">End<input aria-label="Lease end" type="date" value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">Rent / SF / yr at the start<input aria-label="Rent per SF" type="number" step="any" value={form.rentPSF} onChange={(e) => setForm({ ...form, rentPSF: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">Increase, % a year<input aria-label="Annual increase" type="number" step="any" value={form.escalationPct} onChange={(e) => setForm({ ...form, escalationPct: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">Free rent, months<input aria-label="Free rent months" type="number" step="any" value={form.freeMonths} onChange={(e) => setForm({ ...form, freeMonths: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">TI / SF<input aria-label="TI per SF" type="number" step="any" value={form.tiPSF} onChange={(e) => setForm({ ...form, tiPSF: e.target.value })} className={field} /></label>
+            <label className="text-xs text-gray-600">Commission, % of the rent over the term<input aria-label="Commission percent" type="number" step="any" placeholder="Unit's rate" value={form.lcPct} onChange={(e) => setForm({ ...form, lcPct: e.target.value })} className={field} /></label>
           </div>
           {err && <p role="alert" className="mt-2 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="later-lease-error">{err}</p>}
           <div className="mt-2 flex gap-2">
             <button type="button" onClick={save} className="rounded-md bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700" data-testid="save-later-lease">Save lease</button>
             <button type="button" onClick={() => { setForm(null); setErr(""); }} className="rounded-md border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 hover:bg-gray-50">Cancel</button>
           </div>
-          <p className="mt-1 text-[11px] text-gray-500">The model earns this rent for the lease&apos;s months, treats the time before it as vacant, and charges the free rent, TI and commission in the month it starts.</p>
+          <p className="mt-1 text-xs text-gray-500">The model earns this rent for the lease&apos;s months, treats the time before it as vacant, and charges the free rent, TI and commission in the month it starts.</p>
         </div>
       )}
     </div>

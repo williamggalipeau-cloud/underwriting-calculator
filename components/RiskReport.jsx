@@ -1,6 +1,7 @@
 "use client";
 
 // Phase L: the internal risk report (Reports tab, owners and editors only).
+import MoneyInput from "@/components/MoneyInput";
 import { moneyShort } from "@/lib/format";
 import { useEffect, useMemo, useState } from "react";
 import { listDealDocs } from "@/lib/dealDocs";
@@ -42,10 +43,10 @@ function T({ head, rows, right = [] }) {
 }
 const over = (v, lim) => (v > lim ? <span className="font-semibold text-red-700">{pct(v)}</span> : pct(v));
 const LEVEL_CLS = { red: "bg-red-100 text-red-800", amber: "bg-amber-100 text-amber-800" };
-const Level = ({ l }) => <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${LEVEL_CLS[l] ?? "bg-gray-100 text-gray-700"}`}>{l === "red" ? "Red" : l === "amber" ? "Amber" : l}</span>;
+const Level = ({ l }) => <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${LEVEL_CLS[l] ?? "bg-gray-100 text-gray-700"}`}>{l === "red" ? "Red" : l === "amber" ? "Amber" : l}</span>;
 const Count = ({ rows }) => {
   const red = rows.filter((x) => x.level === "red").length, amb = rows.filter((x) => x.level === "amber").length;
-  return <span className="ml-2 inline-flex gap-1 align-middle">{red > 0 && <span className="rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{red}</span>}{amb > 0 && <span className="rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white">{amb}</span>}</span>;
+  return <span className="ml-2 inline-flex gap-1 align-middle">{red > 0 && <span className="rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{red}</span>}{amb > 0 && <span className="rounded-full bg-amber-500 px-1.5 text-xs font-bold text-white">{amb}</span>}</span>;
 };
 // The exception list for a risk group: only what needs attention, worst first (1.1.8).
 function RiskRows({ rows, owner = true, empty }) {
@@ -66,8 +67,8 @@ function Group({ id, title, desc, children }) {
   return (
     <section className="space-y-3" data-testid={`risk-group-${id}`} aria-label={title}>
       <div className="border-b-2 border-red-200 pb-1 pt-2">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-gray-800">{title}</h2>
-        <p className="text-[11px] text-gray-500">{desc}</p>
+        <h2 className="text-sm font-bold text-gray-800">{title}</h2>
+        <p className="text-xs text-gray-500">{desc}</p>
       </div>
       {children}
     </section>
@@ -123,8 +124,8 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
         <span><span className="font-semibold">Internal — not for distribution.</span> Risk report as of {usDate(asOf)} (the quarter end).</span>
         <span className="flex gap-2">
-          <button type="button" disabled={busy} onClick={() => pdf(r, null)} className="rounded-lg border border-red-200 bg-white px-3 py-1 font-medium text-red-800">{busy ? "Making PDF…" : "PDF"}</button>
-          <button type="button" onClick={() => downloadBlob(writeXlsx(riskXlsx(fundName, r), { sheetName: "Risk report", title: `Baywise · ${fundName} risk report (internal)` }), `${base}.xlsx`)} className="rounded-lg border border-red-200 bg-white px-3 py-1 font-medium text-red-800">Excel</button>
+          <button type="button" disabled={busy} onClick={() => pdf(r, null)} className="rounded-lg border border-red-200 bg-white px-3 py-1 font-medium text-red-800">{busy ? "Making PDF…" : "Export PDF"}</button>
+          <button type="button" onClick={() => downloadBlob(writeXlsx(riskXlsx(fundName, r), { sheetName: "Risk report", title: `Baywise · ${fundName} risk report (internal)` }), `${base}.xlsx`)} className="rounded-lg border border-red-200 bg-white px-3 py-1 font-medium text-red-800">Export Excel</button>
           {canEdit && <button type="button" onClick={issue} className="rounded-lg bg-red-700 px-3 py-1 font-medium text-white">Issue risk report</button>}
         </span>
       </div>
@@ -133,23 +134,23 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       <Group id="summary" title="Summary" desc="The watch list and the risk indicators that moved since last quarter; details by risk follow, and the reports issued for this date are at the bottom.">
       <div className="grid gap-2 sm:grid-cols-4" data-testid="risk-summary">
         <div className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs">
-          <p className="text-[11px] text-gray-500">Watch list</p>
+          <p className="text-xs text-gray-500">Watch list</p>
           <p className="text-sm font-semibold">{r.watch.length} asset{r.watch.length === 1 ? "" : "s"} flagged{r.fundFlags.length ? ` · ${r.fundFlags.length} fund-level flag${r.fundFlags.length === 1 ? "" : "s"}` : ""}</p>
           <p className="text-gray-600">{r.watch.slice(0, 3).map((w) => `${w.name} (${w.score})`).join(", ") || "Nothing flagged"}</p>
         </div>
         <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs">
-          <p className="text-[11px] text-gray-500">Risk indicators: trend</p>
+          <p className="text-xs text-gray-500">Risk indicators: trend</p>
           {!prevR ? <p className="text-gray-500">No prior quarter to compare with.</p> : (() => {
             const up = change.filter((c) => c.change != null && c.change > 1e-9 && !/HHI/.test(c.label)).sort((a, b) => b.change - a.change);
             return <><p className="text-sm font-semibold">{up.length} risk indicator{up.length === 1 ? "" : "s"} up vs. last quarter</p><p className="text-gray-600">{up.slice(0, 3).map((c) => `${c.label} +${c.change.toFixed(1)} pts`).join(", ") || "None rose"}</p></>;
           })()}
         </div>
         <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs" data-testid="risk-summary-aged">
-          <p className="text-[11px] text-gray-500">Rent 60+ days past due</p>
+          <p className="text-xs text-gray-500">Rent 60+ days past due</p>
           {!r.aged ? <p className="text-gray-500">No aged receivables uploaded.</p> : <><p className={`text-sm font-semibold ${r.aged.late60.amount > 0 ? "text-red-700" : ""}`}>{fmtM(r.aged.late60.amount)} ({r.aged.late60.tenants} tenant{r.aged.late60.tenants === 1 ? "" : "s"})</p><p className="text-gray-600">As of {usDate(r.aged.asOf)} · all past due {fmtM(r.aged.fund.pastDue)}</p></>}
         </div>
         <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs">
-          <p className="text-[11px] text-gray-500">Issued reports ({usDate(asOf)})</p>
+          <p className="text-xs text-gray-500">Issued reports ({usDate(asOf)})</p>
           <p className="text-sm font-semibold">{issued.length ? `${issued.length} issued · latest v${issued.at(-1).v}` : "Draft (not issued)"}</p>
           <p className="text-gray-600">{issued.length ? `${usDate(issued.at(-1).at.slice(0, 10))}${issued.at(-1).by ? ` by ${issued.at(-1).by}` : ""}` : "Issue it to freeze its figures."}</p>
         </div>
@@ -174,21 +175,21 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       </Group>
 
       <Group id="tenant" title="Tenant and Leasing" desc="Only what needs attention, worst first; the full tables are collapsed underneath.">
-      <Sec title={<>Leasing Risks<Count rows={r.leasingRisks} /></>} testId="risk-leasing-risks" right={<span className="text-[11px] text-gray-500">Thresholds: {fundName}&apos;s (Risk thresholds, below)</span>}>
+      <Sec title={<>Leasing Risks<Count rows={r.leasingRisks} /></>} testId="risk-leasing-risks" right={<span className="text-xs text-gray-500">Thresholds: {fundName}&apos;s (Risk thresholds, below)</span>}>
         <RiskRows rows={r.leasingRisks} empty="No leasing risks over their thresholds." />
       </Sec>
-      <Sec title={<>Tenant Credit{r.credit.length > 0 && <span className="ml-2 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{r.credit.length}</span>}</>} testId="risk-credit" right={<span className="text-[11px] text-gray-500">Flagged tenants only; every tenant on Asset Management → Tenant Credit</span>}>
+      <Sec title={<>Tenant Credit{r.credit.length > 0 && <span className="ml-2 rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{r.credit.length}</span>}</>} testId="risk-credit" right={<span className="text-xs text-gray-500">Flagged tenants only; every tenant on Asset Management → Tenant Credit</span>}>
         {r.credit.length === 0 ? <p className="text-xs text-emerald-700">No tenant flagged for weak credit.</p> : (
-          <T head={["Tenant", "Asset", "Annual rent", "% fund rent", "Lease ends", "Status", "Why flagged", "Latest record"]} right={[2, 3]} rows={r.credit.map((c) => [c.tenant, c.asset, fmtM(c.rent), pct(c.pctFundRent), usDate(c.leaseEnd), <span key="s" className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${STATUS_CLS[c.status]}`}>{STATUS_LABEL[c.status]}</span>, <ul key="w" className="list-disc pl-4">{c.reasons.map((x, i) => <li key={i} className={x.level === "weak" ? "text-red-800" : "text-amber-800"}>{x.text}</li>)}</ul>, c.latest ? `${c.latest.sourceLabel}${c.latest.date ? ` · ${usDate(c.latest.date)}` : ""}` : "None on file"])} />
+          <T head={["Tenant", "Asset", "Annual rent", "% fund rent", "Lease ends", "Status", "Why flagged", "Latest record"]} right={[2, 3]} rows={r.credit.map((c) => [c.tenant, c.asset, fmtM(c.rent), pct(c.pctFundRent), usDate(c.leaseEnd), <span key="s" className={`rounded px-1.5 py-0.5 text-xs font-bold ${STATUS_CLS[c.status]}`}>{STATUS_LABEL[c.status]}</span>, <ul key="w" className="list-disc pl-4">{c.reasons.map((x, i) => <li key={i} className={x.level === "weak" ? "text-red-800" : "text-amber-800"}>{x.text}</li>)}</ul>, c.latest ? `${c.latest.sourceLabel}${c.latest.date ? ` · ${usDate(c.latest.date)}` : ""}` : "None on file"])} />
         )}
       </Sec>
-      <Sec title="Aged Rent" testId="risk-aged" right={r.aged ? <span className="text-[11px] text-gray-500">Yardi aged receivables as of {usDate(r.aged.asOf)}{r.aged.prevAsOf ? `; change vs. ${usDate(r.aged.prevAsOf)}` : ""}</span> : null}>
+      <Sec title="Aged Rent" testId="risk-aged" right={r.aged ? <span className="text-xs text-gray-500">Yardi aged receivables as of {usDate(r.aged.asOf)}{r.aged.prevAsOf ? `; change vs. ${usDate(r.aged.prevAsOf)}` : ""}</span> : null}>
         {!r.aged ? <p className="text-xs text-gray-500">No aged receivables uploaded for {fundName}: upload the Yardi aged receivables report on Asset Management → Rent Roll.</p> : r.aged.tenants.length === 0 ? <p className="text-xs text-emerald-700">No rent past due.</p> : (
           <T head={["Tenant", "Asset", ...BUCKETS.slice(1).map(([, l]) => l), "Past due", "Deposit", "Net exposure", "Change"]} right={[2, 3, 4, 5, 6, 7, 8, 9, 10]}
             rows={[...r.aged.tenants.map((t) => [t.tenant, t.asset, ...["d30", "d60", "d90", "d180", "over180"].map((k) => <span key={k} className={["d90", "d180", "over180"].includes(k) && t.buckets[k] > 0 ? "font-semibold text-red-700" : ""}>{t.buckets[k] ? fmtM(t.buckets[k]) : "—"}</span>), fmtM(t.pastDue), fmtM(t.deposit), <span key="n" className={t.net > 0 ? "text-red-700" : "text-emerald-700"}>{fmtM(t.net)}</span>, t.change == null ? "—" : `${t.change > 0 ? "+" : ""}${fmtM(t.change)}`]),
               [<b key="f">{fundName}</b>, "", ...["d30", "d60", "d90", "d180", "over180"].map((k) => <b key={k}>{r.aged.fund.buckets[k] ? fmtM(r.aged.fund.buckets[k]) : "—"}</b>), <b key="p">{fmtM(r.aged.fund.pastDue)}</b>, <b key="d">{fmtM(r.aged.fund.deposit)}</b>, <b key="n">{fmtM(r.aged.fund.net)}</b>, r.aged.fund.change == null ? "—" : `${r.aged.fund.change > 0 ? "+" : ""}${fmtM(r.aged.fund.change)}`]]} />
         )}
-        <p className="mt-1 text-[11px] text-gray-500">Red: 61+ days late (61–90, 91–180, over 180). Net exposure = past due less the tenant&apos;s security deposit. A tenant 60+ days late is also flagged in Tenant Credit.</p>
+        <p className="mt-1 text-xs text-gray-500">Red: 61+ days late (61–90, 91–180, over 180). Net exposure = past due less the tenant&apos;s security deposit. A tenant 60+ days late is also flagged in Tenant Credit.</p>
       </Sec>
       <Ref title="Lease expirations by year (% of rent)" testId="risk-leasing-ref">
         <Sec title="Leasing: expirations by year (% of rent)" testId="risk-leasing">
@@ -210,7 +211,7 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       <Group id="financial" title="Financial" desc="Debt, TI funding, stress tests and marks: exceptions first, full tables collapsed.">
       <Sec title={<>Debt Risks<Count rows={r.debtRisks} /></>} testId="risk-debt-risks">
         <RiskRows rows={r.debtRisks} empty="No debt risks over their thresholds." />
-        <p className="mt-1 text-[11px] text-gray-500">Checked: maturity, DSCR vs. its test (and within {r.thresholds.dscrCushion.toFixed(2)}x), floating with no cap, cap expiry, LTV vs. {r.thresholds.ltvMaxPct}%, debt yield vs. {r.thresholds.debtYieldMinPct}%, DSCR at the cap strike, refinance gap at maturity (sized at today&apos;s tests).</p>
+        <p className="mt-1 text-xs text-gray-500">Checked: maturity, DSCR vs. its test (and within {r.thresholds.dscrCushion.toFixed(2)}x), floating with no cap, cap expiry, LTV vs. {r.thresholds.ltvMaxPct}%, debt yield vs. {r.thresholds.debtYieldMinPct}%, DSCR at the cap strike, refinance gap at maturity (sized at today&apos;s tests).</p>
       </Sec>
       <Ref title="Loan schedule" testId="risk-debt-ref">
       <Sec title="Debt" testId="risk-debt">
@@ -219,17 +220,17 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       </Sec>
       </Ref>
       {r.ti && (
-        <Sec title={`TI funding coverage, next 8 quarters${withActions ? " · with scenario actions" : ""}`} testId="risk-ti" right={<span className="flex items-center gap-3 text-[11px] text-gray-500"><span>Facility → asset cash flow → sub line (to {usDate(r.ti.lineExpires)}) → capital call</span><label className="flex items-center gap-1 text-gray-700"><input type="checkbox" aria-label="Show with scenario actions" checked={withActions} onChange={(e) => setWithActions(e.target.checked)} />With scenario actions ({actions.length})</label></span>}>
+        <Sec title={`TI funding coverage, next 8 quarters${withActions ? " · with scenario actions" : ""}`} testId="risk-ti" right={<span className="flex items-center gap-3 text-xs text-gray-500"><span>Facility → asset cash flow → sub line (to {usDate(r.ti.lineExpires)}) → capital call</span><label className="flex items-center gap-1 text-gray-700"><input type="checkbox" aria-label="Show with scenario actions" checked={withActions} onChange={(e) => setWithActions(e.target.checked)} />With scenario actions ({actions.length})</label></span>}>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead className="text-gray-500"><tr><th className={`${th} text-left`}>Asset</th>{r.ti.quarters.map((q) => <th key={q.quarter} className={`${th} text-center`}>{q.label}</th>)}</tr></thead>
               <tbody>
                 {r.ti.assets.map((a) => (
                   <tr key={a.id} data-testid="ti-row">
-                    <td className={`${td} whitespace-nowrap`}>{a.name}<span className="ml-1 text-[10px] text-gray-500">{a.facility ? `${fmtM(a.facility.total)} facility, ${a.facility.minDscr.toFixed(2)}x` : "no facility"}</span></td>
+                    <td className={`${td} whitespace-nowrap`}>{a.name}<span className="ml-1 text-xs text-gray-500">{a.facility ? `${fmtM(a.facility.total)} facility, ${a.facility.minDscr.toFixed(2)}x` : "no facility"}</span></td>
                     {a.cells.map((c) => (
                       <td key={c.quarter} className="p-0.5">
-                        <div data-testid="ti-cell" data-color={c.color} role={canEdit ? "button" : undefined} tabIndex={canEdit ? 0 : undefined} onClick={() => canEdit && (c.need > 0 || c.postponedOut) && setSel({ dealId: a.id, name: a.name, quarter: c.quarter, label: c.label, need: c.need })} style={{ background: TI_COLORS[c.color].fill, outline: sel?.dealId === a.id && sel?.quarter === c.quarter ? "2px solid #111" : undefined }} className={`h-7 rounded text-center text-[10px] leading-7 text-white ${canEdit && c.need > 0 ? "cursor-pointer" : ""}`}
+                        <div data-testid="ti-cell" data-color={c.color} role={canEdit ? "button" : undefined} tabIndex={canEdit ? 0 : undefined} onClick={() => canEdit && (c.need > 0 || c.postponedOut) && setSel({ dealId: a.id, name: a.name, quarter: c.quarter, label: c.label, need: c.need })} style={{ background: TI_COLORS[c.color].fill, outline: sel?.dealId === a.id && sel?.quarter === c.quarter ? "2px solid #111" : undefined }} className={`h-7 rounded text-center text-xs leading-7 text-white ${canEdit && c.need > 0 ? "cursor-pointer" : ""}`}
                           title={c.need > 0 ? `${c.label}: need ${fmtM(c.need)} · facility ${fmtM(c.fromFacility)}${c.testFailed ? ` (draw test fails: DSCR ${c.dscr?.toFixed(2)}x < ${a.facility.minDscr.toFixed(2)}x)` : a.facility && c.headroomPct != null ? ` (NOI could fall ${c.headroomPct.toFixed(0)}% before draws stop)` : ""} · cash flow ${fmtM(c.fromCash)} · sub line ${fmtM(c.fromLine)} · capital call ${fmtM(c.call)}` : `${c.label}: no TI due`}>
                           {c.need > 0 ? fmtM(c.need).replace("$", "") : ""}
                         </div>
@@ -258,7 +259,7 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
                     </select>
                   )}
                   {act.kind === "cut" && <><input aria-label="Cut percent" type="number" value={act.pct} onChange={(e) => setAct({ ...act, pct: e.target.value })} className="w-16 rounded border border-gray-300 px-1 py-0.5 text-right" />%</>}
-                  {act.kind === "call" && <>$<input aria-label="Planned call amount" type="number" value={act.amount} onChange={(e) => setAct({ ...act, amount: e.target.value })} className="w-28 rounded border border-gray-300 px-1 py-0.5 text-right" /></>}
+                  {act.kind === "call" && <>$<MoneyInput aria-label="Planned call amount" type="number" value={act.amount} onChange={(e) => setAct({ ...act, amount: e.target.value })} className="w-28 rounded border border-gray-300 px-1 py-0.5 text-right" /></>}
                   <button type="button" disabled={act.kind === "postpone" && !act.to} onClick={() => { saveActions([...actions, { dealId: sel.dealId, asset: sel.name, quarter: sel.quarter, kind: act.kind, ...(act.kind === "postpone" ? { to: act.to } : act.kind === "cut" ? { pct: Number(act.pct) } : { amount: Number(act.amount) }) }]); setWithActions(true); }} className="rounded bg-blue-600 px-2 py-0.5 font-medium text-white disabled:opacity-40">Add to scenario</button>
                 </div>
               ) : <p className="text-gray-500">Click a cell to postpone its TI, cut it, or plan a capital call. Modeling only: nothing changes on the asset; carry chosen actions into the business plan yourself (a new revision).</p>}
@@ -274,7 +275,7 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
               )}
             </div>
           )}
-          <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-gray-600">{Object.entries(TI_COLORS).map(([k, c]) => <span key={k} className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded" style={{ background: c.fill }} />{c.label}</span>)}</div>
+          <div className="mt-2 flex flex-wrap gap-3 text-xs text-gray-600">{Object.entries(TI_COLORS).map(([k, c]) => <span key={k} className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded" style={{ background: c.fill }} />{c.label}</span>)}</div>
         </Sec>
       )}
       <Sec title="Stress tests (levered IRR; red = DSCR below its test in some year)" testId="risk-stress">
@@ -293,13 +294,13 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       </Group>
 
       <Group id="concentration" title="Concentration" desc="Every limit (LPA / PPM and internal), worst first; the exposure tables are collapsed underneath.">
-      <Sec title={<>Limit Checks{r.limitChecks.filter((x) => x.status !== "ok").length > 0 && <span className="ml-2 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{r.limitChecks.filter((x) => x.status !== "ok").length}</span>}</>} testId="risk-limit-checks">
+      <Sec title={<>Limit Checks{r.limitChecks.filter((x) => x.status !== "ok").length > 0 && <span className="ml-2 rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{r.limitChecks.filter((x) => x.status !== "ok").length}</span>}</>} testId="risk-limit-checks">
         <T head={["Limit", "Source", "Largest exposure", "Now", "Limit", "Vs. last qtr", "Status"]} right={[3, 4, 5]} rows={r.limitChecks.map((l) => {
           const u = l.unit === "%" ? "%" : ` ${l.unit ?? ""}`;
           const k = kri[l.key];
           return [l.label, l.source, l.largest || "—", l.now == null ? "—" : `${l.now.toFixed(1)}${u}`, `${l.limit}${u}`, k == null ? "—" : `${k > 0 ? "+" : ""}${k.toFixed(1)} pts`, <span key="s" className={l.status === "breached" ? "font-semibold text-red-700" : l.status === "near" ? "font-semibold text-amber-700" : "text-emerald-700"}>{l.status === "breached" ? "Breached" : l.status === "near" ? "Near limit" : "OK"}</span>];
         })} />
-        <p className="mt-1 text-[11px] text-gray-500">&quot;Near limit&quot; = at {r.thresholds.nearLimitPct}% of a limit or more.</p>
+        <p className="mt-1 text-xs text-gray-500">&quot;Near limit&quot; = at {r.thresholds.nearLimitPct}% of a limit or more.</p>
       </Sec>
       <Ref title="Portfolio limits, tenants, industry, geography, lenders and cap counterparties" testId="risk-concentration-ref">
       {r.fundLimits.length > 0 && (
@@ -314,7 +315,7 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
         <Sec title={`Industry (SIC 2-digit) · limits ${lim.industryAssetPct}% of an asset, ${lim.industryFundPct}% of the fund`} testId="risk-industry">
           <T head={["Fund industry", "% of rent"]} right={[1]} rows={r.industry.fund.slice(0, 8).map((g) => [g.title, over(g.rentPct, lim.industryFundPct)])} />
           <T head={["Asset", "Largest industry", "% of asset rent"]} right={[2]} rows={r.industry.assets.map((a) => [a.name, a.groups[0]?.title ?? "—", a.groups[0] ? over(a.groups[0].rentPct, lim.industryAssetPct) : "—"])} />
-          {r.industry.unclassifiedPct > 0 && <p className="mt-1 text-[11px] text-gray-500">{pct(r.industry.unclassifiedPct)} of rent has no SIC code (Rent Roll).</p>}
+          {r.industry.unclassifiedPct > 0 && <p className="mt-1 text-xs text-gray-500">{pct(r.industry.unclassifiedPct)} of rent has no SIC code (Rent Roll).</p>}
         </Sec>
       </div>
         <Sec title="Geography (share of value)" testId="risk-geo">
@@ -328,7 +329,7 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
         </Sec>
         <Sec title={`Rate cap counterparties · concentration index (HHI) ${r.caps.hhi.toLocaleString("en-US")} · limit ${lim.capProviderPct}%`} testId="risk-caps">
           <T head={["Counterparty", "Notional", "% capped", "Exposure (cap value)", "Caps", "Expiries"]} right={[1, 2, 3, 4]} rows={r.caps.byProvider.map((p) => [p.provider, fmtM(p.notional), over(p.pct, lim.capProviderPct), fmtM(p.value), p.caps, p.expiries.map(usDate).join(", ")])} />
-          {r.caps.missing.length > 0 && <p className="mt-1 text-[11px] text-amber-800">No provider entered (Debt tab → Rate cap): {r.caps.missing.join(", ")}.</p>}
+          {r.caps.missing.length > 0 && <p className="mt-1 text-xs text-amber-800">No provider entered (Debt tab → Rate cap): {r.caps.missing.join(", ")}.</p>}
         </Sec>
       </div>
       </Ref>
@@ -368,15 +369,15 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       <div className="grid gap-3 lg:grid-cols-2">
         <Sec title="Execution" testId="risk-execution">
           <T head={["Asset", "IRR underwritten", "IRR now", "Gap"]} right={[1, 2, 3]} rows={r.execution.uw.map((x) => [x.name, pct(x.uwIrr), pct(x.irr), isFinite(x.gap) ? `${x.gap >= 0 ? "+" : ""}${x.gap.toFixed(1)} pts` : "—"])} />
-          {r.execution.budget.map((b) => <p key={b.id} className="mt-1 text-[11px] text-gray-600">{b.name}: over budget on {b.lines.join(", ")}</p>)}
-          {r.execution.planGap && <p className="mt-1 text-[11px] text-gray-600">Fund plan: projected net LP IRR {pct(r.execution.planGap.current)} vs. plan {pct(r.execution.planGap.plan)}.</p>}
+          {r.execution.budget.map((b) => <p key={b.id} className="mt-1 text-xs text-gray-600">{b.name}: over budget on {b.lines.join(", ")}</p>)}
+          {r.execution.planGap && <p className="mt-1 text-xs text-gray-600">Fund plan: projected net LP IRR {pct(r.execution.planGap.current)} vs. plan {pct(r.execution.planGap.plan)}.</p>}
           {!r.execution.uw.length && !r.execution.budget.length && <p className="text-xs text-gray-500">No baselines or budget actuals yet.</p>}
         </Sec>
         <Sec title="Insurance certificates" testId="risk-insurance">
           {!r.insurance ? <p className="text-xs text-gray-500">{workspaceId ? (docsErr || "Loading documents…") : "Sign in to check the insurance certificates on file."}</p> : (
             <T head={["Asset", "Certificates", "Gaps"]} right={[1]} rows={r.insurance.map((x) => [x.name, x.certificates, x.gaps.length ? <ul key="g" className="list-disc pl-4">{x.gaps.map((g, i) => <li key={i} className={g.severity === "high" ? "text-red-700" : g.severity === "medium" ? "text-amber-800" : ""}>{g.text}</li>)}</ul> : "—"])} />
           )}
-          <p className="mt-1 text-[11px] text-gray-500">Expired or expiring (60 days) policies, missing tenant certificates, and tenant coverage below the lease&apos;s requirements (Documents tab). Coverage against loan requirements comes once loan agreements carry them.</p>
+          <p className="mt-1 text-xs text-gray-500">Expired or expiring (60 days) policies, missing tenant certificates, and tenant coverage below the lease&apos;s requirements (Documents tab). Coverage against loan requirements comes once loan agreements carry them.</p>
         </Sec>
       </div>
       {/* Environmental and climate removed from the risk report (user, 11/25, 1.1.5: not critical); the entries stay on each asset. */}
@@ -386,7 +387,7 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
       <Sec title={`Issued risk reports · ${usDate(asOf)}`} testId="risk-issued">
         {issued.length === 0 ? <p className="text-xs text-gray-500">None issued for this date.</p> : (
           <ul className="space-y-1 text-xs">{issued.map((x) => (
-            <li key={x.id} className="flex items-center justify-between rounded border border-gray-100 px-2 py-1"><span>v{x.v} · issued {usDate(x.at.slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · {x.report.watch.length} assets on the watch list</span><button type="button" onClick={() => pdf(x.report, x)} className="rounded border border-gray-300 px-2 py-0.5">PDF</button></li>
+            <li key={x.id} className="flex items-center justify-between rounded border border-gray-100 px-2 py-1"><span>v{x.v} · issued {usDate(x.at.slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · {x.report.watch.length} assets on the watch list</span><button type="button" onClick={() => pdf(x.report, x)} className="rounded border border-gray-300 px-2 py-0.5">Export PDF</button></li>
           ))}</ul>
         )}
       </Sec>

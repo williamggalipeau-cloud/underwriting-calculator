@@ -17,7 +17,7 @@ const CLS = { signed: "bg-emerald-100 text-emerald-800", requested: "bg-amber-10
 const inp = "rounded border border-gray-200 bg-white px-1.5 py-0.5 text-xs disabled:border-transparent disabled:bg-transparent";
 
 export function SndaBadge({ status, label }) {
-  return <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${CLS[status] ?? CLS.not_required}`} data-testid="snda-badge">{label}</span>;
+  return <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${CLS[status] ?? CLS.not_required}`} data-testid="snda-badge">{label}</span>;
 }
 
 function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, reload, todayISO }) {
@@ -63,10 +63,10 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
           <p className="text-gray-500">Lender: {lender || "not entered"} · <span data-testid="snda-coverage">{cov.label}{cov.required ? ` · ${cov.signed} of ${cov.required} required signed` : ""} · rent covered {pct(cov.rentCoveredPct)} · SF covered {pct(cov.sfCoveredPct)}</span></p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col"><span className="text-[10px] text-gray-500">The loan requires an SNDA from</span>
+          <label className="flex flex-col"><span className="text-xs text-gray-500">The loan requires an SNDA from</span>
             <select aria-label="SNDA rule" value={rule.rule} disabled={!canEdit} onChange={(e) => setRule({ sndaRule: e.target.value })} className={inp} data-testid="snda-rule">{SNDA_RULES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           </label>
-          {rule.rule === "min_sf" && <label className="flex flex-col"><span className="text-[10px] text-gray-500">Size (SF)</span><input aria-label="SNDA minimum SF" type="number" value={inputs.loanTerms?.sndaMinSF ?? ""} disabled={!canEdit} onChange={(e) => setRule({ sndaMinSF: e.target.value === "" ? null : Number(e.target.value) })} className={`${inp} w-24`} /></label>}
+          {rule.rule === "min_sf" && <label className="flex flex-col"><span className="text-xs text-gray-500">Size (SF)</span><input aria-label="SNDA minimum SF" type="number" value={inputs.loanTerms?.sndaMinSF ?? ""} disabled={!canEdit} onChange={(e) => setRule({ sndaMinSF: e.target.value === "" ? null : Number(e.target.value) })} className={`${inp} w-24`} /></label>}
         </div>
       </div>
       {rule.rule === "none" && <p className="rounded bg-gray-50 px-2 py-1 text-gray-600" data-testid="snda-none">No requirement is set for this loan, so none is assumed. Set it above when the loan agreement says which leases need one.</p>}
@@ -82,7 +82,7 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
                   <td className="px-1.5 py-1">{r.unit}</td><td className="px-1.5 py-1">{r.tenant}</td><td className="px-1.5 py-1 text-right">{Math.round(r.sf).toLocaleString("en-US")}</td><td className="px-1.5 py-1">{usDate(r.leaseEnd)}</td>
                   <td className="px-1.5 py-1">
                     <SndaBadge status={r.status} label={r.label} />
-                    {r.formerTenant && <span className="ml-1 text-[11px] text-amber-700" data-testid="snda-former" title="The status on file was recorded for the former tenant, so it no longer counts.">former tenant&apos;s SNDA on file</span>}
+                    {r.formerTenant && <span className="ml-1 text-xs text-amber-700" data-testid="snda-former" title="The status on file was recorded for the former tenant, so it no longer counts.">former tenant&apos;s SNDA on file</span>}
                     {canEdit && <select aria-label={`SNDA status for ${r.tenant}`} value={r.entered ? r.status : ""} onChange={(e) => setStatus(r.unitId, e.target.value)} className={`${inp} ml-1`}>{SNDA_STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}
                   </td>
                   <td className="px-1.5 py-1">{r.required ? r.lender || lender : "—"}</td>
@@ -92,16 +92,16 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
                     {d.map((x) => (
                       <span key={x.id} className="mr-2 inline-flex items-center gap-1" data-testid="snda-doc">
                         <button type="button" onClick={() => openFile(x)} className="text-blue-700 hover:underline">{x.name}</button>
-                        {x.doc.abstract?.doc_type === "snda" && <button type="button" onClick={() => setOpen(open === x.id ? null : x.id)} className="rounded border border-gray-300 px-1 text-[10px]" data-testid="snda-terms">{open === x.id ? "Hide terms" : "Terms"}</button>}
+                        {x.doc.abstract?.doc_type === "snda" && <button type="button" onClick={() => setOpen(open === x.id ? null : x.id)} className="rounded border border-gray-300 px-1 text-xs" data-testid="snda-terms">{open === x.id ? "Hide terms" : "Terms"}</button>}
                       </span>
                     ))}
-                    {canEdit && workspaceId && <button type="button" onClick={() => { setTarget(r); fileRef.current?.click(); }} className="text-[11px] text-blue-700 hover:underline" data-testid="snda-upload">Upload PDF</button>}
+                    {canEdit && workspaceId && <button type="button" onClick={() => { setTarget(r); fileRef.current?.click(); }} className="text-xs text-blue-700 hover:underline" data-testid="snda-upload">Upload PDF</button>}
                     {d.filter((x) => x.id === open).map((x) => {
                       const terms = sndaDocRows(x.doc.abstract, inputs, { todayISO });
                       return (
                         <div key={x.id} className="mt-1 rounded border border-gray-200 bg-gray-50 p-2" data-testid="snda-terms-panel">
-                          <table className="w-full"><tbody>{terms.map((t) => <tr key={t.key} className="align-top"><td className="pr-2 text-gray-500">{t.label}</td><td className={t.ok === false ? "font-medium text-red-700" : ""}>{String(t.value)}{t.ok === false && t.now ? ` (the asset has ${t.now})` : ""}{t.quote && <span className="block text-[10px] italic text-gray-500">&quot;{t.quote}&quot;</span>}</td></tr>)}</tbody></table>
-                          {canEdit && !r.signed && <button type="button" onClick={() => update((cur) => applySndaDoc(cur, x.doc.abstract, x.id, { todayISO }).inputs)} className="mt-1 rounded border border-blue-600 bg-blue-600 px-2 py-0.5 text-[11px] font-medium text-white" data-testid="snda-apply">Mark this lease signed from the document</button>}
+                          <table className="w-full"><tbody>{terms.map((t) => <tr key={t.key} className="align-top"><td className="pr-2 text-gray-500">{t.label}</td><td className={t.ok === false ? "font-medium text-red-700" : ""}>{String(t.value)}{t.ok === false && t.now ? ` (the asset has ${t.now})` : ""}{t.quote && <span className="block text-xs italic text-gray-500">&quot;{t.quote}&quot;</span>}</td></tr>)}</tbody></table>
+                          {canEdit && !r.signed && <button type="button" onClick={() => update((cur) => applySndaDoc(cur, x.doc.abstract, x.id, { todayISO }).inputs)} className="mt-1 rounded border border-blue-600 bg-blue-600 px-2 py-0.5 text-xs font-medium text-white" data-testid="snda-apply">Mark this lease signed from the document</button>}
                         </div>
                       );
                     })}
@@ -127,7 +127,7 @@ export default function SndaView({ deals = [], title = "", canEdit = false, onUp
     <div className="space-y-3" data-testid="snda-view">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <p className="max-w-3xl text-xs text-gray-500">A subordination, non-disturbance and attornment agreement (SNDA) is signed by the tenant, the landlord and the lender. Each lease has a status; the loan&apos;s rule says which leases need one. Upload the signed PDF on its lease; once Claude has read it, apply it to mark the lease signed.</p>
-        <button type="button" onClick={exportX} disabled={!deals.length} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium disabled:opacity-40" data-testid="snda-excel">Excel</button>
+        <button type="button" onClick={exportX} disabled={!deals.length} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium disabled:opacity-40" data-testid="snda-excel">Export Excel</button>
       </div>
       {deals.map((d) => <AssetSnda key={d.id} deal={d} canEdit={canEdit} onUpdateInputs={onUpdateInputs} workspaceId={workspaceId} email={email} docs={docs} reload={reload} todayISO={todayISO} />)}
       {deals.length === 0 && <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No assets.</p>}

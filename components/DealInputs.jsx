@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import CapitalProjectsEditor from "@/components/CapitalProjects";
 import { hasProjects } from "@/lib/capitalProjects";
 import AssetFacts from "@/components/AssetFacts";
@@ -10,10 +11,12 @@ import { RELAY_NOTE, fetchSofrCurve } from "@/lib/sofr";
 import { PM_FIRM_TYPES, pmFeeNote as pmFeeNoteOf, pmFirmOf } from "@/lib/propertyManager";
 
 
+// 1.2.0 (D6): a dollar field is typed and shown with commas.
+const MoneyOrInput = ({ money, ...p }) => (money ? <MoneyInput {...p} /> : <input {...p} />);
 function Field({ label, value, field, prefix, suffix, step = 1, min = 0, onChange }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+      <label className="text-xs font-medium text-gray-500">
         {label}
       </label>
       <div className="flex items-center border border-gray-200 rounded-lg bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 overflow-hidden">
@@ -22,7 +25,8 @@ function Field({ label, value, field, prefix, suffix, step = 1, min = 0, onChang
             {prefix}
           </span>
         )}
-        <input
+        <MoneyOrInput
+          money={prefix === "$" && typeof value !== "string"}
           type={typeof value === "string" ? "text" : "number"}
           value={value}
           step={step}
@@ -92,7 +96,7 @@ function ClosingCostsSection({ cc, purchasePrice, onChange }) {
                 <td className="px-2 py-1.5">
                   <div className="flex items-center border border-gray-200 rounded-lg bg-white focus-within:ring-2 focus-within:ring-blue-500 overflow-hidden">
                     <span className="px-2 py-1.5 bg-gray-50 border-r border-gray-200 text-gray-500 text-xs">$</span>
-                    <input
+                    <MoneyInput
                       type="number"
                       aria-label={row.label}
                       value={cc[row.field] ?? 0}
@@ -371,7 +375,7 @@ function WaterfallSection({ inputs, onChange }) {
               onChange={setWF}
             />
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">GP Equity %</label>
+              <label className="text-xs font-medium text-gray-500">GP Equity %</label>
               <div className="flex items-center border border-gray-100 rounded-lg bg-gray-50 px-3 py-2">
                 <span className="text-sm text-gray-500 tabular-nums">{gpPct.toFixed(0)}%</span>
               </div>
@@ -760,7 +764,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
           {/* 1.1.13 (user, 11/27): who manages the property, set here at asset setup. */}
           <Field label="Property Manager" value={inputs.propertyManager ?? ""} field="propertyManager" onChange={set} />
           <div className="flex flex-col gap-1" data-testid="pm-firm">
-            <label htmlFor="pm-firm-type" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Property Management Firm</label>
+            <label htmlFor="pm-firm-type" className="text-xs font-medium text-gray-500">Property Management Firm</label>
             <select id="pm-firm-type" value={pmFirmOf(inputs).type} onChange={(e) => set("propertyManagementFirm", { type: e.target.value, name: e.target.value === "third" ? inputs.propertyManagementFirm?.name ?? "" : "" })} className="rounded-md border border-gray-300 px-3 py-2 text-sm">
               {PM_FIRM_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
@@ -770,7 +774,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
             {pmFeeNote && <p className="text-xs text-gray-500" data-testid="pm-fee-note">{pmFeeNote}</p>}
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Portfolio (fund, JV or SMA)</label>
+            <label className="text-xs font-medium text-gray-500">Portfolio (fund, JV or SMA)</label>
             <div className="flex items-center border border-gray-200 rounded-lg bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 overflow-hidden">
               <input
                 type="text"
@@ -794,7 +798,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
             <Field label="Purchase Price" value={inputs.purchasePrice} field="purchasePrice" prefix="$" step={100000} onChange={set} />
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Location</span>
+            <span className="text-xs font-medium text-gray-500">Location</span>
             <input
               type="text"
               aria-label="Street address"
@@ -813,7 +817,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
             </div>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="acq-date" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Acquisition date</label>
+            <label htmlFor="acq-date" className="text-xs font-medium text-gray-500">Acquisition date</label>
             <input
               id="acq-date"
               type="date"
@@ -826,14 +830,14 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
               }`}
             />
             {linked ? (
-              <p className="text-[11px] text-gray-500">Set in Underwriter.</p>
+              <p className="text-xs text-gray-500">Set in Underwriter.</p>
             ) : !inputs.acquisitionDate && inputs.fundName?.trim() ? (
-              <p className="text-[11px] text-amber-700">Needed for fund returns. Until it&apos;s set, the fund assumes the asset was bought at its final close.</p>
+              <p className="text-xs text-amber-700">Needed for fund returns. Until it&apos;s set, the fund assumes the asset was bought at its final close.</p>
             ) : null}
           </div>
           {(inputs.units ?? []).length > 0 ? (
             <p className="text-xs text-gray-500">
-              <span className="font-medium uppercase tracking-wide">Units:</span>{" "}
+              <span className="font-medium">Units:</span>{" "}
               <span className="font-semibold text-gray-900">{inputs.units.length}</span> from the rent roll (Rent Roll tab) ·{" "}
               {inputs.units.filter((u) => u.leaseStatus === "occupied").length} leased
             </p>
@@ -880,7 +884,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
               <Field label="NOI Growth" value={inputs.noiGrowthPct ?? 0} field="noiGrowthPct" suffix="%/yr" step={1} onChange={set} />
               <Field label="Property Mgmt" value={inputs.pmFeePct ?? 0} field="pmFeePct" suffix={inputs.pmFeeBasis === "value" ? "% value" : "% NOI"} step={0.25} onChange={set} />
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">PM Basis</label>
+                <label className="text-xs font-medium text-gray-500">PM Basis</label>
                 <select
                   value={inputs.pmFeeBasis ?? "noi"}
                   onChange={(e) => set("pmFeeBasis", e.target.value)}
@@ -898,10 +902,10 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
         )}
         <div className="grid grid-cols-2 gap-3 mt-3">
           {hasProjects(inputs)
-            ? <div className="flex flex-col gap-1"><span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Capex Budget</span><span className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm" data-testid="capex-total" title="The total of the capital projects below">${Math.round(inputs.capexBudget ?? 0).toLocaleString("en-US")}</span></div>
+            ? <div className="flex flex-col gap-1"><span className="text-xs font-medium text-gray-500">Capex Budget</span><span className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm" data-testid="capex-total" title="The total of the capital projects below">${Math.round(inputs.capexBudget ?? 0).toLocaleString("en-US")}</span></div>
             : <Field label="Capex Budget" value={inputs.capexBudget ?? 0} field="capexBudget" prefix="$" step={10000} onChange={set} />}
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Capex Funded By</label>
+            <label className="text-xs font-medium text-gray-500">Capex Funded By</label>
             <select
               value={inputs.capexLenderFunded ? "lender" : "equity"}
               onChange={(e) => set("capexLenderFunded", e.target.value === "lender")}
@@ -1009,7 +1013,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
           ].map(({ label, field, landlordPaid }) => (
             <div key={field} className={`rounded-lg ${landlordPaid ? "ring-1 ring-amber-300" : ""}`}>
               <div className="flex flex-col gap-1">
-                <label htmlFor={`expense-${field}`} className="text-xs font-medium text-gray-500 uppercase tracking-wide flex items-center gap-1">
+                <label htmlFor={`expense-${field}`} className="text-xs font-medium text-gray-500 flex items-center gap-1">
                   {label}
                   {landlordPaid && (
                     <span className="text-amber-600 text-xs font-semibold">★ landlord</span>

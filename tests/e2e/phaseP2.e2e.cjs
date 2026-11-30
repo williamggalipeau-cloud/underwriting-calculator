@@ -59,7 +59,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(3500);
   const dg = p.getByRole("group", { name: "Dispositions" });
   await FX.openArea(p, "Offers");
-  check((await dg.getByRole("button").allInnerTexts()).map((t) => t.replace(/\s*\d+$/, "")).join() === "Disposition Candidates,Sell/Hold Analysis,Assets for Sale,Offers,Track Record,Disposition Documents", "Dispositions tabs: Disposition Candidates first (1.1.5), then Sell/Hold Analysis, Assets for Sale, Offers, Track Record, Disposition Documents");
+  check((await dg.getByRole("button").allInnerTexts()).map((t) => t.replace(/\s*\d+.*$/, "")).join() === "Disposition Candidates,Sell/Hold Analysis,Assets for Sale,Offers,Track Record,Disposition Documents", "Dispositions tabs: Disposition Candidates first (1.1.5), then Sell/Hold Analysis, Assets for Sale, Offers, Track Record, Disposition Documents");
 
   // ── Start sale from Sell/Hold (Route 9, the open asset) ──
   await FX.openTab(p, "Sell/Hold Analysis");
@@ -123,11 +123,11 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await air.getByTestId("disp-docs").getByLabel("Document type").locator("option").allInnerTexts()).includes("Distribution notice"), "a closed sale also takes the distribution notice and true-ups");
 
   // ── PDFs ──
-  const [d1] = await Promise.all([p.waitForEvent("download"), p.getByTestId("for-sale").getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [d1] = await Promise.all([p.waitForEvent("download"), p.getByTestId("for-sale").getByRole("button", { name: "Export PDF", exact: true }).click()]);
   check(/assets-for-sale-.*\.pdf$/.test(d1.suggestedFilename()), "Assets for Sale PDF");
   await FX.openTab(p, "Track Record");
   await p.waitForTimeout(800);
-  const [d2] = await Promise.all([p.waitForEvent("download"), p.getByTestId("track-record").getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [d2] = await Promise.all([p.waitForEvent("download"), p.getByTestId("track-record").getByRole("button", { name: "Export PDF", exact: true }).click()]);
   check(/track-record-.*\.pdf$/.test(d2.suggestedFilename()), "Track Record PDF");
   await p.screenshot({ path: `${S}/dispositions2.png` });
   check(errs.length === 0, `no page errors${errs.length ? ": " + errs.slice(0, 2).join(" / ") : ""}`);

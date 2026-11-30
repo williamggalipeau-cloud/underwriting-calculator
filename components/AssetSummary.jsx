@@ -56,7 +56,7 @@ const COLUMNS = [
   ["dock", "SF / dock door", (r) => (r.facts?.sfPerDockDoor != null ? fmt(Math.round(r.facts.sfPerDockDoor)) : "—"), (r) => r.facts?.sfPerDockDoor ?? -Infinity, "Asset"],
   ["coverage", "Site coverage", (r) => (r.facts?.siteCoveragePct != null ? fmtPct(r.facts.siteCoveragePct, 0) : "—"), (r) => r.facts?.siteCoveragePct ?? -Infinity, "Asset"],
   ["roof", "Roof life left", (r) => (r.facts?.roof ? <span className={r.facts.roof.insideHold ? "text-amber-700" : ""} title={r.facts.roof.insideHold ? "Ends inside the hold" : undefined} data-testid="cell-roof-life">{r.facts.roof.remaining} yrs</span> : "—"), (r) => r.facts?.roof?.remaining ?? -Infinity, "Asset"],
-  ["status", "Status", (r) => <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${STATUS[r.status]}`}>{r.status}</span>, (r) => r.status, "Asset"],
+  ["status", "Status", (r) => <span className={`rounded border px-1.5 py-0.5 text-xs font-medium ${STATUS[r.status]}`}>{r.status}</span>, (r) => r.status, "Asset"],
   ["acq", "Acquired", (r) => (r.acqAssumed ? <span className="text-amber-700" title="No acquisition date entered: the fund's final close is assumed">{fmtDate(r.acq)}*</span> : fmtDate(r.acq)), (r) => r.acq, "Asset"],
   ["exit", "Exit", (r) => fmtDate(r.exit), (r) => r.exit, "Asset"],
   ["sf", "SF", (r) => fmt(r.sf), (r) => r.sf, "Asset"],
@@ -188,7 +188,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
 
       {/* Leases (from the Leases tab) */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-xs" data-testid="asset-leases">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Leases</span>
+        <span className="text-xs font-semibold text-gray-500">Leases</span>
         <span>WALT <span className="font-medium">{isFinite(row.walt) ? `${row.walt.toFixed(1)} yrs` : "—"}</span></span>
         {row.leaseInfo ? (
           <>
@@ -220,7 +220,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
       {/* Terms */}
       <div className="grid gap-x-6 gap-y-3 text-xs md:grid-cols-2 xl:grid-cols-4">
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Acquisition</h4>
+          <h4 className="mb-1 text-xs font-semibold text-gray-500">Acquisition</h4>
           <Fact label="Purchase price" value={fmtM(row.price)} sub={`$${fmt(row.pricePSF)}/SF`} />
           <Fact label="Closing costs" value={fmtM(closingCosts)} />
           <Fact label="Capex budget" value={fmtM(capex)} sub={capex ? `${inp.capexLenderFunded ? "lender-funded" : "equity-funded"}${hasProjects(inp) ? `; ${inp.capitalProjects.length} projects` : ""}` : ""} />
@@ -230,7 +230,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
           {direct && <Fact label="NOI growth" value={fmtPct(inp.noiGrowthPct)} sub="per year" />}
         </div>
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Debt</h4>
+          <h4 className="mb-1 text-xs font-semibold text-gray-500">Debt</h4>
           <Fact label="Loan" value={fmtM(debt.loanAmount)} sub={`${fmtPct(row.ltv, 0)} of price`} />
           <Fact label="Rate" value={inp.floatingRate ? `SOFR + ${fmtPct(spread, 2)}` : fmtPct(inp.interestRatePct, 2)} sub={`yr 1 ${fmtPct(debt.effectiveRate, 2)}`} />
           <Fact label="Payments" value={(inp.ioPeriodYears ?? 0) >= hold ? "Interest-only" : `${inp.ioPeriodYears ?? 0} yrs IO, ${inp.amortizationYears}-yr amort.`} />
@@ -238,7 +238,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
           <Fact label="Extension fee" value={inp.extensionFeeAmount ? fmtM(inp.extensionFeeAmount) : inp.extensionFeePct ? fmtPct(inp.extensionFeePct, 2) : "—"} />
           <Fact label="Rate cap strike" value={sofrStrike != null ? `${fmtPct(sofrStrike, 2)} SOFR` : "—"} sub={inp.capTermYears ? `${inp.capTermYears}-yr caps` : ""} />
           <Fact label="Year-1 DSCR" value={isFinite(row.dscr1) ? `${row.dscr1.toFixed(2)}x` : "—"} sub={`debt yield ${fmtPct(debt.debtYield)}`} />
-          <h4 className="mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Loan sizing</h4>
+          <h4 className="mb-1 mt-3 text-xs font-semibold text-gray-500">Loan sizing</h4>
           {row.sizing.tests.map((t) => (
             <Fact
               key={t.name}
@@ -249,7 +249,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
           ))}
         </div>
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Fees & exit</h4>
+          <h4 className="mb-1 text-xs font-semibold text-gray-500">Fees & exit</h4>
           <Fact label="Asset management" value={am ? `${fmtPct(am.value)} of equity` : "—"} />
           <Fact label="Property management" value={inp.pmFeePct ? `${fmtPct(inp.pmFeePct)} of ${inp.pmFeeBasis === "value" ? "value" : "NOI"}` : `${fmtPct(inp.managementFeePct)} of EGR`} />
           <Fact label="Construction management" value={inp.cmFeePct ? (inp.cmFeeBasis === "spend" ? `${fmtPct(inp.cmFeePct)} of construction spending` : `${fmtPct(inp.cmFeePct)} of price / yr`) : "—"} />
@@ -259,7 +259,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
           <Fact label="Net sale proceeds" value={fmtM(returns.equityReversion)} sub="after loan payoff" />
         </div>
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Returns (underwritten)</h4>
+          <h4 className="mb-1 text-xs font-semibold text-gray-500">Returns (underwritten)</h4>
           <Fact label="Equity" value={fmtM(debt.equityRequired)} />
           <Fact label="Peak equity" value={fmtM(peakEquity)} />
           <Fact label="Profit" value={fmtM(profit)} />
@@ -308,7 +308,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Valuation history */}
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Valuation history</h4>
+          <h4 className="mb-1 text-xs font-semibold text-gray-500">Valuation history</h4>
           {valuationRows.length ? (
             <table className="w-full text-xs tabular-nums">
               <thead className="text-gray-500">
@@ -337,7 +337,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
         </div>
         {/* Capital activity */}
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Capital activity tagged to this asset</h4>
+          <h4 className="mb-1 text-xs font-semibold text-gray-500">Capital activity tagged to this asset</h4>
           {activity.length ? (
             <table className="w-full text-xs tabular-nums">
               <thead className="text-gray-500">
@@ -419,7 +419,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
   const groupSpans = GROUPS.map(([g, bg]) => [g, bg, COLUMNS.filter((c) => c[4] === g).length]);
 
   const totalCells = {
-    status: <span className="text-[10px] text-gray-500">{t.owned} owned · {t.pipeline} pipeline{t.sold ? ` · ${t.sold} sold` : ""}</span>,
+    status: <span className="text-xs text-gray-500">{t.owned} owned · {t.pipeline} pipeline{t.sold ? ` · ${t.sold} sold` : ""}</span>,
     location: "", acq: "", exit: "",
     leases: (() => {
       const xs = rows.map((r) => r.leaseInfo).filter(Boolean);
@@ -441,7 +441,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
     <div className="space-y-4 text-gray-900">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">Asset Summary <FundTypeBadge type={funds[fundName]?.type} /></h2>
+          <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">Asset Summary <FundTypeBadge type={funds[fundName]?.type} /></h2>
           <p className="text-xs text-gray-500">
             Every asset in {fundName}: status, capital, underwriting and latest valuation
             {summary.lastQ ? ` (${quarterLabel(summary.lastQ)})` : ""}. Click a column to sort, Details for an asset&apos;s full breakdown, or a name to open the deal.
@@ -458,7 +458,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
             onClick={async () => downloadBlob(await assetSummaryXlsx(summary, fundName), `${safeFileName(fundName)}-asset-summary.xlsx`)}
             className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
           >
-            Export to Excel
+            Export Excel
           </button>
         </div>
       </div>
@@ -493,9 +493,9 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
           ["Latest NAV", t.valuation ? fmtM(t.valuation.nav) : "—", t.valuation ? `${fmtM(t.valuation.value)} fair value · TVPI ${fmtX(t.valuation.tvpi)}` : "No completed quarter yet"],
         ].map(([label, value, sub]) => (
           <div key={label} className="rounded-xl border border-gray-200 bg-white px-3 py-2.5">
-            <p className="text-[11px] text-gray-500">{label}</p>
+            <p className="text-xs text-gray-500">{label}</p>
             <p className="text-base font-bold tabular-nums text-gray-900">{value}</p>
-            <p className="text-[10px] text-gray-500">{sub}</p>
+            <p className="text-xs text-gray-500">{sub}</p>
           </div>
         ))}
       </div>
@@ -503,7 +503,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
       <div className="overflow-x-auto rounded-xl border border-gray-200">
         <table className="w-full text-xs tabular-nums text-gray-900">
           <thead>
-            <tr className="text-[10px] uppercase tracking-wide text-gray-500">
+            <tr className="text-xs text-gray-500">
               <th className="sticky left-0 z-10 bg-white px-2.5 pt-2 text-left font-medium"></th>
               {groupSpans.map(([g, bg, span]) => (
                 <th key={g} colSpan={span} className={`${bg} border-l border-gray-200 px-2.5 pt-2 text-center font-medium`}>{g}</th>
@@ -535,7 +535,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
                   ) : (
                     <span className="font-medium text-gray-800" title="Saved snapshot">{r.name}</span>
                   )}
-                  <div className="flex items-center gap-1.5 text-[10px] text-gray-500">
+                  <div className="flex items-center gap-1.5 text-xs text-gray-500">
                     <button
                       type="button"
                       onClick={() => showDetail(r.id)}
@@ -571,7 +571,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
         <AssetDetail row={rows.find((r) => r.id === detailId)} onOpenDeal={onOpenDeal} onOpenLeases={onOpenLeases} onClose={() => setDetailId(null)} canEdit={canEdit} email={email} onApplyDeal={onApplyDeal} />
       )}
 
-      <p className="text-[11px] leading-relaxed text-gray-500">
+      <p className="text-xs leading-relaxed text-gray-500">
         <span className="font-medium text-gray-500">How totals work:</span>{" "}dollar figures and SF are summed. $/SF, loan / price (the loan includes lender-funded capex) and the going-in and
         exit caps are weighted (total ÷ total). IRR is pooled across every asset&apos;s dated equity cash flows; the multiple is total
         distributions ÷ total equity. Underwriting figures are each asset&apos;s current model (gross, before fund fees and promote). Fair

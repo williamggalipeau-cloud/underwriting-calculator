@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { useState } from "react";
 import { capSchedule, capStrikeByYear } from "@/lib/quickUnderwrite";
 import { capReplacementCostAt } from "@/lib/calculations";
@@ -11,6 +12,8 @@ const fmtISO = (iso) => {
   const [y, m, d] = iso.split("-");
   return `${Number(m)}/${Number(d)}/${y}`;
 };
+// 1.2.0 (D6): a dollar field is typed and shown with commas.
+const MoneyOrNumber = ({ money, ...p }) => (money ? <MoneyInput {...p} /> : <input {...p} />);
 function addYearsISO(iso, n) {
   if (!iso) return null;
   const [y, m, d] = iso.split("-").map(Number);
@@ -23,10 +26,10 @@ function Num({ label, value, onChange, step = 1, prefix, suffix, readOnly }) {
   const [draft, setDraft] = useState(null);
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">{label}</span>
+      <span className="text-xs font-medium text-gray-500">{label}</span>
       <div className="flex items-center rounded-lg border border-gray-300 bg-white focus-within:ring-2 focus-within:ring-blue-500">
         {prefix && <span className="pl-2 text-xs text-gray-500">{prefix}</span>}
-        <input
+        <MoneyOrNumber money={prefix === "$"}
           type="number"
           step={step}
           disabled={readOnly}
@@ -69,7 +72,7 @@ function TextCell({ value, onCommit, placeholder, readOnly }) {
 function Toggle({ label, value, options, onChange, readOnly }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">{label}</span>
+      <span className="text-xs font-medium text-gray-500">{label}</span>
       <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
         {options.map(([k, l]) => (
           <button
@@ -133,7 +136,7 @@ export default function RateCapSchedule({ cap, inputs, loanAmount, onChange, rea
     <div className="rounded-xl border border-gray-200 bg-white" data-testid="rate-cap">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-100 bg-gray-50 px-4 py-2.5">
         <h3 className="text-sm font-semibold text-gray-700">Rate cap</h3>
-        <span className="text-[11px] text-gray-500">
+        <span className="text-xs text-gray-500">
           {hasCap ? `${usd(sched.notional ?? loanAmount)} notional (loan) · ${cap.capTermYears}-yr caps held every year of the hold` : "No cap (strike 0)"}
         </span>
       </div>
@@ -177,7 +180,7 @@ export default function RateCapSchedule({ cap, inputs, loanAmount, onChange, rea
                 <td className="py-1.5 pl-2">
                   {executed.has(r.year) ? (
                     <span data-testid="executed-cap-row">
-                      <span className="mr-1 rounded bg-violet-100 px-1 text-[10px] font-medium uppercase text-violet-800">executed</span>
+                      <span className="mr-1 rounded bg-violet-100 px-1 text-xs font-medium uppercase text-violet-800">executed</span>
                       {executed.get(r.year).provider}
                     </span>
                   ) : r.bought && hasCap ? (
@@ -195,7 +198,7 @@ export default function RateCapSchedule({ cap, inputs, loanAmount, onChange, rea
             </tr>
           </tbody>
         </table>
-        <p className="mt-1.5 text-[11px] text-gray-500 leading-relaxed">
+        <p className="mt-1.5 text-xs text-gray-500 leading-relaxed">
           Each year&apos;s interest is capped at the all-in strike in force (SOFR strike + spread). The initial cap is paid at closing; renewals
           are paid when bought.{" "}
           {market

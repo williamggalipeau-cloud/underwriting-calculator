@@ -67,8 +67,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(3500);
 
   // ── Dashboard: the actions and the expiry ──
-  await p.getByTestId("attention").getByRole("button", { name: /Show all|all \d+/i }).first().click().catch(() => {});
-  const acts = await p.getByTestId("actions-table").innerText().catch(() => "");
+  const acts = await FX.attentionText(p); // 1.2.0: both lists, every row
   check(/Tenant insurance/.test(acts) && /Upload \d+ leases: \d+ tenants have no lease on file/.test(acts) && new RegExp(`Get proof of insurance: ${esc(T2.tenantName)}`).test(acts), "Actions Needed: upload the leases (one line per asset), and get proof from the tenant with none");
   check(new RegExp(`Tenant insurance expires: ${esc(T1.tenantName)}`).test(acts), "a certificate expiring within 30 days is an action too");
 

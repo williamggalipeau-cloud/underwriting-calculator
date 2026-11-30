@@ -75,7 +75,7 @@ function PlanChart({ rows }) {
         {pts.map((p, i) => (i % Math.max(1, Math.ceil(pts.length / 8)) === 0 ? <text key={p.quarter} x={x(i)} y={H - 6} textAnchor="middle" fontSize="9" fill="#6b7280">{p.quarter.replace("-", " ")}</text> : null))}
         {series.map(([k, c, dash]) => <polyline key={k} points={line(k)} fill="none" stroke={c} strokeWidth="1.8" strokeDasharray={dash} />)}
       </svg>
-      <div className="mt-1 flex flex-wrap gap-3 text-[10px] text-gray-500">
+      <div className="mt-1 flex flex-wrap gap-3 text-xs text-gray-500">
         {series.map(([k, c, dash, label]) => (
           <span key={k} className="flex items-center gap-1">
             <svg width="16" height="6"><line x1="0" x2="16" y1="3" y2="3" stroke={c} strokeWidth="2" strokeDasharray={dash} /></svg>
@@ -142,7 +142,7 @@ export default function FundPlan({ deals, funds = {}, marks = {}, curve, canEdit
           {fixedFund ? (
             <h3 className="text-sm font-semibold text-gray-800">Plan vs. actual</h3>
           ) : (
-            <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
+            <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">
               Fund Plan <span className="text-sm font-normal text-gray-500">· {fundName}</span>
               <FundTypeBadge type={funds[fundName]?.type} />
             </h2>
@@ -164,7 +164,7 @@ export default function FundPlan({ deals, funds = {}, marks = {}, curve, canEdit
           )}
           {plan && (
             <>
-              <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(fundPlanXlsx(fundName, plan, cmp, qRows, attr), { sheetName: "Fund plan", title: `Baywise · ${fundName} fund plan vs. actual` }), `${fileBase}.xlsx`)}>Excel</button>
+              <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(fundPlanXlsx(fundName, plan, cmp, qRows, attr), { sheetName: "Fund plan", title: `Baywise · ${fundName} fund plan vs. actual` }), `${fileBase}.xlsx`)}>Export Excel</button>
               <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={async () => { const { fundPlanPdf } = await import("@/lib/fundPlanPdf"); downloadBlob(await fundPlanPdf(fundName, plan, cmp, qRows, attr, { asOf, type: funds[fundName]?.type }), `${fileBase}-report.pdf`); }}>PDF report</button>
             </>
           )}
@@ -279,7 +279,7 @@ export default function FundPlan({ deals, funds = {}, marks = {}, curve, canEdit
                     <tr key={r.id} className="border-t border-gray-100">
                       <td className={td}>
                         {r.name}
-                        {r.status !== "in plan" && <span className={`ml-1.5 rounded px-1 py-0.5 text-[10px] ${r.status === "added" ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-600"}`}>{r.status === "added" ? "not in plan" : "dropped"}</span>}
+                        {r.status !== "in plan" && <span className={`ml-1.5 rounded px-1 py-0.5 text-xs ${r.status === "added" ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-600"}`}>{r.status === "added" ? "not in plan" : "dropped"}</span>}
                       </td>
                       <td className={`${td} text-right`}>{fmtM(r.planProfit)}</td>
                       <td className={`${td} text-right`}>{fmtM(r.currentProfit)}</td>
@@ -343,7 +343,7 @@ export default function FundPlan({ deals, funds = {}, marks = {}, curve, canEdit
               </div>
             )}
           </div>
-          <p className="text-[11px] leading-snug text-gray-500">
+          <p className="text-xs leading-snug text-gray-500">
             LP figures. Actual capital called and distributed come from capital activity when it has been entered (otherwise the model to date), as on the Valuation tab; NAV is the latest quarter&apos;s LP NAV. The plan has no NAV of its own, so NAV and interim TVPI show actuals only.
             The cause split is an estimate: pricing is the change in purchase price on plan assets; operations, financing and exits is the rest of their change; fees, fund expenses and the sub line is the change in net profit the assets&apos; gross profit doesn&apos;t explain. GP promote = GP distributions above its pro-rata share.
           </p>

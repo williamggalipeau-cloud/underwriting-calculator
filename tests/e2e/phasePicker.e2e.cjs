@@ -47,7 +47,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.saveLoadUpgrade(p);
   const main = p.locator("main");
   const pick = p.getByTestId("working-on");
-  const assetsFig = async () => (await p.getByTestId("firm-figure").filter({ hasText: "Assets" }).innerText()).replace(/\s+/g, " ");
+  // 1.2.0: the firm figures are on Home only.
+  const assetsFig = async () => { if (!(await p.getByTestId("home").count())) { await p.getByTestId("home-button").click(); await p.waitForTimeout(500); } return figText(); };
+  const figText = async () => (await p.getByTestId("firm-figure").filter({ hasText: /^Assets\s*\d/ }).innerText()).replace(/\s+/g, " ");
 
   // ── Options ──
   const opts = await pick.locator("option").allInnerTexts();
@@ -55,7 +57,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await pick.inputValue()) === "", "opens on All funds");
   const firmAssets = await assetsFig();
   check(/across 2 portfolios/.test(firmAssets), `firm strip (All funds): ${firmAssets}`);
-  check((await p.getByTestId("firm-scope").count()) === 0, "no scope label under All funds");
+  check((await p.getByTestId("home-lede").innerText()).trim() === "Executive Dashboard", "no portfolio named on Home under All portfolios");
   const savesBefore = saves;
 
   // ── Choose the JV ──
@@ -63,7 +65,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(800);
   const jvAssets = await assetsFig();
   check(/^Assets 1 across 1 portfolio$/.test(jvAssets), `firm strip follows the picker: ${jvAssets}`);
-  check(/Example JV II \(Joint Venture\)/.test(await p.getByTestId("firm-scope").innerText()), "the strip is labelled with the fund");
+  check(/Example JV II \(Joint Venture\)/.test(await p.getByTestId("home-lede").innerText()), "Home is labelled with the portfolio");
   await FX.openTab(p, /^Asset Summary/);
   await p.waitForTimeout(800);
   let t = await main.innerText();

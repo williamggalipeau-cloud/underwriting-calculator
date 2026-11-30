@@ -50,17 +50,17 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(400);
   await p.getByRole("group", { name: "Asset Management" }).getByRole("button", { name: "Leases", exact: true }).click();
   await p.waitForTimeout(600);
-  check((await dlg.count()) === 1 && /unsaved changes/.test(await dlg.innerText()) && (await dlg.getByRole("button").allInnerTexts()).join("|") === "Stay here|Discard changes|Save and continue", "leaving with unsaved changes: Stay here, Discard changes, Save and continue");
-  await dlg.getByRole("button", { name: "Stay here" }).click();
+  check((await dlg.count()) === 1 && /unsaved changes/.test(await dlg.innerText()) && (await dlg.getByRole("button").allInnerTexts()).join("|") === "Save and leave|Leave without saving|Stay on this screen", "leaving with unsaved changes: Save and leave, Leave without saving, Stay on this screen (1.2.0 wording)");
+  await dlg.getByRole("button", { name: "Stay on this screen" }).click();
   await p.waitForTimeout(400);
   check((await dlg.count()) === 0 && (await main.getByLabel("Unit name").first().inputValue()) === "EDIT-1", "Stay here: still on the Rent Roll, the edit is kept");
 
   // Discard changes
   await p.getByRole("group", { name: "Asset Management" }).getByRole("button", { name: "Leases", exact: true }).click();
   await p.waitForTimeout(500);
-  await dlg.getByRole("button", { name: "Discard changes" }).click();
+  await dlg.getByRole("button", { name: "Leave without saving" }).click();
   await p.waitForTimeout(2500);
-  check((await dlg.count()) === 0 && /bg-blue-600/.test(await tabOn("Leases")) && saves === s0, "Discard changes: moved to Leases, nothing saved");
+  check((await dlg.count()) === 0 && /bg-primary/.test(await tabOn("Leases")) && saves === s0, "Discard changes: moved to Leases, nothing saved");
   await FX.openTab(p, "Rent Roll");
   await p.waitForTimeout(1000);
   check((await dlg.count()) === 0 && (await main.getByLabel("Unit name").first().inputValue()) === original, `the discarded edit is gone (unit ${original}) and no prompt follows`);
@@ -70,9 +70,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(400);
   await p.getByRole("group", { name: "Asset Management" }).getByRole("button", { name: "Leases", exact: true }).click();
   await p.waitForTimeout(500);
-  await dlg.getByRole("button", { name: "Save and continue" }).click();
+  await dlg.getByRole("button", { name: "Save and leave" }).click();
   await p.waitForTimeout(2500);
-  check((await dlg.count()) === 0 && /bg-blue-600/.test(await tabOn("Leases")) && saves > s0 && JSON.stringify(ws.data).includes("EDIT-2"), "Save and continue: saved, then moved to Leases");
+  check((await dlg.count()) === 0 && /bg-primary/.test(await tabOn("Leases")) && saves > s0 && JSON.stringify(ws.data).includes("EDIT-2"), "Save and continue: saved, then moved to Leases");
   check(errs.length === 0, `no page errors${errs.length ? `: ${errs.join("; ")}` : ""}`);
   await b.close();
   console.log(fails ? `${fails} failed` : "all passed");

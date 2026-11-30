@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 docs/sample-leases/html/
 __pycache__/
+
+# 1.2.0: copied from docs/USER_MANUAL.md before each build (scripts/copy-manual.cjs)
+/public/USER_MANUAL.md

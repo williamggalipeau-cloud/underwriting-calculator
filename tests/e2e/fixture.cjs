@@ -66,11 +66,23 @@ async function openArea(p, tabName) {
   }
   return null;
 }
-async function openTab(p, tabName) {
+async function openTab(p, tabName, opts = {}) {
   const area = await openArea(p, tabName);
   const g = area ? p.getByRole("group", { name: area }) : p;
   const re = typeof tabName === "string" ? new RegExp(`^${tabName.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}(\\s*\\d+)?$`) : tabName;
   await g.getByRole("button", { name: re }).first().click();
+  // 1.2.0: a one-portfolio screen under "All portfolios" asks which portfolio
+  // (in a firm with more than one). The suites written before that expect the
+  // screen itself, so the fixture's fund is chosen for them. A suite that
+  // tests the question passes { choose: false }.
+  if (opts.choose === false) return;
+  const ask = p.getByTestId("choose-portfolio");
+  await p.waitForTimeout(250);
+  if (await ask.count()) {
+    const mine = ask.getByTestId("choose-portfolio-option").filter({ hasText: opts.portfolio ?? FUND });
+    await ((await mine.count()) ? mine.first() : ask.getByTestId("choose-portfolio-option").first()).click();
+    await p.waitForTimeout(400);
+  }
 }
 module.exports.openArea = openArea;
 module.exports.openTab = openTab;
@@ -115,4 +127,33 @@ module.exports.openSetup = async (p) => {
   const b = p.getByTestId("setup-area");
   if ((await b.getAttribute("aria-expanded")) !== "true") { await b.click(); await p.waitForTimeout(150); }
   return p.getByTestId("setup-buttons");
+};
+
+// 1.2.0: Actions Needed is two lists (Past due, Due now), ten rows each. The
+// text of both, every row shown, for the suites that look for an item wherever
+// it is. Leaves the Due now tab open (or Past due when nothing is due now).
+module.exports.attentionText = async (p) => {
+  const att = p.getByTestId("attention");
+  let out = (await att.locator("h3").first().innerText().catch(() => "")) + " ";
+  for (const k of ["past", "due"]) {
+    const t = att.getByTestId(`attention-tab-${k}`);
+    if (!(await t.count()) || (await t.isDisabled())) continue;
+    await t.click();
+    await p.waitForTimeout(120);
+    const more = att.getByRole("button", { name: /^Show all \d+/ });
+    if (await more.count()) { await more.first().click(); await p.waitForTimeout(120); }
+    out += (await att.getByTestId("actions-table").innerText().catch(() => "")) + " ";
+  }
+  if (!(await att.getByTestId("attention-tabs").count())) out += await att.innerText();
+  return out;
+};
+
+// Open one of Actions Needed's two lists ("past" or "due") with every row shown.
+module.exports.openActions = async (p, k = "due") => {
+  const att = p.getByTestId("attention");
+  const t = att.getByTestId(`attention-tab-${k}`);
+  if ((await t.count()) && !(await t.isDisabled())) { await t.click(); await p.waitForTimeout(120); }
+  const more = att.getByRole("button", { name: /^Show all \d+/ });
+  if (await more.count()) { await more.first().click(); await p.waitForTimeout(120); }
+  return att;
 };

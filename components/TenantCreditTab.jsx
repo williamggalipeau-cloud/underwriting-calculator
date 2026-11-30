@@ -21,7 +21,7 @@ import { usDate as usDateOf } from "@/lib/format";
 const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const fmtM = (v) => money(v);
 const STATUS_CLS = { weak: "bg-red-100 text-red-800", watch: "bg-amber-100 text-amber-800", missing: "bg-gray-100 text-gray-700", ok: "bg-emerald-50 text-emerald-800" };
-const btn = "rounded border px-2 py-0.5 text-[11px] font-medium";
+const btn = "rounded border px-2 py-0.5 text-xs font-medium";
 
 export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit = false, email = null, workspaceId = null, onUpdate, onOpenLeases = null, todayISO = todayLocalISO() }) {
   const [scope, setScope] = useState("asset");
@@ -59,7 +59,7 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
     <section className="space-y-3 text-gray-900" data-testid="tenant-credit">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold">Tenant Credit</h2>
+          <h2 className="text-[22px] leading-7 font-semibold">Tenant Credit</h2>
           <InfoNote short="The credit review of every tenant." testId="credit-info" className="">Screenings, credit reports, our own assessments and credit-change flags. Credit is reviewed at renewal (review due = the renewal notice deadline, else the lease end). Weak: an open credit-change flag, a score below its threshold (portfolio setting: Risk report → Risk thresholds), our own assessment &quot;Weak&quot;, a declined screening, or rent 60+ days late. Watch: issues noted or conditions, a falling score, rising leverage or overdue statements on the lease. Missing: no credit record.</InfoNote>
         </div>
         <div className="flex rounded-lg border border-gray-200 p-0.5 text-xs">
@@ -81,11 +81,11 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
               return (
                 <Fragment key={`${r.dealId}:${r.unitId}`}>
                   <tr className="border-t border-gray-100 align-top" data-testid="credit-row">
-                    <td className="px-2 py-1.5 font-medium">{r.tenant}<span className="block text-[10px] font-normal text-gray-500">unit {r.unit || "—"}</span></td>
+                    <td className="px-2 py-1.5 font-medium">{r.tenant}<span className="block text-xs font-normal text-gray-500">unit {r.unit || "—"}</span></td>
                     <td className="px-2 py-1.5">{r.asset}</td>
-                    <td className="px-2 py-1.5">{l ? <>{l.sourceLabel}<span className="block text-[10px] text-gray-500">{usDate(l.date)}</span></> : <span className="text-amber-700">None on file</span>}</td>
+                    <td className="px-2 py-1.5">{l ? <>{l.sourceLabel}<span className="block text-xs text-gray-500">{usDate(l.date)}</span></> : <span className="text-amber-700">None on file</span>}</td>
                     <td className="px-2 py-1.5">{l?.scoreType && l.score != null && l.score !== "" ? <span className={Number(l.score) < r.thresholds[l.scoreType] ? "font-semibold text-red-700" : ""}>{SCORE_TYPE_SHORT[l.scoreType]} {l.score} / {r.thresholds[l.scoreType]}</span> : l?.rating ? l.rating : "—"}</td>
-                    <td className="px-2 py-1.5"><span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${STATUS_CLS[r.status]}`} data-testid="credit-status">{STATUS_LABEL[r.status]}</span></td>
+                    <td className="px-2 py-1.5"><span className={`rounded px-1.5 py-0.5 text-xs font-bold ${STATUS_CLS[r.status]}`} data-testid="credit-status">{STATUS_LABEL[r.status]}</span></td>
                     <td className="px-2 py-1.5">{r.reasons.length ? <ul className="list-disc pl-4">{r.reasons.map((x, i) => <li key={i} className={x.level === "weak" ? "text-red-800" : "text-amber-800"}>{x.text}</li>)}</ul> : "—"}</td>
                     <td className={`px-2 py-1.5 text-right ${r.late60 > 0 ? "font-semibold text-red-700" : ""}`}>{r.late60 > 0 ? fmtM(r.late60) : "—"}</td>
                     <td className="px-2 py-1.5 text-right">{fmtM(r.rent)}</td>
@@ -113,7 +113,7 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
                                 </li>
                               ))}
                           </ul>
-                          {onOpenLeases && <button type="button" onClick={() => onOpenLeases(r.dealId)} className="text-[11px] text-blue-700 hover:underline">Credit reports and statements on the lease → Leases</button>}
+                          {onOpenLeases && <button type="button" onClick={() => onOpenLeases(r.dealId)} className="text-xs text-blue-700 hover:underline">Credit reports and statements on the lease → Leases</button>}
                         </div>
                         <div className="space-y-2 text-xs">
                           {canEdit && !mode && (
@@ -125,8 +125,8 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
                           {mode === "record" && <CreditForm saveLabel="Save credit record" onCancel={() => setMode(null)} onSave={(s) => { editUnit(r.dealId, r.unitId, (c) => ({ ...c, records: [...c.records, recordFrom(s, { kind: "report", by: email ?? "", tenant: r.tenant })] })); setMode(null); }} />}
                           {mode === "flag" && (
                             <div className="space-y-1.5 rounded-lg border border-red-100 bg-red-50/40 p-2" data-testid="credit-flag-form">
-                              <label className="flex flex-col"><span className="text-[10px] text-gray-500">Date</span><input aria-label="Flag date" type="date" value={flagDraft.date} onChange={(e) => setFlagDraft({ ...flagDraft, date: e.target.value })} className="rounded border border-gray-300 px-1.5 py-0.5" /></label>
-                              <label className="flex flex-col"><span className="text-[10px] text-gray-500">What changed</span><input aria-label="Flag reason" value={flagDraft.reason} onChange={(e) => setFlagDraft({ ...flagDraft, reason: e.target.value })} className="rounded border border-gray-300 px-1.5 py-0.5" /></label>
+                              <label className="flex flex-col"><span className="text-xs text-gray-500">Date</span><input aria-label="Flag date" type="date" value={flagDraft.date} onChange={(e) => setFlagDraft({ ...flagDraft, date: e.target.value })} className="rounded border border-gray-300 px-1.5 py-0.5" /></label>
+                              <label className="flex flex-col"><span className="text-xs text-gray-500">What changed</span><input aria-label="Flag reason" value={flagDraft.reason} onChange={(e) => setFlagDraft({ ...flagDraft, reason: e.target.value })} className="rounded border border-gray-300 px-1.5 py-0.5" /></label>
                               <div className="flex gap-2">
                                 <button type="button" disabled={!flagDraft.reason.trim() || !flagDraft.date} onClick={() => { editUnit(r.dealId, r.unitId, (c) => ({ ...c, flags: [...c.flags, makeFlag({ ...flagDraft, by: email ?? "" })] })); setMode(null); }} className="rounded bg-red-700 px-2 py-0.5 font-medium text-white disabled:opacity-40">Flag</button>
                                 <button type="button" onClick={() => setMode(null)} className="rounded border border-gray-300 bg-white px-2 py-0.5">Cancel</button>
@@ -135,14 +135,14 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
                           )}
                           {mode?.clear && (
                             <div className="space-y-1.5 rounded-lg border border-gray-200 bg-white p-2" data-testid="credit-clear-form">
-                              <label className="flex flex-col"><span className="text-[10px] text-gray-500">Why it&apos;s cleared</span><input aria-label="Clear note" value={clearNote} onChange={(e) => setClearNote(e.target.value)} className="rounded border border-gray-300 px-1.5 py-0.5" /></label>
+                              <label className="flex flex-col"><span className="text-xs text-gray-500">Why it&apos;s cleared</span><input aria-label="Clear note" value={clearNote} onChange={(e) => setClearNote(e.target.value)} className="rounded border border-gray-300 px-1.5 py-0.5" /></label>
                               <div className="flex gap-2">
                                 <button type="button" disabled={!clearNote.trim()} onClick={() => { editUnit(r.dealId, r.unitId, (c) => ({ ...c, flags: c.flags.map((f) => (f.id === mode.clear ? { ...f, status: "cleared", clearedAt: new Date().toISOString(), clearedBy: email ?? "", clearNote: clearNote.trim() } : f)) })); setMode(null); }} className="rounded bg-blue-600 px-2 py-0.5 font-medium text-white disabled:opacity-40">Clear flag</button>
                                 <button type="button" onClick={() => setMode(null)} className="rounded border border-gray-300 bg-white px-2 py-0.5">Cancel</button>
                               </div>
                             </div>
                           )}
-                          <p className="text-[11px] text-gray-500">Latest: {latestText(l)}. Every change is saved with the asset and logged in the change log.</p>
+                          <p className="text-xs text-gray-500">Latest: {latestText(l)}. Every change is saved with the asset and logged in the change log.</p>
                         </div>
                       </div>
                     </td></tr>

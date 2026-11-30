@@ -30,11 +30,11 @@ export default function SaleComps({ inputs, sale, canEdit = false, onUpdateSale,
   return (
     <div data-testid="sale-comps">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold">Comps <span className="ml-1 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800">Disposition set</span> <span className="font-normal text-gray-500">{comps.length ? `${comps.length} comp${comps.length === 1 ? "" : "s"}${v.startedAt ? ` · started ${usDate(v.startedAt)}` : ""}` : "None yet. Separate from the acquisition comps in Research."}</span></p>
+        <p className="font-semibold">Comps <span className="ml-1 rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-800">Disposition set</span> <span className="font-normal text-gray-500">{comps.length ? `${comps.length} comp${comps.length === 1 ? "" : "s"}${v.startedAt ? ` · started ${usDate(v.startedAt)}` : ""}` : "None yet. Separate from the acquisition comps in Research."}</span></p>
         {canEdit && (
           <div className="flex items-center gap-2">
-            <button type="button" disabled={!acqCount} onClick={copy} title={acqCount ? "Adds the asset's acquisition comps that aren't here yet" : "This asset has no acquisition comps"} className="rounded border border-gray-300 bg-white px-2 py-0.5 text-[11px] disabled:opacity-40" data-testid="sale-comps-copy">Copy from the acquisition set</button>
-            <button type="button" onClick={() => save([...comps, makeComp({ saleDate: null })])} className="rounded border border-blue-600 bg-blue-600 px-2 py-0.5 text-[11px] font-medium text-white" data-testid="sale-comps-add">+ Comp</button>
+            <button type="button" disabled={!acqCount} onClick={copy} title={acqCount ? "Adds the asset's acquisition comps that aren't here yet" : "This asset has no acquisition comps"} className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs disabled:opacity-40" data-testid="sale-comps-copy">Copy from the acquisition set</button>
+            <button type="button" onClick={() => save([...comps, makeComp({ saleDate: null })])} className="rounded border border-blue-600 bg-blue-600 px-2 py-0.5 text-xs font-medium text-white" data-testid="sale-comps-add">Add comp</button>
           </div>
         )}
       </div>
@@ -52,7 +52,7 @@ export default function SaleComps({ inputs, sale, canEdit = false, onUpdateSale,
                   ))}
                   <td className="text-right">{c.pricePSF != null ? `$${c.pricePSF.toFixed(0)}` : "—"}</td>
                   <td className="text-center"><input aria-label="Use comp" type="checkbox" checked={!!c.include} disabled={!canEdit} onChange={(e) => setField(c.id, "include", e.target.checked)} /></td>
-                  <td>{canEdit && <button type="button" aria-label="Remove comp" onClick={() => save(comps.filter((z) => z.id !== c.id))} className="text-[11px] text-red-700 hover:underline">Remove</button>}</td>
+                  <td>{canEdit && <button type="button" aria-label="Remove comp" onClick={() => save(comps.filter((z) => z.id !== c.id))} className="text-xs text-red-700 hover:underline">Remove</button>}</td>
                 </tr>
               ))}
               <tr className="border-t border-gray-200 font-semibold" data-testid="sale-comps-avg"><td colSpan={5}>Average of the {v.used} comp{v.used === 1 ? "" : "s"} in use</td><td className="text-right">{pct(v.avgCapPct)}</td><td /><td className="text-right">{v.avgPsf != null ? `$${v.avgPsf.toFixed(0)}` : "—"}</td><td colSpan={2} /></tr>
@@ -62,7 +62,7 @@ export default function SaleComps({ inputs, sale, canEdit = false, onUpdateSale,
       )}
       {v.used > 0 && (
         <div className="mt-2 overflow-x-auto rounded border border-gray-200 bg-white p-2">
-          <p className="mb-1 text-[11px] font-semibold text-gray-600">What the comps imply for what&apos;s being sold ({Math.round(v.sf).toLocaleString("en-US")} SF, forward NOI {money(v.noi)})</p>
+          <p className="mb-1 text-xs font-semibold text-gray-600">What the comps imply for what&apos;s being sold ({Math.round(v.sf).toLocaleString("en-US")} SF, forward NOI {money(v.noi)})</p>
           <table className="w-full tabular-nums" data-testid="sale-comps-implied">
             <thead className="text-gray-500"><tr><th className="text-left font-medium">Measure</th><th className="text-right font-medium">Price</th><th className="text-right font-medium">$ / SF</th><th className="text-right font-medium">Cap rate</th><th className="text-right font-medium">vs. comps by $ / SF</th></tr></thead>
             <tbody>
