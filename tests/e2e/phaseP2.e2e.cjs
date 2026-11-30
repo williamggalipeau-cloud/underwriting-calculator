@@ -59,7 +59,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(3500);
   const dg = p.getByRole("group", { name: "Dispositions" });
   await FX.openArea(p, "Offers");
-  check((await dg.getByRole("button").allInnerTexts()).map((t) => t.replace(/\s*\d+.*$/, "")).join() === "Disposition Candidates,Sell/Hold Analysis,Assets for Sale,Offers,Track Record,Disposition Documents", "Dispositions tabs: Disposition Candidates first (1.1.5), then Sell/Hold Analysis, Assets for Sale, Offers, Track Record, Disposition Documents");
+  check((await dg.getByRole("button").allInnerTexts()).map((t) => t.replace(/\s*\d+.*$/, "")).join() === "Disposition Candidates,Sell/Hold Analysis,Assets for Sale,Offers,Track Record,Disposition Documents,Closing Calendar", "Dispositions tabs: Disposition Candidates first (1.1.5), then Sell/Hold Analysis, Assets for Sale, Offers, Track Record, Disposition Documents, Closing Calendar (1.2.6)");
 
   // ── Start sale from Sell/Hold (Route 9, the open asset) ──
   await FX.openTab(p, "Sell/Hold Analysis");

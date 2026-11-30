@@ -153,6 +153,7 @@ const DATA = [
   // 1.2.2: the Closing Calendar's deals in process, each with the added milestone dates.
   // 1.2.5: an event of the user's kind on a sample purchase in process.
   ["calendar", "an added event on a deal in process", (() => { const CC = j(R + "/lib/closingCalendar.js"); return CC.calendarDeals({ pipeline, deals, today: T }).some((r) => r.milestones.some((m) => m.custom)); })()],
+  ["dispcalendar", "a sample sale in process with a dated milestone (the calendar opened from Dispositions)", (() => { const CC = j(R + "/lib/closingCalendar.js"); return CC.calendarDeals({ pipeline, deals, today: T }).some((r) => r.kind === "sale" && r.milestones.some((m) => m.date)); })()],
   ["calendar", "a sample purchase in process with every milestone dated", (() => { const CC = j(R + "/lib/closingCalendar.js"); const rows = CC.calendarDeals({ pipeline, deals, today: T }); return rows.some((r) => r.kind === "purchase" && r.milestones.every((m) => m.date)); })()],
   ["sponsorecon", "fee terms", Number(terms.mgmtFeePct) > 0],
   ["firmecon", "fee terms", Number(terms.mgmtFeePct) > 0],

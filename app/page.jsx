@@ -2135,10 +2135,13 @@ export default function Home() {
     }
     return true;
   }
-  async function goTab(id) {
+  // 1.2.6: the Closing Calendar opens on purchases from Acquisitions and on sales from Dispositions; from Home, on all of them.
+  const [calStartAll, setCalStartAll] = useState(false);
+  async function goTab(id, opts) {
     setNavOpen(false); // 1.2.0: the phone menu closes once a tab is picked
     if (id === activeTab) return;
     if (!(await confirmLeave())) return;
+    setCalStartAll(opts?.calendarAll === true);
     setActiveTab(id);
   }
   async function goHome() {
@@ -2513,7 +2516,7 @@ export default function Home() {
                 figures={firmItems.map((f) => ({ ...f, title: `${FIGURE_DEFS[f.key]} · Click to open ${TABS.find((t) => t.id === FIGURE_TABS[f.key])?.label ?? "it"}.`, onOpen: () => goTab(FIGURE_TABS[f.key]) }))}
                 scopeName={scope ? scopeLabel(scope, funds) : ""}
                 tabLabels={{ ...Object.fromEntries(TAB_GROUPS.flatMap((g) => g.tabs.map((t) => [t.id, t.label]))), changes: "Change log" }}
-                onOpenTab={setActiveTab}
+                onOpenTab={(tab) => { setCalStartAll(tab === "calendar"); setActiveTab(tab); }}
                 onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); setActiveTab(tab); }}
               />
             )}
@@ -2746,8 +2749,8 @@ export default function Home() {
               const pl = (pipeline?.deals ?? []).find((r) => r.id === convertAsk);
               return pl ? <ConvertDialog row={pl} options={convertOptions(pl, deals, uwFigures)} close={pl.expectedClose || todayLocalISO()} onCancel={() => setConvertAsk(null)} onConvert={(id) => convertPipelineFrom(pl, id)} /> : null;
             })()}
-            {activeTab === "calendar" && (
-              <ClosingCalendar pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
+            {(activeTab === "calendar" || activeTab === "dispcalendar") && (
+              <ClosingCalendar key={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
                 onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
                 onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
                 onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}

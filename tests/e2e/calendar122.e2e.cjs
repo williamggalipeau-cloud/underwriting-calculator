@@ -77,14 +77,18 @@ const phoneTab = async (p, name) => {
   await p.waitForTimeout(500);
   const cal = main.getByTestId("closing-calendar");
   check(await shown(cal), "Home: 'Closing calendar' opens the tab");
+  // 1.2.6: from Home the calendar opens on every deal, purchases and sales.
+  const kindOn = () => cal.getByRole("tablist", { name: "Purchases or sales" }).getByRole("tab", { selected: true }).getAttribute("data-kind");
+  check((await kindOn()) === "all", "from Home the calendar opens on All");
   // The tab's place in the menu.
   await FX.openTab(p, "Closing Calendar");
+  await cal.locator('[data-testid="cal-kind"][data-kind="all"]').click(); // 1.2.6: opened from Acquisitions it is on purchases; the checks below are of every deal
   const acq = await p.getByTestId("function-tabs").getByRole("button").allInnerTexts().catch(() => []);
   check(acq.length === 0 || (/^Pipeline/.test(acq[0]) && /^Closing Calendar/.test(acq[1])), `Closing Calendar is right after Pipeline (${acq.slice(0, 2).join(", ")})`);
   check(await shown(p.getByTestId("chat-placeholder")), "the chat box is on this tab too");
   check((await cal.getByTestId("cal-count").innerText()).includes(`${rows.length} deals in process`) && (await cal.getByTestId("cal-count").innerText()).includes(`${events.length} dates`), `the count line: ${rows.length} deals, ${events.length} dates`);
   // Month (a computer opens on it).
-  check((await cal.getByRole("tab", { selected: true }).innerText()) === "Month" && (await cal.getByTestId("cal-month-name").innerText()) === CC.monthName(TODAY.slice(0, 7)), "a computer opens on Month, this month");
+  check((await cal.getByRole("tablist", { name: "Calendar view" }).getByRole("tab", { selected: true }).innerText()) === "Month" && (await cal.getByTestId("cal-month-name").innerText()) === CC.monthName(TODAY.slice(0, 7)), "a computer opens on Month, this month");
   const grid = CC.monthGrid(TODAY.slice(0, 7), events).flat();
   check((await cal.getByTestId("cal-event").count()) === grid.reduce((s, d) => s + d.events.length, 0) && (await cal.getByTestId("cal-day").count()) === grid.length, "the month shows each of its dates on its day");
   await cal.getByRole("button", { name: "Next month" }).click();
@@ -126,6 +130,29 @@ const phoneTab = async (p, name) => {
   await p.waitForTimeout(400);
   check(await shown(main.getByTestId("pipeline-table")), "a deal's card opens the deal (Pipeline for a purchase)");
 
+  // ── 1.2.6 (user, 11/30): "yes, show in both places": the calendar is a tab of Acquisitions and of Dispositions ──
+  {
+    const nBuy = rows.filter((r) => r.kind === "purchase").length, nSell = rows.length - nBuy;
+    await FX.openTab(p, "Closing Calendar"); // the first area that has it: Acquisitions
+    await p.waitForTimeout(500);
+    await cal.getByRole("tab", { name: "By deal" }).click();
+    check((await kindOn()) === "purchase" && (await cal.getByTestId("cal-deal").count()) === nBuy && nBuy > 0, `from Acquisitions it opens on purchases (${nBuy})`);
+    check((await cal.getByTestId("cal-count").innerText()).includes(`${rows.length} deals in process`), "the count line still counts every deal");
+    const dispArea = p.getByTestId("function-area").filter({ hasText: /^Dispositions/ }).first();
+    if ((await dispArea.getAttribute("aria-expanded")) !== "true") await dispArea.click();
+    await p.waitForTimeout(200);
+    const dTabs = (await p.getByRole("group", { name: "Dispositions" }).getByRole("button").allInnerTexts()).map((t) => t.trim());
+    check(/^Closing Calendar/.test(dTabs.at(-1) ?? ""), `Closing Calendar is the last tab of Dispositions (${dTabs.at(-1)})`);
+    await p.getByRole("group", { name: "Dispositions" }).getByRole("button", { name: /^Closing Calendar/ }).click();
+    await p.waitForTimeout(600);
+    await cal.getByRole("tab", { name: "By deal" }).click();
+    check((await kindOn()) === "sale" && (await cal.getByTestId("cal-deal").count()) === nSell && nSell > 0, `from Dispositions it opens on sales (${nSell})`);
+    check((await main.locator("p").filter({ hasText: /^Dispositions$/ }).count()) >= 0 && (await cal.getByTestId("cal-count").innerText()).includes(`${rows.length} deals in process`), "it is the same calendar: the same count line");
+    await cal.locator('[data-testid="cal-kind"][data-kind="all"]').click();
+    check((await cal.getByTestId("cal-deal").count()) === rows.length, `All is one tap away (${rows.length} deals)`);
+    await cal.locator('[data-testid="cal-kind"][data-kind="purchase"]').click();
+    check((await cal.getByTestId("cal-deal").count()) === nBuy, "and Purchases from there");
+  }
   // ── Finance ──
   await FX.openTab(p, "GP Economics");
   await p.waitForTimeout(800);
@@ -182,7 +209,7 @@ const phoneTab = async (p, name) => {
   const m2 = p.locator("main");
   await phoneTab(p, "Closing Calendar");
   const c2 = m2.getByTestId("closing-calendar");
-  check((await c2.getByRole("tab", { selected: true }).innerText()) === "List", "phone: the calendar opens on List");
+  check((await c2.getByRole("tablist", { name: "Calendar view" }).getByRole("tab", { selected: true }).innerText()) === "List", "phone: the calendar opens on List");
   check(await shown(p.getByTestId("chat-placeholder")), "phone: the chat box is on the tab");
   const widths = [];
   for (const v of ["List", "Month", "By deal"]) { await c2.getByRole("tab", { name: v }).click(); await p.waitForTimeout(250); widths.push(`${v} ${await pageWidth(p)}`); }
