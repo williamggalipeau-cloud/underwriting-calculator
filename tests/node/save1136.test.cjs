@@ -68,7 +68,7 @@ const src = (f) => fs.readFileSync(R + "/" + f, "utf8");
 // ── The sample IC memo (version 19) ──
 {
   const changes = require(R + "/lib/sampleDocChanges.json");
-  check(SAMPLE_DATA_VERSION === 19 && JSON.stringify(changes["19"]) === JSON.stringify(["airport-flex-ic-memo.pdf"]), "sample data version 19 replaces one document: the IC memo");
+  check(SAMPLE_DATA_VERSION >= 19 && JSON.stringify(changes["19"]) === JSON.stringify(["airport-flex-ic-memo.pdf"]), "sample data version 19 replaces one document: the IC memo");
   const fund = JSON.parse(src("scripts/sample-deal-docs/fund.json"));
   const af = fund.assets.find((a) => a.name === "Airport Flex Park");
   check(af.capitalProjects.length === 4 && af.capitalProjects.reduce((s, p) => s + p.budget, 0) === af.capex, `the exported fund carries the asset's capital projects, totalling its capex budget (${af.capex})`);

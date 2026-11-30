@@ -103,7 +103,7 @@ const removed = [], removedLeases = [];
   check(docs.filter((d) => d.deal_id === "sample-deal-1" && names(d).includes("airport-flex-om.pdf")).length === 1 && !docs.some((d) => !/^\[sale:/.test(d.title ?? "") && names(d).includes("route9-closing-disp.pdf")), "the rewritten offering memo is there once; the retired Route 9 test sale statement is gone");
   for (let i = 0; i < 60 && !(saved?.new_data ?? saved?.data)?.funds?.["Model Fund I"]?.sampleDataVersion; i++) await p.waitForTimeout(500);
   const sd = saved?.new_data ?? saved?.data;
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 19, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 20, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];
@@ -143,6 +143,15 @@ const removed = [], removedLeases = [];
     const vf = ["Sample Industrial Venture I", "Sample Separate Account A"].map((n) => sd?.funds?.[n]);
     const prop = (t) => (t?.distributions?.proposals ?? []).filter((x) => x.status === "proposed");
     check(vf.every((t) => Object.keys(t?.delinquency?.months ?? {}).length === 2 && prop(t).length === 1 && prop(t)[0].amount > 100000), `1.1.28 saved: each portfolio has two months of aged receivables and last quarter's distribution proposal (${vf.map((t) => Math.round(prop(t)[0]?.amount ?? 0)).join()})`);
+    // 1.1.37 (version 20): Rent Delinquency's sample status, next step and notes, on what is saved, for every tenant past due in the three sample portfolios; and CAM and a late fee among Model Fund I's charges.
+    {
+      const RDq = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/rentDelinquency.js");
+      const tabs = ["Model Fund I", "Sample Industrial Venture I", "Sample Separate Account A"].map((n) => RDq.delinquencyTab(n, sd?.funds?.[n]?.delinquency, (sd?.deals ?? []).filter((d) => d.inputs?.fundName === n)));
+      check(tabs.every((t) => t && t.tenants.length > 0 && t.tenants.every((x) => x.work.status && x.work.nextBy && x.work.history.length > 0 && x.work.history.every((e) => e.by === "Sample data (fictional)"))), `1.1.37 saved: every tenant past due has a sample status, next step and notes (${tabs.map((t) => t?.tenants.length).join()} tenants)`);
+      const by = Object.fromEntries((tabs[0]?.byCharge ?? []).map((c) => [c.key, c.pastDue]));
+      check(by.cam > 0 && by.late > 0 && Math.abs(by.rent + by.cam + by.late - tabs[0].totals.pastDue) < 0.02, `1.1.37 saved: Model Fund I's past due includes CAM and a late fee (${by.rent}, ${by.cam}, ${by.late})`);
+      check(tabs[0].tenants.every((x) => x.manager !== RDq.NOT_ASSIGNED), "1.1.37 saved: each of them has a property manager");
+    }
     const paidP = (vf[0]?.distributions?.proposals ?? []).filter((x) => x.status === "paid"), act = (vf[0]?.capitalActivity ?? []).filter((a) => a.type === "distribution"), cl = soldA?.dispositions?.[0]?.closing;
     check(paidP.length === 1 && act.length === 1 && act[0].id === paidP[0].activityId && Math.abs(paidP[0].amount - cl.net) < 0.01 && Math.abs(paidP[0].lp + paidP[0].gp - paidP[0].amount) < 0.02 && paidP[0].paidDate === "2026-07-15" && !(vf[1]?.capitalActivity ?? []).length, `1.1.28 saved: the sale's net proceeds are recorded as paid to the partners per the waterfall, on the joint venture only (LP ${Math.round(paidP[0]?.lp ?? 0)}, GP ${Math.round(paidP[0]?.gp ?? 0)})`);
     check(va.every((d) => d.inputs.uwBaseline?.inputs && (d.inputs.units ?? []).some((u) => (u.laterLeases ?? []).length)) && va.find((d) => d.id === "sample-jv-3").inputs.units.filter((u) => u.moveOut).length === 1, "1.1.28 saved: what earlier versions added is still there (the closing model, the leases signed since, the move-out)");

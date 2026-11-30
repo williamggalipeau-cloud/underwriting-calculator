@@ -1,0 +1,11 @@
+Aged Receivables Detail as of 10/31/2026
+"SAMPLE – FICTIONAL – FOR TESTING ONLY (generic layout in the style of an AppFolio report, not an AppFolio template)"
+
+Property,Unit,Tenant,GL Account,0-30,31-60,61-90,91+,Total
+Route 9 Small Bay,005,Sierra Coffee Roasters,4000 - Rent Income,3275.58,3275.58,0,0,6551.16
+Harbor Light Industrial,002,Summit Equipment Rental,4000 - Rent Income,3270,3270,3270,3270,13080
+Ridgeway Trade Center,004,Desert Sky Tool & Die,4000 - Rent Income,0,0,0,16560,16560
+Canal Street Workshops,001,Lone Pine Builders,4000 - Rent Income,1487.5,0,0,0,1487.5
+Southpoint Flex,002,Cedar Ridge Plumbing Supply,4100 - CAM Reimbursement,0,710.94,710.94,0,1421.88
+Granite Ave Industrial,006,Prairie Woodworks,4000 - Rent Income,3146.17,0,0,0,3146.17
+Total,,,,11179.25,7256.52,3980.94,19830,42246.71
