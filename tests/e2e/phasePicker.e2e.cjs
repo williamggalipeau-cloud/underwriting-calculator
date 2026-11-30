@@ -94,7 +94,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(/across 1 portfolio$/.test(mfAssets) && !/^Assets 1 /.test(mfAssets), `Model Fund I strip: ${mfAssets}`);
   await FX.openTab(p, /^Pipeline/);
   await p.waitForTimeout(800);
-  check(!(await main.innerText()).includes("Fictional Pipeline Dock"), "a deal screened for another fund is hidden");
+  check((await main.innerText()).includes("Fictional Pipeline Dock") && /Example JV II/.test(await main.getByTestId("pipeline-underwritten").first().innerText()), "1.1.35: a deal underwritten in another portfolio still shows, with where it is underwritten");
 
   // ── Reopen: the choice comes back ──
   await p.reload();

@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.1.34** (2026-11-29). The version shows next to the Baywise
+Version: **1.1.35** (2026-11-30). The version shows next to the Baywise
 name in the header and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -565,7 +565,7 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33 and 1.1.34; no new connector or skill was used in any of them,
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34 and 1.1.35; no new connector or skill was used in any of them,
 and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table; for 1.1.33 the one change to your firm's live data is yours to run, at your request of 11/29: `supabase/model_fund_capital_activity.sql` clears the capital activity rows typed by hand on Model Fund I so the sample's own take their place) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
@@ -738,6 +738,7 @@ underwriting-calculator/
 │   ├── AssetMedia.jsx        Photos, location map, floor plan, demise / combine
 │   ├── UnitRoll.jsx          Rent Roll tab: rent roll editor and CSV / Excel import
 │   ├── LeaseHistory.jsx      Rent Roll: leases in effect today, a unit's lease history, move-outs
+│   ├── UnderwritingBar.jsx   Model in, the underwriting tabs, the comparison and the conversion choice (1.1.35)
 │   ├── UnitMix.jsx           Office and industrial mix (Rent Roll editor; Asset Business Plan view)
 │   ├── Delinquency.jsx       Rent Roll: rent delinquency from the Yardi aged receivables upload
 │   ├── Leases.jsx            Leases tab (lease documents, abstracts, apply to rent roll, mismatch flags)
@@ -842,6 +843,7 @@ underwriting-calculator/
 │   ├── pipeline.js           Pipeline deals, stages, CoStar / spreadsheet import
 │   ├── pipelineReport.js     Pipeline report for a portfolio
 │   ├── screenerPicker.js     Underwriter's Pipeline Deal dropdown
+│   ├── pipelineUnderwritings.js  A pipeline deal's underwritings, one per portfolio (1.1.35)
 │   ├── fundImpact.js         Portfolio Impact: a portfolio with and without candidate deals
 │   ├── fundImpactPdf.js      Portfolio Impact PDF
 │   ├── comps.js              Sales comps import, mapping, adjustments, stats
@@ -926,6 +928,7 @@ underwriting-calculator/
 │   ├── sampleMarket.js       Sample marks and market data
 │   ├── sampleMedia.js        Drawn photos and floor plans for the sample assets
 │   ├── samplePipeline.js     Sample pipeline deals
+│   ├── samplePipelineUw.js   Their sample underwritings (1.1.35)
 │   ├── samplePlans.js        Sample business plans and actuals
 │   ├── samplePropertyMgmt.js Sample Property Management rows
 │   ├── sampleResearch.js     Sample third-party research
@@ -1594,6 +1597,16 @@ steps to rebuild the documents are in `docs/sample-deal-docs/README.md`.
   report and distribution proposals) are rebuilt by the load. Only the
   sample's own records are touched: a plan you revised, your own proposal
   or capital activity row, and any figure you changed are left as they are.
+- **Version 18 (1.1.35):** the sample pipeline deals' sample underwritings
+  (§7.69). The five sample pipeline deals no longer carry a target
+  portfolio. Each has one underwriting, in its sample portfolio (Model Fund
+  I for three, the sample joint venture for two), and the deal under
+  contract, Example Crossroads Logistics, has a second one in the sample
+  joint venture: a copy of the first at a loan-to-value five points lower,
+  so the comparison and the conversion choice have something to show. On a
+  firm that already has the sample deals, every model it holds is kept (a
+  deal with a model and a target portfolio reads as that portfolio's
+  underwriting); only what is missing is added. No sample document changed.
 - **Version 17 (1.1.33):** one definition per figure (§7.68). No sample
   document changed (each was re-made and its text compared). On a firm that
   already has the sample data, the load rebuilds the sample records that
@@ -3153,8 +3166,11 @@ them).
 The **Pipeline** tab (first under Acquisitions) lists every deal being
 watched, one row each: name, address, market, SF, asking price, $/SF, cap
 rate (or NOI), broker or source, seller, **stage**, probability of closing,
-deal lead, target fund, next step and date, expected close, notes, and the
-date added.
+deal lead, **Underwritten in**, next step and date, expected close, notes,
+and the date added. **Since 1.1.35 a pipeline deal belongs to no portfolio**
+(§7.69): every deal shows here whatever portfolio is selected in the header,
+and Underwritten in lists the portfolios the deal has a saved underwriting
+in, with the day each was last changed. Nothing is typed in that column.
 - **Stages:** Watching → Screening → LOI → Under contract (PSA) → Closed,
   plus Passed / lost (with a reason). Changing the stage sets its default
   probability (10 / 20 / 40 / 75 / 100 / 0%), which you can change.
@@ -3165,14 +3181,24 @@ date added.
   and address instead of adding a copy (the stage, lead and next steps set in
   the app are kept unless the file has them).
 - **Totals by stage** (count, value, SF, probability-weighted value); click
-  one to filter. Filter by stage (default: active, Watching to PSA), fund,
-  market or lead. **Excel** exports what's shown.
-- **Screen** creates a deal from the row (no fund yet, so it stays out of the
-  fund's figures) with the asking price, NOI and expected close in
-  Underwriter, opens it there, and moves the row to Screening; afterwards the
-  button is **Open in Underwriter**.
-- **Convert to asset** (once Closed, with a target fund): the deal joins the
-  fund, acquired on its expected close date (asks first; logged).
+  one to filter. Filter by stage (default: active, Watching to PSA), the
+  portfolio a deal is underwritten in (default: any), market or lead.
+  **Excel** exports what's shown.
+- **Underwrite** (1.1.35; it was Screen, then Open in Underwriter) opens the
+  deal on the Underwriter. A deal with no underwriting gets its first one,
+  built from the asking price, NOI and expected close, and a Watching row
+  moves to Screening. The underwriting is in the portfolio selected in the
+  header; under All portfolios it is in none until you choose one with
+  **Model in** (§7.69). An underwriting stays out of every portfolio's
+  figures until the deal is converted.
+- **Convert to asset** (once Closed): the deal becomes an asset from one of
+  its underwritings and joins that underwriting's portfolio, acquired on its
+  expected close date (asks first; logged). With two or more underwritings
+  you choose which (§7.69). A deal with no underwriting in a portfolio shows
+  **Underwrite first** instead.
+- **An upload's fund column is not read** (1.1.35). A file with a "Target
+  fund" or "Fund" column imports as before without it, and the result line
+  says so.
 - **Pipeline report** (bottom of the tab): choose the fund and how to rank
   the top 10 (price, deal IRR, equity, expected close or fund net IRR
   impact). It shows the active deals for that fund by stage (price, SF,
@@ -3199,7 +3225,9 @@ plan.
 
 **The fund summary line** (above the screener inputs, labelled "Scenario —
 not actual"; since 1.1.20): one line for the fund the deal would be held in
-(its target fund on the Pipeline tab, else the first portfolio): **net LP IRR
+(since 1.1.35, the portfolio this underwriting models the deal in, chosen
+with **Model in**; an underwriting in no portfolio yet shows a prompt to
+choose one instead): **net LP IRR
 without → with the deal and the change**, the **equity the deal needs**, the
 **dry powder left** (red if the fund would be over-committed) and whether the
 deal would newly breach a fund limit (§7.32c). **Full comparison in Portfolio
@@ -4490,8 +4518,8 @@ Pipeline** directly, so every pipeline deal is listed, screened or not
   row and logged; a Watching row moves to Screening. A note shows what it was
   built from. Viewers see the figures; nothing is built.
 - **Screened:** Underwriter as before, with **Next for this deal:
-  Portfolio Impact in [target fund] →** (the deal is the candidate, in the
-  Pipeline row's target fund) and **Comps →** (Comps on the same deal). The
+  Portfolio Impact in [portfolio] →** (the deal is the candidate, in the
+  portfolio this underwriting models it in) and **Comps →** (Comps on the same deal). The
   deal on Underwriter also pre-loads Portfolio Impact when you open it from
   the tabs.
 - **Passed / lost:** decided, so **read-only**: the reason and the screening
@@ -5011,6 +5039,84 @@ print the same figures but still differ in how they show a blank.
 - The Debt tab's LTV by year is a projection on the model's implied value
   (NOI ÷ cap rate), not on a valuation.
 
+### 7.69 A pipeline deal's underwritings, one per portfolio (`lib/pipelineUnderwritings.js`, version 1.1.35)
+
+Your rule of 11/29: a pipeline deal is portfolio agnostic. It is assigned to
+a portfolio when it is underwritten, the underwriting is saved with that
+portfolio, and the same deal can be underwritten in several portfolios, one
+at a time. The mockup you approved is `docs/mockups/pipeline_1135_mockup.html`.
+
+**Where a deal shows.** Everywhere, for every portfolio selection: the
+Pipeline tab, the Underwriter's Pipeline Deal dropdown, Home's and the tab's
+counts, and Acquisition Documents. Before 1.1.35 a portfolio selected in the
+header hid deals targeted elsewhere, and on the Pipeline tab a deal with no
+target disappeared.
+
+**Model in (Underwriter).** Under the Pipeline Deal dropdown, a bar shows
+the portfolio the underwriting on screen models the deal in, and the deal's
+saved underwritings as tabs (portfolio, the day last changed, IRR).
+- Choosing a portfolio the deal **is** underwritten in opens that
+  underwriting.
+- Choosing one it is **not** underwritten in starts a new underwriting as a
+  **copy of the most recent one** (the one last changed), and a line says
+  what it was started from. Changes to the copy do not touch the original.
+- An underwriting in **no portfolio yet** (a deal first opened under All
+  portfolios, or a model saved before 1.1.35 with no target) shows "Choose a
+  portfolio…"; choosing one names that underwriting's portfolio. Until then
+  the portfolio summary line asks you to choose.
+- **+ Another portfolio** lists the portfolios the deal is not underwritten
+  in yet.
+- With a portfolio selected in the header, picking a deal opens its
+  underwriting in that portfolio when it has one there, else the one last
+  opened.
+There is one underwriting per deal and portfolio, never two. Portfolio
+Impact and the portfolio summary line follow the same choice.
+
+**Compare.** When a deal has two or more underwritings, a table under the
+tabs shows them side by side: the day saved, purchase price, loan, equity,
+IRR and multiple, each from that underwriting's own model
+(`underwritingCards`). A column's heading opens that underwriting.
+
+**Converting a closed deal.** The asset is made from one underwriting and
+joins its portfolio.
+- **Two or more underwritings:** a box lists them (portfolio, day saved,
+  equity, IRR); you choose one and press **Convert to an asset of
+  [portfolio]**. The others stay on the deal as history and the change log
+  names them.
+- **One:** the confirm box as before, naming that portfolio.
+- **None in a portfolio:** the Pipeline shows **Underwrite first**.
+
+**Documents follow the deal.** A deal's documents are filed under its first
+underwriting's record (its "home") and Acquisition Documents shows the deal
+once, with every document, whichever underwriting it was uploaded from. So
+that the asset keeps them, the asset is always that home record: when you
+convert from another underwriting, the two records trade models
+(`convertPlan`, `applySwap`), so the asset holds the model you chose and the
+documents already filed.
+
+**The Pipeline row's own figures.** The row keeps its asking price and NOI.
+When the underwriting on screen differs, **Update pipeline row** is offered
+from that underwriting, as before; the row never follows one by itself.
+
+**The pipeline report** (for one portfolio) lists every active deal, with an
+**Underwritten in** column. A deal's figures are its underwriting in that
+portfolio when it has one, else its most recent one. The "whole pipeline"
+effect on the portfolio counts only the deals underwritten in it.
+
+**How it is stored.** A Pipeline row holds `underwritings: [{ fund, dealId,
+at }]`. Each `dealId` is an ordinary deal record with no portfolio name on
+it until conversion, so it stays out of every portfolio's figures; `uwAt` on
+that record is the day it was last changed. The row's `dealId` and
+`targetFund` mirror the underwriting last opened, so the release before
+1.1.35 still reads the row if you ever revert. A row saved before 1.1.35
+needs no conversion: a model with a target portfolio reads as that
+portfolio's underwriting, a model with none as an underwriting in no
+portfolio yet, and a target with no model is not used.
+
+Tests: `tests/node/pipeline1135.test.cjs` (56 checks, one or more for each of
+your six answers), `tests/e2e/pipeline1135.e2e.cjs`, and the load's browser
+tests for version 18.
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -5266,7 +5372,7 @@ named in §11.0.
 | `anchorToLive` | `anchorToLive` | yes / no | Shift the curve to today's NY Fed 30-day average SOFR |
 | `activeDealId` | `activeDealId` | text | The asset on screen. In backup files only: it is kept per browser, not saved with the firm's data |
 | `comps` | `comps` | Sales comps (§11.10) | Comps and their settings. Also holds `comps.market` (Market Data: `submarkets`, `stats`, `mapping`; §7.47), `comps.benchmarks` (Benchmarking uploads: `index`, `monthly`, `vintage`; §7.50) and `comps.actionsDone` (Home: the actions marked Completed, by whom and when; §7.42) |
-| `pipeline` | `pipeline` | `{ deals: [...], mappings: { [source]: column mapping } }` | Acquisitions → Pipeline (§7.35). Each deal: `id`, `name`, `address`, `city`, `state`, `market`, `sf`, `askingPrice`, `noi`, `capRatePct`, `seller`, `source`, `stage` (`watching`, `screening`, `loi`, `psa`, `closed`, `passed`), `stageDate`, `probabilityPct`, `targetFund`, `owner`, `nextStep`, `nextDate`, `expectedClose`, `dateAdded`, `passReason`, `notes`, the contract dates (`psaDate`, `depositDue`, `hardDate`, `ddStart`, `ddDeadline`, `loanClosing`), `omDocId` (the offering memo it came from) and `dealId` (its Underwriter deal once screened) |
+| `pipeline` | `pipeline` | `{ deals: [...], mappings: { [source]: column mapping } }` | Acquisitions → Pipeline (§7.35). Each deal: `id`, `name`, `address`, `city`, `state`, `market`, `sf`, `askingPrice`, `noi`, `capRatePct`, `seller`, `source`, `stage` (`watching`, `screening`, `loi`, `psa`, `closed`, `passed`), `stageDate`, `probabilityPct`, `underwritings` (1.1.35: one `{ fund, dealId, at }` per portfolio the deal is underwritten in; §7.69), `targetFund` (since 1.1.35 only a mirror of the underwriting last opened, kept so an earlier release still reads the row; nothing filters on it), `owner`, `nextStep`, `nextDate`, `expectedClose`, `dateAdded`, `passReason`, `notes`, the contract dates (`psaDate`, `depositDue`, `hardDate`, `ddStart`, `ddDeadline`, `loanClosing`), `omDocId` (the offering memo it came from) and `dealId` (the deal record of the underwriting last opened; each underwriting's own record is in `underwritings`, and that record carries `uwAt`, the day the underwriting was last changed) |
 | `auditLog` | `auditLog` | list of Change (§7.17) | The working change log: `id`, `at`, `user`, `area`, `item`, `field`, `path`, `from`, `to`, `note`. In backup files; in the database only as the `local_log` record (§7.17). The verified log is the `audit_log` table (§11.13). |
 | `valuations` | `valuations` | map: deal id → quarter end → Mark (§11.9) | Fair value marks (one `valuation` record per asset) |
 | `gpPartners` | `gpPartners` (settings record) | `{ partners: [{ id, name, addedBy, addedAt }], agreements: [{ id, partnerId, portfolio, dealId, capitalPct, gpSideSharePct, effective, docId, fileName, source, status, checkedBy, checkedAt, quotes }] }` | Finance → GP Partners (1.1.10, §7.64). Saved agreements also set the fund terms' `gpParties` (an outside partner as `{ who: "external", partnerId, name, capitalPct, promotePct, terms: [{ effective, dealId, capitalPct, gpSideSharePct }] }`) |
@@ -6363,7 +6469,7 @@ Every future release is checked against these:
 | **1.1.32** | The loan holdback (your rule, 11/28): the loan is the smallest of the sizing tests; lender-funded capex and TI dollars are held back inside it and drawn as the projects are built; a loan term sheet or agreement replaces the base case; sample data version 16 | ✅ Released 2026-11-29 (tag `v1.1.32`) |
 | **1.1.33** | One definition for each figure that two screens showed differently (occupancy, WALT, LTV, gross multiple, covenants, cost), with a screen-to-screen tie-out test; one set of number and date formats (your decisions, 11/28); the sample income statement and cash files written from the app; sample data version 17 | In review |
 | **1.1.34** | The manual corrected against the app (twelve items); one name for each screen and plainer words; Home's Upcoming Events shows the first month open; the screening-copy bug; dead code removed; the remaining security items (the database's own change-log line, with a script to run); the business plan PDF prints the screen's capital plan; one date format, one number reader and one month count; the plan document's shipped detail moved to an archive. **Not in it:** removing the old save mode and the capital projects in the sample IC memo: both in 1.1.36 (your word, 11/29) | Released 11/29 |
-| **1.1.35** | Pipeline deals belong to no portfolio: every deal shows whichever portfolio is selected, and you choose the portfolio to model a deal in when you pick it for underwriting (your request, 11/29) | Planned |
+| **1.1.35** | Pipeline deals belong to no portfolio (your request, 11/29): every deal shows whichever portfolio is selected; you choose the portfolio to model a deal in on the Underwriter (**Model in**); one saved underwriting per deal and portfolio, a new one starting as a copy of the most recent; a side-by-side comparison; on conversion you choose which underwriting becomes the asset. Sample data version 18 | In review |
 | **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals | Done with 1.1.28 |
 | **1.2** | Workflow: approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; and, by your decision of 11/28: IC Memos tabs in Acquisitions and Dispositions, a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and locking a sold asset from further editing | Planned |
 | **1.3** | Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Planned |
@@ -6383,6 +6489,20 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.1.35
+
+Pipeline deals belong to no portfolio (your request of 11/29, built from the mockup you approved with "Yes to all"). No database change. Sample data version 18 loads by itself.
+
+- **Every deal shows for every portfolio.** The Pipeline tab, the Underwriter's deal list, the counts on Home and the tabs, and Acquisition Documents no longer filter by the portfolio selected in the header.
+- **Underwritten in** replaces Target fund on the Pipeline: the portfolios a deal has a saved underwriting in, with the day each was last changed.
+- **Model in** on the Underwriter: you choose the portfolio to model a deal in. One saved underwriting per deal and portfolio. Choosing a new portfolio starts an underwriting as a copy of the most recent, and says so.
+- **Compare:** a deal with two or more underwritings shows them side by side (price, loan, equity, IRR, multiple).
+- **Converting a closed deal:** you choose which underwriting becomes the asset; it joins that portfolio and the others stay as history. One underwriting skips the choice. None shows "Underwrite first".
+- **Your six answers, as built:** (1) a deal with a model and a Target fund reads as that portfolio's underwriting, and a target with no model is dropped; (2) counts are every active deal, for every portfolio; (3) documents belong to the deal; (4) the pipeline report lists all deals with an Underwritten in column; (5) the Pipeline row keeps its own price and NOI, with "Update pipeline row" offered from the underwriting in view; (6) an import's fund column is not read, and the result line says so.
+- **Sample data (version 18):** each of the five sample pipeline deals has one sample underwriting, and Example Crossroads Logistics has a second one in the sample joint venture. Models your firm already holds are kept.
+- **Two things I decided while building, for you to know.** The day shown on a tab or chip is the day the underwriting was last changed (the mockup said "saved"). And an underwriting in no portfolio yet shows under every portfolio's asset list, so it can be opened and given one.
+- **Details:** §7.69.
 
 ### What's in 1.1.34
 

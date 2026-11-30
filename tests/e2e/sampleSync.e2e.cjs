@@ -99,7 +99,7 @@ const removed = [], removedLeases = [];
   check(docs.filter((d) => d.deal_id === "sample-deal-1" && names(d).includes("airport-flex-om.pdf")).length === 1 && !docs.some((d) => !/^\[sale:/.test(d.title ?? "") && names(d).includes("route9-closing-disp.pdf")), "the rewritten offering memo is there once; the retired Route 9 test sale statement is gone");
   for (let i = 0; i < 60 && !(saved?.new_data ?? saved?.data)?.funds?.["Model Fund I"]?.sampleDataVersion; i++) await p.waitForTimeout(500);
   const sd = saved?.new_data ?? saved?.data;
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 17, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 18, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];
@@ -186,7 +186,7 @@ const removed = [], removedLeases = [];
     check(behind && lastMark > 0 && lastMark < behind.purchasePrice + (behind.capexBudget ?? 0) && behind.units.filter((u) => u.leaseStatus !== "occupied" && !(u.laterLeases ?? []).length).length >= 15, `saved: the asset behind plan is marked below cost and still has vacant units (${lastMark})`);
     check(["sample-jv-1", "sample-jv-2", "sample-jv-3", "sample-sma-1"].every((id) => Object.keys(sd?.valuations?.[id] ?? {}).length >= 4), "saved: every one of the four has its marks");
     const rows = (sd?.pipeline?.deals ?? []).filter((r) => /^sample-pl-jv-/.test(r.id));
-    check(rows.length === 2 && rows.every((r) => r.targetFund === "Sample Industrial Venture I" && r.dealId && (sd.deals ?? []).some((d) => d.id === r.dealId)) && rows.map((r) => r.stage).sort().join() === "loi,psa", `saved: two joint venture pipeline deals, one under contract and one at LOI, each screened (${rows.map((r) => r.stage).join(", ")})`);
+    check(rows.length === 2 && rows.every((r) => (r.underwritings ?? []).length === 1 && r.underwritings[0].fund === "Sample Industrial Venture I" && (sd.deals ?? []).some((d) => d.id === r.underwritings[0].dealId)) && rows.map((r) => r.stage).sort().join() === "loi,psa", `saved: two joint venture pipeline deals, one under contract and one at LOI, each screened (${rows.map((r) => r.stage).join(", ")})`);
   }
   {
     // 1.1.22: the fund-level sample records, as actually saved.
