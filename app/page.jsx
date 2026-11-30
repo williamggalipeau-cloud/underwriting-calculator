@@ -2220,7 +2220,7 @@ export default function Home() {
                 <SetupMaintenance actions={setupActions} />
                 {/* 1.1.11 (UI review): Sample data sits here, apart from everyday actions. */}
                   {(!session || dbLink?.role === "owner") && (
-                    <div className="relative" data-testid="sample-data-menu">
+                    <div className="relative ml-auto" data-testid="sample-data-menu">{/* ml-auto: at the right of its row even when the row wraps, so the menu (which opens leftward) stays on the screen */}
                       <button
                         type="button"
                         aria-expanded={sampleOpen}
@@ -2232,7 +2232,7 @@ export default function Home() {
                         Sample data (test) ▾
                       </button>
                       {sampleOpen && (
-                        <div role="menu" className="absolute right-0 z-30 mt-1 max-h-[calc(100vh-12rem)] w-96 overflow-y-auto rounded-lg border border-amber-200 bg-white p-2 shadow-lg">
+                        <div role="menu" className="absolute right-0 z-30 mt-1 max-h-[calc(100vh-12rem)] w-96 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-lg border border-amber-200 bg-white p-2 shadow-lg">
                           <p className="mb-2 rounded bg-amber-50 px-2 py-1.5 text-xs leading-snug text-amber-900">
                             For demos and testing. These change the firm&apos;s data for everyone and are logged in the change log. The sample assets and addresses are fictional.
                           </p>
@@ -2336,7 +2336,7 @@ export default function Home() {
                   : <>This is sample data (fictional)<span className="max-sm:hidden">, not a real firm&apos;s. Sign in to enter or change data; nothing is saved until you do</span>.</>}
             </span>
             {noWorkspace && dbLink?.error && <button type="button" onClick={() => setCloudOpen(true)} className="font-semibold underline">Database…</button>}
-            {!session && <button type="button" onClick={() => setCloudOpen(true)} className="shrink-0 font-semibold text-primary underline-offset-2 hover:underline">Sign in</button>}
+            {!session && <button type="button" onClick={() => setCloudOpen(true)} className="shrink-0 rounded-md bg-primary px-3 py-1 font-semibold text-white hover:bg-blue-800">Sign in</button>}
           </div>
         </div>
       )}

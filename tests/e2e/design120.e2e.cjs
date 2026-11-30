@@ -154,6 +154,15 @@ const open = async (b, viewport) => {
   await panel.getByRole("button", { name: "Done" }).click();
   await p.waitForTimeout(300);
 
+  // The Sample data menu opens on the screen (found by the user on 11/30: it opened off the left edge).
+  await FX.openSetup(p);
+  const smenu = p.getByTestId("sample-data-menu");
+  await smenu.getByRole("button", { name: /Sample data/ }).click();
+  await p.waitForTimeout(300);
+  const sbox = await smenu.getByRole("menuitem").first().boundingBox();
+  const hit = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[role="menuitem"]')?.textContent ?? "", [sbox.x + 20, sbox.y + 10]);
+  check(sbox.x >= 0 && sbox.x + sbox.width <= 1600 && /Load Model Fund I/.test(hit), `the Sample data menu opens on the screen and its first item can be clicked (x ${Math.round(sbox.x)})`);
+  await smenu.getByRole("button", { name: /Sample data/ }).click();
   await FX.openSetup(p);
   await p.getByTestId("setup-buttons").getByRole("button", { name: "New asset" }).click();
   await p.waitForTimeout(600);
@@ -228,6 +237,14 @@ const open = async (b, viewport) => {
   const ch = p.getByTestId("choose-portfolio");
   check((await ch.count()) === 1 && (await ch.getByTestId("choose-portfolio-option").evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 40))), "phone: Choose a portfolio, with full-size buttons");
   check((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "phone: it fits the screen");
+  await p.getByTestId("phone-menu").click();
+  await p.getByTestId("setup-area").click();
+  await p.waitForTimeout(300);
+  const pm = p.getByTestId("sample-data-menu");
+  await pm.getByRole("button", { name: /Sample data/ }).click();
+  await p.waitForTimeout(300);
+  const pbx = await pm.getByRole("menuitem").first().boundingBox();
+  check(pbx.x >= 0 && pbx.x + pbx.width <= 390, `phone: the Sample data menu opens on the screen (x ${Math.round(pbx.x)}, width ${Math.round(pbx.width)})`);
   check(errs.length === 0, `no page errors on a phone ${errs.slice(0, 2).join(" | ")}`);
 
   await b.close();
