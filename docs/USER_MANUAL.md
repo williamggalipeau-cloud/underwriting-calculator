@@ -593,6 +593,9 @@ session record on 11/27.
 
 - **web-fetch** — used to read the Pensford pages while working out how to
   get the forward curve and cap prices.
+- **1.1.35** — no agent, skill or new connector. The live database was read
+  twice (read-only), both times to confirm that the 1.1.34 script you ran
+  had taken. The release has no database script.
 - **general-purpose (1.1.34)** — one helper agent corrected this manual
   against the code (the twelve items of §G in the review of 1.1.30). It
   edited this file only; Claude checked its report and fixed the wording
@@ -5114,8 +5117,10 @@ portfolio's underwriting, a model with none as an underwriting in no
 portfolio yet, and a target with no model is not used.
 
 Tests: `tests/node/pipeline1135.test.cjs` (56 checks, one or more for each of
-your six answers), `tests/e2e/pipeline1135.e2e.cjs`, and the load's browser
-tests for version 18.
+your six answers), `tests/e2e/pipeline1135.e2e.cjs` (37 checks in the
+browser, including what is saved after a copy and after a conversion), the
+load's browser tests for version 18, and two lines in the sample-data
+coverage test (`tests/node/coverage1122.test.cjs`).
 
 ## 8. Worked example: the default deal
 

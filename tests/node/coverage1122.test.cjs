@@ -57,11 +57,22 @@ const deals = f.deals.map((d) => withSampleComps(d, T)), any = (fn) => deals.som
 const n = (x) => (Array.isArray(x) ? x.length : x && typeof x === "object" ? Object.keys(x).length : 0);
 const sales = deals.flatMap((d) => d.inputs.dispositions ?? []);
 
+// 1.1.35: the sample pipeline deals' sample underwritings, as the load makes them (lib/samplePipelineUw.js).
+const { sampleUnderwritingPlan } = j(R + "/lib/samplePipelineUw.js");
+const { liveUnderwritings } = j(R + "/lib/pipelineUnderwritings.js");
+const { sampleVenturePipeline, SAMPLE_JV_NAME } = j(R + "/lib/sampleVentures.js");
+const uwMake = (r) => { const q = { ...QUICK_DEFAULTS, ...toQuickInputs(r), acquisitionDate: r.expectedClose || T }; return { id: `pl-cov-${r.id}`, linked: true, quick: q, pipelineId: r.id, inputs: toMainInputs(q, { ...DEFAULT_INPUTS, propertyName: r.name, fundName: "", units: [] }) }; };
+const uwAllRows = [...pipeline, ...sampleVenturePipeline(T)];
+const uwPlan = sampleUnderwritingPlan(uwAllRows, [], { names: { fund: "Model Fund I", jv: SAMPLE_JV_NAME }, today: T, makeDeal: uwMake, remodel: (d, patch) => { const q = { ...d.quick, ...patch }; return { ...d, quick: q, inputs: toMainInputs(q, d.inputs) }; } });
+const uwRows = uwAllRows.map(uwPlan.patchRow);
+
 // ── Tabs: the data sets each one shows ──
 // [tab, data set, has sample data?]
 const DATA = [
   ["pipeline", "pipeline deals", pipeline.length > 0],
+  ["pipeline", "underwritings (Underwritten in)", uwRows.every((r) => liveUnderwritings(r, uwPlan.addDeals).length >= 1)], // 1.1.35
   ["quick", "assets to screen", deals.length > 0],
+  ["quick", "a deal underwritten in two portfolios (Model in, compare, the conversion choice)", uwRows.some((r) => liveUnderwritings(r, uwPlan.addDeals).length === 2)], // 1.1.35
   ["impact", "saved scenarios", n(terms.impactScenarios) > 0],
   ["research", "rent comps", all((a) => n(a.leasing?.comps) > 0)],
   ["research", "sale comps", any((a) => n(a.salesComps?.comps) > 0)],
