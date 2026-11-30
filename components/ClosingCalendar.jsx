@@ -6,7 +6,7 @@
 // By deal; a phone opens on List, a computer on Month. The dates are typed on
 // the deal itself; nothing is typed here. lib/closingCalendar.js.
 import { useEffect, useMemo, useState } from "react";
-import { calendarDeals, calendarEvents, calendarXlsx, daysFrom, listGroups, monthGrid, monthName, shiftMonth } from "@/lib/closingCalendar";
+import { calendarDeals, calendarEvents, calendarXlsx, daysFrom, eventReady, listGroups, monthGrid, monthName, shiftMonth } from "@/lib/closingCalendar";
 import { downloadBlob } from "@/lib/fundTerms";
 import { moneyShort, usDate } from "@/lib/format";
 import { todayLocalISO } from "@/lib/today";
@@ -26,9 +26,13 @@ const Legend = () => (
   </div>
 );
 
-export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal }) {
+// 1.2.5 (user, 11/30): "On calendar add an option for a user to create a new event. Require the event to be
+// assigned to a purchase or sale." And a Done tick on each date: a date that has passed is past due only while it is
+// still open. The tick and Home's "Completed" are the same record (done / onMarkDone).
+export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal, done = {}, onMarkDone = null, onAddEvent = null, onRemoveEvent = null }) {
   const today = todayLocalISO();
-  const rows = useMemo(() => calendarDeals({ pipeline, deals, today }), [pipeline, deals, today]);
+  const rows = useMemo(() => calendarDeals({ pipeline, deals, today, done }), [pipeline, deals, today, done]);
+  const [adding, setAdding] = useState(null); // the new event being typed: { rowId, name, date }
   const events = useMemo(() => calendarEvents(rows), [rows]);
   // A phone opens on List, a computer on Month (known only in the browser).
   const [view, setView] = useState(null);
@@ -65,11 +69,36 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
           <p className="text-sm text-gray-600" data-testid="cal-count">{rows.length} deal{rows.length === 1 ? "" : "s"} in process · {buys} purchase{buys === 1 ? "" : "s"} · {sells} sale{sells === 1 ? "" : "s"} · {events.length} dates</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {onAddEvent && <button type="button" data-testid="cal-add-event" disabled={!rows.length} title={rows.length ? "Add a date of your own to a purchase or a sale" : "There is no purchase or sale in process to add an event to"} className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40" onClick={() => setAdding({ rowId: "", name: "", date: "" })}>Add event</button>}
           <button type="button" className={btn} onClick={async () => downloadBlob(await writeXlsx(calendarXlsx(rows), { sheetName: "Closing calendar", title: "Baywise · Closing calendar" }), `closing-calendar-${today}.xlsx`)}>Export Excel</button>
           <button type="button" className={btn} onClick={exportPdf}>Export PDF</button>
         </div>
       </div>
-      <p className="text-xs text-gray-500">Purchases from LOI onward and sales from listing through closing. Each date is typed on the deal: Pipeline (Contract dates) for a purchase, Assets for Sale for a sale. A blank date is left off.</p>
+      <p className="text-xs text-gray-500">Purchases from LOI onward and sales from listing through closing. Each date is typed on the deal: Pipeline (Contract dates) for a purchase, Assets for Sale for a sale. A blank date is left off. Add event adds a date of your own to a deal. Under By deal, tick a date Done when it is finished: a date that has passed stays past due until then.</p>
+      {adding && (
+        <form data-testid="cal-event-form" className="space-y-2 rounded-xl border border-blue-200 bg-blue-50 p-3" onSubmit={(e) => { e.preventDefault(); if (!eventReady(adding)) return; onAddEvent(rows.find((r) => r.id === adding.rowId), { name: adding.name.trim(), date: adding.date }); setAdding(null); }}>
+          <p className="text-sm font-semibold">New event</p>
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.5fr)_auto]">
+            <label className="text-xs font-medium text-gray-700">Purchase or sale (required)
+              <select aria-label="Event's purchase or sale" required value={adding.rowId} onChange={(e) => setAdding((a) => ({ ...a, rowId: e.target.value }))} className="mt-0.5 block w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm">
+                <option value="">Choose the deal…</option>
+                {rows.map((r) => <option key={r.id} value={r.id}>{r.kind === "sale" ? "Sale" : "Purchase"}: {r.name}</option>)}
+              </select>
+            </label>
+            <label className="text-xs font-medium text-gray-700">Event
+              <input aria-label="Event name" required maxLength={80} value={adding.name} onChange={(e) => setAdding((a) => ({ ...a, name: e.target.value }))} placeholder="Site walk with the lender" className="mt-0.5 block w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm" />
+            </label>
+            <label className="text-xs font-medium text-gray-700">Date
+              <input aria-label="Event date" type="date" required value={adding.date} onChange={(e) => setAdding((a) => ({ ...a, date: e.target.value }))} className="mt-0.5 block w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm" />
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="submit" data-testid="cal-event-save" disabled={!eventReady(adding)} className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40">Save event</button>
+            <button type="button" className={btn} onClick={() => setAdding(null)}>Cancel</button>
+            {!adding.rowId && <span className="text-xs text-gray-600" data-testid="cal-event-need">An event has to belong to a purchase or a sale.</span>}
+          </div>
+        </form>
+      )}
       <div role="tablist" aria-label="Calendar view" className="flex flex-wrap gap-1.5">{tab("month", "Month")}{tab("list", "List")}{tab("deal", "By deal")}</div>
 
       {!rows.length && <p className="rounded-xl border border-gray-200 bg-white px-4 py-6 text-sm text-gray-600" data-testid="cal-empty">No deals in process. A purchase shows here once it reaches LOI in Pipeline; a sale once it is listed in Assets for Sale.</p>}
@@ -130,7 +159,7 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
             return (
               <div key={r.id} className="overflow-hidden rounded-xl border border-gray-200 bg-white" data-testid="cal-deal">
                 <button type="button" onClick={() => open(r.id)} className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-left">
-                  <span className="text-base font-semibold">{r.name}</span>
+                  <span className="text-base font-semibold">{r.name}{r.pastDue > 0 && <span className="ml-2 rounded-full bg-neg-soft px-2 text-xs font-medium text-neg" data-testid="cal-deal-past-due">{r.pastDue} past due</span>}</span>
                   <span className="flex items-center gap-1.5"><span className={`rounded-full px-2 text-xs font-medium ${r.kind === "sale" ? "bg-pos-soft text-pos" : "bg-primary-soft text-blue-900"}`}>{r.kind === "sale" ? "Sale" : "Purchase"}</span><span className="rounded-full bg-gray-100 px-2 text-xs font-medium text-gray-700">{r.stageLabel}</span></span>
                 </button>
                 {groupNames.map((g) => (
@@ -140,11 +169,14 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
                       const n = m.date ? daysFrom(today, m.date) : null;
                       return (
                         <div key={m.key} data-testid="cal-milestone" data-key={m.key} className="flex items-center justify-between gap-2 border-t border-gray-100 px-3 py-1.5 text-sm">
-                          <span className={m.date ? "" : "text-gray-500"}>{m.label}</span>
+                          <span className={m.date ? (m.done ? "text-gray-500 line-through" : "") : "text-gray-500"}>{m.label}{m.custom && onRemoveEvent && <button type="button" aria-label={`Remove ${m.label}`} onClick={() => onRemoveEvent(r, m.eventId)} className="ml-2 text-xs text-red-700 no-underline hover:underline">Remove</button>}</span>
                           <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
                             {m.date ? usDate(m.date) : <span className="text-xs text-gray-500">No date yet</span>}
-                            {m.done && <span className="text-pos" title="Date has passed" aria-label="passed">✓</span>}
-                            {m.date && !m.done && n <= 30 && <span className={`rounded-full px-1.5 text-xs font-medium ${m.risk ? "bg-neg-soft text-neg" : "bg-warn-soft text-warn"}`}>{n === 0 ? "today" : `${n} day${n === 1 ? "" : "s"}`}</span>}
+                            {m.open && <span data-testid="cal-past-due" className="rounded-full bg-neg-soft px-1.5 text-xs font-medium text-neg">past due</span>}
+                            {m.date && !m.done && n >= 0 && n <= 30 && <span className={`rounded-full px-1.5 text-xs font-medium ${m.risk ? "bg-neg-soft text-neg" : "bg-warn-soft text-warn"}`}>{n === 0 ? "today" : `${n} day${n === 1 ? "" : "s"}`}</span>}
+                            {m.date && (onMarkDone
+                              ? <label className="flex items-center gap-1 text-xs text-gray-600"><input type="checkbox" data-testid="cal-done" aria-label={`Done: ${m.label}, ${r.name}`} checked={m.done} onChange={(e) => onMarkDone({ key: m.actionKey, text: m.actionText }, !e.target.checked)} />Done</label>
+                              : m.done && <span className="text-pos" aria-label="done">✓ Done</span>)}
                           </span>
                         </div>
                       );

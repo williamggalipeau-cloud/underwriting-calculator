@@ -74,7 +74,7 @@ import { ACTIVE_STAGES as PIPELINE_ACTIVE, EMPTY_PIPELINE, makePipelineDeal, toQ
 import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPartners, removeAgreement, saveAgreement } from "@/lib/gpPartners";
 import Pipeline from "@/components/Pipeline";
 import ClosingCalendar from "@/components/ClosingCalendar";
-import { withSampleMilestones, withSampleSaleMilestones } from "@/lib/closingCalendar";
+import { makeEvent, withSampleEvent, withSampleMilestones, withSampleSaleEvent, withSampleSaleMilestones } from "@/lib/closingCalendar";
 import { withUnderwrittenRentRoll } from "@/lib/underwriterHandover";
 import { withSampleDetail, withSamplePart2, withSamplePropertyFacts } from "@/lib/sampleUnderwriterDetail";
 import FundImpact from "@/components/FundImpact";
@@ -1770,6 +1770,11 @@ export default function Home() {
         setPipeline((p) => (p?.deals?.some((d) => String(d.id).startsWith("sample-pl-") && withSampleMilestones(d) !== d) ? { ...p, deals: p.deals.map((d) => (String(d.id).startsWith("sample-pl-") ? withSampleMilestones(d) : d)) } : p));
         setDeals((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleMilestones); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
       }
+      // 1.2.5 (version 24), after version 21's dates (it reads them): one event of the user's kind on each sample purchase under contract and each sample sale in process (only when it has none).
+      if (fromVersion < 24) {
+        setPipeline((p) => (p?.deals?.some((d) => withSampleEvent(d) !== d) ? { ...p, deals: p.deals.map(withSampleEvent) } : p));
+        setDeals((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleEvent); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
+      }
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -2139,6 +2144,13 @@ export default function Home() {
     if (!(await confirmLeave())) return;
     setOpenArea("");
     setActiveTab("home");
+  }
+  // 1.2.5: an event added on the Closing Calendar is kept on its deal: the pipeline deal for a purchase, the sale for a sale.
+  function setCalendarEvents(row, fn, note) {
+    if (!row || !requireEdit()) return;
+    if (row.kind === "purchase") setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map((d) => (d.id === row.pipelineId ? { ...d, calendarEvents: fn(d.calendarEvents ?? []) } : d)) }));
+    else setDeals((prev) => prev.map((d) => (d.id === row.dealId ? { ...d, inputs: { ...d.inputs, dispositions: (d.inputs.dispositions ?? []).map((s) => (s.id === row.saleId ? { ...s, calendarEvents: fn(s.calendarEvents ?? []) } : s)) } } : d)));
+    noteAudit(note);
   }
   // 1.2.4: Sign out, from the bar (everyone) and from the database panel.
   async function handleSignOut() {
@@ -2728,7 +2740,11 @@ export default function Home() {
               return pl ? <ConvertDialog row={pl} options={convertOptions(pl, deals, uwFigures)} close={pl.expectedClose || todayLocalISO()} onCancel={() => setConvertAsk(null)} onConvert={(id) => convertPipelineFrom(pl, id)} /> : null;
             })()}
             {activeTab === "calendar" && (
-              <ClosingCalendar pipeline={pipeline?.deals ?? []} deals={fundDeals} onOpenTab={goTab} onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); goTab(tab); }} />
+              <ClosingCalendar pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
+                onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
+                onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
+                onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}
+                onOpenTab={goTab} onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); goTab(tab); }} />
             )}
             {activeTab === "pipeline" && (
               <Pipeline
