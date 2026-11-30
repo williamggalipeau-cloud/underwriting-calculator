@@ -66,9 +66,9 @@ export default function WorkflowDocs({ label = "Documents", workspaceId, canEdit
             <tbody>
               {rows.map(({ d, c }) => (
                 <tr key={d.id} className="border-b border-gray-100 last:border-0" data-testid="workflow-doc">
-                  <td className="py-1 pr-2"><span className="font-semibold">{c.name || c.typeLabel}</span><div className="text-[10px] text-gray-500">{c.typeLabel}{d.deal_id ? ` · ${nameOf(d.deal_id)}` : ` · ${d.fund_name}`}</div></td>
+                  <td className="py-1 pr-2"><span className="font-semibold">{c.name || c.typeLabel}</span><div className="text-xs text-gray-500">{c.typeLabel}{d.deal_id ? ` · ${nameOf(d.deal_id)}` : ` · ${d.fund_name}`}</div></td>
                   <td className="whitespace-nowrap py-1 pr-2 text-gray-500">{fmt(d.created_at)}</td>
-                  <td className="py-1 pr-2"><span className="rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px]">{STATUS_LABEL[d.status] ?? "Uploaded"}</span></td>
+                  <td className="py-1 pr-2"><span className="rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-xs">{STATUS_LABEL[d.status] ?? "Uploaded"}</span></td>
                   <td className="py-1 text-right">{d.files?.length > 0 && <button type="button" onClick={() => openFile(d)} className="font-medium text-blue-700 hover:underline">Open</button>}</td>
                 </tr>
               ))}

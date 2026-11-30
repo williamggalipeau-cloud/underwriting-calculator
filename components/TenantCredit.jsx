@@ -21,7 +21,7 @@ function FigureInputs({ value, onChange }) {
   return (
     <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
       {FIGURES.map(([k, l, kind]) => (
-        <label key={k} className="flex flex-col gap-0.5 text-[11px] text-gray-500">
+        <label key={k} className="flex flex-col gap-0.5 text-xs text-gray-500">
           {l}
           <input
             type={kind === "text" ? "text" : "number"}
@@ -52,10 +52,10 @@ function CreditDoc({ doc, lease, annualRent, onChanged, onError }) {
   return (
     <li className="rounded-md border border-gray-200 bg-white px-2.5 py-2" data-testid="credit-doc">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-gray-600">{KIND_LABEL[doc.kind]}</span>
+        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">{KIND_LABEL[doc.kind]}</span>
         <span className="font-medium">{doc.subject === "guarantor" ? `Guarantor${doc.subject_name ? `: ${doc.subject_name}` : ""}` : "Tenant"}</span>
         <span className="text-gray-500">{doc.source || "source not given"}{doc.audited ? " · audited" : doc.audited === false ? " · unaudited" : ""} · {doc.kind === "credit_report" ? "report" : "period"} {docDate(doc) || "—"}</span>
-        <span className="text-[10px] text-gray-500">{doc.uploaded_by_email ? `by ${doc.uploaded_by_email}` : ""} · figures {doc.figures_source === "claude" ? "read by Claude" : "entered"}</span>
+        <span className="text-xs text-gray-500">{doc.uploaded_by_email ? `by ${doc.uploaded_by_email}` : ""} · figures {doc.figures_source === "claude" ? "read by Claude" : "entered"}</span>
         <div className="ml-auto flex gap-2">
           {doc.file?.path && <button type="button" disabled={busy} onClick={() => run(async () => window.open(await fileLink(doc.file.path), "_blank", "noopener"))} className="text-blue-700 hover:underline">{doc.file.name}</button>}
           <button type="button" onClick={() => setEdit(!edit)} className="text-gray-500 hover:text-gray-800">{edit ? "Close" : "Figures"}</button>
@@ -63,12 +63,12 @@ function CreditDoc({ doc, lease, annualRent, onChanged, onError }) {
         </div>
       </div>
       {shown.length > 0 && (
-        <p className="mt-1 text-[11px] text-gray-700">
+        <p className="mt-1 text-xs text-gray-700">
           {shown.map(([k]) => `${FIGURE_LABEL[k]} ${showFig(k, figures[k])}`).join(" · ")}
           {isFinite(rentPctOfRevenue) && <> · <span className={rentPctOfRevenue > 15 ? "font-medium text-amber-700" : ""}>rent {rentPctOfRevenue.toFixed(1)}% of revenue</span></>}
         </p>
       )}
-      {checks.filter((c) => !c.ok).map((c, i) => <p key={i} className="text-[11px] text-red-700">⚠ {c.text}</p>)}
+      {checks.filter((c) => !c.ok).map((c, i) => <p key={i} className="text-xs text-red-700">⚠ {c.text}</p>)}
       {edit && (
         <div className="mt-2 space-y-2 rounded-md bg-gray-50 p-2">
           <FigureInputs value={fig} onChange={setFig} />
@@ -82,8 +82,8 @@ function CreditDoc({ doc, lease, annualRent, onChanged, onError }) {
           </div>
           {prompt && (
             <div className="space-y-1">
-              <textarea readOnly value={prompt} aria-label="Figures prompt" className="h-24 w-full rounded border border-gray-200 p-1.5 font-mono text-[10px]" />
-              <textarea value={paste} onChange={(e) => setPaste(e.target.value)} placeholder='Paste the JSON: { "figures": { … }, "quotes": { … } }' aria-label="Figures JSON" className="h-16 w-full rounded border border-gray-300 p-1.5 font-mono text-[10px]" />
+              <textarea readOnly value={prompt} aria-label="Figures prompt" className="h-24 w-full rounded border border-gray-200 p-1.5 font-mono text-xs" />
+              <textarea value={paste} onChange={(e) => setPaste(e.target.value)} placeholder='Paste the JSON: { "figures": { … }, "quotes": { … } }' aria-label="Figures JSON" className="h-16 w-full rounded border border-gray-300 p-1.5 font-mono text-xs" />
               <button type="button" disabled={busy || !paste.trim()} onClick={() => {
                 const { figures: f, errors } = parseFigures(paste);
                 if (!f || errors.length) return onError(errors.join(" "));
@@ -133,10 +133,10 @@ export default function TenantCredit({ lease, docs, workspaceId, units, onApply,
     <div className="mt-2 space-y-2 rounded-lg border border-violet-200 bg-violet-50/40 p-3 text-xs" data-testid="tenant-credit">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-semibold text-gray-800">Tenant credit</p>
-        <span className="text-[11px] text-gray-500">Credit reports and tenant / guarantor financial statements. Owners and editors only: viewers can&apos;t see or open these.</span>
+        <span className="text-xs text-gray-500">Credit reports and tenant / guarantor financial statements. Owners and editors only: viewers can&apos;t see or open these.</span>
         {rating && linked[0] && (
           linked[0].creditRating === rating.rating ? (
-            <span className="ml-auto text-[11px] text-emerald-700">Unit {linked[0].name} credit rating: {rating.rating} ✓</span>
+            <span className="ml-auto text-xs text-emerald-700">Unit {linked[0].name} credit rating: {rating.rating} ✓</span>
           ) : (
             <button type="button" onClick={applyRating} className={`${btn} ml-auto border-violet-300 bg-white text-violet-800 hover:bg-violet-50`}>Apply rating {rating.rating} to unit {linked[0].name}</button>
           )
@@ -144,7 +144,7 @@ export default function TenantCredit({ lease, docs, workspaceId, units, onApply,
       </div>
       {flags.length > 0 && (
         <div className="space-y-1">
-          {flags.map((f, i) => <p key={i} className={`rounded border px-2 py-1 text-[11px] ${SEV[f.severity]}`} data-testid="credit-flag">{f.severity === "low" ? "" : "⚠ "}{f.text}</p>)}
+          {flags.map((f, i) => <p key={i} className={`rounded border px-2 py-1 text-xs ${SEV[f.severity]}`} data-testid="credit-flag">{f.severity === "low" ? "" : "⚠ "}{f.text}</p>)}
         </div>
       )}
       {docs.length > 0 && <ul className="space-y-1.5">{[...docs].sort((a, b) => (docDate(a) < docDate(b) ? 1 : -1)).map((d) => <CreditDoc key={d.id} doc={d} lease={lease} annualRent={annualRent} onChanged={onChanged} onError={onError} />)}</ul>}
@@ -168,7 +168,7 @@ export default function TenantCredit({ lease, docs, workspaceId, units, onApply,
               <input type="file" accept="application/pdf,.pdf" className="sr-only" aria-label="Credit document PDF" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </label>
           </div>
-          <p className="text-[11px] text-gray-500">Key figures (optional; you can also read them with Claude after saving). Ratios are calculated from their parts when left blank and checked when entered.</p>
+          <p className="text-xs text-gray-500">Key figures (optional; you can also read them with Claude after saving). Ratios are calculated from their parts when left blank and checked when entered.</p>
           <FigureInputs value={fig} onChange={setFig} />
           <div className="flex gap-2">
             <button type="button" disabled={busy} onClick={save} className={`${btn} border-violet-600 bg-violet-600 text-white`}>{busy ? "Saving…" : "Save credit document"}</button>
@@ -176,7 +176,7 @@ export default function TenantCredit({ lease, docs, workspaceId, units, onApply,
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className={`${btn} border-violet-300 bg-white text-violet-800 hover:bg-violet-50`}>+ Add credit report or statements</button>
+        <button type="button" onClick={() => setAdding(true)} className={`${btn} border-violet-300 bg-white text-violet-800 hover:bg-violet-50`}>Add credit report or statements</button>
       )}
     </div>
   );

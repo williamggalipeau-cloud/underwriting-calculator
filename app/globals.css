@@ -10,6 +10,20 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* 1.2.0 (the design release): the palette as named colours, so screens
+     stop picking hues one by one. Colour is for status (positive, negative,
+     warning) and for the one main action on a screen; everything else is
+     ink and grey. Contrast checked in docs/review-1.1.30/review_design.md. */
+  --color-ink: #0F2A43;
+  --color-primary: #1D4ED8;
+  --color-primary-soft: #EEF4FF;
+  --color-pos: #0F7B4F;
+  --color-pos-soft: #E8F5EE;
+  --color-neg: #B42318;
+  --color-neg-soft: #FEECEB;
+  --color-warn: #B54708;
+  --color-warn-soft: #FFF4E5;
+  --color-page: #F6F7F9;
 }
 
 /* The app is designed for a light background (white panels and tables), so

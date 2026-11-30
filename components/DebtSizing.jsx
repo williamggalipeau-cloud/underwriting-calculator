@@ -236,7 +236,7 @@ function TIReserveSection({ debt, cashFlows }) {
           { label: "Total Shortfall", value: fmtM(totalShortfall),       sub: anyShortfall ? "Equity-funded gap" : "None", warn: anyShortfall },
         ].map(({ label, value, sub, warn }) => (
           <div key={label} className={`rounded-xl border p-3 ${warn ? "bg-red-50 border-red-200" : "bg-gray-50 border-gray-200"}`}>
-            <p className={`text-xs font-medium uppercase tracking-wide mb-1 ${warn ? "text-red-500" : "text-gray-500"}`}>{label}</p>
+            <p className={`text-xs font-medium mb-1 ${warn ? "text-red-500" : "text-gray-500"}`}>{label}</p>
             <p className={`text-lg font-bold tabular-nums ${warn ? "text-red-700" : "text-gray-900"}`}>{value}</p>
             {sub && <p className={`text-xs mt-0.5 ${warn ? "text-red-500" : "text-gray-500"}`}>{sub}</p>}
           </div>
@@ -309,7 +309,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
       {/* Key callouts */}
       <div className="grid grid-cols-2 gap-3 mb-6">
         <div className={`rounded-xl border p-4 ${ds.status === "bad" ? "border-red-200 bg-red-50" : ds.status === "warn" ? "border-yellow-200 bg-yellow-50" : "border-green-200 bg-green-50"}`}>
-          <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">DSCR</p>
+          <p className="text-xs font-medium text-gray-500 mb-1">DSCR</p>
           <p className={`text-2xl font-bold ${ds.status === "bad" ? "text-red-700" : ds.status === "warn" ? "text-yellow-700" : "text-green-700"}`}>
             {fmt(dscr, 2)}x
           </p>
@@ -318,7 +318,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
           </p>
         </div>
         <div className={`rounded-xl border p-4 ${ls.status === "bad" ? "border-red-200 bg-red-50" : ls.status === "warn" ? "border-yellow-200 bg-yellow-50" : "border-green-200 bg-green-50"}`}>
-          <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">LTV</p>
+          <p className="text-xs font-medium text-gray-500 mb-1">LTV</p>
           <p className={`text-2xl font-bold ${ls.status === "bad" ? "text-red-700" : ls.status === "warn" ? "text-yellow-700" : "text-green-700"}`}>
             {fmtPct(debt.ltv, 1)}
           </p>
@@ -353,7 +353,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
                 value={fmtDollar(debt.tiHoldback)}
               />
             )}
-            <p className="pb-2 text-[11px] text-gray-500" data-testid="holdback-source">
+            <p className="pb-2 text-xs text-gray-500" data-testid="holdback-source">
               Holdback terms: {debt.holdbackSource === "loan document" ? "from the loan term sheet or agreement applied on Documents" : "base case (the lender-funded capital budget and the TI reserve). A term sheet or loan agreement applied on Documents replaces them"}.
               {inputs?.loanTerms?.holdbackConditions ? ` Release conditions: ${inputs.loanTerms.holdbackConditions}` : ""}
             </p>
@@ -476,7 +476,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
       {/* Lender name */}
       {inputs?.lenderName && (
         <div className="rounded-xl border border-gray-200 px-4 py-3 flex items-center gap-3">
-          <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Lender</span>
+          <span className="text-xs font-medium text-gray-500">Lender</span>
           <span className="text-sm font-semibold text-gray-900">{inputs.lenderName}</span>
         </div>
       )}

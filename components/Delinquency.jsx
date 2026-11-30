@@ -34,10 +34,10 @@ export function DelinquencySummary({ delinq, deals, title = "Rent delinquency", 
           ...PAST_DUE.map((k) => [BUCKETS.find((b) => b[0] === k)[1], usd(last.buckets[k]), pct(last.bucketPct[k])]),
           ["Tenants late", String(last.tenantsDelinquent), `net of deposits ${usd(last.netOfDeposits)}`],
         ].map(([l, v, sub]) => (
-          <div key={l}><p className="text-[10px] uppercase tracking-wide text-gray-500">{l}</p><p className="font-semibold tabular-nums">{v}</p><p className="text-[10px] text-gray-500">{sub}</p></div>
+          <div key={l}><p className="text-xs text-gray-500">{l}</p><p className="font-semibold tabular-nums">{v}</p><p className="text-xs text-gray-500">{sub}</p></div>
         ))}
       </div>
-      <p className="mt-1 text-[11px] text-gray-500">
+      <p className="mt-1 text-xs text-gray-500">
         Change vs last month: <span className={last.change > 0 ? "font-medium text-red-700" : last.change < 0 ? "font-medium text-emerald-700" : ""}>{isFinite(last.change) ? `${last.change > 0 ? "+" : ""}${usd(last.change)}` : "—"}</span>
         {" · "}Current (not yet late) {usd(last.buckets.current)} · prepaid {usd(last.prepaid)} · total balance {usd(last.total)}
       </p>
@@ -114,7 +114,7 @@ export function DelinquencyUpload({ deals, delinq, canEdit, email = "", onChange
           </>
         )}
       </div>
-      <p className="text-[11px] text-gray-500">{system === "other" ? "Any aged receivables report as CSV or Excel: you match its columns once, and the match is saved for next month." : `The ${systemLabel(system)} aged receivables report as CSV or Excel, each month.`} Past due = 1–30 through over 180 days; current charges aren&apos;t late yet. No live connection: the report is uploaded.</p>
+      <p className="text-xs text-gray-500">{system === "other" ? "Any aged receivables report as CSV or Excel: you match its columns once, and the match is saved for next month." : `The ${systemLabel(system)} aged receivables report as CSV or Excel, each month.`} Past due = 1–30 through over 180 days; current charges aren&apos;t late yet. No live connection: the report is uploaded.</p>
       {err && <p className="rounded border border-red-200 bg-red-50 px-2 py-1 text-red-800" data-testid="delinquency-error">{err}</p>}
 
       {match && (
@@ -175,7 +175,7 @@ export function DelinquencyUpload({ deals, delinq, canEdit, email = "", onChange
       )}
 
       {months.length > 0 && (
-        <p className="text-[11px] text-gray-600" data-testid="delinquency-files">Reports on file: {[...months].reverse().map((m) => { const f = delinq.months[m]; return `${usDate(m)} (${systemLabel(f.system ?? delinq.mapping?.system)}${f.file ? `, ${f.file}` : ""}${f.by ? `, by ${f.by}` : ""})`; }).join(" · ")}</p>
+        <p className="text-xs text-gray-600" data-testid="delinquency-files">Reports on file: {[...months].reverse().map((m) => { const f = delinq.months[m]; return `${usDate(m)} (${systemLabel(f.system ?? delinq.mapping?.system)}${f.file ? `, ${f.file}` : ""}${f.by ? `, by ${f.by}` : ""})`; }).join(" · ")}</p>
       )}
     </div>
   );

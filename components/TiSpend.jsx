@@ -63,10 +63,10 @@ export default function TiSpend({ deal, deals = [], canEdit = false, onUpdate })
         <h3 className="text-sm font-semibold">Construction (Yardi Construction Manager) and TI spend by unit</h3>
         <div className="flex items-center gap-2 text-xs">
           {canEdit && <label className="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Upload jobs / invoices<input type="file" multiple accept=".csv,.xlsx,.xls" className="hidden" data-testid="construction-file" onChange={(e) => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; if (fs.length) upload(fs); }} /></label>}
-          <button type="button" onClick={async () => downloadBlob(await writeXlsx(constructionXlsx(deals), { sheetName: "Construction" }), "construction-ti.xlsx")} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Excel</button>
+          <button type="button" onClick={async () => downloadBlob(await writeXlsx(constructionXlsx(deals), { sheetName: "Construction" }), "construction-ti.xlsx")} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Export Excel</button>
         </div>
       </div>
-      <p className="text-[11px] text-gray-500">Upload the job summary and invoice detail exports (CSV or Excel; columns matched by name). Jobs match assets by property name or Yardi code and units by unit name; uploading again updates jobs by job code. A Yardi connection would pull these automatically later.{deal.inputs.construction?.asOf ? ` Last data: ${deal.inputs.construction.asOf}.` : ""}</p>
+      <p className="text-xs text-gray-500">Upload the job summary and invoice detail exports (CSV or Excel; columns matched by name). Jobs match assets by property name or Yardi code and units by unit name; uploading again updates jobs by job code. A Yardi connection would pull these automatically later.{deal.inputs.construction?.asOf ? ` Last data: ${deal.inputs.construction.asOf}.` : ""}</p>
       {msg && <p role="status" className="text-xs text-gray-700" data-testid="construction-msg">{msg}</p>}
       <TiByUnitTable inputs={deal.inputs} />
       {cap.length > 0 && (

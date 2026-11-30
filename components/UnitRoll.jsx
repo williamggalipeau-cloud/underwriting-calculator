@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { money as fmtMoney } from "@/lib/format";
 import { UnitMixEditor } from "@/components/UnitMix";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
@@ -17,6 +18,8 @@ import { estoppelChecks } from "@/lib/dealDocApply";
 // ─── CSV / Excel import ──────────────────────────────────────────────────────
 
 // Splits CSV text into rows (handles double-quoted fields with commas).
+// 1.2.0 (D6): a dollar field is typed and shown with commas.
+const MoneyOrNumber = ({ money, ...p }) => (money ? <MoneyInput {...p} /> : <input {...p} />);
 function csvRows(text) {
   return text.split(/\r?\n/).map((line) => {
     const out = [];
@@ -105,7 +108,7 @@ function NumCell({ value, onChange, step = 1, min = 0, label, prefix, suffix }) 
   return (
     <div className="flex items-center border border-transparent rounded focus-within:border-blue-400 focus-within:bg-blue-50 overflow-hidden">
       {prefix && <span className="text-gray-500 text-xs pl-1">{prefix}</span>}
-      <input
+      <MoneyOrNumber money={prefix === "$"}
         type="number"
         aria-label={label}
         value={value}
@@ -202,7 +205,7 @@ function LeaseSummary({ la }) {
             ))}
           </tbody>
         </table>
-        <p className="px-3 py-1.5 text-[11px] text-gray-500">Leases already past their end date (holdover) are shown in the current year.</p>
+        <p className="px-3 py-1.5 text-xs text-gray-500">Leases already past their end date (holdover) are shown in the current year.</p>
       </div>
       <div className="rounded-xl border border-gray-200 bg-white">
         <h3 className="border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700">Critical dates, next 12 months</h3>
@@ -262,7 +265,7 @@ function LeaseDetails({ unit, inputs, onField }) {
   return (
     <div className="grid gap-3 px-3 py-3 sm:grid-cols-2 lg:grid-cols-4">
       {steps.length > 0 && (
-        <div className="rounded-md border border-violet-200 bg-violet-50/60 px-2 py-1.5 text-[11px] text-violet-900 sm:col-span-2 lg:col-span-4" data-testid="rent-steps">
+        <div className="rounded-md border border-violet-200 bg-violet-50/60 px-2 py-1.5 text-xs text-violet-900 sm:col-span-2 lg:col-span-4" data-testid="rent-steps">
           <span className="font-medium">Rent steps from the lease</span> (drive the cash flow while this lease runs; $/SF/yr):{" "}
           {steps.map((st) => `${st.start} $${Number(st.rentPSF).toFixed(2)}`).join(" · ")}
           <button type="button" onClick={() => onField("rentSteps", undefined)} className="ml-2 text-violet-600 underline hover:text-violet-800">Remove steps</button>
@@ -273,7 +276,7 @@ function LeaseDetails({ unit, inputs, onField }) {
         const shown = f.key === "leaseEnd" && !v && derivedEnd ? derivedEnd : v;
         return (
           <label key={f.key} className={`flex flex-col gap-0.5 ${f.key === "leaseNotes" || f.key === "otherRights" ? "sm:col-span-2" : ""}`}>
-            <span className="text-[11px] font-medium text-gray-500">{f.label}{f.help ? <span className="font-normal text-gray-500"> · {f.help}</span> : null}</span>
+            <span className="text-xs font-medium text-gray-500">{f.label}{f.help ? <span className="font-normal text-gray-500"> · {f.help}</span> : null}</span>
             <input
               type={f.type === "date" ? "date" : f.type === "text" ? "text" : "number"}
               value={shown}
@@ -586,18 +589,18 @@ export default function UnitRoll({ units, inputs, onChange, onInputs = () => {},
                         const t = leaseToday(u, { ...inputs, units }, todayISO());
                         if (t.status === "purchase" || (t.status === "vacant" && !t.movedOut)) return null;
                         const cls = t.status === "ended" ? "bg-amber-100 text-amber-900" : t.status === "later" ? "bg-emerald-50 text-emerald-800" : "bg-gray-100 text-gray-700";
-                        return <span className={`mt-0.5 block whitespace-nowrap rounded px-1 text-[10px] font-medium ${cls}`} title={t.status === "ended" ? "This lease has ended and no newer lease is recorded. Open the unit (the arrow on the left) to add the lease signed since, or record that the tenant moved out; until then the model uses your rollover assumptions." : laterLeasesOf(u).length ? "A lease signed since purchase. Open the unit to see the history." : ""} data-testid="unit-lease-today">{t.status === "ended" ? "⚠ " : ""}{leaseTodayLabel(t)}</span>;
+                        return <span className={`mt-0.5 block whitespace-nowrap rounded px-1 text-xs font-medium ${cls}`} title={t.status === "ended" ? "This lease has ended and no newer lease is recorded. Open the unit (the arrow on the left) to add the lease signed since, or record that the tenant moved out; until then the model uses your rollover assumptions." : laterLeasesOf(u).length ? "A lease signed since purchase. Open the unit to see the history." : ""} data-testid="unit-lease-today">{t.status === "ended" ? "⚠ " : ""}{leaseTodayLabel(t)}</span>;
                       })()}
                       {(() => {
                         const l = leases.find((x) => (x.unit_ids ?? []).includes(u.id));
                         const bad = l ? estoppels.filter((d) => d.lease_id === l.id).flatMap((d) => estoppelChecks(d, l.abstract, u)).filter((r) => !r.ok) : [];
-                        return bad.length ? <span className="mt-0.5 block whitespace-nowrap rounded bg-red-100 px-1 text-[10px] font-medium text-red-800" title={bad.map((r) => r.label).join(", ")} data-testid="unit-estoppel-flag">⚠ estoppel</span> : null;
+                        return bad.length ? <span className="mt-0.5 block whitespace-nowrap rounded bg-red-100 px-1 text-xs font-medium text-red-800" title={bad.map((r) => r.label).join(", ")} data-testid="unit-estoppel-flag">⚠ estoppel</span> : null;
                       })()}
                       {(() => {
                         const dq = delinquencyByUnit?.byUnit?.[u.id];
                         if (!dq || !(dq.delinquent > 0)) return null;
                         return (
-                          <span className="mt-0.5 block whitespace-nowrap rounded bg-red-100 px-1 text-[10px] font-medium text-red-800" title={`Past due ${delinquencyByUnit.month} (Yardi): $${Math.round(dq.delinquent).toLocaleString("en-US")}, ${dq.monthsOwed?.toFixed(1)} months of rent`} data-testid="unit-late-badge">
+                          <span className="mt-0.5 block whitespace-nowrap rounded bg-red-100 px-1 text-xs font-medium text-red-800" title={`Past due ${delinquencyByUnit.month} (Yardi): $${Math.round(dq.delinquent).toLocaleString("en-US")}, ${dq.monthsOwed?.toFixed(1)} months of rent`} data-testid="unit-late-badge">
                             ${Math.round(dq.delinquent).toLocaleString("en-US")} late
                           </span>
                         );
@@ -607,14 +610,14 @@ export default function UnitRoll({ units, inputs, onChange, onInputs = () => {},
                         if (!f) return null;
                         return f.diffs.length ? (
                           <span
-                            className="mt-0.5 block whitespace-nowrap rounded bg-amber-100 px-1 text-[10px] font-medium text-amber-800"
+                            className="mt-0.5 block whitespace-nowrap rounded bg-amber-100 px-1 text-xs font-medium text-amber-800"
                             title={`Differs from the lease abstract (${f.lease.tenant || "lease"}):\n${f.diffs.map((d) => `${d.label}: rent roll ${showValue(d.kind, d.unitValue)}, lease ${showValue(d.kind, d.abstractValue)}`).join("\n")}\nApply or review it on the Leases tab.`}
                             data-testid="unit-lease-flag"
                           >
                             ⚠ {f.diffs.length} vs lease
                           </span>
                         ) : (
-                          <span className="mt-0.5 block whitespace-nowrap text-[10px] text-emerald-700" title="Matches its lease abstract" data-testid="unit-lease-flag">✓ lease</span>
+                          <span className="mt-0.5 block whitespace-nowrap text-xs text-emerald-700" title="Matches its lease abstract" data-testid="unit-lease-flag">✓ lease</span>
                         );
                       })()}
                     </td>
@@ -642,7 +645,7 @@ export default function UnitRoll({ units, inputs, onChange, onInputs = () => {},
                         onChange={(e) => update(u.id, "sicCode", e.target.value.replace(/\s+—.*$/, "").trim())}
                         className="w-full bg-transparent text-sm text-gray-900 border-b border-transparent hover:border-gray-300 focus:border-blue-400 focus:outline-none px-0.5 placeholder:text-transparent focus:placeholder:text-gray-400"
                       />
-                      {u.sicCode && sicTitle(u.sicCode) ? <span className="block max-w-[9rem] truncate text-[10px] leading-tight text-gray-500">{sicTitle(u.sicCode)}</span> : null}
+                      {u.sicCode && sicTitle(u.sicCode) ? <span className="block max-w-[9rem] truncate text-xs leading-tight text-gray-500">{sicTitle(u.sicCode)}</span> : null}
                     </td>
                     <td className="px-2 py-1.5">
                       <TextCell label="NAICS code" value={u.naicsCode ?? ""} placeholder="e.g. 332322" onChange={(v) => update(u.id, "naicsCode", v)} />

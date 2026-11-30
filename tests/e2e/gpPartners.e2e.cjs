@@ -57,7 +57,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await gpp.getByTestId("gpp-empty").count()) === 1 && (await gpp.getByTestId("gpp-row").count()) === 1 && /This firm \(sponsor\)/.test(await gpp.getByTestId("gpp-row").first().innerText()), "no partners yet: only this firm's row, which has all the GP capital");
   check(/Agreements read by Claude, to check \(1\)/.test(await gpp.getByTestId("gpp-to-check").innerText()), "the agreement PDF Claude read waits to be checked");
   await gpp.getByLabel("New partner name").fill("Fictional Capital Partners LP");
-  await gpp.getByRole("button", { name: "+ Partner" }).click();
+  await gpp.getByRole("button", { name: "Add partner" }).click();
   await p.waitForTimeout(500);
   await gpp.getByTestId("gpp-to-check").getByRole("button", { name: "Check terms" }).click();
   await p.waitForTimeout(300);
@@ -74,11 +74,11 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── A deal-level agreement, entered by hand ──
   await gpp.getByLabel("New partner name").fill("Sample Family Office LLC");
-  await gpp.getByRole("button", { name: "+ Partner" }).click();
+  await gpp.getByRole("button", { name: "Add partner" }).click();
   await p.waitForTimeout(400);
   await rowOf("Sample Family Office LLC").click();
   await p.waitForTimeout(300);
-  await gpp.getByTestId("gpp-detail").getByRole("button", { name: "+ Agreement" }).click();
+  await gpp.getByTestId("gpp-detail").getByRole("button", { name: "Add agreement" }).click();
   const f2 = gpp.getByTestId("gp-agreement-form");
   await f2.getByLabel("Agreement portfolio").selectOption("Model Fund I");
   await f2.getByLabel("Agreement scope").selectOption({ label: "One deal: Granite Ave Industrial" });
@@ -94,7 +94,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(/100%/.test(foot), `the table adds up to all GP capital (${foot.replace(/\s+/g, " ")})`);
   const [dx] = await Promise.all([p.waitForEvent("download"), gpp.getByRole("button", { name: "Excel" }).click()]);
   check(/^gp-partners-.*\.xlsx$/.test(dx.suggestedFilename()), "GP Partners Excel");
-  const [dp] = await Promise.all([p.waitForEvent("download"), gpp.getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [dp] = await Promise.all([p.waitForEvent("download"), gpp.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const pdfPath = `${S}/gp-partners.pdf`; await dp.saveAs(pdfPath);
   const txt = require("child_process").execFileSync("pdftotext", ["-layout", pdfPath, "-"]).toString();
   check(/GP Partners/.test(txt) && /Fictional Capital Partners LP/.test(txt) && /INTERNAL/.test(txt), "GP Partners PDF");

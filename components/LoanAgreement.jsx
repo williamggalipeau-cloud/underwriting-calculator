@@ -75,7 +75,7 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
 
       {lt ? (
         <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3" data-testid="loan-terms">
-          <p>Lender: <span className="font-medium">{lt.lender || "—"}</span>{lt.docId && <button type="button" onClick={() => open(lt.docId)} className="ml-1 text-blue-600 hover:underline">PDF</button>}</p>
+          <p>Lender: <span className="font-medium">{lt.lender || "—"}</span>{lt.docId && <button type="button" onClick={() => open(lt.docId)} className="ml-1 text-blue-600 hover:underline">Export PDF</button>}</p>
           <p>Loan: <span className="font-medium">{usd(inputs.loanAmountActual)}</span> (sizing tests replaced)</p>
           <p>Rate: index + <span className="font-medium">{pct(inputs.spreadPct)}</span>{isFinite(lt.floorPct) ? `, floor ${pct(lt.floorPct)}` : ""}</p>
           <p>Initial maturity: <span className="font-medium">{lt.maturityDate || "—"}</span> · {inputs.extensionCount ?? 0} × {inputs.extensionTermYears ?? 1}-yr extensions</p>
@@ -104,7 +104,7 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
               ))}
             </tbody>
           </table>
-          {cov.cure && <p className="px-2.5 pb-1.5 text-[11px] text-gray-500">Cure: {cov.cure}</p>}
+          {cov.cure && <p className="px-2.5 pb-1.5 text-xs text-gray-500">Cure: {cov.cure}</p>}
         </div>
       )}
 
@@ -115,15 +115,15 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
             return (
               <div key={c.holdYear} className="rounded-lg border border-gray-100 px-2.5 py-1.5">
                 <p>
-                  <span className="mr-1.5 rounded bg-violet-100 px-1 text-[10px] font-medium uppercase text-violet-800">executed</span>
+                  <span className="mr-1.5 rounded bg-violet-100 px-1 text-xs font-medium uppercase text-violet-800">executed</span>
                   Hold year {c.holdYear} ({c.holdYear === 1 ? "initial" : "renewal"}): <span className="font-medium">{c.provider}</span>{c.rating ? ` (${c.rating})` : ""} · strike {pct(c.strikePct)} {c.index} · {c.effective} to {c.termination} · notional {usd(c.notional)} · premium {usd(c.premium)}
-                  {c.docId && <button type="button" onClick={() => open(c.docId)} className="ml-1 text-blue-600 hover:underline">PDF</button>}
+                  {c.docId && <button type="button" onClick={() => open(c.docId)} className="ml-1 text-blue-600 hover:underline">Export PDF</button>}
                 </p>
-                {checks.map((k, i) => <p key={i} className={`mt-1 rounded border px-2 py-0.5 text-[11px] ${SEV[k.severity]}`} data-testid="cap-check">{k.severity === "low" ? "" : "⚠ "}{k.text}</p>)}
+                {checks.map((k, i) => <p key={i} className={`mt-1 rounded border px-2 py-0.5 text-xs ${SEV[k.severity]}`} data-testid="cap-check">{k.severity === "low" ? "" : "⚠ "}{k.text}</p>)}
               </div>
             );
           })}
-          <p className="text-[11px] text-gray-500">Executed caps use their actual provider, strike, dates and premium in the cash flows; renewals not yet bought stay modeled (rate cap schedule above).</p>
+          <p className="text-xs text-gray-500">Executed caps use their actual provider, strike, dates and premium in the cash flows; renewals not yet bought stay modeled (rate cap schedule above).</p>
         </div>
       ) : (
         <p className="text-gray-500">No executed cap confirmations applied: the rate cap schedule above is modeled.</p>

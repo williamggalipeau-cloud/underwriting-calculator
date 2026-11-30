@@ -41,21 +41,21 @@ export function DocViewer({ doc, onOpen }) {
           <p className="text-sm font-semibold">{a.title || t?.label}</p>
           {a.summary && <p className="max-w-3xl text-gray-600">{a.summary}</p>}
         </div>
-        <span className={`rounded border px-2 py-0.5 text-[11px] font-medium ${a.app?.validated ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
+        <span className={`rounded border px-2 py-0.5 text-xs font-medium ${a.app?.validated ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
           {a.app?.validated ? "✓ Marked validated by the Claude session" : problems.length ? `Not connector-validated · ${problems.length} local check issue${problems.length === 1 ? "" : "s"}` : "Not connector-validated · checked locally"}
         </span>
       </div>
-      {problems.length > 0 && <ul className="list-disc pl-5 text-[11px] text-amber-800">{problems.slice(0, 6).map((p, i) => <li key={i}>{p}</li>)}</ul>}
+      {problems.length > 0 && <ul className="list-disc pl-5 text-xs text-amber-800">{problems.slice(0, 6).map((p, i) => <li key={i}>{p}</li>)}</ul>}
       <div className="divide-y divide-gray-100 rounded-lg border border-gray-100 bg-white">
         {(a.fields ?? []).map((f) => (
           <div key={f.key} className="grid gap-x-3 px-2.5 py-1.5 sm:grid-cols-[13rem_1fr]">
-            <div className="text-gray-500">{labelOf(f.key)}{f.clause && <span className="ml-1 text-[10px] text-gray-500">§ {f.clause}</span>}</div>
+            <div className="text-gray-500">{labelOf(f.key)}{f.clause && <span className="ml-1 text-xs text-gray-500">§ {f.clause}</span>}</div>
             <div>
               <span className="text-gray-900">{f.value}</span>
-              <span className={`ml-1.5 rounded px-1 py-px text-[10px] ${FIELD_STYLE[f.status] ?? ""}`}>{f.status}</span>
-              {f.calculation && <p className="text-[11px] text-blue-700">= {f.calculation}</p>}
+              <span className={`ml-1.5 rounded px-1 py-px text-xs ${FIELD_STYLE[f.status] ?? ""}`}>{f.status}</span>
+              {f.calculation && <p className="text-xs text-blue-700">= {f.calculation}</p>}
               {(f.evidence ?? []).map((e, i) => (
-                <p key={i} className="text-[11px] italic text-gray-500">“{e.quote}”{e.page && file && <button type="button" onClick={() => onOpen(file.path, e.page)} className="ml-1 not-italic text-blue-600 hover:underline">p. {e.page}</button>}</p>
+                <p key={i} className="text-xs italic text-gray-500">“{e.quote}”{e.page && file && <button type="button" onClick={() => onOpen(file.path, e.page)} className="ml-1 not-italic text-blue-600 hover:underline">p. {e.page}</button>}</p>
               ))}
             </div>
           </div>
@@ -63,7 +63,7 @@ export function DocViewer({ doc, onOpen }) {
       </div>
       {block && rows.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-gray-100 bg-white">
-          <p className="px-2.5 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">{block.label} ({rows.length})</p>
+          <p className="px-2.5 pt-1.5 text-xs font-semibold text-gray-500">{block.label} ({rows.length})</p>
           <table className="w-full tabular-nums">
             <thead className="text-gray-500"><tr>{block.cols.map(([k, l]) => <th key={k} className="px-2 py-1 text-left font-medium">{l}</th>)}</tr></thead>
             <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-gray-100">{block.cols.map(([k]) => <td key={k} className="px-2 py-1">{typeof r[k] === "boolean" ? (r[k] ? "Yes" : "No") : r[k] ?? "—"}</td>)}</tr>)}</tbody>
@@ -71,7 +71,7 @@ export function DocViewer({ doc, onOpen }) {
         </div>
       )}
       {(a.critical_dates ?? []).length > 0 && (
-        <p className="text-[11px] text-gray-600"><span className="font-medium">Dates</span> (shown on Leases → Critical dates): {a.critical_dates.map((d) => `${d.date} ${d.label}`).join(" · ")}</p>
+        <p className="text-xs text-gray-600"><span className="font-medium">Dates</span> (shown on Leases → Critical dates): {a.critical_dates.map((d) => `${d.date} ${d.label}`).join(" · ")}</p>
       )}
     </div>
   );
@@ -107,8 +107,8 @@ export function ReviewPanel({ doc, assetName, userId, email, onSaved, onError })
         <button type="button" onClick={make} disabled={!(doc.files ?? []).length} className={`${btn} border-blue-600 bg-blue-600 text-white`}>{prompt ? "Make a new prompt" : "Create prompt"}</button>
         {prompt && <button type="button" onClick={() => navigator.clipboard?.writeText(prompt)} className={`${btn} border-gray-200 bg-white text-gray-700`}>Copy prompt</button>}
       </div>
-      {prompt && <textarea readOnly value={prompt} aria-label="Document prompt" className="h-36 w-full rounded-md border border-gray-200 bg-white p-2 font-mono text-[11px]" />}
-      <textarea value={paste} onChange={(e) => { setPaste(e.target.value); setErrors([]); }} placeholder='{ "doc_type": "…", "fields": [ … ], "critical_dates": [ … ] }' aria-label="Document abstract JSON" className="h-24 w-full rounded-md border border-gray-300 bg-white p-2 font-mono text-[11px]" />
+      {prompt && <textarea readOnly value={prompt} aria-label="Document prompt" className="h-36 w-full rounded-md border border-gray-200 bg-white p-2 font-mono text-xs" />}
+      <textarea value={paste} onChange={(e) => { setPaste(e.target.value); setErrors([]); }} placeholder='{ "doc_type": "…", "fields": [ … ], "critical_dates": [ … ] }' aria-label="Document abstract JSON" className="h-24 w-full rounded-md border border-gray-300 bg-white p-2 font-mono text-xs" />
       {errors.length > 0 && <ul className="list-disc pl-5 text-red-700">{errors.slice(0, 8).map((e, i) => <li key={i}>{e}</li>)}</ul>}
       <button type="button" disabled={busy || !paste.trim()} onClick={save} className={`${btn} border-blue-600 bg-blue-600 text-white`}>{busy ? "Saving…" : "Save abstract"}</button>
     </div>
@@ -174,7 +174,7 @@ function CheckPanel({ doc, leases, units }) {
         <p className="font-medium">Recoverable under each lease vs billed{isFinite(c.fee.pct) ? ` · management fee ${c.fee.pct.toFixed(2)}% of revenue` : ""}</p>
         <table className="w-full rounded bg-white tabular-nums"><thead className="text-gray-500"><tr>{["Tenant", "Lease share", "Billed share", "Recoverable", "Billed", "Over (+) / under (−)", "Issues"].map((h) => <th key={h} className="px-2 py-1 text-left font-medium">{h}</th>)}</tr></thead>
           <tbody>{c.tenants.map((r) => <tr key={r.tenant} className="border-t border-gray-100 align-top" data-testid="cam-row"><td className="px-2 py-1">{r.tenant}</td>{r.noLease ? <td colSpan={6} className="px-2 py-1 text-gray-500">No abstracted lease to check against</td> : <><td className="px-2 py-1">{r.share}%</td><td className="px-2 py-1">{isFinite(r.billedShare) ? `${r.billedShare}%` : "—"}</td><td className="px-2 py-1">{show("money", r.recoverable)}</td><td className="px-2 py-1">{show("money", r.billed)}</td><td className={`px-2 py-1 font-medium ${Math.abs(r.diff) > 1 ? (r.diff > 0 ? "text-red-700" : "text-amber-700") : "text-emerald-700"}`}>{isFinite(r.diff) ? `${r.diff > 0 ? "+" : r.diff < 0 ? "−" : ""}${show("money", Math.abs(r.diff))}` : "—"}</td><td className="px-2 py-1">{r.issues.join("; ") || "—"}</td></>}</tr>)}</tbody></table>
-        <p className="text-[11px] text-gray-500">Recoverable = lease share × (expenses − management fee over the lease cap) − base year amount. Over-recovery (+) is owed back to the tenant; under-recovery (−) can be billed.</p>
+        <p className="text-xs text-gray-500">Recoverable = lease share × (expenses − management fee over the lease cap) − base year amount. Over-recovery (+) is owed back to the tenant; under-recovery (−) can be billed.</p>
       </div>
     );
   }
@@ -251,9 +251,9 @@ function ApplyPanelInner({ doc, inputs, terms, units, leaseAbs, onApplyDeal, onA
                 {rows.map((r) => (
                   <tr key={r.key} className={`border-t border-gray-100 align-top ${r.differs ? "" : "text-gray-500"}`} data-testid={`doc-row-${r.key}`}>
                     <td className="px-2 py-1.5 text-center"><input type="checkbox" checked={ticked.has(r.key)} disabled={!r.differs} onChange={() => toggle(r.key)} aria-label={`Apply ${r.label}`} /></td>
-                    <td className="px-2 py-1.5 font-medium">{r.label}{doc.applied_fields?.[r.key] && <span className="ml-1 text-[10px] font-normal text-emerald-700">applied {fmtWhen(doc.applied_fields[r.key].at)}</span>}</td>
+                    <td className="px-2 py-1.5 font-medium">{r.label}{doc.applied_fields?.[r.key] && <span className="ml-1 text-xs font-normal text-emerald-700">applied {fmtWhen(doc.applied_fields[r.key].at)}</span>}</td>
                     <td className="px-2 py-1.5">{show(r.kind, r.appValue)}</td>
-                    <td className={`px-2 py-1.5 ${r.flag ? "font-medium text-amber-800" : ""}`}>{show(r.kind, r.docValue)}{!r.differs && <span className="ml-1 text-[10px]">same</span>}{r.note && <p className="text-[11px] text-gray-500">{r.note}</p>}</td>
+                    <td className={`px-2 py-1.5 ${r.flag ? "font-medium text-amber-800" : ""}`}>{show(r.kind, r.docValue)}{!r.differs && <span className="ml-1 text-xs">same</span>}{r.note && <p className="text-xs text-gray-500">{r.note}</p>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -282,7 +282,7 @@ function ApplyPanelInner({ doc, inputs, terms, units, leaseAbs, onApplyDeal, onA
               })} className={`${btn} border-indigo-300 bg-white text-indigo-700`}>Add to pipeline</button>
             )}
           </div>
-          <p className="text-[11px] text-gray-500">Fields you don&apos;t tick keep a mismatch badge on this document. {type === "ic_memo" ? "The as-approved baseline is a reference: it doesn't change the model." : ""}</p>
+          <p className="text-xs text-gray-500">Fields you don&apos;t tick keep a mismatch badge on this document. {type === "ic_memo" ? "The as-approved baseline is a reference: it doesn't change the model." : ""}</p>
         </>
       )}
     </div>
@@ -303,7 +303,7 @@ function Conditions({ deal, inputs, onApplyDeal, email }) {
       {conds.map((c) => (
         <label key={c.id} className="flex items-start gap-2 py-0.5">
           <input type="checkbox" checked={!!c.done} onChange={() => tick(c)} aria-label={c.text} />
-          <span className={c.done ? "text-gray-500 line-through" : ""}>{c.text}{c.deadline ? <span className="ml-1 text-gray-500">(by {c.deadline})</span> : null}{c.done && c.doneBy ? <span className="ml-1 text-[10px] text-gray-500">{c.doneBy}, {fmtWhen(c.doneAt)}</span> : null}</span>
+          <span className={c.done ? "text-gray-500 line-through" : ""}>{c.text}{c.deadline ? <span className="ml-1 text-gray-500">(by {c.deadline})</span> : null}{c.done && c.doneBy ? <span className="ml-1 text-xs text-gray-500">{c.doneBy}, {fmtWhen(c.doneAt)}</span> : null}</span>
         </label>
       ))}
     </div>
@@ -364,9 +364,9 @@ function DocCard({ doc, assetName, inputs, terms, units, leaseAbs, leases, marks
           <p className="text-gray-500">{assetName} · added {fmtWhen(doc.created_at)}{doc.created_by_email ? ` by ${doc.created_by_email}` : ""} · applies to: {t.applies}</p>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <span className={`rounded border px-2 py-0.5 text-[11px] font-medium ${STATUS[doc.status]?.[1]}`}>{STATUS[doc.status]?.[0]}</span>
-          {issues.length > 0 && <span className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-800" data-testid="doc-issues" title={issues.join("\n")}>⚠ {issues.length} issue{issues.length === 1 ? "" : "s"}: {issues.join("; ").slice(0, 90)}{issues.join("; ").length > 90 ? "…" : ""}</span>}
-          {doc.abstract && pending.length > 0 && <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800" data-testid="doc-mismatch" title={pending.map((r) => r.label).join(", ")}>⚠ {pending.length} field{pending.length === 1 ? "" : "s"} differ from the {TYPE[doc.doc_type]?.scope === "fund" ? "fund terms" : "model"}</span>}
+          <span className={`rounded border px-2 py-0.5 text-xs font-medium ${STATUS[doc.status]?.[1]}`}>{STATUS[doc.status]?.[0]}</span>
+          {issues.length > 0 && <span className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800" data-testid="doc-issues" title={issues.join("\n")}>⚠ {issues.length} issue{issues.length === 1 ? "" : "s"}: {issues.join("; ").slice(0, 90)}{issues.join("; ").length > 90 ? "…" : ""}</span>}
+          {doc.abstract && pending.length > 0 && <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-800" data-testid="doc-mismatch" title={pending.map((r) => r.label).join(", ")}>⚠ {pending.length} field{pending.length === 1 ? "" : "s"} differ from the {TYPE[doc.doc_type]?.scope === "fund" ? "fund terms" : "model"}</span>}
         </div>
       </div>
       <ol className="mt-2 divide-y divide-gray-100 rounded-lg border border-gray-100">
@@ -519,7 +519,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
   return (
     <div className="space-y-4 text-gray-900">
       <div>
-        <h2 className="text-lg font-bold">Document Library</h2>
+        <h2 className="text-[22px] leading-7 font-semibold">Document Library</h2>
         <p className="text-xs text-gray-500">Every portfolio- and asset-level document across the firm. Each is attached to a portfolio or an asset by its type, and also shows in the workflow tab it belongs to (last column). Open a document to review it with Claude (CREparser Deal Review connector), check the values against their quotes, and apply them field by field. Leases are listed here and abstracted on Leases; photos aren&apos;t included.</p>
       </div>
       {!signedIn || !wsId ? (
@@ -568,7 +568,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
                   </label>
                 )}
               </div>
-              <p className="text-gray-600" data-testid="doc-upload-where"><span className={`mr-1 rounded-full border px-1.5 py-px text-[10px] font-semibold ${LEVEL_BADGE[level][1]}`}>{LEVEL_BADGE[level][0]}</span>
+              <p className="text-gray-600" data-testid="doc-upload-where"><span className={`mr-1 rounded-full border px-1.5 py-px text-xs font-semibold ${LEVEL_BADGE[level][1]}`}>{LEVEL_BADGE[level][0]}</span>
                 {level === "portfolio" ? `Attached to the portfolio ${toFund}` : `Attached to ${toAssetName || "the asset"}`} · also appears in {WORKFLOWS[workflowOfType(t.id)]} · applies to {t.applies}. Leases are uploaded on Leases.</p>
               <div className="flex flex-wrap items-center gap-2">
                 <input ref={fileRef} type="file" accept="application/pdf,.pdf" multiple className="sr-only" aria-label="Choose document PDFs" onChange={(e) => { setFiles([...(e.target.files ?? [])]); e.target.value = ""; }} />
@@ -629,20 +629,20 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
           ) : (
             <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
               <table className="w-full text-xs" data-testid="doc-library">
-                <thead><tr className="border-b border-gray-200 bg-gray-50 text-left text-[10px] uppercase tracking-wide text-gray-500">
+                <thead><tr className="border-b border-gray-200 bg-gray-50 text-left text-xs text-gray-500">
                   <th className="px-2 py-1.5">Document</th><th className="px-2 py-1.5">Type</th><th className="px-2 py-1.5">Attached to</th><th className="px-2 py-1.5">Uploaded</th><th className="px-2 py-1.5">Status</th><th className="px-2 py-1.5"></th><th className="px-2 py-1.5">Workflow tab</th>
                 </tr></thead>
                 {groups.map((g) => (
                   <tbody key={g.key || "_none"}>
-                    {g.label && <tr className="bg-gray-100" data-testid="doc-group"><td colSpan={7} className="px-2 py-1.5 text-[11px] font-semibold text-gray-700">{g.label}</td></tr>}
+                    {g.label && <tr className="bg-gray-100" data-testid="doc-group"><td colSpan={7} className="px-2 py-1.5 text-xs font-semibold text-gray-700">{g.label}</td></tr>}
                     {g.rows.map((r) => (
                       <Fragment key={r.key}>
                         <tr className="border-b border-gray-100 align-top" data-testid="doc-row">
-                          <td className="px-2 py-1.5"><div className="font-semibold">{r.name}</div><div className="text-[10px] text-gray-500">{r.files.map((f) => f.name).join(", ")}</div></td>
+                          <td className="px-2 py-1.5"><div className="font-semibold">{r.name}</div><div className="text-xs text-gray-500">{r.files.map((f) => f.name).join(", ")}</div></td>
                           <td className="px-2 py-1.5">{r.typeLabel}</td>
-                          <td className="px-2 py-1.5"><span className={`mr-1 rounded-full border px-1.5 py-px text-[10px] font-semibold ${LEVEL_BADGE[r.level][1]}`}>{LEVEL_BADGE[r.level][0]}</span>{r.level === "asset" ? r.assetName : r.portfolio || "No portfolio"}</td>
-                          <td className="whitespace-nowrap px-2 py-1.5">{fmtWhen(r.uploadedAt)}{r.by && <div className="text-[10px] text-gray-500">{r.by}</div>}</td>
-                          <td className="px-2 py-1.5"><span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${STATUS[r.status]?.[1] ?? STATUS.uploaded[1]}`}>{r.kind === "lease" ? LEASE_STATUS[r.status] ?? "Uploaded" : LIB_STATUS[r.status] ?? "Uploaded"}</span></td>
+                          <td className="px-2 py-1.5"><span className={`mr-1 rounded-full border px-1.5 py-px text-xs font-semibold ${LEVEL_BADGE[r.level][1]}`}>{LEVEL_BADGE[r.level][0]}</span>{r.level === "asset" ? r.assetName : r.portfolio || "No portfolio"}</td>
+                          <td className="whitespace-nowrap px-2 py-1.5">{fmtWhen(r.uploadedAt)}{r.by && <div className="text-xs text-gray-500">{r.by}</div>}</td>
+                          <td className="px-2 py-1.5"><span className={`rounded border px-1.5 py-0.5 text-xs font-medium ${STATUS[r.status]?.[1] ?? STATUS.uploaded[1]}`}>{r.kind === "lease" ? LEASE_STATUS[r.status] ?? "Uploaded" : LIB_STATUS[r.status] ?? "Uploaded"}</span></td>
                           <td className="px-2 py-1.5"><button type="button" onClick={() => toggle(r.key)} className="font-medium text-blue-700 hover:underline" aria-label={`Open ${r.name}`} data-testid="doc-open">{openKeys.has(r.key) ? "Close" : "Open"}</button></td>
                           <td className="px-2 py-1.5">{r.workflow && <button type="button" onClick={() => onOpenTab(r.tab, r.dealId)} className="text-left text-blue-700 hover:underline" data-testid="doc-workflow">{r.workflow}</button>}</td>
                         </tr>

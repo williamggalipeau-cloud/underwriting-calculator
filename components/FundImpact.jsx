@@ -63,14 +63,14 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
     <section className="space-y-3" data-testid="fund-impact-tab">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">Portfolio Impact <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[11px] font-medium text-indigo-800">Scenario — not actual</span></h2>
+          <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">Portfolio Impact <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-medium text-indigo-800">Scenario — not actual</span></h2>
           <p className="text-xs text-gray-500">Model pipeline deals into a fund before buying them. Nothing changes the fund until you press Add to fund.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <select aria-label="Fund" value={fund} onChange={(e) => { setPick(e.target.value); setView(null); }} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}</select>
           <select aria-label="Compare against" value={base} onChange={(e) => setBase(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5"><option value="all">vs. owned + other pipeline assets</option><option value="owned">vs. owned assets only</option></select>
-          {res && <button type="button" onClick={async () => { const { fundImpactPdf } = await import("@/lib/fundImpactPdf"); const sc = shown ? scenarios.find((x) => x.id === view.sid) : null; downloadBlob(await fundImpactPdf(fund, res, { scenario: sc?.name ?? "", version: shown ?? null }), `${safeFileName(fund)}-fund-impact${shown ? `-v${shown.v}` : ""}.pdf`); }} className={`${btn} border-gray-300 bg-white text-gray-700`}>PDF</button>}
-          {res && <button type="button" onClick={() => downloadBlob(writeXlsx(impactXlsx(fund, res, { scenario: shown ? `${scenarios.find((s) => s.id === view.sid)?.name} v${shown.v}` : "" }), { sheetName: "Fund impact", title: `Baywise · ${fund} fund impact (scenario)` }), `${safeFileName(fund)}-fund-impact.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Excel</button>}
+          {res && <button type="button" onClick={async () => { const { fundImpactPdf } = await import("@/lib/fundImpactPdf"); const sc = shown ? scenarios.find((x) => x.id === view.sid) : null; downloadBlob(await fundImpactPdf(fund, res, { scenario: sc?.name ?? "", version: shown ?? null }), `${safeFileName(fund)}-fund-impact${shown ? `-v${shown.v}` : ""}.pdf`); }} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export PDF</button>}
+          {res && <button type="button" onClick={() => downloadBlob(writeXlsx(impactXlsx(fund, res, { scenario: shown ? `${scenarios.find((s) => s.id === view.sid)?.name} v${shown.v}` : "" }), { sheetName: "Fund impact", title: `Baywise · ${fund} fund impact (scenario)` }), `${safeFileName(fund)}-fund-impact.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>}
         </div>
       </div>
 

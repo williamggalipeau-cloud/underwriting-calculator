@@ -40,7 +40,7 @@ function Stat({ label, value, sub }) {
     <div className="rounded-xl border border-gray-200 bg-white px-4 py-3">
       <p className="text-xs text-gray-500">{label}</p>
       <p className="text-lg font-bold tabular-nums text-gray-900">{value}</p>
-      {sub && <p className="text-[11px] text-gray-500">{sub}</p>}
+      {sub && <p className="text-xs text-gray-500">{sub}</p>}
     </div>
   );
 }
@@ -269,7 +269,7 @@ export default function SalesComps({ state, onChange, subject, onSetExitCap }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">Sales Comps</h2>
+          <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Sales Comps</h2>
           <p className="text-xs text-gray-500">
             Recent sales to check your purchase price, going-in cap and exit cap for {subject.name || "this deal"}. Upload a CoStar or
             other export, or add comps by hand.
@@ -431,7 +431,7 @@ export default function SalesComps({ state, onChange, subject, onSetExitCap }) {
               </table>
             </div>
             {subject.exitCap < (medCap ?? -1) && (
-              <p className="mt-2 text-[11px] text-red-600">
+              <p className="mt-2 text-xs text-red-600">
                 Your exit cap is below where the comps traded. Exits are usually underwritten at or above today&apos;s cap rates.
               </p>
             )}
@@ -479,7 +479,7 @@ export default function SalesComps({ state, onChange, subject, onSetExitCap }) {
                     </td>
                     <td className="px-2.5 py-1.5 text-left">
                       <div className="font-medium text-gray-800">{c.name || "—"}</div>
-                      <div className="text-[10px] text-gray-500">
+                      <div className="text-xs text-gray-500">
                         {[c.city, c.state].filter(Boolean).join(", ")}
                         {c.submarket && ` · ${c.submarket}`}
                         {c.propertyType && ` · ${c.propertyType}`}
@@ -506,7 +506,7 @@ export default function SalesComps({ state, onChange, subject, onSetExitCap }) {
               </tbody>
             </table>
           </div>
-          <p className="text-[11px] text-gray-500">
+          <p className="text-xs text-gray-500">
             Adj. % covers differences such as location, age, clear height or lease term (+ if the subject is better). Click a column to sort.
           </p>
         </>

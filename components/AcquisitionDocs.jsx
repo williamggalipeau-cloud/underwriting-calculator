@@ -37,7 +37,7 @@ export default function AcquisitionDocs({ workspaceId = null, email = null, deal
   return (
     <div className="space-y-3 text-gray-900" data-testid="acq-documents">
       <div>
-        <h2 className="text-lg font-bold">Acquisition Documents</h2>
+        <h2 className="text-[22px] leading-7 font-semibold">Acquisition Documents</h2>
         <p className="text-xs text-gray-500">{scopeName ? `${scopeName}: e` : "E"}very document from buying an asset, by deal stage, for Underwriter deals, pipeline deals and owned assets. The same store as Library → Documents, where Claude reads them in. Loan, rate cap and insurance documents are shown here read-only; upload them on Debt and Insurance.</p>
       </div>
       {!workspaceId ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">Sign in to the firm to see and upload documents.</p> : (
@@ -62,7 +62,7 @@ export default function AcquisitionDocs({ workspaceId = null, email = null, deal
             <div className="grid gap-2 rounded-xl border border-gray-200 p-3 text-xs sm:grid-cols-2 lg:grid-cols-5" data-testid="acq-checklist">
               {ACQ_STAGES.map(([s, sl, ts]) => (
                 <div key={s}>
-                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{sl}</p>
+                  <p className="mb-1 text-xs font-semibold text-gray-500">{sl}</p>
                   <ul className="space-y-0.5">{ts.map(([k, l, how]) => <li key={k} className={have.has(k) ? "text-emerald-700" : "text-gray-500"}>{have.has(k) ? "✓" : "○"} {l}{how === "readonly" ? <span className="text-gray-500"> (on {READ_ONLY_WHERE[k]})</span> : null}</li>)}</ul>
                 </div>
               ))}
@@ -74,10 +74,10 @@ export default function AcquisitionDocs({ workspaceId = null, email = null, deal
                 <thead className="bg-gray-50 text-gray-500"><tr>{["Deal or asset", "Status", "Stage", "Document", "File", "Read in", "Uploaded"].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
                 <tbody>{shown.map((r) => (
                   <tr key={r.id} className="border-t border-gray-100" data-testid="acq-doc-row">
-                    <td className="px-2 py-1.5 font-medium">{r.deal}{r.fund && <span className="block text-[10px] font-normal text-gray-500">{r.fund}</span>}</td>
+                    <td className="px-2 py-1.5 font-medium">{r.deal}{r.fund && <span className="block text-xs font-normal text-gray-500">{r.fund}</span>}</td>
                     <td className="px-2 py-1.5 text-gray-600">{r.status}</td>
                     <td className="px-2 py-1.5 text-gray-600">{r.groupLabel}</td>
-                    <td className="px-2 py-1.5">{r.typeLabel}{r.readOnly && <span className="ml-1 rounded bg-gray-100 px-1 text-[10px] text-gray-500" title={`Uploaded on ${READ_ONLY_WHERE[r.type]}`}>read-only · {READ_ONLY_WHERE[r.type]}</span>}</td>
+                    <td className="px-2 py-1.5">{r.typeLabel}{r.readOnly && <span className="ml-1 rounded bg-gray-100 px-1 text-xs text-gray-500" title={`Uploaded on ${READ_ONLY_WHERE[r.type]}`}>read-only · {READ_ONLY_WHERE[r.type]}</span>}</td>
                     <td className="px-2 py-1.5"><button type="button" onClick={async () => { const f = r.doc.files?.[0]; if (f) window.open(await dealFileLink(f.path), "_blank", "noopener"); }} className="text-blue-700 hover:underline">{r.name}</button>{r.files > 1 && <span className="ml-1 text-gray-500">+{r.files - 1}</span>}</td>
                     <td className="px-2 py-1.5">{r.abstracted ? <span className="text-emerald-700">Yes</span> : ["om", "rent_roll", "t12", "loi", "psa", "ic_memo", "closing_acq", "estoppel"].includes(r.type) && onOpenLibrary ? <button type="button" onClick={onOpenLibrary} className="text-blue-700 hover:underline">Read in →</button> : <span className="text-gray-500">Stored</span>}</td>
                     <td className="px-2 py-1.5 text-gray-500">{usDate(String(r.uploadedAt ?? "").slice(0, 10))}{r.by ? ` · ${r.by}` : ""}</td>

@@ -12,7 +12,7 @@ import { stageLabel } from "@/lib/leasing";
 import { todayLocalISO } from "@/lib/today";
 
 import { usDate as usDateOf } from "@/lib/format";
-const TH = "px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500";
+const TH = "px-2 py-1.5 text-left text-xs font-semibold text-gray-500";
 const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 
 export default function VacantUnits({ deals = [], todayISO = todayLocalISO(), showAsset = false, onAddProspect = null, onOpenAsset = null }) {
@@ -23,8 +23,8 @@ export default function VacantUnits({ deals = [], todayISO = todayLocalISO(), sh
   return (
     <section className="space-y-2" data-testid="vacant-units">
       <div>
-        <h3 className="text-sm font-semibold">Vacant Units {rows.length > 0 && <span className="ml-1 rounded-full bg-blue-50 px-1.5 text-[11px] font-normal text-blue-700" data-testid="vacant-count">{rows.length} unit{rows.length === 1 ? "" : "s"} · {sf.toLocaleString("en-US")} SF</span>}</h3>
-        <p className="text-[11px] text-gray-500">What&apos;s leasable now, from the rent roll, with the leasing activity on each unit. Asking rent is the asset&apos;s market rent; plan target is the business plan&apos;s lease-up rent; rent comps are the average of the asset&apos;s rent comps (below).</p>
+        <h3 className="text-sm font-semibold">Vacant Units {rows.length > 0 && <span className="ml-1 rounded-full bg-blue-50 px-1.5 text-xs font-normal text-blue-700" data-testid="vacant-count">{rows.length} unit{rows.length === 1 ? "" : "s"} · {sf.toLocaleString("en-US")} SF</span>}</h3>
+        <p className="text-xs text-gray-500">What&apos;s leasable now, from the rent roll, with the leasing activity on each unit. Asking rent is the asset&apos;s market rent; plan target is the business plan&apos;s lease-up rent; rent comps are the average of the asset&apos;s rent comps (below).</p>
       </div>
       {rows.length === 0 ? (
         <p className="text-xs text-gray-500">No vacant units on the rent roll.</p>
@@ -53,19 +53,19 @@ export default function VacantUnits({ deals = [], todayISO = todayLocalISO(), sh
                   <tr key={`${v.dealId}-${v.unitId}`} data-testid="vacant-unit" className="align-top">
                     {showAsset && <td className="px-2 py-1.5 font-medium" data-testid="cell-asset">{v.asset}</td>}
                     <td className="px-2 py-1.5">{v.unit || "—"}</td>
-                    <td className={`whitespace-nowrap px-2 py-1.5 text-right tabular-nums ${v.daysVacant > 180 ? "font-medium text-red-700" : ""}`} data-testid="cell-days-vacant">{v.daysVacant.toLocaleString("en-US")} d<span className="block text-[10px] font-normal text-gray-500">{v.vacantBasis === "acquisition" ? "since acquisition" : `since ${usDate(v.vacantSince)}`}</span></td>
+                    <td className={`whitespace-nowrap px-2 py-1.5 text-right tabular-nums ${v.daysVacant > 180 ? "font-medium text-red-700" : ""}`} data-testid="cell-days-vacant">{v.daysVacant.toLocaleString("en-US")} d<span className="block text-xs font-normal text-gray-500">{v.vacantBasis === "acquisition" ? "since acquisition" : `since ${usDate(v.vacantSince)}`}</span></td>
                     <td className="whitespace-nowrap px-2 py-1.5" data-testid="cell-leasing-manager">{v.leasingManager || <span className="text-amber-700">Unassigned</span>}</td>
                     <td className="px-2 py-1.5 text-right tabular-nums">{v.sf.toLocaleString("en-US")}</td>
                     <td className="px-2 py-1.5 text-right tabular-nums">{v.askingRentPSF != null ? `$${v.askingRentPSF.toFixed(2)}` : "—"}</td>
                     <td className="px-2 py-1.5 text-right tabular-nums">{v.planTargetPSF != null ? `$${v.planTargetPSF.toFixed(2)}` : <span className="text-gray-500">—</span>}</td>
-                    <td className="px-2 py-1.5 text-right tabular-nums" data-testid="vacant-comps">{v.compAvgPSF != null ? <>${v.compAvgPSF.toFixed(2)}<span className="block text-[10px] text-gray-500">avg of {v.comps}</span></> : <span className="text-gray-500">—</span>}</td>
+                    <td className="px-2 py-1.5 text-right tabular-nums" data-testid="vacant-comps">{v.compAvgPSF != null ? <>${v.compAvgPSF.toFixed(2)}<span className="block text-xs text-gray-500">avg of {v.comps}</span></> : <span className="text-gray-500">—</span>}</td>
                     <td className={`px-2 py-1.5 text-right tabular-nums ${v.prospects ? "" : "font-medium text-amber-700"}`} data-testid="cell-prospects">{v.prospects}</td>
-                    <td className="px-2 py-1.5">{v.best ? <><span className="mr-1 inline-block rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800">{stageLabel(v.best.stage)}</span>{v.best.tenant || "Prospect"}</> : <span className="text-amber-700" data-testid="no-prospects">No prospects</span>}</td>
-                    <td className="px-2 py-1.5">{v.next ? <>{v.next.text}<span className={`block text-[10px] ${v.next.days < 0 ? "text-red-700" : "text-gray-500"}`}>{usDate(v.next.date)} · {v.next.days < 0 ? `${-v.next.days} d overdue` : `${v.next.days} d`}</span></> : <span className="text-gray-500">—</span>}</td>
+                    <td className="px-2 py-1.5">{v.best ? <><span className="mr-1 inline-block rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-800">{stageLabel(v.best.stage)}</span>{v.best.tenant || "Prospect"}</> : <span className="text-amber-700" data-testid="no-prospects">No prospects</span>}</td>
+                    <td className="px-2 py-1.5">{v.next ? <>{v.next.text}<span className={`block text-xs ${v.next.days < 0 ? "text-red-700" : "text-gray-500"}`}>{usDate(v.next.date)} · {v.next.days < 0 ? `${-v.next.days} d overdue` : `${v.next.days} d`}</span></> : <span className="text-gray-500">—</span>}</td>
                     <td className="whitespace-nowrap px-2 py-1.5 text-right">
                       {showAsset
-                        ? onOpenAsset && <button type="button" aria-label={`Open ${v.asset}`} onClick={() => onOpenAsset(v.dealId)} className="rounded border border-blue-200 px-1.5 py-0.5 text-[11px] text-blue-700 hover:bg-blue-50">Open asset →</button>
-                        : onAddProspect && <button type="button" aria-label={`Add a prospect for unit ${v.unit}`} onClick={() => onAddProspect(v.dealId, v.unitId, v.sf)} className="rounded border border-blue-200 px-1.5 py-0.5 text-[11px] text-blue-700 hover:bg-blue-50">+ Prospect</button>}
+                        ? onOpenAsset && <button type="button" aria-label={`Open ${v.asset}`} onClick={() => onOpenAsset(v.dealId)} className="rounded border border-blue-200 px-1.5 py-0.5 text-xs text-blue-700 hover:bg-blue-50">Open asset →</button>
+                        : onAddProspect && <button type="button" aria-label={`Add a prospect for unit ${v.unit}`} onClick={() => onAddProspect(v.dealId, v.unitId, v.sf)} className="rounded border border-blue-200 px-1.5 py-0.5 text-xs text-blue-700 hover:bg-blue-50">Add prospect</button>}
                     </td>
                   </tr>
                 ))}
@@ -83,7 +83,7 @@ export default function VacantUnits({ deals = [], todayISO = todayLocalISO(), sh
               </tfoot>
             </table>
           </div>
-          {rows.length > 10 && <button type="button" onClick={() => setAll(!all)} className="text-[11px] text-blue-700 hover:underline">{all ? "Show fewer" : `Show all ${rows.length}`}</button>}
+          {rows.length > 10 && <button type="button" onClick={() => setAll(!all)} className="text-xs text-blue-700 hover:underline">{all ? "Show fewer" : `Show all ${rows.length}`}</button>}
         </>
       )}
     </section>

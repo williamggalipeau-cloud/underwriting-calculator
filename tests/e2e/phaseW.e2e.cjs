@@ -38,7 +38,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   await p.waitForTimeout(3500);
   await FX.saveLoadUpgrade(p);
   const areas = await FX.areas(p);
-  check(areas.indexOf("Finance") === areas.indexOf("Portfolio Management") + 1, `a Finance area after Portfolio Management: ${areas.join(", ")}`);
+  check(areas.indexOf("Finance") === areas.indexOf("Dispositions") + 1 && areas.indexOf("Dispositions") === areas.indexOf("Portfolio Management") + 1, `a Finance area after Portfolio Management and Dispositions: ${areas.join(", ")}`);
   await FX.openArea(p, "GP Economics");
   const tabs = await p.getByRole("group", { name: "Finance" }).getByRole("button").allInnerTexts();
   check(tabs.length === 4 && /^GP Economics/.test(tabs[0]) && /^Sponsor Economics/.test(tabs[1]) && /^Firm Economics/.test(tabs[2]) && /^GP Partners/.test(tabs[3]), "Finance: GP Economics, Sponsor Economics, Firm Economics (1.1.9) and GP Partners (1.1.10)");
@@ -66,7 +66,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   check((await p.getByTestId("gp-assets").locator("tbody tr").count()) >= 9 && /allocated by its share of gross profit/.test(await g.innerText()), "GP by asset, with the allocation note");
   const [dx] = await Promise.all([p.waitForEvent("download"), g.getByRole("button", { name: "Excel" }).click()]);
   check(/^gp-economics-.*\.xlsx$/.test(dx.suggestedFilename()), "GP Excel");
-  const [dp] = await Promise.all([p.waitForEvent("download"), g.getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [dp] = await Promise.all([p.waitForEvent("download"), g.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const pdfPath = `${S}/gp-economics.pdf`; await dp.saveAs(pdfPath);
   const txt = require("child_process").execFileSync("pdftotext", ["-layout", pdfPath, "-"]).toString();
   check(/GP Economics/.test(txt) && /INTERNAL - not for distribution/.test(txt) && /Total GP economics/.test(txt) && /Split by GP party/.test(txt) && /Model Fund I/.test(txt), "GP PDF: internal, totals, portfolios");
@@ -85,7 +85,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   for (const [tb, id] of [["By year", "fe-by-year"], ["Fees by type", "fe-fees-by-type"], ["Promote split", "fe-promote-split"], ["By asset", "fe-by-asset"]]) { await fe.getByRole("tab", { name: tb }).click(); await p.waitForTimeout(250); check((await fe.getByTestId(id).locator("tbody tr").count()) > 0, `Firm Economics: ${tb}`); }
   const [fx] = await Promise.all([p.waitForEvent("download"), fe.getByRole("button", { name: "Excel" }).click()]);
   check(/^firm-economics-.*\.xlsx$/.test(fx.suggestedFilename()), "Firm Economics Excel");
-  const [fp] = await Promise.all([p.waitForEvent("download"), fe.getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [fp] = await Promise.all([p.waitForEvent("download"), fe.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const fpPath = `${S}/firm-economics.pdf`; await fp.saveAs(fpPath);
   const ftxt = require("child_process").execFileSync("pdftotext", ["-layout", fpPath, "-"]).toString();
   check(/Firm Economics/.test(ftxt) && /INTERNAL - not for distribution/.test(ftxt) && /Promote split/.test(ftxt) && /capital only/i.test(ftxt), "Firm Economics PDF");

@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { useRef, useState } from "react";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { ACTIVITY_TYPES, PURPOSES, activityFromFile, activityXlsx, newActivityId, withRunningTotals } from "@/lib/capitalActivity";
@@ -62,7 +63,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h5 className="scroll-mt-16 text-xs font-semibold text-gray-700" data-index="Capital activity">Capital activity (actuals)</h5>
-          <p className="text-[10px] text-gray-500">
+          <p className="text-xs text-gray-500">
             Enter each capital call and sub line draw or repayment as it happens. With entries, called capital and the line balance to date
             come from here; only needs after today come from the model.
           </p>
@@ -94,7 +95,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
           </button>
         </div>
       </div>
-      {msg && <p className={`mt-1 text-[11px] ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>}
+      {msg && <p className={`mt-1 text-xs ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>}
       {sorted.length > 12 && (
         // 1.1.11 (UI review): long histories show the latest 10 entries.
         <button type="button" onClick={() => setShowAll((x) => !x)} className="mt-2 text-xs font-medium text-blue-700 hover:underline" data-testid="capital-activity-showall">{showAll ? "Show the latest 10 only" : `Show all ${sorted.length} entries (${sorted.length - 10} earlier hidden)`}</button>
@@ -122,13 +123,13 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                     <td className="px-1.5 py-1 text-right">{Math.round(a.amount).toLocaleString()}</td>
                     <td className="px-1.5 py-1">{PURPOSES.find((p) => p.value === a.purpose)?.label ?? a.purpose}</td>
                     <td className="px-1.5 py-1 whitespace-nowrap">
-                      <span className="cursor-help rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-semibold text-sky-800" title={a.notes}>Automatic</span>
+                      <span className="cursor-help rounded bg-sky-100 px-1.5 py-0.5 text-xs font-semibold text-sky-800" title={a.notes}>Automatic</span>
                     </td>
                     <td className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{fmtM(a.run.called)}</td>
                     {runCell(a.run.line, a.run.line < 0)}
                     {commitments > 0 && runCell(a.run.dryPowder, a.run.dryPowder < 0)}
                     <td className="px-1.5 py-1 text-right">
-                      <button type="button" onClick={() => keepQuarter(quarterOf(a.date))} className="text-[10px] font-medium text-sky-700 hover:underline" title="Turn this quarter's automatic entries into manual entries you can edit">Keep</button>
+                      <button type="button" onClick={() => keepQuarter(quarterOf(a.date))} className="text-xs font-medium text-sky-700 hover:underline" title="Turn this quarter's automatic entries into manual entries you can edit">Keep</button>
                     </td>
                   </tr>
                 ) : (
@@ -144,7 +145,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                     </select>
                   </td>
                   <td className="px-1.5 py-1">
-                    <input
+                    <MoneyInput
                       type="number"
                       min={0}
                       step={10000}
@@ -181,7 +182,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                   </td>
                   <td className="px-1.5 py-1">
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${a.source === "kept" ? "bg-indigo-50 text-indigo-800" : a.source === "import" ? "bg-gray-100 text-gray-700" : "bg-emerald-50 text-emerald-800"}`}
+                      className={`rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${a.source === "kept" ? "bg-indigo-50 text-indigo-800" : a.source === "import" ? "bg-gray-100 text-gray-700" : "bg-emerald-50 text-emerald-800"}`}
                       title={a.notes || undefined}
                     >
                       {a.source === "kept" ? "Automatic, kept" : a.source === "import" ? "User imported" : "User added"}
@@ -201,7 +202,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
               <tfoot>
                 <tr className="border-t-2 border-gray-200 font-semibold text-gray-800">
                   <td className="px-1.5 py-1.5" colSpan={2}>Total ({sorted.length} entr{sorted.length === 1 ? "y" : "ies"})</td>
-                  <td className="px-1.5 py-1.5 text-right text-[11px] font-normal text-gray-500" colSpan={3}>
+                  <td className="px-1.5 py-1.5 text-right text-xs font-normal text-gray-500" colSpan={3}>
                     calls {fmtM(total(activity, "call"))} · draws {fmtM(total(activity, "draw"))} · repayments {fmtM(total(activity, "repay"))}
                   </td>
                   <td className="border-l border-gray-100 px-1.5 py-1.5 text-right">{fmtM(last.called)}</td>
@@ -212,7 +213,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
               </tfoot>
             )}
           </table>
-          <p className="mt-1 text-[10px] text-gray-500">
+          <p className="mt-1 text-xs text-gray-500">
             The Source column shows how each entry was created: <span className="font-medium text-emerald-800">User added</span> (typed
             in), <span className="font-medium">User imported</span> (from a file), <span className="font-medium text-sky-800">Automatic</span> or{" "}
             <span className="font-medium text-indigo-800">Automatic, kept</span>; hover over it for details. Automatic rows are the fund&apos;s expenses to date: the quarterly management fee,

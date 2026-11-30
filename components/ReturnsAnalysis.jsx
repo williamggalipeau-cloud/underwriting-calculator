@@ -39,7 +39,7 @@ function KPI({ label, value, sub, t, warn }) {
   const c = warn ? tierColors.bad : t ? tierColors[t] : { text: "text-gray-900", bg: "bg-gray-50", border: "border-gray-200" };
   return (
     <div className={`rounded-xl border p-4 ${c.bg} ${c.border}`} title={warn || undefined} data-testid={warn ? "kpi-below-target" : undefined}>
-      <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">{label}</p>
+      <p className="text-xs font-medium text-gray-500 mb-1">{label}</p>
       <p className={`text-2xl font-bold ${c.text}`}>{value}</p>
       {sub && <p className="text-xs text-gray-500 mt-0.5">{sub}</p>}
     </div>
@@ -148,7 +148,7 @@ function FeeRevenue({ cfs, wf, name }) {
         </div>
         <div className="flex items-center gap-2 text-xs">
           <label className="flex items-center gap-1.5 text-gray-600">Discount rate <input aria-label="Fee discount rate" type="number" step="0.5" value={rate} onChange={(e) => setRate(e.target.value)} className="w-16 rounded border border-gray-300 px-1.5 py-1 text-right" />%</label>
-          <button type="button" onClick={() => downloadBlob(writeXlsx(feeRevenueXlsx(name, fr, gp), { sheetName: "Fee revenue", title: `Baywise · ${name} fee revenue` }), `${safeFileName(name)}-fee-revenue.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50">Excel</button>
+          <button type="button" onClick={() => downloadBlob(writeXlsx(feeRevenueXlsx(name, fr, gp), { sheetName: "Fee revenue", title: `Baywise · ${name} fee revenue` }), `${safeFileName(name)}-fee-revenue.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>
         </div>
       </div>
       <div className="overflow-x-auto rounded-xl border border-gray-200">

@@ -45,7 +45,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // Function areas (11/24), in order; each opens its tabs, with the renamed tabs
   const areas = (await p.getByTestId("function-area").allInnerTexts()).map((t) => t.replace(/[▾▴\d\s]+$/u, "").trim());
-  check(areas.join(" | ").toUpperCase() === "ACQUISITIONS | DISPOSITIONS | ASSET MANAGEMENT | PROPERTY MANAGEMENT | PORTFOLIO MANAGEMENT | FINANCE | RESEARCH | LIBRARY", `function areas: ${areas.join(" | ")}`);
+  check(areas.join(" | ").toUpperCase() === "ACQUISITIONS | ASSET MANAGEMENT | PROPERTY MANAGEMENT | PORTFOLIO MANAGEMENT | DISPOSITIONS | FINANCE | LIBRARY", `function areas: ${areas.join(" | ")}`);
   check((await p.getByTestId("tab-group").count()) === 0, "on the landing page no area is open");
   let nav = "";
   for (const a of await p.getByTestId("function-area").all()) {
@@ -56,7 +56,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   }
   await p.getByTestId("function-area").last().click();
   check((await p.getByTestId("home-button").count()) === 1 && (await p.locator("header").getByTestId("home-button").count()) === 1 && (await p.locator("nav").getByRole("button", { name: "Home", exact: true }).count()) === 0, "Home is in the header, not in Functions");
-  const order = ["Pipeline", "Underwriter", "Portfolio Impact", "Comps", "Disposition Candidates", "Sell/Hold Analysis", "Assets for Sale", "Offers", "Track Record", "Disposition Documents", "Asset Summary", "Asset Business Plan", "Rent Roll", "Leases", "Active Leasing", "Valuation", "Debt", "Cash Flow", "Asset Return", "Return Sensitivity", "Property Taxes", "Insurance", "Property Condition", "Service Contracts", "Portfolio Summary", "Portfolio Return", "Portfolio Debt", "Distribution Analysis", "Stress Testing", "Benchmarking", "GP Economics", "Market Data", "Documents", "Reports"];
+  const order = ["Pipeline", "Underwriter", "Portfolio Impact", "Comps", "Market Data", "Asset Summary", "Asset Business Plan", "Rent Roll", "Leases", "Active Leasing", "Valuation", "Debt", "Cash Flow", "Asset Return", "Return Sensitivity", "Property Taxes", "Insurance", "Property Condition", "Service Contracts", "Portfolio Summary", "Portfolio Return", "Portfolio Debt", "Distribution Analysis", "Stress Testing", "Benchmarking", "Disposition Candidates", "Sell/Hold Analysis", "Assets for Sale", "Offers", "Track Record", "Disposition Documents", "GP Economics", "Documents", "Reports"]; // 1.2.0: the order of an asset's life
   // Each tab found after the previous one (names can contain earlier ones, e.g. "Disposition Documents").
   const pos = [];
   for (const t of order) pos.push(nav.indexOf(t, pos.length ? pos[pos.length - 1] + 1 : 0));
@@ -91,7 +91,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const figs = p.getByTestId("firm-figure");
   check((await figs.count()) === 5, `firm strip: ${await figs.count()} figures`);
   const strip = (await figs.allInnerTexts()).join(" | ");
-  check(/AUM/.test(strip) && /Square feet/.test(strip) && /Assets/.test(strip) && /across \d+ portfolios?/.test(strip) && /Tenants/.test(strip) && /Occupancy/.test(strip), `firm strip figures: ${strip.replace(/\s+/g, " ")}`);
+  check(/Assets under management/.test(strip) && /Square feet/.test(strip) && /Assets/.test(strip) && /across \d+ portfolios?/.test(strip) && /Tenants/.test(strip) && /Occupancy/.test(strip), `firm strip figures: ${strip.replace(/\s+/g, " ")}`);
   const titles = await figs.evaluateAll((els) => els.map((e) => e.getAttribute("title") || ""));
   check(titles.every((t) => t.length > 10), "each figure has a hover definition");
   check(!/Committed|IRR|DSCR/.test(strip), "no committed capital or per-asset metrics in the strip");
@@ -143,13 +143,15 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   if (await addCur.count()) await addCur.uncheck();
   await dlg.getByRole("button", { name: /^Create (fund|JV|SMA)$/ }).click();
   await p.waitForTimeout(1200);
+  // 1.2.0: with two portfolios and All portfolios chosen, Portfolio Return asks which one (it used to list both, with a type filter).
+  const ask = main.getByTestId("choose-portfolio");
+  const askOpts = (await ask.getByTestId("choose-portfolio-option").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+  check((await ask.count()) === 1 && askOpts.some((t) => /^Harbor SMA Separate Account$/.test(t)) && askOpts.some((t) => /^Model Fund I Fund$/.test(t)), `new portfolio tagged Separate Account, in "Choose a portfolio": ${askOpts.join(" / ")}`);
+  await ask.getByTestId("choose-portfolio-option").filter({ hasText: "Harbor SMA" }).click();
+  await p.waitForTimeout(800);
   const badges = await main.getByTestId("fund-type-badge").allInnerTexts();
-  check(badges.includes("Separate Account"), `new portfolio tagged Separate Account: ${badges.join(", ")}`);
-  await main.getByLabel("Filter funds by type").selectOption("Separate Account");
-  await p.waitForTimeout(500);
   const h3 = (await main.locator("h3").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-  check(h3.some((t) => t.startsWith("Harbor SMA")) && !h3.some((t) => /^Model Fund I( Fund)?$/.test(t)), `type filter shows only Separate Accounts: ${h3.filter((t) => /Fund I|Harbor/.test(t)).join(" / ")}`);
-  await main.getByLabel("Filter funds by type").selectOption("All");
+  check(badges.includes("Separate Account") && h3.some((t) => t.startsWith("Harbor SMA")) && !h3.some((t) => /^Model Fund I( Fund)?$/.test(t)) && (await main.getByLabel("Filter funds by type").count()) === 0, `choosing it shows only that portfolio, with its tag: ${h3.filter((t) => /Fund I|Harbor/.test(t)).join(" / ")}`);
   await p.screenshot({ path: S + "/layout_fund.png" });
   await p.waitForTimeout(22000);
   const sf = saved?.new_data?.funds?.["Harbor SMA"] ?? saved?.data?.funds?.["Harbor SMA"];

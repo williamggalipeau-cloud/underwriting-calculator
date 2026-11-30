@@ -54,7 +54,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const cp = panel.getByTestId("capital-projects");
   check(/One figure of \$400,000, not split into projects yet/.test(await cp.getByTestId("cp-single").innerText()) && (await panel.getByTestId("capex-total").count()) === 0, "an asset with no list: the single Capex Budget, shown as one figure that can be split");
   await cp.getByTestId("cp-itemize").click();
-  check((await cp.getByTestId("cp-row").count()) === 1 && (await cp.getByLabel("Project 1 budget").inputValue()) === "400000" && /\$400,000/.test(await cp.getByTestId("cp-total").innerText()), "Split into projects starts with one line for the whole budget");
+  check((await cp.getByTestId("cp-row").count()) === 1 && (await cp.getByLabel("Project 1 budget").inputValue()) === "400,000" && /\$400,000/.test(await cp.getByTestId("cp-total").innerText()), "Split into projects starts with one line for the whole budget");
   await cp.getByLabel("Project 1 name").fill("Roof replacement");
   await cp.getByLabel("Project 1 type").selectOption("Roof");
   await cp.getByLabel("Project 1 budget").fill("250000");
@@ -151,8 +151,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // ── Dashboard: the capital plan above its underwritten budget ──
   await p.goto(FX.BASE_URL);
   await p.waitForTimeout(3500);
-  await p.getByTestId("attention").getByRole("button", { name: /Show all|all \d+/i }).first().click().catch(() => {});
-  const acts = await p.getByTestId("actions-table").innerText().catch(() => "");
+  const acts = await FX.attentionText(p);
   check(/Capital plan \$38,000 above the underwritten budget \(1 unbudgeted project\)/.test(acts), "Actions Needed: the capital plan above its underwritten budget");
 
   check(errs.length === 0, `no page errors${errs.length ? ": " + errs.join(" || ") : ""}`);

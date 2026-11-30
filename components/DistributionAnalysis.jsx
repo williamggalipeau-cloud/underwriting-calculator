@@ -144,7 +144,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
     <section className="space-y-4" data-testid="distribution-analysis">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
+          <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">
             Distribution Analysis <span className="text-sm font-normal text-gray-500">· {fundName}</span>
             <FundTypeBadge type={funds[fundName]?.type} />
           </h2>
@@ -165,8 +165,8 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
               <input ref={fileRef} type="file" accept=".csv,.xlsx" className="hidden" data-testid="yardi-cash-file" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ""; }} />
             </>
           )}
-          <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(distributionXlsx(fundName, calc, pick, y, hist), { sheetName: "Distribution", title: `Baywise · ${fundName} distribution analysis` }), `${fileBase}.xlsx`)}>Excel</button>
-          <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={async () => { const { distributionPdf } = await import("@/lib/distributionPdf"); downloadBlob(await distributionPdf(fundName, calc, pick, y, hist, { type: funds[fundName]?.type }), `${fileBase}.pdf`); }}>PDF</button>
+          <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(distributionXlsx(fundName, calc, pick, y, hist), { sheetName: "Distribution", title: `Baywise · ${fundName} distribution analysis` }), `${fileBase}.xlsx`)}>Export Excel</button>
+          <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={async () => { const { distributionPdf } = await import("@/lib/distributionPdf"); downloadBlob(await distributionPdf(fundName, calc, pick, y, hist, { type: funds[fundName]?.type }), `${fileBase}.pdf`); }}>Export PDF</button>
         </div>
       </div>
 
@@ -186,9 +186,9 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
                   <td className={`${td} text-right`}><MoneyInput label={`Cash ${a.name}`} value={e.balance} placeholder={Math.round(a.projected).toString()} disabled={!canEdit} onChange={(v) => setCash(a.id, "balance", v)} /></td>
                   <td className={`${td} text-right`}>
                     {a.source === "projected" ? (
-                      <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] text-amber-800" title="The model's operating cash for the quarter">projected, no balance entered</span>
+                      <span className="rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800" title="The model's operating cash for the quarter">projected, no balance entered</span>
                     ) : (
-                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] text-emerald-800" title={e.file ? `${e.file}${e.asOf ? `, as of ${e.asOf}` : ""}` : "Entered by hand"}>{a.source === "yardi" ? "Yardi" : "entered"}</span>
+                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-800" title={e.file ? `${e.file}${e.asOf ? `, as of ${e.asOf}` : ""}` : "Entered by hand"}>{a.source === "yardi" ? "Yardi" : "entered"}</span>
                     )}
                   </td>
                   <td className={`${td} text-right`}><MoneyInput label={`Reserves ${a.name}`} value={e.reserves} placeholder="0" disabled={!canEdit} onChange={(v) => setCash(a.id, "reserves", v)} /></td>
@@ -201,14 +201,14 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
             <tr className="border-t border-gray-200 font-semibold">
               <td className={td}>Assets</td>
               <td className={`${td} text-right`}>{fmtM(calc.split.actualBalance + calc.split.projectedBalance)}</td>
-              <td className={`${td} text-right text-[10px] font-normal text-gray-500`}>{calc.split.projectedCount ? `${calc.split.projectedCount} projected` : "all actual"}</td>
+              <td className={`${td} text-right text-xs font-normal text-gray-500`}>{calc.split.projectedCount ? `${calc.split.projectedCount} projected` : "all actual"}</td>
               <td colSpan={3} />
               <td className={`${td} text-right`}>{fmtM(calc.assetsTotal)}</td>
             </tr>
           </tbody>
         </table>
         {calc.assets.some((a) => a.status !== "held") && (
-          <p className="border-t border-gray-100 px-3 py-1.5 text-[11px] text-gray-500">Not included: {calc.assets.filter((a) => a.status !== "held").map((a) => `${a.name} (${a.status})`).join(", ")}.</p>
+          <p className="border-t border-gray-100 px-3 py-1.5 text-xs text-gray-500">Not included: {calc.assets.filter((a) => a.status !== "held").map((a) => `${a.name} (${a.status})`).join(", ")}.</p>
         )}
       </div>
 
@@ -291,7 +291,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
               <tr className="border-t border-gray-100 bg-blue-50/50"><td className={td}>{quarterLabel(qEnd)} proposed</td><td className={`${td} text-right`}>{fmtM(pick.amount)}</td><td className={`${td} text-right`}>{fmtP(y.onContributed)}</td></tr>
             </tbody>
           </table>
-          <p className="px-3 py-1.5 text-[11px] text-gray-500">Recorded distributions from capital activity (type Distribution paid).</p>
+          <p className="px-3 py-1.5 text-xs text-gray-500">Recorded distributions from capital activity (type Distribution paid).</p>
         </div>
         <div className="rounded-xl border border-gray-200 p-3 text-xs" data-testid="dist-proposals">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -318,7 +318,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
               ))}
             </ul>
           )}
-          <p className="mt-2 text-[11px] text-gray-500">No approval step yet. Recording a payment adds a &quot;Distribution paid&quot; entry to the fund&apos;s capital activity; it feeds this history and doesn&apos;t change the fund model.</p>
+          <p className="mt-2 text-xs text-gray-500">No approval step yet. Recording a payment adds a &quot;Distribution paid&quot; entry to the fund&apos;s capital activity; it feeds this history and doesn&apos;t change the fund model.</p>
         </div>
       </div>
     </section>

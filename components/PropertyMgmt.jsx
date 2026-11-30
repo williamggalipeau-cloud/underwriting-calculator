@@ -48,7 +48,7 @@ function SectionDocs({ docs, upload, canEdit }) {
   const [msg, setMsg] = useState(null);
   const open = async (d) => { const f = d.doc.files?.[0]; if (f) window.open(await dealFileLink(f.path), "_blank", "noopener"); };
   return (
-    <div className="flex flex-wrap items-center gap-2 text-[11px]" data-testid="pm-docs">
+    <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="pm-docs">
       {docs.map((d) => <button key={d.id} type="button" onClick={() => open(d)} className="text-blue-700 hover:underline">{d.name}</button>)}
       {canEdit && <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-gray-700 hover:bg-gray-50 disabled:opacity-40">{busy ? "Uploading…" : "Upload PDF"}</button>}
       <input ref={ref} type="file" accept="application/pdf" className="hidden" data-testid="pm-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; setBusy(true); setMsg(null); try { await upload(f); } catch (err) { setMsg(err.message); } finally { setBusy(false); } }} />
@@ -82,14 +82,14 @@ export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, o
   return (
     <div className="space-y-4 text-gray-900" data-testid={`pm-${tab}`}>
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-lg font-bold">{T.label}</h2>{scope === "asset" && propertyManagerLabel(deal.inputs) && <p className="text-xs text-gray-700" data-testid="pm-manager">Property manager: {propertyManagerLabel(deal.inputs)} <span className="text-gray-500">(set in the asset&apos;s inputs)</span></p>}<p className="text-xs text-gray-500">{scope === "fund" ? `Every asset${scopeName ? ` in ${scopeName}` : ""}` : deal.inputs.propertyName}. Dates within 60 days appear on Home.</p></div>
+        <div><h2 className="text-[22px] leading-7 font-semibold">{T.label}</h2>{scope === "asset" && propertyManagerLabel(deal.inputs) && <p className="text-xs text-gray-700" data-testid="pm-manager">Property manager: {propertyManagerLabel(deal.inputs)} <span className="text-gray-500">(set in the asset&apos;s inputs)</span></p>}<p className="text-xs text-gray-500">{scope === "fund" ? `Every asset${scopeName ? ` in ${scopeName}` : ""}` : deal.inputs.propertyName}. Dates within 60 days appear on Home.</p></div>
         <div className="flex items-center gap-2 text-xs">
           {tab === "taxes" && <label className="flex items-center gap-1">Tax year <input aria-label="Tax year" type="number" value={year} onChange={(e) => setYear(e.target.value)} className={`${inp} w-16`} /></label>}
           <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
             {[["asset", deal.inputs.propertyName || "This asset"], ["fund", scopeName ? `All of ${scopeName}` : "All assets"]].map(([k, l]) => <button key={k} type="button" onClick={() => setScope(k)} className={`rounded-md px-2 py-1 ${scope === k ? "bg-white font-semibold shadow-sm" : "text-gray-500"}`}>{l}</button>)}
           </div>
-          <button type="button" onClick={async () => { const { pmPdf } = await import("@/lib/pmPdf"); downloadBlob(await pmPdf(tab, list, { title: scope === "fund" ? scopeName || "All assets" : deal.inputs.propertyName, summaries: list.map((d) => ({ asset: d.inputs.propertyName, text: summaryText(tab, d.inputs, year) })), todayISO }), `${tab}-${todayISO}.pdf`); }} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">PDF</button>
-          <button type="button" onClick={async () => downloadBlob(await writeXlsx(pmXlsx(tab, list, { year: tab === "taxes" ? year : null }), { sheetName: T.label.slice(0, 30) }), `${tab}-${todayISO}.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Excel</button>
+          <button type="button" onClick={async () => { const { pmPdf } = await import("@/lib/pmPdf"); downloadBlob(await pmPdf(tab, list, { title: scope === "fund" ? scopeName || "All assets" : deal.inputs.propertyName, summaries: list.map((d) => ({ asset: d.inputs.propertyName, text: summaryText(tab, d.inputs, year) })), todayISO }), `${tab}-${todayISO}.pdf`); }} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Export PDF</button>
+          <button type="button" onClick={async () => downloadBlob(await writeXlsx(pmXlsx(tab, list, { year: tab === "taxes" ? year : null }), { sheetName: T.label.slice(0, 30) }), `${tab}-${todayISO}.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Export Excel</button>
         </div>
       </div>
 
@@ -114,7 +114,7 @@ export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, o
         return (
           <section key={s.key} className="space-y-1.5" data-testid={`pm-section-${s.key}`}>
             <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">{s.label} <span className="font-normal text-gray-500">({rows.length})</span></h3>
-              {ed && <button type="button" onClick={() => setRows(s.key, (rs) => [...rs, blankRow(tab, s.key)])} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium">+ Add</button>}</div>
+              {ed && <button type="button" onClick={() => setRows(s.key, (rs) => [...rs, blankRow(tab, s.key)])} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium">Add entry</button>}</div>
             {workspaceId && scope === "asset" && <SectionDocs docs={pmDocs(allDocs, [deal.id]).filter((x) => x.section === s.key)} canEdit={canEdit} upload={async (file) => { await uploadPmDoc(workspaceId, { dealId: deal.id, section: s.key, file }, email); await reload(); }} />}
             {rows.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 p-3 text-center text-xs text-gray-500">None yet.</p> : (
               <div className="overflow-x-auto rounded-xl border border-gray-200"><table className="w-full text-xs tabular-nums">
@@ -123,7 +123,7 @@ export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, o
                   <tr key={r.id} className="border-t border-gray-100" data-testid={`pm-row-${s.key}`}>
                     {scope === "fund" && <td className="px-1.5 py-1">{d.inputs.propertyName}</td>}
                     {s.cols.map((c) => <td key={c[0]} className="px-1.5 py-1">{scope === "fund" ? (c[2] === "money" ? money(r[c[0]]) : c[2] === "date" ? usDate(r[c[0]]) : c[2] === "check" ? (r[c[0]] ? "Yes" : "") : String(r[c[0]] ?? "")) : <Cell col={c} value={r[c[0]]} disabled={!ed} onChange={(v) => setRows(s.key, (rs) => rs.map((x) => (x.id === r.id ? { ...x, [c[0]]: v } : x)))} />}</td>)}
-                    {s.key === "items" && <td className="px-1.5 py-1 whitespace-nowrap">{r.planProjectId ? <span className="text-emerald-700">In the plan ✓</span> : ed ? <button type="button" onClick={() => { const next = addToCapitalPlan(deal.inputs, r.id, { by: email || "", addRevision }); if (!next) { setPlanMsg("Create the asset's business plan first (Asset Business Plan tab)."); return; } onUpdate(deal.id, () => next); setPlanMsg(`Added to ${deal.inputs.propertyName}'s capital plan as a new plan revision.`); }} className="rounded border border-blue-300 bg-white px-1.5 py-0.5 text-[11px] text-blue-700 hover:bg-blue-50">Add to capital plan</button> : ""}</td>}
+                    {s.key === "items" && <td className="px-1.5 py-1 whitespace-nowrap">{r.planProjectId ? <span className="text-emerald-700">In the plan ✓</span> : ed ? <button type="button" onClick={() => { const next = addToCapitalPlan(deal.inputs, r.id, { by: email || "", addRevision }); if (!next) { setPlanMsg("Create the asset's business plan first (Asset Business Plan tab)."); return; } onUpdate(deal.id, () => next); setPlanMsg(`Added to ${deal.inputs.propertyName}'s capital plan as a new plan revision.`); }} className="rounded border border-blue-300 bg-white px-1.5 py-0.5 text-xs text-blue-700 hover:bg-blue-50">Add to capital plan</button> : ""}</td>}
                     {ed && <td className="px-1.5 py-1"><button type="button" aria-label="Remove row" onClick={() => { if (window.confirm("Remove this row?")) setRows(s.key, (rs) => rs.filter((x) => x.id !== r.id)); }} className="text-gray-500 hover:text-red-700">✕</button></td>}
                   </tr>
                 ))}</tbody>
@@ -154,7 +154,7 @@ function TenantInsurance({ list, scope, ed, leases, certs, todayISO, signedIn, o
         <span>{summaryLabel(sum)}</span>
         <span className="flex items-center gap-3">
           <label className="flex items-center gap-1"><input type="checkbox" aria-label="Only tenants needing attention" checked={only} onChange={(e) => setOnly(e.target.checked)} />Only tenants needing attention</label>
-          <button type="button" onClick={async () => downloadBlob(await writeXlsx(tenantInsuranceSheet(list, { leases, certs, asOf: todayISO }), { sheetName: "Tenant insurance" }), `tenant-insurance-${todayISO}.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 font-medium">Excel</button>
+          <button type="button" onClick={async () => downloadBlob(await writeXlsx(tenantInsuranceSheet(list, { leases, certs, asOf: todayISO }), { sheetName: "Tenant insurance" }), `tenant-insurance-${todayISO}.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 font-medium">Export Excel</button>
         </span>
       </div>
       {!signedIn && <p className="text-xs text-gray-500" data-testid="ti-signed-out">Leases and certificates are your firm&apos;s documents: sign in to check each tenant against them. Until then every tenant shows as having no lease on file.</p>}
@@ -187,7 +187,7 @@ function TenantInsurance({ list, scope, ed, leases, certs, todayISO, signedIn, o
           ))}</tbody>
         </table></div>
       )}
-      <p className="text-[11px] text-gray-500">A tenant&apos;s certificate is uploaded below (Insurance certificates) and linked to its lease. Expiry dates are on Home&apos;s Upcoming Events; missing proof and shortfalls are in Actions Needed.</p>
+      <p className="text-xs text-gray-500">A tenant&apos;s certificate is uploaded below (Insurance certificates) and linked to its lease. Expiry dates are on Home&apos;s Upcoming Events; missing proof and shortfalls are in Actions Needed.</p>
     </section>
   );
 }

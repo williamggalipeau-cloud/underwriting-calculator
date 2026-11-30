@@ -53,7 +53,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.saveLoadUpgrade(p);
 
   // With unsaved changes, moving to another tab asks; the test saves and continues.
-  const go = async (tab) => { await FX.openTab(p, tab); await p.waitForTimeout(400); const dlg = p.getByTestId("leave-dialog"); if (await dlg.count()) { await dlg.getByRole("button", { name: "Save and continue" }).click(); await p.waitForTimeout(1200); } };
+  const go = async (tab) => { await FX.openTab(p, tab); await p.waitForTimeout(400); const dlg = p.getByTestId("leave-dialog"); if (await dlg.count()) { await dlg.getByRole("button", { name: "Save and leave" }).click(); await p.waitForTimeout(1200); } };
 
   // Portfolio Debt: break-even occupancy next to DSCR, the lib's figure.
   await FX.openTab(p, "Portfolio Debt");

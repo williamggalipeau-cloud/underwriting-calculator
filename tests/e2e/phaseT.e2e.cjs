@@ -58,7 +58,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(600);
   const tax = p.getByTestId("pm-taxes");
   const bills = p.getByTestId("pm-section-bills");
-  await bills.getByRole("button", { name: "+ Add" }).click();
+  await bills.getByRole("button", { name: "Add entry" }).click();
   const br = p.getByTestId("pm-row-bills").first();
   await br.getByLabel("Parcel").fill("001-234-56");
   await br.getByLabel("Tax year").fill(String(new Date().getFullYear()));
@@ -68,7 +68,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(400);
   check(/billed \$31,000 · paid \$0 · unpaid \$31,000/.test(await p.getByTestId("pm-summary").innerText()), "tax summary: billed, paid, unpaid");
   check(/Property tax 2nd half due \$31,000/.test(await p.getByTestId("pm-dates").innerText()), "the bill is on the tab's coming-up list");
-  await p.getByTestId("pm-section-appeals").getByRole("button", { name: "+ Add" }).click();
+  await p.getByTestId("pm-section-appeals").getByRole("button", { name: "Add entry" }).click();
   const ar = p.getByTestId("pm-row-appeals").first();
   await ar.getByLabel("Outcome").selectOption("Won");
   await ar.getByLabel("Savings ($)").fill("4500");
@@ -78,13 +78,13 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // ── Insurance ──
   await FX.openTab(p, "Insurance");
   await p.waitForTimeout(600);
-  await p.getByTestId("pm-section-policies").getByRole("button", { name: "+ Add" }).click();
+  await p.getByTestId("pm-section-policies").getByRole("button", { name: "Add entry" }).click();
   const pr = p.getByTestId("pm-row-policies").first();
   await pr.getByLabel("Carrier").fill("Example Mutual");
   await pr.getByLabel("Limit ($)").fill("15000000");
   await pr.getByLabel("Annual premium ($)").fill("42000");
   await pr.getByLabel("Renews").fill(plus(400));
-  await p.getByTestId("pm-section-claims").getByRole("button", { name: "+ Add" }).click();
+  await p.getByTestId("pm-section-claims").getByRole("button", { name: "Add entry" }).click();
   await p.getByTestId("pm-row-claims").first().getByLabel("Claimed ($)").fill("12000");
   await p.waitForTimeout(300);
   check(/1 policy · premium \$42,000\/yr · property limit \$15,000,000 · 1 open claim/.test(await p.getByTestId("pm-summary").innerText()), "insurance summary");
@@ -92,7 +92,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // ── Condition ──
   await FX.openTab(p, "Property Condition");
   await p.waitForTimeout(600);
-  await p.getByTestId("pm-section-items").getByRole("button", { name: "+ Add" }).click();
+  await p.getByTestId("pm-section-items").getByRole("button", { name: "Add entry" }).click();
   const ir = p.getByTestId("pm-row-items").first();
   await ir.getByLabel("System").selectOption("Fire / life safety");
   await ir.getByLabel("Finding", { exact: true }).fill("Sprinkler heads corroded");
@@ -106,7 +106,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await sec.getByTestId("pm-file").setInputFiles({ name: "PCA 2026.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 fictional") });
   await p.waitForTimeout(1500);
   check(docs.length === 1 && docs[0].title === "[pm:items] PCA 2026.pdf" && docs[0].doc_type === "other" && docs[0].deal_id === "sample-deal-1" && /PCA 2026\.pdf/.test(await sec.getByTestId("pm-docs").innerText()), "a PCA uploaded to the findings section");
-  const [pdf] = await Promise.all([p.waitForEvent("download"), p.getByTestId("pm-condition").getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [pdf] = await Promise.all([p.waitForEvent("download"), p.getByTestId("pm-condition").getByRole("button", { name: "Export PDF", exact: true }).click()]);
   check(/^condition-.*\.pdf$/.test(pdf.suggestedFilename()), "the tab as a PDF");
 
   // ── Contracts: whole-fund view ──
@@ -122,9 +122,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // ── Home ──
   await p.getByRole("button", { name: "Home", exact: true }).click();
   await p.waitForTimeout(800);
-  const more = p.getByTestId("attention").getByRole("button", { name: /^Show all/ });
-  if (await more.count()) await more.click();
-  const att = await p.getByTestId("attention").innerText();
+  const att = await FX.attentionText(p); // 1.2.0: both lists, every row; the Due now list is left open
   check(/Repair/.test((await p.getByTestId("attention").getByTestId("action-row").first().innerText())), "an immediate repair leads the attention list");
   const rowAsset = async (re) => p.getByTestId("attention").getByTestId("action-row").filter({ hasText: re }).first().getByTestId("cell-asset").innerText().catch(() => "");
   check((await rowAsset(/Property tax 2nd half due \$31,000/)) === "Airport Flex Park" && (await rowAsset(/Landscaping contract: notice deadline \(auto-renews\), Example Landscaping/)) === "Route 9 Small Bay" && /Immediate repair open: Fire \/ life safety/.test(att), "Home: tax bill, contract notice and immediate repair on the attention list");

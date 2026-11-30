@@ -62,10 +62,10 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(300);
   const r1 = await p.getByTestId("refi-result").innerText();
   check(r0 !== r1 && /LTV binds/.test(r1), "refinance planner reacts (LTV binds at 50%)");
-  const [dl] = await Promise.all([p.waitForEvent("download"), fdv.getByRole("button", { name: "Excel", exact: true }).click()]);
+  const [dl] = await Promise.all([p.waitForEvent("download"), fdv.getByRole("button", { name: "Export Excel", exact: true }).click()]);
   check(/fund-debt-.*\.xlsx$/.test(dl.suggestedFilename()), "Excel export");
   // ── Part 2: certificates and PDFs ──
-  const [dp] = await Promise.all([p.waitForEvent("download"), fdv.getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [dp] = await Promise.all([p.waitForEvent("download"), fdv.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   check(/fund-debt-.*\.pdf$/.test(dp.suggestedFilename()), "Portfolio Debt PDF");
   const certs = p.getByTestId("debt-certs");
   const lastQ = await certs.getByLabel("Certificate quarter").inputValue();
@@ -89,6 +89,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(800);
   await FX.openArea(p, "Portfolio Debt");
   check((await p.getByRole("group", { name: "Portfolio Management" }).getByRole("button", { name: /^Portfolio Debt/ }).count()) === 1, "Functions: Portfolio Management links to Portfolio Debt (the Workflows lanes were removed, 11/24)");
+  await FX.openActions(p, "due");
   check(/Ridgeway Trade Center/.test(await p.getByTestId("attention").getByTestId("action-row").filter({ hasText: /Covenant breach: DSCR [\d.]+x < 9\.00x/ }).getByTestId("cell-asset").innerText().catch(() => "")), "Home: the covenant breach is on the attention list");
   await p.screenshot({ path: `${S}/fund-debt.png` });
   check(errs.length === 0, `no page errors${errs.length ? ": " + errs.slice(0, 2).join(" / ") : ""}`);

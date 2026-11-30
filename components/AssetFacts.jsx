@@ -11,7 +11,7 @@ import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 
 const box = "w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500";
-const lab = "text-xs font-medium text-gray-500 uppercase tracking-wide";
+const lab = "text-xs font-medium text-gray-500";
 
 function FactField({ section, def, value, onSet }) {
   const [key, label, type, opt = {}] = def;
@@ -27,7 +27,7 @@ function FactField({ section, def, value, onSet }) {
       ) : (
         <input {...common} type={type === "date" ? "date" : type === "text" ? "text" : "number"} step={type === "number" ? "any" : type === "text" || type === "date" ? undefined : 1} value={value ?? ""} onChange={(e) => onSet(section, key, e.target.value)} />
       )}
-      {opt.hint && <p className="text-[11px] text-gray-400" data-testid={`${id}-hint`}>{opt.hint}</p>}
+      {opt.hint && <p className="text-xs text-gray-400" data-testid={`${id}-hint`}>{opt.hint}</p>}
     </div>
   );
 }
@@ -36,7 +36,7 @@ function Calc({ label, value, note, tone = "", testId }) {
     <div className="flex flex-col gap-1" data-testid={testId}>
       <span className={lab}>{label}</span>
       <div className={`rounded-lg border border-dashed border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm font-semibold ${tone}`}>{value ?? "—"}</div>
-      {note && <p className="text-[11px] text-gray-400">{note}</p>}
+      {note && <p className="text-xs text-gray-400">{note}</p>}
     </div>
   );
 }
@@ -76,15 +76,15 @@ function FactDocuments({ inputs, onChange, docCtx }) {
           const pending = rows.filter((r) => r.now == null || r.differs);
           return (
             <li key={d.id} data-testid="fact-doc">
-              <span className="mr-2 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-gray-700">{factDocLabel(d.kind)}</span>
+              <span className="mr-2 rounded bg-white px-1.5 py-0.5 text-xs font-semibold text-gray-700">{factDocLabel(d.kind)}</span>
               <button type="button" onClick={() => openFile(d)} className="text-blue-700 hover:underline">{d.name}</button>
-              {rows.length > 0 ? <button type="button" onClick={() => setOpen(open === d.id ? null : d.id)} className="ml-2 rounded border border-gray-300 bg-white px-1.5 text-[10px]" data-testid="fact-doc-facts">{open === d.id ? "Hide facts" : `Facts (${rows.length})`}</button> : <span className="ml-2 text-gray-500">not read yet</span>}
+              {rows.length > 0 ? <button type="button" onClick={() => setOpen(open === d.id ? null : d.id)} className="ml-2 rounded border border-gray-300 bg-white px-1.5 text-xs" data-testid="fact-doc-facts">{open === d.id ? "Hide facts" : `Facts (${rows.length})`}</button> : <span className="ml-2 text-gray-500">not read yet</span>}
               {open === d.id && (
                 <div className="mt-1 rounded border border-gray-200 bg-white p-2" data-testid="fact-doc-panel">
                   <table className="w-full"><thead className="text-gray-500"><tr><th className="text-left font-medium">Fact</th><th className="text-left font-medium">The document says</th><th className="text-left font-medium">The asset has</th></tr></thead>
-                    <tbody>{rows.map((r) => <tr key={r.key} className={`align-top ${r.differs ? "bg-amber-50" : ""}`} data-testid="fact-doc-row"><td className="pr-2 text-gray-600">{r.label}</td><td className="pr-2">{r.text}{r.quote && <span className="block text-[10px] italic text-gray-500">&quot;{r.quote}&quot;</span>}</td><td>{r.nowText || "—"}</td></tr>)}</tbody></table>
+                    <tbody>{rows.map((r) => <tr key={r.key} className={`align-top ${r.differs ? "bg-amber-50" : ""}`} data-testid="fact-doc-row"><td className="pr-2 text-gray-600">{r.label}</td><td className="pr-2">{r.text}{r.quote && <span className="block text-xs italic text-gray-500">&quot;{r.quote}&quot;</span>}</td><td>{r.nowText || "—"}</td></tr>)}</tbody></table>
                   {canEdit && (pending.length > 0
-                    ? <button type="button" onClick={() => onChange(applyFactDoc(inputs, d.doc.abstract))} className="mt-1 rounded border border-blue-600 bg-blue-600 px-2 py-0.5 text-[11px] font-medium text-white" data-testid="fact-doc-apply">Apply {pending.length} fact{pending.length === 1 ? "" : "s"} to this asset</button>
+                    ? <button type="button" onClick={() => onChange(applyFactDoc(inputs, d.doc.abstract))} className="mt-1 rounded border border-blue-600 bg-blue-600 px-2 py-0.5 text-xs font-medium text-white" data-testid="fact-doc-apply">Apply {pending.length} fact{pending.length === 1 ? "" : "s"} to this asset</button>
                     : <p className="mt-1 text-emerald-700" data-testid="fact-doc-agrees">The asset already holds every fact in this document.</p>)}
                 </div>
               )}
@@ -136,7 +136,7 @@ export default function AssetFacts({ inputs, onChange, SectionHeader, docCtx = n
       <div data-testid="asset-building">
         <SectionHeader title="Building" subtitle="Industrial characteristics. Type them in or import a file; dashed boxes are calculated." />
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-          <button type="button" onClick={template} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50" data-testid="facts-template">Download as Excel</button>
+          <button type="button" onClick={template} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50" data-testid="facts-template">Export Excel</button>
           <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50" data-testid="facts-import">Import a file</button>
           <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" data-testid="facts-file" onChange={onFile} />
           <span className="text-gray-500">One row per asset; the first column is the asset&apos;s name ({FACT_COLUMNS.length - 1} columns). Blank cells change nothing.</span>

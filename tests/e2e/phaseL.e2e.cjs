@@ -97,7 +97,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const bpEl = main.getByTestId("business-plan");
   await bpEl.getByRole("button", { name: "Create business plan (revision 1)" }).click();
   await p.waitForTimeout(800);
-  const [pdf] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), bpEl.getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [pdf] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), bpEl.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const pdfPath = S + "/l_full_plan.pdf";
   await pdf.saveAs(pdfPath);
   const { execFileSync } = require("child_process");
@@ -224,7 +224,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const need1 = await rk.getByTestId("ti-row").filter({ hasText: "Route 9 Small Bay" }).getByTestId("ti-cell").filter({ hasText: /\d/ }).first().innerText();
   check(need1 !== need0, `cut 50% lowers that quarter's need (${need0} → ${need1})`);
   check((await rk.getByTestId("env-row").count()) === 0 && !/RECs without/.test(await rk.innerText()), "no environmental section or flags in the risk report (removed in 1.1.5)");
-  const [rpdf] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), rk.getByRole("button", { name: "PDF", exact: true }).first().click()]);
+  const [rpdf] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), rk.getByRole("button", { name: "Export PDF", exact: true }).first().click()]);
   const rPath = S + "/l_risk.pdf"; await rpdf.saveAs(rPath);
   const rTxt = execFileSync("pdftotext", ["-layout", rPath, "-"]).toString();
   check(/Risk report/.test(rTxt) && /INTERNAL - not for distribution/.test(rTxt) && /Cascade Commercial Bank/.test(rTxt) && !/Environmental/.test(rTxt) && /Risk indicator/.test(rTxt) && !/\bKRI\b/.test(rTxt), "risk PDF: internal, lenders, KRI Trending; no environmental section (1.1.5)");

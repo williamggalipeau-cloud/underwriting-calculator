@@ -111,7 +111,7 @@ const docs = []; // the documents store (1.1.29: the Dashboard reads it for tena
   // ── Exports ──
   const [dx] = await Promise.all([p.waitForEvent("download"), bm.getByRole("button", { name: "Excel" }).click()]);
   check(/^benchmarking-.*\.xlsx$/.test(dx.suggestedFilename()), "Excel");
-  const [dp] = await Promise.all([p.waitForEvent("download"), bm.getByRole("button", { name: "PDF", exact: true }).click()]);
+  const [dp] = await Promise.all([p.waitForEvent("download"), bm.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const pdfPath = `${S}/benchmarking.pdf`; await dp.saveAs(pdfPath);
   const txt = require("child_process").execFileSync("pdftotext", ["-layout", pdfPath, "-"]).toString();
   check(/Benchmarking: Model Fund I/.test(txt) && /licensed data/.test(txt) && /Public market equivalent/.test(txt) && /Sources/.test(txt), "PDF: internal, licensed, PME and sources");

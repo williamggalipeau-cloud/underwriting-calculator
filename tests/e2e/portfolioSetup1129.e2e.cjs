@@ -154,9 +154,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await dlg.getByRole("button", { name: "Cancel" }).click();
 
   // ── Portfolio Summary shows the investor, the target and the agreement ──
-  await FX.openTab(p, /^Portfolio Summary/);
+  await FX.openTab(p, /^Portfolio Summary/, { portfolio: "Harbor Venture" }); // 1.2.0: the one picker is at the top; the screen asks which portfolio
   await p.waitForTimeout(1200);
-  await p.getByTestId("fund-summary").getByLabel("Fund").selectOption("Harbor Venture");
+  if ((await p.getByTestId("working-on").inputValue()) !== "Harbor Venture") await p.getByTestId("working-on").selectOption("Harbor Venture");
   await p.waitForTimeout(600);
   const inv = await p.getByTestId("fs-investor").innerText();
   check(/Example Pension Fund/.test(inv) && /Pension fund/.test(inv) && /14% IRR/.test(inv) && /3\/31\/2031/.test(inv) && /3 \(1 measured, 2 for reference\)/.test(inv), "Portfolio Summary: the capital partner, target return, dates and restrictions");

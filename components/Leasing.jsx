@@ -28,15 +28,15 @@ function Docs({ docs, types, ctx, compact = false }) {
   const open = async (d) => { const f = d.doc.files?.[0]; if (f) window.open(await dealFileLink(f.path), "_blank", "noopener"); };
   return (
     <div className={compact ? "min-w-[9rem]" : "flex flex-wrap items-center gap-2"} data-testid="leasing-docs">
-      {docs.map((d) => <button key={d.id} type="button" onClick={() => open(d)} className="block text-left text-[11px] text-blue-700 hover:underline">{d.typeLabel}: {d.name}</button>)}
+      {docs.map((d) => <button key={d.id} type="button" onClick={() => open(d)} className="block text-left text-xs text-blue-700 hover:underline">{d.typeLabel}: {d.name}</button>)}
       {ctx.canEdit && (
         <span className="flex items-center gap-1">
-          <select aria-label="Leasing document type" value={type} onChange={(e) => setType(e.target.value)} className="rounded border border-gray-200 px-1 py-0.5 text-[11px]">{types.map((k) => <option key={k} value={k}>{leasingTypeLabel(k)}</option>)}</select>
-          <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-[11px] text-gray-700 hover:bg-gray-50 disabled:opacity-40">{busy ? "…" : "Upload"}</button>
+          <select aria-label="Leasing document type" value={type} onChange={(e) => setType(e.target.value)} className="rounded border border-gray-200 px-1 py-0.5 text-xs">{types.map((k) => <option key={k} value={k}>{leasingTypeLabel(k)}</option>)}</select>
+          <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="rounded border border-gray-300 bg-white px-1.5 py-0.5 text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-40">{busy ? "…" : "Upload"}</button>
           <input ref={ref} type="file" accept="application/pdf" className="hidden" data-testid="leasing-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; setBusy(true); setMsg(null); try { await ctx.upload(type, f); } catch (err) { setMsg(err.message); } finally { setBusy(false); } }} />
         </span>
       )}
-      {msg && <span className="text-[11px] text-red-700">{msg}</span>}
+      {msg && <span className="text-xs text-red-700">{msg}</span>}
     </div>
   );
 }
@@ -103,13 +103,13 @@ export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, o
   return (
     <div className="space-y-5 text-gray-900" data-testid="leasing">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-lg font-bold">Active Leasing</h2><p className="text-xs text-gray-500">Leasing prospects and renewals by unit against the business plan, and rent comps for {inputs.propertyName}.</p></div>
+        <div><h2 className="text-[22px] leading-7 font-semibold">Active Leasing</h2><p className="text-xs text-gray-500">Leasing prospects and renewals by unit against the business plan, and rent comps for {inputs.propertyName}.</p></div>
         <div className="flex items-center gap-2 text-xs">
           <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
             {[["asset", inputs.propertyName || "This asset"], ["fund", scopeName ? `All of ${scopeName}` : "All assets"]].map(([k, l]) => <button key={k} type="button" onClick={() => setScope(k)} className={`rounded-md px-2 py-1 ${scope === k ? "bg-white font-semibold shadow-sm" : "text-gray-500"}`}>{l}</button>)}
           </div>
-          <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white`}>PDF</button>
-          <button type="button" onClick={exportX} className={`${btn} border-gray-300 bg-white`}>Excel</button>
+          <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white`}>Export PDF</button>
+          <button type="button" onClick={exportX} className={`${btn} border-gray-300 bg-white`}>Export Excel</button>
         </div>
       </div>
 
@@ -129,8 +129,8 @@ export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, o
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {PROSPECT_STAGES.map(([k, l]) => <span key={k} className={`rounded px-1.5 py-0.5 ${STAGE_CLS[k]}`}>{l} {totals[k].count}</span>)}
             <label className="text-gray-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show signed and lost</label>
-            {canEdit && scope === "asset" && <button type="button" onClick={() => edit((l) => ({ ...l, prospects: [...l.prospects, makeProspect({ unitId: units.find((u) => u.leaseStatus !== "occupied")?.id ?? units[0]?.id ?? "" })] }))} className={`${btn} border-blue-600 bg-blue-600 text-white`}>+ Prospect</button>}
-            {canEdit && scope === "asset" && <button type="button" onClick={() => { const u = units.filter((z) => z.leaseStatus === "occupied" && z.leaseEnd).sort((a, b) => (a.leaseEnd < b.leaseEnd ? -1 : 1))[0]; edit((l) => ({ ...l, prospects: [...l.prospects, makeProspect({ kind: "renewal", unitId: u?.id ?? "", tenant: u?.tenantName ?? "", sf: u?.squareFeet ?? null, source: "Existing tenant" })] })); }} className={`${btn} border-gray-300 bg-white`}>+ Renewal</button>}
+            {canEdit && scope === "asset" && <button type="button" onClick={() => edit((l) => ({ ...l, prospects: [...l.prospects, makeProspect({ unitId: units.find((u) => u.leaseStatus !== "occupied")?.id ?? units[0]?.id ?? "" })] }))} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Add prospect</button>}
+            {canEdit && scope === "asset" && <button type="button" onClick={() => { const u = units.filter((z) => z.leaseStatus === "occupied" && z.leaseEnd).sort((a, b) => (a.leaseEnd < b.leaseEnd ? -1 : 1))[0]; edit((l) => ({ ...l, prospects: [...l.prospects, makeProspect({ kind: "renewal", unitId: u?.id ?? "", tenant: u?.tenantName ?? "", sf: u?.squareFeet ?? null, source: "Existing tenant" })] })); }} className={`${btn} border-gray-300 bg-white`}>Add renewal</button>}
           </div>
         </div>
         {creditMsg && <p role="status" data-testid="credit-msg" className={`rounded-lg border px-3 py-1.5 text-xs ${creditMsg.kind === "err" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{creditMsg.text}</p>}
@@ -163,22 +163,22 @@ export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, o
                     ))}
                     <td className="px-1.5 py-1 font-semibold" data-testid="prospect-ner">{psf(ner)}</td>
                     <td className="px-1.5 py-1"><input aria-label="Expected start" type="date" value={p.expectedStart} disabled={!ed} onChange={(e) => set({ expectedStart: e.target.value })} className={inp} /></td>
-                    <td className="px-1.5 py-1" data-testid="prospect-vs-plan">{v ? <span className={v.rentVsPct != null && v.rentVsPct < 0 ? "text-red-700" : "text-emerald-700"}>{pct(v.rentVsPct)}<span className="block text-[10px] text-gray-500">plan {psf(v.targetRentPSF)}</span></span> : <span className="text-gray-500">no plan</span>}</td>
-                    <td className="px-1.5 py-1">{v?.downtime != null ? <span className={v.downtimeVs > 0 ? "text-red-700" : "text-emerald-700"}>{v.downtime} mo{v.targetDowntime != null ? <span className="block text-[10px] text-gray-500">plan {v.targetDowntime} mo</span> : null}</span> : "—"}</td>
+                    <td className="px-1.5 py-1" data-testid="prospect-vs-plan">{v ? <span className={v.rentVsPct != null && v.rentVsPct < 0 ? "text-red-700" : "text-emerald-700"}>{pct(v.rentVsPct)}<span className="block text-xs text-gray-500">plan {psf(v.targetRentPSF)}</span></span> : <span className="text-gray-500">no plan</span>}</td>
+                    <td className="px-1.5 py-1">{v?.downtime != null ? <span className={v.downtimeVs > 0 ? "text-red-700" : "text-emerald-700"}>{v.downtime} mo{v.targetDowntime != null ? <span className="block text-xs text-gray-500">plan {v.targetDowntime} mo</span> : null}</span> : "—"}</td>
                     <td className="px-1.5 py-1"><input aria-label="Next step" value={p.nextStep} disabled={!ed} onChange={(e) => set({ nextStep: e.target.value })} className={`${inp} w-28`} /><input aria-label="Next date" type="date" value={p.nextDate} disabled={!ed} onChange={(e) => set({ nextDate: e.target.value })} className={`${inp} mt-0.5 block`} /></td>
                     <td className="px-1.5 py-1" data-testid="prospect-credit">
                       {screeningComplete(p.screening) ? (
                         <button type="button" onClick={() => setScreenFor(screenFor === p.id ? null : p.id)} className="text-left">
-                          <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${p.screening.source === "own" ? (p.screening.rating === "weak" ? "bg-red-100 text-red-800" : "bg-emerald-50 text-emerald-800") : p.screening.result === "declined" ? "bg-red-100 text-red-800" : p.screening.result === "conditions" ? "bg-amber-100 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>{p.screening.source === "own" ? `Own: ${OWN_RATINGS.find(([k]) => k === p.screening.rating)?.[1]}` : RESULTS.find(([k]) => k === p.screening.result)?.[1]}</span>
-                          <span className="block text-[10px] text-gray-500">{p.screening.source === "own" ? "Own assessment" : `${p.screening.provider} · ${p.screening.reportDate}`}{p.screening.score != null && p.screening.score !== "" ? ` · ${p.screening.score}` : ""}</span>
+                          <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${p.screening.source === "own" ? (p.screening.rating === "weak" ? "bg-red-100 text-red-800" : "bg-emerald-50 text-emerald-800") : p.screening.result === "declined" ? "bg-red-100 text-red-800" : p.screening.result === "conditions" ? "bg-amber-100 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>{p.screening.source === "own" ? `Own: ${OWN_RATINGS.find(([k]) => k === p.screening.rating)?.[1]}` : RESULTS.find(([k]) => k === p.screening.result)?.[1]}</span>
+                          <span className="block text-xs text-gray-500">{p.screening.source === "own" ? "Own assessment" : `${p.screening.provider} · ${p.screening.reportDate}`}{p.screening.score != null && p.screening.score !== "" ? ` · ${p.screening.score}` : ""}</span>
                         </button>
-                      ) : canEdit && scope === "asset" ? <button type="button" onClick={() => setScreenFor(screenFor === p.id ? null : p.id)} className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">Add screening</button> : <span className="text-amber-700">None yet</span>}
+                      ) : canEdit && scope === "asset" ? <button type="button" onClick={() => setScreenFor(screenFor === p.id ? null : p.id)} className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800">Add screening</button> : <span className="text-amber-700">None yet</span>}
                     </td>
                     {workspaceId && <td className="px-1.5 py-1"><Docs compact docs={lDocs.filter((d) => d.target === p.id)} types={PROSPECT_DOC_TYPES} ctx={ctxFor(x.dealId, p.id)} /></td>}
                   </tr>
                   {screenFor === p.id && (
                     <tr data-testid="prospect-screening-row"><td colSpan={30} className="px-1.5 pb-2">
-                      <p className="mb-1 text-[11px] font-semibold text-gray-700">Credit screening: {p.tenant || "prospect"} <span className="font-normal text-gray-500">(required before Signed; copied to the tenant when the lease is signed)</span></p>
+                      <p className="mb-1 text-xs font-semibold text-gray-700">Credit screening: {p.tenant || "prospect"} <span className="font-normal text-gray-500">(required before Signed; copied to the tenant when the lease is signed)</span></p>
                       <CreditForm value={p.screening ?? null} canEdit={canEdit && p.stage !== "signed"} onCancel={() => setScreenFor(null)} onSave={(sc) => { set({ screening: { ...sc, by: email ?? "", at: new Date().toISOString() } }); setScreenFor(null); setCreditMsg({ kind: "ok", text: `Credit screening saved for ${p.tenant || "the prospect"}.` }); }} />
                     </td></tr>
                   )}
@@ -188,7 +188,7 @@ export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, o
             </table>
           </div>
         )}
-        <p className="text-[11px] text-gray-500">Net effective rent = rent over the term (with escalations) less free rent and TI, per year. Plan = the latest business plan revision&apos;s leasing row for the unit; downtime runs from the lease end (or today, when vacant) to the expected start.{scope === "fund" ? " Edit prospects on each asset's own view." : ""}</p>
+        <p className="text-xs text-gray-500">Net effective rent = rent over the term (with escalations) less free rent and TI, per year. Plan = the latest business plan revision&apos;s leasing row for the unit; downtime runs from the lease end (or today, when vacant) to the expected start.{scope === "fund" ? " Edit prospects on each asset's own view." : ""}</p>
       </section>
 
       {/* ── Rent Comps ── */}
@@ -198,7 +198,7 @@ export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, o
             <h3 className="text-sm font-semibold">Rent Comps</h3>
             {canEdit && (
               <div className="flex items-center gap-2 text-xs">
-                <button type="button" onClick={() => edit((l) => ({ ...l, comps: [...l.comps, makeRentComp()] }))} className={`${btn} border-gray-300 bg-white`}>+ Comp</button>
+                <button type="button" onClick={() => edit((l) => ({ ...l, comps: [...l.comps, makeRentComp()] }))} className={`${btn} border-gray-300 bg-white`}>Add comp</button>
                 <label className={`${btn} cursor-pointer border-gray-300 bg-white`}>Upload CoStar / spreadsheet<input type="file" accept=".xlsx,.xls,.csv" className="hidden" data-testid="rent-comp-file" onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ""; if (fl) upload(fl); }} /></label>
               </div>
             )}
@@ -213,11 +213,11 @@ export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, o
           {msg && <p role="status" className="text-xs text-gray-600" data-testid="leasing-msg">{msg}</p>}
           {workspaceId && <Docs docs={lDocs.filter((d) => d.target === "comps" && d.dealId === deal.id)} types={COMPS_DOC_TYPES} ctx={ctxFor(deal.id, "comps")} />}
           <div className="flex flex-wrap items-end gap-2 text-xs">
-            <label className="flex flex-col"><span className="text-[10px] text-gray-500">Signed on or after</span><input aria-label="Comps since" type="date" value={f.since} onChange={(e) => setF({ ...f, since: e.target.value })} className={inp} /></label>
-            <label className="flex flex-col"><span className="text-[10px] text-gray-500">Min SF</span><input aria-label="Min SF" type="number" value={f.minSF} onChange={(e) => setF({ ...f, minSF: e.target.value })} className={`${inp} w-20`} /></label>
-            <label className="flex flex-col"><span className="text-[10px] text-gray-500">Max SF</span><input aria-label="Max SF" type="number" value={f.maxSF} onChange={(e) => setF({ ...f, maxSF: e.target.value })} className={`${inp} w-20`} /></label>
-            <label className="flex flex-col"><span className="text-[10px] text-gray-500">Submarket</span><input aria-label="Submarket filter" value={f.submarket} onChange={(e) => setF({ ...f, submarket: e.target.value })} className={`${inp} w-28`} /></label>
-            <label className="flex flex-col"><span className="text-[10px] text-gray-500">Lease type</span><input aria-label="Lease type filter" value={f.leaseType} onChange={(e) => setF({ ...f, leaseType: e.target.value })} className={`${inp} w-24`} /></label>
+            <label className="flex flex-col"><span className="text-xs text-gray-500">Signed on or after</span><input aria-label="Comps since" type="date" value={f.since} onChange={(e) => setF({ ...f, since: e.target.value })} className={inp} /></label>
+            <label className="flex flex-col"><span className="text-xs text-gray-500">Min SF</span><input aria-label="Min SF" type="number" value={f.minSF} onChange={(e) => setF({ ...f, minSF: e.target.value })} className={`${inp} w-20`} /></label>
+            <label className="flex flex-col"><span className="text-xs text-gray-500">Max SF</span><input aria-label="Max SF" type="number" value={f.maxSF} onChange={(e) => setF({ ...f, maxSF: e.target.value })} className={`${inp} w-20`} /></label>
+            <label className="flex flex-col"><span className="text-xs text-gray-500">Submarket</span><input aria-label="Submarket filter" value={f.submarket} onChange={(e) => setF({ ...f, submarket: e.target.value })} className={`${inp} w-28`} /></label>
+            <label className="flex flex-col"><span className="text-xs text-gray-500">Lease type</span><input aria-label="Lease type filter" value={f.leaseType} onChange={(e) => setF({ ...f, leaseType: e.target.value })} className={`${inp} w-24`} /></label>
             <span className="ml-auto text-gray-500">{comps.length} of {L.comps.length} comps</span>
           </div>
           {stats && (

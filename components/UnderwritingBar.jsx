@@ -37,7 +37,7 @@ export default function UnderwritingBar({ row, cards = [], activeDealId, funds =
         ))}
         {canEdit && active.fund !== "" && free.length > 0 && (
           <label className="rounded-lg border border-dashed border-blue-300 px-2.5 py-1.5 text-blue-700">
-            <b className="block">+ Another portfolio</b>
+            <b className="block">Add another portfolio</b>
             <select aria-label="Underwrite in another portfolio" data-testid="uw-add" value="" onChange={(e) => e.target.value && onModelIn(e.target.value)} className="mt-0.5 rounded border border-blue-200 bg-white px-1 py-0.5 text-gray-800">
               <option value="">Choose…</option>
               {free.map((f) => <option key={f.name} value={f.name}>{f.label}</option>)}

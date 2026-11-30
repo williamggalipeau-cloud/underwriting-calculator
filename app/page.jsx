@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { underwrite } from "@/lib/calculations";
 import { generateTestScenario, REMOVED_TEST_ASSETS, TEST_ACQUISITION_DATES, TEST_PREVIOUS_HOLDS } from "@/lib/testScenario";
 import DealInputsPanel from "@/components/DealInputs";
@@ -12,6 +12,8 @@ import PipelineDealPicker from "@/components/PipelineDealPicker";
 import TenantCreditTab from "@/components/TenantCreditTab";
 import { screenerOptions, screenerState, selectedRow } from "@/lib/screenerPicker";
 import HomeView, { SetupMaintenance } from "@/components/Home";
+import Manual from "@/components/Manual";
+import { ONE_PORTFOLIO_TABS } from "@/lib/tabs";
 import AcquisitionDocs from "@/components/AcquisitionDocs";
 import { samplePipelineDeals } from "@/lib/samplePipeline";
 import { markDone } from "@/lib/home";
@@ -25,7 +27,7 @@ import { addSamplePlans, samplePlanFor } from "@/lib/samplePlans";
 import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { addSampleCredit, mergeCreditUpdate } from "@/lib/sampleCredit";
-import { DEFAULT_INPUTS } from "@/lib/defaultInputs";
+import { DEFAULT_INPUTS, NEW_ASSET_BLANK } from "@/lib/defaultInputs";
 import { buildSampleFund, sampleEntities, samplePropertyManager } from "@/lib/sampleFund";
 import { withSampleLeaseSteps } from "@/lib/sampleLeaseSteps";
 import { withSampleResearch, withSampleResearchExtra } from "@/lib/sampleResearch";
@@ -148,7 +150,6 @@ const safeHold = (inp) => {
   return h === inp.holdPeriodYears ? inp : { ...inp, holdPeriodYears: h };
 };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const MANUAL_URL = "https://github.com/williamggalipeau-cloud/underwriting-calculator/blob/main/docs/USER_MANUAL.md";
 
 // Brings a saved deal up to date: fills settings added since it was saved
 // with their defaults, moves sample assets off old default acquisition
@@ -1289,7 +1290,7 @@ export default function Home() {
 
   function handleAddDeal() {
     if (!requireEdit()) return;
-    const d = newDeal();
+    const d = newDeal(NEW_ASSET_BLANK); // 1.2.0 (D15): empty, no made-up figures
     setDeals((prev) => [...prev, d]);
     setActiveDealId(d.id);
     setActiveTab("units");
@@ -1982,9 +1983,9 @@ export default function Home() {
   const firm = firmSummary(fundDeals, valuations, viewFunds, { todayISO: todayLocalISO() });
   const FIGURE_TABS = { aum: "fundsummary", sf: "assets", assets: "assets", tenants: "credit", occupancy: "units" };
   const firmItems = [
-    { key: "aum", label: "AUM", value: fmtAum(firm.aum) },
+    { key: "aum", label: "Assets under management", value: fmtAum(firm.aum) },
     { key: "sf", label: "Square feet", value: Math.round(firm.sf).toLocaleString("en-US") },
-    { key: "assets", label: "Assets", value: `${firm.assets} across ${firm.funds} portfolio${firm.funds === 1 ? "" : "s"}` },
+    { key: "assets", label: "Assets", value: String(firm.assets), sub: `across ${firm.funds} portfolio${firm.funds === 1 ? "" : "s"}` },
     { key: "tenants", label: "Tenants", value: firm.tenants.toLocaleString("en-US") },
     { key: "occupancy", label: "Occupancy", value: isFinite(firm.occupancy) ? `${firm.occupancy.toFixed(1)}%` : "—" },
   ];
@@ -2096,11 +2097,13 @@ export default function Home() {
     return true;
   }
   async function goTab(id) {
+    setNavOpen(false); // 1.2.0: the phone menu closes once a tab is picked
     if (id === activeTab) return;
     if (!(await confirmLeave())) return;
     setActiveTab(id);
   }
   async function goHome() {
+    setNavOpen(false);
     setPanelOpen(false);
     setMoreOpen(false);
     if (!(await confirmLeave())) return;
@@ -2116,114 +2119,168 @@ export default function Home() {
     const t = setTimeout(() => setJustSaved(false), 3000);
     return () => clearTimeout(t);
   }, [lastSavedAt]);
+  // "All portfolios" on a one-portfolio screen, in a firm with more than one portfolio: ask which.
+  const needsChoice = !scope && ONE_PORTFOLIO_TABS.has(activeTab) && workingOptions.filter((o) => o.value).length > 1;
   const areaOf = (id) => TAB_GROUPS.find((g) => g.tabs.some((t) => t.id === id))?.label ?? "";
   const shownArea = openArea ?? areaOf(activeTab);
   const SETUP_AREA = "Setup & Maintenance";
+  // 1.2.0: the bar's buttons. On a computer a row in the dark bar; on a phone full-width rows of the ☰ menu.
+  const NAV_BTN = "flex items-center justify-between gap-1.5 whitespace-nowrap text-[13px] font-medium transition-colors sm:h-8 sm:rounded-md sm:px-2 2xl:px-2.5 max-sm:h-11 max-sm:w-full max-sm:border-t max-sm:border-gray-200 max-sm:px-4";
+  const NAV_ON = "sm:bg-white/15 sm:text-white max-sm:bg-primary-soft max-sm:text-primary";
+  const NAV_OFF = "sm:text-slate-300 sm:hover:bg-white/10 sm:hover:text-white max-sm:bg-white max-sm:text-gray-900";
+  const TAB_ROW = "bg-white text-gray-900 max-sm:w-full max-sm:border-t max-sm:border-gray-200 max-sm:bg-gray-50 max-sm:px-3 max-sm:pb-2 sm:order-2 sm:basis-full sm:border-b sm:border-gray-200 sm:px-6 sm:py-1.5";
+  const TAB_BADGE = "rounded-full px-1.5 py-0.5 text-xs font-semibold";
+  const TAB_COUNT_WORDS = { pipeline: "active", forsale: "in progress", offers: "offers" };
+  const savedClock = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Save bar (user, 11/24): appears whenever there are unsaved changes. */}
-      {session && dbLink?.id && dbLink.role !== "viewer" && (dbLink.dirty || dbLink.conflict || dbLink.error || justSaved) && (
-        <div role="status" data-testid="save-bar" className={`fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-xl border px-4 py-2.5 text-sm shadow-lg ${dbLink.conflict || dbLink.error ? "border-red-200 bg-red-50 text-red-800" : dbLink.dirty ? "border-amber-300 bg-white text-gray-900" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
-          {dbLink.dirty || dbLink.error ? (
-            <>
-              <span className="font-medium">{dbLink.error ? `Couldn't save: ${dbLink.error}` : "Unsaved changes"}</span>
-              <button type="button" data-testid="save-button" onClick={() => saveToDbNow(true).catch(() => {})} className="rounded-lg bg-blue-600 px-4 py-1.5 font-semibold text-white hover:bg-blue-700">Save changes</button>
-            </>
-          ) : (
-            <span className="font-medium">✓ Saved</span>
-          )}
-        </div>
-      )}
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30">{/* 1.1.31: above a table's fixed first column (Rent Roll rows were drawn over the top bar) */}
-        <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-4">
-          <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className="flex items-center gap-3 mr-1 text-left">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      {/* 1.2.0 (the design release): ONE dark bar. The areas sit in it on a
+          computer and fold into the ☰ menu on a phone; the open area's tabs
+          are a white row under it. Save status is in the bar, so it never
+          covers a button (it used to float over the page). */}
+      <header className="sticky top-0 z-30 bg-ink text-white" data-testid="top-bar">{/* above a table's fixed first column (1.1.31) */}
+        <div className={`flex flex-wrap items-center sm:gap-x-0.5 ${navOpen ? "max-sm:max-h-screen max-sm:overflow-y-auto" : ""}`}>
+          <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className="flex h-12 min-w-0 flex-1 items-center gap-2.5 pl-4 text-left sm:mr-3 sm:flex-none sm:pl-6">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white">
+              <svg className="h-4 w-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
             </div>
-            <div>
-              <h1 className="text-sm font-bold text-gray-900 leading-tight">Baywise <span className="ml-1 rounded bg-gray-100 px-1.5 py-px align-middle text-[10px] font-semibold text-gray-500" data-testid="app-version" title={`Version ${APP_VERSION}, released ${RELEASE_DATE}`}>{versionLabel()}</span></h1>
-              <p className="text-xs text-gray-500 leading-tight">Industrial Real Estate Management</p>
+            <div className="min-w-0">
+              <h1 className="text-[15px] font-semibold leading-tight">Baywise <span className="ml-1 rounded bg-white/15 px-1.5 py-px align-middle text-xs font-medium text-white/80" data-testid="app-version" title={`Version ${APP_VERSION}, released ${RELEASE_DATE}`}>{versionLabel()}</span></h1>
+              <p className="sr-only">Industrial Real Estate Management</p>
             </div>
           </button>
-
-          {/* Home (user, 11/24): in the header; always returns to the landing page, saving edits first. */}
-          <button type="button" onClick={goHome} data-testid="home-button" title="Back to Home (saves your edits first)" className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium ${activeTab === "home" ? "border-blue-600 bg-blue-600 text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"}`}>
-            <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" /></svg>
-            Home
-          </button>
-          {/* User manual and Change log next to Home (user, 11/24). */}
-          <a
-            href={MANUAL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-100"
-          >
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
-              <path d="M4 3.5A1.5 1.5 0 0 1 5.5 2H15a1 1 0 0 1 1 1v12.5a.5.5 0 0 1-.5.5H6a1 1 0 0 0 0 2h9.5a.5.5 0 0 1 0 1H6a2 2 0 0 1-2-2V3.5Z" />
-            </svg>
-            User manual
-          </a>
-          <button
-            type="button"
-            onClick={() => setActiveTab("changes")}
-            aria-pressed={activeTab === "changes"}
-            className={`mr-3 flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold ${
-              activeTab === "changes" ? "border-gray-700 bg-gray-800 text-white" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
-            }`}
-            title="What changed, when, and who changed it"
-          >
-            <span aria-hidden="true">↺</span>
-            Change log
-          </button>
-
-          {/* Summary bar */}
-          <div className="flex flex-wrap items-center gap-1">
-            <label className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-xs text-blue-800" title="Choose the portfolio (fund, joint venture or separate account). Every tab shows only that portfolio; All portfolios shows the whole firm.">
-              <span className="font-semibold">Select Portfolio</span>
-              <select aria-label="Select Portfolio" data-testid="working-on" value={scope} onChange={async (e) => { const v = e.target.value; if (await confirmLeave("this portfolio")) setWorkingOn(v); }} className="rounded border border-blue-200 bg-white px-1.5 py-0.5 text-xs text-gray-800">
-                {workingOptions.map((o) => <option key={o.value || "all"} value={o.value}>{o.label}</option>)}
-              </select>
-            </label>
-            {scope && <span className="text-[11px] font-semibold text-blue-800" data-testid="firm-scope">{scopeLabel(scope, funds)}:</span>}
-            {firmItems.map(({ key, label, value }) => (
-              // 1.1.11 (UI review): each figure opens where it comes from.
-              <button type="button" key={key} onClick={() => goTab(FIGURE_TABS[key])} title={`${FIGURE_DEFS[key]} · Click to open ${TABS.find((t) => t.id === FIGURE_TABS[key])?.label ?? "it"}.`} data-testid="firm-figure" className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 hover:border-blue-300 hover:bg-blue-50">
-                <span className="text-xs text-gray-600">{label}</span>
-                <span className="text-xs font-bold tabular-nums text-gray-900">{value}</span>
-              </button>
-            ))}
-            {/* Save status moved to the Save bar (user, 11/24). */}
-            {session && !dbLink?.id && dbLink?.error ? (
-              <span className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-800">
-                <span aria-hidden="true">☁</span> Couldn&apos;t open the firm&apos;s data: {dbLink.error}
-                <button type="button" onClick={() => setCloudOpen(true)} className="rounded border border-red-300 bg-white px-1.5 py-0.5 font-medium">Database…</button>
-
-              </span>
-            ) : null}
-            {!session && <span className="text-[11px] text-gray-500">Not saved. Sign in to save to the database</span>}
-            {sampleDocMsg && <span className="text-[11px] text-blue-700" role="status" data-testid="sample-docs-msg">{sampleDocMsg}</span>}
-            {session && !dbLink && <span className="text-[11px] text-gray-500">Opening the firm&apos;s data…</span>}
-            {/* Signed out, sign in from the View only banner; this button is only the database panel. */}
-            {session && !dbLink?.id && (
-              <button
-                type="button"
-                onClick={() => setCloudOpen(true)}
-                title={`Signed in as ${session.user.email}. Open the database panel.`}
-                className="flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100"
-              >
-                <span aria-hidden="true">☁</span>
-                {dbLink?.id ? `${dbLink.name}${dbLink.dirty ? " · unsaved" : ""}` : "Database"}
-              </button>
+          {/* Save status (user, 11/24; in the bar since 1.2.0): shows whenever there are unsaved changes. */}
+          {session && dbLink?.id && dbLink.role !== "viewer" && (dbLink.dirty || dbLink.conflict || dbLink.error || justSaved) && (
+            <div role="status" data-testid="save-bar" className={`flex items-center gap-2 rounded-md px-2.5 py-1 text-xs sm:order-1 sm:mr-4 max-sm:mr-1 ${dbLink.conflict || dbLink.error ? "bg-neg-soft text-neg" : dbLink.dirty ? "bg-warn-soft text-warn" : "bg-white/15 text-white"}`}>
+              {dbLink.dirty || dbLink.error ? (
+                <>
+                  <span className="font-medium">{dbLink.error ? `Couldn't save: ${dbLink.error}` : "Unsaved changes"}</span>
+                  <button type="button" data-testid="save-button" onClick={() => saveToDbNow(true).catch(() => {})} className="rounded-md bg-primary px-3 py-1 font-semibold text-white hover:bg-blue-800">Save changes</button>
+                </>
+              ) : (
+                <span className="font-medium">✓ Saved</span>
+              )}
+            </div>
+          )}
+          <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-label="Menu" className="mr-2 flex h-10 w-10 items-center justify-center rounded-md text-xl hover:bg-white/10 sm:hidden" data-testid="phone-menu">{navOpen ? "✕" : "☰"}</button>
+          {/* Home (user, 11/24): always returns to the landing page, saving edits first. */}
+          <button type="button" onClick={goHome} data-testid="home-button" title="Back to Home (saves your edits first)" className={`${navOpen ? "" : "max-sm:hidden"} ${NAV_BTN} ${activeTab === "home" ? NAV_ON : NAV_OFF}`}>Home</button>
+          <nav aria-label="Functions" className={`${navOpen ? "max-sm:flex" : "max-sm:hidden"} max-sm:w-full max-sm:flex-col sm:contents`} data-testid="function-areas">
+            {TAB_GROUPS.filter((g) => g.tabs.length).map((g) => {
+              const on = shownArea === g.label;
+              const here = g.tabs.some((t) => t.id === activeTab);
+              const n = g.tabs.reduce((s, t) => s + (tabCounts[t.id] || 0), 0);
+              return (
+                <Fragment key={g.label}>
+                  <button type="button" data-testid="function-area" aria-expanded={on} onClick={() => setOpenArea(on ? "" : g.label)} className={`${NAV_BTN} ${on ? NAV_ON : NAV_OFF}`} title={`${g.label}: ${g.tabs.map((t) => t.label).join(", ")}${here ? " (you are here)" : ""}`} data-here={here ? "true" : undefined}>
+                    <span className="flex items-center gap-1.5">
+                      {/* Only the open area is highlighted; the area you're in keeps a small dot when another is open (1.1.11). */}
+                      {here && !on && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sky-400 max-sm:bg-primary" data-testid="area-here-dot" />}
+                      {g.label}
+                      {n > 0 && <span className="rounded-full bg-white/20 px-1.5 text-xs font-semibold max-sm:bg-gray-100 max-sm:text-gray-700" title="Active pipeline deals, sales in progress and offers in this area">{n}</span>}
+                    </span>
+                    <span aria-hidden="true" className="text-xs opacity-60 sm:max-2xl:hidden">{on ? "▴" : "▾"}</span>
+                  </button>
+                  {on && (
+                    <div className={TAB_ROW} role="group" aria-label={g.label} data-testid="tab-group">
+                      <span className="sr-only">{g.label}</span>
+                      <div className="flex flex-wrap items-center gap-1 max-sm:flex-col max-sm:items-stretch max-sm:gap-0">
+                        {g.tabs.filter((tab) => tab.id !== "firmecon" || firmBoth).map((tab, i, list) => (
+                          <Fragment key={tab.id}>
+                            {tab.group && tab.group !== list[i - 1]?.group && <span data-testid="tab-subgroup" className={`text-xs font-medium text-gray-500 max-sm:mt-2 max-sm:px-2 ${i ? "sm:ml-3 sm:border-l sm:border-gray-200 sm:pl-3" : ""}`}>{tab.group}</span>}
+                            <button
+                              type="button"
+                              onClick={() => goTab(tab.id)}
+                              className={`flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors max-sm:h-10 max-sm:justify-between ${activeTab === tab.id ? "bg-primary text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`}
+                            >
+                              {tab.label}
+                              {/* A number beside a tab says what it counts (1.2.0, D17). */}
+                              {tab.id === "units" && inputs.units.length > 0 && <span className={`${TAB_BADGE} ${activeTab === "units" ? "bg-white/20 text-white" : "bg-gray-100 text-gray-700"}`} title="Units on this asset's rent roll">{inputs.units.length}<span aria-hidden="true"> units</span></span>}
+                              {tabCounts[tab.id] > 0 && <span data-testid={`tab-count-${tab.id}`} title={TAB_COUNT_TITLES[tab.id]} className={`${TAB_BADGE} ${activeTab === tab.id ? "bg-white/20 text-white" : "bg-gray-100 text-gray-700"}`}>{tabCounts[tab.id]}<span aria-hidden="true"> {TAB_COUNT_WORDS[tab.id]}</span></span>}
+                              {tab.id === "fund" && fundDeals.length > 0 && <span className={`${TAB_BADGE} ${activeTab === "fund" ? "bg-white/20 text-white" : "bg-gray-100 text-gray-700"}`} title="Assets in this portfolio">{fundDeals.length}<span aria-hidden="true"> assets</span></span>}
+                            </button>
+                          </Fragment>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </Fragment>
+              );
+            })}
+            <span className="max-sm:hidden sm:flex-1" />
+            {/* Setup & Maintenance (user, 11/30): out of the list of areas; a gear at the right of the bar, at the bottom of the phone menu. */}
+            <button type="button" data-testid="setup-area" aria-expanded={shownArea === SETUP_AREA} onClick={() => setOpenArea(shownArea === SETUP_AREA ? "" : SETUP_AREA)} className={`${NAV_BTN} ${shownArea === SETUP_AREA ? NAV_ON : NAV_OFF}`} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports">
+              <span className="flex items-center gap-1.5"><span aria-hidden="true">⚙</span><span className="sm:sr-only">Setup &amp; Maintenance</span></span>
+            </button>
+            {shownArea === SETUP_AREA && (
+              <div className={`${TAB_ROW} flex flex-wrap items-start justify-between gap-2`}>
+                <SetupMaintenance actions={setupActions} />
+                {/* 1.1.11 (UI review): Sample data sits here, apart from everyday actions. */}
+                  {(!session || dbLink?.role === "owner") && (
+                    <div className="relative" data-testid="sample-data-menu">
+                      <button
+                        type="button"
+                        aria-expanded={sampleOpen}
+                        aria-haspopup="menu"
+                        onClick={() => setSampleOpen((o) => !o)}
+                        title="Load or remove the fictional sample portfolios and test deals (owners only when signed in)"
+                        className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
+                      >
+                        Sample data (test) ▾
+                      </button>
+                      {sampleOpen && (
+                        <div role="menu" className="absolute right-0 z-30 mt-1 max-h-[calc(100vh-12rem)] w-96 overflow-y-auto rounded-lg border border-amber-200 bg-white p-2 shadow-lg">
+                          <p className="mb-2 rounded bg-amber-50 px-2 py-1.5 text-xs leading-snug text-amber-900">
+                            For demos and testing. These change the firm&apos;s data for everyone and are logged in the change log. The sample assets and addresses are fictional.
+                          </p>
+                          {[
+                            { label: "Load Model Fund I", sub: "The complete test fund: rebuild the nine fictional sample assets (edits to them are lost) with sample business plans, actuals, prospects, valuations and market data, construction data and documents (tenant-named leases replace unnamed ones); the sample pipeline deals, pre-screened; portfolio manager Taylor Brooks; sample tenant credit and aged rent", run: handleLoadSamplePortfolio, ask: "Load Model Fund I? This rebuilds the nine fictional sample assets in the firm's data for everyone, with sample business plans, actuals, prospects, valuations, construction data and documents; any edits to them are lost. Lease records on the sample assets with no tenant name are replaced by the tenant-named sample leases. The sample pipeline deals are added and screened." },
+                            { label: "Add drawn photos to the sample assets", sub: "Drawn photos and floor plans for sample assets with none (edits kept)", run: handleAddSampleMedia, ask: "Add drawn (fictional) photos and floor plans to the sample assets that have none? Nothing else on them changes." },
+                            { label: "Add risk test data to the sample assets", sub: "Made-up lenders, cap providers and environmental entries (where empty)", run: handleAddRiskTestData, ask: "Add made-up lenders, rate cap providers and environmental entries to the sample assets where they're empty? Nothing else changes." },
+                            { label: "Add sample documents", sub: "Fictional Model Fund I documents (LPA, PPM, asset, sale and lease documents) with their abstracts, into the Document Library (skips any already there)", run: handleAddSampleDocs, ask: "Upload the fictional Model Fund I sample documents to the firm's document store, with their abstracts? Documents already there are skipped. Disposition documents go on a sale (a new fictional sample sale where an asset has none)." },
+                            { label: "Add sample business plans", sub: "A fictional business plan and monthly actuals for each Model Fund I asset; Route 9 runs At Risk and Harbor Light Off Plan (replaces earlier sample plans; plans you made are kept)", run: handleAddSamplePlans, ask: "Add fictional business plans and monthly actuals to the Model Fund I sample assets? Earlier sample plans are replaced; plans you made yourself are kept, and nothing else changes." },
+                            { label: "Add sample prospects", sub: "A fictional leasing pipeline for each Model Fund I asset (prospects on the vacant units and a renewal), leasing managers, and rent comps where an asset has none (replaces earlier sample prospects; yours are kept)", run: handleAddSampleLeasing, ask: "Add a fictional leasing pipeline to the Model Fund I sample assets, with rent comps where an asset has none? Earlier sample prospects are replaced; prospects and comps you entered are kept." },
+                            { label: "Add sample valuations and market data", sub: "A fictional submarket for each Model Fund I asset (Market Data, with the asset tagged) and quarterly valuations after each asset's first six months (Valuation); replaces earlier sample entries, keeps yours", run: handleAddSampleMarket, ask: "Add fictional market data (a submarket per Model Fund I asset) and sample valuations? Earlier sample entries are replaced; your own submarkets, valuations and asset tags are kept." },
+                            { label: "Add sample GP partners", sub: "Two fictional outside GP partners of Model Fund I and their agreements (one fund-wide, one for Granite Ave only), read by Claude and waiting to be checked in Finance → GP Partners", run: handleAddSampleGpPartners, ask: "Add two fictional outside GP partners and upload their agreements to Model Fund I's documents? Nothing changes in the fund until you check and save each agreement's terms in Finance → GP Partners." },
+                            { label: "Add sample tenant credit and aged rent", sub: "Fictional credit records, a credit-change flag and prospect screenings for the Model Fund I tenants, and a sample aged receivables report (replaces earlier sample entries; yours are kept)", run: handleAddSampleCredit, ask: "Add fictional tenant credit records, a credit-change flag, prospect screenings and a sample aged receivables report to Model Fund I? Earlier sample entries are replaced; records, flags and uploads you made are kept." },
+                            { label: "Add sample comps", sub: "Fictional sales comps (Comps) and rent comps (Active Leasing) for sample assets with none (edits kept)", run: handleAddSampleComps, ask: "Add fictional sales and rent comps to the sample assets that have none? Assets with comps of their own are not changed." },
+                            { label: "Add sample pipeline deals", sub: "Three fictional deals (under contract, LOI, screening) in Acquisitions → Pipeline", run: handleAddSamplePipeline, ask: "Add three fictional pipeline deals to the Pipeline? Deals already there are not changed." },
+                            { label: "Add construction test data", sub: "Fictional TI and capital jobs with invoices for the sample assets (replaces earlier sample jobs)", run: handleAddConstructionTestData, ask: "Add the fictional construction jobs and invoices (mock TI actuals) to the sample assets? Earlier sample jobs are replaced; nothing else changes." },
+                            { label: "Load test scenario", sub: "Add three fictional test deals to Model Fund I", run: handleLoadTest, ask: "Load the test scenario? This adds three fictional test deals to the firm's data for everyone." },
+                            { label: "Clear test data", sub: "Remove all sample and test deals", run: handleClearTest, ask: "Clear test data? This removes every sample and test deal from the firm's data for everyone. Your own deals are not touched." },
+                          ].map((a) => (
+                            <button
+                              key={a.label}
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setSampleOpen(false);
+                                setMoreOpen(false);
+                                if (window.confirm(a.ask)) a.run();
+                              }}
+                              className="block w-full rounded px-2 py-1.5 text-left hover:bg-gray-50"
+                            >
+                              <span className={`block text-xs font-medium ${a.label.startsWith("Clear") ? "text-red-600" : "text-gray-800"}`}>{a.label}</span>
+                              <span className="block text-xs text-gray-500">{a.sub}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+              </div>
             )}
-            {/* ⋯ More (11/24): backup, restore and sample data, off the main view. */}
+            {/* The manual opens inside the app (1.2.0, D17; it used to open a file on GitHub). */}
+            <button type="button" onClick={() => goTab("manual")} aria-pressed={activeTab === "manual"} data-testid="manual-button" className={`${NAV_BTN} ${activeTab === "manual" ? NAV_ON : NAV_OFF}`} title="How every screen and calculation works">User manual</button>
+            <button type="button" onClick={() => goTab("changes")} aria-pressed={activeTab === "changes"} className={`${NAV_BTN} ${activeTab === "changes" ? NAV_ON : NAV_OFF}`} title="What changed, when, and who changed it">Change log</button>
+            {/* ⋯ More (11/24): database, backup and restore, off the main view. */}
             <div className="relative" data-testid="more-menu">
-              <button type="button" aria-label="More" aria-expanded={moreOpen} aria-haspopup="menu" onClick={() => setMoreOpen((o) => !o)} title="Database, backup and restore" className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-bold text-gray-600 hover:bg-gray-50">⋯</button>
+              <button type="button" aria-label="More" aria-expanded={moreOpen} aria-haspopup="menu" onClick={() => setMoreOpen((o) => !o)} title="Database, backup and restore" className={`${NAV_BTN} ${NAV_OFF} sm:px-2`}>⋯</button>
               {moreOpen && (
-                <div className="absolute right-0 z-30 mt-1 max-h-[calc(100vh-7rem)] w-80 overflow-y-auto rounded-lg border border-gray-200 bg-white p-2 shadow-lg" data-testid="more-menu-panel">{/* 1.1.10: scrolls when the Sample data list is taller than the window */}
+                <div className="absolute right-0 z-30 mt-1 text-gray-900 max-sm:left-0 max-sm:right-auto max-h-[calc(100vh-7rem)] w-80 overflow-y-auto rounded-lg border border-gray-200 bg-white p-2 shadow-lg" data-testid="more-menu-panel">{/* 1.1.10: scrolls when the Sample data list is taller than the window */}
                   {session && dbLink?.id && <button type="button" onClick={() => { setMoreOpen(false); setCloudOpen(true); }} title="The firm's database: people with access, sign out" className="block w-full rounded px-2 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50">Database and people…</button>}
                   <button type="button" onClick={() => { setMoreOpen(false); handleExportWorkspace(); }} title="Download a copy of all the firm's data (deals, funds, capital activity, valuations, comps, curve, change log) to keep" className="block w-full rounded px-2 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50">Download backup</button>
                   {(!session || dbLink?.role === "owner") && (
@@ -2233,10 +2290,69 @@ export default function Home() {
                 </div>
               )}
             </div>
-          </div>
+            <span className="max-sm:hidden sm:w-4" />
+          </nav>
         </div>
       </header>
 
+      {/* The one portfolio picker, with the firm's data status beside it. */}
+      <div className="border-b border-gray-200 bg-white" data-testid="picker-row">
+        <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
+          <label className="flex min-w-0 items-center gap-2 max-sm:flex-1" title="Choose the portfolio (fund, joint venture or separate account). Every tab shows only that portfolio; All portfolios shows the whole firm.">
+            <span className="text-xs font-medium text-gray-600 max-sm:sr-only">Select Portfolio</span>
+            <select aria-label="Select Portfolio" data-testid="working-on" value={scope} onChange={async (e) => { const v = e.target.value; if (await confirmLeave("this portfolio")) setWorkingOn(v); }} className="h-9 min-w-0 rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-900 max-sm:w-full sm:min-w-56">
+              {workingOptions.map((o) => <option key={o.value || "all"} value={o.value}>{o.label}</option>)}
+            </select>
+          </label>
+          {session && !dbLink?.id && dbLink?.error ? (
+            <span className="flex items-center gap-1.5 rounded-md bg-neg-soft px-2.5 py-1.5 text-xs text-neg">
+              Couldn&apos;t open the firm&apos;s data: {dbLink.error}
+              <button type="button" onClick={() => setCloudOpen(true)} className="rounded border border-red-300 bg-white px-1.5 py-0.5 font-medium">Database…</button>
+            </span>
+          ) : null}
+          {sampleDocMsg && <span className="text-xs text-primary" role="status" data-testid="sample-docs-msg">{sampleDocMsg}</span>}
+          {session && !dbLink && <span className="text-xs text-gray-500">Opening the firm&apos;s data…</span>}
+          {/* Signed out, sign in from the View only line; this button is only the database panel. */}
+          {session && !dbLink?.id && (
+            <button type="button" onClick={() => setCloudOpen(true)} title={`Signed in as ${session.user.email}. Open the database panel.`} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 hover:bg-gray-50">Database</button>
+          )}
+          <span className="ml-auto whitespace-nowrap text-xs text-gray-500" data-testid="saved-at">
+            {!session ? <>Not saved<span className="max-sm:hidden">. Sign in to save to the database</span></> : lastSavedAt && !dbLink?.dirty ? `Saved ${savedClock(lastSavedAt)}` : ""}
+          </span>
+        </div>
+      </div>
+      {/* View only: one line (it was a yellow box that pushed every page down). */}
+      {locked && (
+        <div role="status" data-testid="view-only" className={`border-b px-4 py-1.5 text-xs transition-colors sm:px-6 ${lockFlash ? "border-amber-300 bg-amber-100 text-amber-900" : noWorkspace && dbLink?.error ? "border-red-200 bg-neg-soft text-neg" : "border-blue-100 bg-primary-soft text-blue-900"}`}>
+          <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-x-3 gap-y-1">
+            <span>
+              <span className="font-semibold">View only.</span>{" "}
+              {viewerOnly
+                ? `You have viewer access to ${dbLink.name}. Ask an owner for editor access to make changes.`
+                : noWorkspace
+                  ? dbLink?.error
+                    ? `Couldn't open your firm's data: ${dbLink.error}`
+                    : "Opening your firm's data…"
+                  : <>This is sample data (fictional)<span className="max-sm:hidden">, not a real firm&apos;s. Sign in to enter or change data; nothing is saved until you do</span>.</>}
+            </span>
+            {noWorkspace && dbLink?.error && <button type="button" onClick={() => setCloudOpen(true)} className="font-semibold underline">Database…</button>}
+            {!session && <button type="button" onClick={() => setCloudOpen(true)} className="shrink-0 font-semibold text-primary underline-offset-2 hover:underline">Sign in</button>}
+          </div>
+        </div>
+      )}
+
+      {/* Chat (user, 11/30): a placeholder under the bar and the picker on Home. Chat itself is the last part of 1.2. */}
+      {activeTab === "home" && (
+        <div className="border-b border-gray-200 bg-white" data-testid="chat-placeholder">
+          <div className="mx-auto max-w-screen-2xl px-4 py-2 sm:px-6">
+            <div className="mb-1 flex items-center gap-2 text-xs font-medium text-gray-600">Chat <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600">Coming later in 1.2</span></div>
+            <div className="flex h-10 items-center overflow-hidden rounded-md border border-gray-300 bg-gray-100 text-sm text-gray-500" aria-disabled="true" title="Chat is not built yet: it comes later in version 1.2">
+              <span className="flex-1 px-3">Ask a question about your portfolios</span>
+              <span aria-hidden="true" className="flex h-full items-center border-l border-gray-300 px-3">➤</span>
+            </div>
+          </div>
+        </div>
+      )}
       {/* The toolbar row is gone (11/24): New / Edit asset and fund are in the
           Dashboard's Setup & Maintenance; save status is in the
           header; backup, restore and sample data are under ⋯ More. This row
@@ -2261,7 +2377,7 @@ export default function Home() {
           </span>
         )}
         {importMsg && (
-          <p className={`basis-full text-right text-[11px] ${importMsg.ok ? "text-emerald-700" : "text-red-600"}`}>
+          <p className={`basis-full text-right text-xs ${importMsg.ok ? "text-emerald-700" : "text-red-600"}`}>
             {importMsg.text}
             <button type="button" onClick={() => setImportMsg(null)} className="ml-2 text-gray-500 hover:text-gray-700" aria-label="Dismiss">✕</button>
           </p>
@@ -2300,7 +2416,7 @@ export default function Home() {
           <aside className="relative z-10 flex h-full w-[26rem] min-w-0 max-w-full flex-col overflow-x-hidden bg-white shadow-2xl" data-testid="asset-panel">{/* 1.1.31: never wider than the screen (on a phone the Done button was cut off) */}
             <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-5 py-3">
               <div className="min-w-0">
-                <div className="text-[10px] uppercase tracking-wide text-gray-500">Asset inputs</div>
+                <div className="text-xs text-gray-500">Asset inputs</div>
                 <div className="truncate text-sm font-semibold text-gray-900">{inputs.propertyName || "Unnamed deal"}</div>
               </div>
               <button type="button" autoFocus onClick={() => setPanelOpen(false)} className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Done</button>
@@ -2325,164 +2441,29 @@ export default function Home() {
 
         {/* Right: results */}
         <main className="flex-1 min-w-0 space-y-5">
-          {locked && (
-            <div
-              role="status"
-              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm transition-colors ${
-                lockFlash ? "border-amber-400 bg-amber-100 ring-2 ring-amber-300" : "border-amber-200 bg-amber-50"
-              } text-amber-900`}
-            >
-              <span>
-                <span className="font-semibold">View only.</span>{" "}
-                {viewerOnly
-                  ? `You have viewer access to ${dbLink.name}. Ask an owner for editor access to make changes.`
-                  : noWorkspace
-                    ? dbLink?.error
-                      ? `Couldn't open your firm's data: ${dbLink.error}`
-                      : "Opening your firm's data…"
-                    : "Sign in to enter or change data. What you see now is sample data (fictional), not a real firm's. You can look around every tab; nothing is saved until you sign in."}
-              </span>
-              {noWorkspace && dbLink?.error && (
-                <button type="button" onClick={() => setCloudOpen(true)} className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">
-                  ☁ Database…
-                </button>
-              )}
-              {!session && (
-                <button type="button" onClick={() => setCloudOpen(true)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
-                  ☁ Sign in
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Tab bar ("Functions", 11/24): grouped, with a small header over each group.
-              Count badges show where there's work (they replaced the Workflows lanes). */}
-          <div className="w-full">
-          <nav className="rounded-xl border border-gray-200 bg-white p-1.5 shadow-sm" aria-label="Functions">
-            {/* Function areas (user, 11/24): one button per area; choosing one shows its tabs. */}
-            <div className="flex flex-wrap items-center gap-1" data-testid="function-areas">
-              <span className="px-2 text-lg font-bold text-gray-900 max-sm:hidden" data-testid="functions-title">Functions</span>
-              {/* 1.1.11 (UI review): on a phone the areas fold into one Menu button. */}
-              <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white sm:hidden" data-testid="phone-menu">☰ Menu{shownArea ? ` · ${shownArea}` : ""}</button>
-              {TAB_GROUPS.filter((g) => g.tabs.length).map((g) => {
-                const on = shownArea === g.label;
-                const here = g.tabs.some((t) => t.id === activeTab);
-                const n = g.tabs.reduce((s, t) => s + (tabCounts[t.id] || 0), 0);
-                return (
-                  <button key={g.label} type="button" data-testid="function-area" aria-expanded={on} onClick={() => { setOpenArea(on ? "" : g.label); setNavOpen(false); }} className={`${navOpen ? "" : "max-sm:hidden"} flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all ${on ? "bg-gray-900 text-white" : here ? "text-blue-800 hover:bg-gray-50" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"}`} title={`${g.label}: ${g.tabs.map((t) => t.label).join(", ")}${here ? " (you are here)" : ""}`} data-here={here ? "true" : undefined}>
-                    {/* 1.1.11 (UI review): only the open area is highlighted; the area you're in keeps a small dot when another is open. */}
-                    {here && !on && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-blue-600" data-testid="area-here-dot" />}
-                    {g.label}
-                    {n > 0 && <span className={`rounded-full px-1.5 text-[11px] font-bold ${on ? "bg-white/20 text-white" : "bg-blue-100 text-blue-700"}`}>{n}</span>}
-                    <span aria-hidden="true" className="text-[10px] opacity-60">{on ? "▴" : "▾"}</span>
-                  </button>
-                );
-              })}
-              {/* Setup & Maintenance (user, 1.1.1): the last area; its row holds the setup actions. */}
-              <button type="button" data-testid="setup-area" aria-expanded={shownArea === SETUP_AREA} onClick={() => { setOpenArea(shownArea === SETUP_AREA ? "" : SETUP_AREA); setNavOpen(false); }} className={`${navOpen ? "" : "max-sm:hidden"} flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all ${shownArea === SETUP_AREA ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"}`} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports">
-                Setup &amp; Maintenance
-                <span aria-hidden="true" className="text-[10px] opacity-60">{shownArea === SETUP_AREA ? "▴" : "▾"}</span>
-              </button>
-            </div>
-            {shownArea === SETUP_AREA && (
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <SetupMaintenance actions={setupActions} />
-                {/* 1.1.11 (UI review): Sample data moved here from the ⋯ menu, apart from everyday actions. */}
-                  {(!session || dbLink?.role === "owner") && (
-                    <div className="relative" data-testid="sample-data-menu">
-                      <button
-                        type="button"
-                        aria-expanded={sampleOpen}
-                        aria-haspopup="menu"
-                        onClick={() => setSampleOpen((o) => !o)}
-                        title="Load or remove the fictional sample portfolios and test deals (owners only when signed in)"
-                        className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
-                      >
-                        Sample data (test) ▾
-                      </button>
-                      {sampleOpen && (
-                        <div role="menu" className="absolute right-0 z-30 mt-1 max-h-[calc(100vh-12rem)] w-96 overflow-y-auto rounded-lg border border-amber-200 bg-white p-2 shadow-lg">
-                          <p className="mb-2 rounded bg-amber-50 px-2 py-1.5 text-[11px] leading-snug text-amber-900">
-                            For demos and testing. These change the firm&apos;s data for everyone and are logged in the change log. The sample assets and addresses are fictional.
-                          </p>
-                          {[
-                            { label: "Load Model Fund I", sub: "The complete test fund: rebuild the nine fictional sample assets (edits to them are lost) with sample business plans, actuals, prospects, valuations and market data, construction data and documents (tenant-named leases replace unnamed ones); the sample pipeline deals, pre-screened; portfolio manager Taylor Brooks; sample tenant credit and aged rent", run: handleLoadSamplePortfolio, ask: "Load Model Fund I? This rebuilds the nine fictional sample assets in the firm's data for everyone, with sample business plans, actuals, prospects, valuations, construction data and documents; any edits to them are lost. Lease records on the sample assets with no tenant name are replaced by the tenant-named sample leases. The sample pipeline deals are added and screened." },
-                            { label: "Add drawn photos to the sample assets", sub: "Drawn photos and floor plans for sample assets with none (edits kept)", run: handleAddSampleMedia, ask: "Add drawn (fictional) photos and floor plans to the sample assets that have none? Nothing else on them changes." },
-                            { label: "Add risk test data to the sample assets", sub: "Made-up lenders, cap providers and environmental entries (where empty)", run: handleAddRiskTestData, ask: "Add made-up lenders, rate cap providers and environmental entries to the sample assets where they're empty? Nothing else changes." },
-                            { label: "Add sample documents", sub: "Fictional Model Fund I documents (LPA, PPM, asset, sale and lease documents) with their abstracts, into the Document Library (skips any already there)", run: handleAddSampleDocs, ask: "Upload the fictional Model Fund I sample documents to the firm's document store, with their abstracts? Documents already there are skipped. Disposition documents go on a sale (a new fictional sample sale where an asset has none)." },
-                            { label: "Add sample business plans", sub: "A fictional business plan and monthly actuals for each Model Fund I asset; Route 9 runs At Risk and Harbor Light Off Plan (replaces earlier sample plans; plans you made are kept)", run: handleAddSamplePlans, ask: "Add fictional business plans and monthly actuals to the Model Fund I sample assets? Earlier sample plans are replaced; plans you made yourself are kept, and nothing else changes." },
-                            { label: "Add sample prospects", sub: "A fictional leasing pipeline for each Model Fund I asset (prospects on the vacant units and a renewal), leasing managers, and rent comps where an asset has none (replaces earlier sample prospects; yours are kept)", run: handleAddSampleLeasing, ask: "Add a fictional leasing pipeline to the Model Fund I sample assets, with rent comps where an asset has none? Earlier sample prospects are replaced; prospects and comps you entered are kept." },
-                            { label: "Add sample valuations and market data", sub: "A fictional submarket for each Model Fund I asset (Market Data, with the asset tagged) and quarterly valuations after each asset's first six months (Valuation); replaces earlier sample entries, keeps yours", run: handleAddSampleMarket, ask: "Add fictional market data (a submarket per Model Fund I asset) and sample valuations? Earlier sample entries are replaced; your own submarkets, valuations and asset tags are kept." },
-                            { label: "Add sample GP partners", sub: "Two fictional outside GP partners of Model Fund I and their agreements (one fund-wide, one for Granite Ave only), read by Claude and waiting to be checked in Finance → GP Partners", run: handleAddSampleGpPartners, ask: "Add two fictional outside GP partners and upload their agreements to Model Fund I's documents? Nothing changes in the fund until you check and save each agreement's terms in Finance → GP Partners." },
-                            { label: "Add sample tenant credit and aged rent", sub: "Fictional credit records, a credit-change flag and prospect screenings for the Model Fund I tenants, and a sample aged receivables report (replaces earlier sample entries; yours are kept)", run: handleAddSampleCredit, ask: "Add fictional tenant credit records, a credit-change flag, prospect screenings and a sample aged receivables report to Model Fund I? Earlier sample entries are replaced; records, flags and uploads you made are kept." },
-                            { label: "Add sample comps", sub: "Fictional sales comps (Comps) and rent comps (Active Leasing) for sample assets with none (edits kept)", run: handleAddSampleComps, ask: "Add fictional sales and rent comps to the sample assets that have none? Assets with comps of their own are not changed." },
-                            { label: "Add sample pipeline deals", sub: "Three fictional deals (under contract, LOI, screening) in Acquisitions → Pipeline", run: handleAddSamplePipeline, ask: "Add three fictional pipeline deals to the Pipeline? Deals already there are not changed." },
-                            { label: "Add construction test data", sub: "Fictional TI and capital jobs with invoices for the sample assets (replaces earlier sample jobs)", run: handleAddConstructionTestData, ask: "Add the fictional construction jobs and invoices (mock TI actuals) to the sample assets? Earlier sample jobs are replaced; nothing else changes." },
-                            { label: "Load test scenario", sub: "Add three fictional test deals to Model Fund I", run: handleLoadTest, ask: "Load the test scenario? This adds three fictional test deals to the firm's data for everyone." },
-                            { label: "Clear test data", sub: "Remove all sample and test deals", run: handleClearTest, ask: "Clear test data? This removes every sample and test deal from the firm's data for everyone. Your own deals are not touched." },
-                          ].map((a) => (
-                            <button
-                              key={a.label}
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setSampleOpen(false);
-                                setMoreOpen(false);
-                                if (window.confirm(a.ask)) a.run();
-                              }}
-                              className="block w-full rounded px-2 py-1.5 text-left hover:bg-gray-50"
-                            >
-                              <span className={`block text-xs font-medium ${a.label.startsWith("Clear") ? "text-red-600" : "text-gray-800"}`}>{a.label}</span>
-                              <span className="block text-[11px] text-gray-500">{a.sub}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-              </div>
-            )}
-            {TAB_GROUPS.filter((g) => g.tabs.length && g.label === shownArea).map((g) => (
-              <div key={g.label} className="mt-1.5 border-t border-gray-100 pt-1.5" role="group" aria-label={g.label} data-testid="tab-group">
-                <span className="sr-only">{g.label}</span>
-                <div className="flex flex-wrap gap-1">
-                  {g.tabs.filter((tab) => tab.id !== "firmecon" || firmBoth).map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => goTab(tab.id)}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                        activeTab === tab.id
-                          ? "bg-blue-600 text-white shadow-sm"
-                          : "text-gray-500 hover:text-gray-900 hover:bg-gray-50"
-                      }`}
-                    >
-                      {tab.label}
-                      {tab.id === "units" && inputs.units.length > 0 && (
-                        <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${activeTab === "units" ? "bg-white/20 text-white" : "bg-blue-100 text-blue-700"}`}>
-                          {inputs.units.length}
-                        </span>
-                      )}
-                      {tabCounts[tab.id] > 0 && (
-                        <span data-testid={`tab-count-${tab.id}`} title={TAB_COUNT_TITLES[tab.id]} className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${activeTab === tab.id ? "bg-white/20 text-white" : "bg-blue-100 text-blue-700"}`}>
-                          {tabCounts[tab.id]}
-                        </span>
-                      )}
-                      {tab.id === "fund" && fundDeals.length > 0 && (
-                        <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${activeTab === "fund" ? "bg-white/20 text-white" : "bg-blue-100 text-blue-700"}`}>
-                          {fundDeals.length}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </nav>
-          </div>
 
           {/* Panel */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3">
+            {activeTab === "manual" && <Manual />}
+            {needsChoice ? (
+              // 1.2.0 (the user's decision of 11/28): a screen that shows one portfolio never picks one quietly.
+              <div className="mx-auto max-w-md py-6 text-center" data-testid="choose-portfolio">
+                <p className="text-xs text-gray-500">{areaOf(activeTab)}</p>
+                <h2 className="text-[22px] leading-7 font-semibold text-gray-900">{TABS.find((t) => t.id === activeTab)?.label}</h2>
+                <div className="mt-4 rounded-lg border-2 border-dashed border-gray-300 p-5">
+                  <h3 className="text-base font-semibold text-gray-900">Choose a portfolio</h3>
+                  <p className="mt-1 text-sm text-gray-600">This screen shows one portfolio at a time. Firm-wide totals are on Home.</p>
+                  <div className="mt-3 space-y-2">
+                    {workingOptions.filter((o) => o.value).map((o) => (
+                      <button key={o.value} type="button" onClick={() => setWorkingOn(o.value)} data-testid="choose-portfolio-option" className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50">
+                        {o.value}
+                        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{o.type}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (<>
             {activeTab === "home" && (
               <HomeView
                 pipeline={pipeline?.deals ?? []}
@@ -2493,6 +2474,7 @@ export default function Home() {
                 funds={viewFunds}
                 valuations={valuations}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}
+                figures={firmItems.map((f) => ({ ...f, title: `${FIGURE_DEFS[f.key]} · Click to open ${TABS.find((t) => t.id === FIGURE_TABS[f.key])?.label ?? "it"}.`, onOpen: () => goTab(FIGURE_TABS[f.key]) }))}
                 scopeName={scope ? scopeLabel(scope, funds) : ""}
                 tabLabels={{ ...Object.fromEntries(TAB_GROUPS.flatMap((g) => g.tabs.map((t) => [t.id, t.label]))), changes: "Change log" }}
                 onOpenTab={setActiveTab}
@@ -3079,17 +3061,19 @@ export default function Home() {
                 onSetExitCap={handleSetExitCap}
               />
             )}
+            </>)}
             {leaveAsk && (
+              // 1.2.0 (the design release, G): the app's own box, in the shared button style, main action first.
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="leave-title" data-testid="leave-dialog">
-                <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
-                  <h2 id="leave-title" className="text-base font-bold text-gray-900">You have unsaved changes</h2>
-                  <p className="mt-1 text-sm text-gray-600">Save them before you leave {leaveAsk.where}?</p>
-                  <div className="mt-4 flex flex-wrap justify-end gap-2">
-                    <button type="button" onClick={() => leaveAsk.resolve("stay")} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Stay here</button>
-                    <button type="button" onClick={() => leaveAsk.resolve("discard")} className="rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Discard changes</button>
-                    <button type="button" autoFocus onClick={() => leaveAsk.resolve("save")} className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700">Save and continue</button>
+                <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+                  <h2 id="leave-title" className="text-base font-semibold text-gray-900">Save your changes?</h2>
+                  <p className="mt-1 text-sm text-gray-600">You have unsaved changes. Save them before you leave {leaveAsk.where}?</p>
+                  <div className="mt-4 flex flex-col gap-2">
+                    <button type="button" autoFocus onClick={() => leaveAsk.resolve("save")} className="min-h-10 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800">Save and leave</button>
+                    <button type="button" onClick={() => leaveAsk.resolve("discard")} className="min-h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50">Leave without saving</button>
+                    <button type="button" onClick={() => leaveAsk.resolve("stay")} className="min-h-10 rounded-md px-3 py-2 text-sm font-medium text-primary hover:bg-primary-soft">Stay on this screen</button>
                   </div>
-                  <p className="mt-3 text-[11.5px] text-gray-500">Discard drops only what hasn&apos;t been saved yet and reloads the saved data.</p>
+                  <p className="mt-3 text-xs text-gray-500">Leaving without saving drops only what hasn&apos;t been saved yet and reloads the saved data.</p>
                 </div>
               </div>
             )}

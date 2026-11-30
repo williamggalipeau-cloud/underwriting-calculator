@@ -10,7 +10,7 @@ const TONE = {
 export default function FundTypeBadge({ type, className = "" }) {
   const t = fundType(type);
   return (
-    <span data-testid="fund-type-badge" className={`inline-block rounded-full border px-1.5 py-0.5 text-[10px] font-semibold leading-none whitespace-nowrap ${TONE[t]} ${className}`}>
+    <span data-testid="fund-type-badge" className={`inline-block rounded-full border px-1.5 py-0.5 text-xs font-semibold leading-none whitespace-nowrap ${TONE[t]} ${className}`}>
       {t}
     </span>
   );

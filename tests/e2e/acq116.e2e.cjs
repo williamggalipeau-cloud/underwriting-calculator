@@ -75,7 +75,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await main.getByTestId("screener-impact-none").count()) === 1 && (await main.getByTestId("uw-model-in").inputValue()) === "", "1.1.35: no portfolio yet, and the summary line asks for one");
   await main.getByTestId("uw-model-in").selectOption(FUND);
   await p.waitForTimeout(1200);
-  check((await main.getByTestId("screener-impact").count()) === 1 && (await p.locator("input[value='6850000']").count()) > 0, "the Screener shows its model, at the asking price");
+  check((await main.getByTestId("screener-impact").count()) === 1 && (await p.locator("input[value='6,850,000']").count()) > 0, "the Screener shows its model, at the asking price");
   check(alerts.length === 0, "screening on pick asks nothing (user, 11/25)");
   await p.screenshot({ path: S + "/acq116_screened.png" });
 

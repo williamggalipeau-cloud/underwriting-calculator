@@ -77,7 +77,7 @@ function Evidence({ items, abs, files, onOpen }) {
       {items.map((e, i) => {
         const t = pageTarget(abs, files, e.page);
         return (
-          <p key={i} className="text-[11px] italic leading-snug text-gray-500">
+          <p key={i} className="text-xs italic leading-snug text-gray-500">
             “{e.quote}”
             {t && (
               <button type="button" onClick={() => onOpen(t.file.path, t.page)} className="ml-1 not-italic text-blue-600 hover:underline" title={`Open ${t.file.name} at page ${t.page}`}>p. {e.page}</button>
@@ -108,19 +108,19 @@ function AbstractViewer({ lease, onOpen }) {
         <div className="min-w-0">
           <p className="text-sm font-semibold">{abs.title || "Lease abstract"}</p>
           {abs.summary && <p className="mt-0.5 max-w-3xl text-gray-600">{abs.summary}</p>}
-          <p className="mt-1 text-[11px] text-gray-500">
+          <p className="mt-1 text-xs text-gray-500">
             {ind.business && <>Business: <span className="text-gray-800">{ind.business}</span> · </>}
             {ind.sic && <>SIC <span className="text-gray-800">{sicLabel(ind.sic)}</span> · </>}
             Abstracted {fmtWhen(lease.abstracted_at)}{lease.abstracted_by_email ? ` by ${lease.abstracted_by_email}` : ""}
             {abs.app?.made_with ? ` · ${abs.app.made_with}` : ""}
           </p>
         </div>
-        <span className={`rounded border px-2 py-0.5 text-[11px] font-medium ${abs.app?.validated ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`} title={abs.app?.validated ? "The Claude session that read the lease marked it validated (every quote, figure and date matched to the PDF by the CREparser connector). Baywise has not checked that itself." : "Not validated by the connector: check the quotes before relying on it"}>
+        <span className={`rounded border px-2 py-0.5 text-xs font-medium ${abs.app?.validated ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`} title={abs.app?.validated ? "The Claude session that read the lease marked it validated (every quote, figure and date matched to the PDF by the CREparser connector). Baywise has not checked that itself." : "Not validated by the connector: check the quotes before relying on it"}>
           {abs.app?.validated ? "✓ Marked validated by the Claude session" : "Not validated"}
         </span>
       </div>
       {(abs.documents ?? []).length > 1 && (
-        <p className="mt-1 text-[11px] text-gray-500">Documents: {abs.documents.map((d) => `${d.title}${d.date ? ` (${fmtISO(d.date)})` : ""}, pp. ${d.start_page}–${d.end_page}`).join(" · ")}. Terms changed by a later document show the earlier value.</p>
+        <p className="mt-1 text-xs text-gray-500">Documents: {abs.documents.map((d) => `${d.title}${d.date ? ` (${fmtISO(d.date)})` : ""}, pp. ${d.start_page}–${d.end_page}`).join(" · ")}. Terms changed by a later document show the earlier value.</p>
       )}
       <div className="mt-2 flex flex-wrap gap-1">
         {tabs.map(([k, l]) => (
@@ -132,24 +132,24 @@ function AbstractViewer({ lease, onOpen }) {
         <div className="mt-2 space-y-3">
           {groups.map((g) => (
             <div key={g.id}>
-              <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">{g.label}</h4>
+              <h4 className="mb-1 text-xs font-semibold text-gray-500">{g.label}</h4>
               <div className="divide-y divide-gray-100 rounded-lg border border-gray-100 bg-white">
                 {g.fields.map((f) => (
                   <div key={f.key} className="grid gap-x-3 px-2.5 py-1.5 sm:grid-cols-[11rem_1fr]">
                     <div className="text-gray-500">
                       {fieldLabel(f)}
-                      {f.clause && <span className="ml-1 text-[10px] text-gray-500">§ {f.clause}</span>}
+                      {f.clause && <span className="ml-1 text-xs text-gray-500">§ {f.clause}</span>}
                     </div>
                     <div>
                       <span className="text-gray-900">{f.value}</span>
-                      <span className={`ml-1.5 rounded px-1 py-px text-[10px] ${FIELD_STATUS_STYLE[f.status] ?? ""}`}>{STATUS_TEXT[f.status] ?? f.status}</span>
-                      {f.governed_by && <span className="ml-1.5 rounded bg-violet-50 px-1 py-px text-[10px] text-violet-700">Amended by {documentTitle(abs, f.governed_by)}</span>}
-                      {f.detail && <p className="text-[11px] text-gray-600">{f.detail}</p>}
-                      {f.calculation && <p className="text-[11px] text-blue-700">= {f.calculation}</p>}
+                      <span className={`ml-1.5 rounded px-1 py-px text-xs ${FIELD_STATUS_STYLE[f.status] ?? ""}`}>{STATUS_TEXT[f.status] ?? f.status}</span>
+                      {f.governed_by && <span className="ml-1.5 rounded bg-violet-50 px-1 py-px text-xs text-violet-700">Amended by {documentTitle(abs, f.governed_by)}</span>}
+                      {f.detail && <p className="text-xs text-gray-600">{f.detail}</p>}
+                      {f.calculation && <p className="text-xs text-blue-700">= {f.calculation}</p>}
                       <Evidence items={f.evidence} abs={abs} files={files} onOpen={onOpen} />
                       {(f.history ?? []).map((h, i) => (
                         <div key={i} className="mt-1 rounded bg-gray-50 px-2 py-1">
-                          <p className="text-[11px] text-gray-600"><span className="font-medium">Before ({documentTitle(abs, h.document)}):</span> <span className="line-through decoration-gray-400">{h.value}</span></p>
+                          <p className="text-xs text-gray-600"><span className="font-medium">Before ({documentTitle(abs, h.document)}):</span> <span className="line-through decoration-gray-400">{h.value}</span></p>
                           <Evidence items={h.evidence} abs={abs} files={files} onOpen={onOpen} />
                         </div>
                       ))}
@@ -159,7 +159,7 @@ function AbstractViewer({ lease, onOpen }) {
               </div>
             </div>
           ))}
-          {missing.length > 0 && <p className="text-[11px] text-gray-500">Not in this abstract ({missing.length} template fields): {missing.join(", ")}.</p>}
+          {missing.length > 0 && <p className="text-xs text-gray-500">Not in this abstract ({missing.length} template fields): {missing.join(", ")}.</p>}
         </div>
       )}
 
@@ -178,15 +178,15 @@ function AbstractViewer({ lease, onOpen }) {
                     <td className="px-2.5 py-1.5 text-right">{money(r.monthly_rent)}</td>
                     <td className="px-2.5 py-1.5 text-right">{money(r.annual_rent ?? (r.monthly_rent != null ? r.monthly_rent * 12 : null))}</td>
                     <td className="px-2.5 py-1.5">
-                      <span className={`rounded px-1 py-px text-[10px] ${FIELD_STATUS_STYLE[r.status] ?? ""}`} title={r.calculation || ""}>{STATUS_TEXT[r.status] ?? r.status}</span>
-                      {r.clause && <span className="ml-1 text-[10px] text-gray-500">§ {r.clause}</span>}
-                      {r.governed_by && <span className="ml-1 text-[10px] text-violet-700">{documentTitle(abs, r.governed_by)}</span>}
+                      <span className={`rounded px-1 py-px text-xs ${FIELD_STATUS_STYLE[r.status] ?? ""}`} title={r.calculation || ""}>{STATUS_TEXT[r.status] ?? r.status}</span>
+                      {r.clause && <span className="ml-1 text-xs text-gray-500">§ {r.clause}</span>}
+                      {r.governed_by && <span className="ml-1 text-xs text-violet-700">{documentTitle(abs, r.governed_by)}</span>}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="px-2.5 py-1.5 text-[11px] text-gray-500">Annual = monthly × 12 where the lease gives no annual figure. Hover “Calculated” for the arithmetic.</p>
+            <p className="px-2.5 py-1.5 text-xs text-gray-500">Annual = monthly × 12 where the lease gives no annual figure. Hover “Calculated” for the arithmetic.</p>
           </div>
         ) : <p className="mt-2 text-gray-500">No rent schedule in this abstract.</p>
       )}
@@ -202,11 +202,11 @@ function AbstractViewer({ lease, onOpen }) {
                   return (
                     <tr key={i} className={`border-t border-gray-100 align-top ${days < 0 ? "text-gray-500" : days <= 90 ? "bg-amber-50/70" : ""}`}>
                       <td className="whitespace-nowrap px-2.5 py-1.5 tabular-nums">{fmtISO(d.date)}</td>
-                      <td className="whitespace-nowrap px-2.5 py-1.5 text-[11px]">{days < 0 ? "past" : days === 0 ? "today" : `in ${days} days`}</td>
-                      <td className="px-2.5 py-1.5 font-medium">{d.label}{d.status === "calculated" && <span className="ml-1 text-[10px] font-normal text-blue-700" title={d.calculation || ""}>calculated</span>}</td>
+                      <td className="whitespace-nowrap px-2.5 py-1.5 text-xs">{days < 0 ? "past" : days === 0 ? "today" : `in ${days} days`}</td>
+                      <td className="px-2.5 py-1.5 font-medium">{d.label}{d.status === "calculated" && <span className="ml-1 text-xs font-normal text-blue-700" title={d.calculation || ""}>calculated</span>}</td>
                       <td className="px-2.5 py-1.5">{d.notice || "—"}</td>
                       <td className="px-2.5 py-1.5">{d.action || "—"}</td>
-                      <td className="px-2.5 py-1.5 text-[11px] text-gray-500">{d.clause ? `§ ${d.clause}` : ""}</td>
+                      <td className="px-2.5 py-1.5 text-xs text-gray-500">{d.clause ? `§ ${d.clause}` : ""}</td>
                     </tr>
                   );
                 })}
@@ -221,8 +221,8 @@ function AbstractViewer({ lease, onOpen }) {
           <div className="mt-2 space-y-1.5">
             {risks.map((r, i) => (
               <div key={i} className={`rounded-lg border px-2.5 py-1.5 ${RISK_STYLE[r.severity] ?? RISK_STYLE.low}`}>
-                <p className="font-semibold"><span className="mr-1.5 rounded bg-white/70 px-1 text-[10px] uppercase">{r.severity}</span>{r.title}{r.clause && <span className="ml-1 text-[10px] font-normal opacity-70">§ {r.clause}</span>}</p>
-                <p className="text-[11px]">{r.detail}</p>
+                <p className="font-semibold"><span className="mr-1.5 rounded bg-white/70 px-1 text-xs uppercase">{r.severity}</span>{r.title}{r.clause && <span className="ml-1 text-xs font-normal opacity-70">§ {r.clause}</span>}</p>
+                <p className="text-xs">{r.detail}</p>
                 <Evidence items={r.evidence} abs={abs} files={files} onOpen={onOpen} />
               </div>
             ))}
@@ -290,12 +290,12 @@ function AbstractPanel({ lease, assetName, units, userId, email, onSaved, onErro
           {prompt && <button type="button" onClick={copy} className={`${btn} border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>{copied ? "Copied ✓" : "Copy prompt"}</button>}
           {expired && <span className="self-center text-amber-700">The links have expired: make a new prompt.</span>}
         </div>
-        {prompt && <textarea readOnly value={prompt} aria-label="Abstract prompt" className="mt-1.5 h-40 w-full rounded-md border border-gray-200 bg-white p-2 font-mono text-[11px] text-gray-800" />}
+        {prompt && <textarea readOnly value={prompt} aria-label="Abstract prompt" className="mt-1.5 h-40 w-full rounded-md border border-gray-200 bg-white p-2 font-mono text-xs text-gray-800" />}
       </div>
       <div>
         <p className="font-semibold text-gray-800">2. Save the abstract</p>
         <p className="text-gray-600">Paste the JSON the session gave you. The app checks it before saving.</p>
-        <textarea value={paste} onChange={(e) => { setPaste(e.target.value); setErrors([]); }} placeholder='{ "title": "…", "fields": [ … ], "rent_schedule": [ … ], … }' aria-label="Abstract JSON" className="mt-1.5 h-24 w-full rounded-md border border-gray-300 bg-white p-2 font-mono text-[11px]" />
+        <textarea value={paste} onChange={(e) => { setPaste(e.target.value); setErrors([]); }} placeholder='{ "title": "…", "fields": [ … ], "rent_schedule": [ … ], … }' aria-label="Abstract JSON" className="mt-1.5 h-24 w-full rounded-md border border-gray-300 bg-white p-2 font-mono text-xs" />
         {errors.length > 0 && (
           <ul className="mt-1 list-disc space-y-0.5 pl-5 text-red-700">{errors.slice(0, 8).map((e, i) => <li key={i}>{e}</li>)}{errors.length > 8 && <li>…and {errors.length - 8} more</li>}</ul>
         )}
@@ -465,8 +465,8 @@ function ApplyPanel({ lease, units, inputs, email, onApply, onDone, onError }) {
                 <td className="px-2 py-1.5">{unit ? showValue(r.kind, r.unitValue) : "—"}</td>
                 <td className="px-2 py-1.5">
                   <span className={r.differs ? "text-gray-900" : ""}>{showValue(r.kind, r.abstractValue)}</span>
-                  {!r.differs && <span className="ml-1 text-[10px]">same</span>}
-                  {r.note && <p className="text-[11px] text-amber-700">{r.note}</p>}
+                  {!r.differs && <span className="ml-1 text-xs">same</span>}
+                  {r.note && <p className="text-xs text-amber-700">{r.note}</p>}
                 </td>
               </tr>
             ))}
@@ -482,12 +482,12 @@ function ApplyPanel({ lease, units, inputs, email, onApply, onDone, onError }) {
           ["Mark to market", pct1(before.mtm), pct1(after.mtm)],
         ].map(([l, a, b]) => (
           <div key={l}>
-            <p className="text-[10px] uppercase tracking-wide text-gray-500">{l}</p>
+            <p className="text-xs text-gray-500">{l}</p>
             <p className="tabular-nums">{a} <span className="text-gray-500">→</span> <span className={a !== b ? "font-semibold text-emerald-700" : ""}>{b}</span></p>
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-gray-500">
+      <p className="text-xs text-gray-500">
         Rent steps drive the cash flow while this lease runs (abated months at $0); renewal options are exercised when the option rent is at or below market. Each change is logged in the Change log as from this abstract.
       </p>
       <div className="flex gap-2">
@@ -508,16 +508,16 @@ function EstoppelFlag({ lease, units, docs }) {
   const unit = units.find((u) => (lease.unit_ids ?? []).includes(u.id));
   const bad = est.flatMap((d) => estoppelChecks(d, lease.abstract ?? null, unit)).filter((r) => !r.ok);
   return bad.length ? (
-    <span className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-800" title={bad.map((r) => `${r.label}: estoppel ${r.estoppel ?? "—"}, lease ${r.lease ?? "—"}`).join("\n")} data-testid="estoppel-flag">⚠ Estoppel differs: {bad.map((r) => r.label).join(", ")}</span>
+    <span className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800" title={bad.map((r) => `${r.label}: estoppel ${r.estoppel ?? "—"}, lease ${r.lease ?? "—"}`).join("\n")} data-testid="estoppel-flag">⚠ Estoppel differs: {bad.map((r) => r.label).join(", ")}</span>
   ) : (
-    <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-800" data-testid="estoppel-flag">✓ Estoppel matches</span>
+    <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800" data-testid="estoppel-flag">✓ Estoppel matches</span>
   );
 }
 
 function MismatchFlag({ lease, units, inputs }) {
   if (!lease.abstract || !inputs) return null;
   const linked = units.filter((u) => (lease.unit_ids ?? []).includes(u.id));
-  if (!linked.length) return <span className="rounded border border-gray-200 bg-white px-2 py-0.5 text-[11px] text-gray-500" data-testid="lease-flag">Not on the rent roll yet</span>;
+  if (!linked.length) return <span className="rounded border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-500" data-testid="lease-flag">Not on the rent roll yet</span>;
   // 1.1.25: a unit with a lease signed since purchase is compared with the
   // lease at purchase and with the lease in effect today; the document is
   // taken to be the one it agrees with better.
@@ -529,10 +529,10 @@ function MismatchFlag({ lease, units, inputs }) {
     return b.length < a.length ? b : a;
   };
   const diffs = linked.flatMap((u) => diffsOf(u).map((r) => ({ ...r, unit: u.name })));
-  if (!diffs.length) return <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-800" data-testid="lease-flag">✓ Rent roll matches the lease</span>;
+  if (!diffs.length) return <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800" data-testid="lease-flag">✓ Rent roll matches the lease</span>;
   const title = diffs.map((d) => `${d.unit} · ${d.label}: rent roll ${showValue(d.kind, d.unitValue)}, lease ${showValue(d.kind, d.abstractValue)}`).join("\n");
   return (
-    <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800" title={title} data-testid="lease-flag">
+    <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800" title={title} data-testid="lease-flag">
       ⚠ Rent roll differs: {[...new Set(diffs.map((d) => d.label.replace(/ \(.*\)$/, "")))].join(", ")}
     </span>
   );
@@ -586,7 +586,7 @@ function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, emai
           </p>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <span className={`rounded border px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLE[lease.status] ?? STATUS_STYLE.uploaded}`} title={lease.applied_at ? `Applied ${fmtWhen(lease.applied_at)}` : ""}>{STATUS_LABEL[lease.status] ?? lease.status}</span>
+          <span className={`rounded border px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[lease.status] ?? STATUS_STYLE.uploaded}`} title={lease.applied_at ? `Applied ${fmtWhen(lease.applied_at)}` : ""}>{STATUS_LABEL[lease.status] ?? lease.status}</span>
           <MismatchFlag lease={lease} units={units} inputs={inputs} />
           <EstoppelFlag lease={lease} units={units} docs={dealDocs} />
         </div>
@@ -618,7 +618,7 @@ function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, emai
         {files.map((f, i) => (
           <li key={f.path} className="flex flex-wrap items-center gap-2 px-2 py-1.5">
             <span className="w-5 text-right text-gray-500">{i + 1}.</span>
-            <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-gray-600">{FILE_KINDS.find(([k]) => k === f.kind)?.[1].split(" ")[0] ?? f.kind}</span>
+            <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">{FILE_KINDS.find(([k]) => k === f.kind)?.[1].split(" ")[0] ?? f.kind}</span>
             <button type="button" disabled={busy} onClick={() => open(f.path)} className="min-w-0 flex-1 truncate text-left font-medium text-blue-700 hover:underline">{f.name}</button>
             <span className="text-gray-500">{f.size ? fmtBytes(f.size) : ""}</span>
             {canEdit && (
@@ -797,7 +797,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
     <div className="space-y-4 text-gray-900">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">Leases</h2>
+          <h2 className="text-[22px] leading-7 font-semibold">Leases</h2>
           <p className="text-xs text-gray-500">
             Lease PDFs for each asset, stored privately in the database, and their abstracts (key terms, rent schedule, critical dates and risk flags, each with its clause and quote). Apply an abstract to the rent roll field by field; flags show where the rent roll differs from the lease.
           </p>
@@ -871,7 +871,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
               {scope === "fund" && <p className="text-xs text-gray-500">{fundCount} lease{fundCount === 1 ? "" : "s"} across {byAsset.length} of {fundDeals.length} assets.</p>}
               {byAsset.map(([dealId, ls]) => (
                 <div key={dealId} className="space-y-2">
-                  {scope === "fund" && <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">{dealName(dealId)}</h3>}
+                  {scope === "fund" && <h3 className="text-xs font-semibold text-gray-500">{dealName(dealId)}</h3>}
                   {ls.map((l) => (
                     <LeaseCard
                       key={l.id}

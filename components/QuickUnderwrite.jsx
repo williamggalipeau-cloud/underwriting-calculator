@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { usDate } from "@/lib/format";
 import { assetSF, breakEvenOccupancy } from "@/lib/assetMetrics";
 import { useMemo, useState } from "react";
@@ -9,6 +10,8 @@ import { CURVE_INDICES, DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { curveFromFile, curveFromText, PENSFORD_URL } from "@/lib/pensfordImport";
 import { todayLocalISO } from "@/lib/today";
 
+// 1.2.0 (D6): a dollar field is typed and shown with commas.
+const MoneyOrNumber = ({ money, ...p }) => (money ? <MoneyInput {...p} /> : <input {...p} />);
 function fmtISO(iso) {
   return usDate(iso); // 1.1.33: the shared format (a blank date no longer prints "undefined/undefined/0" or throws)
 }
@@ -31,12 +34,12 @@ function mult(n) {
 function NumField({ label, value, onChange, prefix, suffix, step = 1 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">{label}</label>
+      <label className="text-xs font-medium text-gray-500">{label}</label>
       <div className="flex items-center border border-gray-200 rounded-lg bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 overflow-hidden">
         {prefix && (
           <span className="px-2.5 py-1.5 bg-gray-50 border-r border-gray-200 text-gray-500 text-sm">{prefix}</span>
         )}
-        <input
+        <MoneyOrNumber money={prefix === "$"}
           type="number"
           value={value}
           step={step}
@@ -343,7 +346,7 @@ export default function QuickUnderwrite({ inputs, onChange, linked = false, onLi
           <NumField label="Purchase price" prefix="$" step={100000} value={inputs.purchasePrice} onChange={set("purchasePrice")} />
           <NumField label="Closing costs" prefix="$" step={10000} value={inputs.closingCosts} onChange={set("closingCosts")} />
           <div className="flex flex-col gap-1 col-span-2">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Acquisition date</label>
+            <label className="text-xs font-medium text-gray-500">Acquisition date</label>
             <input
               type="date"
               value={inputs.acquisitionDate ?? ""}
@@ -353,7 +356,7 @@ export default function QuickUnderwrite({ inputs, onChange, linked = false, onLi
           </div>
           <NumField label="Capex" prefix="$" step={10000} value={inputs.capex} onChange={set("capex")} />
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Capex funded by</label>
+            <label className="text-xs font-medium text-gray-500">Capex funded by</label>
             <select
               value={inputs.capexLenderFunded ? "lender" : "equity"}
               onChange={(e) => set("capexLenderFunded")(e.target.value === "lender")}
@@ -374,7 +377,7 @@ export default function QuickUnderwrite({ inputs, onChange, linked = false, onLi
           <NumField label="AM fee (on equity)" suffix="%" step={0.25} value={inputs.amFeePct} onChange={set("amFeePct")} />
           <NumField label="Property mgmt" suffix="%/yr" step={0.25} value={inputs.pmFeePct ?? 0} onChange={set("pmFeePct")} />
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">PM fee basis</label>
+            <label className="text-xs font-medium text-gray-500">PM fee basis</label>
             <select
               value={inputs.pmFeeBasis ?? "noi"}
               onChange={(e) => set("pmFeeBasis")(e.target.value)}
@@ -443,10 +446,10 @@ export default function QuickUnderwrite({ inputs, onChange, linked = false, onLi
         const psf = (v) => (sf > 0 ? `$${(v / sf).toFixed(0)} / SF` : "—");
         return (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="screener-metrics">
-            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-price-psf"><div className="text-xs text-gray-500">Purchase price per SF</div><div className="text-lg font-bold tabular-nums">{psf(inputs.purchasePrice ?? 0)}</div><div className="text-[11px] text-gray-500">{sf > 0 ? `${usd(inputs.purchasePrice)} over ${Math.round(sf).toLocaleString("en-US")} SF` : "Enter the asset's SF in asset setup"}</div></div>
-            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-basis-psf"><div className="text-xs text-gray-500">All-in basis per SF</div><div className="text-lg font-bold tabular-nums">{psf(basis)}</div><div className="text-[11px] text-gray-500">{usd(basis)}: price + closing costs + capital plan</div></div>
-            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-break-even"><div className="text-xs text-gray-500">Break-even occupancy</div><div className="text-lg font-bold tabular-nums">{be ? `${be.breakEvenPct.toFixed(1)}%` : "—"}</div><div className="text-[11px] text-gray-500">{be ? "(operating expenses + debt service) ÷ potential gross income, year 1" : "Needs the asset's rent roll"}</div></div>
-            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-cushion"><div className="text-xs text-gray-500">Occupancy cushion</div><div className={`text-lg font-bold tabular-nums ${be?.status === "red" ? "text-red-600" : be?.status === "amber" ? "text-amber-700" : "text-gray-900"}`}>{be ? `${be.cushionPts.toFixed(1)} pts` : "—"}</div><div className="text-[11px] text-gray-500">{be ? `Occupancy ${be.occupancyPct.toFixed(1)}% · ${be.label}` : ""}</div></div>
+            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-price-psf"><div className="text-xs text-gray-500">Purchase price per SF</div><div className="text-lg font-bold tabular-nums">{psf(inputs.purchasePrice ?? 0)}</div><div className="text-xs text-gray-500">{sf > 0 ? `${usd(inputs.purchasePrice)} over ${Math.round(sf).toLocaleString("en-US")} SF` : "Enter the asset's SF in asset setup"}</div></div>
+            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-basis-psf"><div className="text-xs text-gray-500">All-in basis per SF</div><div className="text-lg font-bold tabular-nums">{psf(basis)}</div><div className="text-xs text-gray-500">{usd(basis)}: price + closing costs + capital plan</div></div>
+            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-break-even"><div className="text-xs text-gray-500">Break-even occupancy</div><div className="text-lg font-bold tabular-nums">{be ? `${be.breakEvenPct.toFixed(1)}%` : "—"}</div><div className="text-xs text-gray-500">{be ? "(operating expenses + debt service) ÷ potential gross income, year 1" : "Needs the asset's rent roll"}</div></div>
+            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-cushion"><div className="text-xs text-gray-500">Occupancy cushion</div><div className={`text-lg font-bold tabular-nums ${be?.status === "red" ? "text-red-600" : be?.status === "amber" ? "text-amber-700" : "text-gray-900"}`}>{be ? `${be.cushionPts.toFixed(1)} pts` : "—"}</div><div className="text-xs text-gray-500">{be ? `Occupancy ${be.occupancyPct.toFixed(1)}% · ${be.label}` : ""}</div></div>
           </div>
         );
       })()}

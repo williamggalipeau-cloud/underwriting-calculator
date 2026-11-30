@@ -40,10 +40,10 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── Tab group ──
   const groups = await FX.areas(p);
-  check(groups.indexOf("Dispositions") === groups.indexOf("Acquisitions") + 1, "a Dispositions group right after Acquisitions");
+  check(groups.indexOf("Dispositions") === groups.indexOf("Portfolio Management") + 1, "a Dispositions area after Portfolio Management (1.2.0: the order of an asset's life)");
   await FX.openArea(p, "Offers");
   const dg = p.getByRole("group", { name: "Dispositions" });
-  check((await dg.getByRole("button").allInnerTexts()).map((t) => t.replace(/\s*\d+$/, "")).join() === "Disposition Candidates,Sell/Hold Analysis,Assets for Sale,Offers,Track Record,Disposition Documents", "Dispositions tabs: Disposition Candidates first (1.1.5), then Sell/Hold Analysis, Assets for Sale, Offers, Track Record, Disposition Documents");
+  check((await dg.getByRole("button").allInnerTexts()).map((t) => t.replace(/\s*\d+.*$/, "")).join() === "Disposition Candidates,Sell/Hold Analysis,Assets for Sale,Offers,Track Record,Disposition Documents", "Dispositions tabs: Disposition Candidates first (1.1.5), then Sell/Hold Analysis, Assets for Sale, Offers, Track Record, Disposition Documents");
 
   // ── Start a sale ──
   await FX.openTab(p, "Assets for Sale");
@@ -57,7 +57,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const card = p.getByTestId("sale-card");
   await card.getByLabel("Target price").fill("9000000");
   await card.getByLabel("Target close").fill("2027-03-31");
-  await card.getByRole("button", { name: "+ Add BOV" }).click();
+  await card.getByRole("button", { name: "Add BOV" }).click();
   await card.getByLabel("BOV broker").fill("Example Brokerage");
   await card.getByLabel("BOV price").fill("9200000");
   await card.getByRole("button", { name: "Choose" }).click();

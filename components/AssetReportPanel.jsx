@@ -23,9 +23,9 @@ const MS = { done: "text-emerald-700", late: "text-red-700", due: "text-amber-70
 function Stat({ label, value, sub }) {
   return (
     <div className="rounded-lg border border-gray-200 px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wide text-gray-500">{label}</div>
+      <div className="text-xs text-gray-500">{label}</div>
       <div className="text-sm font-semibold tabular-nums text-gray-900">{value}</div>
-      {sub && <div className="text-[10px] text-gray-500">{sub}</div>}
+      {sub && <div className="text-xs text-gray-500">{sub}</div>}
     </div>
   );
 }
@@ -69,7 +69,7 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(r, { letter, notes }, `${base}-draft.pdf`)}>{busy ? "Making PDF…" : "PDF (draft)"}</button>
-          <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(assetReportXlsx(r, { letter, notes }), { sheetName: "Asset report", title: `Baywise · ${r.asset.name} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Excel</button>
+          <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(assetReportXlsx(r, { letter, notes }), { sheetName: "Asset report", title: `Baywise · ${r.asset.name} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Export Excel</button>
           {canEdit && <button type="button" onClick={issue} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Issue report</button>}
         </div>
       </div>
@@ -129,7 +129,7 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
           <ul className="space-y-1.5">{issued.map((x) => (
             <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="issued-report">
               <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Internal"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · value {fmtM(x.report.value.end)}</span></span>
-              <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { letter: x.letter, notes: x.notes, issued: x }, `${safeFileName(x.assetName || r.asset.name)}-${x.quarter}-${x.kind}-asset-report-v${x.v}.pdf`)}>PDF</button>
+              <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { letter: x.letter, notes: x.notes, issued: x }, `${safeFileName(x.assetName || r.asset.name)}-${x.quarter}-${x.kind}-asset-report-v${x.v}.pdf`)}>Export PDF</button>
             </li>
           ))}</ul>
         )}
