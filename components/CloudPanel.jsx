@@ -1,5 +1,6 @@
 "use client";
 
+import { roleWord } from "@/lib/roles";
 import { useEffect, useState } from "react";
 import { addMember, listMembers, removeMember, sendPasswordReset, signInWithPassword, signUpWithPassword, updatePassword } from "@/lib/cloud";
 
@@ -199,7 +200,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2" data-testid="firm-status">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    Saving to <span className="font-semibold">{link.name}</span> (you&apos;re {link.role}){link.savedAt ? ` · last saved ${fmtTime(link.savedAt)}` : ""}
+                    Saving to <span className="font-semibold">{link.name}</span> (you&apos;re {/^[aeiou]/.test(roleWord(link.role)) ? "an" : "a"} {roleWord(link.role)}){link.savedAt ? ` · last saved ${fmtTime(link.savedAt)}` : ""}
                   </span>
                   <span className="flex gap-2">
                     {link.role !== "viewer" && (
@@ -209,7 +210,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
                 </div>
               </div>
             ) : (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">You don&apos;t have access to the firm&apos;s data yet. Ask an owner to add you with the email you signed in with.</p>
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">You don&apos;t have access to the firm&apos;s data yet. Ask an administrator to add you with the email you signed in with.</p>
             )}
 
             {link && members && (
@@ -218,7 +219,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
                 <ul className="space-y-1">
                   {members.members.map((m) => (
                     <li key={m.email} className="flex items-center justify-between rounded bg-gray-50 px-2 py-1">
-                      <span>{m.email} <span className="text-gray-500">· {m.role}</span></span>
+                      <span>{m.email} <span className="text-gray-500">· {roleWord(m.role)}</span></span>
                       {isOwner && m.email !== session.user.email?.toLowerCase() && (
                         <button type="button" onClick={() => run(() => removeMember(link.id, m.email).then(refreshMembers), "Removed.")} className="text-gray-500 hover:text-red-600">Remove</button>
                       )}
@@ -226,7 +227,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
                   ))}
                   {members.invites.map((m) => (
                     <li key={m.email} className="flex items-center justify-between rounded bg-amber-50 px-2 py-1">
-                      <span>{m.email} <span className="text-amber-700">· invited as {m.role} (hasn&apos;t signed in yet)</span></span>
+                      <span>{m.email} <span className="text-amber-700">· invited as {roleWord(m.role)} (hasn&apos;t signed in yet)</span></span>
                       {isOwner && <button type="button" onClick={() => run(() => removeMember(link.id, m.email).then(refreshMembers), "Invite cancelled.")} className="text-gray-500 hover:text-red-600">Cancel</button>}
                     </li>
                   ))}
@@ -245,7 +246,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
                     <select value={newMember.role} onChange={(e) => setNewMember((m) => ({ ...m, role: e.target.value }))} className="rounded-md border border-gray-300 px-2 py-1.5">
                       <option value="editor">Editor (can change)</option>
                       <option value="viewer">Viewer (read only)</option>
-                      <option value="owner">Owner (manage access)</option>
+                      <option value="owner">Administrator (manage access, backups)</option>
                     </select>
                     <button type="submit" disabled={busy} className={`${btn} bg-gray-800 text-white`}>Add person</button>
                   </form>

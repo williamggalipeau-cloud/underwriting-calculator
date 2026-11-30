@@ -122,10 +122,20 @@ const removed = [], removedLeases = [];
     check(samplePl.length >= 3 && samplePl.every((d) => PL123.PROPERTY_FACTS.every(([k]) => d[k] != null)) && PL123.PROPERTY_FACTS.every(([k]) => mine?.[k] == null), `1.2.3 saved: every sample pipeline deal has its property details; a deal of the firm's own has none (${samplePl.length} sample deals)`);
     const uwd = (sd?.deals ?? []).filter((d) => d.pipelineId === SU123.SAMPLE_DETAIL_ROW);
     if (uwd.length) check(uwd.some((d) => d.quick?.detail?.enabled && d.quick.detail.units.length > 1 && Array.isArray(d.quick.noiByYear) && JSON.stringify(d.inputs.noiByYear) === JSON.stringify(d.quick.noiByYear)), "1.2.3 saved: the sample deal's underwriting has its detailed build-up, and the asset model the same years");
+    // 1.2.4 (version 23): its capital plan, loan terms and exit, on what is saved; the asset model carries the same list and loan.
+    if (uwd.length) {
+      const QU124 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/quickUnderwrite.js");
+      const d4 = uwd.find((d) => d.quick?.detail?.enabled);
+      const projects = d4?.quick?.detail?.capital?.projects ?? [];
+      const total = projects.reduce((t, p) => t + (Number(p.budget) || 0), 0);
+      check(projects.length >= 3 && d4.quick.detail.capital.reservePSF > 0 && d4.quick.detail.debt?.minDscr > 0 && d4.quick.detail.exit?.forwardNoi === true, `1.2.4 saved: the sample underwriting has its capital projects, reserve, sizing tests and the exit on next year's NOI (${projects.length} projects)`);
+      check(d4.quick.noiByYear.length === Math.round(d4.quick.holdYears) + 1, "1.2.4 saved: its build-up runs one year past the sale");
+      if (d4.linked) check(d4.inputs.capexBudget === total && (d4.inputs.capitalProjects ?? []).length === projects.length && d4.inputs.exitOnForwardNoi === true && Math.abs(QU124.quickUnderwrite(d4.quick).loan - require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/calculations.js").underwrite(d4.inputs).debt.loanAmount) < 1, "1.2.4 saved: the asset model has the same project list, budget, exit and loan");
+    }
     const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
     check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 22, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 23, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];

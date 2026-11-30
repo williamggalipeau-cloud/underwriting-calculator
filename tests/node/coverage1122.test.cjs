@@ -78,6 +78,8 @@ const DATA = [
   ["quick", "assets to screen", deals.length > 0],
   // 1.2.3: one sample deal with a detailed underwriting (rent roll, leasing, expenses, tax), and every sample pipeline deal with its property details.
   ["quick", "a detailed underwriting", (() => { const SU = j(R + "/lib/sampleUnderwriterDetail.js"); const r = uwAllRows.find((x) => x.id === SU.SAMPLE_DETAIL_ROW); const d = r && SU.sampleDetail(r, { acquisitionDate: r.expectedClose }); return !!d && d.units.length > 1 && d.expenses.every((e) => e.annual > 0) && d.tax.reassess && d.leasing.marketRentPSF > 0; })()],
+  // 1.2.4: its capital projects and reserve, loan terms and sizing tests, and the exit.
+  ["quick", "a capital plan, loan terms and exit on the detailed underwriting", (() => { const SU = j(R + "/lib/sampleUnderwriterDetail.js"); const r = uwAllRows.find((x) => x.id === SU.SAMPLE_DETAIL_ROW); const d = r && SU.sampleDetail(r, { acquisitionDate: r.expectedClose }); return !!d && d.capital.projects.length >= 3 && d.capital.projects.every((p) => p.budget > 0) && d.capital.reservePSF > 0 && d.debt.minDscr > 0 && d.debt.minDebtYieldPct > 0 && d.debt.originationFeePct > 0 && d.exit.forwardNoi === true; })()],
   ["pipeline", "property details", uwAllRows.every((r) => j(R + "/lib/pipeline.js").PROPERTY_FACTS.every(([k]) => r[k] != null))],
   ["quick", "a deal underwritten in two portfolios (Model in, compare, the conversion choice)", uwRows.some((r) => liveUnderwritings(r, uwPlan.addDeals).length === 2)], // 1.1.35
   ["impact", "saved scenarios", n(terms.impactScenarios) > 0],

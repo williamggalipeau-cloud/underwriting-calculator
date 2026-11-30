@@ -150,6 +150,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
     !direct && ["Operating expenses", cfs.map((c) => neg(c.operatingExpenses))],
     ["NOI", cfs.map((c) => c.noi), "bold"],
     any("tiAndLeasing") && ["TI & leasing", cfs.map((c) => neg((c.tiAndLeasing ?? 0) - (c.tiDrawApproved ?? 0)))],
+    any("reserveBelowNOI") && ["Capital reserve", cfs.map((c) => neg(c.reserveBelowNOI))],
     ["Debt service", cfs.map((c) => neg(c.debtService))],
     any("belowLineAMFees") && ["Asset management fee", cfs.map((c) => neg(c.belowLineAMFees))],
     any("constructionMgmtFee") && ["Construction management", cfs.map((c) => neg(c.constructionMgmtFee))],

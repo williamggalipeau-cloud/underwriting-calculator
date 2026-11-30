@@ -30,6 +30,7 @@ const mk = (bump = 0) => {
   d.leasing.marketRentPSF = 14.75; d.leasing.marketGrowthPct = 3; d.leasing.generalVacancyPct = 0; d.leasing.vacantLeaseUpMonth = 24;
   d.expenses[0].annual = 76800; d.expenses[1].annual = 16800; d.expenses[2].annual = 52800; d.expenses.forEach((x) => { x.growthPct = 0; });
   d.tax = { reassess: true, ratePct: 1.1, startYear: 1, growthPct: 0 };
+  d.exit.forwardNoi = false; // 1.2.4 added the exit on next year's NOI (tests/node/underwriter124.test.cjs); these checks are of the sale on the final year's, as 1.2.3 built it
   return d;
 };
 const d = mk();
@@ -151,11 +152,11 @@ check(sd.quick.detail.enabled && sd.quick.detail.units.length === roll.length &&
 check(JSON.stringify(sd.quick.noiByYear) === JSON.stringify(U.withDetail({ ...quick, detail: sd.quick.detail }).noiByYear), "its NOI is worked out by the Underwriter's own function, not carried");
 check(S.withSampleDetail(sd, r2, remodel) === sd && S.withSampleDetail({ ...deal, pipelineId: "sample-pl-1" }, rows[0], remodel).quick.detail === undefined, "added once, and only to that one sample deal");
 const page = read("app/page.jsx");
-check(SP.SAMPLE_DATA_VERSION === 22 && /fromVersion < 22\)[\s\S]{0,500}withSamplePropertyFacts[\s\S]{0,500}withSampleDetail/.test(page) && /plan\.addDeals[^\n]*\.map\(detailed\)/.test(page), "sample data version 22: the automatic load adds both, and a new sample underwriting is made with its build-up");
+check(SP.SAMPLE_DATA_VERSION >= 22 && /fromVersion < 22\)[\s\S]{0,500}withSamplePropertyFacts[\s\S]{0,500}withSampleDetail/.test(page) && /plan\.addDeals[^\n]*\.map\(detailed\)/.test(page), "sample data version 22: the automatic load adds both, and a new sample underwriting is made with its build-up");
 
 // ── The screen ──
 const ud = read("components/UnderwriterDetail.jsx"), qu = read("components/QuickUnderwrite.jsx");
-check(U.DETAIL_TABS.map(([, l]) => l).join("|") === "Summary|Property|Rent roll|Leasing|Expenses" && ud.includes("DETAIL_TABS.map") && ud.includes('modeBtn("quick", "Quick")') && ud.includes('modeBtn("detailed", "Detailed")'), "Quick | Detailed, and five sub-tabs in Detailed");
+check(U.DETAIL_TABS.map(([, l]) => l).join("|") === "Summary|Property|Rent roll|Leasing|Expenses|Capital|Debt|Exit" && ud.includes("DETAIL_TABS.map") && ud.includes('modeBtn("quick", "Quick")') && ud.includes('modeBtn("detailed", "Detailed")'), "Quick | Detailed, and the sub-tabs in Detailed (eight since 1.2.4)");
 check(/const facts = pipelineRow \?\? d\?\.property/.test(ud) && /pipelineRow \? onRowChange\?\.\(\{ \[k\]: v \}\)/.test(ud) && /pipelineRow=\{row \?\? null\}/.test(page), "the Property sub-tab reads and writes the pipeline deal's own details");
 check(/next\?\.detail\?\.enabled \? withDetail\(next\) : next/.test(qu) && qu.includes('data-testid="uw-noi-from-detail"'), "every change on the Underwriter re-runs the build-up while Detailed is on");
 const cj = read("lib/calculations.js"), qj = read("lib/quickUnderwrite.js");

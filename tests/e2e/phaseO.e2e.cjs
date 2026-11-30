@@ -43,7 +43,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const sb = p.getByTestId("setup-buttons");
   await FX.openSetup(p);
   check((await sb.getByRole("button", { name: "New asset" }).count()) === 1 && (await sb.getByLabel("Edit asset").count()) === 1 && (await sb.getByRole("button", { name: "New Portfolio Setup" }).count()) === 1 && (await sb.getByLabel("Edit portfolio").count()) === 1 && (await sb.getByRole("button", { name: /New fund/ }).count()) === 0, "Setup & Maintenance (the last Functions area): New asset, Edit asset, New Portfolio Setup, Edit Portfolio");
-  check((await p.getByTestId("setup-maintenance").getByTestId("setup-buttons").count()) === 1 && (await p.getByRole("navigation", { name: "Functions" }).getByTestId("setup-maintenance").count()) === 1, "the setup controls are the Setup & Maintenance row inside Functions");
+  check((await p.getByTestId("setup-maintenance").getByTestId("setup-buttons").count()) === 1 && (await p.locator("main").getByTestId("setup-page").getByTestId("setup-maintenance").count()) === 1, "the setup controls are on the Setup page (its own page since 1.2.4)");
   for (const t of ["Asset Summary", "Rent Roll", "Portfolio Return", "Underwriter", "Documents"]) {
     await FX.openTab(p, new RegExp(`^${t}`));
     await p.waitForTimeout(400);

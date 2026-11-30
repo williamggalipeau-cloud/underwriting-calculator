@@ -58,6 +58,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(1500);
   check(alerts.some((a) => /^Add fictional business plans/.test(a)) && alerts.some((a) => /^Added sample business plans to 9 sample assets\.$/.test(a)), `asked first, then added 9 (${alerts.slice(-1)[0]})`);
 
+  await p.getByRole("button", { name: "Home", exact: true }).click(); // 1.2.4: the Sample data menu is on the Setup page, so back to Home for the Watch List
+  await p.waitForTimeout(800);
   const rows = p.getByTestId("watch-asset");
   const texts = await rows.allInnerTexts();
   check(texts.length === 2, `two assets on the Watch List (${texts.map((t) => t.split("\n")[0]).join(", ")})`);
@@ -85,6 +87,10 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await sm.getByRole("menuitem", { name: /Add sample prospects/ }).click();
   await p.waitForTimeout(1500);
   check(alerts.some((a) => /^Added \d+ sample prospects on 9 sample assets(, and \d+ rent comps on assets that had none)?\.$/.test(a)), `prospects added: ${alerts.slice(-1)[0]}`);
+  await FX.openTab(p, "Active Leasing"); // 1.2.4: back from the Setup page
+  await p.waitForTimeout(600);
+  await lz.getByRole("button", { name: /^All (of |assets)/ }).click(); // the tab opens on one asset again
+  await p.waitForTimeout(400);
   const sum = await vu.getByTestId("vacant-summary").innerText();
   const [, withP, without] = sum.match(/(\d+) with active prospects · (\d+) with none/) ?? [];
   check(Number(withP) >= 8 && Number(without) >= 3, `most units now have prospects: ${sum}`);
@@ -171,6 +177,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await sm.getByRole("menuitem", { name: /Add sample business plans/ }).click();
   await p.waitForTimeout(1500);
   check(/^Added sample actuals to the existing plans on 9 assets \(the plans themselves are unchanged\)\.$/.test(alerts.at(-1)), `actuals added to the existing plans: ${alerts.at(-1)}`);
+  await p.getByRole("button", { name: "Home", exact: true }).click(); // 1.2.4: back from the Setup page
+  await p.waitForTimeout(800);
   const t2 = await p.getByTestId("watch-asset").allInnerTexts();
   check(t2.length === 2 && t2.some((t) => /Route 9 Small Bay[\s\S]*At Risk/.test(t)) && t2.some((t) => /Harbor Light Industrial[\s\S]*Off Plan/.test(t)), `then Route 9 At Risk and Harbor Light Off Plan (${t2.map((t) => t.split("\n")[0]).join(", ")})`);
 

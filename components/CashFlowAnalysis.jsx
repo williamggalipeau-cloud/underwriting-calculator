@@ -58,7 +58,8 @@ export function buildCashFlowStatement(inputs, results) {
       noi: cf.noi,
       tiLC: cf.tiAndLeasing ?? 0,
       tiNet,
-      unleveredOp: cf.noi - (cf.tiAndLeasing ?? 0) - (cf.constructionMgmtFee ?? 0),
+      reserve: cf.reserveBelowNOI ?? 0, // 1.2.4: the Detailed Underwriter's capital reserve
+      unleveredOp: cf.noi - (cf.tiAndLeasing ?? 0) - (cf.reserveBelowNOI ?? 0) - (cf.constructionMgmtFee ?? 0),
       debtService: cf.debtService,
       extensionFee: cf.extensionFee ?? 0,
       capReplacement: cf.capReplacement ?? 0,
@@ -222,6 +223,7 @@ export default function CashFlowAnalysis({ inputs, results }) {
     line("Property management (in NOI)", null, s.rows.map((r) => -r.pmFee), { hideIfZero: true, note: true }),
     line("Net operating income", null, s.rows.map((r) => r.noi), { bold: true }),
     line("TI / leasing commissions", null, s.rows.map((r) => -r.tiLC), { hideIfZero: true }),
+    line("Capital reserve", null, s.rows.map((r) => -r.reserve), { hideIfZero: true }),
     line("Construction management fees", null, s.rows.map((r) => -r.cmFee), { hideIfZero: true }),
     line("Cash flow before debt (unlevered)", null, s.rows.map((r) => r.unleveredOp), { subtotal: true }),
     line("TI funded from lender reserve", null, s.rows.map((r) => r.tiLC - r.tiNet), { hideIfZero: true }),

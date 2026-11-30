@@ -66,15 +66,13 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // Backup buttons (11/23): no Reset; Download backup; owner-only Restore
   check((await p.getByRole("button", { name: /Reset workspace|Export workspace|Import workspace/ }).count()) === 0, "workspace buttons removed");
   await FX.openSetup(p);
-  check((await p.getByTestId("setup-buttons").count()) === 1 && (await p.getByRole("navigation", { name: "Functions" }).getByTestId("setup-buttons").count()) === 1, "no toolbar row: setup lives in the Setup & Maintenance area of Functions (1.1.1)");
-  check((await p.getByRole("button", { name: "Download backup" }).count()) === 0, "backup is off the main view");
-  await p.getByRole("button", { name: "More", exact: true }).click();
-  await p.waitForTimeout(200);
-  check((await p.getByRole("button", { name: "Download backup" }).count()) === 1 && (await p.getByRole("button", { name: /Restore from backup/ }).count()) === 1, "⋯ More: Download backup, and Restore from backup for an owner");
-  const moreItems = await p.getByTestId("more-menu-panel").getByRole("button").allInnerTexts();
-  check(/Restore from backup/.test(moreItems.at(-1)) && !moreItems.some((x) => /Sample data/.test(x)), `1.1.11: Restore is last (with a warning); Sample data isn't in ⋯ (${moreItems.join(" | ")})`);
-  await p.getByRole("button", { name: "More", exact: true }).click();
-  await FX.openSetup(p);
+  check((await p.getByTestId("setup-buttons").count()) === 1 && (await p.locator("main").getByTestId("setup-page").getByTestId("setup-buttons").count()) === 1, "no toolbar row: setup is its own page, opened by the gear (1.2.4)");
+  // 1.2.4 (user, 11/30): the ⋯ button is gone; its three functions are on the Setup page, for administrators.
+  check((await p.getByRole("button", { name: "More", exact: true }).count()) === 0 && (await p.locator("header").getByRole("button", { name: /backup/i }).count()) === 0, "no ⋯ button, and no backup button in the bar");
+  const firm = p.getByTestId("setup-firm");
+  const firmItems = await firm.getByRole("button").allInnerTexts();
+  check((await firm.getByRole("button", { name: "Download backup" }).count()) === 1 && (await firm.getByRole("button", { name: /Restore from backup/ }).count()) === 1 && (await firm.getByRole("button", { name: /Database and people/ }).count()) === 1 && /Administrators only/.test(await firm.innerText()), `Setup, Firm data and people (administrators only): Database and people, Download backup, Restore from backup (${firmItems.join(" | ")})`);
+  check(firmItems.findIndex((x) => /Database and people/.test(x)) < firmItems.findIndex((x) => /Download backup/.test(x)) && firmItems.findIndex((x) => /Download backup/.test(x)) < firmItems.findIndex((x) => /Restore from backup/.test(x)) && (await firm.getByTestId("sample-data-menu").count()) === 1, "in that order, Restore with its warning; the Sample data menu is in the same section");
 
   // Sample data menu (11/23): one owner-only menu with a warning, not three loose buttons
   check((await p.getByRole("button", { name: /^(Load test scenario|Load Model Fund I|Clear test data)$/ }).count()) === 0, "sample-data buttons not loose in the header");
@@ -85,7 +83,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(items.length === 14 && /Load Model Fund I/.test(items[0]) && /Add drawn photos/.test(items[1]) && /Add risk test data/.test(items[2]) && /Add sample documents/.test(items[3]) && /Add sample business plans/.test(items[4]) && /Add sample prospects/.test(items[5]) && /Add sample valuations and market data/.test(items[6]) && /Add sample GP partners/.test(items[7]) && /Add sample tenant credit and aged rent/.test(items[8]) && /Add sample comps/.test(items[9]) && /Add sample pipeline deals/.test(items[10]) && /Add construction test data/.test(items[11]) && /Load test scenario/.test(items[12]) && /Clear test data/.test(items[13]), `sample menu items: ${items.map((t) => t.split("\n")[0]).join(", ")}`);
   check(/for everyone/.test(await sm.innerText()) && /fictional/.test(await sm.innerText()), "sample menu warns it changes everyone's data");
   await sm.getByRole("button", { name: /Sample data/ }).click();
-  check((await p.getByRole("navigation", { name: "Functions" }).getByTestId("sample-data-menu").count()) === 1, "1.1.11: Sample data lives in Setup & Maintenance");
+  check((await p.getByTestId("setup-page").getByTestId("sample-data-menu").count()) === 1, "1.1.11: Sample data lives in Setup & Maintenance (its own page since 1.2.4)");
+  await p.getByRole("button", { name: "Home", exact: true }).click(); // back to Home for the firm strip
+  await p.waitForTimeout(600);
 
   // Firm-wide strip
   const figs = p.getByTestId("firm-figure");

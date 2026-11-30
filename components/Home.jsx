@@ -315,22 +315,3 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
 
 // Setup & Maintenance (1.1.1: the last Functions area; this is the row it
 // opens): New / Edit asset and fund, uploads, marks, capital activity, reports.
-export function SetupMaintenance({ actions = [] }) {
-  return (
-    <div className="mt-1.5 border-t border-gray-100 pt-1.5" role="group" aria-label="Setup & Maintenance" data-testid="setup-maintenance">
-      <span className="sr-only">Setup &amp; Maintenance</span>
-      <div className="flex flex-wrap items-center gap-1.5" data-testid="setup-buttons">
-        <div className="contents" data-testid="quick-actions">
-          {actions.map((a) => a.kind === "select" ? (
-            <select key={a.label} aria-label={a.label} value="" onChange={(e) => e.target.value && a.run(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700">
-              <option value="">{a.placeholder}</option>
-              {a.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-          ) : (
-            <button key={a.label} type="button" onClick={a.run} disabled={a.disabled} title={a.title} className={`rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40 ${a.primary ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700" : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"}`}>{a.label}</button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
