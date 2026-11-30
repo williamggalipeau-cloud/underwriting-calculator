@@ -19,7 +19,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75 # 1.2.5: 63 browser suites take about 40 minutes; the run was stopped at the old limit of 40
     steps:
       - uses: actions/checkout@v7
 
