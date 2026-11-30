@@ -17,7 +17,7 @@ function Inline({ text, onAnchor }) {
     if (x.t === "italic") return <em key={i}>{x.text}</em>;
     if (x.t === "br") return <br key={i} />;
     if (x.t === "link") {
-      if (x.href.startsWith("#")) return <button key={i} type="button" onClick={() => onAnchor(x.href.slice(1))} className="text-primary underline-offset-2 hover:underline">{x.text}</button>;
+      if (x.href.startsWith("#")) return <a key={i} href={x.href} onClick={(e) => { e.preventDefault(); onAnchor(x.href.slice(1)); }} className="text-primary underline-offset-2 hover:underline">{x.text}</a>; // a link, so it sits in the line of text (a button is 40px tall on a phone)
       const href = /^https?:/.test(x.href) ? x.href : REPO_DOCS + x.href;
       return <a key={i} href={href} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-2 hover:underline">{x.text}</a>;
     }

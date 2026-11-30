@@ -643,12 +643,17 @@ session record on 11/27.
 
 - **web-fetch** — used to read the Pensford pages while working out how to
   get the forward curve and cap prices.
-- **1.2.0** — no agent, skill or new connector. The session record shows four
-  connector calls, all for the pull request: GitHub `create_pull_request` and
-  `pull_request_read`, and the cloud session's `subscribe_pr_activity` and
-  `send_later`. The live database was not read or changed, and the release
-  has no database script. (Two tools were listed twice in the table above;
-  the repeats were removed.)
+- **1.2.0** — no agent, skill or new connector. The session record shows five
+  connector calls, all for the pull request: GitHub `create_pull_request`,
+  `pull_request_read` and `update_pull_request`, and the cloud session's
+  `subscribe_pr_activity` and `send_later`. The
+  `update_pull_request` call was refused, because the GitHub connector was
+  switched off for the firm's account part-way through the session; the pull
+  request's title and description were then updated, and its test runs read,
+  with the `gh` command line instead, which is a built-in tool and not a
+  connector. The live database was not read or changed, and the release has
+  no database script. (Two tools were listed twice in the table above; the
+  repeats were removed.)
 - **general-purpose (1.1.36)** — three helper agents each corrected a set of
   browser test suites that had depended on the old save mode (eleven suites
   in all). They edited test files only, weakened no check, and reported one
