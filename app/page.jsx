@@ -89,7 +89,7 @@ import { DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { anchorCurveToLive, fetchNyFedRates } from "@/lib/nyfed";
 import { DEFAULT_FUND_TERMS, downloadBlob, parseCSV } from "@/lib/fundTerms";
 import { fundNameResolver, mergeFundTerms, withCanonicalFund } from "@/lib/fundNames";
-import { appendChanges, auditSnapshot, BULK_LIMIT, diffWorkspace } from "@/lib/audit";
+import { appendChanges, auditSnapshot, BULK_LIMIT, diffWorkspace, linesToSend } from "@/lib/audit";
 import { applyExecutedCap } from "@/lib/dealDocApply";
 import { dealFileLink, listDealDocs } from "@/lib/dealDocs";
 import LoanAgreementPanel from "@/components/LoanAgreement";
@@ -343,6 +343,7 @@ export default function Home() {
   const [pipeline, setPipelineRaw] = useState(EMPTY_PIPELINE);
   const [gpPartners, setGpPartnersRaw] = useState(EMPTY_GP_PARTNERS); // 1.1.10: Finance → GP Partners
   const prIndexRef = useRef(null);
+  const notesThrough = useRef(null); // 1.1.36: the newest change-log note already sent with a save
   const firstUnsavedAt = useRef(null); // 1.1.12: when the oldest unsaved edit was made
   const [navOpen, setNavOpen] = useState(false); // 1.1.11: the phone Menu
   const [leaveAsk, setLeaveAsk] = useState(null); // 1.1.12: { where, resolve } while the unsaved-changes dialog is open // 1.1.11: Portfolio Return's "On this page" index
@@ -800,6 +801,7 @@ export default function Home() {
   function linkDb(ws, extra = {}) {
     const link = { id: ws.id, name: ws.name, version: ws.version, role: ws.role, savedAt: null, dirty: false, error: null, conflict: false, ...extra };
     dbLinkRef.current = link;
+    notesThrough.current = null;
     setDbLink(link);
   }
 
@@ -911,12 +913,16 @@ export default function Home() {
     const data = latestData.current ?? workspaceData();
     const snap = auditSnapshot(data);
     let changes = dbBaseline.current && dbBaseline.current !== "pending" ? diffWorkspace(dbBaseline.current, snap) : [];
-    const notes = (data.auditLog ?? [])
-      .filter((e) => e.note && (!l.savedAt || e.at > l.savedAt))
-      .map((e) => ({ area: "Workspace", item: e.item, field: e.field, note: e.note }));
+    // 1.1.36: the notes still to send are those after the last note that was
+    // in a save that went through, not those after the time the save
+    // finished: a note written while a save was out was newer than the data
+    // sent and older than its finish, so it was never logged.
+    const sent = linesToSend(data.auditLog, notesThrough.current ?? l.savedAt);
+    const through = sent.through;
+    const notes = sent.notes.map((e) => ({ area: "Workspace", item: e.item, field: e.field, note: e.note }));
     // Rent roll fields set from a lease abstract: logged field by field with
     // their source (the note) instead of as one rent roll change.
-    const sourced = (data.auditLog ?? []).filter((e) => e.source && (!l.savedAt || e.at > l.savedAt));
+    const sourced = sent.sourced;
     if (sourced.length) {
       const prefix = (path) => JSON.stringify(path.slice(0, path[0] === "funds" ? 3 : 4));
       const prefixes = new Set(sourced.map((e) => prefix(e.path)));
@@ -924,7 +930,7 @@ export default function Home() {
     }
     if (changes.length > BULK_LIMIT) changes = [{ area: "Workspace", item: "Bulk change", field: `${changes.length} fields changed`, note: "Bulk change" }];
     changes.push(...sourced.map((e) => ({ area: e.area, item: e.item, field: e.field, path: e.path, from: e.from, to: e.to, note: e.source })));
-    return saveRecordsNow(l, data, snap, [...notes, ...changes]);
+    return saveRecordsNow(l, data, snap, [...notes, ...changes], 0, through);
   }
 
   // Phase Q: saves only the records that changed, each checked against the
@@ -934,10 +940,11 @@ export default function Home() {
     clearTimeout(dbTimer.current);
     dbTimer.current = setTimeout(() => saveRef.current?.(), 1000);
   }
-  async function saveRecordsNow(l, data, snap, changes, attempt = 0) {
+  async function saveRecordsNow(l, data, snap, changes, attempt = 0, through = null) {
     const items = recordItems(recBase.current, savableRecords(data));
     const clean = () => {
       dbBaseline.current = snap;
+      if (through) notesThrough.current = through;
       // 1.1.31: an edit made while this save was out is still unsaved. It
       // stays marked unsaved and is saved a second later (it used to be
       // marked saved and left on screen only).
@@ -963,7 +970,7 @@ export default function Home() {
       if (e.conflict?.kind && attempt < 3) {
         dbSaving.current = false;
         await reloadConflict(l, e.conflict);
-        return saveRecordsNow(l, latestData.current ?? data, auditSnapshot(latestData.current ?? data), changes, attempt + 1); // keep the change-log rows through the retry
+        return saveRecordsNow(l, latestData.current ?? data, auditSnapshot(latestData.current ?? data), changes, attempt + 1, through); // keep the change-log rows through the retry
       }
       setDbLink((x) => (x ? { ...x, error: e.message } : x));
       throw e;

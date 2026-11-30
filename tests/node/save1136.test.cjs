@@ -21,7 +21,7 @@ const src = (f) => fs.readFileSync(R + "/" + f, "utf8");
   check(!/export async function (listWorkspaces|loadWorkspace|saveWorkspace)\b/.test(cloud) && !/rpc\("save_workspace"/.test(cloud + page + rec), "nothing in the app calls save_workspace, and its three functions are gone from lib/cloud.js");
   check(!/export async function loadLegacyJson/.test(rec) && !/select\("data, version"\)/.test(rec), "nothing reads the old one-file copy");
   check(/firm\.storage !== "records"[\s\S]{0,260}no longer opens/.test(page), "a firm still in the one-file format is told so, not opened");
-  check(/return saveRecordsNow\(l, data, snap, \[\.\.\.notes, \.\.\.changes\]\);/.test(page), "every save goes through the record save");
+  check(/return saveRecordsNow\(l, data, snap, \[\.\.\.notes, \.\.\.changes\], 0, through\);/.test(page), "every save goes through the record save");
   check(/activeDealId && dbLinkRef\.current\?\.id\) localStorage\.setItem\(ACTIVE_DEAL_KEY/.test(page), "the asset on screen is written to the browser only once the firm is open (it used to replace the remembered one at start-up)");
   check(/window\.__baywiseSaveSeconds/.test(page) && /navigator\.webdriver \? 1 : 120/.test(page), "the save delay: 2 minutes for people, 1 second under automation, or what a test sets");
 }
@@ -83,6 +83,27 @@ const src = (f) => fs.readFileSync(R + "/" + f, "utf8");
   check(RV.revertLabel({ at: "2026-11-05T14:03:00Z", user: "pat@example.com" }) === "Revert of the change of 11/5/2026 by pat@example.com", "the note names the day of the change and who made it");
   check(RV.revertLabel({ at: "2026-11-05T14:03:00Z" }) === "Revert of the change of 11/5/2026" && RV.revertLabel({ user: "pat@example.com" }) === "Revert of the change by pat@example.com" && RV.revertLabel({}) === "Revert" && RV.revertLabel(null) === "Revert", "with only one of the two, or neither, it says what it can");
   check(/label: revertLabel\(entry\)/.test(src("app/page.jsx")), "the Change Log's Revert logs with that note, which is sent to the database with the save");
+}
+
+// ── A change-log line written while a save is out is still sent ──
+{
+  const A = j(R + "/lib/audit.js");
+  const log = [
+    { at: "2026-11-30T10:00:01.000Z", item: "A", field: "Cover photo", note: "n1" },
+    { at: "2026-11-30T10:00:03.000Z", item: "A", field: "Map location", note: "n2" },
+    { at: "2026-11-30T10:00:04.000Z", item: "A", field: "Rent", source: "Lease abstract" },
+    { at: "2026-11-30T10:00:05.000Z", item: "A", field: "plain" },
+  ];
+  // Save 1 was taken with only the first line and finished at 10:00:04.
+  const first = A.linesToSend(log.slice(0, 1), null);
+  check(first.notes.length === 1 && first.through === "2026-11-30T10:00:01.000Z", "the marker is the newest line in the data sent, not the time the save finished");
+  const next = A.linesToSend(log, first.through);
+  check(next.notes.map((e) => e.field).join() === "Map location" && next.sourced.map((e) => e.field).join() === "Rent" && next.through === "2026-11-30T10:00:05.000Z", "the next save sends the lines written while the first was out, once each");
+  const byFinish = log.filter((e) => e.note && e.at > "2026-11-30T10:00:04.000Z");
+  check(byFinish.length === 0, "(measured from the save's finish, the Map location line was lost: the old rule)");
+  check(A.linesToSend(log, next.through).notes.length === 0 && A.linesToSend([], null).through === null && A.linesToSend(undefined, "x").through === "x", "nothing is sent twice; an empty log keeps the marker");
+  const page = src("app/page.jsx");
+  check(/linesToSend\(data\.auditLog, notesThrough\.current \?\? l\.savedAt\)/.test(page) && /if \(through\) notesThrough\.current = through;/.test(page) && /notesThrough\.current = null;/.test(page), "the save uses it, moves the marker only when the save went through, and resets it when a firm is opened");
 }
 
 console.log(fail ? `${fail} FAILED, ${pass} passed` : `ALL PASS (${pass})`);
