@@ -27,6 +27,7 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
 const sess = { access_token: jwt, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "r", user: { id: "u1", email: "t@example.com" } };
 const ws = { id: "w1", name: FUND, version: 1, data, updated_at: new Date().toISOString(), updated_by_email: "t@example.com" };
+const DB = require("./mockFirm.cjs").mockFirm(ws);
 let fails = 0;
 const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 (async () => {
@@ -35,13 +36,13 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const errs = [];
   await ctx.addInitScript((v) => localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v), JSON.stringify(sess));
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
-    const req = r.request(); const u = req.url(); const acc = req.headers()["accept"] || "";
+    const req = r.request(); const u = req.url();
+    const m = DB.handle(req); // the firm's records (tests/e2e/mockFirm.cjs)
+    if (m) return r.fulfill(m);
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
-    else if (u.includes("/rpc/save_workspace")) { const s = JSON.parse(req.postData()); ws.data = s.new_data ?? ws.data; body = String(++ws.version); }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
     else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
-    else if (u.includes("/workspaces")) body = acc.includes("vnd.pgrst.object") ? JSON.stringify(ws) : JSON.stringify([ws]);
     else if (u.includes("/storage/")) body = JSON.stringify({ Key: "x" });
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
