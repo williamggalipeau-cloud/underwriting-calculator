@@ -59,7 +59,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   check(/its total is/.test(await p.getByTestId("firm-both-total").innerText()), "the firm is both: the two tabs add up to its total");
   await g.getByRole("tab", { name: "By year" }).click(); await p.waitForTimeout(300);
   check(/Promote share \(on sale\)/.test(await p.getByTestId("gp-years").locator("thead").innerText()) && !/Asset management/.test(await p.getByTestId("gp-years").locator("thead").innerText()), "GP by year: capital gains on sale, no fee columns");
-  await g.getByRole("tab", { name: "By portfolio" }).click(); await p.waitForTimeout(300);
+  await g.getByRole("tab", { name: "By portfolio", exact: true }).click(); await p.waitForTimeout(300);
   const fr = await p.getByTestId("gp-funds").locator("tbody tr").first().innerText();
   check(/Model Fund I/.test(fr) && /GP \+ operator/.test(fr) && /100%/.test(fr) && /x/.test(fr), `GP by portfolio: ${fr.replace(/\s+/g, " ").slice(0, 100)}`);
   await g.getByRole("tab", { name: "By asset" }).click(); await p.waitForTimeout(300);
@@ -104,7 +104,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   check(/Committed capital/i.test(await p.getByTestId("gp-by-type").locator("thead").innerText()) && /never promote, co-invest profit or outsourced fees/.test(await p.getByTestId("gp-ry-note").innerText()), "Sponsor consolidated: Revenue Yield columns and the definition");
   await sp.getByRole("tab", { name: "By year" }).click(); await p.waitForTimeout(300);
   check(/Asset management/.test(await p.getByTestId("gp-years").locator("thead").innerText()) && /Life of portfolios/.test(await p.getByTestId("gp-years").locator("tfoot").innerText()), "Sponsor by year: fee columns");
-  await sp.getByRole("tab", { name: "By portfolio" }).click(); await p.waitForTimeout(300);
+  await sp.getByRole("tab", { name: "By portfolio", exact: true }).click(); await p.waitForTimeout(300);
   const sr = await p.getByTestId("gp-funds").locator("tbody tr").first().innerText();
   check(/Model Fund I/.test(sr) && /LP \+ GP \(default\)/.test(sr) && /\d+\.\d\d%/.test(sr), `Sponsor by portfolio: ${sr.replace(/\s+/g, " ").slice(-80)}`);
   // Fund-type filter
