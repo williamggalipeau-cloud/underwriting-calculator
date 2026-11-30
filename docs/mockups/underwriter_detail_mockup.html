@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise mockup: the detailed Underwriter</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+</style></head><body><main class="doc">
+<h1 class="doc">Baywise · the detailed Underwriter · mockup for your mark-up</h1>
+<p class="docsub">Everything you listed on 11/30: rent roll and rollover, market leasing, expenses and recoveries, capital and reserves, debt, tax and insurance, exit and sensitivities. Nothing is built until you have marked this up. One fictional example, worked through so the pictures agree; returns shown are examples.</p>
+<section class="screen" id="A"><span class="tag">A · Quick and Detailed</span><h2>The NOI built up, not typed</h2><p class="why">Today the Underwriter takes one NOI number. Detailed builds it from the leases and expenses and shows it against what the seller told you.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 2:14 PM</div></div><div class="body"><div class="crumb">Acquisitions</div><h3 class="title">Underwriter</h3><div class="card" style="padding:14px"><b>Example Crossroads Logistics</b> <span class="pill buy">Under contract</span><br><span style="color:var(--t3);font-size:12px">Reno, NV · 48,000 SF · $9.60M</span><div class="tabsrow" style="margin:10px -14px 0;border-top:1px solid var(--line)"><span>Quick</span><span class="on">Detailed</span></div><p class="muted" style="margin:8px 0 0">Quick is today's screen: one NOI and a growth rate. Detailed builds the NOI from the leases and expenses below. Both stay; a deal can start Quick and move to Detailed.</p></div><div class="card" style="padding:0;margin-top:12px"><div class="tabsrow"><span class="on">Summary</span><span>Property</span><span>Rent roll</span><span>Leasing</span><span>Expenses</span><span>Capital</span><span>Debt</span><span>Exit</span></div><div class="gh">Year 1 NOI, built up</div><div class="ms"><span>Base rent<br><span class="ex">44,000 SF leased of 48,000 (92%)</span></span><span><b>$606,500</b></span></div><div class="ms"><span>Recoveries<br><span class="ex">Taxes, insurance and CAM billed back to tenants</span></span><span><b>$160,600</b></span></div><div class="ms"><span>Operating expenses<br><span class="ex">After the property tax reassessment</span></span><span><b>($175,200)</b></span></div><div class="ms"><span>Management fee<br><span class="ex">3% of income</span></span><span><b>($23,013)</b></span></div><div class="ms"><span><b>Net operating income</b></span><span><b>$568,887</b></span></div><div class="gh">Against what you were told</div><div class="ms"><span>The seller's NOI (the OM)</span><span><b>$614,000</b></span></div><div class="ms"><span>Your underwriting<br><span class="ex">$45,113 lower: $3,192 from the tax reassessment after what tenants pay back; the rest is the vacant bay and the management fee, which the OM leaves out</span></span><span><b>$568,887</b></span></div></div></div></div></section>
+<section class="screen" id="P"><span class="tag">P · Property</span><h2>The property, before the numbers</h2><p class="why">Size, units, occupancy and the building itself, and what the price works out to per square foot and as a cap rate.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 2:14 PM</div></div><div class="body"><div class="crumb">Acquisitions</div><h3 class="title">Underwriter</h3><div class="card" style="padding:0"><div class="tabsrow"><span>Summary</span><span class="on">Property</span><span>Rent roll</span><span>Leasing</span><span>Expenses</span><span>Capital</span><span>Debt</span><span>Exit</span></div><div class="gh">Size and units</div><div class="ms"><span>Total square feet<br><span class="ex">From the rent roll; type it if there is none yet</span></span><span><b>48,000</b></span></div><div class="ms"><span>Number of units</span><span><b>5</b></span></div><div class="ms"><span>Unit size<br><span class="ex">Average 9,600 SF</span></span><span><b>4,000 to 14,000 SF</b></span></div><div class="ms"><span>Office share<br><span class="ex">5,760 SF office · 42,240 SF warehouse</span></span><span><b>12%</b></span></div><div class="gh">Occupancy</div><div class="ms"><span>Occupancy today<br><span class="ex">44,000 SF leased · 4,000 SF vacant (1 unit)</span></span><span><b>91.7%</b></span></div><div class="ms"><span>Occupancy at stabilization<br><span class="ex">Your assumption, from the Leasing tab</span></span><span><b>95.0%</b></span></div><div class="ms"><span>Average remaining lease term<br><span class="ex">Weighted by rent, as of 11/30/2026</span></span><span><b>1.9 years</b></span></div><div class="gh">Building and site</div><div class="ms"><span>Year built</span><span><b>1998</b></span></div><div class="ms"><span>Clear height</span><span><b>22 feet</b></span></div><div class="ms"><span>Dock doors · drive-ins</span><span><b>8 · 5</b></span></div><div class="ms"><span>Land<br><span class="ex">32% coverage</span></span><span><b>3.4 acres</b></span></div><div class="ms"><span>Parking<br><span class="ex">2.0 per 1,000 SF</span></span><span><b>96 spaces</b></span></div><div class="gh">What the price means</div><div class="ms"><span>Price</span><span><b>$9.60M</b></span></div><div class="ms"><span>Price per square foot</span><span><b>$200</b></span></div><div class="ms"><span>Cap rate on your Year 1 NOI<br><span class="ex">The OM's: 6.40%</span></span><span><b>5.93%</b></span></div><div class="ms"><span>Price per unit</span><span><b>$1,920,000</b></span></div><div class="lg"><span>Size, units and occupancy come from the rent roll, so they always agree with it. Building and site facts are read from the OM where the app already does that, or typed.</span></div></div></div></div></section>
+<section class="screen" id="B"><span class="tag">B · Rent roll and rollover</span><h2>Tenant by tenant, and when each lease rolls</h2><p class="why">The rent roll, read from the documents or typed, and what expires in each year.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 2:14 PM</div></div><div class="body"><div class="crumb">Acquisitions</div><h3 class="title">Underwriter</h3><div class="card" style="padding:0"><div class="tabsrow"><span>Summary</span><span>Property</span><span class="on">Rent roll</span><span>Leasing</span><span>Expenses</span><span>Capital</span><span>Debt</span><span>Exit</span></div><div class="tablebox"><table class="f"><tr><th>Tenant</th><th>SF</th><th>Rent / SF</th></tr><tr><td>Bay 1 · Example Freight Co</td><td>14,000</td><td>$13.25</td></tr><tr><td>Bay 2 · Sample Tool Supply</td><td>12,000</td><td>$13.75</td></tr><tr><td>Bay 3 · Demo Packaging</td><td>10,000</td><td>$14.00</td></tr><tr><td>Bay 4 · Placeholder Labs</td><td>8,000</td><td>$14.50</td></tr><tr><td>Bay 5 · Vacant</td><td>4,000</td><td>—</td></tr><tr class="tot"><td>Total</td><td>48,000</td><td>$13.78</td></tr></table></div><div class="more"><span>Swipe for 5 more columns →</span><span>Start · Expiry · Bumps · Recovery · Options</span></div></div><div class="card" style="margin-top:12px" style="padding:14px"><b>Rollover, year by year</b><p class="muted" style="margin:6px 0 0">2027: Bay 3 expires (10,000 SF, 21%)<br>2028: Bay 1 expires (14,000 SF, 29%)<br>2029: Bay 2 expires (12,000 SF, 25%)<br>2030: Bay 4 expires (8,000 SF, 17%)</p><p class="muted" style="margin:8px 0 0">At each expiry the lease rolls on the Leasing assumptions: renew or re-let, downtime, free rent, TI and commission. Read from the rent roll and leases in Acquisition Documents, or typed.</p></div></div></div></section>
+<section class="screen" id="C"><span class="tag">C · Market leasing</span><h2>What happens when a lease expires</h2><p class="why">Market rent and growth, and the renewal and new-tenant assumptions each lease rolls on.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 2:14 PM</div></div><div class="body"><div class="crumb">Acquisitions</div><h3 class="title">Underwriter</h3><div class="card" style="padding:0"><div class="tabsrow"><span>Summary</span><span>Property</span><span>Rent roll</span><span class="on">Leasing</span><span>Expenses</span><span>Capital</span><span>Debt</span><span>Exit</span></div><div class="gh">Market</div><div class="ms"><span>Market rent<br><span class="ex">NNN, today</span></span><span><b>$14.75 / SF</b></span></div><div class="ms"><span>Market rent growth</span><span><b>3.5% a year</b></span></div><div class="ms"><span>General vacancy</span><span><b>5.0%</b></span></div><div class="gh">When a lease expires</div><div class="tablebox"><table class="f"><tr><th></th><th>Renewal</th><th>New tenant</th></tr><tr><td>Probability</td><td>65%</td><td>35%</td></tr><tr><td>Downtime</td><td>0 months</td><td>6 months</td></tr><tr><td>Free rent</td><td>1 month</td><td>3 months</td></tr><tr><td>Tenant improvements</td><td>$2.00 / SF</td><td>$8.00 / SF</td></tr><tr><td>Commission</td><td>2.0%</td><td>6.0%</td></tr><tr><td>Lease term</td><td>3 years</td><td>5 years</td></tr><tr><td>Rent bumps</td><td>3.0%</td><td>3.0%</td></tr></table></div><div class="lg"><span>The vacant bay leases up on the New tenant column, starting when you say (month 6 here).</span></div></div></div></div></section>
+<section class="screen" id="D"><span class="tag">D · Expenses, recoveries and tax</span><h2>Line by line, with what tenants pay back</h2><p class="why">Each expense, what is billed back, the property tax reassessed on your price and insurance reset at closing.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 2:14 PM</div></div><div class="body"><div class="crumb">Acquisitions</div><h3 class="title">Underwriter</h3><div class="card" style="padding:0"><div class="tabsrow"><span>Summary</span><span>Property</span><span>Rent roll</span><span>Leasing</span><span class="on">Expenses</span><span>Capital</span><span>Debt</span><span>Exit</span></div><div class="tablebox"><table class="f"><tr><th>Expense</th><th>Year 1</th><th>/ SF</th></tr><tr><td>Property taxes</td><td>$105,600</td><td>$2.20</td></tr><tr><td>Insurance</td><td>$16,800</td><td>$0.35</td></tr><tr><td>CAM and repairs</td><td>$52,800</td><td>$1.10</td></tr><tr><td>Management fee</td><td>$23,013</td><td>$0.48</td></tr><tr class="tot"><td>Total</td><td>$198,213</td><td>$4.13</td></tr></table></div><div class="more"><span>Swipe for 2 more columns →</span><span>Growth · Recoverable</span></div></div><div class="card" style="padding:0;margin-top:12px"><div class="gh">Property tax reassessment</div><div class="ms"><span>Taxes today<br><span class="ex">The seller's bill</span></span><span><b>$76,800</b></span></div><div class="ms"><span>Reassessed on your price<br><span class="ex">$9.60M × 1.10% tax rate, from year 1 here (you set the year)</span></span><span><b>$105,600</b></span></div><div class="ms"><span>Increase<br><span class="ex">$26,400 of it is billed back to tenants; $2,400 falls on the vacant bay</span></span><span><b>$28,800</b></span></div><div class="gh">Insurance</div><div class="ms"><span>Reset at closing<br><span class="ex">Your quote replaces the seller's premium</span></span><span><b>$16,800</b></span></div><div class="gh">Recoveries</div><div class="ms"><span>Recovered from tenants<br><span class="ex">Each lease is NNN, modified gross or gross, with any cap on increases</span></span><span><b>$160,600</b></span></div></div></div></div></section>
+<section class="screen" id="E"><span class="tag">E · Capital and reserves</span><h2>Projects by year, and reserves</h2><p class="why">The capital plan by project and year, reserves, and leasing costs from the Leasing tab.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 2:14 PM</div></div><div class="body"><div class="crumb">Acquisitions</div><h3 class="title">Underwriter</h3><div class="card" style="padding:0"><div class="tabsrow"><span>Summary</span><span>Property</span><span>Rent roll</span><span>Leasing</span><span>Expenses</span><span class="on">Capital</span><span>Debt</span><span>Exit</span></div><div class="tablebox"><table class="f"><tr><th>Project</th><th>Year</th><th>Budget</th></tr><tr><td>Roof, Bays 3 to 5</td><td>1</td><td>$310,000</td></tr><tr><td>Paving and striping</td><td>1</td><td>$120,000</td></tr><tr><td>LED lighting</td><td>2</td><td>$70,000</td></tr><tr><td>Vacant bay: spec office</td><td>1</td><td>$100,000</td></tr><tr class="tot"><td>Total</td><td></td><td>$600,000</td></tr></table></div><div class="more"><span>Swipe for 2 more columns →</span><span>Lender-funded · Notes</span></div><div class="gh">Reserves</div><div class="ms"><span>Capital reserve<br><span class="ex">$7,200, below NOI</span></span><span><b>$0.15 / SF a year</b></span></div><div class="ms"><span>Leasing costs (TI and commissions)<br><span class="ex">Charged in the year each lease rolls</span></span><span><b>From the Leasing tab</b></span></div></div></div></div></section>
+<section class="screen" id="F"><span class="tag">F · Debt</span><h2>Structure and sizing tests</h2><p class="why">Fixed or floating, interest-only, fees and holdbacks, and the loan sized to the tightest test.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 2:14 PM</div></div><div class="body"><div class="crumb">Acquisitions</div><h3 class="title">Underwriter</h3><div class="card" style="padding:0"><div class="tabsrow"><span>Summary</span><span>Property</span><span>Rent roll</span><span>Leasing</span><span>Expenses</span><span>Capital</span><span class="on">Debt</span><span>Exit</span></div><div class="gh">Loan</div><div class="ms"><span>Type<br><span class="ex">or Fixed</span></span><span><b>Floating</b></span></div><div class="ms"><span>Loan amount<br><span class="ex">65% of price; the smallest of the tests below</span></span><span><b>$6.24M</b></span></div><div class="ms"><span>Rate<br><span class="ex">With a rate cap, as today</span></span><span><b>SOFR + 1.75%</b></span></div><div class="ms"><span>Interest-only<br><span class="ex">then 30-year amortization</span></span><span><b>3 years</b></span></div><div class="ms"><span>Origination fee<br><span class="ex">$62,400</span></span><span><b>1.00%</b></span></div><div class="ms"><span>Holdback for capital and leasing<br><span class="ex">Drawn as the work is done</span></span><span><b>$600,000</b></span></div><div class="gh">Sizing tests</div><div class="ms"><span>Loan to value<br><span class="ex">Limit 65%</span></span><span><b>65.0%</b></span></div><div class="ms"><span>Debt service coverage<br><span class="ex">Limit 1.25x, at today's rate of 5.66%</span></span><span><b>1.61x</b></span></div><div class="ms"><span>Debt yield<br><span class="ex">Limit 8.0%</span></span><span><b>9.1%</b></span></div></div></div></div></section>
+<section class="screen" id="G"><span class="tag">G · Exit and sensitivities</span><h2>The sale, and what moves the return</h2><p class="why">Exit on forward NOI, a sensitivity table and break-evens.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 2:14 PM</div></div><div class="body"><div class="crumb">Acquisitions</div><h3 class="title">Underwriter</h3><div class="card" style="padding:0"><div class="tabsrow"><span>Summary</span><span>Property</span><span>Rent roll</span><span>Leasing</span><span>Expenses</span><span>Capital</span><span>Debt</span><span class="on">Exit</span></div><div class="gh">Sale</div><div class="ms"><span>Hold</span><span><b>5 years</b></span></div><div class="ms"><span>Exit cap rate<br><span class="ex">Applied to the NOI of the year after sale</span></span><span><b>6.75%</b></span></div><div class="ms"><span>Sale costs</span><span><b>2.0%</b></span></div><div class="gh">Sensitivity: IRR by exit cap and rent growth</div><div class="tablebox"><table class="f"><tr><th>Exit cap</th><th>2.5%</th><th>3.5%</th><th>4.5%</th></tr><tr><td>6.25%</td><td>15.9%</td><td>17.8%</td><td>19.6%</td></tr><tr><td>6.75%</td><td>13.4%</td><td class="sumc">15.2%</td><td>17.0%</td></tr><tr><td>7.25%</td><td>11.1%</td><td>12.9%</td><td>14.7%</td></tr></table></div><div class="gh">Break-evens</div><div class="ms"><span>Break-even occupancy<br><span class="ex">Where income just covers expenses and debt service</span></span><span><b>78%</b></span></div><div class="ms"><span>Exit cap where the IRR is 10%</span><span><b>7.55%</b></span></div><div class="lg"><span>The returns in this picture are examples; the real ones come from the model once built.</span></div></div></div></div></section>
+<section class="screen" id="Q"><span class="tag">Q · Questions for you</span><h2>Seven choices</h2><p class="why">Each has my recommendation or a question. &quot;Yes to all&quot; works for the recommended ones.</p><ol class="q">
+<li><b>Quick and Detailed both stay.</b> A deal can start Quick and move to Detailed; Detailed fills from the rent roll and T-12 in Acquisition Documents where they exist. <span class="rec">Recommended.</span></li>
+<li><b>Monthly or yearly?</b> Leases roll in the month they expire; results show by year, with a monthly view one tap away. <span class="rec">Recommended.</span></li>
+<li><b>Recoveries per lease:</b> NNN, modified gross (with a base year) or gross, plus an optional cap on yearly increases. Enough, or do you need expense stops and admin fees too?</li>
+<li><b>Tax reassessment:</b> price × a tax rate you type, starting in a year you choose. <span class="rec">Recommended.</span> States differ; the rate is yours to set.</li>
+<li><b>Debt:</b> one senior loan, fixed or floating, as drawn. Do you also need mezzanine or preferred equity in the Underwriter?</li>
+<li><b>One release or two?</b> I'd build it in two: first the rent roll, leasing, expenses and tax (the NOI); then capital, debt, exit and sensitivities. Each usable on its own.</li>
+<li><b>The asset model.</b> When a deal closes, the Detailed underwriting becomes the asset's starting model and rent roll, as Quick does today. <span class="rec">Recommended.</span></li>
+</ol></section>
+</main></body></html>

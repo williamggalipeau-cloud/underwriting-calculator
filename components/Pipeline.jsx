@@ -23,8 +23,7 @@ import {
   pipelineXlsx,
   stageLabel,
   templateRows,
-  totalsByStage,
-} from "@/lib/pipeline";
+  totalsByStage, PROPERTY_FACTS } from "@/lib/pipeline";
 import { todayLocalISO } from "@/lib/today";
 import CardSwitch from "@/components/CardSwitch";
 
@@ -84,6 +83,7 @@ function PipelineReport({ pipeline, deals, funds, curve, canEdit, email, onChang
 
 export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, email, onScreen, onConvert, onSendToFundImpact, deals: allDeals = [], funds = {}, curve, workingOn = "" }) {
   const deals = pipeline?.deals ?? [];
+  const [openDetails, setOpenDetails] = useState(() => new Set()); // 1.2.3: the deals whose property details are open
   const [f, setF] = useState({ stage: "active", fund: "", market: "", owner: "" }); // 1.1.35: every deal shows, whatever portfolio is selected in the header
   void workingOn;
   const [msg, setMsg] = useState(null);
@@ -189,7 +189,19 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                 const x = derived(d);
                 return (
                   <tr key={d.id} className="border-t border-gray-100 align-top" data-testid="pipeline-row">
-                    <td data-card="title" className={`${td} min-w-[160px]`}><div className="font-medium text-gray-900">{d.name}</div><div className="text-xs text-gray-500">{[d.address, d.city, d.state].filter(Boolean).join(", ")}</div>{d.source && <div className="text-xs text-gray-500">{d.source}</div>}</td>
+                    <td data-card="title" className={`${td} min-w-[160px]`}><div className="font-medium text-gray-900">{d.name} <button type="button" data-testid="pipeline-details-link" aria-expanded={openDetails.has(d.id)} aria-label={`Details ${d.name}`} onClick={() => setOpenDetails((prev) => { const n = new Set(prev); if (n.has(d.id)) n.delete(d.id); else n.add(d.id); return n; })} className="ml-1 text-xs font-medium text-blue-700 hover:underline">{openDetails.has(d.id) ? "Hide details" : "Details"}</button></div><div className="text-xs text-gray-500">{[d.address, d.city, d.state].filter(Boolean).join(", ")}</div>{d.source && <div className="text-xs text-gray-500">{d.source}</div>}
+                      {/* 1.2.3 (user, 11/30): the property's description, entered here and read by the Underwriter. */}
+                      {openDetails.has(d.id) && (
+                        <div className="mt-1 max-w-[18rem] space-y-0.5 rounded border border-gray-200 bg-gray-50 p-2" data-testid="pipeline-details">
+                          <p className="text-xs text-gray-600" data-testid="pipeline-details-line">{[d.sf ? `${Math.round(d.sf).toLocaleString("en-US")} SF` : "", d.unitCount ? `${d.unitCount} units` : "", d.sf && d.unitCount ? `avg ${Math.round(d.sf / d.unitCount).toLocaleString("en-US")} SF` : "", d.occupancyPct != null ? `${d.occupancyPct}% occupied` : "", x.psf ? `$${x.psf.toFixed(0)} / SF` : ""].filter(Boolean).join(" · ") || "No details yet"}</p>
+                          <label className="flex items-center justify-between gap-1 text-xs text-gray-600">Total square feet<input aria-label={`Total square feet ${d.name}`} type="number" disabled={!canEdit} value={d.sf ?? ""} onChange={(e) => update(d.id, { sf: e.target.value === "" ? null : Number(e.target.value) })} className={`${inp} w-24 text-right`} /></label>
+                          {PROPERTY_FACTS.map(([k, l, unit]) => (
+                            <label key={k} className="flex items-center justify-between gap-1 text-xs text-gray-600">{l}{unit ? ` (${unit})` : ""}<input aria-label={`${l} ${d.name}`} type="number" step="any" disabled={!canEdit} value={d[k] ?? ""} onChange={(e) => update(d.id, { [k]: e.target.value === "" ? null : Number(e.target.value) })} className={`${inp} w-24 text-right`} /></label>
+                          ))}
+                          <p className="text-xs text-gray-500">The Underwriter reads these. Once a rent roll is entered there, size, units and occupancy come from it.</p>
+                        </div>
+                      )}
+                    </td>
                     <td data-card="Market" className={td}>{d.market || "—"}</td>
                     <td data-card="Square feet" className={`${td} text-right`}>{d.sf ? Math.round(d.sf).toLocaleString("en-US") : "—"}</td>
                     <td data-card="Asking price" className={`${td} text-right`}>{fmtM(d.askingPrice)}</td>

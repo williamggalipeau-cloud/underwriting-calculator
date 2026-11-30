@@ -74,6 +74,7 @@ import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPa
 import Pipeline from "@/components/Pipeline";
 import ClosingCalendar from "@/components/ClosingCalendar";
 import { withSampleMilestones, withSampleSaleMilestones } from "@/lib/closingCalendar";
+import { withSampleDetail, withSamplePropertyFacts } from "@/lib/sampleUnderwriterDetail";
 import FundImpact from "@/components/FundImpact";
 import FundSummary from "@/components/FundSummary";
 import { entityDates } from "@/lib/fundSummary";
@@ -1665,6 +1666,8 @@ export default function Home() {
   // second one on the deal under contract), only where they are missing
   // (lib/samplePipelineUw.js). rowsNow, dealsNow, fundsNow: what the firm
   // holds once the pieces being added in the same pass are counted.
+  // A sample underwriting with new Underwriter inputs, its asset model kept in step.
+  const sampleRemodel = (d, quick) => ({ ...d, quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs });
   function addSampleUnderwritings(rowsNow, dealsNow, fundsNow) {
     const seen = new Set();
     const uniq = (list) => list.filter((x) => x?.id && !seen.has(x.id) && seen.add(x.id));
@@ -1677,7 +1680,9 @@ export default function Home() {
       remodel: (d, patch) => { const quick = { ...(d.quick ?? QUICK_DEFAULTS), ...patch }; return { ...d, quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs }; },
     });
     if (!plan.changed) return plan;
-    if (plan.addDeals.length) setDeals((prev) => [...prev, ...plan.addDeals.filter((d) => !prev.some((x) => x.id === d.id))]);
+    // 1.2.3: the sample deal with a detailed underwriting gets it as its underwriting is made.
+    const detailed = (d) => withSampleDetail(d, rows.find((r) => r.id === d.pipelineId), sampleRemodel);
+    if (plan.addDeals.length) setDeals((prev) => [...prev, ...plan.addDeals.filter((d) => !prev.some((x) => x.id === d.id)).map(detailed)]);
     setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map(plan.patchRow) }));
     return plan;
   }
@@ -1746,6 +1751,13 @@ export default function Home() {
       // 1.2.2 (version 21): the closing calendar's added dates on the sample
       // purchases and sales in process, each worked out from the dates the
       // deal holds now and only where the date is blank.
+      // 1.2.3 (version 22): the property description of each sample pipeline deal (only blank fields), and the detailed
+      // underwriting of the one sample deal that has it (only when its underwriting has none).
+      if (fromVersion < 22) {
+        setPipeline((p) => (p?.deals?.some((d) => withSamplePropertyFacts(d) !== d) ? { ...p, deals: p.deals.map(withSamplePropertyFacts) } : p));
+        const rowsNow22 = latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? []; // the pipeline as it is (the sample deal with a detailed underwriting is one of Model Fund I's)
+        setDeals((prev) => prev.map((d) => (d.pipelineId ? withSampleDetail(d, rowsNow22.find((r) => r.id === d.pipelineId), sampleRemodel) : d)));
+      }
       if (fromVersion < 21) {
         setPipeline((p) => (p?.deals?.some((d) => String(d.id).startsWith("sample-pl-") && withSampleMilestones(d) !== d) ? { ...p, deals: p.deals.map((d) => (String(d.id).startsWith("sample-pl-") ? withSampleMilestones(d) : d)) } : p));
         setDeals((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleMilestones); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
@@ -2665,6 +2677,9 @@ export default function Home() {
                         onLinkChange={passed ? () => {} : setLinked}
                         onCurveImport={handleCurveImport}
                         asset={activeDeal.inputs}
+                        pipelineRow={row ?? null}
+                        onRowChange={locked || passed || !row ? null : (patch) => { if (!requireEdit()) return; setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) })); }}
+                        canEdit={!locked && !passed}
                       />
                     </fieldset>
                   )}

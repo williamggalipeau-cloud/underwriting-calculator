@@ -46,7 +46,7 @@ const typed = { ...d1, icApproval: "2026-12-25" };
 check(CC.withSampleMilestones({ ...typed, appraisalDue: "" }).icApproval === "2026-12-25", "a date already on the deal is kept");
 const old = { id: "sample-pl-1", stage: "psa", psaDate: d1.psaDate, ddStart: d1.ddStart, ddDeadline: d1.ddDeadline, loanClosing: d1.loanClosing, expectedClose: d1.expectedClose };
 check(P.MILESTONE_KEYS_122.every((k) => CC.withSampleMilestones(old)[k] === d1[k]), "the load step gives a sample deal saved before 1.2.2 the same dates");
-check(SP.SAMPLE_DATA_VERSION === 21 && /fromVersion < 21\)[\s\S]{0,400}withSampleMilestones[\s\S]{0,400}withSampleSaleMilestones/.test(read("app/page.jsx")), "sample data version 21: the automatic load adds them to purchases and sales");
+check(SP.SAMPLE_DATA_VERSION >= 21 && /fromVersion < 21\)[\s\S]{0,400}withSampleMilestones[\s\S]{0,400}withSampleSaleMilestones/.test(read("app/page.jsx")), "sample data version 21: the automatic load adds them to purchases and sales");
 const ss = { ...D.makeSale(), stage: "contract", startedFrom: "Sample sale (fictional)", createdAt: "2026-10-05T10:00:00Z", contract: { ...D.makeSale().contract, psaDate: "2026-11-20", ddDeadline: "2026-12-21" } };
 const ss2 = CC.withSampleSaleMilestones(ss);
 check(ss2.listing.listDate === "2026-10-05" && ss2.contract.estoppelsDue === "2026-12-18" && ss2.contract.icApproval === "2026-11-15" && CC.withSampleSaleMilestones(ss2) === ss2, "a sample sale's new dates come from its own dates, once");

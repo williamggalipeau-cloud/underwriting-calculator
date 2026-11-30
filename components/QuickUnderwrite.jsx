@@ -11,6 +11,8 @@ import { curveFromFile, curveFromText, PENSFORD_URL } from "@/lib/pensfordImport
 import { todayLocalISO } from "@/lib/today";
 
 // 1.2.0 (D6): a dollar field is typed and shown with commas.
+import UnderwriterDetail from "@/components/UnderwriterDetail";
+import { detailReady, withDetail } from "@/lib/underwriterDetail";
 const MoneyOrNumber = ({ money, ...p }) => (money ? <MoneyInput {...p} /> : <input {...p} />);
 function fmtISO(iso) {
   return usDate(iso); // 1.1.33: the shared format (a blank date no longer prints "undefined/undefined/0" or throws)
@@ -41,6 +43,7 @@ function NumField({ label, value, onChange, prefix, suffix, step = 1 }) {
         )}
         <MoneyOrNumber money={prefix === "$"}
           type="number"
+          aria-label={label}
           value={value}
           step={step}
           onChange={(e) => onChange(e.target.value === "" ? 0 : Number(e.target.value))}
@@ -213,7 +216,7 @@ function ForwardCurve({ inputs, onChange, onCurveImport }) {
           </p>
           {error && <p className="text-xs text-red-500 mt-0.5">{error}</p>}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">{/* 1.2.3: wraps on a phone (the row was 445 pixels wide) */}
           <select
             aria-label="SOFR index"
             value={inputs.sofrIndex ?? "avgSofr30D"}
@@ -290,7 +293,10 @@ function ForwardCurve({ inputs, onChange, onCurveImport }) {
   );
 }
 
-export default function QuickUnderwrite({ inputs, onChange, linked = false, onLinkChange, onCurveImport, asset = null }) {
+export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked = false, onLinkChange, onCurveImport, asset = null, pipelineRow = null, onRowChange = null, canEdit = true }) {
+  // 1.2.3: with Detailed on, every change re-runs the build-up (the price moves the reassessed tax; the hold and the date move the years).
+  const onChange = (u) => onChangeRaw((prev) => { const next = typeof u === "function" ? u(prev) : u; return next?.detail?.enabled ? withDetail(next) : next; });
+  const detailed = !!inputs.detail?.enabled && detailReady(inputs.detail);
   const set = (field) => (v) => onChange((prev) => ({ ...prev, [field]: v }));
   const r = useMemo(() => quickUnderwrite(inputs), [inputs]);
   const grid = useMemo(() => quickSensitivity(inputs, GROWTH_STEPS, EXIT_CAP_STEPS), [inputs]);
@@ -299,6 +305,7 @@ export default function QuickUnderwrite({ inputs, onChange, linked = false, onLi
     { label: "NOI before property mgmt", key: "noiGross" },
     { label: "Property mgmt fee", key: "pmFee", neg: true },
     { label: "NOI", key: "noi" },
+    ...(Array.isArray(inputs.leasingCostsByYear) ? [{ label: "Leasing costs (TI and commissions)", key: "leasingCosts", neg: true }] : []),
     { label: "Debt service", key: "debtService", neg: true },
     { label: "Asset mgmt fee", key: "amFee", neg: true },
     { label: "Construction mgmt fee", key: "cmFee", neg: true },
@@ -340,6 +347,8 @@ export default function QuickUnderwrite({ inputs, onChange, linked = false, onLi
         </div>
       )}
 
+      <UnderwriterDetail inputs={inputs} onChange={onChange} result={r} pipelineRow={pipelineRow} onRowChange={onRowChange} canEdit={canEdit} />
+
       {/* Inputs */}
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         <Group title="Acquisition">
@@ -369,8 +378,12 @@ export default function QuickUnderwrite({ inputs, onChange, linked = false, onLi
         </Group>
 
         <Group title="Operations & exit">
-          <NumField label="Yr 1 NOI (fwd 12m)" prefix="$" step={10000} value={inputs.noiYear1} onChange={set("noiYear1")} />
-          <NumField label="NOI growth yr 2+" suffix="%" step={1} value={inputs.noiGrowthPct} onChange={set("noiGrowthPct")} />
+          {detailed ? (
+            <div className="col-span-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900" data-testid="uw-noi-from-detail">Yr 1 NOI <b>{usd(inputs.noiYear1)}</b>, then by year from the Detailed build-up above (about {pct(inputs.noiGrowthPct, 1)} a year). Switch to Quick to type one NOI and a growth rate.</div>
+          ) : (<>
+            <NumField label="Yr 1 NOI (fwd 12m)" prefix="$" step={10000} value={inputs.noiYear1} onChange={set("noiYear1")} />
+            <NumField label="NOI growth yr 2+" suffix="%" step={1} value={inputs.noiGrowthPct} onChange={set("noiGrowthPct")} />
+          </>)}
           <NumField label="Hold" suffix="yrs" step={1} value={inputs.holdYears} onChange={set("holdYears")} />
           <NumField label="Exit cap" suffix="%" step={0.25} value={inputs.exitCapPct} onChange={set("exitCapPct")} />
           <NumField label="Sale costs" suffix="%" step={0.5} value={inputs.saleCostPct} onChange={set("saleCostPct")} />
