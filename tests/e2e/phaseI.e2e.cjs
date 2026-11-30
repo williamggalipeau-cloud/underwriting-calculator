@@ -89,14 +89,18 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   // Edit: add a capital project and a milestone, change a unit's action
   await bpEl.getByRole("button", { name: "Edit plan" }).click();
   await bpEl.getByLabel("Why we bought it").fill("Infill flex below replacement cost");
+  await FX.openSub(p, "Capital"); // 1.2.1: the capital plan is on the Capital sub-tab
   await bpEl.getByRole("button", { name: "Add project" }).click();
   await bpEl.getByLabel("capital 1 project").fill("Roof replacement").catch(async () => bpEl.getByLabel("capital 0 project").fill("Roof replacement"));
+  await FX.openSub(p, "Plan"); // 1.2.1: milestones are on the Plan sub-tab
   await bpEl.getByRole("button", { name: "Add milestone" }).click();
   const mrows = bpEl.getByTestId("milestone-row");
   const last = mrows.last();
   await last.locator("input").first().fill("Lease unit 012 by Q3");
   await last.locator('input[type="date"]').fill("2026-09-30");
+  await FX.openSub(p, "Leasing"); // 1.2.1
   await bpEl.getByLabel(`Unit ${af.units[0].name} action`).selectOption("Re-tenant");
+  await FX.openSub(p, "Plan");
   await bpEl.getByLabel("Revision note").fill("Roof and leasing update");
   await bpEl.getByRole("button", { name: "Save as revision 2" }).click();
   await p.waitForTimeout(800);

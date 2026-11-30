@@ -488,6 +488,7 @@ function HurdleCard({ rate, pref, overridden, asOf, rows, onRate }) {
           )}
         </span>
       </div>
+      <div className="overflow-x-auto">
       <table className="w-full tabular-nums">
         <thead className="text-gray-500">
           <tr className="border-b border-gray-200">
@@ -516,6 +517,7 @@ function HurdleCard({ rate, pref, overridden, asOf, rows, onRate }) {
           })}
         </tbody>
       </table>
+      </div>
       <p className="mt-1 text-xs text-gray-500">
         The hurdle rate is the fund&apos;s cost of capital: the annual return investors require. It defaults to the fund&apos;s preferred return; type a rate to override it. NPV discounts each dated cash flow to the final
         close ({fmtDate(asOf)}) at that rate; positive NPV means the fund creates value above it. Spread = IRR − hurdle. Profitability index =
@@ -825,7 +827,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
       </div>
 
       {/* Fund terms: at the top of the card, under the fund name (user, 11/25, 1.1.6) */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs">
+      <div data-sub="returns" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs">
         <span className="font-semibold text-gray-700">Fund terms</span>
         <label className="flex items-center gap-1.5 text-gray-600">
           Final close
@@ -853,7 +855,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
         </span>
       </div>
 
-      {(outsideIP.length > 0 || pastExtensions.length > 0 || usingExtensions.length > 0) && (
+      <div data-sub="returns" className="empty:hidden">{(outsideIP.length > 0 || pastExtensions.length > 0 || usingExtensions.length > 0) && (
         <ul className="space-y-1.5 text-xs">
           {outsideIP.length > 0 && (
             <li className="text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
@@ -871,10 +873,10 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
             </li>
           )}
         </ul>
-      )}
+      )}</div>
 
       {/* Fund-level GP commitment */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
+      <div data-sub="capital" className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
         <label htmlFor={`gp-commit-${fundName}`} className="text-xs font-semibold text-gray-700">
           GP commitment
         </label>
@@ -918,7 +920,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
         </div>
       </div>
 
-      <HurdleCard
+      <div data-sub="capital"><HurdleCard
         rate={terms.hurdleRatePct ?? prefPct}
         pref={prefPct}
         overridden={terms.hurdleRatePct != null}
@@ -929,12 +931,12 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           ["Net fund", "All investors, after fund expenses", [...fundWf.lpFlows, ...fundWf.gpFlows]],
           ["Net LP", "LPs, after fees, pref and promote", fundWf.lpFlows],
         ]}
-      />
+      /></div>
 
-      <FundExpensesCard fx={flows.expenses} terms={terms} ipEnd={fd.investmentPeriodEnd} todayISO={todayISO} callsNeeded={flows.expenseCallsNeeded ?? []} />
+      <div data-sub="capital"><FundExpensesCard fx={flows.expenses} terms={terms} ipEnd={fd.investmentPeriodEnd} todayISO={todayISO} callsNeeded={flows.expenseCallsNeeded ?? []} /></div>
 
       {/* Subscription line */}
-      {line && (
+      <div data-sub="capital" className="empty:hidden">{line && (
         <div className="rounded-xl border border-gray-200 bg-white px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h4 className="text-xs font-semibold text-gray-700">
@@ -968,10 +970,10 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
             (or called directly if the line is full). Interest and unused fees are paid with those calls, so they reduce LP returns.
           </p>
         </div>
-      )}
+      )}</div>
 
       {/* Capital called & dry powder */}
-      <div className="rounded-xl border border-gray-200 bg-white px-4 py-3">
+      <div data-sub="capital" className="rounded-xl border border-gray-200 bg-white px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h4 className="scroll-mt-16 text-xs font-semibold text-gray-700" data-index="Capital and dry powder">Capital &amp; dry powder</h4>
           <span className="text-xs text-gray-500">
@@ -1049,10 +1051,10 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
         <CapitalActivity fundName={fundName} activity={activity} autoActivity={flows.autoActivity ?? []} deals={deals} otherAssets={otherAssets} commitments={terms.targetEquity ?? 0} onChange={(next) => onTermsChange({ capitalActivity: next })} />
       </div>
 
-      <FundTimeline deals={deals} fund={fund} />
+      <div data-sub="cash"><FundTimeline deals={deals} fund={fund} /></div>
 
       {/* Deal roster */}
-      <div className="overflow-x-auto rounded-xl border border-gray-200">
+      <div data-sub="returns" className="overflow-x-auto rounded-xl border border-gray-200">
         <table className="w-full text-xs">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-200">
@@ -1083,7 +1085,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
       </div>
 
       {/* Performance attribution */}
-      <div className="border-t border-gray-200 pt-5">
+      <div data-sub="returns" className="border-t border-gray-200 pt-5">
         <PerformanceAttribution
           deals={deals}
           fundIRR={fundIRR}
@@ -1093,7 +1095,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
       </div>
 
       {/* Fund-level waterfall */}
-      <div className="border-t border-gray-200 pt-5">
+      <div data-sub="cash" className="border-t border-gray-200 pt-5">
         <FundWaterfall wf={fundWf} yearTotals={yearTotals} terms={terms} lineBalanceAt={line || usingActuals ? flows.lineAt : undefined} />
         <p className="text-xs text-gray-500 mt-2">
           Fund terms: {fmt(gpCommitPct, 1)}% GP commitment, {fmt(prefPct, 1)}% pref, {fmt(terms.catchUpGpPct, 0)}% GP catch-up,
@@ -1102,10 +1104,10 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
         </p>
       </div>
 
-      <FundCashYield data={cashYield} />
+      <div data-sub="cash"><FundCashYield data={cashYield} /></div>
 
       {/* Combined cash flow table */}
-      <div>
+      <div data-sub="cash">
         <h4 className="scroll-mt-16 text-xs font-semibold text-gray-600 mb-2" data-index="Cash flows by year">Combined Cash Flows by Calendar Year</h4>
         <div className="overflow-x-auto rounded-xl border border-gray-200">
           <table className="w-full text-xs">
@@ -1151,7 +1153,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
   const termsFor = (name) => ({ ...DEFAULT_FUND_TERMS, ...(funds[name] ?? {}), name });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-sub="returns capital cash">
       <div className="flex items-start justify-between">
         <div>
           <h2 className="scroll-mt-16 text-base font-semibold text-gray-900" data-index="Portfolio Return">Portfolio Return</h2>

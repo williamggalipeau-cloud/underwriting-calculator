@@ -20,6 +20,7 @@ import { writeXlsx } from "@/lib/xlsx";
 import SaleComps from "@/components/SaleComps";
 import { saleCompsXlsx } from "@/lib/assetMetrics";
 import { todayLocalISO } from "@/lib/today";
+import CardSwitch from "@/components/CardSwitch";
 
 import { usDate as usDateOf } from "@/lib/format";
 const money = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `$${Math.round(Number(v)).toLocaleString("en-US")}`);
@@ -259,6 +260,7 @@ function NewSale({ deals, onStart }) {
 export default function Dispositions({ view = "forsale", deals = [], valuations = {}, canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, userId = null, funds = {}, fundDeals = [], initialOpen = null }) {
   const [open, setOpen] = useState(initialOpen);
   const [showDone, setShowDone] = useState(false);
+  const [cardView, setCardView] = useState(true); // 1.2.1: on a phone, a card per offer (or the full table)
   const [allDocs, setAllDocs] = useState([]);
   const [docFilter, setDocFilter] = useState({ asset: "", type: "" });
   const reload = () => (workspaceId ? listDealDocs(workspaceId).then(setAllDocs).catch(() => {}) : Promise.resolve());
@@ -345,28 +347,29 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
       <div className="space-y-3 text-gray-900" data-testid="offers-view">
         <div className="flex items-end justify-between"><div><h2 className="text-[22px] leading-7 font-semibold">Offers</h2><p className="text-xs text-gray-500">Every offer received, by sale, with net proceeds after costs and loan payoff. Select one per sale.</p></div>
           <label className="text-xs text-gray-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Include closed and withdrawn</label></div>
+        <div className="flex justify-end sm:hidden"><CardSwitch cards={cardView} onChange={setCardView} /></div>
         {rows.every((x) => !(x.sale.offers ?? []).length) && <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No offers yet. Add one on a sale (Assets for Sale).</p>}
         {rows.filter((x) => (x.sale.offers ?? []).length).map((x) => (
           <div key={x.sale.id} className="rounded-xl border border-gray-200 p-3 text-xs" data-testid="offer-group">
             <p className="mb-1 font-semibold">{x.asset} <span className={`ml-1 rounded px-1.5 py-0.5 text-xs ${STAGE_CLS[x.sale.stage]}`}>{stageLabel(x.sale.stage)}</span></p>
-            <div className="overflow-x-auto"><table className="w-full tabular-nums">
+            <div className="overflow-x-auto"><table className={`w-full tabular-nums ${cardView ? "card-list card-1col" : ""}`} data-testid="offers-table">
               <thead className="text-gray-500"><tr>{["Buyer", "Type", "Broker", "Date", "Round", "Price", "Deposit", "DD days", "Close days", "Financing", "Notes", "Net proceeds", ""].map((h) => <th key={h} className="px-1 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody>{(() => { const list = offersCompared(x.inputs, x.sale, { allSales: sales, todayISO, sort: false }); const best = Math.max(...list.filter((z) => z.price).map((z) => z.net)); return list.map((o) => (
                 <tr key={o.id} className={`border-t border-gray-100 ${o.selected ? "bg-emerald-50" : ""}`}>
-                  <td className="px-1"><input aria-label="Buyer" value={o.buyer} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { buyer: e.target.value })} className={`${inp} w-32`} />{o.earlier.length > 0 && <div className="text-xs text-violet-700">Earlier: {o.earlier.map((e) => `${e.asset} ${money(e.price)}`).join("; ")}</div>}
+                  <td data-card="Buyer" className="px-1"><input aria-label="Buyer" value={o.buyer} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { buyer: e.target.value })} className={`${inp} w-32`} />{o.earlier.length > 0 && <div className="text-xs text-violet-700">Earlier: {o.earlier.map((e) => `${e.asset} ${money(e.price)}`).join("; ")}</div>}
                     {(o.history ?? []).length > 0 && <details className="text-xs text-gray-500" data-testid="offer-history"><summary className="cursor-pointer">History ({o.history.length})</summary>{[...o.history].reverse().map((h, i) => <div key={i}>{usDate(h.at)}: {money(h.terms.price)}{h.terms.deposit != null ? `, ${money(h.terms.deposit)} deposit` : ""}{h.terms.ddDays != null ? `, ${h.terms.ddDays}-day DD` : ""}{h.terms.financingContingency ? ", financing contingency" : ""}</div>)}</details>}</td>
-                  <td className="px-1"><select aria-label="Buyer type" value={o.buyerType} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { buyerType: e.target.value })} className={inp}>{BUYER_TYPES.map((t) => <option key={t}>{t}</option>)}</select></td>
-                  <td className="px-1"><input aria-label="Offer broker" value={o.broker} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { broker: e.target.value })} className={`${inp} w-24`} /></td>
-                  <td className="px-1"><input aria-label="Offer date" type="date" value={o.date} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { date: e.target.value })} className={inp} /></td>
-                  <td className="px-1"><select aria-label="Round" value={o.round} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { round: e.target.value })} className={inp}>{ROUNDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
-                  <td className="px-1"><MoneyInput aria-label="Offer price" type="number" value={o.price ?? ""} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { price: num(e.target.value) })} className={`${inp} w-28`} /><div className="text-xs text-gray-500">{o.psf ? `$${o.psf.toFixed(0)}/SF` : ""}{o.capPct ? ` · ${o.capPct.toFixed(2)}% cap` : ""}</div></td>
-                  <td className="px-1"><MoneyInput aria-label="Offer deposit" type="number" value={o.deposit ?? ""} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { deposit: num(e.target.value) })} className={`${inp} w-24`} /></td>
-                  <td className="px-1"><input aria-label="DD days" type="number" value={o.ddDays ?? ""} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { ddDays: num(e.target.value) })} className={`${inp} w-14`} /></td>
-                  <td className="px-1"><input aria-label="Closing days" type="number" value={o.closingDays ?? ""} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { closingDays: num(e.target.value) })} className={`${inp} w-14`} /></td>
-                  <td className="px-1"><input aria-label="Financing contingency" type="checkbox" checked={!!o.financingContingency} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { financingContingency: e.target.checked })} /></td>
-                  <td className="px-1"><input aria-label="Offer notes" value={o.notes} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { notes: e.target.value })} className={`${inp} w-36`} /><DocBox compact docs={docsFor(x.sale.id, o.id)} types={OFFER_DOC_TYPES} docCtx={docCtx && { ...docCtx, at: { dealId: x.dealId, saleId: x.sale.id, offerId: o.id } }} /></td>
-                  <td className="px-1 font-semibold" data-testid="offer-net">{o.price ? money(o.net) : "—"}{o.price && o.net === best && list.filter((z) => z.price).length > 1 && <span className="ml-1 rounded bg-emerald-50 px-1 text-xs text-emerald-700">best</span>}</td>
-                  <td className="px-1">{canEdit && <button type="button" onClick={() => updateSale(x.dealId, x.sale.id)((cur) => selectOffer(cur, o.id))} className="text-xs text-blue-700 hover:underline">{o.selected ? "Selected ✓" : "Select"}</button>}</td>
+                  <td data-card="Type" className="px-1"><select aria-label="Buyer type" value={o.buyerType} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { buyerType: e.target.value })} className={inp}>{BUYER_TYPES.map((t) => <option key={t}>{t}</option>)}</select></td>
+                  <td data-card="Broker" className="px-1"><input aria-label="Offer broker" value={o.broker} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { broker: e.target.value })} className={`${inp} w-24`} /></td>
+                  <td data-card="Date" className="px-1"><input aria-label="Offer date" type="date" value={o.date} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { date: e.target.value })} className={inp} /></td>
+                  <td data-card="Round" className="px-1"><select aria-label="Round" value={o.round} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { round: e.target.value })} className={inp}>{ROUNDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
+                  <td data-card="Price" className="px-1"><MoneyInput aria-label="Offer price" type="number" value={o.price ?? ""} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { price: num(e.target.value) })} className={`${inp} w-28`} /><div className="text-xs text-gray-500">{o.psf ? `$${o.psf.toFixed(0)}/SF` : ""}{o.capPct ? ` · ${o.capPct.toFixed(2)}% cap` : ""}</div></td>
+                  <td data-card="Deposit" className="px-1"><MoneyInput aria-label="Offer deposit" type="number" value={o.deposit ?? ""} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { deposit: num(e.target.value) })} className={`${inp} w-24`} /></td>
+                  <td data-card="DD days" className="px-1"><input aria-label="DD days" type="number" value={o.ddDays ?? ""} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { ddDays: num(e.target.value) })} className={`${inp} w-14`} /></td>
+                  <td data-card="Close days" className="px-1"><input aria-label="Closing days" type="number" value={o.closingDays ?? ""} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { closingDays: num(e.target.value) })} className={`${inp} w-14`} /></td>
+                  <td data-card="Financing contingency" className="px-1"><input aria-label="Financing contingency" type="checkbox" checked={!!o.financingContingency} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { financingContingency: e.target.checked })} /></td>
+                  <td data-card="Notes" className="px-1"><input aria-label="Offer notes" value={o.notes} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { notes: e.target.value })} className={`${inp} w-36`} /><DocBox compact docs={docsFor(x.sale.id, o.id)} types={OFFER_DOC_TYPES} docCtx={docCtx && { ...docCtx, at: { dealId: x.dealId, saleId: x.sale.id, offerId: o.id } }} /></td>
+                  <td data-card="Net proceeds" className="px-1 font-semibold" data-testid="offer-net">{o.price ? money(o.net) : "—"}{o.price && o.net === best && list.filter((z) => z.price).length > 1 && <span className="ml-1 rounded bg-emerald-50 px-1 text-xs text-emerald-700">best</span>}</td>
+                  <td data-card="actions" className="px-1">{canEdit && <button type="button" onClick={() => updateSale(x.dealId, x.sale.id)((cur) => selectOffer(cur, o.id))} className="text-xs text-blue-700 hover:underline">{o.selected ? "Selected ✓" : "Select"}</button>}</td>
                 </tr>
               )); })()}</tbody>
             </table></div>

@@ -123,7 +123,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── Order: Functions (Setup & Maintenance is its last area, 1.1.1); then Actions Needed, Upcoming Events, Asset Watch List ──
   const areaNames = await p.getByTestId("function-areas").getByRole("button").evaluateAll((els) => els.map((e) => e.textContent.replace(/[▾▴\d]/g, "").trim()));
-  const an = areaNames.map((t) => t.replace(/^⚙\s*/, ""));
+  const an = areaNames.map((t) => t.replace(/^⚙\s*/, "").replace(/^Setup(?=Setup)/, "")); // 1.2.1: the button reads "Setup" on a computer and its full name on a phone
   check(an.indexOf("Setup & Maintenance") === an.indexOf("Library") + 1 && (await p.getByTestId("setup-maintenance").count()) === 0, `Setup & Maintenance comes right after the last area (the gear, 1.2.0), closed by default (${an.join(" | ")})`);
   await FX.openSetup(p);
   await p.evaluate(() => window.scrollTo(0, 0));

@@ -78,6 +78,18 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await og.getByLabel("Offer price").nth(0).fill("8800000");
   await og.getByLabel("Buyer", { exact: true }).nth(1).fill("Fictional Fund");
   await og.getByLabel("Offer price").nth(1).fill("9400000");
+  // 1.2.1 (mockup F): on a phone each offer is a card, every field one to a line.
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(400);
+  const ot = og.getByTestId("offers-table");
+  const orow = ot.locator("tbody tr").first();
+  const ob = await orow.boundingBox();
+  const priceBox = await orow.getByLabel("Offer price").boundingBox();
+  check((await p.getByTestId("offers-view").getByTestId("card-switch").isVisible()) && (await ot.evaluate((t) => getComputedStyle(t).display)) === "block" && ob.width <= 360 && priceBox.x + priceBox.width <= 390, `phone: each offer is a card and its price box is on the screen (${Math.round(ob.width)}px wide)`);
+  check((await orow.locator('td[data-card="Net proceeds"]').isVisible()) && /Net proceeds/.test(await orow.locator('td[data-card="Net proceeds"]').evaluate((t) => getComputedStyle(t, "::before").content)) && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "phone: net proceeds is on the card with its label, and the page is no wider than the screen");
+  await p.setViewportSize({ width: 1600, height: 1200 });
+  await p.waitForTimeout(400);
+  check((await ot.evaluate((t) => getComputedStyle(t).display)) === "table", "computer: Offers is the table it was");
   await p.waitForTimeout(500);
   const nets = await og.getByTestId("offer-net").allInnerTexts();
   const val = (s) => Number(s.replace(/[^0-9.]/g, ""));

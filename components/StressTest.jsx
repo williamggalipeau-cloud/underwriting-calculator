@@ -21,12 +21,12 @@ const fmtM = (v) => moneyShort(v);
 // ── Factor slider input ───────────────────────────────────────────────────────
 function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffix, sigma = null }) {
   return (
-    <div className="flex items-center gap-4">
-      <div className="w-48 shrink-0">
+    <div className="flex items-center gap-4 max-sm:flex-wrap max-sm:gap-x-2 max-sm:gap-y-1">
+      <div className="w-48 shrink-0 max-sm:w-full">
         <p className="text-sm font-medium text-gray-700">{label}</p>
         {sublabel && <p className="text-xs text-gray-500">{sublabel}</p>}
       </div>
-      <div className="flex items-center gap-3 flex-1">
+      <div className="flex items-center gap-3 flex-1 min-w-0">
         <input
           type="range"
           min={min}
@@ -34,7 +34,7 @@ function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffi
           step={step}
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="flex-1 h-2 rounded-full accent-blue-600 cursor-pointer"
+          className="flex-1 min-w-0 h-2 rounded-full accent-blue-600 cursor-pointer"
         />
         <div className="flex items-center gap-1 w-28">
           <input

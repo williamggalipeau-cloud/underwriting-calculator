@@ -68,3 +68,66 @@ body {
   table.phone-cards td:nth-child(6) { grid-column: 1 / -1; grid-row: 4; text-align: left; padding-top: 4px; }
   table.phone-cards td[colspan] { grid-column: 1 / -1; grid-row: auto; }
 }
+
+/* 1.2.1 (the phone pass, mockup E): sub-tabs. A section marked data-sub
+   shows only on its own sub-tab (components/SubTabs.jsx). */
+[data-subtab="nav"] [data-sub]:not([data-sub~="nav"]),
+[data-subtab="returns"] [data-sub]:not([data-sub~="returns"]),
+[data-subtab="capital"] [data-sub]:not([data-sub~="capital"]),
+[data-subtab="cash"] [data-sub]:not([data-sub~="cash"]),
+[data-subtab="plan"] [data-sub]:not([data-sub~="plan"]),
+[data-subtab="leasing"] [data-sub]:not([data-sub~="leasing"]),
+[data-subtab="media"] [data-sub]:not([data-sub~="media"]) { display: none !important; }
+
+/* 1.2.1 (mockup E): a table wider than its box says how many columns are off
+   the screen (lib/tableHints.js sets the count). The line stays at the left
+   of the box while the table scrolls. */
+.overflow-x-auto[data-more-cols]::after {
+  content: "Swipe for " attr(data-more-cols) " more " attr(data-more-word) " \2192";
+  display: block; position: sticky; left: 0; width: max-content; max-width: 100%;
+  padding: 6px 10px; font-size: 12px; line-height: 16px; color: #4b5563;
+}
+@media (min-width: 640px) {
+  .overflow-x-auto[data-more-cols]::after { content: "Scroll for " attr(data-more-cols) " more " attr(data-more-word) " \2192"; }
+}
+
+/* 1.2.1 (the phone pass): a column of a grid never grows past the screen to
+   fit what is in it; a wide table inside it scrolls in its own box. */
+@media (max-width: 639px) {
+  main .grid > * { min-width: 0; }
+}
+
+/* 1.2.1 (the phone pass, mockup F): a list as a card per row on a phone
+   (components/CardSwitch.jsx). A cell shows when it has data-card: its label
+   is drawn before the value; "title" is the card's first line, "chip" sits at
+   the top right, "sub" and "actions" take the full width without a label. */
+@media (max-width: 639px) {
+  .overflow-x-auto:has(> table.card-list) { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+  .overflow-x-auto > table.card-list { min-width: 0; display: block; width: 100%; }
+  table.card-list thead { display: none; }
+  table.card-list tbody, table.card-list tfoot { display: block; }
+  table.card-list tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; margin-bottom: 10px; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+  table.card-list tr:hover { background: #fff; }
+  table.card-list td, table.card-list th { display: none; }
+  table.card-list td[data-card], .overflow-x-auto > table.card-list td[data-card]:first-child {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px; position: static; z-index: auto;
+    padding: 6px 0; border: 0; border-bottom: 1px dotted #d1d5db; box-shadow: none; background: transparent;
+    white-space: normal; text-align: right; font-size: 13px; min-width: 0;
+  }
+  table.card-list td[data-card]::before { content: attr(data-card); flex: none; color: #4b5563; text-align: left; font-weight: 400; }
+  table.card-list td[data-card="title"], .overflow-x-auto > table.card-list td[data-card="title"]:first-child,
+  table.card-list td[data-card="sub"], table.card-list td[data-card="actions"], table.card-list td[data-card][colspan] {
+    display: block; grid-column: 1 / -1; text-align: left; border-bottom: 0;
+  }
+  table.card-list td[data-card="title"] { padding: 0 96px 6px 0; font-size: 15px; }
+  table.card-list td[data-card="actions"] { padding-top: 10px; }
+  table.card-list td[data-card="chip"] { position: absolute; top: 12px; right: 14px; display: block; padding: 0; border: 0; }
+  table.card-list td[data-card="title"]::before, table.card-list td[data-card="sub"]::before,
+  table.card-list td[data-card="actions"]::before, table.card-list td[data-card="chip"]::before,
+  table.card-list td[data-card][colspan]::before { content: none; }
+  table.card-list.card-1col tr { grid-template-columns: minmax(0, 1fr); }
+  table.card-list td[data-card] input:not([type="checkbox"]), table.card-list td[data-card] select { max-width: 60%; }
+  table.card-list td[data-card="sub"] input, table.card-list td[data-card="chip"] select { max-width: 100%; }
+  table.card-list tr[data-card-row="plain"] { display: block; }
+  table.card-list tr[data-card-row="plain"] > td { display: block; position: static; padding: 0; white-space: normal; background: transparent; box-shadow: none; }
+}

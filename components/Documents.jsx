@@ -10,6 +10,7 @@ import { WORKFLOWS, attachesTo, filterRows, groupRows, libraryCounts, libraryRow
 const LEASE_STATUS = { uploaded: "Uploaded", abstracted: "Abstracted – review", applied: "Applied to rent roll" };
 import { newUnit } from "@/components/UnitRoll";
 import { underwrite } from "@/lib/calculations";
+import CardSwitch from "@/components/CardSwitch";
 
 const btn = "rounded-lg border px-2.5 py-1 text-xs font-medium disabled:opacity-40";
 const STATUS = { uploaded: ["Uploaded – not abstracted", "border-gray-200 bg-gray-50 text-gray-700"], abstracted: ["Abstracted – review", "border-amber-200 bg-amber-50 text-amber-800"], applied: ["Applied", "border-emerald-200 bg-emerald-50 text-emerald-800"] };
@@ -425,6 +426,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
   const [filter, setFilter] = useState({ portfolio: scopePortfolio, asset: "", level: "", tab: "", type: "", status: "", q: "" });
   const [groupBy, setGroupBy] = useState("portfolio");
   const [openKeys, setOpenKeys] = useState(() => new Set());
+  const [cardView, setCardView] = useState(true); // 1.2.1: on a phone, a card per document (or the full table)
   const toggle = (k) => setOpenKeys((o) => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const [type, setType] = useState("om");
   const [title, setTitle] = useState("");
@@ -627,32 +629,33 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
           {docs === null ? <p className="text-xs text-gray-500">Loading documents…</p> : shown.length === 0 ? (
             <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">{rows.length ? "No documents match these filters." : "No documents yet. Sample documents for Airport Flex Park and Model Fund I are in the repository under docs/sample-deal-docs."}</div>
           ) : (
+            <><div className="flex justify-end sm:hidden"><CardSwitch cards={cardView} onChange={setCardView} /></div>
             <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-              <table className="w-full text-xs" data-testid="doc-library">
+              <table className={`w-full text-xs ${cardView ? "card-list card-1col" : ""}`} data-testid="doc-library">
                 <thead><tr className="border-b border-gray-200 bg-gray-50 text-left text-xs text-gray-500">
                   <th className="px-2 py-1.5">Document</th><th className="px-2 py-1.5">Type</th><th className="px-2 py-1.5">Attached to</th><th className="px-2 py-1.5">Uploaded</th><th className="px-2 py-1.5">Status</th><th className="px-2 py-1.5"></th><th className="px-2 py-1.5">Workflow tab</th>
                 </tr></thead>
                 {groups.map((g) => (
                   <tbody key={g.key || "_none"}>
-                    {g.label && <tr className="bg-gray-100" data-testid="doc-group"><td colSpan={7} className="px-2 py-1.5 text-xs font-semibold text-gray-700">{g.label}</td></tr>}
+                    {g.label && <tr className="bg-gray-100" data-card-row="plain" data-testid="doc-group"><td colSpan={7} className="px-2 py-1.5 text-xs font-semibold text-gray-700">{g.label}</td></tr>}
                     {g.rows.map((r) => (
                       <Fragment key={r.key}>
                         <tr className="border-b border-gray-100 align-top" data-testid="doc-row">
-                          <td className="px-2 py-1.5"><div className="font-semibold">{r.name}</div><div className="text-xs text-gray-500">{r.files.map((f) => f.name).join(", ")}</div></td>
-                          <td className="px-2 py-1.5">{r.typeLabel}</td>
-                          <td className="px-2 py-1.5"><span className={`mr-1 rounded-full border px-1.5 py-px text-xs font-semibold ${LEVEL_BADGE[r.level][1]}`}>{LEVEL_BADGE[r.level][0]}</span>{r.level === "asset" ? r.assetName : r.portfolio || "No portfolio"}</td>
-                          <td className="whitespace-nowrap px-2 py-1.5">{fmtWhen(r.uploadedAt)}{r.by && <div className="text-xs text-gray-500">{r.by}</div>}</td>
-                          <td className="px-2 py-1.5"><span className={`rounded border px-1.5 py-0.5 text-xs font-medium ${STATUS[r.status]?.[1] ?? STATUS.uploaded[1]}`}>{r.kind === "lease" ? LEASE_STATUS[r.status] ?? "Uploaded" : LIB_STATUS[r.status] ?? "Uploaded"}</span></td>
-                          <td className="px-2 py-1.5"><button type="button" onClick={() => toggle(r.key)} className="font-medium text-blue-700 hover:underline" aria-label={`Open ${r.name}`} data-testid="doc-open">{openKeys.has(r.key) ? "Close" : "Open"}</button></td>
-                          <td className="px-2 py-1.5">{r.workflow && <button type="button" onClick={() => onOpenTab(r.tab, r.dealId)} className="text-left text-blue-700 hover:underline" data-testid="doc-workflow">{r.workflow}</button>}</td>
+                          <td data-card="title" className="px-2 py-1.5"><div className="font-semibold">{r.name}</div><div className="text-xs text-gray-500">{r.files.map((f) => f.name).join(", ")}</div></td>
+                          <td data-card="Type" className="px-2 py-1.5">{r.typeLabel}</td>
+                          <td data-card="Attached to" className="px-2 py-1.5"><span className={`mr-1 rounded-full border px-1.5 py-px text-xs font-semibold ${LEVEL_BADGE[r.level][1]}`}>{LEVEL_BADGE[r.level][0]}</span>{r.level === "asset" ? r.assetName : r.portfolio || "No portfolio"}</td>
+                          <td data-card="Uploaded" className="whitespace-nowrap px-2 py-1.5">{fmtWhen(r.uploadedAt)}{r.by && <div className="text-xs text-gray-500">{r.by}</div>}</td>
+                          <td data-card="chip" className="px-2 py-1.5"><span className={`rounded border px-1.5 py-0.5 text-xs font-medium ${STATUS[r.status]?.[1] ?? STATUS.uploaded[1]}`}>{r.kind === "lease" ? LEASE_STATUS[r.status] ?? "Uploaded" : LIB_STATUS[r.status] ?? "Uploaded"}</span></td>
+                          <td data-card="actions" className="px-2 py-1.5"><button type="button" onClick={() => toggle(r.key)} className="font-medium text-blue-700 hover:underline max-sm:rounded-lg max-sm:border max-sm:border-gray-300 max-sm:px-3 max-sm:py-1.5" aria-label={`Open ${r.name}`} data-testid="doc-open">{openKeys.has(r.key) ? "Close" : "Open"}</button></td>
+                          <td data-card="Workflow tab" className="px-2 py-1.5">{r.workflow && <button type="button" onClick={() => onOpenTab(r.tab, r.dealId)} className="text-left text-blue-700 hover:underline" data-testid="doc-workflow">{r.workflow}</button>}</td>
                         </tr>
-                        {openKeys.has(r.key) && <tr><td colSpan={7} className="bg-gray-50 p-2">{r.kind === "lease" ? <LeaseFiles lease={r.lease} onOpenTab={onOpenTab} onError={setError} /> : card(r.doc)}</td></tr>}
+                        {openKeys.has(r.key) && <tr data-card-row="plain"><td colSpan={7} className="bg-gray-50 p-2">{r.kind === "lease" ? <LeaseFiles lease={r.lease} onOpenTab={onOpenTab} onError={setError} /> : card(r.doc)}</td></tr>}
                       </Fragment>
                     ))}
                   </tbody>
                 ))}
               </table>
-            </div>
+            </div></>
           )}
         </>
       )}

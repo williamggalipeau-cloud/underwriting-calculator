@@ -55,7 +55,8 @@ import Research from "@/components/Research";
 import GpEconomics from "@/components/GpEconomics";
 import FirmEconomics from "@/components/FirmEconomics";
 import GpPartners from "@/components/GpPartners";
-import PageIndex from "@/components/PageIndex";
+import SubTabs from "@/components/SubTabs";
+import { watchTableHints } from "@/lib/tableHints";
 import Benchmarking from "@/components/Benchmarking";
 import FundNav from "@/components/FundNav";
 import FundPlan from "@/components/FundPlan";
@@ -345,7 +346,8 @@ export default function Home() {
   const [comps, setCompsRaw] = useState(DEFAULT_COMPS_STATE);
   const [pipeline, setPipelineRaw] = useState(EMPTY_PIPELINE);
   const [gpPartners, setGpPartnersRaw] = useState(EMPTY_GP_PARTNERS); // 1.1.10: Finance → GP Partners
-  const prIndexRef = useRef(null);
+  const mainRef = useRef(null);
+  useEffect(() => watchTableHints(mainRef.current), []); // 1.2.1: "N more columns" on a table wider than its box
   const notesThrough = useRef(null); // 1.1.36: the newest change-log note already sent with a save
   const firstUnsavedAt = useRef(null); // 1.1.12: when the oldest unsaved edit was made
   const [navOpen, setNavOpen] = useState(false); // 1.1.11: the phone Menu
@@ -2212,8 +2214,9 @@ export default function Home() {
             })}
             <span className="max-sm:hidden sm:flex-1" />
             {/* Setup & Maintenance (user, 11/30): out of the list of areas; a gear at the right of the bar, at the bottom of the phone menu. */}
-            <button type="button" data-testid="setup-area" aria-expanded={shownArea === SETUP_AREA} onClick={() => setOpenArea(shownArea === SETUP_AREA ? "" : SETUP_AREA)} className={`${NAV_BTN} ${shownArea === SETUP_AREA ? NAV_ON : NAV_OFF}`} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports">
-              <span className="flex items-center gap-1.5"><span aria-hidden="true">⚙</span><span className="sm:sr-only">Setup &amp; Maintenance</span></span>
+            <button type="button" data-testid="setup-area" aria-expanded={shownArea === SETUP_AREA} onClick={() => setOpenArea(shownArea === SETUP_AREA ? "" : SETUP_AREA)} className={`${NAV_BTN} ${shownArea === SETUP_AREA ? "sm:bg-primary-soft sm:text-primary sm:ring-2 sm:ring-white max-sm:bg-primary-soft max-sm:text-primary" : "sm:bg-white sm:text-ink sm:shadow sm:hover:bg-primary-soft max-sm:bg-white max-sm:text-gray-900"} sm:!h-9 sm:!px-3 sm:!text-sm sm:font-semibold`} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports">
+              {/* 1.2.1 (user, 11/30: "I can't find the setup and maintenance tab"; "make the gear icon bigger as well. It should pop off the page"): a bigger gear with the word Setup, set apart from the areas. */}
+              <span className="flex items-center gap-1.5"><span aria-hidden="true" className="text-xl leading-none">⚙</span><span className="max-sm:hidden" data-testid="setup-word">Setup</span><span className="sm:hidden">Setup &amp; Maintenance</span></span>
             </button>
             {shownArea === SETUP_AREA && (
               <div className={`${TAB_ROW} flex flex-wrap items-start justify-between gap-2`}>
@@ -2440,7 +2443,7 @@ export default function Home() {
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 py-6 flex gap-6 items-start">
 
         {/* Right: results */}
-        <main className="flex-1 min-w-0 space-y-5">
+        <main ref={mainRef} className="flex-1 min-w-0 space-y-5">
 
           {/* Panel */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3">
@@ -2800,11 +2803,20 @@ export default function Home() {
               <GpEconomics key="sponsor" role="sponsor" deals={fundDeals} funds={viewFunds} curve={effectiveCurve(baseCurve, anchorToLive, live)} scopeName={scope ? scopeLabel(scope, funds) : ""} />
             )}
             {activeTab === "fund" && (
-              <div ref={prIndexRef} className="scroll-mt-4">
-              {/* 1.1.11 (UI review): an "On this page" index for this long tab. */}
-              <PageIndex rootRef={prIndexRef} testId="pr-index" />
+              <SubTabs label="Portfolio Return" testId="pr-subtabs" tabs={[["nav", "NAV"], ["returns", "Returns"], ["capital", "Capital"], ["cash", "Cash flows"]]}>
+              {/* 1.2.1 (mockup E): four sub-tabs in place of the "On this page" index. */}
+              <div data-sub="nav">
+              <FundNav
+                deals={fundDeals}
+                funds={viewFunds}
+                marks={valuations}
+                curve={effectiveCurve(baseCurve, anchorToLive, live)}
+                onOpenValuation={() => setActiveTab("valuations")}
+              />
+              </div>
+              <div data-sub="returns">
               {Object.entries(viewFunds).filter(([, f]) => Object.keys(f?.delinquency?.months ?? {}).length).map(([name, f]) => (
-                <div key={name} className="mb-4 scroll-mt-16" data-index="Rent delinquency">
+                <div key={name} className="mb-4">
                   <DelinquencySummary
                     delinq={f.delinquency}
                     deals={fundDeals.filter((d) => resolveFund(d.inputs.fundName) === name).map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs }))}
@@ -2813,14 +2825,6 @@ export default function Home() {
                   />
                 </div>
               ))}
-              <div data-index="NAV and interim returns" className="scroll-mt-16" />
-              <FundNav
-                deals={fundDeals}
-                funds={viewFunds}
-                marks={valuations}
-                curve={effectiveCurve(baseCurve, anchorToLive, live)}
-                onOpenValuation={() => setActiveTab("valuations")}
-              />
               {[...new Set(fundDeals.map((d) => resolveFund(d.inputs.fundName)).filter(Boolean))].map((name) => (
                 <FundUwTable
                   key={`uw-${name}`}
@@ -2829,8 +2833,9 @@ export default function Home() {
                   onOpen={() => setActiveTab("assets")}
                 />
               ))}
-              <div className="mb-4 scroll-mt-16" data-index="NOI vs budget">
+              <div className="mb-4">
                 <BudgetVsActualSummary deals={fundDeals.map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs }))} onOpen={() => setActiveTab("plan")} />
+              </div>
               </div>
               <FundAnalysis
                 savedDeals={fundDeals}
@@ -2850,7 +2855,7 @@ export default function Home() {
                 onDeleteFund={handleDeleteFund}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}
               />
-              </div>
+              </SubTabs>
             )}
             {activeTab === "assets" && (
               <AssetSummary
@@ -2953,11 +2958,11 @@ export default function Home() {
               />
             )}
             {activeTab === "plan" && (
-              <div className="mb-4">
+              <SubTabs key={`plan-tabs-${activeDealId}`} label="Asset Business Plan" testId="plan-subtabs" tabs={[["plan", "Plan"], ["leasing", "Leasing"], ["capital", "Capital"], ["media", "Photos and map"]]}>
+              {/* 1.2.1 (mockup E): the plan in four sub-tabs. */}
+              <div className="mb-4" data-sub="plan">
                 <MarketCheck title="Market check · plan assumptions" valueLabel="Plan" testId="plan-market-check" check={marketCheck(inputs, comps?.market ?? null, { mode: "plan", flags: flagsOf(funds[resolveFund(inputs.fundName)]) })} />
               </div>
-            )}
-            {activeTab === "plan" && (
               <BusinessPlan
                 key={activeDealId}
                 dealId={activeDealId}
@@ -2969,9 +2974,7 @@ export default function Home() {
                 email={session?.user?.email ?? null}
                 onApplyDeal={applyToDeal}
               />
-            )}
-            {activeTab === "plan" && (
-              <div className="mt-6">
+              <div data-sub="media">
                 <AssetMedia
                   key={`media-${activeDealId}`}
                   dealId={activeDealId}
@@ -2981,6 +2984,7 @@ export default function Home() {
                   onApplyDeal={applyToDeal}
                 />
               </div>
+              </SubTabs>
             )}
             {/* Documents panels in workflow tabs (user, 11/24): the library's documents of each tab's types. */}
             {session && dbLink?.id && ["funddebt", "valuations", "leases", "insurance", "fundsummary", "assets"].includes(activeTab) && (

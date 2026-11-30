@@ -22,9 +22,9 @@ const ACTIONS = ["Hold", "Renew", "Re-tenant", "Lease up", "Demise", "Combine"];
 const STATUS = ["open", "in progress", "done"];
 const today = () => todayLocalISO();
 
-function Section({ title, children, right }) {
+function Section({ title, children, right, sub = "plan" }) { // 1.2.1: sub = the sub-tab the section shows on
   return (
-    <section className="space-y-2 rounded-xl border border-gray-200 p-3">
+    <section data-sub={sub} className="space-y-2 rounded-xl border border-gray-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">{title}</h3>{right}</div>
       {children}
     </section>
@@ -207,7 +207,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
         })} />
       </Section>
 
-      <Section title="Leasing plan (unit by unit)">
+      <Section sub="leasing" title="Leasing plan (unit by unit)">
         <Table testid="plan-leasing" head={["Unit", "Tenant", "SF", "Lease end", "Action", "Target rent/SF", "In place/SF", "Downtime (mo)", "TI/SF", "Note"]} rows={(p.leasing ?? []).map((l, i) => {
           const u = units.find((x) => x.id === l.unitId);
           return (
@@ -229,7 +229,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
           a project added later is Unbudgeted and counted against the
           underwritten budget. Spent is the invoices of the project's
           construction jobs, else the figure entered. */}
-      <Section title="Capital plan" right={editing && <button type="button" className={`${btn} border-gray-300`} onClick={() => addRow("capital", { id: `c${Date.now()}`, project: "", type: "Other", scope: "", budget: 0, start: "", end: "", spent: 0, expectedReturn: "", source: "unbudgeted" })}>Add project</button>}>
+      <Section sub="capital" title="Capital plan" right={editing && <button type="button" className={`${btn} border-gray-300`} onClick={() => addRow("capital", { id: `c${Date.now()}`, project: "", type: "Other", scope: "", budget: 0, start: "", end: "", spent: 0, expectedReturn: "", source: "unbudgeted" })}>Add project</button>}>
         {(() => {
           const tie = capitalTieOut(inputs, p, bp);
           return (<>
@@ -256,7 +256,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
         })()}
       </Section>
 
-      <Section title="Office and industrial mix"><MixCompare inputs={inputs} /></Section>
+      <Section sub="leasing" title="Office and industrial mix"><MixCompare inputs={inputs} /></Section>
 
       <Section title="Operating, financing and exit">
         <div className="grid gap-2 md:grid-cols-2">
@@ -331,7 +331,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
           <Table testid="plan-revisions" head={["Rev.", "Date", "By", "Reason", "Note", "Changes", "Budget"]} rows={[...revs].reverse().map((r) => <tr key={r.n} className="border-t border-gray-100"><td className="px-2 py-1">{r.n}</td><td className="px-2 py-1">{r.at.slice(0, 10)}</td><td className="px-2 py-1">{r.by}</td><td className="px-2 py-1">{r.reason}</td><td className="px-2 py-1">{r.note}</td><td className="px-2 py-1">{r.changes?.length ?? 0}</td><td className="px-2 py-1">{r.budget?.label}</td></tr>)} />
         </Section>
       )}
-      <p className="text-xs text-gray-500">Budget lines follow the model by hold year (÷ 12 a month); on NNN deals recoverable expenses are grossed up as both an expense and a recovery so they compare with an income statement. {LINES.length} lines.</p>
+      <p data-sub="plan" className="text-xs text-gray-500">Budget lines follow the model by hold year (÷ 12 a month); on NNN deals recoverable expenses are grossed up as both an expense and a recovery so they compare with an income statement. {LINES.length} lines.</p>
     </div>
   );
 }

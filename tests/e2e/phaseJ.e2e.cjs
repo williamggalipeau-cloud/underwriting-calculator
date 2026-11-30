@@ -49,6 +49,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // Portfolio Return: assets ranked by gap
   await FX.openTab(p, /^Portfolio Return/);
   await p.waitForTimeout(1500);
+  await FX.openSub(p, "Returns"); // 1.2.1: underwriting against actual is on the Returns sub-tab
   const fu = main.getByTestId("fund-uw");
   const rows = fu.getByTestId("fund-uw-row");
   check((await rows.count()) === 1 && (await rows.first().innerText()).includes("Route 9 Small Bay"), "Portfolio Return: Route 9 has a baseline, listed");

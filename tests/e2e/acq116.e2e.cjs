@@ -115,9 +115,13 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // ── Portfolio Return: Fund terms at the top of the card ──
   await FX.openTab(p, "Portfolio Return");
   await p.waitForTimeout(1500);
+  // 1.2.1: Portfolio Return is in sub-tabs. Fund terms is the first thing on Returns; GP commitment and the subscription line are on Capital.
+  await FX.openSub(p, "Returns");
   const txt = await main.innerText();
-  const iTerms = txt.indexOf("Fund terms"), iGp = txt.indexOf("GP commitment"), iSub = txt.indexOf("Subscription line");
-  check(iTerms > 0 && iTerms < iGp && iTerms < iSub, `Fund terms sits above GP commitment and the subscription line (${iTerms} < ${iGp}, ${iSub})`);
+  const iTerms = txt.indexOf("Fund terms"), iRoster = txt.indexOf("Performance");
+  await FX.openSub(p, "Capital");
+  const cap = await main.innerText();
+  check(iTerms > 0 && iTerms < iRoster && !txt.includes("GP commitment") && cap.includes("GP commitment") && cap.includes("Subscription line") && !cap.includes("Fund terms"), `Fund terms is at the top of Returns; GP commitment and the subscription line are on Capital (${iTerms} < ${iRoster})`);
 
   // ── Load Model Fund I: the sample pipeline deals come pre-screened ──
   const sm = p.getByTestId("sample-data-menu");

@@ -3,9 +3,7 @@
 import { moneyShort } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { underwrite } from "@/lib/calculations";
-import { feeRevenue, feeRevenueXlsx, gpEconomics } from "@/lib/assetFees";
-import { writeXlsx } from "@/lib/xlsx";
-import { downloadBlob, safeFileName } from "@/lib/fundTerms";
+import { gpEconomics } from "@/lib/assetFees";
 
 function fmt(n, decimals = 0) {
   if (n == null || !isFinite(n)) return "—"; // 1.1.33: a blank no longer throws
@@ -15,7 +13,6 @@ function fmt(n, decimals = 0) {
   });
 }
 function fmtPct(n, d = 1) { return isFinite(n) ? `${fmt(n, d)}%` : "—"; }
-function fmtDollar(n, d = 0) { return isFinite(n) ? `$${fmt(n, d)}` : "—"; }
 const fmtM = (v) => moneyShort(v);
 
 function tier(val, great, good, ok) {
@@ -95,39 +92,7 @@ function WaterfallSection({ wf }) {
           </div>
         ))}
       </div>
-
-      {/* Year-by-year distribution table */}
-      <div>
-        <h4 className="text-xs font-semibold text-gray-600 mb-2">Annual Distributions</h4>
-        <div className="overflow-x-auto rounded-xl border border-gray-200">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                {["Year", "Total CF", "LP", "GP", "GP %"].map((h) => (
-                  <th key={h} className="px-3 py-2 text-right first:text-left font-semibold text-gray-500">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {wf.yearlyDist.map(({ year, lp, gp }) => {
-                const total = lp + gp;
-                const gpSharePct = total > 0 ? (gp / total) * 100 : 0;
-                return (
-                  <tr key={year} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2 font-medium text-gray-700">Y{year}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-gray-600">{fmtM(total)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-blue-700 font-medium">{fmtM(lp)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-emerald-700 font-medium">{fmtM(gp)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-gray-500">{fmtPct(gpSharePct, 1)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {/* 1.2.1 (user, 11/30): the Annual Distributions table is removed; "that is covered elsewhere". */}
     </div>
   );
 }
@@ -135,39 +100,6 @@ function WaterfallSection({ wf }) {
 import { AssetCashYield } from "@/components/CashYield";
 import { assetCashYield } from "@/lib/cashYield";
 
-function FeeRevenue({ cfs, wf, name }) {
-  const [rate, setRate] = useState(8);
-  const fr = feeRevenue(cfs ?? [], rate);
-  const gp = gpEconomics(wf);
-  return (
-    <div className="space-y-2" data-testid="fee-revenue">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h3 className="text-base font-semibold text-gray-900">Projected fee revenue</h3>
-          <p className="text-xs text-gray-500">The firm&apos;s fees from this asset over the hold: property management and construction management. The asset management fee is the fund&apos;s management fee (Portfolio Return), so it isn&apos;t repeated per asset; promote is shown in the waterfall, not here.</p>
-        </div>
-        <div className="flex items-center gap-2 text-xs">
-          <label className="flex items-center gap-1.5 text-gray-600">Discount rate <input aria-label="Fee discount rate" type="number" step="0.5" value={rate} onChange={(e) => setRate(e.target.value)} className="w-16 rounded border border-gray-300 px-1.5 py-1 text-right" />%</label>
-          <button type="button" onClick={() => downloadBlob(writeXlsx(feeRevenueXlsx(name, fr, gp), { sheetName: "Fee revenue", title: `Baywise · ${name} fee revenue` }), `${safeFileName(name)}-fee-revenue.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>
-        </div>
-      </div>
-      <div className="overflow-x-auto rounded-xl border border-gray-200">
-        <table className="w-full text-xs tabular-nums">
-          <thead className="bg-gray-50 text-gray-500">
-            <tr>{["Year", "Property management", "Construction management", "Total"].map((h, i) => <th key={h} className={`px-3 py-2 font-semibold ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {fr.rows.map((x) => (
-              <tr key={x.year}><td className="px-3 py-2 font-medium text-gray-700">Y{x.year}</td><td className="px-3 py-2 text-right">{fmtM(x.pm)}</td><td className="px-3 py-2 text-right">{fmtM(x.cm)}</td><td className="px-3 py-2 text-right font-medium">{fmtM(x.total)}</td></tr>
-            ))}
-            <tr className="bg-gray-50 font-semibold"><td className="px-3 py-2">Total</td><td className="px-3 py-2 text-right">{fmtM(fr.pm)}</td><td className="px-3 py-2 text-right">{fmtM(fr.cm)}</td><td className="px-3 py-2 text-right" data-testid="fee-total">{fmtM(fr.total)}</td></tr>
-            <tr><td className="px-3 py-2 text-gray-600">Present value at {fr.discountPct}%</td><td colSpan={2} /><td className="px-3 py-2 text-right font-medium" data-testid="fee-pv">{fmtM(fr.pv)}</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
 
 export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs, savedDeals = [], dscr }) {
   const [selectedId, setSelectedId] = useState("active");
@@ -316,8 +248,7 @@ export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs,
       {/* LP / GP waterfall */}
       {wf && <WaterfallSection wf={wf} />}
 
-      {/* Projected fee revenue (phase L) */}
-      <FeeRevenue cfs={cfs} wf={wf} name={selectedInputs?.propertyName || inputs?.propertyName || "Asset"} />
+      {/* 1.2.1 (user, 11/30): Projected fee revenue is removed from this tab; "that is covered elsewhere" (GP Economics). */}
     </div>
   );
 }

@@ -19,12 +19,14 @@ import {
   filterPipeline,
   importPipeline,
   makePipelineDeal,
+  nextStage,
   pipelineXlsx,
   stageLabel,
   templateRows,
   totalsByStage,
 } from "@/lib/pipeline";
 import { todayLocalISO } from "@/lib/today";
+import CardSwitch from "@/components/CardSwitch";
 
 import { usDate as usDateOf } from "@/lib/format";
 import { convertOptions, underwritingCards } from "@/lib/pipelineUnderwritings";
@@ -85,6 +87,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
   const [f, setF] = useState({ stage: "active", fund: "", market: "", owner: "" }); // 1.1.35: every deal shows, whatever portfolio is selected in the header
   void workingOn;
   const [msg, setMsg] = useState(null);
+  const [cardView, setCardView] = useState(true); // 1.2.1: on a phone, a card per deal (or the full table)
   const [source, setSource] = useState("costar");
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ name: "", address: "", city: "", state: "", sf: "", askingPrice: "", capRatePct: "" });
@@ -175,8 +178,9 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
       {deals.length === 0 ? (
         <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-sm text-gray-500" data-testid="pipeline-empty">No pipeline deals yet. Upload a CoStar export or an internal spreadsheet (the template shows the columns), or add a deal.</p>
       ) : (
+        <><div className="flex justify-end sm:hidden"><CardSwitch cards={cardView} onChange={setCardView} /></div>
         <div className="overflow-x-auto rounded-xl border border-gray-200">
-          <table className="w-full text-xs tabular-nums">
+          <table className={`w-full text-xs tabular-nums ${cardView ? "card-list" : ""}`} data-testid="pipeline-table">
             <thead className="bg-gray-50 text-gray-500">
               <tr>{["Deal", "Market", "SF", "Asking", "$/SF", "Cap", "Stage", "Prob. %", "Lead", "Underwritten in", "Next step", "Expected close", ""].map((h, i) => <th key={i} className={`${th} ${[2, 3, 4, 5, 7].includes(i) ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
             </thead>
@@ -185,13 +189,13 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                 const x = derived(d);
                 return (
                   <tr key={d.id} className="border-t border-gray-100 align-top" data-testid="pipeline-row">
-                    <td className={`${td} min-w-[160px]`}><div className="font-medium text-gray-900">{d.name}</div><div className="text-xs text-gray-500">{[d.address, d.city, d.state].filter(Boolean).join(", ")}</div>{d.source && <div className="text-xs text-gray-500">{d.source}</div>}</td>
-                    <td className={td}>{d.market || "—"}</td>
-                    <td className={`${td} text-right`}>{d.sf ? Math.round(d.sf).toLocaleString("en-US") : "—"}</td>
-                    <td className={`${td} text-right`}>{fmtM(d.askingPrice)}</td>
+                    <td data-card="title" className={`${td} min-w-[160px]`}><div className="font-medium text-gray-900">{d.name}</div><div className="text-xs text-gray-500">{[d.address, d.city, d.state].filter(Boolean).join(", ")}</div>{d.source && <div className="text-xs text-gray-500">{d.source}</div>}</td>
+                    <td data-card="Market" className={td}>{d.market || "—"}</td>
+                    <td data-card="Square feet" className={`${td} text-right`}>{d.sf ? Math.round(d.sf).toLocaleString("en-US") : "—"}</td>
+                    <td data-card="Asking price" className={`${td} text-right`}>{fmtM(d.askingPrice)}</td>
                     <td className={`${td} text-right`}>{x.psf ? `$${x.psf.toFixed(0)}` : "—"}</td>
-                    <td className={`${td} text-right`}>{x.cap ? `${x.cap.toFixed(2)}%` : "—"}</td>
-                    <td className={td}>
+                    <td data-card="Cap rate" className={`${td} text-right`}>{x.cap ? `${x.cap.toFixed(2)}%` : "—"}</td>
+                    <td data-card="Stage" className={td}>
                       <select aria-label={`Stage ${d.name}`} disabled={!canEdit} value={d.stage} onChange={(e) => update(d.id, { stage: e.target.value, probabilityPct: STAGE_PROBABILITY[e.target.value], stageDate: today })} className={`rounded px-1 py-0.5 text-xs font-medium ${STAGE_CLS[d.stage]}`}>
                         {STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                       </select>
@@ -207,7 +211,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                         return <div className="flex flex-wrap gap-1">{cards.map((c) => <span key={c.dealId} data-testid="uw-chip" className={`whitespace-nowrap rounded-full border px-1.5 py-0.5 text-xs ${c.fund ? "border-blue-200 bg-blue-50 text-blue-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>{c.fund || "No portfolio yet"}{c.saved ? ` · ${usDate(c.saved).replace(/\/\d{4}$/, "")}` : ""}</span>)}</div>;
                       })()}
                     </td>
-                    <td className={`${td} min-w-[140px]`}>
+                    <td data-card="sub" className={`${td} min-w-[140px]`}>
                       <input aria-label={`Next step ${d.name}`} disabled={!canEdit} defaultValue={d.nextStep} placeholder="Next step" onBlur={(e) => e.target.value !== d.nextStep && update(d.id, { nextStep: e.target.value })} className={inp} />
                       <input aria-label={`Next date ${d.name}`} type="date" disabled={!canEdit} value={d.nextDate || ""} onChange={(e) => update(d.id, { nextDate: e.target.value })} className={`${inp} mt-0.5`} />
                     </td>
@@ -222,9 +226,11 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                         </div>
                       </details>
                     </td>
-                    <td className={`${td} whitespace-nowrap`}>
+                    <td data-card="actions" className={`${td} whitespace-nowrap`}>
                       {canEdit && (
-                        <div className="flex flex-col items-start gap-0.5">
+                        <div className="flex flex-col items-start gap-0.5 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-2">
+                          {/* 1.2.1 (mockup F): on a phone the button that moves the deal forward is on its card. */}
+                          {nextStage(d.stage) && <button type="button" data-testid="pipeline-move" onClick={() => update(d.id, { stage: nextStage(d.stage), probabilityPct: STAGE_PROBABILITY[nextStage(d.stage)], stageDate: today })} className="order-last rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white sm:hidden">Move to {stageLabel(nextStage(d.stage))}</button>}
                           {ACTIVE_STAGES.includes(d.stage) && <button type="button" onClick={() => onScreen?.(d)} className="font-medium text-blue-700 hover:underline">Underwrite</button>}
                           {ACTIVE_STAGES.includes(d.stage) && onSendToFundImpact && <button type="button" onClick={() => onSendToFundImpact(d)} className="text-blue-700 hover:underline">Send to Portfolio Impact</button>}
                           {d.stage === "closed" && !d.converted && (convertOptions(d, allDeals).length
@@ -239,7 +245,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
               })}
             </tbody>
           </table>
-        </div>
+        </div></>
       )}
       <PipelineReport pipeline={pipeline} deals={allDeals} funds={funds} curve={curve} canEdit={canEdit} email={email} onChange={onChange} />
       {deals.some((d) => d.notes) && <p className="text-xs text-gray-500">Notes are kept with each deal and exported to Excel.</p>}
