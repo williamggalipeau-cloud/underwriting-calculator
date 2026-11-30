@@ -74,7 +74,7 @@ import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPa
 import Pipeline from "@/components/Pipeline";
 import ClosingCalendar from "@/components/ClosingCalendar";
 import { withSampleMilestones, withSampleSaleMilestones } from "@/lib/closingCalendar";
-import { withSampleDetail, withSamplePropertyFacts } from "@/lib/sampleUnderwriterDetail";
+import { withSampleDetail, withSamplePart2, withSamplePropertyFacts } from "@/lib/sampleUnderwriterDetail";
 import FundImpact from "@/components/FundImpact";
 import FundSummary from "@/components/FundSummary";
 import { entityDates } from "@/lib/fundSummary";
@@ -1753,6 +1753,12 @@ export default function Home() {
       // deal holds now and only where the date is blank.
       // 1.2.3 (version 22): the property description of each sample pipeline deal (only blank fields), and the detailed
       // underwriting of the one sample deal that has it (only when its underwriting has none).
+      // 1.2.4 (version 23): the capital plan, loan terms and exit of the sample detailed underwriting (only when it has none).
+      // Declared before version 22's step and queued after it by React, so a firm coming from before 22 gets the whole underwriting from that step.
+      if (fromVersion < 23) {
+        const rowsNow23 = latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? [];
+        setDeals((prev) => prev.map((d) => (d.pipelineId ? withSamplePart2(d, rowsNow23.find((r) => r.id === d.pipelineId), sampleRemodel) : d)));
+      }
       if (fromVersion < 22) {
         setPipeline((p) => (p?.deals?.some((d) => withSamplePropertyFacts(d) !== d) ? { ...p, deals: p.deals.map(withSamplePropertyFacts) } : p));
         const rowsNow22 = latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? []; // the pipeline as it is (the sample deal with a detailed underwriting is one of Model Fund I's)

@@ -4,7 +4,7 @@ import MoneyInput from "@/components/MoneyInput";
 import { usDate } from "@/lib/format";
 import { assetSF, breakEvenOccupancy } from "@/lib/assetMetrics";
 import { useMemo, useState } from "react";
-import { capStrikeByYear, quickUnderwrite, quickSensitivity, sofrForYear } from "@/lib/quickUnderwrite";
+import { capStrikeByYear, exitCapTable, quickUnderwrite, sofrForYear } from "@/lib/quickUnderwrite";
 import { RELAY_NOTE, fetchSofrCurve } from "@/lib/sofr";
 import { CURVE_INDICES, DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { curveFromFile, curveFromText, PENSFORD_URL } from "@/lib/pensfordImport";
@@ -18,13 +18,16 @@ function fmtISO(iso) {
   return usDate(iso); // 1.1.33: the shared format (a blank date no longer prints "undefined/undefined/0" or throws)
 }
 
-const GROWTH_STEPS = [0, 5, 10, 15, 20, 25, 30, 35];
-const EXIT_CAP_STEPS = [4.0, 5.0, 6.0, 6.5, 7.0, 7.5];
 
 function usd(n) {
   if (!isFinite(n)) return "—";
   const s = Math.round(Math.abs(n)).toLocaleString();
   return n < 0 ? `−$${s}` : `$${s}`;
+}
+// Dollars in millions, for a narrow screen ($13.19M).
+function usdM(n) {
+  if (!isFinite(n)) return "—";
+  return `${n < 0 ? "−" : ""}$${(Math.abs(n) / 1e6).toFixed(2)}M`;
 }
 function pct(n, d = 1) {
   return isFinite(n) ? `${n.toFixed(d)}%` : "—";
@@ -69,20 +72,11 @@ function Group({ title, children }) {
 function Stat({ label, value, tone = "default" }) {
   const color = tone === "bad" ? "text-red-600" : tone === "good" ? "text-emerald-700" : "text-gray-900";
   return (
-    <div className="border border-gray-200 rounded-xl px-4 py-3 bg-gray-50">
+    <div className="border border-gray-200 rounded-xl px-4 py-3 bg-gray-50" data-testid="uw-stat" data-stat={label}>
       <div className="text-xs text-gray-500">{label}</div>
       <div className={`text-lg font-bold tabular-nums ${color}`}>{value}</div>
     </div>
   );
-}
-
-function irrCellClass(v) {
-  if (!isFinite(v)) return "bg-gray-100 text-gray-500";
-  if (v < 0) return "bg-red-500 text-white";
-  if (v < 10) return "bg-orange-200 text-orange-900";
-  if (v < 15) return "bg-yellow-100 text-yellow-900";
-  if (v < 25) return "bg-emerald-100 text-emerald-900";
-  return "bg-emerald-500 text-white";
 }
 
 // Import a Pensford export (Excel / CSV / pasted table) and apply it to all deals.
@@ -299,13 +293,15 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
   const detailed = !!inputs.detail?.enabled && detailReady(inputs.detail);
   const set = (field) => (v) => onChange((prev) => ({ ...prev, [field]: v }));
   const r = useMemo(() => quickUnderwrite(inputs), [inputs]);
-  const grid = useMemo(() => quickSensitivity(inputs, GROWTH_STEPS, EXIT_CAP_STEPS), [inputs]);
+  const capRows = useMemo(() => exitCapTable(inputs), [inputs]); // 1.2.4 (user, 11/30): one table by exit cap
+  const hasPlan = !!inputs.detail?.enabled && (inputs.detail.capital?.projects ?? []).some((p) => Number(p.budget) > 0);
 
   const rows = [
     { label: "NOI before property mgmt", key: "noiGross" },
     { label: "Property mgmt fee", key: "pmFee", neg: true },
     { label: "NOI", key: "noi" },
     ...(Array.isArray(inputs.leasingCostsByYear) ? [{ label: "Leasing costs (TI and commissions)", key: "leasingCosts", neg: true }] : []),
+    ...(r.years.some((y) => y.reserve > 0) ? [{ label: "Capital reserve", key: "reserve", neg: true }] : []),
     { label: "Debt service", key: "debtService", neg: true },
     { label: "Asset mgmt fee", key: "amFee", neg: true },
     { label: "Construction mgmt fee", key: "cmFee", neg: true },
@@ -363,8 +359,10 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
               className="border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm text-gray-900 bg-white"
             />
           </div>
-          <NumField label="Capex" prefix="$" step={10000} value={inputs.capex} onChange={set("capex")} />
-          <div className="flex flex-col gap-1">
+          {hasPlan
+            ? <div className="col-span-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900" data-testid="uw-capex-from-detail">Capital plan <b>{usd(r.capex)}</b>, of which the loan funds <b>{usd(r.capexHoldback)}</b>: from the projects on the Detailed card&apos;s Capital sub-tab.</div>
+            : <NumField label="Capex" prefix="$" step={10000} value={inputs.capex} onChange={set("capex")} />}
+          <div className={`flex flex-col gap-1 ${hasPlan ? "hidden" : ""}`}>
             <label className="text-xs font-medium text-gray-500">Capex funded by</label>
             <select
               value={inputs.capexLenderFunded ? "lender" : "equity"}
@@ -536,36 +534,31 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
         </table>
       </div>
 
-      {/* Sensitivity */}
-      <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-1">IRR / equity multiple: NOI growth × exit cap</h3>
-        <p className="text-xs text-gray-500 mb-2">All other inputs as above. Outlined cell is the current case when it falls on the grid.</p>
-        <div className="overflow-x-auto">
-          <table className="text-xs tabular-nums border-separate border-spacing-1">
+      {/* Sensitivity. 1.2.4 (user, 11/30): "All I really need to see is the performance impact that different cap rates have";
+          "from 4 to 7%"; "clearly highlight the base case at exit". One row a cap rate; the NOI growth rows are gone. */}
+      <div data-testid="uw-exit-caps">
+        <h3 className="text-sm font-semibold text-gray-900 mb-1">Returns by exit cap rate</h3>
+        <p className="text-xs text-gray-500 mb-2">The same deal sold at each cap rate from 4.0% to 7.0%. Everything else is as above. The highlighted row is this deal&apos;s own exit cap, the base case.</p>
+        {/* Five columns that fit a phone with no sideways scroll: IRR and multiple first; dollars in millions on a narrow screen. */}
+        <div>
+          <table className="w-full max-w-2xl text-xs tabular-nums sm:text-sm">
             <thead>
-              <tr>
-                <th className="text-left text-gray-500 font-medium pr-2">Growth ↓ / Exit cap →</th>
-                {EXIT_CAP_STEPS.map((c) => (
-                  <th key={c} className="text-center text-gray-500 font-medium px-2">{c.toFixed(2)}%</th>
-                ))}
+              <tr className="border-b border-gray-200 text-xs text-gray-500">
+                <th className="py-1.5 pl-2 pr-1 text-left font-medium">Exit cap</th>
+                <th className="py-1.5 px-1 text-right font-medium sm:px-3">IRR</th>
+                <th className="py-1.5 px-1 text-right font-medium sm:px-3">Multiple</th>
+                <th className="py-1.5 px-1 text-right font-medium sm:px-3">Sale price</th>
+                <th className="py-1.5 pl-1 pr-2 text-right font-medium sm:pl-3">Profit</th>
               </tr>
             </thead>
             <tbody>
-              {GROWTH_STEPS.map((g, i) => (
-                <tr key={g}>
-                  <td className="text-gray-600 font-medium pr-2">{g}%</td>
-                  {grid[i].map((cell, j) => {
-                    const current = g === inputs.noiGrowthPct && EXIT_CAP_STEPS[j] === inputs.exitCapPct;
-                    return (
-                      <td
-                        key={j}
-                        className={`text-center rounded-md px-2 py-1.5 ${irrCellClass(cell.irr)} ${current ? "ring-2 ring-blue-600" : ""}`}
-                      >
-                        <div className="font-semibold">{pct(cell.irr)}</div>
-                        <div className="opacity-80">{mult(cell.em)}</div>
-                      </td>
-                    );
-                  })}
+              {capRows.map((x) => (
+                <tr key={x.cap} data-testid={x.isBase ? "uw-exit-cap-base" : "uw-exit-cap-row"} className={x.isBase ? "border-y-2 border-blue-600 bg-blue-50 font-semibold text-blue-950" : "border-b border-gray-100"}>
+                  <td className="py-1.5 pl-2 pr-1">{x.cap.toFixed(2)}%{x.isBase && <span className="mt-0.5 block w-fit whitespace-nowrap rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-semibold leading-4 text-white sm:ml-2 sm:mt-0 sm:inline-block">Base case</span>}</td>
+                  <td className={`py-1.5 px-1 text-right sm:px-3 ${x.irr < 0 ? "text-neg" : ""}`}>{pct(x.irr)}</td>
+                  <td className="py-1.5 px-1 text-right sm:px-3">{mult(x.equityMultiple)}</td>
+                  <td className="py-1.5 px-1 text-right sm:px-3"><span className="sm:hidden">{usdM(x.salePrice)}</span><span className="max-sm:hidden">{usd(x.salePrice)}</span></td>
+                  <td className={`py-1.5 pl-1 pr-2 text-right sm:pl-3 ${x.profit < 0 ? "text-neg" : ""}`}><span className="sm:hidden">{usdM(x.profit)}</span><span className="max-sm:hidden">{usd(x.profit)}</span></td>
                 </tr>
               ))}
             </tbody>

@@ -94,7 +94,7 @@ const phoneTab = async (p, name) => {
   await picker.selectOption({ label: labels.find((t) => t.includes("Canyon Flex")) });
   await p.waitForTimeout(1200);
   const card = main.getByTestId("uw-detail");
-  check((await card.getByTestId("uw-mode-detailed").getAttribute("aria-selected")) === "true" && (await card.getByTestId("uw-detail-tab").allInnerTexts()).join("|") === "Summary|Property|Rent roll|Leasing|Expenses", "Underwriter: the sample deal opens in Detailed, with its five sub-tabs");
+  check((await card.getByTestId("uw-mode-detailed").getAttribute("aria-selected")) === "true" && (await card.getByTestId("uw-detail-tab").allInnerTexts()).join("|") .startsWith("Summary|Property|Rent roll|Leasing|Expenses"), "Underwriter: the sample deal opens in Detailed, with its sub-tabs (five in 1.2.3; 1.2.4 added three)");
   const y1 = want.years[0];
   check((await card.getByTestId("uw-base-rent").innerText()).includes(usd(y1.baseRent)) && (await card.getByTestId("uw-recoveries").innerText()).includes(usd(y1.recoveries)) && (await card.getByTestId("uw-noi-gross").innerText()).includes(usd(y1.noi)), `Summary: base rent, recoveries and NOI are the library's (${usd(y1.baseRent)}, ${usd(y1.recoveries)}, ${usd(y1.noi)})`);
   const noiNet = num((await card.getByTestId("uw-noi").innerText()).split("\n").pop());
