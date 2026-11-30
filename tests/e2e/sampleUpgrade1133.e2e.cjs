@@ -62,7 +62,7 @@ async function load(b, rows) {
   const t0 = Date.now();
   while (Date.now() - t0 < 240000) {
     await p.waitForTimeout(1000);
-    if (versionSeen >= 17 && Date.now() - lastSave > 8000) break;
+    if (versionSeen >= 18 && Date.now() - lastSave > 8000) break;
   }
   await ctx.close();
   return { rows, versionSeen, errs };
@@ -109,11 +109,18 @@ function diff(a, b, p, out) {
   old2.find((r) => r.kind === "fund" && r.key === "Model Fund I").data.capitalActivity = mine;
   const up2 = await load(b, old2);
   await b.close();
-  check(up.versionSeen === 17 && fresh.versionSeen === 17 && up2.versionSeen === 17 && edited.versionSeen === 17 && up.errs.length + fresh.errs.length + up2.errs.length + edited.errs.length === 0, `the firms reach sample data version 17 with no page errors (${up.versionSeen}, ${fresh.versionSeen}, ${up2.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""})`);
+  check(up.versionSeen === 18 && fresh.versionSeen === 18 && up2.versionSeen === 18 && edited.versionSeen === 18 && up.errs.length + fresh.errs.length + up2.errs.length + edited.errs.length === 0, `the firms reach sample data version 18 with no page errors (${up.versionSeen}, ${fresh.versionSeen}, ${up2.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""})`);
 
   const U = new Map(up.rows.map((r) => [`${r.kind}/${r.key}`, r])), F = new Map(fresh.rows.map((r) => [`${r.kind}/${r.key}`, r]));
   const keys = [...F.keys()].filter((k) => /^(deal\/sample-|fund\/|valuation\/)/.test(k));
   check(keys.length >= 16 && keys.every((k) => U.has(k)), `the upgraded firm has every sample asset, portfolio and set of marks the fresh one has (${keys.length})`);
+  // 1.1.35 (version 18), on what is saved: each sample joint venture pipeline deal has one underwriting, in the
+  // joint venture, with its deal record. The upgraded firm keeps the model it had (its row reads as that underwriting).
+  for (const [label, firm] of [["upgraded", up], ["fresh", fresh]]) {
+    const pl = (firm.rows.find((r) => r.kind === "settings")?.data?.pipeline?.deals ?? []).filter((r) => /^sample-pl-jv-/.test(r.id));
+    const uws = (r) => ((r.underwritings ?? []).length ? r.underwritings : r.dealId ? [{ fund: r.targetFund || "", dealId: r.dealId }] : []);
+    check(pl.length === 2 && pl.every((r) => uws(r).length === 1 && uws(r)[0].fund === "Sample Industrial Venture I" && firm.rows.some((x) => x.kind === "deal" && x.key === uws(r)[0].dealId && !x.deleted)), `1.1.35 saved (${label} firm): each sample joint venture pipeline deal has one underwriting, in the joint venture, with its deal record`);
+  }
   const LEFTOVER = /quick\.forwardCurve|^quick \(only in the upgraded firm\)$/;
   const stale = [];
   for (const k of keys) {

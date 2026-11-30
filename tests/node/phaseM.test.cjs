@@ -29,7 +29,8 @@ const m2 = P.detectPipelineMapping(g2);
 const r2 = P.importPipeline(r1.deals, g2, m2, { source: "internal", today: TODAY });
 ok(r2.added === 1 && r2.updated === 2 && r2.deals.length === 6, `internal file: 2 updated (same name and address), 1 added (${r2.deals.length} deals)`);
 const rb = r2.deals.find((d) => d.name === "Riverbend Flex");
-ok(rb.stage === "loi" && rb.noi === 494000 && rb.targetFund === "Model Fund I" && rb.expectedClose === "2027-02-26" && rb.source === "Sample Brokerage Group", "update keeps CoStar fields and takes the stage, NOI, fund, close date");
+ok(rb.stage === "loi" && rb.noi === 494000 && rb.expectedClose === "2027-02-26" && rb.source === "Sample Brokerage Group", "update keeps CoStar fields and takes the stage, NOI, close date");
+ok(!rb.targetFund && r2.ignoredFund === true && r2.deals.every((d) => !d.targetFund) && P.fundColumn(m2.headers) >= 0, "1.1.35: the file's Target fund column is not read, and the import says so");
 ok(r2.deals.find((d) => d.name === "Prairie Works").stage === "passed", "stage text 'Passed' → Passed / lost");
 // Remembered mapping
 const remembered = { headers: m1.headers, mapping: m1.mapping };
@@ -45,7 +46,7 @@ const t = P.totalsByStage(r2.deals);
 const w = t.find((x) => x.stage === "watching");
 ok(w.count === 3 && t.find((x) => x.stage === "loi").count === 1 && t.find((x) => x.stage === "screening").count === 1 && t.find((x) => x.stage === "passed").count === 1, "totals by stage");
 ok(close(t.find((x) => x.stage === "loi").weighted, 7315000 * 0.4), "probability-weighted value (LOI 40%)");
-ok(P.filterPipeline(r2.deals, { stage: "active" }).length === 5 && P.filterPipeline(r2.deals, { stage: "all", fund: "Model Fund I" }).length === 2, "filters: active stages; target fund");
+ok(P.filterPipeline(r2.deals, { stage: "active" }).length === 5 && P.filterPipeline(r2.deals, { stage: "all", fund: "Model Fund I" }).length === 0 && P.filterPipeline(r2.deals.map((d, i) => (i < 2 ? { ...d, underwritings: [{ fund: "Model Fund I", dealId: `u${i}` }] } : d)), { stage: "all", fund: "Model Fund I" }).length === 2, "filters: active stages; underwritten in a portfolio (1.1.35)");
 const xl = P.pipelineXlsx(r2.deals);
 ok(xl.length === 7 && xl[0].includes("Probability %") && xl.some((r) => r.includes("LOI")), "Excel rows");
 ok(P.templateRows()[0].length === P.PIPELINE_FIELDS.length, "template has every column");

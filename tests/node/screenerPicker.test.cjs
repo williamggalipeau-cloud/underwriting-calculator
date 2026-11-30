@@ -39,7 +39,7 @@ ok(g.history.find((o) => o.rowId === "OldPass").meta === "Passed / lost 6/30/202
 ok(g.other.map((o) => o.dealId).join() === "d-loose", "a pipeline deal with no Pipeline row is still listed (Not on the Pipeline); owned assets never are");
 
 const gA = S.screenerOptions(rows, deals, { scope: "Fund A", isPipelineDeal });
-ok(!gA.active.some((o) => o.rowId === "OtherFund") && gA.active.length === 4, "Select Portfolio: rows targeting another fund are left out");
+ok(gA.active.some((o) => o.rowId === "OtherFund") && gA.active.length === g.active.length && gA.history.length === g.history.length, "1.1.35: Select Portfolio does not filter the list: every pipeline deal is an option for every portfolio");
 
 const kind = (id) => S.screenerState(rows.find((r) => r.id === id), deals).kind;
 ok(kind("Contract") === "screened" && kind("Loi") === "new" && kind("OldPass") === "passed" && kind("Closed") === "closed", "states: screened, new, passed, closed");

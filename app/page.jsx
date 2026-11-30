@@ -121,6 +121,9 @@ import { FIGURE_DEFS, firmSummary, fmtAum } from "@/lib/enterprise";
 import { applyRecord, dataFromRecords, loadFirm, loadLegacyJson, loadRecord, loadRecords, mergeData, recId, recordItems, sameData, savableRecords, saveRecords, subscribeRecords } from "@/lib/records";
 import { todayLocalISO } from "@/lib/today";
 
+import { afterConvert, applySwap, assignFund, underwritingCards, convertOptions, convertPlan, copyUnderwritingDeal, currentUnderwriting, fundOfDeal, liveUnderwritings, modelInAction, savedAt, underwritingFor, underwritingsOf, withUnderwriting } from "@/lib/pipelineUnderwritings";
+import UnderwritingBar, { ConvertDialog } from "@/components/UnderwritingBar";
+import { sampleUnderwritingPlan, sampleUwId } from "@/lib/samplePipelineUw";
 // The firm's data is saved record by record (phase Q) this many seconds after
 // the last change: every 2 minutes (user, 11/25, 1.1.6; it was about 1 second).
 // Save changes saves at once, leaving a tab or page asks first, hiding or
@@ -401,6 +404,8 @@ export default function Home() {
   });
   // Quick Underwrite inputs live on each deal. When a deal is linked, every
   // change is mapped onto its full-model inputs so all tabs stay in sync.
+  // 1.1.35: a pipeline deal's underwriting carries the day it was last changed.
+  const uwStamp = (d) => (d.pipelineId && !d.inputs?.fundName?.trim() ? { uwAt: todayLocalISO() } : {});
   function setQuick(updater) {
     if (!requireEdit()) return;
     setDeals((prev) =>
@@ -408,7 +413,7 @@ export default function Home() {
         if (d.id !== activeDealId) return d;
         const current = d.quick ?? QUICK_DEFAULTS;
         const quick = typeof updater === "function" ? updater(current) : updater;
-        return { ...d, quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs };
+        return { ...d, ...uwStamp(d), quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs };
       })
     );
   }
@@ -1087,7 +1092,7 @@ export default function Home() {
     setDeals((prev) =>
       prev.map((d) =>
         d.id === activeDealId
-          ? { ...d, inputs: safeHold(typeof updater === "function" ? updater(d.inputs) : updater) }
+          ? { ...d, ...uwStamp(d), inputs: safeHold(typeof updater === "function" ? updater(d.inputs) : updater) }
           : d
       )
     );
@@ -1177,15 +1182,45 @@ export default function Home() {
   }
   function handleScreenPipeline(pl) {
     if (!requireEdit()) return;
-    const have = pl.dealId && deals.find((d) => d.id === pl.dealId);
-    if (have) { setActiveDealId(have.id); preloadImpact(have.id, pl.targetFund); setActiveTab("quick"); return; }
+    // 1.1.35: the deal's underwriting in the portfolio selected in the
+    // header when it has one there, else the one last opened. A deal with
+    // none gets its first one, in the selected portfolio ("" under All
+    // portfolios: "Model in" on the Underwriter then names it).
+    const u = (scope && underwritingFor(pl, scope, deals)) || currentUnderwriting(pl, deals);
+    if (u) { setActiveDealId(u.dealId); preloadImpact(u.dealId, u.fund); setActiveTab("quick"); return; }
     const d = pipelineToDeal(pl);
-    noteAudit(`Screened pipeline deal ${pl.name}`);
+    noteAudit(`Screened pipeline deal ${pl.name}${scope ? ` in ${scope}` : ""}`);
     setDeals((prev) => [...prev, d]);
-    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: todayLocalISO() } : {}) } : x)) }));
+    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? { ...withUnderwriting(x, { fund: scope || "", dealId: d.id, at: todayLocalISO() }), stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: todayLocalISO() } : {}) } : x)) }));
     setActiveDealId(d.id);
-    preloadImpact(d.id, pl.targetFund);
+    preloadImpact(d.id, scope || "");
     setActiveTab("quick");
+  }
+  // 1.1.35, "Model in" on the Underwriter (lib/pipelineUnderwritings.js
+  // modelInAction): open the deal's underwriting in that portfolio, name the
+  // portfolio of one that has none yet, or start a new one as a copy of the
+  // most recent.
+  const [startedFrom, setStartedFrom] = useState(null); // { dealId, fund, saved } of the copy just made
+  function handleModelIn(row, fund) {
+    if (!row) return;
+    const act = modelInAction(row, fund, deals, { activeDealId });
+    if (act.kind === "open") { setStartedFrom(null); setActiveDealId(act.dealId); preloadImpact(act.dealId, fund); return; }
+    if (!requireEdit()) return;
+    const today = todayLocalISO();
+    if (act.kind === "assign") {
+      noteAudit(`${row.name}: underwriting assigned to ${fund}`);
+      setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? assignFund(x, act.dealId, fund) : x)) }));
+      preloadImpact(act.dealId, fund);
+      return;
+    }
+    const from = act.kind === "copy" ? deals.find((d) => d.id === act.from.dealId) : null;
+    const d = from ? copyUnderwritingDeal(from, { today }) : pipelineToDeal(row);
+    noteAudit(from ? `${row.name}: new underwriting in ${fund || "no portfolio yet"}, started from the ${act.from.fund || "first"} underwriting` : `Screened pipeline deal ${row.name}${fund ? ` in ${fund}` : ""}`);
+    setDeals((prev) => [...prev, d]);
+    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? withUnderwriting(x, { fund, dealId: d.id, at: today }) : x)) }));
+    setStartedFrom(from ? { dealId: d.id, fund: act.from.fund, saved: savedAt(act.from, deals) } : null);
+    setActiveDealId(d.id);
+    preloadImpact(d.id, fund);
   }
   // Documents tab: an offering memo starts a pipeline row (phase M).
   function handleAddPipelineFromOM(inp, doc) {
@@ -1203,7 +1238,7 @@ export default function Home() {
     if (!d) return;
     noteAudit(`Added ${d.inputs.propertyName} to ${fund} from Portfolio Impact`);
     setDeals((prev) => prev.map((x) => (x.id === dealId ? { ...x, inputs: { ...x.inputs, fundName: fund } } : x)));
-    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.dealId === dealId ? { ...x, targetFund: fund } : x)) }));
+    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (underwritingsOf(x).some((u) => u.dealId === dealId) ? withUnderwriting(x, { fund, dealId, at: todayLocalISO() }) : x)) }));
   }
   const [impactPreselect, setImpactPreselect] = useState([]);
   // Portfolio Impact's fund when it opens from the Screener (the deal's target fund).
@@ -1226,11 +1261,14 @@ export default function Home() {
     const row = (pipeline.deals ?? []).find((r) => `row:${r.id}` === value);
     if (!row) return;
     setJustScreened(null);
-    const st = screenerState(row, deals);
+    // 1.1.35: the row's underwriting in the portfolio selected in the header, when it has one there.
+    const inScope = scope && row.stage !== "closed" ? underwritingFor(row, scope, deals) : null;
+    const st = screenerState(row, deals, inScope?.dealId ?? null);
     if (st.model) {
+      setStartedFrom(null);
       setActiveDealId(st.model.id);
       setPickedRowId(null);
-      if (st.kind === "screened") preloadImpact(st.model.id, row.targetFund);
+      if (st.kind === "screened") preloadImpact(st.model.id, fundOfDeal(pipeline.deals ?? [], st.model.id));
       return;
     }
     if (st.kind === "new" && !locked) {
@@ -1239,43 +1277,61 @@ export default function Home() {
       const d = pipelineToDeal(row);
       noteAudit(`Screened pipeline deal ${row.name} from the Underwriter`);
       setDeals((prev) => [...prev, d]);
-      setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, dealId: d.id, stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: todayLocalISO() } : {}) } : x)) }));
+      setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...withUnderwriting(x, { fund: scope || "", dealId: d.id, at: todayLocalISO() }), stage: x.stage === "watching" ? "screening" : x.stage, ...(x.stage === "watching" ? { stageDate: todayLocalISO() } : {}) } : x)) }));
       setActiveDealId(d.id);
       setJustScreened(row.id);
-      preloadImpact(d.id, row.targetFund);
+      preloadImpact(d.id, scope || "");
       return;
     }
     setPickedRowId(row.id);
   }
   // The Pipeline row on the Screener and what it shows (lib/screenerPicker.js).
   const screenRow = selectedRow(pipeline.deals ?? [], deals, { activeDealId: activeDeal?.id ?? null, pickedRowId });
-  const screenSt = screenerState(screenRow, deals);
+  const screenSt = screenerState(screenRow, deals, activeDeal?.id ?? null);
   function handleSendToFundImpact(pl) {
     if (!requireEdit()) return;
-    let id = pl.dealId && deals.find((d) => d.id === pl.dealId)?.id;
+    const u = (scope && underwritingFor(pl, scope, deals)) || currentUnderwriting(pl, deals);
+    let id = u?.dealId, fund = u?.fund ?? (scope || "");
     if (!id) {
       const d = pipelineToDeal(pl);
       id = d.id;
       noteAudit(`Sent pipeline deal ${pl.name} to Portfolio Impact`);
       setDeals((prev) => [...prev, d]);
-      setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? { ...x, dealId: d.id } : x)) }));
+      setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? withUnderwriting(x, { fund, dealId: d.id, at: todayLocalISO() }) : x)) }));
     }
-    preloadImpact(id, pl.targetFund);
+    preloadImpact(id, fund);
     setActiveTab("impact");
   }
 
+  // 1.1.35: converting a closed deal. The user chooses which underwriting
+  // becomes the asset (ConvertDialog); with one there is no choice to make;
+  // with none the Pipeline says "Underwrite first".
+  const [convertAsk, setConvertAsk] = useState(null); // the Pipeline row's id while the choice is open
+  // An underwriting's headline figures (the tabs, the comparison, the conversion choice).
+  const uwFigures = (deal) => {
+    if (!deal) return {};
+    try { const r = underwrite(deal.inputs); return { price: deal.inputs.purchasePrice, loan: r.debt.loanAmount, equity: r.debt.equityRequired, irr: r.returns.irr, multiple: r.returns.equityMultiple }; }
+    catch { return { price: deal.inputs?.purchasePrice }; }
+  };
   function handleConvertPipeline(pl) {
     if (!requireEdit()) return;
-    const fund = pl.targetFund || "";
-    if (!fund) { window.alert(`Choose a target fund for ${pl.name} first.`); return; }
+    const opts = convertOptions(pl, deals);
+    if (!opts.length) { window.alert(liveUnderwritings(pl, deals).length ? `Choose the portfolio ${pl.name} is modelled in first (Underwriter → Model in).` : `Underwrite ${pl.name} first (Acquisitions → Underwriter).`); return; }
+    if (opts.length > 1) { setConvertAsk(pl.id); return; }
     const close = pl.expectedClose || todayLocalISO();
-    if (!window.confirm(`Convert ${pl.name} to an asset of ${fund}, acquired ${close}? It becomes a normal deal in the fund (logged).`)) return;
-    const existing = pl.dealId && deals.find((d) => d.id === pl.dealId);
-    const d = existing ?? pipelineToDeal(pl);
-    const next = { ...d, inputs: { ...d.inputs, fundName: fund, acquisitionDate: close }, ...(d.quick ? { quick: { ...d.quick, acquisitionDate: close } } : {}) };
-    noteAudit(`Converted pipeline deal ${pl.name} to an asset of ${fund}`);
-    setDeals((prev) => (existing ? prev.map((x) => (x.id === d.id ? next : x)) : [...prev, next]));
-    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? { ...x, dealId: next.id, converted: true, stage: "closed", stageDate: close } : x)) }));
+    if (!window.confirm(`Convert ${pl.name} to an asset of ${opts[0].fund}, acquired ${close}? It becomes a normal deal in the portfolio (logged).`)) return;
+    convertPipelineFrom(pl, opts[0].dealId);
+  }
+  function convertPipelineFrom(pl, chosenId) {
+    if (!requireEdit()) return;
+    const plan = convertPlan(pl, chosenId);
+    if (!plan || !plan.fund) return;
+    const close = pl.expectedClose || todayLocalISO();
+    const others = plan.underwritings.filter((u) => u.dealId !== plan.assetId).map((u) => u.fund || "no portfolio");
+    noteAudit(`Converted pipeline deal ${pl.name} to an asset of ${plan.fund}${others.length ? ` (its underwriting${others.length === 1 ? "" : "s"} in ${others.join(", ")} kept as history)` : ""}`);
+    setDeals((prev) => applySwap(prev, plan.swap).map((d) => (d.id === plan.assetId ? { ...d, inputs: { ...d.inputs, fundName: plan.fund, acquisitionDate: close }, ...(d.quick ? { quick: { ...d.quick, acquisitionDate: close } } : {}) } : d)));
+    setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === pl.id ? afterConvert(x, plan, close) : x)) }));
+    setConvertAsk(null);
   }
 
   function handleAddDeal() {
@@ -1329,7 +1385,7 @@ export default function Home() {
   const libraryDeals = useMemo(() => { const seen = new Set(); return [...deals, ...savedDeals].filter((d) => d?.id && !seen.has(d.id) && seen.add(d.id)); }, [deals, savedDeals]);
   // Tab count badges (11/24): active pipeline deals, sales in progress, offers on them.
   const tabCounts = useMemo(() => {
-    const pl = (pipeline?.deals ?? []).filter((d) => PIPELINE_ACTIVE.includes(d.stage) && (!scope || d.targetFund === scope));
+    const pl = (pipeline?.deals ?? []).filter((d) => PIPELINE_ACTIVE.includes(d.stage)); // 1.1.35: every active deal, for every portfolio
     const sales = fundDeals.flatMap((d) => (d.inputs?.dispositions ?? []).filter((x) => ACTIVE_SALE_STAGES.includes(x.stage)));
     return { pipeline: pl.length, forsale: sales.length, offers: sales.reduce((n, x) => n + (x.offers?.length ?? 0), 0) };
   }, [pipeline, scope, fundDeals]);
@@ -1503,9 +1559,9 @@ export default function Home() {
     // theirs).
     const plRows = (() => {
       const have = new Map((pipeline?.deals ?? []).map((d) => [d.id, d]));
-      return samplePipelineDeals(todayISO, { by: session?.user?.email ?? "", targetFund: SAMPLE_FUND_NAME }).map((r) => have.get(r.id) ?? r);
+      return samplePipelineDeals(todayISO, { by: session?.user?.email ?? "" }).map((r) => have.get(r.id) ?? r);
     })();
-    const screened = plRows.filter((r) => !(r.dealId && deals.some((d) => d.id === r.dealId))).map((r) => [r.id, pipelineToDeal(r)]);
+    const screened = plRows.filter((r) => !liveUnderwritings(r, deals).length).map((r) => [r.id, { ...pipelineToDeal(r), id: sampleUwId(r.id) }]);
     const screenedBy = new Map(screened);
     setDeals((prev) => [
       ...prev.filter((d) => !d.id.startsWith("sample-deal-")),
@@ -1530,7 +1586,7 @@ export default function Home() {
     setPipeline((p) => {
       const cur = p?.deals ?? [];
       const have = new Set(cur.map((d) => d.id));
-      const link = (r) => (screenedBy.has(r.id) ? { ...r, dealId: screenedBy.get(r.id).id } : r);
+      const link = (r) => (screenedBy.has(r.id) ? withUnderwriting(r, { fund: SAMPLE_FUND_NAME, dealId: screenedBy.get(r.id).id, at: todayISO }) : r);
       const add = plRows.filter((r) => !have.has(r.id)).map(link);
       return { ...p, deals: [...cur.map(link), ...add] };
     });
@@ -1538,6 +1594,11 @@ export default function Home() {
     const ven = sampleVenturesFull({ deals, funds, valuations, gp: gpPartners, pipeline: pipeline?.deals ?? [] }, { baseInputs: DEFAULT_INPUTS, todayISO, toDeal: pipelineToDeal }, sampleVenturesToAdd); // 1.1.28: with their plans, leasing, credit and property management data
     setGpPartners(ven.gp);
     addSampleVentures(ven);
+    // 1.1.35: the sample underwritings (the JV deals' own, and the second one on the deal under contract).
+    {
+      const link = (r) => (screenedBy.has(r.id) ? withUnderwriting(r, { fund: SAMPLE_FUND_NAME, dealId: screenedBy.get(r.id).id, at: todayISO }) : r);
+      addSampleUnderwritings([...(pipeline?.deals ?? []).map(link), ...plRows.map(link), ...ven.pipeline], [...deals, ...screened.map(([, d]) => d), ...ven.deals], { ...ven.funds, ...funds, [SAMPLE_FUND_NAME]: true });
+    }
     setActiveTab("fund");
     // The sample documents and tenant-named leases (database only; skipped
     // signed out). Runs after the deals above are set.
@@ -1611,12 +1672,13 @@ export default function Home() {
   // Fictional pipeline deals (user, 11/24): added once; existing rows untouched.
   function handleAddSamplePipeline() {
     if (!requireEdit()) return;
-    const rows = samplePipelineDeals(todayLocalISO(), { by: session?.user?.email ?? "", targetFund: funds[SAMPLE_FUND_NAME] ? SAMPLE_FUND_NAME : "" });
+    const rows = samplePipelineDeals(todayLocalISO(), { by: session?.user?.email ?? "" });
     const have = new Set((pipeline?.deals ?? []).map((d) => d.id));
     const add = rows.filter((r) => !have.has(r.id));
     if (!add.length) { window.alert("The sample pipeline deals are already in the pipeline."); return; }
     noteAudit(`Added ${add.length} fictional sample pipeline deal${add.length === 1 ? "" : "s"}`);
     setPipeline((p) => ({ ...p, deals: [...(p?.deals ?? []), ...add] }));
+    addSampleUnderwritings([...(pipeline?.deals ?? []), ...add], deals, funds); // 1.1.35: each with its sample underwriting, where the sample portfolio exists
   }
   function handleAddConstructionTestData() {
     if (!requireEdit()) return;
@@ -1639,6 +1701,26 @@ export default function Home() {
   const sampleSyncRan = useRef(false);
   // 1.1.26: puts the sample joint venture and separate account into the
   // firm's data (lib/sampleVentures.js sampleVenturesToAdd: only what is missing).
+  // 1.1.35: the sample pipeline deals' sample underwritings (one each, and a
+  // second one on the deal under contract), only where they are missing
+  // (lib/samplePipelineUw.js). rowsNow, dealsNow, fundsNow: what the firm
+  // holds once the pieces being added in the same pass are counted.
+  function addSampleUnderwritings(rowsNow, dealsNow, fundsNow) {
+    const seen = new Set();
+    const uniq = (list) => list.filter((x) => x?.id && !seen.has(x.id) && seen.add(x.id));
+    const rows = uniq(rowsNow); seen.clear();
+    const plan = sampleUnderwritingPlan(rows, uniq(dealsNow), {
+      names: { fund: SAMPLE_FUND_NAME, jv: SAMPLE_VENTURE_NAMES[0] },
+      has: (n) => !!fundsNow?.[n],
+      today: todayLocalISO(),
+      makeDeal: pipelineToDeal,
+      remodel: (d, patch) => { const quick = { ...(d.quick ?? QUICK_DEFAULTS), ...patch }; return { ...d, quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs }; },
+    });
+    if (!plan.changed) return plan;
+    if (plan.addDeals.length) setDeals((prev) => [...prev, ...plan.addDeals.filter((d) => !prev.some((x) => x.id === d.id))]);
+    setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map(plan.patchRow) }));
+    return plan;
+  }
   function addSampleVentures(ven) {
     if (ven.deals.length) setDeals((prev) => [...prev, ...ven.deals.filter((d) => !prev.some((x) => x.id === d.id))]);
     if (Object.keys(ven.funds).length) setFunds((prev) => ({ ...Object.fromEntries(Object.entries(ven.funds).filter(([n]) => !prev[n])), ...prev }));
@@ -1712,6 +1794,9 @@ export default function Home() {
       // each piece only where the firm does not have it.
       const ven = sampleVenturesFull({ deals: latestData.current?.deals ?? cur.deals, funds: latestData.current?.funds ?? cur.funds, valuations: latestData.current?.valuations ?? cur.valuations, gp: cur.gpPartners, pipeline: (latestData.current?.pipeline ?? cur.pipeline)?.deals ?? [] }, { baseInputs: DEFAULT_INPUTS, todayISO, toDeal: pipelineToDeal }, sampleVenturesToAdd);
       addSampleVentures(ven); // 1.1.27: before the save below, so they are stored before the uploads start
+      // 1.1.35 (version 18): the sample pipeline deals' sample underwritings, only where they are missing.
+      const addUw = () => { if (fromVersion < 18) addSampleUnderwritings([...(latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? []), ...ven.pipeline], [...(latestData.current?.deals ?? cur.deals), ...ven.deals], { ...ven.funds, ...(latestData.current?.funds ?? cur.funds), [SAMPLE_FUND_NAME]: true }); };
+      addUw();
       // 1.1.27: their documents are added with Model Fund I's, so the assets and portfolios just added are in the lists the documents are filed against.
       const allDeals = [...built, ...ven.deals.filter((d) => !built.some((x) => x.id === d.id))];
       const allFunds = { ...ven.funds, ...(latestData.current?.funds ?? cur.funds) };
@@ -1763,6 +1848,7 @@ export default function Home() {
       // 1.1.31: merged into the list as it is now. A partner or agreement added or changed during the uploads is kept; the load adds what is missing and updates only what is still as it was at the start.
       setGpPartners((prev) => mergeGpPartners(cur.gpPartners, prev, gp));
       addSampleVentures(ven); // again, in case the data was reloaded during the uploads (adds only what is missing)
+      addUw();
       const failed = [...docs.failed, ...gpr.failed];
       // 1.1.14: the asset changes are applied again here, to whatever the
       // assets are now, in case they were discarded or reloaded during the
@@ -2450,7 +2536,7 @@ export default function Home() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
             {activeTab === "home" && (
               <HomeView
-                pipeline={(pipeline?.deals ?? []).filter((d) => !scope || d.targetFund === scope)}
+                pipeline={pipeline?.deals ?? []}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 done={comps?.actionsDone ?? {}}
                 onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
@@ -2487,7 +2573,7 @@ export default function Home() {
                 value={screenRow ? `row:${screenRow.id}` : isPipeline(activeDeal, todayLocalISO()) ? `deal:${activeDeal.id}` : ""}
                 onPick={handlePickScreener}
                 onEdit={!screenRow || (screenSt?.model && screenSt.kind !== "passed" && screenSt.kind !== "closed") ? () => setPanelOpen(true) : null}
-                label={`${(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage) && (!scope || !r.targetFund || r.targetFund === scope)).length} active on the Pipeline${scope ? ` for ${scope}` : ""}`}
+                label={`${(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage)).length} active on the Pipeline`}
               />
             )}
             {DEAL_TABS.has(activeTab) && activeTab !== "quick" && (
@@ -2587,7 +2673,7 @@ export default function Home() {
                   state={st}
                   justScreened={justScreened === row.id}
                   canEdit={!locked}
-                  onImpact={st?.model ? () => { preloadImpact(st.model.id, row.targetFund); setActiveTab("impact"); } : null}
+                  onImpact={st?.model ? () => { preloadImpact(st.model.id, fundOfDeal(pipeline.deals ?? [], st.model.id)); setActiveTab("impact"); } : null}
                   onComps={st?.model ? () => { setActiveDealId(st.model.id); setActiveTab("research"); } : null}
                   onOpenAsset={st?.asset ? () => { setActiveDealId(st.asset.id); setActiveTab("plan"); } : null}
                   onOpenPipeline={() => setActiveTab("pipeline")}
@@ -2600,11 +2686,22 @@ export default function Home() {
               return (
                 <div className="space-y-4">
                   {card}
+                  {row && st?.model && !owned && (
+                    <UnderwritingBar
+                      row={row}
+                      cards={underwritingCards(row, deals, uwFigures)}
+                      activeDealId={activeDeal.id}
+                      funds={Object.keys(funds).sort().map((n) => ({ name: n, label: fundOptionLabel(n, funds) }))}
+                      canEdit={!locked && !passed}
+                      onModelIn={(fund) => handleModelIn(row, fund)}
+                      startedFrom={startedFrom}
+                    />
+                  )}
                   <ScreenerPicker activeDeal={activeDeal} owned={owned} pipelineRow={row ?? null} activeRows={(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage))} onPickRow={(id) => handlePickScreener(`row:${id}`)} onSyncRow={locked || passed || !row ? null : (patch) => { if (!requireEdit()) return; noteAudit(`Updated pipeline row ${row.name} from Underwriter`); setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) })); }} />
                   {!owned && (
                     // Passed / lost: decided, so read-only (user, 11/25).
                     <fieldset disabled={passed} className={`min-w-0 space-y-4 ${passed ? "opacity-60" : ""}`} data-testid={passed ? "screener-readonly" : undefined}>
-                      <ScreenerFundImpact activeDeal={activeDeal} deals={deals} funds={viewFunds} todayISO={today} curve={effectiveCurve(baseCurve, anchorToLive, live)} defaultFund={row?.targetFund || ""} onOpenImpact={(f) => { preloadImpact(activeDeal.id, f); setActiveTab("impact"); }} />
+                      <ScreenerFundImpact activeDeal={activeDeal} deals={deals} funds={row ? funds : viewFunds /* 1.1.35: a pipeline deal can be modelled in any portfolio, whatever the header selects */} todayISO={today} curve={effectiveCurve(baseCurve, anchorToLive, live)} defaultFund={row ? fundOfDeal(pipeline.deals ?? [], activeDeal.id) : ""} requireFund={!!row} onOpenImpact={(f) => { preloadImpact(activeDeal.id, f); setActiveTab("impact"); }} />
                       <QuickUnderwrite
                         inputs={activeDeal.quick ?? QUICK_DEFAULTS}
                         onChange={passed ? () => {} : setQuick}
@@ -2658,6 +2755,10 @@ export default function Home() {
                 savedDeals={fundDeals}
               />
             )}
+            {convertAsk && (() => {
+              const pl = (pipeline?.deals ?? []).find((r) => r.id === convertAsk);
+              return pl ? <ConvertDialog row={pl} options={convertOptions(pl, deals, uwFigures)} close={pl.expectedClose || todayLocalISO()} onCancel={() => setConvertAsk(null)} onConvert={(id) => convertPipelineFrom(pl, id)} /> : null;
+            })()}
             {activeTab === "pipeline" && (
               <Pipeline
                 key={`pipeline-${scope}`}
@@ -2986,7 +3087,7 @@ export default function Home() {
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 email={session?.user?.email ?? null}
                 deals={viewDeals}
-                pipeline={(pipeline?.deals ?? []).filter((d) => !scope || d.targetFund === scope)}
+                pipeline={pipeline?.deals ?? []}
                 canEdit={!locked}
                 scopeName={scope ? scopeLabel(scope, funds) : ""}
                 onOpenLibrary={() => setActiveTab("documents")}

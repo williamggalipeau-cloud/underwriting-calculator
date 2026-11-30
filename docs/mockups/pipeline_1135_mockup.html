@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.1.35 mockup: pipeline deals belong to no portfolio</title>
+<style>
+  :root { --ink:#111827; --mute:#6b7280; --line:#e5e7eb; --blue:#1d4ed8; --bluebg:#eff6ff; --amber:#92400e; --amberbg:#fffbeb; --green:#047857; --greenbg:#ecfdf5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:#f3f4f6; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1 { font-size: 19px; margin: 6px 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 2px; }
+  .sub { color: var(--mute); font-size: 12.5px; margin: 0 0 10px; }
+  .screen { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#fff; background:#111827; border-radius:999px; padding:2px 9px; margin-bottom:8px; }
+  .note { background:var(--amberbg); border:1px solid #fde68a; color:var(--amber); border-radius:8px; padding:8px 10px; font-size:12.5px; margin-top:10px; }
+  .new { background:var(--greenbg); border:1px solid #a7f3d0; color:var(--green); border-radius:999px; font-size:10.5px; font-weight:600; padding:1px 7px; margin-left:6px; white-space:nowrap; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; border:1px solid var(--line); border-radius:8px; padding:8px; background:#f9fafb; font-size:12.5px; }
+  .sel { border:1px solid #d1d5db; border-radius:6px; background:#fff; padding:5px 26px 5px 8px; font-size:12.5px; position:relative; }
+  .sel::after { content:"▾"; position:absolute; right:8px; color:var(--mute); }
+  .card { border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:8px; }
+  .row { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+  .name { font-weight:600; }
+  .meta { color:var(--mute); font-size:12px; }
+  .chip { display:inline-block; border:1px solid #bfdbfe; background:var(--bluebg); color:var(--blue); border-radius:999px; padding:1px 8px; font-size:11.5px; margin: 3px 4px 0 0; }
+  .chip.none { border-color:var(--line); background:#f9fafb; color:var(--mute); }
+  .btn { display:inline-block; border:1px solid #d1d5db; border-radius:6px; padding:4px 9px; font-size:12px; color:var(--blue); background:#fff; white-space:nowrap; }
+  .btn.primary { background:var(--blue); color:#fff; border-color:var(--blue); font-weight:600; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tab { border:1px solid var(--line); border-radius:8px; padding:6px 9px; font-size:12px; background:#fff; }
+  .tab.on { border-color:var(--blue); background:var(--bluebg); }
+  .tab b { display:block; font-size:12.5px; }
+  .tab.add { border-style:dashed; color:var(--blue); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; }
+  th, td { text-align:right; padding:5px 6px; border-top:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--mute); font-weight:600; font-size:11.5px; border-top:0; }
+  .radio { display:inline-block; width:13px; height:13px; border:1.5px solid #9ca3af; border-radius:50%; vertical-align:-2px; margin-right:6px; }
+  .radio.on { border-color:var(--blue); box-shadow: inset 0 0 0 3px #fff; background:var(--blue); }
+  .dialog { border:1px solid #9ca3af; border-radius:12px; padding:12px; box-shadow:0 8px 24px rgba(0,0,0,.12); }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--green); font-weight:600; }
+  .fict { color:var(--mute); font-size:11.5px; margin-top:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>1.1.35 mockup: pipeline deals belong to no portfolio</h1>
+  <p class="sub">For your mark-up before anything is built. Every name and figure below is fictional and for layout only. Green "new" labels mark what changes.</p>
+
+  <!-- A -->
+  <section class="screen">
+    <span class="tag">A · Acquisitions → Pipeline</span>
+    <h2>Every deal shows, whatever portfolio is selected</h2>
+    <p class="sub">Today, picking a portfolio in the header hides deals targeted elsewhere, and a deal with no target disappears.</p>
+    <div class="bar">Select Portfolio <span class="sel">Model Fund I</span> <span class="meta">has no effect on this list <span class="new">new</span></span></div>
+
+    <div class="card">
+      <div class="row"><span class="name">Glendale Commerce Center</span><span class="btn primary">Underwrite</span></div>
+      <div class="meta">Under contract (PSA) · $18.4M · 96,000 SF · close 1/15/2027</div>
+      <div><span class="meta">Underwritten in <span class="new">new</span></span><br>
+        <span class="chip">Model Fund I · 11/20</span><span class="chip">Harbor JV · 11/28</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="name">Tukwila Flex Park</span><span class="btn primary">Underwrite</span></div>
+      <div class="meta">LOI · $9.2M · 41,500 SF</div>
+      <div><span class="meta">Underwritten in</span><br><span class="chip">Model Fund I · 11/24</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="name">Mesa Gateway Industrial</span><span class="btn primary">Underwrite</span></div>
+      <div class="meta">Watching · $12.7M · 68,000 SF</div>
+      <div><span class="meta">Underwritten in</span><br><span class="chip none">Not underwritten yet</span></div>
+    </div>
+    <div class="note">The <b>Target fund</b> column goes away. In its place, <b>Underwritten in</b> lists the portfolios the deal has a saved underwriting for, with the date each was last saved. Nothing is typed there.</div>
+  </section>
+
+  <!-- B -->
+  <section class="screen">
+    <span class="tag">B · Acquisitions → Underwriter</span>
+    <h2>Pick the deal, then the portfolio to model it in</h2>
+    <p class="sub">One saved underwriting per deal and portfolio. You do one at a time.</p>
+    <div class="bar">
+      Pipeline Deal <span class="sel">Glendale Commerce Center</span>
+      Model in <span class="sel">Harbor JV</span><span class="new">new</span>
+    </div>
+    <div class="tabs">
+      <div class="tab"><b>Model Fund I</b>saved 11/20 · IRR 14.2%</div>
+      <div class="tab on"><b>Harbor JV</b>saved 11/28 · IRR 15.1%</div>
+      <div class="tab add"><b>+ Another portfolio</b>Separate Account A…</div>
+    </div>
+    <div class="note"><b>Starting a new one:</b> choosing a portfolio the deal has not been underwritten in opens a copy of the most recent underwriting (here, Harbor JV's of 11/28), with a line saying so: "Started from the Harbor JV underwriting of 11/28. Changes here do not touch it." The portfolio's own terms (fees, promote) then apply.</div>
+    <table>
+      <tr><th>This underwriting (Harbor JV)</th><th>Value</th></tr>
+      <tr><td>Purchase price</td><td>$18,400,000</td></tr>
+      <tr><td>Loan</td><td>$11,960,000</td></tr>
+      <tr><td>Equity</td><td>$6,870,000</td></tr>
+      <tr><td>IRR · multiple</td><td>15.1% · 1.82x</td></tr>
+    </table>
+    <p class="meta" style="margin-top:8px">Portfolio Impact below the model follows the same choice: it shows Harbor JV with and without this deal. No separate portfolio picker there.</p>
+  </section>
+
+  <!-- C -->
+  <section class="screen">
+    <span class="tag">C · Compare (inside the Underwriter)</span>
+    <h2>The same deal, side by side</h2>
+    <p class="sub">Shown when a deal has two or more underwritings. Read-only; click a column to open that one.</p>
+    <table>
+      <tr><th></th><th>Model Fund I</th><th>Harbor JV</th></tr>
+      <tr><td>Saved</td><td>11/20</td><td>11/28</td></tr>
+      <tr><td>Purchase price</td><td>$18,400,000</td><td>$18,400,000</td></tr>
+      <tr><td>Loan</td><td>$11,040,000</td><td>$11,960,000</td></tr>
+      <tr><td>Equity</td><td>$7,790,000</td><td>$6,870,000</td></tr>
+      <tr><td>IRR</td><td>14.2%</td><td>15.1%</td></tr>
+      <tr><td>Multiple</td><td>1.76x</td><td>1.82x</td></tr>
+    </table>
+  </section>
+
+  <!-- D -->
+  <section class="screen">
+    <span class="tag">D · Converting a closed deal to an asset</span>
+    <h2>You choose which underwriting becomes the asset</h2>
+    <p class="sub">Today: one confirm box, and the asset joins the deal's Target fund.</p>
+    <div class="dialog">
+      <div class="name">Convert Glendale Commerce Center to an asset</div>
+      <p class="meta" style="margin:4px 0 8px">Closed 1/15/2027. Choose the underwriting that becomes the asset. It joins that portfolio.</p>
+      <div class="card" style="margin-top:0"><span class="radio"></span><b>Model Fund I</b> <span class="meta">· saved 11/20 · equity $7,790,000 · IRR 14.2%</span></div>
+      <div class="card" style="border-color:#1d4ed8;background:#eff6ff"><span class="radio on"></span><b>Harbor JV</b> <span class="meta">· saved 11/28 · equity $6,870,000 · IRR 15.1%</span></div>
+      <p class="meta" style="margin:8px 0">The other underwriting stays on the deal as history (read-only), and is in the change log.</p>
+      <div class="row"><span class="btn">Cancel</span><span class="btn primary">Convert to an asset of Harbor JV</span></div>
+    </div>
+    <div class="note">A deal with one underwriting skips the choice and shows the same confirm as today, naming that portfolio. A deal with none cannot be converted: the button reads "Underwrite first".</div>
+  </section>
+
+  <!-- Questions -->
+  <section class="screen">
+    <span class="tag">Questions for you</span>
+    <h2>Six choices; my recommendation is first in each</h2>
+    <ol class="q">
+      <li><b>Deals that have a Target fund today.</b> <span class="rec">Where the deal already has an underwriting, it becomes that portfolio's underwriting; where it has none, the target is dropped.</span> Or: keep the target as a note on the deal.</li>
+      <li><b>Home and the header counts with a portfolio selected.</b> <span class="rec">Count every active pipeline deal, for every portfolio.</span> Or: count only deals underwritten in the selected portfolio.</li>
+      <li><b>Acquisition Documents.</b> <span class="rec">A deal's documents belong to the deal and show whatever portfolio is selected.</span> Or: file each document under one underwriting.</li>
+      <li><b>The pipeline report (PDF and Excel).</b> <span class="rec">All deals, with an "Underwritten in" column.</span> Or: one report per portfolio.</li>
+      <li><b>Price and NOI on the Pipeline row</b> when two underwritings differ. <span class="rec">The row keeps its own figures; "Update pipeline row" is offered from the underwriting you are in.</span> Or: the row always follows the most recent underwriting.</li>
+      <li><b>A spreadsheet or CoStar import with a Target fund column.</b> <span class="rec">The column is ignored, with a line in the import summary saying so.</span> Or: it starts a blank underwriting in that portfolio.</li>
+    </ol>
+    <p class="fict">Also in this patch, unless you say otherwise: the sample pipeline deals lose their sample target portfolio and each gets one sample underwriting, with one deal underwritten in two portfolios so the compare table and the conversion choice can be tested.</p>
+  </section>
+</main>
+</body>
+</html>

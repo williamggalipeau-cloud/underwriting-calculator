@@ -79,8 +79,12 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // Screen into Underwriter
   const gl = pl.getByTestId("pipeline-row").filter({ hasText: "Glendale Commerce Center" });
-  await gl.getByRole("button", { name: "Screen" }).click();
+  await gl.getByRole("button", { name: "Underwrite", exact: true }).click();
   await p.waitForTimeout(1500);
+  // 1.1.35: underwritten under All portfolios, the deal is in no portfolio until Model in names one.
+  check((await main.getByTestId("uw-model-in").inputValue()) === "" && (await main.getByTestId("screener-impact-none").count()) === 1, "1.1.35: a deal first underwritten under All portfolios is in no portfolio yet");
+  await main.getByTestId("uw-model-in").selectOption("Model Fund I");
+  await p.waitForTimeout(1200);
   check(/Underwriter/.test(await p.locator("nav button[aria-current], nav .bg-blue-600").first().innerText().catch(() => "Underwriter")), "Screen opens Underwriter");
   check((await main.innerText()).includes("10,400,000") || (await p.locator("input[value='10400000']").count()) > 0, "Underwriter has the asking price");
   const sync = main.getByTestId("screener-sync");
@@ -104,14 +108,30 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(tabIrr.includes(irrWith), `the Screener's net LP IRR with the deal (${irrWith}) is the one Portfolio Impact shows`);
   await FX.openTab(p, /^Pipeline/);
   await p.waitForTimeout(800);
-  check((await pl.getByTestId("pipeline-row").filter({ hasText: "Glendale Commerce Center" }).getByRole("button", { name: "Open in Underwriter" }).count()) === 1 && (await pl.getByLabel("Stage Glendale Commerce Center").inputValue()) === "screening", "screened: linked to its deal, moved to Screening");
+  check((await pl.getByTestId("pipeline-row").filter({ hasText: "Glendale Commerce Center" }).getByRole("button", { name: "Underwrite", exact: true }).count()) === 1 && /Model Fund I/.test(await pl.getByTestId("pipeline-row").filter({ hasText: "Glendale Commerce Center" }).getByTestId("pipeline-underwritten").innerText()) && (await pl.getByLabel("Stage Glendale Commerce Center").inputValue()) === "screening", "screened: linked to its deal, moved to Screening");
 
   // Convert a closed deal to an asset of Model Fund I
   await pl.getByLabel("Stage Riverbend Flex").selectOption("closed");
   await p.waitForTimeout(500);
   await pl.getByLabel("Filter stage").selectOption("all");
   await p.waitForTimeout(300);
-  await pl.getByTestId("pipeline-row").filter({ hasText: "Riverbend Flex" }).getByRole("button", { name: "Convert to asset" }).click();
+  // 1.1.35: a closed deal with no underwriting is underwritten first, in a portfolio; then it converts from that underwriting.
+  const rbRow = () => pl.getByTestId("pipeline-row").filter({ hasText: "Riverbend Flex" });
+  check((await rbRow().getByRole("button", { name: "Convert to asset" }).count()) === 0 && (await rbRow().getByRole("button", { name: "Underwrite first" }).count()) === 1, "1.1.35: a closed deal with no underwriting says Underwrite first");
+  await p.getByTestId("working-on").selectOption("Model Fund I");
+  await p.waitForTimeout(600);
+  await pl.getByLabel("Filter stage").selectOption("all");
+  await p.waitForTimeout(300);
+  await rbRow().getByRole("button", { name: "Underwrite first" }).click();
+  await p.waitForTimeout(1500);
+  await p.getByTestId("working-on").selectOption("");
+  await p.waitForTimeout(600);
+  await FX.openTab(p, /^Pipeline/);
+  await p.waitForTimeout(800);
+  await pl.getByLabel("Filter stage").selectOption("all");
+  await p.waitForTimeout(300);
+  check(/Model Fund I/.test(await rbRow().getByTestId("pipeline-underwritten").innerText()), "1.1.35: underwritten with a portfolio selected in the header, it is that portfolio's underwriting");
+  await rbRow().getByRole("button", { name: "Convert to asset" }).click();
   await p.waitForTimeout(1500);
   check(/In Model Fund I/.test(await pl.getByTestId("pipeline-row").filter({ hasText: "Riverbend Flex" }).innerText()), "converted: Riverbend Flex is in Model Fund I");
   // Send to Portfolio Impact

@@ -70,6 +70,10 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const just = main.getByTestId("screener-just-screened");
   check((await just.count()) === 1 && /Fictional Canyon Flex was screened from its Pipeline row just now/.test(await just.innerText()) && /\$6,850,000[\s\S]*\$466,000[\s\S]*36,000 SF[\s\S]*2\/28\/2027/.test(await just.innerText()), "picked: screened from the Pipeline figures (price, NOI, size, close)");
   check((await picked()).startsWith("Fictional Canyon Flex · LOI · screened"), `the dropdown now says screened (${await picked()})`);
+  // 1.1.35: picked under All portfolios, the underwriting is in no portfolio (the row's old Target fund is not used) until Model in names one.
+  check((await main.getByTestId("screener-impact-none").count()) === 1 && (await main.getByTestId("uw-model-in").inputValue()) === "", "1.1.35: no portfolio yet, and the summary line asks for one");
+  await main.getByTestId("uw-model-in").selectOption(FUND);
+  await p.waitForTimeout(1200);
   check((await main.getByTestId("screener-impact").count()) === 1 && (await p.locator("input[value='6850000']").count()) > 0, "the Screener shows its model, at the asking price");
   check(alerts.length === 0, "screening on pick asks nothing (user, 11/25)");
   await p.screenshot({ path: S + "/acq116_screened.png" });

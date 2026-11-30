@@ -10,6 +10,7 @@ import { ACQ_STAGES, ACQ_UPLOAD_TYPES, acquisitionDocs, uploadAcqDoc } from "@/l
 import { dealFileLink, listDealDocs } from "@/lib/dealDocs";
 
 import { usDate as usDateOf } from "@/lib/format";
+import { docHomes } from "@/lib/pipelineUnderwritings";
 const sel = "rounded border border-gray-200 px-1.5 py-1 text-xs";
 const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 const READ_ONLY_WHERE = { loan: "Debt", rate_cap: "Debt", insurance_cert: "Insurance", pca: "Asset Summary", phase1_esa: "Asset Summary", title_survey: "Asset Summary", snda: "Debt" }; // 1.1.23: the last four when filed there
@@ -24,7 +25,8 @@ export default function AcquisitionDocs({ workspaceId = null, email = null, deal
   useEffect(load, [workspaceId]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => acquisitionDocs(docs ?? [], deals, pipeline), [docs, deals, pipeline]);
   const shown = rows.filter((r) => (!filter.deal || r.dealId === filter.deal) && (!filter.type || r.type === filter.type) && (!filter.stage || r.group === filter.stage));
-  const dealOpts = useMemo(() => [...deals].filter((d) => d.inputs?.propertyName).sort((a, b) => a.inputs.propertyName.localeCompare(b.inputs.propertyName)), [deals]);
+  // 1.1.35: a pipeline deal underwritten in several portfolios is one deal here (its first underwriting's record holds the documents).
+  const dealOpts = useMemo(() => { const homes = docHomes(pipeline ?? []); return [...deals].filter((d) => d.inputs?.propertyName && (!homes.has(d.id) || homes.get(d.id) === d.id)).sort((a, b) => a.inputs.propertyName.localeCompare(b.inputs.propertyName)); }, [deals, pipeline]);
   const upload = async (file) => {
     if (!file || !up.deal) return;
     setBusy(true); setErr("");
