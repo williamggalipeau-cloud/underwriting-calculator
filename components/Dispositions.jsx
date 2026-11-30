@@ -3,6 +3,7 @@
 // Phase P: Dispositions group. view: "forsale" | "offers" | "trackrecord".
 // Sales live on each asset (inputs.dispositions); onUpdate(dealId, fn) edits
 // one asset's inputs (saved and logged like any edit).
+import { crossedOnSale } from "@/lib/loanRecourse";
 import MoneyInput from "@/components/MoneyInput";
 import { CONTRACT_DATES } from "@/lib/contractDates";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -124,7 +125,7 @@ function DocBox({ docs = [], types, docCtx, label = "Documents", compact = false
 }
 
 // ── One sale, expanded ──
-function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [], docCtx = null, split = null }) {
+function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [], docCtx = null, split = null, crossed = null }) {
   const s = x.sale;
   const sub = saleSubject(x.inputs, s);
   const offers = offersCompared(x.inputs, s, { allSales: sales, todayISO });
@@ -134,6 +135,8 @@ function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [
   const sel = offers.find((o) => o.selected);
   return (
     <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/50 p-3 text-xs" data-testid="sale-card">
+      {/* 1.2.5 (user, 11/30): the asset's loan is crossed with another loan of the portfolio. */}
+      {crossed && <p className="rounded bg-warn-soft px-2 py-1.5 text-warn" data-testid="sale-crossed"><span className="mr-1 rounded bg-amber-200 px-1.5 py-0.5 font-semibold text-amber-900">Crossed loan</span>{crossed.text}</p>}
       <div className="flex flex-wrap items-end gap-2">
         <Field label="Stage">
           <select aria-label="Stage" value={s.stage} disabled={!canEdit} onChange={(e) => set({ stage: e.target.value })} className={inp}>{SALE_STAGES.map(([k, l]) => <option key={k} value={k} disabled={k === "closed"}>{l}</option>)}</select>
@@ -428,7 +431,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                   <span className="text-gray-600">Target {money(x.sale.targetPrice)}{x.sale.targetClose ? ` by ${usDate(x.sale.targetClose)}` : ""}</span>
                   <span className="ml-auto text-gray-600">{(x.sale.offers ?? []).length} offer{(x.sale.offers ?? []).length === 1 ? "" : "s"}{best ? ` · best net ${money(best.net)}` : ""}</span>
                 </button>
-                {open === x.sale.id && <div className="border-t border-gray-100 p-2"><SaleCard x={x} sales={sales} canEdit={canEdit} todayISO={todayISO} docs={docsFor(x.sale.id)} docCtx={docCtx} split={splitFor(x)} onUpdateSale={updateSale(x.dealId, x.sale.id)} onClose={(c) => onUpdate(x.dealId, (inp) => closeSale(inp, x.sale.id, c))} /></div>}
+                {open === x.sale.id && <div className="border-t border-gray-100 p-2"><SaleCard crossed={crossedOnSale(deals.find((d) => d.id === x.dealId) ?? { id: x.dealId, inputs: {} }, deals)} x={x} sales={sales} canEdit={canEdit} todayISO={todayISO} docs={docsFor(x.sale.id)} docCtx={docCtx} split={splitFor(x)} onUpdateSale={updateSale(x.dealId, x.sale.id)} onClose={(c) => onUpdate(x.dealId, (inp) => closeSale(inp, x.sale.id, c))} /></div>}
               </div>
             );
           })}

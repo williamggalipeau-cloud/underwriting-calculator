@@ -122,6 +122,15 @@ const removed = [], removedLeases = [];
     check(samplePl.length >= 3 && samplePl.every((d) => PL123.PROPERTY_FACTS.every(([k]) => d[k] != null)) && PL123.PROPERTY_FACTS.every(([k]) => mine?.[k] == null), `1.2.3 saved: every sample pipeline deal has its property details; a deal of the firm's own has none (${samplePl.length} sample deals)`);
     const uwd = (sd?.deals ?? []).filter((d) => d.pipelineId === SU123.SAMPLE_DETAIL_ROW);
     if (uwd.length) check(uwd.some((d) => d.quick?.detail?.enabled && d.quick.detail.units.length > 1 && Array.isArray(d.quick.noiByYear) && JSON.stringify(d.inputs.noiByYear) === JSON.stringify(d.quick.noiByYear)), "1.2.3 saved: the sample deal's underwriting has its detailed build-up, and the asset model the same years");
+    // 1.2.5 (version 24): a calendar event on each sample purchase in process, and recourse terms on every Model Fund I loan, on what is saved.
+    {
+      const jj = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } });
+      const CC125 = jj(FX.R + "/lib/closingCalendar.js"), LR125 = jj(FX.R + "/lib/loanRecourse.js");
+      const inProc = samplePl.filter((d) => CC125.CALENDAR_PURCHASE_STAGES.includes(d.stage));
+      check(inProc.length > 0 && inProc.every((d) => CC125.eventsOf(d).length === 1) && CC125.eventsOf(mine ?? {}).length === 0, `1.2.5 saved: each sample purchase in process has its calendar event; a deal of the firm's own has none (${inProc.length})`);
+      const mf = (sd?.deals ?? []).filter((d) => /^sample-deal-\d+$/.test(d.id));
+      if (mf.length) check(mf.every((d) => LR125.recourseOf(d).entered) && mf.some((d) => LR125.fieldSource(d.inputs.loanTerms, "recourse") === "document") && mf.filter((d) => LR125.crossedWith(d, mf).length).length === 2 && mf.filter((d) => d.inputs.loanTerms?.recourse === "partial").length === 1, `1.2.5 saved: every Model Fund I loan has its recourse terms (some from the loan agreement), one is partial recourse and two are crossed (${mf.length} loans)`);
+    }
     // 1.2.4 (version 23): its capital plan, loan terms and exit, on what is saved; the asset model carries the same list and loan.
     if (uwd.length) {
       const QU124 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/quickUnderwrite.js");

@@ -76,6 +76,7 @@ import Pipeline from "@/components/Pipeline";
 import ClosingCalendar from "@/components/ClosingCalendar";
 import { makeEvent, withSampleEvent, withSampleMilestones, withSampleSaleEvent, withSampleSaleMilestones } from "@/lib/closingCalendar";
 import { withUnderwrittenRentRoll } from "@/lib/underwriterHandover";
+import { withSampleRecourse } from "@/lib/sampleLoans";
 import { withSampleDetail, withSamplePart2, withSamplePropertyFacts } from "@/lib/sampleUnderwriterDetail";
 import FundImpact from "@/components/FundImpact";
 import FundSummary from "@/components/FundSummary";
@@ -101,6 +102,7 @@ import { appendChanges, auditSnapshot, BULK_LIMIT, diffWorkspace, linesToSend } 
 import { applyExecutedCap } from "@/lib/dealDocApply";
 import { dealFileLink, listDealDocs } from "@/lib/dealDocs";
 import LoanAgreementPanel from "@/components/LoanAgreement";
+import LoanRecourse from "@/components/LoanRecourse";
 import Delinquency, { DelinquencySummary } from "@/components/Delinquency";
 import RentDelinquency from "@/components/RentDelinquency";
 import { withSampleDelinquencyWork } from "@/lib/sampleDelinquency";
@@ -1729,6 +1731,7 @@ export default function Home() {
         let inp = mergeCreditUpdate(d.inputs, credit.updates[d.id], startInputs.get(d.id)); // 1.1.31: only where the credit is still what it was when the load started
         inp = withSampleCmFeeBasis(inp, d.id); // 1.1.27: construction management on construction spending, only where the asset still holds the earlier sample fee // 1.1.18: only the credit fields, onto the asset as it is now
         inp = withSampleSale(applySampleDocTerms(inp, d.id, { keepExisting: true }), d.id); // the sales in progress, as their documents state them
+        inp = withSampleRecourse(inp, d.id); // 1.2.5: recourse and guarantees, typed-by-hand style, on the sample loans with no loan agreement (only where the loan has none)
         inp = withSampleTermChanges(inp, d.id, { fromVersion }); // 1.1.21: sample figures that changed, only where the asset still holds the earlier sample value
         inp = withSampleLeaseSteps(inp, d.id); // 1.1.21: each sample lease's rent steps, on its tenant's unit (only where the unit has none)
         inp = withSampleSaleComps(inp); // 1.1.16: each sample sale's comps, copied from the asset's acquisition comps
@@ -2716,6 +2719,10 @@ export default function Home() {
                 fundName={resolveFund(inputs.fundName)}
                 onOpenDocuments={() => setActiveTab("documents")}
               />
+            )}
+            {/* 1.2.5 (user, 11/30): recourse, guarantees, guarantor covenants and crossed loans. */}
+            {activeTab === "debt" && (
+              <LoanRecourse deal={activeDeal} deals={deals} loanAmount={results?.debt?.loanAmount ?? null} canEdit={!locked} onChange={setInputs} onOpenDocuments={() => setActiveTab("documents")} />
             )}
 {activeTab === "returns" && (
               <ReturnsAnalysis returns={returns} cashFlows={annualCashFlows} waterfall={waterfall} inputs={inputs} savedDeals={fundDeals.filter((d) => d.id !== activeDealId)} dscr={debt.dscr} />

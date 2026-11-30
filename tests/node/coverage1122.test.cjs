@@ -119,6 +119,9 @@ const DATA = [
   // An asset is held at cost for its first six months, so only older ones are marked.
   ["valuations", "marks on assets held over six months", deals.filter((d) => d.inputs.acquisitionDate <= "2026-03-31").every((d) => n(f.valuations?.[d.id]) > 0)],
   ["debt", "loans", any((a) => Number(a.ltvPct) > 0)],
+  // 1.2.5: recourse and guarantees on every sample loan (two from their loan agreement, the rest by hand), one partial recourse, one crossed pair.
+  ["debt", "recourse and guarantees", (() => { const LR = j(R + "/lib/loanRecourse.js"); return deals.every((d) => LR.recourseOf(d).entered) && deals.some((d) => LR.fieldSource(d.inputs.loanTerms, "recourse") === "document") && deals.some((d) => LR.fieldSource(d.inputs.loanTerms, "recourse") === "hand") && deals.some((d) => d.inputs.loanTerms.recourse === "partial"); })()],
+  ["funddebt", "crossed loans", (() => { const LR = j(R + "/lib/loanRecourse.js"); return deals.filter((d) => LR.crossedWith(d, deals).length > 0).length === 2; })()],
   ["cashflow", "cash flows", deals.length > 0],
   ["returns", "returns", deals.length > 0],
   ["sensitivity", "sensitivities", deals.length > 0],
@@ -148,6 +151,8 @@ const DATA = [
   ["benchmark", "benchmark series", ["index", "vintage", "monthly"].every((k) => n(benchmarks?.[k]) > 0)],
   ["gpecon", "fee terms", Number(terms.mgmtFeePct) > 0],
   // 1.2.2: the Closing Calendar's deals in process, each with the added milestone dates.
+  // 1.2.5: an event of the user's kind on a sample purchase in process.
+  ["calendar", "an added event on a deal in process", (() => { const CC = j(R + "/lib/closingCalendar.js"); return CC.calendarDeals({ pipeline, deals, today: T }).some((r) => r.milestones.some((m) => m.custom)); })()],
   ["calendar", "a sample purchase in process with every milestone dated", (() => { const CC = j(R + "/lib/closingCalendar.js"); const rows = CC.calendarDeals({ pipeline, deals, today: T }); return rows.some((r) => r.kind === "purchase" && r.milestones.every((m) => m.date)); })()],
   ["sponsorecon", "fee terms", Number(terms.mgmtFeePct) > 0],
   ["firmecon", "fee terms", Number(terms.mgmtFeePct) > 0],
