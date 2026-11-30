@@ -72,7 +72,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
   const slug = isGp ? "gp-economics" : "operator-economics";
   const both = perFund.some((f) => f.parties?.parties.firmRole === "both");
   // 1.2.2: each fee across the portfolios in the totals (the By portfolio table's last row).
-  const feeTotals = firm.rows.filter((r) => r.ours).reduce((a, r) => { const b = r.x.feesByType; return { mgmt: a.mgmt + b.mgmt, pm: a.pm + b.pm, cm: a.cm + b.cm, acq: a.acq + b.acq + b.disp, third: a.third + (r.third.fees || 0) }; }, { mgmt: 0, pm: 0, cm: 0, acq: 0, third: 0 });
+  const feeTotals = (isGp ? [] : firm.rows.filter((r) => r.ours)).reduce((a, r) => { const b = r.x.feesByType; return { mgmt: a.mgmt + b.mgmt, pm: a.pm + b.pm, cm: a.cm + b.cm, acq: a.acq + b.acq + b.disp, third: a.third + (r.third.fees || 0) }; }, { mgmt: 0, pm: 0, cm: 0, acq: 0, third: 0 });
   const feeToOf = (fund) => perFund.find((f) => f.fund === fund)?.parties?.parties.feeTo ?? {};
 
   async function exportPdf() {

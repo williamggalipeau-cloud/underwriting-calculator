@@ -24,13 +24,13 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
 const sess = { access_token: jwt, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "r", user: { id: "u1", email: "t@example.com" } };
 const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new Date().toISOString(), updated_by_email: "t@example.com" };
-let fails = 0;
+let fails = 0, saved = null;
 const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 const open = async (b, viewport) => {
   const ctx = await b.newContext({ viewport });
   // try: the map on Photos and map is a frame of another site, where this script may not use storage
   await ctx.addInitScript((v) => { try { localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v); window.__baywiseLeaveModal = true; } catch { /* a frame of another site */ } }, JSON.stringify(sess));
-  const DB = require("./mockFirm.cjs").mockFirm(ws, {});
+  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = req.url();
     const m = DB.handle(req);
@@ -115,6 +115,8 @@ const phoneTab = async (p, name) => {
   const typed = CC.addDays(TODAY, 9);
   await rowC.getByLabel("LOI signed Example Canyon Flex").fill(typed);
   await p.waitForTimeout(300);
+  await FX.saveLoadUpgrade(p); // save, so leaving the tab does not ask about unsaved changes
+  await p.waitForTimeout(600);
   await FX.openTab(p, "Closing Calendar");
   await cal.getByRole("tab", { name: "By deal" }).click();
   const canyon = cal.getByTestId("cal-deal").filter({ hasText: "Example Canyon Flex" });
@@ -125,6 +127,9 @@ const phoneTab = async (p, name) => {
   check(await shown(main.getByTestId("pipeline-table")), "a deal's card opens the deal (Pipeline for a purchase)");
 
   // ── Finance ──
+  await FX.openTab(p, "GP Economics");
+  await p.waitForTimeout(800);
+  check(await shown(main.getByTestId("gp-economics")) && /GP \+ operator|This firm/.test(await main.getByTestId("gp-economics").innerText()), "GP Economics still opens (its figures are untouched)");
   await FX.openTab(p, "Operator Economics");
   const fin = (await p.getByTestId("function-tabs").getByRole("button").allInnerTexts().catch(() => [])).map((t) => t.trim());
   check(fin.length === 0 || fin.join(" · ") === "GP Economics · GP Partners · Operator Economics · Total Economics", `Finance: ${fin.join(" · ")}`);
@@ -157,9 +162,12 @@ const phoneTab = async (p, name) => {
   check(irrs.length > 0 && irrs.every((t) => /^-?[\d.]+%$/.test(t.trim())) && mults.every((t) => /^[\d.]+x$/.test(t.trim())), `each offer shows the IRR and multiple if it closes (${irrs.join(", ")} · ${mults.join(", ")})`);
   check(/If accepted:.*IRR.*underwritten/.test(await g0.getByTestId("offer-summary").innerText()), "and a summary line compares the best offer with the underwriting");
   // The same figures as the library gives for that sale.
-  const sale0 = data.deals.flatMap((d) => (d.inputs.dispositions ?? []).filter((s) => (s.offers ?? []).length).map((s) => ({ d, s })))[0];
+  // From the firm's data as the app last saved it (the automatic sample load has set the sale's contract dates by now).
+  const savedDeals = (saved?.new_data ?? saved?.data)?.deals ?? data.deals;
+  const g0name = (await g0.locator("p").first().innerText()).split(" Under contract")[0].split(" Offers")[0].trim();
+  const sale0 = savedDeals.flatMap((d) => (d.inputs.dispositions ?? []).filter((s) => (s.offers ?? []).length && g0name.startsWith(d.inputs.propertyName)).map((s) => ({ d, s })))[0];
   const want = j(R + "/lib/dispositions.js").offersCompared(sale0.d.inputs, sale0.s, { todayISO: TODAY, sort: false }).filter((o) => o.price).map((o) => `${o.irr.toFixed(1)}%`);
-  check(want.every((w) => irrs.map((t) => t.trim()).includes(w)), `the screen's IRRs are the library's (${want.join(", ")})`);
+  check(want.every((w) => irrs.map((t) => t.trim()).includes(w)), `the screen's IRRs are the library's (${want.join(", ")} vs ${irrs.join(", ")}; ${await g0.locator("p").first().innerText()})`);
 
   // ── Sell/Hold: the charts are not cut off ──
   await FX.openTab(p, "Sell/Hold Analysis");
@@ -187,7 +195,7 @@ const phoneTab = async (p, name) => {
   await phoneTab(p, "Operator Economics");
   check((await pageWidth(p)) <= 390 && (await m2.getByTestId("gp-funds").count()) === 1, "phone: Operator Economics fits, the fee table first");
   await phoneTab(p, "Offers");
-  check((await pageWidth(p)) <= 390 && /IRR if it closes/.test(await m2.getByTestId("offers-table").first().innerText()), "phone: an offer's card carries its IRR");
+  check((await pageWidth(p)) <= 390 && /IRR if it closes/i.test(await m2.getByTestId("offers-table").first().evaluate((el) => [...el.querySelectorAll("td[data-card]")].map((td) => td.getAttribute("data-card")).join(" "))), "phone: an offer's card carries its IRR");
   check(errs.length === 0, `phone: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await b.close();
   console.log(fails ? `\n${fails} FAILED` : "\nAll passed");

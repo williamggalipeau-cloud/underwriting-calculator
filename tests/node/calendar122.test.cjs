@@ -32,7 +32,7 @@ check(CC.SALE_MILESTONES.length === 8 && !CC.SALE_MILESTONES.some((m) => /loan|r
 const made = P.makePipelineDeal({ name: "X", loiDate: "2026-10-01", rateLock: "12/21/2026", insuranceBound: "bad" });
 check(made.loiDate === "2026-10-01" && made.rateLock === "2026-12-21" && made.insuranceBound === "" && made.icApproval === "", "a pipeline deal holds the new dates (a bad date is blank)");
 const sale0 = D.makeSale();
-check(sale0.listing.listDate === "" && sale0.contract.estoppelsDue === "" && sale0.contract.icApproval === "", "a sale holds its three new dates");
+check(!sale0.listing.listDate && !sale0.contract.estoppelsDue && !sale0.contract.icApproval && CC.NEW_SALE_FIELDS.length === 3, "a sale has three new dates, blank until typed (a sale saved earlier needs no change)");
 
 // ── The sample deals ──
 const pl = [...samplePipelineDeals(T), ...sampleVenturePipeline(T)];
@@ -50,7 +50,7 @@ check(SP.SAMPLE_DATA_VERSION === 21 && /fromVersion < 21\)[\s\S]{0,400}withSampl
 const ss = { ...D.makeSale(), stage: "contract", startedFrom: "Sample sale (fictional)", createdAt: "2026-10-05T10:00:00Z", contract: { ...D.makeSale().contract, psaDate: "2026-11-20", ddDeadline: "2026-12-21" } };
 const ss2 = CC.withSampleSaleMilestones(ss);
 check(ss2.listing.listDate === "2026-10-05" && ss2.contract.estoppelsDue === "2026-12-18" && ss2.contract.icApproval === "2026-11-15" && CC.withSampleSaleMilestones(ss2) === ss2, "a sample sale's new dates come from its own dates, once");
-check(CC.withSampleSaleMilestones({ ...ss, startedFrom: "Sell/Hold analysis" }).listing.listDate === "", "a sale of the firm's own is never touched");
+check(CC.withSampleSaleMilestones({ ...ss, startedFrom: "Sell/Hold analysis" }).listing.listDate === undefined, "a sale of the firm's own is never touched");
 
 // ── The calendar ──
 const asset = (id, name, sales) => ({ id, inputs: { propertyName: name, fundName: "F", acquisitionDate: "2024-01-01", dispositions: sales } });

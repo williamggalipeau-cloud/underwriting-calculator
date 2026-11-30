@@ -351,8 +351,7 @@
       "listing": {
        "feePct": null,
        "termMonths": null,
-       "exclusions": "",
-       "listDate": ""
+       "exclusions": ""
       },
       "marketing": {
        "casSigned": 0,
@@ -368,8 +367,6 @@
        "ddDeadline": "2026-12-21",
        "loanClosing": "",
        "closingDate": "2027-01-20",
-       "estoppelsDue": "",
-       "icApproval": "",
        "priceLog": [],
        "docId": null
       },
@@ -428,8 +425,7 @@
       "listing": {
        "feePct": null,
        "termMonths": null,
-       "exclusions": "",
-       "listDate": ""
+       "exclusions": ""
       },
       "marketing": {
        "casSigned": 0,
@@ -445,8 +441,6 @@
        "ddDeadline": "",
        "loanClosing": "",
        "closingDate": "",
-       "estoppelsDue": "",
-       "icApproval": "",
        "priceLog": []
       },
       "closing": null,
@@ -504,8 +498,7 @@
       "listing": {
        "feePct": null,
        "termMonths": null,
-       "exclusions": "",
-       "listDate": ""
+       "exclusions": ""
       },
       "marketing": {
        "casSigned": 0,
@@ -521,8 +514,6 @@
        "ddDeadline": "",
        "loanClosing": "",
        "closingDate": "",
-       "estoppelsDue": "",
-       "icApproval": "",
        "priceLog": []
       },
       "closing": null,

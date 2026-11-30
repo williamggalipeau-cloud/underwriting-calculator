@@ -56,7 +56,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   check(eq > 0 && pr > 0 && Math.abs(co + pr - tot) < 0.03, `GP: co-invest ${co}M + promote share ${pr}M = total GP economics ${tot}M (no fees by default)`);
   check(/This firm/.test(await p.getByTestId("gp-by-party").innerText()) && /Total GP economics/.test(await p.getByTestId("gp-by-party").locator("tfoot").innerText()), "total GP economics, then split by GP party");
   check(/\d+%/.test(await p.getByTestId("gp-roic").innerText()) && /x multiple/.test(await p.getByTestId("gp-roic").innerText()) && (await g.getByTestId("gp-revenue-yield").count()) === 0, "GP: return on invested capital; no Revenue Yield here");
-  check(/add up to its total/.test(await p.getByTestId("firm-both-total").innerText()), "the firm is both: the two tabs add up to its total");
+  check(/its total is/.test(await p.getByTestId("firm-both-total").innerText()), "the firm is both: the two tabs add up to its total");
   await g.getByRole("tab", { name: "By year" }).click(); await p.waitForTimeout(300);
   check(/Promote share \(on sale\)/.test(await p.getByTestId("gp-years").locator("thead").innerText()) && !/Asset management/.test(await p.getByTestId("gp-years").locator("thead").innerText()), "GP by year: capital gains on sale, no fee columns");
   await g.getByRole("tab", { name: "By portfolio" }).click(); await p.waitForTimeout(300);
