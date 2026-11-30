@@ -308,32 +308,32 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                   </label>
                 )}
                 {text(isJv ? "Partner's entity in the venture" : "Client's entity", "investorEntity")}
-                {isJv && text("Sponsor's entity in the venture", "sponsorEntity")}
+                {isJv && text("Operator's entity in the venture", "sponsorEntity")}
                 {text("Contact name", "investorContactName")}
                 {text("Contact email", "investorContactEmail")}
                 <label className="col-span-2 flex flex-col gap-1"><span className={lbl}>Notes</span><textarea aria-label="Investor notes" rows={2} value={t.investorNotes ?? ""} onChange={(e) => set("investorNotes")(e.target.value)} className={inp} /></label>
               </div>
             </section>
           )}
-          {step === "investor" && isFund && <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600" data-testid="fund-investors-note">A fund&apos;s investors are kept in your CRM, not here. This step is the sponsor and the GP parties.</p>}
+          {step === "investor" && isFund && <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600" data-testid="fund-investors-note">A fund&apos;s investors are kept in your CRM, not here. This step is the operator and the GP parties.</p>}
 
           {/* Capital and fees */}
           {step === "capital" && (
             <section className="space-y-3" data-testid="capital">
               <h3 className="text-sm font-semibold text-gray-900">Capital</h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <Num label={isFund ? "Total commitments" : W.equity} prefix="$" step={1_000_000} value={t.targetEquity} onChange={set("targetEquity")} hint={isFund ? "Fund size; drives dry powder" : isJv ? "Partner and sponsor together" : "The client's allocation"} />
+                <Num label={isFund ? "Total commitments" : W.equity} prefix="$" step={1_000_000} value={t.targetEquity} onChange={set("targetEquity")} hint={isFund ? "Fund size; drives dry powder" : isJv ? "Partner and operator together" : "The client's allocation"} />
                 {isSma ? (
-                  <label className="flex flex-col gap-1"><span className={lbl}>Sponsor co-investment</span>
-                    <span className="flex items-center gap-2 text-xs text-gray-700"><input type="checkbox" aria-label="Sponsor co-invests" checked={Number(t.gpCommitPct) > 0} onChange={(e) => set("gpCommitPct")(e.target.checked ? 5 : 0)} />{Number(t.gpCommitPct) > 0 ? "Yes" : "None"}</span>
+                  <label className="flex flex-col gap-1"><span className={lbl}>Operator co-investment</span>
+                    <span className="flex items-center gap-2 text-xs text-gray-700"><input type="checkbox" aria-label="Operator co-invests" checked={Number(t.gpCommitPct) > 0} onChange={(e) => set("gpCommitPct")(e.target.checked ? 5 : 0)} />{Number(t.gpCommitPct) > 0 ? "Yes" : "None"}</span>
                   </label>
                 ) : null}
-                {(!isSma || Number(t.gpCommitPct) > 0) && <Num label={isFund ? "GP commitment" : isJv ? "Sponsor's ownership" : "Sponsor co-investment"} suffix="% of equity" step={0.5} value={t.gpCommitPct} onChange={set("gpCommitPct")} hint={isJv ? `Partner ${100 - (Number(t.gpCommitPct) || 0)}% / sponsor ${Number(t.gpCommitPct) || 0}%` : undefined} />}
+                {(!isSma || Number(t.gpCommitPct) > 0) && <Num label={isFund ? "GP commitment" : isJv ? "Operator's ownership" : "Operator co-investment"} suffix="% of equity" step={0.5} value={t.gpCommitPct} onChange={set("gpCommitPct")} hint={isJv ? `Partner ${100 - (Number(t.gpCommitPct) || 0)}% / operator ${Number(t.gpCommitPct) || 0}%` : undefined} />}
                 <Num label={`${unit} cash reserve`} suffix="qtrs" step={1} value={t.cashReserveQuarters ?? 2} onChange={set("cashReserveQuarters")} hint={`Quarters of projected ${unitLc} expenses`} />
               </div>
               <h3 className="text-sm font-semibold text-gray-900">Fees</h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <Num label={W.fee} suffix="%/yr" step={0.25} value={t.mgmtFeePct} onChange={set("mgmtFeePct")} hint={isFund ? "Quarterly in advance, LPs only" : "Quarterly in advance, to the sponsor"} />
+                <Num label={W.fee} suffix="%/yr" step={0.25} value={t.mgmtFeePct} onChange={set("mgmtFeePct")} hint={isFund ? "Quarterly in advance, LPs only" : "Quarterly in advance, to the operator"} />
                 <label className="flex flex-col gap-1">
                   <span className={lbl}>Fee basis</span>
                   <select aria-label="Fee basis" value={t.mgmtFeeBasis ?? "commitments-then-invested"} onChange={(e) => set("mgmtFeeBasis")(e.target.value)} className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm text-gray-900">
@@ -342,8 +342,8 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                   </select>
                   <span className="text-xs text-gray-500">{isFund ? "Commitments during the investment period, then invested capital in assets held" : "Invested capital in assets held is usual here"}</span>
                 </label>
-                <Num label="Acquisition fee" suffix="% of price" step={0.25} value={t.acqFeePct ?? 0} onChange={set("acqFeePct")} hint="Paid to the sponsor when an asset is bought" />
-                <Num label="Disposition fee" suffix="% of sale" step={0.25} value={t.dispFeePct ?? 0} onChange={set("dispFeePct")} hint="Paid to the sponsor when an asset is sold" />
+                <Num label="Acquisition fee" suffix="% of price" step={0.25} value={t.acqFeePct ?? 0} onChange={set("acqFeePct")} hint="Paid to the operator when an asset is bought" />
+                <Num label="Disposition fee" suffix="% of sale" step={0.25} value={t.dispFeePct ?? 0} onChange={set("dispFeePct")} hint="Paid to the operator when an asset is sold" />
                 <label className="flex flex-col gap-1 col-span-2">
                   <span className={lbl}>Revenue Yield basis</span>
                   <select aria-label="Revenue Yield basis" value={t.revenueYieldBasis === "lp" ? "lp" : "lp+gp"} onChange={(e) => setT((p) => ({ ...p, revenueYieldBasis: e.target.value, revenueYieldBasisSource: "user" }))} className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm text-gray-900">
@@ -411,12 +411,12 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
               <section className="space-y-3" data-testid="parties">
                 {step === "investor" && (<>
                 <h3 className="text-sm font-semibold text-gray-900">Parties and economics</h3>
-                <p className="text-xs text-gray-500">This firm is the sponsor (it manages the assets and earns the fees). The GP parties are the capital partners: this firm and any outside GP partners, each with its share of the GP capital commitment and of the promote, from their agreements (Finance → GP Partners). The GP earns no fees, only its share of the promote.</p>
+                <p className="text-xs text-gray-500">This firm is the operator (it manages the assets and earns the fees). The GP parties are the capital partners: this firm and any outside GP partners, each with its share of the GP capital commitment and of the promote, from their agreements (Finance → GP Partners). The GP earns no fees, only its share of the promote.</p>
                 <table className="w-full text-sm" data-testid="party-table">
                   <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Role</th><th>Who</th><th>Name</th><th className="text-right">Share of GP capital</th><th className="text-right">Share of promote</th><th /></tr></thead>
                   <tbody>
                     <tr className="border-t border-gray-100">
-                      <td className="py-1.5 pr-2 font-medium">Sponsor / operator</td>
+                      <td className="py-1.5 pr-2 font-medium">Operator</td>
                       <td className="pr-2 text-xs text-emerald-700">This firm</td>
                       <td className="pr-2 text-xs text-gray-500">always this firm</td>
                       <td className="text-right text-xs text-gray-500">its capital: this firm&apos;s GP share below</td>
@@ -453,8 +453,8 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                   {P.capitalPctTotal !== 100 && <span className="font-medium text-amber-700" data-testid="gp-capital-warning">Shares of GP capital add to {P.capitalPctTotal}%, not 100%.</span>}
                   {gps.reduce((a, g) => a + g.promotePct, 0) > 100 && <span className="font-medium text-amber-700">GP promote shares add to more than 100%.</span>}
                 </div>
-                <p className="text-xs text-gray-500">A partner&apos;s capital and promote shares come from its agreement with the firm, saved in Finance → GP Partners (often a separate agreement, not the {doc}); without one they can be entered here. The sponsor (this firm) has whatever promote the GP parties don&apos;t.</p>
-                <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs text-blue-900" data-testid="firm-role">This firm&apos;s role in this {unitLc}: <b>{firmRoleLabel(P.firmRole)}</b>. {P.firmRole === "both" ? "Its GP return and its fees appear on GP Economics and Sponsor Economics; Firm Economics adds them up." : "It is the sponsor, with no GP capital of its own here: its fees and the sponsor's promote appear on Sponsor Economics and Firm Economics."}</p>
+                <p className="text-xs text-gray-500">A partner&apos;s capital and promote shares come from its agreement with the firm, saved in Finance → GP Partners (often a separate agreement, not the {doc}); without one they can be entered here. The operator (this firm) has whatever promote the GP parties don&apos;t.</p>
+                <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs text-blue-900" data-testid="firm-role">This firm&apos;s role in this {unitLc}: <b>{firmRoleLabel(P.firmRole)}</b>. {P.firmRole === "both" ? "Its GP return and its fees appear on GP Economics and Operator Economics; Total Economics adds them up." : "It is the operator, with no GP capital of its own here: its fees and the operator's promote appear on Operator Economics and Total Economics."}</p>
                 </>)}
                 {step === "capital" && (<>
                 <h3 className="text-sm font-semibold text-gray-900">Who is paid each fee</h3>
@@ -465,17 +465,17 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                       <tr key={k} className="border-t border-gray-100">
                         <td className="py-1.5 pr-2">{label}</td>
                         <td className="pr-2 text-xs text-gray-500">{termsOf(k)}</td>
-                        <td className="pr-2">{k === "pm" || k === "cm" ? <select aria-label={`${label}: paid to`} value={P.feeTo[k]} onChange={(e) => set(key)(e.target.value)} className={sel}>{FEE_PAYEES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select> : <span className="text-xs text-gray-700" aria-label={`${label}: paid to`}>Sponsor (this firm)</span>}</td>
+                        <td className="pr-2">{k === "pm" || k === "cm" ? <select aria-label={`${label}: paid to`} value={P.feeTo[k]} onChange={(e) => set(key)(e.target.value)} className={sel}>{FEE_PAYEES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select> : <span className="text-xs text-gray-700" aria-label={`${label}: paid to`}>Operator (this firm)</span>}</td>
                         <td>{k === "pm" && <span className="mr-2 text-xs text-gray-500" data-testid="pm-fee-default-note">Default only: an asset with its property management firm set in asset setup is paid as set there.</span>}{P.feeTo[k] === "third" && (k === "pm" || k === "cm") && <input aria-label={`${label}: third party`} value={t[k === "pm" ? "pmThirdParty" : "cmThirdParty"] ?? ""} onChange={(e) => set(k === "pm" ? "pmThirdParty" : "cmThirdParty")(e.target.value)} placeholder="Provider (optional)" className={`${sel} w-44`} />}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <p className="text-xs text-gray-500">Outsourced property or construction management is still an expense of the asset (NOI and returns don&apos;t change), but nobody&apos;s revenue: it isn&apos;t counted for the sponsor, the GP or Revenue Yield.</p>
+                <p className="text-xs text-gray-500">Outsourced property or construction management is still an expense of the asset (NOI and returns don&apos;t change), but nobody&apos;s revenue: it isn&apos;t counted for the operator, the GP or Revenue Yield.</p>
                 </>)}
                 {step === "investor" && (<>
                 <div className="flex flex-wrap items-end gap-3">
-                  <p className="text-xs text-gray-500">GP side of the promote: <b>{P.promoteGpPct}%</b> · sponsor <b>{P.sponsorPromotePct}%</b> (portfolio default). An asset can have its own GP-side share; the GP parties split it in proportion to their shares.</p>
+                  <p className="text-xs text-gray-500">GP side of the promote: <b>{P.promoteGpPct}%</b> · operator <b>{P.sponsorPromotePct}%</b> (portfolio default). An asset can have its own GP-side share; the GP parties split it in proportion to their shares.</p>
                   {portfolioAssets.length > 0 && (
                     <label className="flex flex-col gap-1 text-xs"><span className="font-medium text-gray-500">Asset with its own promote split</span>
                       <select aria-label="Add an asset promote split" value="" onChange={(e) => e.target.value && setOverride(e.target.value, P.promoteGpPct)} className={sel}>
@@ -487,7 +487,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                 </div>
                 {overrides.length > 0 && (
                   <table className="w-full text-sm" data-testid="promote-overrides">
-                    <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Asset</th><th className="text-right">GP side %</th><th className="text-right">Sponsor %</th><th /></tr></thead>
+                    <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Asset</th><th className="text-right">GP side %</th><th className="text-right">Operator %</th><th /></tr></thead>
                     <tbody>
                       {overrides.map(([id, v]) => (
                         <tr key={id} className="border-t border-gray-100">
@@ -573,7 +573,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
             {fundType(t.type) === "Separate Account" && Number(t.incentiveFeePct) > 0 && <p className="rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-800" data-testid="incentive-note">This separate account uses its incentive fee ({t.incentiveFeePct}% of profit above a {t.incentiveHurdlePct ?? t.prefPct}% IRR hurdle, no catch-up) in place of the preferred return, catch-up and promote tiers below.</p>}
             <div className="grid grid-cols-3 gap-3">
               <Num label="Preferred return" suffix="%/yr" step={0.25} value={t.prefPct} onChange={set("prefPct")} />
-              {!isSma && <Num label={isFund ? "GP catch-up" : "Sponsor catch-up"} suffix="%" step={5} value={t.catchUpGpPct} onChange={set("catchUpGpPct")} />}
+              {!isSma && <Num label={isFund ? "GP catch-up" : "Operator catch-up"} suffix="%" step={5} value={t.catchUpGpPct} onChange={set("catchUpGpPct")} />}
               {/* 1.1.12 (user, 11/27): marginal by default; read from the LPA where it says. */}
               <label className="flex flex-col gap-1">
                 <span className="text-xs font-medium text-gray-500">Promote tier method</span>
@@ -617,7 +617,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                     <th className="px-3 py-2 text-left font-semibold">Promote tier</th>
                     <th className="px-3 py-2 text-left font-semibold">{isFund ? "Fund IRR up to (%)" : isJv ? "Partner IRR up to (%)" : "Client IRR up to (%)"}</th>
                     <th className="px-3 py-2 text-left font-semibold">{isFund ? "LP %" : isJv ? "Partner %" : "Client %"}</th>
-                    <th className="px-3 py-2 text-left font-semibold">{isFund ? "GP %" : "Sponsor %"}</th>
+                    <th className="px-3 py-2 text-left font-semibold">{isFund ? "GP %" : "Operator %"}</th>
                     <th />
                   </tr>
                 </thead>

@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.1** (2026-11-30). The version shows next to the Baywise
+Version: **1.2.2** (2026-11-30). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -380,12 +380,12 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 | Area | Tabs (left to right) |
 |---|---|
-| **Acquisitions** | Pipeline · Underwriter · Portfolio Impact · Comps · Market Data (moved here in 1.2.0; the Research area is gone) · Acquisition Documents |
+| **Acquisitions** | Pipeline · Closing Calendar (1.2.2; §7.71) · Underwriter · Portfolio Impact · Comps · Market Data (moved here in 1.2.0; the Research area is gone) · Acquisition Documents |
 | **Asset Management** | *Overview:* Asset Summary · Asset Business Plan. *Leasing:* Rent Roll · Leases · Tenant Credit · Active Leasing. *Financials:* Valuation · Debt · Cash Flow · Asset Return · Return Sensitivity |
 | **Property Management** | Rent Delinquency · Property Taxes · Insurance · Property Condition · Service Contracts |
 | **Portfolio Management** | Portfolio Summary (with Plan vs. actual) · Portfolio Return · Portfolio Debt · Distribution Analysis · Stress Testing · Benchmarking |
 | **Dispositions** | Disposition Candidates (1.1.5) · Sell/Hold Analysis · Assets for Sale · Offers · Track Record · Disposition Documents |
-| **Finance** | GP Economics · Sponsor Economics (11/24; §7.55) · Firm Economics (1.1.9; §7.63) · GP Partners (1.1.10; §7.64) |
+| **Finance** | GP Economics · GP Partners (1.1.10; §7.64) · Operator Economics (11/24; §7.55; named Sponsor Economics until 1.2.2) · Total Economics (1.1.9; §7.63; named Firm Economics until 1.2.2). This order since 1.2.2. |
 | **Library** | Documents · Reports |
 
 **Leaving with unsaved changes (1.2.0 wording).** The app's own box asks **Save your changes?** with three buttons: **Save and leave**, **Leave without saving** (drops only what hasn't been saved and reloads the saved data) and **Stay on this screen**. Closing the browser tab itself can only show the browser's own warning.
@@ -395,6 +395,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **Sub-tabs on the two longest screens (1.2.1).** **Portfolio Return** opens on **NAV** and has three more sub-tabs: **Returns** (rent delinquency, underwriting against actual, NOI against budget, the portfolio's terms, the asset roster, performance attribution), **Capital** (GP commitment, cost of capital, fund expenses, the subscription line, capital called and dry powder, capital activity) and **Cash flows** (the timeline, the LP / GP waterfall, cash yield, cash flows by year). They replace the "On this page" index. **Asset Business Plan** has **Plan** (market check, thesis, KPIs, operating / financing / exit, milestones, risks, budget against plan against actual, revisions), **Leasing** (the unit-by-unit leasing plan, the office and industrial mix), **Capital** (the capital plan) and **Photos and map**. Nothing was removed; each section is on one sub-tab. Changing sub-tab does not lose anything you were typing.
 
 **On a phone (1.2.1).** Every screen fits the width of a phone. A table wider than the screen scrolls sideways inside its own box, with its first column fixed, and a line under it says how much is hidden: "Swipe for 10 more columns →" (on a computer, "Scroll for…"). Four lists show as **cards**, one a row, with a **Cards | Table** switch at the top right (Table is the full table in its scroll box): **Asset Summary** (square feet, occupancy, price, equity, IRR, multiple, fair value and NAV on the card; the other 26 figures are in Table), **Pipeline** (market, square feet, asking price, cap rate, stage, next step, and a blue **Move to [next stage]** button on the card), **Offers** (every field, one to a line) and the **Document Library**. On a computer these lists are the tables they were.
+
+**New in 1.2.2.** **Closing Calendar** (Acquisitions, right after Pipeline) shows every dated milestone of the deals in process: purchases from LOI onward and sales from listing through closing. Three views: **Month**, **List** and **By deal**; a phone opens on List, a computer on Month. The day due diligence ends and the day the deposit goes hard are red ("money at risk from this date"). Nothing is typed on the calendar: a purchase's dates are in Pipeline (the **Contract dates** box on the deal's row, 17 dates plus the closing date) and a sale's are in Assets for Sale (Listed for sale, Call for offers, and the dates under **Under contract**). A blank date is left off. **Home** has a new section, **Deals in process**, under Actions Needed: each purchase and sale with its stage, price, next milestone and expected close; a row opens the deal. The **Chat** box (still a placeholder until Chat itself is built) is at the top of every tab, not only Home. In **Finance** the tabs are GP Economics · GP Partners · Operator Economics · Total Economics, and the app says **operator** wherever it said sponsor. On **Offers**, each offer shows the **IRR and multiple if it closes**, with a line under each asset's offers summing up the best one against the underwriting, and the buyer's **offer document** has its own column (§7.43, §7.55, §7.71).
 
 **Comps** (11/24; named Research until later on 11/24) holds two sections: the asset's **Acquisition Comps** (the Sales Comps tool, moved here from Asset
 Management) and its **Third-Party** research
@@ -440,7 +442,7 @@ in the top bar, next to User manual.
 | **Cash Flow** | Sources and uses, annual cash-flow statement, levered vs. unlevered returns, cumulative cash chart, peak equity and payback. |
 | **Asset Return** | Deal returns, projected cash-on-cash yield by hold year (§7.21), the deal-level LP/GP waterfall and a comparison with the other saved deals. IRR, equity multiple, year-1 cash-on-cash and DSCR turn red below 14%, 2.0x, 7% and 1.25x (hover for the threshold). The waterfall summary shows **GP profit** (GP distributions − GP equity: upside above capital returned; formerly "GP Promote"), **GP promote** (GP distributions − the GP's share of equity × all distributions: upside above its pro-rata share) and **GP ROE** (GP profit ÷ GP equity, total, not annualized). Example: GP 10% of equity ($1.0M), the deal distributes $20M, the GP gets $2.6M: GP profit $1.6M, GP promote $0.6M, GP ROE 160%. Removed in 1.2.1 at your request (11/30, "that is covered elsewhere"): the **Annual Distributions** table (LP and GP by year) and **Projected fee revenue** (with its Excel export). A portfolio's distributions by year are on Portfolio Return (Cash flows) and Distribution Analysis; fee revenue by year is on GP Economics. The split by year for one asset, and one asset's fee present value, are no longer shown. |
 | **Return Sensitivity** | Two-way IRR / multiple / cash-on-cash grids on any two of: exit cap, rent / SF, purchase price, NOI growth, year-1 NOI. |
-| **Sell/Hold Analysis** | For each fund asset on a decision date: sell now, hold to a later year, or refinance and hold. Forward IRR and forward multiple of holding, spread to the fund's hurdle, NPV versus selling, total IRR and equity multiple since purchase, breakeven exit cap, and a suggested decision (§7.23). **Whole fund** sets a decision per asset (or **Use suggested decisions**) and compares the fund's returns with the base plan, including net LP TVPI, LP DPI by the end of the fund's term and GP promote. **All assets** changes every hold at once (each hold ± years, or every asset to one year); holds past the fund's final extended term are capped with a note, and sales past the term are flagged as needing an extension (§7.33). Scenarios can be saved and reloaded. Excel export. |
+| **Sell/Hold Analysis** | For each fund asset on a decision date: sell now, hold to a later year, or refinance and hold. Forward IRR and forward multiple of holding, spread to the fund's hurdle, NPV versus selling, total IRR and equity multiple since purchase, breakeven exit cap, and a suggested decision (§7.23). **Whole fund** sets a decision per asset (or **Use suggested decisions**) and compares the fund's returns with the base plan, including net LP TVPI, LP DPI by the end of the fund's term and GP promote. **All assets** changes every hold at once (each hold ± years, or every asset to one year); holds past the fund's final extended term are capped with a note, and sales past the term are flagged as needing an extension (§7.33). Scenarios can be saved and reloaded. Excel export. Each hold or refinance row's **Sale value** is the projected value at that row's sale date (that year's NOI ÷ the exit cap rate); **Sell now** uses the next 12 months' NOI. The two forward IRR bar charts at the bottom show whole since 1.2.2 (their labels were cut off). |
 
 **Portfolio Management**
 
@@ -619,7 +621,7 @@ connectors are installed in the Claude Code environment (finance, legal,
 design and others), among them Acquirepad, Corbis, Gamma, RiskModels and
 TradingCalc, which show in Claude Code's tools panel; none of them was
 called for Baywise (checked against the session record, 11/27 and again
-for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34, 1.1.35, 1.1.36, 1.1.37, 1.2.0 and 1.2.1; no new connector or skill was used in any of them,
+for 1.1.27, 1.1.28, 1.1.29, 1.1.30, 1.1.31, 1.1.32, 1.1.33, 1.1.34, 1.1.35, 1.1.36, 1.1.37, 1.2.0, 1.2.1 and 1.2.2; no new connector or skill was used in any of them,
 and the live database was only read; for 1.1.31 that reading included its rules and settings, for the security review, and two cloud-session tools the record shows were called earlier, `read_documentation` and `list_computer_folders`, were added to the table; for 1.1.33 the one change to your firm's live data is yours to run, at your request of 11/29: `supabase/model_fund_capital_activity.sql` clears the capital activity rows typed by hand on Model Fund I so the sample's own take their place) and none
 is listed in the table. Claude also used its built-in tools (reading and editing files,
 running commands and tests, web search and web fetch), which are not
@@ -667,6 +669,12 @@ session record on 11/27.
   tool. Web search (built in, not a connector) was used twice on 11/30 to
   look for example investment committee memos, for 1.2.3. The live database
   was not read or changed, and the release has no database script.
+- **1.2.2** — no agent, skill or new connector. The session record shows
+  one connector call, a cloud-session tool already in the table:
+  `subscribe_pr_activity` (watching this release's pull request). The pull
+  request was opened and its test runs read with the `gh` command line, a
+  built-in tool. The live database was not read or changed, and the release
+  has no database script.
 - **general-purpose (1.1.36)** — three helper agents each corrected a set of
   browser test suites that had depended on the old save mode (eleven suites
   in all). They edited test files only, weakened no check, and reported one
@@ -789,6 +797,7 @@ underwriting-calculator/
 │   │  Header, Home and shared parts
 │   ├── Home.jsx              Home page (the firm figures, Actions Needed, Upcoming Events, Asset Watch List) and the Setup & Maintenance row
 │   ├── CardSwitch.jsx        Cards | Table on a phone list (1.2.1)
+│   ├── ClosingCalendar.jsx   Closing Calendar tab: Month, List, By deal (1.2.2)
 │   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
 │   ├── MoneyInput.jsx        The one box for a dollar amount: commas as you type (1.2.0)
 │   ├── CloudPanel.jsx        Database panel (sign in, password, Save now, people with access)
@@ -859,8 +868,8 @@ underwriting-calculator/
 │   ├── StressTest.jsx        Stress Testing tab
 │   ├── Benchmarking.jsx      Benchmarking tab
 │   │  Finance, Research, Library
-│   ├── GpEconomics.jsx       GP Economics and Sponsor Economics tabs
-│   ├── FirmEconomics.jsx     Firm Economics tab
+│   ├── GpEconomics.jsx       GP Economics and Operator Economics tabs
+│   ├── FirmEconomics.jsx     Total Economics tab
 │   ├── GpPartners.jsx        GP Partners tab
 │   ├── MarketData.jsx        Market Data tab
 │   ├── Documents.jsx         Documents tab (Document Library, review, apply, IC conditions)
@@ -945,6 +954,7 @@ underwriting-calculator/
 │   ├── researchPdf.js        Third-Party research PDF
 │   ├── acquisitionDocs.js    Acquisition document types by deal stage
 │   ├── contractDates.js      Contract dates on a purchase or a sale
+│   ├── closingCalendar.js    The closing calendar: milestones of a purchase and a sale, deals in process, month grid (1.2.2)
 │   ├── sellHold.js           Sell / hold / refinance analysis and portfolio scenarios
 │   ├── dispositionCandidates.js Assets whose planned exit is within 12 months or has passed
 │   ├── dispositions.js       Sales in progress, offers, closing a sale, track record
@@ -976,9 +986,9 @@ underwriting-calculator/
 │   ├── distributionPdf.js    Distribution analysis PDF
 │   ├── benchmarks.js         Benchmarking: uploads, time-weighted returns, quartiles, PME
 │   ├── benchmarkPdf.js       Benchmarking PDF
-│   ├── gpEconomics.js        GP Economics and Sponsor Economics; portfolio parties
+│   ├── gpEconomics.js        GP Economics and Operator Economics; portfolio parties
 │   ├── gpEconomicsPdf.js     GP Economics PDF
-│   ├── firmEconomics.js      Firm Economics: what the firm earns as GP and sponsor, counted once
+│   ├── firmEconomics.js      Total Economics: what the firm earns as GP and sponsor, counted once
 │   ├── gpPartners.js         Outside GP partners and their agreements
 │   ├── enterprise.js         The firm figures on Home (AUM, SF, assets, tenants, occupancy)
 │   ├── home.js               Home page: actions, upcoming events, asset watch list
@@ -1484,7 +1494,7 @@ same date.
   - When Claude reads an LPA, the tiers and the tier method are read from it
     and offered as fund terms. The sample Model Fund I LPA states marginal
     tiers.
-- **The promote** shown everywhere (GP Economics, Firm Economics, sale
+- **The promote** shown everywhere (GP Economics, Total Economics, sale
   distributions) is the carry from steps 3 and 4 only. The GP's return on
   its own capital is shown separately.
 - **Worked example** (in `tests/node/waterfall.test.cjs`): $100 in ($90 LP,
@@ -3479,6 +3489,8 @@ On the **Change log** tab (working log or the database's verified log):
 
 ### 7.42 Home (`lib/home.js`, `components/Home.jsx`, phase Z)
 
+> **Since 1.2.2: Deals in process.** A section under Actions Needed and above Upcoming Events lists the purchases at LOI or under contract and the sales from listing through closing, the same rows as the Closing Calendar tab (§7.71). Each row: the deal, its stage, the place and size, the price (a sale shows its offer or target price, and the best offer while none is chosen), **Next** (the sooner of the deal's typed next step and its next dated milestone) and the expected close. A row opens the deal; "Closing calendar →" opens the tab. Upcoming Events and Actions Needed now carry every milestone of the calendar under the same names.
+
 **Added in 1.1.13:**
 - **Upcoming Events** also lists **lender reporting deadlines** (from each
   loan's reporting terms) and **legal entity annual reports** (from the
@@ -3586,6 +3598,8 @@ handled, on that asset).
   is a dropdown on open items: choose Completed to mark one done.
 
 ### 7.43 Dispositions (`lib/dispositions.js`, phase P)
+
+> **Since 1.2.2 (user, 11/30): each offer's return.** On **Offers**, each priced offer shows **IRR if it closes** and **Multiple**: the asset's return since purchase if that offer closed on the sale's closing date (the contract's closing date, else the target close, else today). It is the arithmetic of a closed sale on Track Record (`realizedReturns`): equity in on the purchase date, each whole year's cash flow at its year end, the part year pro rata, then the offer's **net proceeds** (price less sale costs less the loan payoff) on the closing date. A part sale is measured on its share of the equity. Under each asset's offers a line reads "**If accepted:** …" with the best offer's net proceeds, IRR and multiple, how many points that is above or below the **underwritten** IRR (the model saved at purchase, else the model as it is), and the range across the offers. The buyer's **offer document** has its own column (it was a small button under Notes): upload the letter and Claude can read its terms into the offer. Checked: an offer's net proceeds, IRR and multiple equal what Track Record shows once the sale is closed on those terms (`tests/node/calendar122.test.cjs`).
 
 A **Dispositions** group sits right after Acquisitions. Each asset's sales
 are kept on the asset itself, so they save and log like any other edit, and
@@ -4056,7 +4070,7 @@ Library → Documents). **Excel** and **PDF** export the list shown.
 
 ### 7.49 GP Economics (`lib/gpEconomics.js`, phase W)
 
-> **Since 11/24 (later):** Finance has two tabs, **GP Economics** (the GP side: return on invested capital and promote share, split by GP party) and **Sponsor Economics** (the operator: fees, promote share, Revenue Yield), driven by each portfolio's **Parties and economics** setup. See §7.55; the figures below (fee income, capital gains, Revenue Yield) are now shown on whichever tab owns them.
+> **Since 11/24 (later):** Finance has two tabs, **GP Economics** (the GP side: return on invested capital and promote share, split by GP party) and **Operator Economics** (the operator: fees, promote share, Revenue Yield), driven by each portfolio's **Parties and economics** setup. See §7.55; the figures below (fee income, capital gains, Revenue Yield) are now shown on whichever tab owns them.
 
 **Finance → GP Economics** (its own Finance area since 11/24) shows
 what the firm makes, for the funds in the "Select Portfolio" scope, projected over
@@ -4392,9 +4406,11 @@ rent comps** (Asset Management → Active Leasing):
   that have none; an asset with comps of its own, and every non-sample
   asset, is left alone.
 
-### 7.55 GP Economics and Sponsor Economics; portfolio parties (`lib/gpEconomics.js`, 11/24)
+### 7.55 GP Economics and Operator Economics; portfolio parties (`lib/gpEconomics.js`, 11/24)
 
-> **Since 1.1.10 (user, 11/26):** the firm and the sponsor are the same entity. The sponsor is always this firm: the "external operator" choice is gone, and older terms that named one read as this firm. There is no separate sponsor co-invest: the sponsor's capital is its share of the GP capital commitment, and an older sponsor co-invest % is ignored. The GP earns no fees, only its share of the promote, so each fee goes to the sponsor or, for property or construction management, a third party; an older fee "paid to the GP" reads as the sponsor's. An outside GP party is picked from Finance → GP Partners, and its shares come from its agreements (§7.64). Sponsor Economics' "outside sponsor" toggle and GP Economics' "Fees paid to the GP" columns are gone.
+> **Since 1.2.2 (user, 11/30):** the tab is **Operator Economics** (it was Sponsor Economics) and the app says **operator** wherever it said sponsor; where this section says "sponsor", read "operator" (the saved field names are unchanged). The tab is **fee revenue only**: it opens on **By portfolio**, one row a portfolio with each fee in its own column (asset management, property management, construction management, acquisition / disposition) and then **Total fees**, and a last row, **All portfolios**, that totals each fee. The promote share card, the "Total sponsor economics" card and the promote columns are gone from this tab; the operator's side of the promote is on **Total Economics** (§7.63), which is unchanged apart from its name. The summary cards (fee revenue, outsourced fees, Revenue Yield) sit under the table. The Excel and PDF exports follow the screen. Checked in `tests/node/calendar122.test.cjs` (each row's four fees add up to its total; the last row to the firm's fee total) and `tests/e2e/calendar122.e2e.cjs`.
+
+> **Since 1.1.10 (user, 11/26):** the firm and the sponsor are the same entity. The sponsor is always this firm: the "external operator" choice is gone, and older terms that named one read as this firm. There is no separate sponsor co-invest: the sponsor's capital is its share of the GP capital commitment, and an older sponsor co-invest % is ignored. The GP earns no fees, only its share of the promote, so each fee goes to the sponsor or, for property or construction management, a third party; an older fee "paid to the GP" reads as the sponsor's. An outside GP party is picked from Finance → GP Partners, and its shares come from its agreements (§7.64). Operator Economics' "outside sponsor" toggle and GP Economics' "Fees paid to the GP" columns are gone.
 
 In CRE the **GP** (capital partner) and the **sponsor / operator** are
 sometimes different companies. The GP makes money on its invested capital and
@@ -4421,7 +4437,7 @@ sets up the portfolio):
   asset inputs (this firm, or a third-party servicer by name). The choice
   here is the default for an asset with nothing set. So a portfolio can have
   some assets managed by this firm and others by a servicer: the firm earns
-  the fee on the first and none on the second. By asset on Sponsor Economics
+  the fee on the first and none on the second. By asset on Operator Economics
   shows a servicer's fee in grey as "Third party (name)". The fee an asset
   pays, its NOI, the investors' returns and the promote do not change; only
   who receives the fee does.
@@ -4451,7 +4467,7 @@ an outside GP** lists the others greyed, never in the totals):
   promote, ROE · IRR / multiple; IRR only when the GP has all of the promote
   and no fees), By asset (promote allocated, GP side, co-invest).
 
-**Sponsor Economics** (portfolios where this firm is the sponsor; **Show
+**Operator Economics** (portfolios where this firm is the sponsor; **Show
 portfolios with an outside sponsor** lists the others greyed):
 - Cards: fee income (outsourced fees noted, not counted), promote share,
   sponsor co-invest profit, total sponsor economics and **Revenue Yield** (the
@@ -4742,15 +4758,15 @@ match:
   store, and lists any other credit document tagged to the tenant in its
   history.
 
-### 7.63 Firm Economics (`lib/firmEconomics.js`, version 1.1.9)
+### 7.63 Total Economics (`lib/firmEconomics.js`, version 1.1.9)
 
-Finance → **Firm Economics**: everything the firm earns as the **sponsor
+Finance → **Total Economics**: everything the firm earns as the **sponsor
 and a GP**, counted once. Since 1.1.10 the firm is always the sponsor, so it
 covers every portfolio with assets (with no GP capital of its own in a
 portfolio, its equity there is 0 and it keeps its fees and the sponsor's
 promote). Built on each portfolio's GP / sponsor split
 (§7.55), so where the firm is the only GP and the sponsor it equals GP
-Economics + Sponsor Economics.
+Economics + Operator Economics.
 
 Decided with the user (11/26):
 - **Firm equity** = all of the GP capital when there is no outside GP
@@ -5150,7 +5166,7 @@ a blank shows "—"; negative money is in parentheses; money under
 $1,000,000 shows whole dollars and $1.23M from a million up, so $1,500
 reads $1,500 on every screen (it read $1,500, $2k, $1.5k or $0.00M
 depending on the screen). Pages that state everything in $M (Portfolio
-Summary, NAV, GP and Firm Economics, GP Partners) keep $M from $5,000 up.
+Summary, NAV, GP and Total Economics, GP Partners) keep $M from $5,000 up.
 Every screen's short-money format now comes from this file. Not yet moved
 (1.1.34): the other copies of whole-dollar, percent and date formats, which
 print the same figures but still differ in how they show a blank.
@@ -5341,6 +5357,24 @@ Tests: `tests/node/delinquency1137.test.cjs` (63 checks),
 the tab fits a phone), `tests/e2e/phaseH.e2e.cjs` (the upload from the Rent
 Roll and from the tab), `tests/e2e/sampleSync.e2e.cjs` (the sample records as
 saved) and `tests/node/sampleTieOut.test.cjs`.
+
+### 7.71 Closing Calendar (`lib/closingCalendar.js`, `components/ClosingCalendar.jsx`, version 1.2.2)
+
+**What it shows.** Every dated milestone of a deal in process, on one calendar: **purchases** from the Pipeline at stage LOI or Under contract, and **sales** from Assets for Sale at Marketing, Offers or Under contract (a sale still being prepared, a closed one and a withdrawn one are left off). The sales are those of the portfolio chosen in the picker; a pipeline deal belongs to no portfolio, so purchases always show.
+
+**A purchase's milestones (18).** *Offer and contract:* LOI signed, P&S signed, Deposit due. *Due diligence:* Due diligence starts, Title and survey objection deadline, Environmental report due, Property condition report due, Appraisal due, Estoppels due, Due diligence ends, Hard money due. *Approval:* IC approval (typed for now; it will fill in by itself once a memo is marked approved, in the IC Memos release). *Loan:* Loan application, Loan commitment, Rate lock, Loan closing. *Closing:* Insurance bound, Deal closing (the deal's Expected close). Eleven of these are new in 1.2.2 (your list of 11/30); the other seven were already on a deal.
+
+**A sale's milestones (8).** Listed for sale, Offers due (Call for offers), IC approval of the sale, P&S signed, Buyer's deposit due, Estoppels due, Buyer's due diligence ends, Deal closing (the contract's closing date; until there is one, the sale's target close, labelled "Target sale close"). The loan dates are the buyer's, so a sale has none.
+
+**Money at risk.** Due diligence ends and Hard money due on a purchase, and Buyer's due diligence ends on a sale, are drawn in red.
+
+**Views.** *Month:* a grid, Sunday first, each date on its day; ‹ › move a month, Today returns. On a phone a day shows short names (DD ends, Rate lock). *List:* every date from today on, under This week, Next week and then each month, with "in N days". *By deal:* one card a deal with all its milestones in groups; a date that has passed has a ✓, a date within 30 days shows the days left, a blank date reads "No date yet". A click on a date or a card opens the deal. **Export Excel** and **Export PDF** give the list.
+
+**Where the dates are typed.** On the deal: Pipeline → the deal's row → **Contract dates**; Assets for Sale → the sale (Listed for sale under Listing, Call for offers under Marketing, the rest under Under contract). The calendar, Home's Deals in process and Home's Upcoming Events read the same dates, so they agree.
+
+**Sample data (version 21).** The sample purchases under contract (Example Crossroads Logistics, and the joint venture's Example Ironworks Distribution Center) have every milestone dated. Their eleven added dates are worked out from the dates the deal already holds (LOI 15 days before the P&S; title objections 20 days into due diligence; the reports 4 and 3 days before due diligence ends; IC approval 5 days before; loan application 5 days after the P&S, commitment 7 days after due diligence ends, rate lock 16 days before the loan closing; insurance bound 7 days before closing), and the automatic load adds them only where a date is blank. A sample sale in process gets its listing date and, under contract, its estoppels and IC approval dates the same way. A deal or sale of your own is never touched.
+
+**Checked in** `tests/node/calendar122.test.cjs` (51 checks: the milestones, the sample dates, the month grid, the list, the tie to Home's events), `tests/e2e/calendar122.e2e.cjs` (the three views on a computer and a phone, a date typed in Pipeline showing on the calendar, Home's Deals in process) and `tests/e2e/sampleSync.e2e.cjs` (the sample dates as saved).
 
 ## 8. Worked example: the default deal
 
@@ -6685,7 +6719,7 @@ Every future release is checked against these:
 | Version | What it covers | Status |
 |---|---|---|
 | **1.0** | Everything built through 11/24 (PR #101): the phases and items below marked built | ✅ Released 2026-11-25 (tag `v1.0.0`) |
-| **1.1** | Claude reads BOVs, LOIs, PSAs and closing statements into Dispositions and applies their terms; market check on the Valuation tab and the Asset Business Plan; Add sample documents; sample pipeline deals load with Model Fund I | ✅ Released 2026-11-25 (tag `v1.1.0`); patch **1.1.1**: Setup & Maintenance moves into Functions as its last area (tag `v1.1.1`); patch **1.1.2**: Vacant Units on the Dashboard; leasing manager; Add sample business plans and Add sample prospects (tag `v1.1.2`); patch **1.1.3**: Vacant Units moves to Active Leasing (tag `v1.1.3`); patch **1.1.4**: Prospects column; Load Model Fund I adds sample plans and prospects (tag `v1.1.4`); patch **1.1.5**: Disposition Candidates; sample marks and market data; risk report KRI Trending, issued reports at the bottom, environmental removed (tag `v1.1.5`); patch **1.1.6**: the Acquisitions flow (the Deal Screener reads the Pipeline), Load Model Fund I builds the complete test fund, Fund terms at the top of Portfolio Return, autosave every 2 minutes (tag `v1.1.6`); patch **1.1.7**: hosting moves to Vercel (preview link per pull request), Load Model Fund I saves its sample sales at once (tag `v1.1.7`); patch **1.1.8**: risk report risks first, Tenant Credit (tab, screening before Signed, credit-change flags), Aged Rent, Internal-only reports (tag `v1.1.8`); patch **1.1.9**: Finance → Firm Economics, sample credit report PDFs linked from Tenant Credit (tag `v1.1.9`); patch **1.1.10**: Finance → **GP Partners** (outside GP capital partners, their agreements read by Claude, deal-level and dated terms, committed capital by partner); the firm is always the sponsor, no sponsor co-invest, no fees to the GP (tag `v1.1.10`); patch **1.1.11**: UI polish from the ease-of-use review (Rent Roll, Portfolio Return index, less red and ⓘ rule text, readable grey, one highlighted area and Home, Sample data in Setup & Maintenance, Deal Screener pick list, clickable header figures, title-case headers, Find in the asset picker, phone layout) (tag `v1.1.11`); patch **1.1.12**: correctness and safety from the code review (waterfall: GP capital pro rata, catch-up fixed, marginal promote tiers read from the LPA; Discard changes when leaving a tab; merged saves; record history; risk report and other calculation fixes; sample material loads by itself) (tag `v1.1.12`); patch **1.1.13**: sample documents rewritten from Model Fund I with a tie-out test; sales in progress; Model Fund I legal entities; property manager in asset setup; lender reporting and entity dates on the Home calendar; patch **1.1.14**: fix to the automatic sample load (asset changes saved before the uploads); patch **1.1.15**: correctness (a save can't replace someone else's new record; rate cap replacement cost; GP partner shares capped at 100%); patch **1.1.16**: Dispositions comps (separate acquisition and disposition sets), price per SF, break-even occupancy; patch **1.1.17**: twelve industrial asset characteristics in asset setup, SNDAs, their sample documents; patch **1.1.18**: fix to the automatic sample load (the SNDA status of each lease was not saved); patch **1.1.19**: property management fee paid asset by asset; patch **1.1.20**: the Deal Screener's fund summary line; housekeeping; patch **1.1.21**: sample Property Management data and documents, third-party research, the sample leases' rent steps; planned patches **1.1.22** and **1.1.23** (row below) |
+| **1.1** | Claude reads BOVs, LOIs, PSAs and closing statements into Dispositions and applies their terms; market check on the Valuation tab and the Asset Business Plan; Add sample documents; sample pipeline deals load with Model Fund I | ✅ Released 2026-11-25 (tag `v1.1.0`); patch **1.1.1**: Setup & Maintenance moves into Functions as its last area (tag `v1.1.1`); patch **1.1.2**: Vacant Units on the Dashboard; leasing manager; Add sample business plans and Add sample prospects (tag `v1.1.2`); patch **1.1.3**: Vacant Units moves to Active Leasing (tag `v1.1.3`); patch **1.1.4**: Prospects column; Load Model Fund I adds sample plans and prospects (tag `v1.1.4`); patch **1.1.5**: Disposition Candidates; sample marks and market data; risk report KRI Trending, issued reports at the bottom, environmental removed (tag `v1.1.5`); patch **1.1.6**: the Acquisitions flow (the Deal Screener reads the Pipeline), Load Model Fund I builds the complete test fund, Fund terms at the top of Portfolio Return, autosave every 2 minutes (tag `v1.1.6`); patch **1.1.7**: hosting moves to Vercel (preview link per pull request), Load Model Fund I saves its sample sales at once (tag `v1.1.7`); patch **1.1.8**: risk report risks first, Tenant Credit (tab, screening before Signed, credit-change flags), Aged Rent, Internal-only reports (tag `v1.1.8`); patch **1.1.9**: Finance → Total Economics, sample credit report PDFs linked from Tenant Credit (tag `v1.1.9`); patch **1.1.10**: Finance → **GP Partners** (outside GP capital partners, their agreements read by Claude, deal-level and dated terms, committed capital by partner); the firm is always the sponsor, no sponsor co-invest, no fees to the GP (tag `v1.1.10`); patch **1.1.11**: UI polish from the ease-of-use review (Rent Roll, Portfolio Return index, less red and ⓘ rule text, readable grey, one highlighted area and Home, Sample data in Setup & Maintenance, Deal Screener pick list, clickable header figures, title-case headers, Find in the asset picker, phone layout) (tag `v1.1.11`); patch **1.1.12**: correctness and safety from the code review (waterfall: GP capital pro rata, catch-up fixed, marginal promote tiers read from the LPA; Discard changes when leaving a tab; merged saves; record history; risk report and other calculation fixes; sample material loads by itself) (tag `v1.1.12`); patch **1.1.13**: sample documents rewritten from Model Fund I with a tie-out test; sales in progress; Model Fund I legal entities; property manager in asset setup; lender reporting and entity dates on the Home calendar; patch **1.1.14**: fix to the automatic sample load (asset changes saved before the uploads); patch **1.1.15**: correctness (a save can't replace someone else's new record; rate cap replacement cost; GP partner shares capped at 100%); patch **1.1.16**: Dispositions comps (separate acquisition and disposition sets), price per SF, break-even occupancy; patch **1.1.17**: twelve industrial asset characteristics in asset setup, SNDAs, their sample documents; patch **1.1.18**: fix to the automatic sample load (the SNDA status of each lease was not saved); patch **1.1.19**: property management fee paid asset by asset; patch **1.1.20**: the Deal Screener's fund summary line; housekeeping; patch **1.1.21**: sample Property Management data and documents, third-party research, the sample leases' rent steps; planned patches **1.1.22** and **1.1.23** (row below) |
 | **1.1.22** | Sample data for the portfolio-level tabs on Model Fund I (sell / hold decisions, the original plan and targets, an issued report, a Portfolio Impact scenario, benchmark series), and the coverage test that keeps every tab and document type covered; sample data version 9 | ✅ Released 2026-11-27 (GitHub Release `v1.1.22`) |
 | **1.1.23** | A sample document for every document type that had none; a fixed sample leasing prospect and more third-party research items; sample data version 10 | ✅ Released 2026-11-27 (GitHub Release `v1.1.23`) |
 | **1.1.24** | Leases signed after purchase: a unit's lease history on the Rent Roll, and the model uses the lease in effect; no sample data | ✅ Released 2026-11-27 (GitHub Release `v1.1.24`) |
@@ -6701,10 +6735,11 @@ Every future release is checked against these:
 | **1.1.34** | The manual corrected against the app (twelve items); one name for each screen and plainer words; Home's Upcoming Events shows the first month open; the screening-copy bug; dead code removed; the remaining security items (the database's own change-log line, with a script to run); the business plan PDF prints the screen's capital plan; one date format, one number reader and one month count; the plan document's shipped detail moved to an archive. **Not in it:** removing the old save mode and the capital projects in the sample IC memo: both in 1.1.36 (your word, 11/29) | Released 11/29 |
 | **1.1.35** | Pipeline deals belong to no portfolio (your request, 11/29): every deal shows whichever portfolio is selected; you choose the portfolio to model a deal in on the Underwriter (**Model in**); one saved underwriting per deal and portfolio, a new one starting as a copy of the most recent; a side-by-side comparison; on conversion you choose which underwriting becomes the asset. Sample data version 18 | Released 11/30 |
 | **1.1.36** | The old one-file save mode removed from the app (no firm can reach it); the 49 browser test suites that ran on it moved to record-by-record saving, the way your firm saves; the asset on screen is remembered through a reload (it was not); the sample IC memo lists the capital projects (sample data version 19) | Released 11/30 |
-| **1.1.37** | **Rent Delinquency**, a new first tab of Property Management (your request, 11/30): every tenant past due, by age, by charge and by property manager, with a collection status, a next-step date and dated notes; the upload takes Yardi, MRI, AppFolio or any layout matched by hand, from the tab and from the Rent Roll; sample data version 20 | In review |
+| **1.1.37** | **Rent Delinquency**, a new first tab of Property Management (your request, 11/30): every tenant past due, by age, by charge and by property manager, with a collection status, a next-step date and dated notes; the upload takes Yardi, MRI, AppFolio or any layout matched by hand, from the tab and from the Rent Roll; sample data version 20 | Live (11/30, PR #143) |
 | **1.1.x** | 1.1.28 was to be the last 1.1 patch (your decision, 11/27); 1.1.29 was added at your request on 11/28. 1.1.26 the sample joint venture and separate account, their terms, four assets and figures; 1.1.27 their documents, a tenant that moved out and Model Fund I's construction management fee on construction spending; 1.1.28 their business plans, leasing, tenant credit, property management data and distribution proposals . **1.1.37 is the last 1.1 release (your decision, 11/30)** | Done with 1.1.37 |
-| **1.2.0** | **The design release, part 1: the frame** (from the mockup you marked up on 11/30). One dark bar at the top; the areas in the order of an asset's life, with Asset Management in three groups and Market Data in Acquisitions; Home as the Executive Dashboard, with the firm figures and a Chat placeholder; "Choose a portfolio" on one-portfolio screens; commas in dollar amounts; an empty new asset; the manual inside the app; one type scale and palette. No calculation, database or sample data change. Part 2 (1.2.1) is the phone pass: sub-tabs, cards and tables | In review |
-| **1.2.1** | **The design release, part 2: the phone pass** (mockup pictures E and F, which you approved on 11/30). Portfolio Return and the Asset Business Plan in four sub-tabs each; every screen fits a phone; a wide table says how many columns are off the screen; Asset Summary, Pipeline, Offers and the Document Library as cards on a phone. Your requests of the night of 11/30: a bigger **⚙ Setup** button; Annual Distributions and Projected fee revenue removed from Asset Return. | In review |
+| **1.2.0** | **The design release, part 1: the frame** (from the mockup you marked up on 11/30). One dark bar at the top; the areas in the order of an asset's life, with Asset Management in three groups and Market Data in Acquisitions; Home as the Executive Dashboard, with the firm figures and a Chat placeholder; "Choose a portfolio" on one-portfolio screens; commas in dollar amounts; an empty new asset; the manual inside the app; one type scale and palette. No calculation, database or sample data change. Part 2 (1.2.1) is the phone pass: sub-tabs, cards and tables | Live (11/30, PR #144) |
+| **1.2.1** | **The design release, part 2: the phone pass** (mockup pictures E and F, which you approved on 11/30). Portfolio Return and the Asset Business Plan in four sub-tabs each; every screen fits a phone; a wide table says how many columns are off the screen; Asset Summary, Pipeline, Offers and the Document Library as cards on a phone. Your requests of the night of 11/30: a bigger **⚙ Setup** button; Annual Distributions and Projected fee revenue removed from Asset Return. | Live (11/30, PR #145) |
+| **1.2.2** | **The closing calendar, Home's deals in process and the Finance tabs** (from the mockup you approved on 11/30: "yes to all"). A **Closing Calendar** tab in Acquisitions for purchases and sales, with eleven new milestone dates on a purchase and three on a sale; **Deals in process** on Home; the **Chat** box at the top of every tab; Finance as GP Economics · GP Partners · **Operator Economics** (fee revenue only, each fee then the total, by portfolio and across all portfolios) · **Total Economics**; "operator" wherever the app said sponsor; and, asked for that night, each offer's **IRR and multiple if it closes** with a summary against the underwriting, the offer document in its own column, and Sell/Hold's charts no longer cut off. Sample data version 21. No database change. | In review |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Planned |
@@ -6724,6 +6759,25 @@ Every future release is checked against these:
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
 
+### What's in 1.2.2
+
+The closing calendar, Home's deals in process and the Finance tabs, from the mockup you approved on 11/30 ("yes to all"), plus what you asked for that night. No database change. Sample data version 21 (it loads by itself).
+
+- **Closing Calendar**, a new tab in Acquisitions right after Pipeline, for purchases (from LOI) and sales (from listing through closing). Month, List and By deal; a phone opens on List, a computer on Month. The day due diligence ends and the day the deposit goes hard are red.
+- **Eleven new dates on a purchase:** LOI signed; title and survey objection deadline; environmental report, property condition report and appraisal due; estoppels due; loan application, commitment and rate lock; IC approval; insurance bound. They are typed in Pipeline, in the deal's Contract dates box.
+- **Three new dates on a sale:** listed for sale, estoppels due, IC approval of the sale. A sale shows no loan dates (those are the buyer's).
+- **Home: Deals in process,** under Actions Needed: each purchase and sale with its stage, price, next milestone and expected close.
+- **The Chat box is at the top of every tab** (still a placeholder; Chat itself is the last part of 1.2).
+- **Finance:** GP Economics · GP Partners · Operator Economics · Total Economics.
+- **Operator Economics** (was Sponsor Economics) is fee revenue only. It opens on By portfolio: each fee in its own column, then Total fees, and a last row for all portfolios. The promote figures are gone from this tab; they are on Total Economics.
+- **Total Economics** (was Firm Economics): the new name; nothing else changed.
+- **"Operator" wherever the app said "sponsor".** The sample legal documents still say sponsor, as such documents do.
+- **Offers: IRR and multiple if each offer closes,** worked out the way a closed sale is on Track Record, with a line under each asset's offers comparing the best one with the underwriting.
+- **Offers: the buyer's offer document has its own column** (it was a small button under Notes). An upload button on sale documents that read "Upload Export PDF" since 1.2.0 reads "Upload PDF" again.
+- **Sell/Hold:** the two forward IRR bar charts at the bottom were cut off; they show whole.
+- **To know:** a milestone date that has passed shows on Home as past due until you set it to Completed, as Deposit due already did. With eleven more dates on a deal there are more of these.
+- **Next:** 1.2.3 loans (recourse, the bad boy guarantor, crossed loans), then 1.2.4 IC memos created by the app, 1.2.5 locking a sold asset, 1.2.6 reports, 1.2.7 Chat.
+
 ### What's in 1.2.1
 
 The second part of the design release: the phone pass, from pictures E and F of the mockup you approved on 11/30, plus four things you asked for that night. No calculation changes, no database change, no sample data change (sample data version stays 20).
@@ -6740,7 +6794,7 @@ The second part of the design release: the phone pass, from pictures E and F of 
   - **The rest of v1.2 in six releases:** 1.2.2 the closing calendar, Home's deals in process and the Finance tabs; 1.2.3 loans; 1.2.4 IC memos created by the app; 1.2.5 locking a sold asset; 1.2.6 reports; 1.2.7 Chat. (You placed loans at 1.2.3 on 11/30.)
   - **The closing calendar's milestones,** which you chose: LOI signed; title and survey objection deadline; third-party reports due; estoppels due; loan application, commitment and rate lock; IC approval date; insurance bound; with the dates the app already holds.
   - **IC memos:** the app creates them; the numbers come from the underwriting; you type the investment thesis, market story and risks (Chat can draft those later); stages Preliminary, Final, Approved, locked once approved; one for every sale too.
-  - **Finance tabs:** GP Economics · GP Partners · Operator Economics · Total Economics. Operator Economics (today's Sponsor Economics) shows fee revenue only: each fee, then the total, by portfolio and across all portfolios, with the promote number removed. Total Economics (today's Firm Economics) shows fees and promote together.
+  - **Finance tabs:** GP Economics · GP Partners · Operator Economics · Total Economics. Operator Economics (today's Operator Economics) shows fee revenue only: each fee, then the total, by portfolio and across all portfolios, with the promote number removed. Total Economics (today's Total Economics) shows fees and promote together.
   - **Loans:** on every loan, whether it is recourse or non-recourse (the bad boy carve-out is taken as standard), read from the loan documents; who gives the bad boy guarantee (the GP or the GP principal personally); and loans crossed across several assets of one portfolio.
 
 ### What's in 1.2.0
@@ -6976,9 +7030,9 @@ The sample joint venture and separate account (§7.13): their terms, four assets
 - **Four assets** of about $50,000,000 and 60 to 80 units, bought in 2022 and 2023: one sold in June 2026 (the first sale on the Track Record), two on plan, and one well behind plan and marked below cost.
 - **Leases signed since purchase** on all four (234 in total), so the Rent Roll and every screen that lists leases show today's tenants. This is the first sample data for the lease history added in 1.1.24.
 - **Each asset keeps its closing model** as the underwriting baseline, so Underwritten vs Actual and the Track Record compare against what was underwritten.
-- **Figures (test copy, as of 11/27/2026).** Firm Economics over the life of both portfolios: fees $6,277,891, promote $3,869,496, co-invest profit $3,101,706, on $5,009,945 of the firm's own capital. The joint venture's promote ($2,697,568 in total, of which the firm's share is $2,023,176) is held down by the asset behind plan.
+- **Figures (test copy, as of 11/27/2026).** Total Economics over the life of both portfolios: fees $6,277,891, promote $3,869,496, co-invest profit $3,101,706, on $5,009,945 of the firm's own capital. The joint venture's promote ($2,697,568 in total, of which the firm's share is $2,023,176) is held down by the asset behind plan.
 - **Construction management fee on construction spending (your decision, 11/27).** An asset's construction management fee can now be charged on construction spending (its capital budget, in the year the model spends it, and each year's tenant improvements) in place of the asset's value every year: asset inputs → Constr. mgmt fee on. The two new portfolios use it at 1.5%. Model Fund I and your own assets stay on asset value until you change them.
-- **A sold asset now drops off the operating screens** (found while building; `lib/assetStatus.js`). Baywise had never held a sold asset, and the Dashboard, Tenant Credit, the risk report, the fund limits, Portfolio Debt, the SNDA list and the lease flags kept treating one as owned. From its sale date they leave it out. Portfolio Return, the Track Record, GP and Firm Economics and the valuations up to the sale keep it.
+- **A sold asset now drops off the operating screens** (found while building; `lib/assetStatus.js`). Baywise had never held a sold asset, and the Dashboard, Tenant Credit, the risk report, the fund limits, Portfolio Debt, the SNDA list and the lease flags kept treating one as owned. From its sale date they leave it out. Portfolio Return, the Track Record, GP and Total Economics and the valuations up to the sale keep it.
 - **Tenant credit follows the tenant.** On a unit where a new tenant has moved in, credit records and flags recorded for the former tenant no longer count against the new one.
 - **Model Fund I: no figure changes.**
 - **Loads by itself** (sample data version 11); only what is missing is added.
@@ -7098,7 +7152,7 @@ The property management fee is paid asset by asset (§7.55, §7.63).
 
 - **Before:** one setting on the fund decided who received the property management fee for every asset. An asset whose Property management firm said otherwise only showed a flag.
 - **Now:** each asset's fee goes to whoever manages that asset, from **Property management firm** in its asset inputs: this firm, or the third-party servicer named there. The fund's setting is the default for an asset with nothing set.
-- **Where it shows:** Sponsor Economics (fees by type, by year, and By asset, where a servicer's fee is grey "Third party (name)"), Firm Economics (fee income, life and to date, by asset and by year), and their Excel exports. The flag in asset inputs is now a grey note.
+- **Where it shows:** Operator Economics (fees by type, by year, and By asset, where a servicer's fee is grey "Third party (name)"), Total Economics (fee income, life and to date, by asset and by year), and their Excel exports. The flag in asset inputs is now a grey note.
 - **What does not change:** the fee each asset pays, NOI, investor returns, the waterfall and the promote. Only who receives the fee.
 - **Model Fund I (test copy) is unchanged**, because all nine sample assets are managed by this firm: property management fee $1,897,355, all to this firm; all fees $11,211,481; firm fee income to date $2,035,503, the same before and after.
 - **Worked example (test copy, not saved anywhere):** with Ridgeway Trade Center moved to a servicer, $195,267 of the fee goes to the servicer and $1,702,088 to this firm; the firm's fee income is $11,016,215 over the life and $2,023,337 to date. Fund fees, promote and investor returns are the same.
@@ -7146,7 +7200,7 @@ Correctness.
 - **Saving (§12.3).** A save can no longer replace a record that someone else created first; the two are merged. This needs the database script `supabase/release_1_1_15.sql`, run once by an owner in Supabase.
 - **Rate cap replacements (§7.5).** A year with no cost entered uses the flat replacement cost. Before, an empty list of yearly costs made the replacements free. Model Fund I is unchanged (test copy).
 - **GP Partners (§7.64).** The outside partners' shares of the GP capital and of the GP's promote can't pass 100% between them; the agreement is refused with the reason.
-- **Not in this patch:** paying the property management fee asset by asset (to this firm or a third-party servicer) changes Firm Economics figures, so it moved out of this patch (built as 1.1.19, before and after shown first). Until then the fee follows the fund's terms and an asset that disagrees shows a note.
+- **Not in this patch:** paying the property management fee asset by asset (to this firm or a third-party servicer) changes Total Economics figures, so it moved out of this patch (built as 1.1.19, before and after shown first). Until then the fee follows the fund's terms and an asset that disagrees shows a note.
 
 ### What's in 1.1.14
 
@@ -7189,7 +7243,7 @@ A UI polish patch, from an ease-of-use review of the screens (user, 11/26: "do a
 - **Portfolio Return:** an **On this page** index at the top stays in view while you scroll, jumps to each section and highlights the one you're in (replaced by four sub-tabs in 1.2.1). Capital activity shows its latest 10 entries, with "Show all".
 - **Less red, shorter text:**
   - Red appears only on the status chip; Actions Needed shows its counts ("9 past due · 3 due now").
-  - Each section's rules moved behind an **ⓘ How this works** link (Home, Tenant Credit, Firm Economics, GP Partners).
+  - Each section's rules moved behind an **ⓘ How this works** link (Home, Tenant Credit, Total Economics, GP Partners).
 - **Readable text:** the palest grey text is one shade darker everywhere.
 - **Navigation:**
   - Only the open Functions area is highlighted; the area you're in keeps a small blue dot.
@@ -7212,12 +7266,12 @@ A UI polish patch, from an ease-of-use review of the screens (user, 11/26: "do a
 
 - **GP Partners (§7.64):** a new Finance tab listing every outside GP capital partner, with its agreements and the portfolios and deals it's in. **Committed capital by partner**, with this firm's row so the table adds up to all GP capital: committed, invested to date, unfunded, share of all GP capital, and promote (projected and realized).
 - **Agreements:** Claude reads each agreement PDF (capital share, share of the GP's promote, fund-wide or one deal, effective date, each with its quote), or the terms are entered by hand. Once checked and saved, they fill the portfolio's Parties. A deal-level agreement applies to that deal only, and an amendment applies from its effective date.
-- **The firm is the sponsor (§7.55):** no outside sponsor, no separate sponsor co-invest, and no fees to the GP. Firm Economics covers every portfolio and works asset by asset, so a deal-level partner or an amendment lands on the right asset and date.
+- **The firm is the sponsor (§7.55):** no outside sponsor, no separate sponsor co-invest, and no fees to the GP. Total Economics covers every portfolio and works asset by asset, so a deal-level partner or an amendment lands on the right asset and date.
 - **Sample data → Add sample GP partners:** two fictional partners and their agreement PDFs, read by Claude and waiting to be checked.
 
 ### What's in 1.1.9
 
-- **Firm Economics (§7.63):** a new Finance tab, shown when the firm is both a GP and the sponsor in a portfolio: fees counted once, both sides of the promote, co-invest profit and the firm's equity (its share of the GP capital when there is an outside GP partner; the promote by the agreements), with ROE, IRR and multiple on capital only ("with fees" beside), Revenue Yield, by portfolio, year, fee type, promote split and asset; PDF and Excel.
+- **Total Economics (§7.63):** a new Finance tab, shown when the firm is both a GP and the sponsor in a portfolio: fees counted once, both sides of the promote, co-invest profit and the firm's equity (its share of the GP capital when there is an outside GP partner; the promote by the agreements), with ROE, IRR and multiple on capital only ("with fees" beside), Revenue Yield, by portfolio, year, fee type, promote split and asset; PDF and Excel.
 - **Sample credit reports (§7.62):** fictional screening reports, business credit reports and credit assessment memos for the Model Fund I story tenants and every sample prospect. The sample credit records are read off the same file, Add sample documents uploads them, and Tenant Credit links each record to its report (**View report**).
 - **Speed Insights (§4):** Vercel's page-load timings, added by Vercel's bot, are listed among the dependencies.
 
@@ -7291,7 +7345,7 @@ A UI polish patch, from an ease-of-use review of the screens (user, 11/26: "do a
 - **Asset Management:** Asset Summary, Business Plan, Rent Roll, Leases with Claude abstraction, Active Leasing, Valuation, Debt, Cash Flow, Asset Return, and Return Sensitivity.
 - **Property Management:** Property Taxes, Insurance, Property Condition, and Service Contracts.
 - **Portfolio Management:** Portfolio Summary, Return, Debt, Distribution Analysis, Stress Testing, and Benchmarking. Portfolios can be funds, joint ventures or separate accounts, each with its own terms.
-- **Finance:** GP Economics and Sponsor Economics, with portfolio parties, fee ownership and Revenue Yield.
+- **Finance:** GP Economics and Operator Economics, with portfolio parties, fee ownership and Revenue Yield.
 - **Research:** Market Data, with CSV and Excel upload.
 - **Library:** the firm-wide Document Library, and Reports (quarterly investor reports by portfolio or asset, and the risk report).
 - **Dashboard:** actions, upcoming events and the asset watch list.
@@ -7344,7 +7398,7 @@ each phase and the decisions behind it are in
 | More external reports | A few more LP-facing reports, to choose from: LP capital account statements, an ILPA-template quarterly report, an annual report, property-level investor updates, ESG / GRESB data | ⛓ Future release (pick which first) |
 | Y. Benchmarking | New tab in Portfolio Management: fund and asset returns vs. NCREIF (property, time-weighted), Preqin and Cambridge Associates (fund vintage quartiles) from your licensed data uploads, and a public market equivalent against the FTSE Nareit Industrial index and a small-bay REIT basket (EastGroup, Rexford, Terreno, STAG) (§7.50) | ✅ Built 11/24; in the quarterly report (internal always, shareable when ticked) 11/24 |
 | Acquisition Documents | Acquisitions tab: every acquisition document by deal stage, with a per-deal checklist; loan, rate cap and insurance read-only (§7.51) | ✅ Built 11/24; needs supabase/acquisition_doc_types.sql for the new types (works before it) |
-| GP / Sponsor Economics (11/24) | Finance split into GP Economics and Sponsor Economics; parties set per portfolio (sponsor, one or more GP parties with capital and promote shares, who is paid each fee, outsourced fees) (§7.55) | ✅ Built 11/24 |
+| GP / Operator Economics (11/24) | Finance split into GP Economics and Operator Economics; parties set per portfolio (sponsor, one or more GP parties with capital and promote shares, who is paid each fee, outsourced fees) (§7.55) | ✅ Built 11/24 |
 | W. GP Economics | New tab, in the Finance area (11/24): fee revenue by year (the fund management fee, which is the asset management fee, plus property and construction management fees), promote kept separate, GP co-invest returns and GP ROE; firm-wide, by fund and by asset; internal PDF and Excel (§7.49) | ✅ Built 11/24 |
 
 **How phases are delivered.**

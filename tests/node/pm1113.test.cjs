@@ -13,7 +13,7 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); i
 const today = "2026-11-27";
 
 // Property manager
-ok(PM.propertyManagerLabel({}) === "" && PM.propertyManagerLabel({ propertyManager: "Jamie Rivera", propertyManagementFirm: { type: "sponsor" } }) === "Jamie Rivera, This firm (sponsor)", "label: name and firm; blank when nothing is entered");
+ok(PM.propertyManagerLabel({}) === "" && PM.propertyManagerLabel({ propertyManager: "Jamie Rivera", propertyManagementFirm: { type: "sponsor" } }) === "Jamie Rivera, This firm (operator)", "label: name and firm; blank when nothing is entered");
 ok(PM.propertyManagerLabel({ propertyManager: "Pat Lee", propertyManagementFirm: { type: "third", name: "Fictional Property Services LLC" } }) === "Pat Lee, Fictional Property Services LLC" && PM.pmFirmOf({ propertyManagementFirm: { type: "sponsor", name: "ignored" } }).name === "", "a third-party servicer shows its name; the sponsor has none");
 // 1.1.19: the asset decides who its property management fee is paid to, so nothing can disagree with the fund's terms.
 ok(/paid to X\./.test(PM.pmFeeNote({ propertyManagementFirm: { type: "third", name: "X" } }, { feeToPm: "sponsor" })) && /not counted in this firm's fee income/.test(PM.pmFeeNote({ propertyManagementFirm: { type: "third", name: "X" } }, { feeToPm: "sponsor" })) && /paid to this firm\.$/.test(PM.pmFeeNote({ propertyManagementFirm: { type: "sponsor" } }, { feeToPm: "third" })) && /paid to Servicer Co \(the portfolio's terms/.test(PM.pmFeeNote({}, { feeToPm: "third", pmThirdParty: "Servicer Co" })) && PM.pmFeeMismatch({ propertyManagementFirm: { type: "third" } }, { feeToPm: "sponsor" }) === "", "the note says who this asset's property management fee is paid to: the asset's firm when set, else the portfolio's terms; no mismatch flag any more");
@@ -24,7 +24,7 @@ const terms = { ...DEFAULT_FUND_TERMS, ...SP.SAMPLE_FUND_FEE_TERMS, name: SP.SAM
 ok(f.deals.every((d) => d.inputs.propertyManager && d.inputs.propertyManagementFirm.type === "sponsor" && PM.pmFeeMismatch(d.inputs, terms) === ""), "every sample asset has a property manager at this firm, in line with the fund's fee terms");
 const snaps = f.deals.map((d) => SP.snapshotDeal(d.inputs, d.id));
 const sum = AS.assetSummary(snaps, terms, { todayISO: today, marks: f.valuations });
-ok(sum.rows.every((r) => /, This firm \(sponsor\)$/.test(r.propertyManager) && !r.pmFeeMismatch), "Asset Summary rows carry the property manager");
+ok(sum.rows.every((r) => /, This firm \(operator\)$/.test(r.propertyManager) && !r.pmFeeMismatch), "Asset Summary rows carry the property manager");
 
 // Legal entities
 const ents = terms.entities;

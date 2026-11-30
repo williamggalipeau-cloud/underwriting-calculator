@@ -2,7 +2,7 @@
 
 // Phase M: Pipeline tab (Acquisitions, first). Every deal being watched.
 import { moneyShort } from "@/lib/format";
-import { CONTRACT_DATES } from "@/lib/contractDates";
+import { PURCHASE_DATE_FIELDS } from "@/lib/closingCalendar";
 import { useMemo, useRef, useState } from "react";
 import { gridFromFile } from "@/lib/comps";
 import { downloadBlob } from "@/lib/fundTerms";
@@ -31,7 +31,7 @@ import CardSwitch from "@/components/CardSwitch";
 import { usDate as usDateOf } from "@/lib/format";
 import { convertOptions, underwritingCards } from "@/lib/pipelineUnderwritings";
 // Purchase contract dates (11/24); the deal closing is Expected close.
-const PURCHASE_DATES = CONTRACT_DATES.filter(([k]) => k !== "closingDate");
+const PURCHASE_DATES = PURCHASE_DATE_FIELDS; // 1.2.2: every milestone of the closing calendar
 
 const fmtM = (v) => moneyShort(v);
 const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
@@ -221,7 +221,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                         <summary className="cursor-pointer text-xs text-blue-700">Contract dates{PURCHASE_DATES.some(([k]) => d[k]) ? ` (${PURCHASE_DATES.filter(([k]) => d[k]).length})` : ""}</summary>
                         <div className="mt-1 space-y-0.5">
                           {PURCHASE_DATES.map(([k, l]) => (
-                            <label key={k} className="flex items-center justify-between gap-1 text-xs text-gray-500">{l}<input aria-label={`${l} ${d.name}`} type="date" disabled={!canEdit} value={d[k] || ""} onChange={(e) => update(d.id, { [k]: e.target.value })} className={`${inp} w-28`} /></label>
+                            <label key={k} className="flex items-center justify-between gap-1 text-xs text-gray-600">{l}<input aria-label={`${l} ${d.name}`} type="date" disabled={!canEdit} value={d[k] || ""} onChange={(e) => update(d.id, { [k]: e.target.value })} className={`${inp} w-28`} /></label>
                           ))}
                         </div>
                       </details>

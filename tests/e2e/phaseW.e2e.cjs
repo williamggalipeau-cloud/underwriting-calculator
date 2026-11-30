@@ -41,7 +41,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   check(areas.indexOf("Finance") === areas.indexOf("Dispositions") + 1 && areas.indexOf("Dispositions") === areas.indexOf("Portfolio Management") + 1, `a Finance area after Portfolio Management and Dispositions: ${areas.join(", ")}`);
   await FX.openArea(p, "GP Economics");
   const tabs = await p.getByRole("group", { name: "Finance" }).getByRole("button").allInnerTexts();
-  check(tabs.length === 4 && /^GP Economics/.test(tabs[0]) && /^Sponsor Economics/.test(tabs[1]) && /^Firm Economics/.test(tabs[2]) && /^GP Partners/.test(tabs[3]), "Finance: GP Economics, Sponsor Economics, Firm Economics (1.1.9) and GP Partners (1.1.10)");
+  check(tabs.length === 4 && /^GP Economics/.test(tabs[0]) && /^Operator Economics/.test(tabs[1]) && /^Total Economics/.test(tabs[2]) && /^GP Partners/.test(tabs[3]), "Finance: GP Economics, Operator Economics, Total Economics (1.1.9) and GP Partners (1.1.10)");
   await FX.openArea(p, "Portfolio Debt");
   check(!(await p.getByRole("group", { name: "Portfolio Management" }).innerText()).includes("GP Economics"), "and not under Portfolio Management");
   const money = async (id) => Number((await p.getByTestId(id).locator("p").nth(1).innerText()).replace(/[$M,]/g, ""));
@@ -61,7 +61,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   check(/Promote share \(on sale\)/.test(await p.getByTestId("gp-years").locator("thead").innerText()) && !/Asset management/.test(await p.getByTestId("gp-years").locator("thead").innerText()), "GP by year: capital gains on sale, no fee columns");
   await g.getByRole("tab", { name: "By portfolio" }).click(); await p.waitForTimeout(300);
   const fr = await p.getByTestId("gp-funds").locator("tbody tr").first().innerText();
-  check(/Model Fund I/.test(fr) && /GP \+ sponsor/.test(fr) && /100%/.test(fr) && /x/.test(fr), `GP by portfolio: ${fr.replace(/\s+/g, " ").slice(0, 100)}`);
+  check(/Model Fund I/.test(fr) && /GP \+ operator/.test(fr) && /100%/.test(fr) && /x/.test(fr), `GP by portfolio: ${fr.replace(/\s+/g, " ").slice(0, 100)}`);
   await g.getByRole("tab", { name: "By asset" }).click(); await p.waitForTimeout(300);
   check((await p.getByTestId("gp-assets").locator("tbody tr").count()) >= 9 && /allocated by its share of gross profit/.test(await g.innerText()), "GP by asset, with the allocation note");
   const [dx] = await Promise.all([p.waitForEvent("download"), g.getByRole("button", { name: "Excel" }).click()]);
@@ -72,47 +72,49 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   check(/GP Economics/.test(txt) && /INTERNAL - not for distribution/.test(txt) && /Total GP economics/.test(txt) && /Split by GP party/.test(txt) && /Model Fund I/.test(txt), "GP PDF: internal, totals, portfolios");
   await p.screenshot({ path: `${S}/gp-economics.png`, fullPage: true });
 
-  // ── Firm Economics (1.1.9): the firm is both GP and sponsor ──
-  await FX.openTab(p, "Firm Economics");
+  // ── Total Economics (1.1.9): the firm is both GP and sponsor ──
+  await FX.openTab(p, "Total Economics");
   await p.waitForTimeout(2500);
   const fe = p.getByTestId("firm-economics");
   const fv = async (id) => Number((await fe.getByTestId(id).locator("p").nth(1).innerText()).replace(/[$M,]/g, ""));
   const fEq = await fv("fe-equity"), fFees = await fv("fe-fees"), fPr = await fv("fe-promote"), fCo = await fv("fe-coinvest"), fTot = await fv("fe-total");
-  check(Math.abs(fEq - eq) < 0.02 && Math.abs(fPr - pr) < 0.02 && Math.abs(fCo - co) < 0.02, `Firm Economics: equity ${fEq}M, promote ${fPr}M and co-invest ${fCo}M match GP Economics (the only GP)`);
+  check(Math.abs(fEq - eq) < 0.02 && Math.abs(fPr - pr) < 0.02 && Math.abs(fCo - co) < 0.02, `Total Economics: equity ${fEq}M, promote ${fPr}M and co-invest ${fCo}M match GP Economics (the only GP)`);
   check(fFees > 0 && Math.abs(fFees + fPr + fCo - fTot) < 0.03, `fees ${fFees}M + promote + co-invest = total to the firm ${fTot}M`);
   check(/capital only/.test(await fe.getByTestId("fe-roe").innerText()) && /with fees/.test(await fe.getByTestId("fe-roe").innerText()) && /\d/.test(await fe.getByTestId("fe-irr").innerText()) && /\/ yr/.test(await fe.getByTestId("fe-ry").innerText()), "ROE / IRR / multiple on capital only (with fees beside), Revenue Yield a year");
   check(/Model Fund I/.test(await fe.getByTestId("fe-by-portfolio").innerText()) && /None/.test(await fe.getByTestId("fe-by-portfolio").innerText()), "by portfolio: Model Fund I, no outside GP partner");
-  for (const [tb, id] of [["By year", "fe-by-year"], ["Fees by type", "fe-fees-by-type"], ["Promote split", "fe-promote-split"], ["By asset", "fe-by-asset"]]) { await fe.getByRole("tab", { name: tb }).click(); await p.waitForTimeout(250); check((await fe.getByTestId(id).locator("tbody tr").count()) > 0, `Firm Economics: ${tb}`); }
+  for (const [tb, id] of [["By year", "fe-by-year"], ["Fees by type", "fe-fees-by-type"], ["Promote split", "fe-promote-split"], ["By asset", "fe-by-asset"]]) { await fe.getByRole("tab", { name: tb }).click(); await p.waitForTimeout(250); check((await fe.getByTestId(id).locator("tbody tr").count()) > 0, `Total Economics: ${tb}`); }
   const [fx] = await Promise.all([p.waitForEvent("download"), fe.getByRole("button", { name: "Excel" }).click()]);
-  check(/^firm-economics-.*\.xlsx$/.test(fx.suggestedFilename()), "Firm Economics Excel");
+  check(/^firm-economics-.*\.xlsx$/.test(fx.suggestedFilename()), "Total Economics Excel");
   const [fp] = await Promise.all([p.waitForEvent("download"), fe.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const fpPath = `${S}/firm-economics.pdf`; await fp.saveAs(fpPath);
   const ftxt = require("child_process").execFileSync("pdftotext", ["-layout", fpPath, "-"]).toString();
-  check(/Firm Economics/.test(ftxt) && /INTERNAL - not for distribution/.test(ftxt) && /Promote split/.test(ftxt) && /capital only/i.test(ftxt), "Firm Economics PDF");
+  check(/Total Economics/.test(ftxt) && /INTERNAL - not for distribution/.test(ftxt) && /Promote split/.test(ftxt) && /capital only/i.test(ftxt), "Total Economics PDF");
   await p.screenshot({ path: `${S}/firm-economics.png`, fullPage: true });
 
-  // ── Sponsor Economics: the operator ──
-  await FX.openTab(p, "Sponsor Economics");
+  // ── Operator Economics: the operator ──
+  await FX.openTab(p, "Operator Economics");
   await p.waitForTimeout(2500);
-  const sp = p.getByTestId("sponsor-economics");
-  const fees = await money("gp-fees"), spt = await money("sp-total");
-  check(fees > 0 && spt >= fees && /this firm is the sponsor/.test(await p.getByTestId("gp-totals-label").innerText()), `Sponsor: fee income ${fees}M, total ${spt}M`);
+  const sp = p.getByTestId("operator-economics");
+  const fees = await money("gp-fees");
+  // 1.2.2: fee revenue only (no promote card, no "total sponsor economics").
+  check(fees > 0 && (await p.getByTestId("sp-total").count()) === 0 && (await p.getByTestId("sp-promote").count()) === 0 && /this firm is the operator/.test(await p.getByTestId("gp-totals-label").innerText()), `Operator: fee revenue ${fees}M, and no promote figure`);
   const ryc = await p.getByTestId("gp-revenue-yield").innerText();
   check(/Revenue Yield/i.test(ryc) && /\d+\.\d\d%/.test(ryc) && /a year/.test(ryc) && /To date:/.test(ryc) && /committed/.test(ryc), `Revenue Yield card: ${ryc.replace(/\s+/g, " ")}`);
+  await sp.getByRole("tab", { name: "By portfolio type" }).click(); await p.waitForTimeout(300); // 1.2.2: the tab opens on By portfolio
   check(/Committed capital/i.test(await p.getByTestId("gp-by-type").locator("thead").innerText()) && /never promote, co-invest profit or outsourced fees/.test(await p.getByTestId("gp-ry-note").innerText()), "Sponsor consolidated: Revenue Yield columns and the definition");
   await sp.getByRole("tab", { name: "By year" }).click(); await p.waitForTimeout(300);
   check(/Asset management/.test(await p.getByTestId("gp-years").locator("thead").innerText()) && /Life of portfolios/.test(await p.getByTestId("gp-years").locator("tfoot").innerText()), "Sponsor by year: fee columns");
   await sp.getByRole("tab", { name: "By portfolio" }).click(); await p.waitForTimeout(300);
   const sr = await p.getByTestId("gp-funds").locator("tbody tr").first().innerText();
-  check(/This firm/.test(sr) && /LP \+ GP \(default\)/.test(sr) && /\d+\.\d\d%/.test(sr), `Sponsor by portfolio: ${sr.replace(/\s+/g, " ").slice(-80)}`);
+  check(/Model Fund I/.test(sr) && /LP \+ GP \(default\)/.test(sr) && /\d+\.\d\d%/.test(sr), `Sponsor by portfolio: ${sr.replace(/\s+/g, " ").slice(-80)}`);
   // Fund-type filter
   await sp.getByLabel("Fund type").selectOption("Joint Venture");
   await p.waitForTimeout(400);
-  check((await money("sp-total")) === 0, "no joint ventures: nothing counted");
+  check((await money("gp-fees")) === 0, "no joint ventures: nothing counted");
   await sp.getByLabel("Fund type").selectOption("");
   await p.waitForTimeout(300);
   const [sx] = await Promise.all([p.waitForEvent("download"), sp.getByRole("button", { name: "Excel" }).click()]);
-  check(/^sponsor-economics-.*\.xlsx$/.test(sx.suggestedFilename()), "Sponsor Excel");
+  check(/^operator-economics-.*\.xlsx$/.test(sx.suggestedFilename()), "Sponsor Excel");
 
   // ── Parties (1.1.10): the sponsor is always this firm; the GP earns no fees ──
   await p.getByTestId("home-button").click();
@@ -125,7 +127,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   if (await parties.count()) {
     check((await parties.getByLabel("Sponsor / operator: who").count()) === 0 && (await parties.getByLabel("Sponsor co-invest").count()) === 0 && /always this firm/.test(await parties.getByTestId("party-table").innerText()), "the sponsor is always this firm: no outside-operator choice, no separate sponsor co-invest");
     await FX.setupStep(p, "capital");
-    check(/Sponsor \(this firm\)/.test(await parties.getByLabel("Asset management: paid to").innerText()) && (await parties.getByLabel("Property management: paid to").locator("option").allInnerTexts()).join("|") === "Sponsor (this firm)|Third party (outsourced)", "fees: the sponsor (this firm) or, for PM / CM, a third party; never the GP");
+    check(/Operator \(this firm\)/.test(await parties.getByLabel("Asset management: paid to").innerText()) && (await parties.getByLabel("Property management: paid to").locator("option").allInnerTexts()).join("|") === "Operator (this firm)|Third party (outsourced)", "fees: the sponsor (this firm) or, for PM / CM, a third party; never the GP");
     await parties.getByLabel("Property management: paid to").selectOption("third");
     // A second GP party (no partner in GP Partners yet: shares entered here)
     await FX.setupStep(p, "investor");
@@ -138,10 +140,10 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
     check((await parties.getByTestId("sponsor-promote").innerText()) === "50%" && (await parties.getByTestId("gp-capital-warning").count()) === 0, "two GP parties: capital 70 / 30, promote 30 / 20, the sponsor's 50% follows");
     await p.getByRole("button", { name: "Save terms" }).click();
     await p.waitForTimeout(1000);
-    await FX.openTab(p, "Sponsor Economics");
+    await FX.openTab(p, "Operator Economics");
     await p.waitForTimeout(2000);
-    check(/\(1\)/.test(await p.getByTestId("gp-totals-label").innerText()) && (await money("gp-fees")) > 0 && (await money("sp-outsourced")) > 0 && (await p.getByTestId("include-external").count()) === 0, "Sponsor Economics: still the firm's; outsourced PM shown apart; no outside-sponsor toggle");
-    check((await p.getByRole("group", { name: "Finance" }).innerText()).includes("Firm Economics"), "Firm Economics stays (the firm is always the sponsor)");
+    check(/\(1\)/.test(await p.getByTestId("gp-totals-label").innerText()) && (await money("gp-fees")) > 0 && (await money("sp-outsourced")) > 0 && (await p.getByTestId("include-external").count()) === 0, "Operator Economics: still the firm's; outsourced PM shown apart; no outside-sponsor toggle");
+    check((await p.getByRole("group", { name: "Finance" }).innerText()).includes("Total Economics"), "Total Economics stays (the firm is always the sponsor)");
     await FX.openTab(p, "GP Economics");
     await p.waitForTimeout(2000);
     const bp = await p.getByTestId("gp-by-party").locator("tbody tr").allInnerTexts();

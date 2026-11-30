@@ -12,8 +12,9 @@ import { actionsAndCalendar, planWatchList } from "@/lib/home";
 import { listLeases } from "@/lib/leaseDocs";
 import { listDealDocs } from "@/lib/dealDocs";
 import { todayLocalISO } from "@/lib/today";
+import { calendarDeals, nextOf } from "@/lib/closingCalendar";
 
-import { usDate as usDateOf } from "@/lib/format";
+import { moneyShort, usDate as usDateOf } from "@/lib/format";
 const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 const KIND = {
   rent: ["Rent", "bg-red-50 text-red-700"],
@@ -110,6 +111,9 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
   const listed = calItems.filter((x) => !isClosed(x.date.slice(0, 7))); // the events on the screen
   const calIndex = new Map(listed.map((x, i) => [x, i])); // each listed event's place (a phone shows the first 5)
   const attention = ac.actions;
+  // 1.2.2: deals in process, the Closing Calendar's own rows.
+  const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO }), [pipeline, deals, todayISO]);
+  const buyRows = inProcess.filter((r) => r.kind === "purchase"), sellRows = inProcess.filter((r) => r.kind === "sale");
   const watch = useMemo(() => planWatchList(deals, funds, valuations, { todayISO, calendar: ac.calendar }), [deals, funds, valuations, todayISO, ac.calendar]);
   const [allWatch, setAllWatch] = useState(false);
   const open = (a) => (a.dealId && onOpenDeal ? onOpenDeal(a.dealId, a.tab) : onOpenTab?.(a.tab));
@@ -188,6 +192,33 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
           </div>
         )}
         {attList.length > 5 && <button type="button" onClick={() => setAllAtt(!allAtt)} className={`mt-1 text-xs text-blue-700 hover:underline ${attList.length <= 10 && !allAtt ? "sm:hidden" : ""}`}>{allAtt ? "Show fewer" : `Show all ${attList.length}`}</button>}
+      </section>
+
+      {/* 1a. Deals in process (1.2.2; user, 11/30): purchases at LOI or under contract, sales from listing through closing. The same rows as the Closing Calendar tab. */}
+      <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid="deals-in-process">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold">Deals in process {inProcess.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-xs text-gray-700">{inProcess.length}</span>}{inProcess.length > 0 && <span className="ml-1 text-xs font-normal text-gray-500" data-testid="dip-split">{buyRows.length} purchase{buyRows.length === 1 ? "" : "s"} · {sellRows.length} sale{sellRows.length === 1 ? "" : "s"}</span>}</h3>
+          <button type="button" onClick={() => onOpenTab?.("calendar")} className="text-xs font-medium text-blue-700 hover:underline" data-testid="dip-calendar">Closing calendar →</button>
+        </div>
+        {inProcess.length === 0 ? <p className="mt-1 text-xs text-gray-500">No deals in process. A purchase shows here from LOI; a sale from its listing through closing.</p> : (
+          <div className="mt-2 grid gap-x-6 lg:grid-cols-2">
+            {[["Purchases", buyRows], ["Sales", sellRows]].filter(([, list]) => list.length).map(([label, list]) => (
+              <div key={label} className="min-w-0">
+                <p className="rounded bg-gray-50 px-2 py-1 text-xs font-semibold text-gray-600">{label}</p>
+                {list.map((r) => {
+                  const nx = nextOf(r, todayISO);
+                  return (
+                    <button type="button" key={r.id} data-testid="dip-row" data-kind={r.kind} onClick={() => open({ dealId: r.dealId, tab: r.tab })} className="block w-full border-b border-gray-100 px-2 py-2 text-left hover:bg-gray-50">
+                      <span className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-semibold">{r.name}</span><span className={`rounded-full px-2 text-xs font-medium ${r.stage === "psa" || r.stage === "contract" ? "bg-pos-soft text-pos" : "bg-warn-soft text-warn"}`} data-testid="dip-stage">{r.stageLabel}</span></span>
+                      <span className="block text-xs text-gray-600" data-testid="dip-facts">{[r.place, r.sf ? `${Math.round(r.sf).toLocaleString("en-US")} SF` : "", r.price ? `${r.priceLabel ? `${r.priceLabel} ` : ""}${moneyShort(r.price)}` : "", r.bestOffer ? `best offer ${moneyShort(r.bestOffer)}` : ""].filter(Boolean).join(" · ")}</span>
+                      <span className="flex flex-wrap justify-between gap-2 text-xs"><span data-testid="dip-next" className={nx?.risk ? "font-medium text-neg" : "text-gray-900"}>{nx ? <>Next: {nx.label}{nx.date ? ` ${usDate(nx.date).replace(/\/\d{4}$/, "")}` : ""}</> : <span className="text-gray-500">No next date yet</span>}</span><span className="text-gray-600" data-testid="dip-close">{r.close ? `Close ${usDate(r.close)}` : "No close date yet"}</span></span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 1b. Upcoming Events (was Calendar): critical action and milestone dates, a year back to a year ahead (user, 11/24) */}

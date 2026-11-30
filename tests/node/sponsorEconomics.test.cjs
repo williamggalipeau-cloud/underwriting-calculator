@@ -1,4 +1,4 @@
-// GP vs. Sponsor Economics (lib/gpEconomics.js, user 11/24): the parties
+// GP vs. Operator Economics (lib/gpEconomics.js, user 11/24): the parties
 // (this firm or outside companies), who is paid each fee (sponsor, GP, or a
 // third party: nobody's revenue), the promote split (portfolio and per asset),
 // the sponsor's co-invest, and the firm's view for each role. Fictional data.

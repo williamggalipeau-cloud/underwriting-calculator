@@ -62,14 +62,14 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await dlg.getByLabel("Contact name").fill("Jordan Example");
   await step("capital");
   const capText = await dlg.getByTestId("capital").innerText();
-  check(/TOTAL EQUITY/i.test(capText) && /SPONSOR'S OWNERSHIP/i.test(capText) && /Partner 90% \/ sponsor 10%/.test(capText) && !/GP COMMITMENT\n/.test(capText), "step 3: total equity and the ownership split, in the venture's words");
+  check(/TOTAL EQUITY/i.test(capText) && /OPERATOR'S OWNERSHIP/i.test(capText) && /Partner 90% \/ operator 10%/.test(capText) && !/GP COMMITMENT\n/.test(capText), "step 3: total equity and the ownership split, in the venture's words");
   check(!(await dlg.getByTestId("sub-line").getByRole("checkbox").isChecked()), "a new joint venture has no subscription line unless switched on");
   await step("returns");
   const tr = dlg.getByTestId("target-return");
   await tr.getByRole("spinbutton").nth(0).fill("14");
   await tr.getByRole("spinbutton").nth(1).fill("1.8");
   await tr.getByRole("spinbutton").nth(2).fill("6");
-  check(/Partner IRR up to/.test(await dlg.getByTestId("promote-tiers").innerText()) && /Sponsor %/.test(await dlg.getByTestId("promote-tiers").innerText()), "step 4: the target return, then the promote in partner and sponsor terms");
+  check(/Partner IRR up to/.test(await dlg.getByTestId("promote-tiers").innerText()) && /Operator %/.test(await dlg.getByTestId("promote-tiers").innerText()), "step 4: the target return, then the promote in partner and sponsor terms");
   await step("restrictions");
   const add = dlg.getByTestId("add-restriction");
   await add.getByLabel("Restriction kind").selectOption("asset_ltv_pct");
@@ -122,7 +122,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await dlg.getByLabel("Client", { exact: true }).fill("Fictional Insurance Company");
   check((await dlg.getByLabel("Authority").inputValue()) === "approval" && /Workflow \(v1.2\)/.test(await dlg.getByTestId("investor").innerText()), "separate account: the client approves each deal by default; recorded only");
   await step("capital");
-  check(/ALLOCATION/i.test(await dlg.getByTestId("capital").innerText()) && !(await dlg.getByLabel("Sponsor co-invests").isChecked()), "separate account: an allocation, and no sponsor co-investment unless switched on");
+  check(/ALLOCATION/i.test(await dlg.getByTestId("capital").innerText()) && !(await dlg.getByLabel("Operator co-invests").isChecked()), "separate account: an allocation, and no sponsor co-investment unless switched on");
   await step("returns");
   check((await dlg.getByTestId("promote-tiers").count()) === 1 && !/catch-up/i.test(await dlg.getByTestId("waterfall").innerText()), "separate account: no catch-up");
   await dlg.getByTestId("sma-terms").getByRole("spinbutton").first().fill("15");

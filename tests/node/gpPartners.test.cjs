@@ -52,7 +52,7 @@ const gEq = party(p2.id).assets.find((x) => x.id === granite.id);
 ok(party(p2.id).assets.filter((x) => x.equity > 0).length === 1 && gEq.equity > 0 && close(party(p2.id).promote, ga.promote * 0.7 * 0.4), "deal-level partner: its shares on Granite Ave only");
 ok(close(F.equity + party(p1.id).equity + party(p2.id).equity, px.gp.equity) && close(F.promote + party(p1.id).promote + party(p2.id).promote, px.gp.promote), "the GP parties add up to the GP side (equity and promote)");
 const fe = FE.firmEconomics([f]).totals;
-ok(close(fe.equity, F.equity) && close(fe.promote, F.promote + px.sponsor.promote) && close(fe.promote + party(p1.id).promote + party(p2.id).promote, f.promote.total), "Firm Economics: the firm's GP share + the sponsor side; with the partners, all of the promote");
+ok(close(fe.equity, F.equity) && close(fe.promote, F.promote + px.sponsor.promote) && close(fe.promote + party(p1.id).promote + party(p2.id).promote, f.promote.total), "Total Economics: the firm's GP share + the sponsor side; with the partners, all of the promote");
 
 // An amendment applies from its effective date; earlier periods keep the old terms.
 const amended = GP.saveAgreement(gp, { partnerId: p1.id, portfolio: fn, capitalPct: 40, gpSideSharePct: 25, effective: "2030-03-01" }).gp;
@@ -66,7 +66,7 @@ ok(G.partnerTermsAt({ terms: [{ effective: "2026-06-01", dealId: null, capitalPc
 // Committed capital by partner, with this firm's row (adds up to all GP capital).
 const S = GP.partnerSummary([f], { [fn]: terms }, gp, { todayISO: T });
 const row = (n) => S.rows.find((x) => x.name === n);
-ok(S.rows[0].firm && S.rows[0].name === "This firm (sponsor)" && close(S.totals.committed, 5e6) && close(S.totals.committed, S.rows.reduce((s, x) => s + x.committed, 0)), "committed capital adds up to the $5.00M GP commitment, this firm's row first");
+ok(S.rows[0].firm && S.rows[0].name === "This firm (operator)" && close(S.totals.committed, 5e6) && close(S.totals.committed, S.rows.reduce((s, x) => s + x.committed, 0)), "committed capital adds up to the $5.00M GP commitment, this firm's row first");
 ok(close(row("Fictional Capital Partners LP").committed, 2e6) && close(row("Sample Family Office LLC").committed, 0.5 * (F.assets.find((x) => x.id === granite.id).equity + gEq.equity + party(p1.id).assets.find((x) => x.id === granite.id).equity)), "fund-wide: 40% of the GP commitment; one deal: 50% of that deal's GP equity");
 ok(S.rows.every((x) => close(x.unfunded, Math.max(0, x.committed - x.invested)) || x.portfolios.length > 1) && close(S.totals.promote, f.promote.total) && row("Fictional Capital Partners LP").agreements.checked === 1, "invested, unfunded, promote (all of it, with the sponsor side on the firm's row), agreements");
 ok(S.rows.every((x) => x.share == null || x.share <= 100) && close(S.rows.reduce((s, x) => s + (x.share ?? 0), 0), 100, 1e-6), "shares of all GP capital add to 100%");

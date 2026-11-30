@@ -108,7 +108,7 @@ export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, o
 
       {tab === "condition" && scope === "asset" && <TiSpend deal={deal} deals={deals.some((d) => d.id === deal.id) ? deals : [deal, ...deals]} canEdit={canEdit} onUpdate={onUpdate} />}
       {planMsg && <p role="status" className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs text-blue-900" data-testid="pm-plan-msg">{planMsg}</p>}
-      {tab === "insurance" && <h3 className="border-b border-gray-200 pb-1 text-base font-bold" data-testid="ins-property-heading">Property insurance <span className="text-xs font-normal text-gray-500">· the sponsor&apos;s policies on the asset, and its claims</span></h3>}
+      {tab === "insurance" && <h3 className="border-b border-gray-200 pb-1 text-base font-bold" data-testid="ins-property-heading">Property insurance <span className="text-xs font-normal text-gray-500">· the operator&apos;s policies on the asset, and its claims</span></h3>}
       {T.sections.map((s) => {
         const rows = list.flatMap((d) => rowsOf(d.inputs, s.key).map((r) => ({ d, r })));
         return (

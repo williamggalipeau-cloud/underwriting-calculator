@@ -31,7 +31,7 @@ function Bars({ options }) {
   const vals = options.map((o) => o.forwardIrr).filter(isFinite);
   const max = Math.max(1, ...vals.map(Math.abs));
   return (
-    <div className="flex items-end gap-2 overflow-x-auto" style={{ height: 110 }}>
+    <div className="flex items-end gap-2 overflow-x-auto pb-3 pt-1" style={{ minHeight: 132 }} data-testid="sh-bars">{/* 1.2.2 (user, 11/30): the labels were cut off: the box was exactly as tall as its tallest bar, less the scroll bar */}
       {options.map((o) => (
         <div key={o.key} className="flex min-w-[2.5rem] flex-col items-center justify-end gap-1">
           <span className="text-xs tabular-nums text-gray-500">{isFinite(o.forwardIrr) ? o.forwardIrr.toFixed(0) : "n/m"}</span>

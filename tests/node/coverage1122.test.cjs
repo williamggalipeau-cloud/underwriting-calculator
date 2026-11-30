@@ -142,6 +142,8 @@ const DATA = [
   ["stress", "assets to stress", deals.length > 0],
   ["benchmark", "benchmark series", ["index", "vintage", "monthly"].every((k) => n(benchmarks?.[k]) > 0)],
   ["gpecon", "fee terms", Number(terms.mgmtFeePct) > 0],
+  // 1.2.2: the Closing Calendar's deals in process, each with the added milestone dates.
+  ["calendar", "a sample purchase in process with every milestone dated", (() => { const CC = j(R + "/lib/closingCalendar.js"); const rows = CC.calendarDeals({ pipeline, deals, today: T }); return rows.some((r) => r.kind === "purchase" && r.milestones.every((m) => m.date)); })()],
   ["sponsorecon", "fee terms", Number(terms.mgmtFeePct) > 0],
   ["firmecon", "fee terms", Number(terms.mgmtFeePct) > 0],
   ["gppartners", "GP partner agreements", manifest.gpAgreements.length > 0],
