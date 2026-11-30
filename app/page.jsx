@@ -2335,7 +2335,7 @@ export default function Home() {
       )}
       {/* The toolbar row is gone (11/24): New / Edit asset and fund are in the
           Dashboard's Setup & Maintenance; save status is in the
-          header; backup, restore and sample data are under ⋯ More. This row
+          header; backup, restore and sample data are on the Setup page (1.2.4; under ⋯ More before). This row
           shows only notices. */}
         <input
           ref={importRef}

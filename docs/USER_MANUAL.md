@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.3** (2026-11-30). The version shows next to the Baywise
+Version: **1.2.4** (2026-11-30). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -100,8 +100,8 @@ sign in.
 
 **First time: create an account**
 1. Click **☁ Sign in** on the yellow View only banner, above the tabs.
-   (Once you're signed in, the Database panel opens from **⋯** at the right
-   of the header → **Database and people…**.)
+   (Once you're signed in, an administrator opens the Database panel from
+   **⚙ Setup → Firm data and people → Database and people…**.)
 2. Click **Create an account**.
 3. Enter your email and a password (at least 8 characters), type the
    password again, and click **Create account**.
@@ -133,15 +133,17 @@ browsers and devices need their own sign-in.
 
 Reset links work once and expire after about an hour.
 
-**Changing your password.** While signed in, open **⋯ → Database and
-people…** and click **Change password** next to "Signed in as …".
+**Changing your password.** Sign out, then on the sign-in form click
+**Forgot password?** and follow the emailed link (above). An administrator
+can also open **⚙ Setup → Firm data and people → Database and people…** and
+click **Change password** next to "Signed in as …".
 
 **After you sign in** the firm's data opens straight away: there is
 nothing to choose (phase Q, 11/22).
-- If an owner added you, or invited your email, you get access the first
-  time you sign in.
+- If an administrator added you, or invited your email, you get access the
+  first time you sign in.
 - If you have no access yet, the app says so. Nothing is created for you;
-  ask an owner to add you.
+  ask an administrator to add you.
 - Anything an older version of the app left in this browser is cleared, not
   imported.
 
@@ -157,17 +159,18 @@ Editing needs your firm's data to be open. While it is opening, the app
 stays View only for a moment ("Opening your firm's data…"). Nobody can
 delete a firm from the app.
 
-**Signing out.** Open **⋯ → Database and people…** and click **Sign out**
-next to "Signed in as …". Any unsaved changes are saved first (if they
+**Signing out.** Click **Sign out**: on a computer it is beside the saved
+time, under the top bar; on a phone it is the last line of the ☰ menu
+(1.2.4; it used to be inside the Database panel). Any unsaved changes are saved first (if they
 can't be saved, the app asks before signing out), then the page reloads
 with the sample data in View only. Your firm's data stays in the database
 and opens again when you sign in. Sign out on shared or
 public computers.
 
-**Getting access to a firm's data.** Ask an owner to add your email under
-**⋯ → Database and people… → People with access**. You don't need an
+**Getting access to a firm's data.** Ask an administrator to add your email under
+**⚙ Setup → Firm data and people → Database and people… → People with access**. You don't need an
 account first: the invite waits, and the firm's data opens the first time
-you sign in with that email (once the email is confirmed). Create your account with the exact email the owner
+you sign in with that email (once the email is confirmed). Create your account with the exact email the administrator
 entered.
 
 **How your data is protected**
@@ -193,8 +196,8 @@ entered.
 | No confirmation or reset email | Check spam and wait a minute. The email sender allows only a few emails per hour, so don't request many in a row. |
 | The reset link says it is invalid or expired | It was already used or is over an hour old. Request a new one. |
 | A link opens a page that isn't the app | The project's sign-in address isn't set. An admin fixes it (§12.2 step 2). |
-| Signed in, but still View only | You are a viewer. Ask an owner for editor access. |
-| Signed in, but "You don't have access to the firm's data yet" | The owner may have used a different email. Ask them to check **People with access** (⋯ → Database and people…), then reload the page. |
+| Signed in, but still View only | You are a viewer. Ask an administrator for editor access. |
+| Signed in, but "You don't have access to the firm's data yet" | The administrator may have used a different email. Ask them to check **People with access** (⚙ Setup → Firm data and people → Database and people…), then reload the page. |
 | Signed in on one computer but not another | Each browser needs its own sign-in. |
 
 For administrators: sign-in settings, the database setup and optional
@@ -227,8 +230,8 @@ automatically.
   button. After a save it shows "✓ Saved" for a few seconds, then hides.
   If the save fails it shows "Couldn't save: …" with the same button. The
   automatic save still runs in the background as a safety net. The header
-  save label is gone; **Database and people…** is under **⋯** at the right
-  of the header.
+  save label is gone; **Database and people…** is on the **⚙ Setup** page,
+  for administrators (1.2.4; it was under ⋯ at the right of the header).
 - **Leaving with unsaved changes:** moving to another tab, Home, or another
   portfolio in **Select Portfolio** asks first (see the three buttons below). If the save doesn't go through it
   asks whether to leave anyway. Closing the browser tab also asks.
@@ -249,18 +252,18 @@ automatically.
   Until 1.1.36 this did not work: every reload opened on the first sample
   asset, because the default was written over the remembered asset before
   the firm was read. A reload now reopens the asset you were last on.
-- **Sharing:** owners add people under **⋯ → Database and people… → People with access**
-  as owner, editor or viewer. People who haven't signed in yet get access on
+- **Sharing:** administrators add people under **⚙ Setup → Firm data and people → Database and people… → People with access**
+  as administrator, editor or viewer. (**Administrator** is the word on screen since 1.2.4; it was "owner", and the database still stores the role as `owner`.) People who haven't signed in yet get access on
   their first sign-in with that email.
 - **Verified change log:** the database records every changed field with
   the signed-in email and the server's time, and no one can edit or delete
   those entries.
 
-**Backups (optional, by hand; both under ⋯ at the right of the header):**
+**Backups (optional, by hand; administrators only, on the ⚙ Setup page under Firm data and people, since 1.2.4):**
 - **Download backup** saves a `.json` copy of all the firm's data (deals,
   funds, capital activity, valuations, comps, the pipeline, curve and change
   log) for you to keep. You never need it to save: every change is saved automatically.
-- **⚠ Restore from backup (replaces all data)** (owners only) replaces **all** of the firm's data,
+- **Restore from backup…** (in red, with its warning) replaces **all** of the firm's data,
   for everyone, with a backup file. A backup of the current data downloads
   first; anything not in the file is removed from the app; every record it
   changes is saved and logged as usual. Only for recovering from a mistake.
@@ -293,22 +296,24 @@ One-time setup (full detail, table layout and admin queries in §12):
 
 **The top bar (1.2.0, the design release).** One dark bar is at the top of
 every screen and stays there as you scroll: **Baywise** with the version,
-**Home**, the seven areas (below), then **⚙ Setup & Maintenance**, **User
-manual**, **Change log** and **⋯**. On a phone the bar shows only Baywise and
+**Home**, the seven areas (below), then **⚙ Setup**, **User
+manual** and **Change log**. (The **⋯** button that ended the bar was removed in 1.2.4: you found it confusing.) On a phone the bar shows only Baywise and
 **☰**; tapping ☰ opens the same list as a full-height menu, each area opening
 to its tabs, and the menu closes once you pick a tab.
 
 Under the bar is one row with the **Select Portfolio** picker (one
 portfolio, or **All portfolios**) and, beside it, when your work was last
-saved ("Saved 2:14 PM"). It is the only portfolio picker for the app.
+saved ("Saved 2:14 PM") and, when you are signed in, **Sign out**. It is the only portfolio picker for the app.
 **Unsaved changes** and the **Save changes** button show in the dark bar
 itself, so they are always in view and never cover a button (before 1.2.0
 they floated over the bottom right of the page). Signed out, or with viewer
 access, one blue line under the picker says **View only** and, signed out,
 carries **Sign in**.
 
-**⋯** holds **Database and people…** (when signed in), **Download backup**
-and, for owners, **⚠ Restore from backup (replaces all data)**. **User
+**Database and people…**, **Download backup** and **Restore from backup…**
+are on the **⚙ Setup** page under **Firm data and people**, which only
+administrators see (1.2.4; before that they were behind ⋯ and the backup
+was open to everyone). **User
 manual** opens this manual inside the app (before 1.2.0 it opened a file on
 GitHub): pick a section at the left, or type in **Search the manual** to list
 the sections that contain a word. The live NY Fed SOFR and forward-curve
@@ -365,7 +370,7 @@ You switch assets with the **Asset** dropdown (below), not with tabs. An
 asset can't be deleted from the panel (to take one out of a portfolio, use
 Remove on the Portfolio Return tab, which keeps the deal).
 
-**Setup & Maintenance** is the white **⚙ Setup** button at the right of the top bar (a small gear with no word in 1.2.0; bigger and labelled in 1.2.1, because you could not find it; at
+**Since 1.2.4 Setup opens as a page of its own**, with three sections (§7.73): Assets and portfolios; Uploads and records; and, for administrators only, Firm data and people. What follows describes the same buttons as they were laid out in a row before that. **Setup & Maintenance** is the white **⚙ Setup** button at the right of the top bar (a small gear with no word in 1.2.0; bigger and labelled in 1.2.1, because you could not find it; at
 the bottom of the phone menu). It is apart from the seven areas because it is
 used now and then, not at a step in an asset's life. Its row
 holds **New asset**, **New Portfolio Setup**, **Edit asset…** and **Edit
@@ -399,6 +404,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.2.** **Closing Calendar** (Acquisitions, right after Pipeline) shows every dated milestone of the deals in process: purchases from LOI onward and sales from listing through closing. Three views: **Month**, **List** and **By deal**; a phone opens on List, a computer on Month. The day due diligence ends and the day the deposit goes hard are red ("money at risk from this date"). Nothing is typed on the calendar: a purchase's dates are in Pipeline (the **Contract dates** box on the deal's row, 17 dates plus the closing date) and a sale's are in Assets for Sale (Listed for sale, Call for offers, and the dates under **Under contract**). A blank date is left off. **Home** has a new section, **Deals in process**, under Actions Needed: each purchase and sale with its stage, price, next milestone and expected close; a row opens the deal. The **Chat** box (still a placeholder until Chat itself is built) is at the top of every tab, not only Home. In **Finance** the tabs are GP Economics · GP Partners · Operator Economics · Total Economics, and the app says **operator** wherever it said sponsor. On **Offers**, each offer shows the **IRR and multiple if it closes**, with a line under each asset's offers summing up the best one against the underwriting, and the buyer's **offer document** has its own column (§7.43, §7.55, §7.71).
 
 **New in 1.2.3.** The **Underwriter** has two modes, **Quick** and **Detailed**. Quick is the screen as it was: one Year 1 NOI and a growth rate. Detailed builds the NOI from the property itself, in five sub-tabs: **Summary** (the Year 1 NOI built up line by line, beside the seller's figure, and each year of the hold), **Property** (size, units, occupancy, the building, and what the price works out to per square foot and as a cap rate), **Rent roll** (each unit: tenant, square feet, rent, dates, bumps, lease type; and what expires in each year), **Leasing** (market rent and growth, and what happens when a lease expires, renewal against new tenant) and **Expenses** (each expense, what is billed back to tenants, and property taxes reassessed on your price). Everything below the card (cash flow, returns, the loan) follows the built-up NOI. Capital, debt structure, exit and sensitivities in the same detail are the next release. In **Pipeline** each deal has a **Details** link beside its name for the property's description (square feet, units, occupancy, year built, clear height, doors, land, parking); the Underwriter reads it from there, so it is typed once (§7.72).
+
+**New in 1.2.4.** The Underwriter's **Detailed** mode has three more sub-tabs. **Capital**: the capital projects, each with its year, its budget and whether the loan or equity pays for it, and a capital reserve per square foot. **Debt**: a floating or a fixed rate, years of interest-only before the amortization, an origination fee, and the loan sized to the smallest of three tests (loan to value, a minimum debt service coverage, a minimum debt yield), with the test that sets the loan marked. **Exit**: the hold, the exit cap rate applied to the NOI of the year after the sale (or the final year, your choice), the sale price, and two break-evens (the occupancy that covers expenses and debt service, and the exit cap at which the IRR is your target). Under the card, in both Quick and Detailed, the grid of NOI growth against exit cap is replaced by **Returns by exit cap rate**: one row for each cap rate from 4.0% to 7.0% in steps of 0.5, with the deal's own exit cap highlighted as the **Base case**. When a detailed deal closes, its rent roll becomes the asset's **Rent Roll**. **Setup** is now a page of its own with three sections, the last (**Firm data and people**) for administrators only; the **⋯** button is gone; **Sign out** is beside the saved time; and the "owner" role reads **Administrator**. §7.72 (part 2) and §7.73.
 
 **Comps** (11/24; named Research until later on 11/24) holds two sections: the asset's **Acquisition Comps** (the Sales Comps tool, moved here from Asset
 Management) and its **Third-Party** research
@@ -509,9 +516,9 @@ field.
 illustrative light-industrial assets (§7.13). Sample material loads by
 itself: when a release adds some, it is added the next time an owner opens
 Baywise, with no clicks (§7.13). The **Sample data (test) ▾** menu is for
-loading or clearing it by hand. It is at the right of the **Setup &
-Maintenance** row (the last button on the Functions bar; under ⋯ until
-1.1.11) and is shown to owners only (signed out it shows too, but every
+loading or clearing it by hand. It is on the **⚙ Setup** page, in **Firm data and people** (1.2.4; at the
+right of the Setup & Maintenance row before that, and under ⋯ until
+1.1.11) and is shown to administrators only (signed out it shows too, but every
 action is blocked). Each action has a warning and a
 confirm, because it changes the firm's data for everyone and is logged in
 the change log. There are 14:
@@ -683,6 +690,12 @@ session record on 11/27.
   request was opened and its test runs read with the `gh` command line, a
   built-in tool. The live database was not read or changed, and the release
   has no database script.
+- **1.2.4** — no agent, skill or new connector. The session record shows
+  one connector call, a cloud-session tool already in the table:
+  `subscribe_pr_activity` (watching this release's pull request). The pull
+  request was opened and its test runs read with the `gh` command line, a
+  built-in tool. The live database was not read or changed, and the release
+  has no database script.
 - **general-purpose (1.1.36)** — three helper agents each corrected a set of
   browser test suites that had depended on the old save mode (eleven suites
   in all). They edited test files only, weakened no check, and reported one
@@ -806,7 +819,8 @@ underwriting-calculator/
 │   ├── Home.jsx              Home page (the firm figures, Actions Needed, Upcoming Events, Asset Watch List) and the Setup & Maintenance row
 │   ├── CardSwitch.jsx        Cards | Table on a phone list (1.2.1)
 │   ├── ClosingCalendar.jsx   Closing Calendar tab: Month, List, By deal (1.2.2)
-│   ├── UnderwriterDetail.jsx Underwriter: Quick | Detailed, and Detailed's five sub-tabs (1.2.3)
+│   ├── UnderwriterDetail.jsx Underwriter: Quick | Detailed, and Detailed's sub-tabs (five in 1.2.3; Capital, Debt and Exit in 1.2.4)
+│   ├── SetupPage.jsx         Setup as its own page: assets and portfolios, uploads and records, firm data and people (administrators) (1.2.4)
 │   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
 │   ├── MoneyInput.jsx        The one box for a dollar amount: commas as you type (1.2.0)
 │   ├── CloudPanel.jsx        Database panel (sign in, password, Save now, people with access)
@@ -966,6 +980,8 @@ underwriting-calculator/
 │   ├── underwriterDetail.js  The detailed Underwriter: the NOI built from leases and expenses (1.2.3)
 │   ├── noiOverride.js        The NOI of a year when it is entered directly; read by both models (1.2.3)
 │   ├── sampleUnderwriterDetail.js  Sample property details and one sample detailed underwriting (1.2.3)
+│   ├── underwriterHandover.js  At closing: a detailed underwriting's rent roll as the asset's units (1.2.4)
+│   ├── roles.js              The on-screen names of the roles (owner reads Administrator) (1.2.4)
 │   ├── closingCalendar.js    The closing calendar: milestones of a purchase and a sale, deals in process, month grid (1.2.2)
 │   ├── sellHold.js           Sell / hold / refinance analysis and portfolio scenarios
 │   ├── dispositionCandidates.js Assets whose planned exit is within 12 months or has passed
@@ -3540,14 +3556,15 @@ loaded; the only thing it saves is which actions were marked done.
   The area of the tab you're on opens by itself when a link on Home
   takes you to one of its tabs. On a phone all of this is in the ☰ menu.
 - **Setup & Maintenance**, the gear at the right of the bar (1.2.0; an area
-  of its own since 1.1.1): opening it
-  shows a row with New asset, New Portfolio Setup, Edit asset…, Edit Portfolio…, Upload
-  rent roll, Upload Yardi actuals, Import marks, Record capital activity and
-  New report. Choosing it again closes it; the page below stays on the tab
-  you were on.
-- Download backup and Restore from backup are under **⋯** at the right of
-  the bar. The owner-only **Sample data (test)** menu is at the right of
-  the Setup & Maintenance row (since 1.1.11).
+  of its own since 1.1.1). **Since 1.2.4 it is a page of its own** (§7.73):
+  New asset, New Portfolio Setup, Edit asset…, Edit Portfolio… in one
+  section; Upload rent roll, Upload Yardi actuals, Import marks, Record
+  capital activity and New report in a second. Until 1.2.3 it opened a row
+  above the tab you were on, which stayed showing underneath.
+- Database and people, Download backup, Restore from backup and the
+  **Sample data (test)** menu are the page's third section, **Firm data and
+  people**, shown to administrators only (1.2.4; the first three were under
+  **⋯** at the right of the bar).
 
 **Home in 1.2.0 (the design release).** Under the title the line reads
 **Executive Dashboard** (your wording, 11/30), with the portfolio's name
@@ -5407,11 +5424,66 @@ saved) and `tests/node/sampleTieOut.test.cjs`.
 
 **Property.** Total square feet, number of units, unit size and occupancy today are **counted from the rent roll** once there is one, so they cannot disagree with it; before that they are the pipeline deal's. Average remaining lease term is weighted by rent, as of today. Building and site facts are the pipeline deal's (§7.35); for a deal that is not in the pipeline they are kept with the underwriting. **What the price means:** price ÷ square feet; the model's Year 1 NOI (after the management fee) ÷ price, beside the seller's NOI ÷ price; price ÷ units.
 
-**Not in this part (the next release):** capital projects by year and reserves, the debt structure and sizing tests, the exit on forward NOI, detailed sensitivities and break-evens; and handing the rent roll to the asset's Rent Roll tab when the deal closes (today the closed asset keeps the built-up NOI by year, so its returns are unchanged, but not the unit-by-unit rent roll).
+**Built in 1.2.4 (part 2, below):** capital projects by year and reserves, the debt structure and sizing tests, the exit on forward NOI, detailed sensitivities and break-evens; and handing the rent roll to the asset's Rent Roll tab when the deal closes (today the closed asset keeps the built-up NOI by year, so its returns are unchanged, but not the unit-by-unit rent roll).
 
 **Sample data (version 22).** Every sample pipeline deal has its property details. One, **Example Canyon Flex** (at LOI), has a detailed underwriting: five bays cut from its 36,000 square feet (the last vacant), rents that add up to the NOI the pipeline holds for it, lease dates running from its closing date, three expenses per square foot and a tax reassessment at 1.10%. Its NOI is worked out by the Underwriter's own function. The automatic load adds both, only where they are missing.
 
 **Checked in** `tests/node/underwriter123.test.cjs` (57 checks, each figure against arithmetic done by hand: a re-let lease's rent, free rent, tenant improvements and commission; recoveries by lease type and under a cap; the reassessment; general vacancy; the Underwriter's model and the asset model agreeing in every year), `tests/e2e/underwriter123.e2e.cjs` (the five sub-tabs on a computer and a phone, an edit to a rent moving the NOI, Quick and back, the pipeline deal's details edited from both places, and what is saved) and `tests/e2e/sampleSync.e2e.cjs` (the sample data as saved).
+
+### 7.72 (part 2) The detailed Underwriter: capital, debt and exit (`lib/underwriterDetail.js` `detailTerms`, `lib/quickUnderwrite.js`, `lib/underwriterHandover.js`, version 1.2.4)
+
+Three more sub-tabs on the Detailed card. They change the model only in Detailed; in Quick every figure is as it was, and a deal detailed in 1.2.3 gives the figures it gave until one of the three is filled in.
+
+**Capital.**
+- **Projects.** Each has a name, a type, the **year** it is done, a **budget**, and who pays: the **loan** or **equity**. The capital budget the model uses is the list's total (the single Capex box under the card gives way to a note while there is a list). With no list the single Capex figure is used, as before.
+- **Paid by the loan:** the project's budget is held back inside the loan at closing and drawn evenly over the twelve months of its year. Interest runs on each draw from the middle of its month, so a project drawn through a year carries interest on half its budget that year and on all of it afterwards. The loan balance grows by each draw.
+- **Paid by equity:** counted in the equity at closing. **Equity at closing = price + closing costs + origination fee + rate cap + the whole capital plan − the loan.** (The whole plan is counted at closing whether a project is in year 1 or later; this is the conservative reading and it is what the asset model does.)
+- **Capital reserve** = dollars per square foot × the rent roll's square feet, taken from cash flow **below NOI** every year. It does not lower NOI, so it does not lower the sale price.
+- **Leasing costs** shown on the tab are the Leasing sub-tab's (tenant improvements and commissions), charged in the year each lease starts (part 1).
+- The list is written on the deal in the asset model's own shape, so the **Asset Business Plan's capital plan** carries the same projects once the deal is an asset (§7.60).
+
+**Debt.**
+- **Rate type.** *Floating*: SOFR from the curve, limited by the rate cap, plus the spread (as Quick). *Fixed*: the rate you type, every year; no rate cap is bought, so the cap's cost drops out of the equity and the cash flow.
+- **Interest-only** for the years you type, then the **amortization**: each year's payment is worked out on the balance over the amortization period that remains, at that year's rate. Amortization 0 means interest-only for the whole hold.
+- **Origination fee** = percent × the loan, paid at closing (in the equity).
+- **Sizing tests.** The loan is the **smallest** of:
+  - *Loan to value:* price × the limit.
+  - *Debt service coverage:* Year 1 NOI ÷ (the loan constant × the minimum coverage). The loan constant is the year 1 rate when the loan has an interest-only period or no amortization, else the amortizing payment per dollar of loan.
+  - *Debt yield:* Year 1 NOI ÷ the minimum debt yield.
+  The NOI is after the property management fee. A test left blank is not applied. The test that sets the loan is marked **Sets the loan**; the figure at the right of each test is this loan's own in year 1.
+- The rate cap, the loan term and its extensions stay with the Underwriter's loan settings under the card.
+
+**Exit.**
+- **Sale price = the exit NOI ÷ the exit cap rate.** The exit NOI is, by your choice, the NOI of **the year after the sale** (the buyer's first year; the build-up runs one year past the hold to give it) or of **the final year of the hold** (as Quick). A new detailed underwriting starts on the year after; one made in 1.2.3 stays on the final year until you change it. NOI here is after the property management fee.
+- **Break-even occupancy, year 1** = (operating expenses + management fee + debt service) ÷ potential income, where potential income is every square foot paying: rent in place, recoveries, and vacant space at market rent.
+- **Exit cap where the IRR is your target** (10% unless you type another): found by running the model at cap rates between 0.5% and 30% until the IRR equals the target. A higher exit cap than this and the deal misses the target. "No exit cap gives that return" when none in that range does.
+
+**Returns by exit cap rate** (under the card, in Quick and Detailed; you asked on 11/30 for "the performance impact that different cap rates have", "from 4 to 7%", with the base case clearly highlighted). One row for each exit cap from 4.0% to 7.0% in steps of 0.5: IRR, equity multiple, sale price and profit, each from the whole model run at that cap with everything else unchanged. The deal's own exit cap is the highlighted **Base case** row; if it is not one of the steps (6.75%, say) it gets its own row, in order. It replaces the grid of NOI growth against exit cap, whose growth rows you found hard to follow.
+
+**The asset model agrees.** `toMainInputs` writes the same terms in the asset model's own fields (the project list and its loan-funded part, the reserve, the fixed rate, the interest-only period, the origination fee, the sizing tests and the forward exit), and the tests compare the two models year by year: loan, equity, debt service, loan balance, draws, sale price and IRR. The asset's **Cash Flow** tab and **Asset Summary** show the reserve on its own line, **Capital reserve**.
+
+**At closing: the rent roll becomes the asset's (`lib/underwriterHandover.js`).** When a pipeline deal with a detailed underwriting is converted to an asset, each unit of the underwriting's rent roll is written as a unit of the asset: tenant, square feet, rent, lease start and end, months remaining from the closing date, rent bumps and lease type, with the Leasing sub-tab's rollover assumptions (renewal probability, downtime, free rent, tenant improvements, commissions, new lease term). A unit with no tenant is vacant at the market rent. The asset's **Rent Roll**, **Leases** and the other unit tabs then start from what was underwritten. **The asset's returns do not move:** its NOI stays the year-by-year build-up it was underwritten on. It is done once, and never over units the asset already has.
+
+**Decided while building, for you to overrule:** equity for the whole capital plan is counted at closing (not in each project's year); the loan holds back capital projects only (a holdback for leasing costs comes with the loans release, where the loan documents state the holdbacks); the reserve is a flat amount each year.
+
+**Sample data (version 23).** Example Canyon Flex's detailed underwriting gets a capital plan cut from its square feet (a roof, paving and the vacant bay's office paid by the loan; lighting paid by equity), a $0.15 reserve, a 1.00% origination fee, sizing tests of 1.25x coverage and an 8% debt yield, and the exit on the year after the sale. It loads by itself.
+
+**Checked in** `tests/node/underwriter124.test.cjs` (48 checks by hand arithmetic: the draws and their interest, the fixed rate, the amortizing payment and balance, each sizing test, the forward exit, the table, the break-evens, the hand-over) and `tests/e2e/underwriter124.e2e.cjs` (the three sub-tabs, the table and its Base case row on a computer and a phone, what is saved, and the asset model against it).
+
+### 7.73 Setup as a page, and the firm's data for administrators (`components/SetupPage.jsx`, `lib/roles.js`, version 1.2.4)
+
+You found on 11/30 that the Setup button "just displays the change log": it opened a row of buttons above whatever tab was showing, and that tab stayed underneath. You also found the **⋯** button at the end of the bar confusing, and said its three functions are for site administrators only.
+
+- **Setup is a page.** The white **⚙ Setup** button (the last area of the ☰ menu on a phone) opens it in place of the tab you were on. Three sections:
+  1. **Assets and portfolios:** New asset, New Portfolio Setup, Edit asset…, Edit portfolio….
+  2. **Uploads and records:** Upload rent roll, Upload Yardi actuals, Import valuations, Record capital activity, New report. Each opens the tab where it is done.
+  3. **Firm data and people** (marked *Administrators only*): **Database and people…** (who can open your firm's data), **Download backup**, **Restore from backup…** (in red, with its warning: it replaces all of your firm's data for everyone, and a backup of the current data downloads first), and the **Sample data (test)** menu.
+- **Administrators only.** The third section, and every button in it, is shown only to a person whose role is administrator. An editor or a viewer sees two sections and a line saying the firm's administrators look after the rest. Before 1.2.4, Download backup was open to every signed-in person and Database and people to everyone signed in.
+- **The ⋯ button is gone.**
+- **Sign out** has its own button for everyone: beside the saved time under the bar on a computer, the last line of the ☰ menu on a phone. It saves your changes first, as before.
+- **Administrator** is the on-screen name of the role that was shown as "owner" (in the database panel, when adding a person, and in messages). The database still stores the role as `owner`; nothing in your firm's data changed and there is no database script.
+
+**Checked in** `tests/e2e/setup124.e2e.cjs` (an administrator, an editor, a viewer and a phone: the sections each sees, the buttons working from the page, the backup downloading, the role's name, Sign out in reach, the page fitting a phone).
 
 ## 8. Worked example: the default deal
 
@@ -6777,7 +6849,8 @@ Every future release is checked against these:
 | **1.2.0** | **The design release, part 1: the frame** (from the mockup you marked up on 11/30). One dark bar at the top; the areas in the order of an asset's life, with Asset Management in three groups and Market Data in Acquisitions; Home as the Executive Dashboard, with the firm figures and a Chat placeholder; "Choose a portfolio" on one-portfolio screens; commas in dollar amounts; an empty new asset; the manual inside the app; one type scale and palette. No calculation, database or sample data change. Part 2 (1.2.1) is the phone pass: sub-tabs, cards and tables | Live (11/30, PR #144) |
 | **1.2.1** | **The design release, part 2: the phone pass** (mockup pictures E and F, which you approved on 11/30). Portfolio Return and the Asset Business Plan in four sub-tabs each; every screen fits a phone; a wide table says how many columns are off the screen; Asset Summary, Pipeline, Offers and the Document Library as cards on a phone. Your requests of the night of 11/30: a bigger **⚙ Setup** button; Annual Distributions and Projected fee revenue removed from Asset Return. | Live (11/30, PR #145) |
 | **1.2.2** | **The closing calendar, Home's deals in process and the Finance tabs** (from the mockup you approved on 11/30: "yes to all"). A **Closing Calendar** tab in Acquisitions for purchases and sales, with eleven new milestone dates on a purchase and three on a sale; **Deals in process** on Home; the **Chat** box at the top of every tab; Finance as GP Economics · GP Partners · **Operator Economics** (fee revenue only, each fee then the total, by portfolio and across all portfolios) · **Total Economics**; "operator" wherever the app said sponsor; and, asked for that night, each offer's **IRR and multiple if it closes** with a summary against the underwriting, the offer document in its own column, and Sell/Hold's charts no longer cut off. Sample data version 21. No database change. | Live (11/30, PR #146) |
-| **1.2.3** | **The detailed Underwriter, part 1: the NOI** (from the mockup you approved on 11/30: "mock up looks good"). The Underwriter has Quick and Detailed. Detailed builds the NOI from the property: a rent roll, market leasing assumptions (renewal against new tenant), expenses line by line, recoveries (NNN, modified gross, gross, with an optional cap) and property taxes reassessed on your price, in five sub-tabs with a Summary against the seller's NOI. Pipeline has a Details link on each deal for the property's description, which the Underwriter reads. Sample data version 22. No database change. | In review |
+| **1.2.3** | **The detailed Underwriter, part 1: the NOI** (from the mockup you approved on 11/30: "mock up looks good"). The Underwriter has Quick and Detailed. Detailed builds the NOI from the property: a rent roll, market leasing assumptions (renewal against new tenant), expenses line by line, recoveries (NNN, modified gross, gross, with an optional cap) and property taxes reassessed on your price, in five sub-tabs with a Summary against the seller's NOI. Pipeline has a Details link on each deal for the property's description, which the Underwriter reads. Sample data version 22. No database change. | Live |
+| **1.2.4** | **The detailed Underwriter, part 2 (capital, debt, exit), and Setup as its own page.** Detailed gets Capital (projects by year, paid by the loan or by equity, and a reserve), Debt (floating or fixed, interest-only then amortization, an origination fee, the loan sized to the smallest of three tests) and Exit (the sale on next year's NOI or the final year's, and two break-evens). One table of **Returns by exit cap rate** (4.0% to 7.0%, the base case highlighted) replaces the grid of growth against exit cap. At closing a detailed deal's rent roll becomes the asset's Rent Roll. **Setup** is a page with three sections; **Firm data and people** (Database and people, Download backup, Restore from backup, Sample data) is for administrators only; the ⋯ button is gone; Sign out has its own button; "owner" reads Administrator. Sample data version 23. No database change. | In review |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Planned |
@@ -6796,6 +6869,24 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.4
+
+The detailed Underwriter, part 2, from the mockup you approved on 11/30 (pictures E, F and G), and what you asked for that day about the exit cap table, the ⋯ button and Setup. No database change. Sample data version 23 (it loads by itself).
+
+- **Detailed has three more sub-tabs: Capital, Debt and Exit.**
+- **Capital:** each project with its year, its budget and who pays (the loan or equity), and a capital reserve per square foot. Loan-funded projects are held back in the loan and drawn through their year.
+- **Debt:** a floating or a fixed rate; years of interest-only, then the amortization; an origination fee; and the loan sized to the smallest of loan to value, a minimum debt service coverage and a minimum debt yield, with the test that sets the loan marked.
+- **Exit:** the exit cap on the NOI of the year after the sale (or the final year, your choice), the sale price, break-even occupancy, and the exit cap at which the IRR is your target.
+- **Returns by exit cap rate:** one row for each cap rate from 4.0% to 7.0% in steps of 0.5, with IRR, multiple, sale price and profit, and the deal's own exit cap highlighted as the Base case. It replaces the grid of NOI growth against exit cap, in Quick and Detailed.
+- **At closing, the rent roll carries over.** A detailed deal's rent roll becomes the asset's Rent Roll, lease by lease. The asset's returns stay on the years it was underwritten on.
+- **The asset model agrees:** the same loan, equity, debt service, sale price and IRR, and a Capital reserve line on Cash Flow and Asset Summary.
+- **Setup is its own page,** with three sections: Assets and portfolios; Uploads and records; Firm data and people.
+- **Firm data and people is for administrators only:** Database and people, Download backup, Restore from backup, and the sample data menu. Download backup used to be open to everyone signed in.
+- **The ⋯ button is gone,** and **Sign out** has its own button (beside the saved time; in the menu on a phone).
+- **"Owner" reads "Administrator"** on screen. Nothing in your firm's data changed.
+- **Decided while building, for you to overrule:** equity for the whole capital plan is counted at closing; the loan holds back capital projects only (a leasing holdback comes with loans); the reserve is flat each year.
+- **Next:** loans, IC memos, locking a sold asset, reports and Chat.
 
 ### What's in 1.2.3
 
