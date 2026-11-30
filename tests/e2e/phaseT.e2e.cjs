@@ -51,7 +51,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(groups.indexOf("Property Management") === groups.indexOf("Asset Management") + 1, "a Property Management group after Asset Management");
   await FX.openArea(p, "Insurance");
   const pm = p.getByRole("group", { name: "Property Management" });
-  check((await pm.getByRole("button").allInnerTexts()).join() === "Property Taxes,Insurance,Property Condition,Service Contracts", "four tabs");
+  check((await pm.getByRole("button").allInnerTexts()).join() === "Rent Delinquency,Property Taxes,Insurance,Property Condition,Service Contracts", "five tabs, Rent Delinquency first (1.1.37)");
 
   // ── Taxes ──
   await FX.openTab(p, "Property Taxes");
