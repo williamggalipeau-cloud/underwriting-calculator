@@ -21,8 +21,12 @@ ok(Object.keys(funds).length === 3, "the firm's funds are untouched");
 const open = [...fd, { id: "p1", inputs: { fundName: "" } }, { id: "p2", inputs: { fundName: "" } }, { id: "p3", inputs: { fundName: "" } }, { id: "draft", inputs: { fundName: "" } }];
 const pipeline = { deals: [{ dealId: "p1", targetFund: "Example JV II" }, { dealId: "p2", targetFund: "Model Fund I" }, { dealId: "p3", targetFund: "" }] };
 ok(W.scopeOpenDeals(open, "", resolve, pipeline).length === 7, "All funds: every open deal, including the pipeline");
-ok(W.scopeOpenDeals(open, "Example JV II", resolve, pipeline).map((d) => d.id).join() === "c,p1,draft", "a fund: its assets, pipeline deals screened for it, drafts not on the pipeline");
-ok(!W.scopeOpenDeals(open, "Model Fund I", resolve, pipeline).some((d) => d.id === "p3"), "a pipeline deal with no target fund shows under All funds only");
+ok(W.scopeOpenDeals(open, "Example JV II", resolve, pipeline).map((d) => d.id).join() === "c,p1,p3,draft", "a fund: its assets, pipeline deals underwritten in it or in no portfolio yet, drafts not on the pipeline");
+ok(W.scopeOpenDeals(open, "Model Fund I", resolve, pipeline).some((d) => d.id === "p3") && !W.scopeOpenDeals(open, "Model Fund I", resolve, pipeline).some((d) => d.id === "p1"), "1.1.35: an underwriting in no portfolio yet shows under every portfolio; one in another portfolio does not");
+{
+  const two = { deals: [{ underwritings: [{ fund: "Example JV II", dealId: "p1" }, { fund: "Model Fund I", dealId: "p2" }], dealId: "p2" }] };
+  ok(W.scopeOpenDeals(open, "Example JV II", resolve, two).some((d) => d.id === "p1") && !W.scopeOpenDeals(open, "Example JV II", resolve, two).some((d) => d.id === "p2"), "1.1.35: a deal underwritten in two portfolios shows each underwriting under its own");
+}
 ok(W.scopeLabel("", funds) === "Firm" && W.scopeLabel("Example JV II", funds) === "Example JV II (Joint Venture)" && W.scopeLabel("Model Fund I", funds) === "Model Fund I", "strip label");
 
 console.log(fail ? `${fail} FAILED` : "ALL PASS");

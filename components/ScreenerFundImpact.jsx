@@ -7,6 +7,7 @@ import { DEFAULT_FUND_TERMS } from "@/lib/fundTerms";
 import { fundOptionLabel } from "@/lib/fundTypes";
 import { IMPACT_ROWS, fundImpact } from "@/lib/fundImpact";
 import { stageLabel } from "@/lib/pipeline";
+import { underwritingsOf } from "@/lib/pipelineUnderwritings";
 
 import { usDate as usDateOf } from "@/lib/format";
 const fmt = (v, u) => (v == null || !isFinite(v) ? "—" : u === "%" ? `${v.toFixed(2)}%` : u === "x" ? `${v.toFixed(2)}x` : `$${(v / 1e6).toFixed(2)}M`);
@@ -82,6 +83,7 @@ const linkBtn = "rounded-md border border-blue-200 bg-white px-2.5 py-1 text-[11
 // above the screener (lib/screenerPicker.js screenerState).
 export function ScreenerRowCard({ row, state, justScreened = false, canEdit = false, onImpact = null, onComps = null, onOpenAsset = null, onOpenPipeline = null }) {
   const kind = state?.kind;
+  const uwFund = underwritingsOf(row).find((u) => u.dealId === state?.model?.id)?.fund ?? ""; // 1.1.35: the portfolio this underwriting models the deal in
   if (kind === "closed") {
     return (
       <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900" data-testid="screener-closed">
@@ -129,9 +131,9 @@ export function ScreenerRowCard({ row, state, justScreened = false, canEdit = fa
       )}
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900" data-testid="screener-next">
         <span>Next for this deal:</span>
-        {onImpact && <button type="button" onClick={onImpact} className="rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700">Portfolio Impact{row.targetFund ? ` in ${row.targetFund}` : ""} →</button>}
+        {onImpact && <button type="button" onClick={onImpact} className="rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700">Portfolio Impact{uwFund ? ` in ${uwFund}` : ""} →</button>}
         {onComps && <button type="button" onClick={onComps} className={linkBtn}>Comps →</button>}
-        <span className="text-[11px] text-emerald-800">{row.targetFund ? "Target fund from the Pipeline row. " : "No target fund on the Pipeline row yet. "}Both tabs open on this deal.</span>
+        <span className="text-[11px] text-emerald-800">{uwFund ? `Modelled in ${uwFund}. ` : "Not in a portfolio yet: choose one under Model in. "}Both tabs open on this deal.</span>
       </div>
     </div>
   );
@@ -144,7 +146,7 @@ export function ScreenerRowCard({ row, state, justScreened = false, canEdit = fa
 // dry powder left and any limit it would newly breach. Choosing another
 // fund, the comparison base, the full table and the Excel are on Portfolio
 // Impact, one click away.
-export default function ScreenerFundImpact({ activeDeal, deals, funds, todayISO, curve, defaultFund = "", onOpenImpact = null }) {
+export default function ScreenerFundImpact({ activeDeal, deals, funds, todayISO, curve, defaultFund = "", onOpenImpact = null, requireFund = false }) {
   const names = Object.keys(funds);
   const fund = names.includes(defaultFund) ? defaultFund : names[0];
   const terms = useMemo(() => (fund ? { ...DEFAULT_FUND_TERMS, ...(funds[fund] ?? {}), name: fund } : null), [funds, fund]);
@@ -154,6 +156,8 @@ export default function ScreenerFundImpact({ activeDeal, deals, funds, todayISO,
     try { return fundImpact(fundDeals, terms, [activeDeal], { todayISO, curve, base: "all" }); } catch { return null; }
   }, [fundDeals, terms, activeDeal, todayISO, curve]);
   if (!names.length) return null;
+  // 1.1.35: a pipeline deal's underwriting that is in no portfolio yet has no portfolio to test it in.
+  if (requireFund && !names.includes(defaultFund)) return <section className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="screener-impact-none">Choose a portfolio under <b>Model in</b> to see what this deal does to it.</section>;
   const irr = IMPACT_ROWS.find(([k]) => k === "netLpIrr") ?? IMPACT_ROWS[0];
   return (
     <section className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs text-gray-800" data-testid="screener-impact">

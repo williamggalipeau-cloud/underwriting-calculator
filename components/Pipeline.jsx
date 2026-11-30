@@ -27,6 +27,7 @@ import {
 import { todayLocalISO } from "@/lib/today";
 
 import { usDate as usDateOf } from "@/lib/format";
+import { convertOptions, underwritingCards } from "@/lib/pipelineUnderwritings";
 // Purchase contract dates (11/24); the deal closing is Expected close.
 const PURCHASE_DATES = CONTRACT_DATES.filter(([k]) => k !== "closingDate");
 
@@ -81,11 +82,12 @@ function PipelineReport({ pipeline, deals, funds, curve, canEdit, email, onChang
 
 export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, email, onScreen, onConvert, onSendToFundImpact, deals: allDeals = [], funds = {}, curve, workingOn = "" }) {
   const deals = pipeline?.deals ?? [];
-  const [f, setF] = useState({ stage: "active", fund: workingOn, market: "", owner: "" }); // starts on the "Working on" fund
+  const [f, setF] = useState({ stage: "active", fund: "", market: "", owner: "" }); // 1.1.35: every deal shows, whatever portfolio is selected in the header
+  void workingOn;
   const [msg, setMsg] = useState(null);
   const [source, setSource] = useState("costar");
   const [adding, setAdding] = useState(false);
-  const [draft, setDraft] = useState({ name: "", address: "", city: "", state: "", sf: "", askingPrice: "", capRatePct: "", targetFund: "" });
+  const [draft, setDraft] = useState({ name: "", address: "", city: "", state: "", sf: "", askingPrice: "", capRatePct: "" });
   const fileRef = useRef(null);
   const today = todayLocalISO();
   const shown = useMemo(() => filterPipeline(deals, f), [deals, f]);
@@ -102,8 +104,8 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
       const info = detectPipelineMapping(grid, pipeline?.mappings?.[source]);
       const r = importPipeline(deals, grid, info, { source, today, by: email ?? "" });
       save(r.deals, { mappings: { ...(pipeline?.mappings ?? {}), [source]: { headers: info.headers, mapping: info.mapping } } });
-      const cols = Object.keys(info.mapping).map((k) => PIPELINE_FIELDS.find((x) => x.key === k)?.label).join(", ");
-      setMsg({ ok: true, text: `${file.name}: ${r.added} added, ${r.updated} updated (same name and address)${r.skipped ? `, ${r.skipped} skipped (no name or address)` : ""}. Columns used${info.remembered ? " (remembered)" : ""}: ${cols}.` });
+      const cols = Object.keys(info.mapping).map((k) => PIPELINE_FIELDS.find((x) => x.key === k)?.label).filter(Boolean).join(", ");
+      setMsg({ ok: true, text: `${file.name}: ${r.added} added, ${r.updated} updated (same name and address)${r.skipped ? `, ${r.skipped} skipped (no name or address)` : ""}. Columns used${info.remembered ? " (remembered)" : ""}: ${cols}.${r.ignoredFund ? " The file's fund column was not read: a deal gets its portfolio when it is underwritten." : ""}` });
     } catch (e) {
       setMsg({ ok: false, text: `${file.name}: ${e.message}` });
     }
@@ -111,7 +113,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
   const addDeal = () => {
     if (!draft.name.trim()) return;
     save([...deals, makePipelineDeal({ ...draft, stage: "watching", source: "Entered" }, { today, by: email ?? "" })]);
-    setDraft({ name: "", address: "", city: "", state: "", sf: "", askingPrice: "", capRatePct: "", targetFund: "" });
+    setDraft({ name: "", address: "", city: "", state: "", sf: "", askingPrice: "", capRatePct: "" });
     setAdding(false);
   };
 
@@ -120,7 +122,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-lg font-bold text-gray-900">Pipeline</h2>
-          <p className="text-xs text-gray-500">Every deal being watched. Upload a CoStar export or an internal spreadsheet, or add deals by hand. Screen opens a deal in Underwriter; Convert to asset puts a closed deal in its fund.</p>
+          <p className="text-xs text-gray-500">Every deal being watched. Upload a CoStar export or an internal spreadsheet, or add deals by hand. A deal belongs to no portfolio: every deal shows here whatever portfolio is selected. Underwrite opens it in the Underwriter, where you choose the portfolio to model it in; Convert to asset turns a closed deal into an asset from the underwriting you choose.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {canEdit && (
@@ -146,7 +148,6 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
           {[["name", "Name", "w-48"], ["address", "Address", "w-48"], ["city", "City", "w-28"], ["state", "State", "w-14"], ["sf", "SF", "w-24"], ["askingPrice", "Asking price", "w-28"], ["capRatePct", "Cap rate %", "w-20"]].map(([k, l, w]) => (
             <label key={k} className="flex flex-col gap-0.5"><span className="text-gray-600">{l}</span><input aria-label={`New ${l}`} value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} className={`${w} rounded border border-gray-300 px-1.5 py-1`} /></label>
           ))}
-          <label className="flex flex-col gap-0.5"><span className="text-gray-600">Target fund</span><select aria-label="New target fund" value={draft.targetFund} onChange={(e) => setDraft({ ...draft, targetFund: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">—</option>{fundNames.map((n) => <option key={n}>{n}</option>)}</select></label>
           <button type="button" disabled={!draft.name.trim()} onClick={addDeal} className={`${btn} border-blue-600 bg-blue-600 text-white disabled:opacity-40`}>Save</button>
         </div>
       )}
@@ -165,7 +166,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
         <select aria-label="Filter stage" value={f.stage} onChange={(e) => setF({ ...f, stage: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1">
           <option value="active">Active (watching to PSA)</option><option value="all">All stages</option>{STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
-        <select aria-label="Filter fund" value={f.fund} onChange={(e) => setF({ ...f, fund: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">All funds</option>{fundNames.map((n) => <option key={n}>{n}</option>)}</select>
+        <select aria-label="Filter fund" value={f.fund} onChange={(e) => setF({ ...f, fund: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">Underwritten in: any</option>{fundNames.map((n) => <option key={n}>{n}</option>)}</select>
         <select aria-label="Filter market" value={f.market} onChange={(e) => setF({ ...f, market: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">All markets</option>{markets.map((n) => <option key={n}>{n}</option>)}</select>
         <select aria-label="Filter lead" value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">All leads</option>{owners.map((n) => <option key={n}>{n}</option>)}</select>
         <span className="text-gray-500">{shown.length} of {deals.length} deals</span>
@@ -177,7 +178,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
         <div className="overflow-x-auto rounded-xl border border-gray-200">
           <table className="w-full text-xs tabular-nums">
             <thead className="bg-gray-50 text-gray-500">
-              <tr>{["Deal", "Market", "SF", "Asking", "$/SF", "Cap", "Stage", "Prob. %", "Lead", "Target fund", "Next step", "Expected close", ""].map((h, i) => <th key={i} className={`${th} ${[2, 3, 4, 5, 7].includes(i) ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
+              <tr>{["Deal", "Market", "SF", "Asking", "$/SF", "Cap", "Stage", "Prob. %", "Lead", "Underwritten in", "Next step", "Expected close", ""].map((h, i) => <th key={i} className={`${th} ${[2, 3, 4, 5, 7].includes(i) ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
             </thead>
             <tbody>
               {shown.map((d) => {
@@ -198,7 +199,14 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                     </td>
                     <td className={`${td} min-w-[64px] text-right`}><input aria-label={`Probability ${d.name}`} type="number" disabled={!canEdit} value={d.probabilityPct ?? ""} onChange={(e) => update(d.id, { probabilityPct: e.target.value === "" ? null : Number(e.target.value) })} className={`${inp} text-right`} /></td>
                     <td className={`${td} min-w-[150px]`}><input aria-label={`Lead ${d.name}`} disabled={!canEdit} defaultValue={d.owner} onBlur={(e) => e.target.value !== d.owner && update(d.id, { owner: e.target.value })} className={inp} /></td>
-                    <td className={td}><select aria-label={`Target fund ${d.name}`} disabled={!canEdit} value={d.targetFund} onChange={(e) => update(d.id, { targetFund: e.target.value })} className="rounded border border-gray-200 px-1 py-0.5 text-[11px]"><option value="">—</option>{fundNames.map((n) => <option key={n}>{n}</option>)}</select></td>
+                    {/* 1.1.35: the portfolios the deal has a saved underwriting in (nothing is typed here). */}
+                    <td className={`${td} min-w-[130px]`} data-testid="pipeline-underwritten">
+                      {(() => {
+                        const cards = underwritingCards(d, allDeals);
+                        if (!cards.length) return <span className="rounded-full border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] text-gray-500">Not underwritten yet</span>;
+                        return <div className="flex flex-wrap gap-1">{cards.map((c) => <span key={c.dealId} data-testid="uw-chip" className={`whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] ${c.fund ? "border-blue-200 bg-blue-50 text-blue-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>{c.fund || "No portfolio yet"}{c.saved ? ` · ${usDate(c.saved).replace(/\/\d{4}$/, "")}` : ""}</span>)}</div>;
+                      })()}
+                    </td>
                     <td className={`${td} min-w-[140px]`}>
                       <input aria-label={`Next step ${d.name}`} disabled={!canEdit} defaultValue={d.nextStep} placeholder="Next step" onBlur={(e) => e.target.value !== d.nextStep && update(d.id, { nextStep: e.target.value })} className={inp} />
                       <input aria-label={`Next date ${d.name}`} type="date" disabled={!canEdit} value={d.nextDate || ""} onChange={(e) => update(d.id, { nextDate: e.target.value })} className={`${inp} mt-0.5`} />
@@ -217,10 +225,12 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                     <td className={`${td} whitespace-nowrap`}>
                       {canEdit && (
                         <div className="flex flex-col items-start gap-0.5">
-                          {ACTIVE_STAGES.includes(d.stage) && <button type="button" onClick={() => onScreen?.(d)} className="text-blue-700 hover:underline">{d.dealId ? "Open in Underwriter" : "Screen"}</button>}
+                          {ACTIVE_STAGES.includes(d.stage) && <button type="button" onClick={() => onScreen?.(d)} className="font-medium text-blue-700 hover:underline">Underwrite</button>}
                           {ACTIVE_STAGES.includes(d.stage) && onSendToFundImpact && <button type="button" onClick={() => onSendToFundImpact(d)} className="text-blue-700 hover:underline">Send to Portfolio Impact</button>}
-                          {d.stage === "closed" && !d.converted && <button type="button" onClick={() => onConvert?.(d)} className="font-medium text-emerald-700 hover:underline">Convert to asset</button>}
-                          {d.converted && <span className="text-emerald-700">In {d.targetFund || "a fund"}</span>}
+                          {d.stage === "closed" && !d.converted && (convertOptions(d, allDeals).length
+                            ? <button type="button" onClick={() => onConvert?.(d)} className="font-medium text-emerald-700 hover:underline">Convert to asset</button>
+                            : <button type="button" onClick={() => onScreen?.(d)} className="font-medium text-blue-700 hover:underline" title="A deal becomes an asset from one of its underwritings. Underwrite it in a portfolio first.">Underwrite first</button>)}
+                          {d.converted && <span className="text-emerald-700">In {d.convertedFund || d.targetFund || "a portfolio"}</span>}
                         </div>
                       )}
                     </td>
