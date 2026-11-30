@@ -186,7 +186,7 @@ function LeaseSummary({ la }) {
   if (!la.leases) return null;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <div className="rounded-xl border border-gray-200 bg-white">
+      <div className="rounded-xl border border-gray-200 bg-white overflow-x-auto">
         <h3 className="border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700">Lease expirations by year</h3>
         <table className="w-full text-xs tabular-nums">
           <thead className="text-gray-500">
@@ -207,7 +207,7 @@ function LeaseSummary({ la }) {
         </table>
         <p className="px-3 py-1.5 text-xs text-gray-500">Leases already past their end date (holdover) are shown in the current year.</p>
       </div>
-      <div className="rounded-xl border border-gray-200 bg-white">
+      <div className="rounded-xl border border-gray-200 bg-white overflow-x-auto">
         <h3 className="border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700">Critical dates, next 12 months</h3>
         {la.criticalDates.length === 0 ? (
           <p className="px-3 py-3 text-xs text-gray-500">None. Add lease end dates, renewal options and termination rights in each unit&apos;s Lease details.</p>
@@ -234,7 +234,7 @@ function LeaseSummary({ la }) {
 function IndustryMix({ la }) {
   if (!la.leases || !la.industryMix?.length) return null;
   return (
-    <div className="rounded-xl border border-gray-200 bg-white">
+    <div className="rounded-xl border border-gray-200 bg-white overflow-x-auto">
       <h3 className="border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700">Tenant industries (SIC)</h3>
       <table className="w-full text-xs tabular-nums">
         <thead className="text-gray-500">

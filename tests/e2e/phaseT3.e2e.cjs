@@ -81,6 +81,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.locator("#asset-picker").selectOption("sample-deal-1");
   await FX.openTab(p, "Asset Business Plan");
   await p.waitForTimeout(1200);
+  await FX.openSub(p, "Leasing"); // 1.2.1: the leasing plan, with TI spend by unit, is on the Leasing sub-tab
   check(/TI spend by unit/.test(await p.locator("main").innerText()) && (await p.locator("main").getByTestId("ti-row").count()) === 3, "the business plan shows TI spend by unit");
 
   // ── Upload the exports again (updates, no duplicates) ──

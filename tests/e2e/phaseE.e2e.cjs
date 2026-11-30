@@ -141,6 +141,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   // Edit fund terms: LPA panel shows limits now applied
   await FX.openTab(p, /^Portfolio Return/);
   await p.waitForTimeout(1500);
+  await FX.openSub(p, "Returns"); // 1.2.1
   await main.getByRole("button", { name: "Edit all terms" }).first().click();
   await p.waitForTimeout(800);
   const panel = p.getByTestId("lpa-panel");
@@ -155,6 +156,22 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   check(JSON.stringify(saved?.new_data?.funds?.["Model Fund I"]?.limits ?? []).includes("6.2(c)"), "fund limits saved with clause");
   const af = saved?.new_data?.deals?.find((d) => d.id === "sample-deal-1")?.inputs;
   check(af?.realEstateTaxPSF === 1.25 && af?.icApproved?.price === 7200000 && af?.purchasePrice === 7200000, "deal saved: taxes $1.25, IC baseline, price unchanged");
+
+  // ── 1.2.1 (mockup F): on a phone the Document Library is a card per document ──
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(300);
+  if (!(await p.getByTestId("function-area").first().isVisible())) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(200); }
+  await FX.openTab(p, "Documents");
+  await p.waitForTimeout(1200);
+  const lib = p.locator("main").getByTestId("doc-library");
+  const dr = lib.getByTestId("doc-row").first();
+  const drb = await dr.boundingBox();
+  check((await p.locator("main").getByTestId("card-switch").isVisible()) && (await lib.evaluate((t) => getComputedStyle(t).display)) === "block" && drb.width <= 360 && (await dr.getByTestId("doc-open").isVisible()), `phone: the library is a card per document, with Open on the card (${Math.round(drb.width)}px wide)`);
+  check((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "phone: the library is no wider than the screen");
+  await p.screenshot({ path: `${S}/phaseE_docs_phone.png`, fullPage: true });
+  await p.locator("main").getByTestId("card-switch").getByRole("button", { name: "Table" }).click();
+  await p.waitForTimeout(300);
+  check((await lib.evaluate((t) => getComputedStyle(t).display)) === "table" && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "phone: Table shows the full table in its scroll box");
 
   console.log("errors", errs);
   if (errs.length) fails++;

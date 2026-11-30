@@ -188,6 +188,7 @@ const open = async (b, viewport) => {
   await main.getByRole("button", { name: "Edit inputs" }).click();
   await p.waitForTimeout(300);
   const p2 = p.getByRole("dialog", { name: "Asset inputs" });
+  const s0 = saves; // 1.2.1: counted from before the amount is typed; the autosave can land just before Save and leave is clicked
   await p2.locator('input[data-money="true"]').first().fill("1,500,000");
   await p2.getByRole("button", { name: "Done" }).click();
   await p.waitForTimeout(300);
@@ -197,11 +198,10 @@ const open = async (b, viewport) => {
   await p.waitForTimeout(500);
   const dlg = p.getByTestId("leave-dialog");
   check((await dlg.count()) === 1 && (await dlg.getByRole("button").allInnerTexts()).join(" | ") === "Save and leave | Leave without saving | Stay on this screen", `the app's own box, main action first: ${(await dlg.getByRole("button").allInnerTexts()).join(" | ")}`);
-  const s0 = saves;
   await dlg.getByRole("button", { name: "Save and leave" }).click();
   await p.waitForTimeout(2500);
   const savedDeal = (saved?.new_data?.deals ?? ws.data.deals ?? []).find((d) => d.inputs.propertyName === "");
-  check(saves > s0 && !!savedDeal && /:1500000[,}]/.test(JSON.stringify(savedDeal.inputs)) && !/1,500,000/.test(JSON.stringify(savedDeal.inputs)), "Save and leave saves the typed amount as a plain number (1500000)");
+  check(saves > s0 && !!savedDeal && /:1500000[,}]/.test(JSON.stringify(savedDeal.inputs)) && !/1,500,000/.test(JSON.stringify(savedDeal.inputs)), `Save and leave saves the typed amount as a plain number (1500000) [saves ${saves - s0}, deal ${savedDeal ? "found" : "not found"}, price ${savedDeal?.inputs?.purchasePrice}]`);
   check(/Saved \d/.test(await p.getByTestId("saved-at").innerText()), `when it was saved shows beside the picker (${await p.getByTestId("saved-at").innerText()})`);
   check(errs.length === 0, `no page errors on a computer ${errs.slice(0, 2).join(" | ")}`);
   await p.context().close();

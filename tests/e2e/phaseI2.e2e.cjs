@@ -72,6 +72,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(800);
   await FX.openTab(p, /^Asset Business Plan/);
   await p.waitForTimeout(1200);
+  await FX.openSub(p, "Photos and map"); // 1.2.1
   const media = main.getByTestId("asset-media");
   check((await media.count()) === 1, "Asset Business Plan: photos, location and floor plan sections");
 

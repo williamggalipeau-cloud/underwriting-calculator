@@ -157,3 +157,10 @@ module.exports.openActions = async (p, k = "due") => {
   if (await more.count()) { await more.first().click(); await p.waitForTimeout(120); }
   return att;
 };
+
+// 1.2.1: Portfolio Return and the Asset Business Plan are in sub-tabs. Open
+// one by its name ("Returns", "Capital", "Cash flows", "Leasing", …).
+module.exports.openSub = async (p, name) => {
+  await p.getByRole("tab", { name, exact: true }).first().click();
+  await p.waitForTimeout(250);
+};

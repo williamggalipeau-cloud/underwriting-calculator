@@ -122,6 +122,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(/90\.0%/.test(await mr("sf:industrial")) && /pts/.test(await mr("sf:industrial")) && /3\.0%/.test(await mr("buildout")) && /At purchase/.test(await pm.innerText()) && /Target/.test(await pm.innerText()), "Office and industrial mix: at purchase, today and target, with the points to go");
   // An unbudgeted project
   await main.getByRole("button", { name: "Edit plan" }).click();
+  await FX.openSub(p, "Capital"); // 1.2.1: the capital plan is on the Capital sub-tab
   await main.getByRole("button", { name: "Add project" }).click();
   await main.getByLabel("capital 3 project").fill("Dock leveler replacement");
   await main.getByLabel("capital 3 budget").fill("38000");

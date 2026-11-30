@@ -14,6 +14,7 @@ import { leaseSummaryByDeal } from "@/lib/leaseViews";
 import { IcVarianceTable } from "@/components/Documents";
 import { todayLocalISO } from "@/lib/today";
 import { moneyShort } from "@/lib/format";
+import CardSwitch from "@/components/CardSwitch";
 
 const fmt = (v, d = 0) => (v == null || !isFinite(v) ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const fmtM = (v) => moneyShort(v);
@@ -49,6 +50,9 @@ function LeasesCell({ info }) {
 }
 
 // [key, header, render(row), sortValue(row), group]
+// 1.2.1 (mockup F): the figures on an asset's card on a phone, and their labels there.
+const CARD_FIGURES = { sf: "Square feet", occupancy: "Occupancy", price: "Price", equity: "Equity", irr: "IRR", em: "Multiple", fv: "Fair value", nav: "NAV" };
+const cardOf = (key) => (key === "status" ? "chip" : CARD_FIGURES[key]);
 const COLUMNS = [
   ["location", "Location", (r) => r.location || <span className="text-gray-500">—</span>, (r) => r.location || "~", "Asset"],
   ["pm", "Property manager", (r) => (r.propertyManager ? <span title={r.pmFeeMismatch || undefined} className={r.pmFeeMismatch ? "text-amber-700" : ""} data-testid="cell-property-manager">{r.propertyManager}{r.pmFeeMismatch ? " ⚠" : ""}</span> : <span className="text-gray-500">—</span>), (r) => r.propertyManager || "~", "Asset"],
@@ -390,6 +394,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
     [fundName, fundDeals, terms, todayISO, marks, curve]
   );
   const [sort, setSort] = useState({ key: "acq", dir: 1 });
+  const [cards, setCards] = useState(true); // 1.2.1: on a phone, a card per asset (or the full table)
   const [detailId, setDetailId] = useState(null);
   const showDetail = (id) => {
     setDetailId((cur) => (cur === id ? null : id));
@@ -500,8 +505,12 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
         ))}
       </div>
 
+      <div className="flex items-center justify-between gap-2 sm:hidden">
+        <span className="text-xs text-gray-600" data-testid="card-count">{rows.length} asset{rows.length === 1 ? "" : "s"}{cards ? ` · ${COLUMNS.length - Object.keys(CARD_FIGURES).length - 1} more figures in Table` : ""}</span>
+        <CardSwitch cards={cards} onChange={setCards} />
+      </div>
       <div className="overflow-x-auto rounded-xl border border-gray-200">
-        <table className="w-full text-xs tabular-nums text-gray-900">
+        <table className={`w-full text-xs tabular-nums text-gray-900 ${cards ? "card-list" : ""}`} data-testid="asset-table">
           <thead>
             <tr className="text-xs text-gray-500">
               <th className="sticky left-0 z-10 bg-white px-2.5 pt-2 text-left font-medium"></th>
@@ -527,7 +536,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t border-gray-100 hover:bg-gray-50">
-                <td className="sticky left-0 z-10 bg-white px-2.5 py-2 text-left whitespace-nowrap">
+                <td data-card="title" className="sticky left-0 z-10 bg-white px-2.5 py-2 text-left whitespace-nowrap">
                   {r.live && onOpenDeal ? (
                     <button type="button" onClick={() => onOpenDeal(r.id)} className="font-medium text-blue-700 hover:underline" title="Open this deal">
                       {r.name}
@@ -547,7 +556,7 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
                   </div>
                 </td>
                 {COLUMNS.map(([key, , render, , g], i) => (
-                  <td key={key} className={`px-2.5 py-2 text-right whitespace-nowrap ${i > 0 && COLUMNS[i - 1][4] !== g ? "border-l border-gray-100" : ""}`}>
+                  <td key={key} data-card={cardOf(key)} className={`px-2.5 py-2 text-right whitespace-nowrap ${i > 0 && COLUMNS[i - 1][4] !== g ? "border-l border-gray-100" : ""}`}>
                     {render(r)}
                   </td>
                 ))}
@@ -556,9 +565,9 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
           </tbody>
           <tfoot>
             <tr className="border-t-2 border-gray-300 bg-gray-50 font-semibold text-gray-900">
-              <td className="sticky left-0 z-10 bg-gray-50 px-2.5 py-2 text-left whitespace-nowrap">Fund total</td>
+              <td data-card="title" className="sticky left-0 z-10 bg-gray-50 px-2.5 py-2 text-left whitespace-nowrap">Fund total</td>
               {COLUMNS.map(([key, , , , g], i) => (
-                <td key={key} className={`px-2.5 py-2 text-right whitespace-nowrap ${i > 0 && COLUMNS[i - 1][4] !== g ? "border-l border-gray-200" : ""}`}>
+                <td key={key} data-card={key === "status" ? undefined : cardOf(key)} className={`px-2.5 py-2 text-right whitespace-nowrap ${i > 0 && COLUMNS[i - 1][4] !== g ? "border-l border-gray-200" : ""}`}>
                   {totalCells[key]}
                 </td>
               ))}

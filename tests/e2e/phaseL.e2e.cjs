@@ -71,19 +71,16 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const row = (l) => main.getByTestId("wf-row").filter({ hasText: new RegExp(`^${l}`) }).first();
   check(/GP upside above capital returned/.test(await row("GP profit").innerText()) && /GP upside above its pro-rata share/.test(await row("GP promote").innerText()), "sub-lines explain profit vs. promote");
   check(/\d+\.\d%$/.test((await row("GP ROE").innerText()).trim()) && /not annualized/.test(await row("GP ROE").innerText()), `GP ROE: ${(await row("GP ROE").innerText()).replace(/\s+/g, " ")}`);
-  const fr = main.getByTestId("fee-revenue");
-  check((await fr.count()) === 1 && /Property management/i.test(await fr.innerText()) && /Construction management/i.test(await fr.innerText()) && /fund.s management fee/.test(await fr.innerText()), "fee revenue: PM and CM by year; AM fee noted as the fund's");
-  const pv8 = await fr.getByTestId("fee-pv").innerText();
-  await fr.getByLabel("Fee discount rate").fill("0");
-  await p.waitForTimeout(400);
-  check((await fr.getByTestId("fee-pv").innerText()) === (await fr.getByTestId("fee-total").innerText()) && pv8 !== (await fr.getByTestId("fee-pv").innerText()), `PV at 0% = total (${await fr.getByTestId("fee-total").innerText()}; at 8% ${pv8})`);
-  const [x1] = await Promise.all([p.waitForEvent("download"), fr.getByRole("button", { name: "Excel" }).click()]);
-  check(/fee-revenue\.xlsx$/.test(x1.suggestedFilename()), `Excel: ${x1.suggestedFilename()}`);
+  // 1.2.1 (user, 11/30): Projected fee revenue and the Annual Distributions table are removed from Asset Return ("that is covered elsewhere").
+  const rt = await main.innerText();
+  check((await main.getByTestId("fee-revenue").count()) === 0 && !/Projected fee revenue/.test(rt), "Projected fee revenue is no longer on Asset Return");
+  check(!/Annual Distributions/.test(rt), "the Annual Distributions table is no longer on Asset Return");
   await p.screenshot({ path: S + "/phaseL_returns.png", fullPage: true });
 
   // Portfolio Return carries the same labels
   await FX.openTab(p, /^Portfolio Return/);
   await p.waitForTimeout(1500);
+  await FX.openSub(p, "Cash flows"); // 1.2.1: the LP / GP waterfall is on the Cash flows sub-tab
   const ft = await main.innerText();
   check(/GP profit/.test(ft) && /GP promote/.test(ft) && !/GP Promote/.test(ft), "Portfolio Return: GP profit and GP promote");
 
