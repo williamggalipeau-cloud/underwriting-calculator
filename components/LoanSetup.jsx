@@ -9,7 +9,7 @@ import { money } from "@/lib/format";
 
 export default function LoanSetup({ inputs, debt, onEnterTerms = null, onOpenDocuments = null, canEdit = false }) {
   const loan = Number(debt?.loanAmount) || 0;
-  const rate = inputs?.rateType === "floating" ? "floating rate" : "fixed rate";
+  const rate = inputs?.floatingRate ? "floating rate" : "fixed rate";
   return (
     <section className="rounded-2xl border border-blue-200 bg-blue-50/40 p-4" data-testid="loan-setup">
       <h3 className="text-sm font-semibold text-gray-900">Loan setup</h3>
