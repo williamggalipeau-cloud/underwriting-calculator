@@ -109,7 +109,7 @@ function diff(a, b, p, out) {
   old2.find((r) => r.kind === "fund" && r.key === "Model Fund I").data.capitalActivity = mine;
   const up2 = await load(b, old2);
   await b.close();
-  check(up.versionSeen === 25 && fresh.versionSeen === 25 && up2.versionSeen === 25 && edited.versionSeen === 25 && up.errs.length + fresh.errs.length + up2.errs.length + edited.errs.length === 0, `the firms reach sample data version 19 with no page errors (${up.versionSeen}, ${fresh.versionSeen}, ${up2.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""})`);
+  check(up.versionSeen === 26 && fresh.versionSeen === 26 && up2.versionSeen === 26 && edited.versionSeen === 26 && up.errs.length + fresh.errs.length + up2.errs.length + edited.errs.length === 0, `the firms reach sample data version 19 with no page errors (${up.versionSeen}, ${fresh.versionSeen}, ${up2.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""})`);
 
   const U = new Map(up.rows.map((r) => [`${r.kind}/${r.key}`, r])), F = new Map(fresh.rows.map((r) => [`${r.kind}/${r.key}`, r]));
   const keys = [...F.keys()].filter((k) => /^(deal\/sample-|fund\/|valuation\/)/.test(k));

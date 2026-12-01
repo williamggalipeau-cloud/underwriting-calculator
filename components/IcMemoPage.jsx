@@ -167,7 +167,7 @@ export default function IcMemoPage({ target, pipeline = [], deals = [], funds = 
   const fundName = acq ? cur?.fund ?? "" : asset?.inputs?.fundName ?? "";
   const mediaDeal = acq ? uw : asset; // where the pictures are kept
   const photos = useMemo(() => orderedPhotos(mediaOf(mediaDeal?.inputs)), [mediaDeal]);
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = useState(target?.memoId ?? null); // 1.2.7: opened from a document list, the memo itself shows
   const [busy, setBusy] = useState("");
   const [note, setNote] = useState("");
   const memos = memosOf(holder);

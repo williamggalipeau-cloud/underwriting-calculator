@@ -7,7 +7,7 @@
 // the unit) or all assets (with the Asset column; Open asset → switches to
 // that asset's view).
 import { useMemo, useState } from "react";
-import { vacantUnits } from "@/lib/home";
+import { vacantUnits, availableUnits } from "@/lib/home";
 import { stageLabel } from "@/lib/leasing";
 import { todayLocalISO } from "@/lib/today";
 
@@ -15,16 +15,19 @@ import { usDate as usDateOf } from "@/lib/format";
 const TH = "px-2 py-1.5 text-left text-xs font-semibold text-gray-500";
 const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
 
-export default function VacantUnits({ deals = [], todayISO = todayLocalISO(), showAsset = false, onAddProspect = null, onOpenAsset = null }) {
-  const rows = useMemo(() => vacantUnits(deals, { todayISO }), [deals, todayISO]);
+export default function VacantUnits({ deals = [], todayISO = todayLocalISO(), showAsset = false, onAddProspect = null, onOpenAsset = null, available = false }) {
+  // 1.2.7: on Active Leasing the list is what can be leased now, longest vacant first.
+  const avail = useMemo(() => (available ? availableUnits(deals, { todayISO }) : null), [available, deals, todayISO]);
+  const vacant = useMemo(() => (available ? null : vacantUnits(deals, { todayISO })), [available, deals, todayISO]);
+  const rows = avail ? avail.rows : vacant;
   const [all, setAll] = useState(false);
   const sf = rows.reduce((s, v) => s + v.sf, 0);
   const lead = showAsset ? 2 : 1;
   return (
     <section className="space-y-2" data-testid="vacant-units">
       <div>
-        <h3 className="text-sm font-semibold">Vacant Units {rows.length > 0 && <span className="ml-1 rounded-full bg-blue-50 px-1.5 text-xs font-normal text-blue-700" data-testid="vacant-count">{rows.length} unit{rows.length === 1 ? "" : "s"} · {sf.toLocaleString("en-US")} SF</span>}</h3>
-        <p className="text-xs text-gray-500">What&apos;s leasable now, from the rent roll, with the leasing activity on each unit. Asking rent is the asset&apos;s market rent; plan target is the business plan&apos;s lease-up rent; rent comps are the average of the asset&apos;s rent comps (below).</p>
+        <h3 className="text-sm font-semibold">{available ? "Available Units" : "Vacant Units"} {rows.length > 0 && <span className="ml-1 rounded-full bg-blue-50 px-1.5 text-xs font-normal text-blue-700" data-testid="vacant-count">{rows.length} unit{rows.length === 1 ? "" : "s"} · {sf.toLocaleString("en-US")} SF</span>}</h3>
+        <p className="text-xs text-gray-500">{available ? "Able to lease now, longest vacant first: vacant today on the rent roll, in an asset still held. " : ""}{avail?.signed > 0 && <span data-testid="vacant-signed">{avail.signed} more vacant unit{avail.signed === 1 ? " has" : "s have"} a signed lease that has not started and {avail.signed === 1 ? "is" : "are"} left out. </span>}What&apos;s leasable now, from the rent roll, with the leasing activity on each unit. Asking rent is the asset&apos;s market rent; plan target is the business plan&apos;s lease-up rent; rent comps are the average of the asset&apos;s rent comps (below).</p>
       </div>
       {rows.length === 0 ? (
         <p className="text-xs text-gray-500">No vacant units on the rent roll.</p>

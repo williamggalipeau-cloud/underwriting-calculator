@@ -93,6 +93,9 @@ const DATA = [
   ["offers", "offers", sales.some((s) => n(s.offers) > 0)],
   ["trackrecord", "sold assets", venAssets.some((a) => (a.dispositions ?? []).some((s) => s.stage === "closed" && s.closing?.date))],
   ["dispdocs", "disposition documents", manifest.dispositions.length > 0],
+  // 1.2.7: the sold sample asset is locked and has a lock history; Active Leasing has units able to lease now.
+  ["assets", "a sold asset with its lock history (one unlock, locked again)", venAssets.some((a) => a.realizedSaleDate && (a.soldLock?.history ?? []).length === 2 && j(R + "/lib/soldLock.js").lockInfo(a, `${T}T12:00:00.000Z`).locked)],
+  ["leasing", "units able to lease now across the portfolios", j(R + "/lib/home.js").availableUnits(deals, { todayISO: T }).rows.length > 0],
   ["assets", "owned assets", deals.length === 9],
   ["plan", "business plans", all((a) => n(a.businessPlan?.revisions) > 0)],
   ["units", "rent rolls", all((a) => n(a.units) > 0)],

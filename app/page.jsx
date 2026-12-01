@@ -40,6 +40,11 @@ import { withSample1130 } from "@/lib/sampleCapital";
 import { withSampleCapitalJobs } from "@/lib/sampleConstructionLoad";
 import { SAMPLE_CONSTRUCTION_AS_OF, SAMPLE_CONSTRUCTION_INVOICES_CSV, SAMPLE_CONSTRUCTION_JOBS_CSV } from "@/lib/sampleConstruction";
 import { ACTIVE_SALE_STAGES, makeSale } from "@/lib/dispositions";
+import { guardDeals, lockInfo, unlockAsset, relockAsset } from "@/lib/soldLock";
+import SoldLockBar from "@/components/SoldLockBar";
+import MemoFiles from "@/components/MemoFiles";
+import { memoFiles } from "@/lib/icMemoFiles";
+import { withSampleLockHistory } from "@/lib/sampleSoldLock";
 import Leases from "@/components/Leases";
 import Documents from "@/components/Documents";
 import SellHold from "@/components/SellHold";
@@ -479,7 +484,21 @@ export default function Home() {
     setLockHint(Date.now());
     return false;
   };
-  const setDeals = guarded(setDealsRaw);
+  // 1.2.7: a sold asset is locked. Every change a person makes to the assets
+  // passes lib/soldLock.js guardDeals, which puts back what a lock covers.
+  // The sample load and clearing sample data use setDealsOpen (the sample
+  // material is the app's own, not a person's change).
+  const setDealsOpen = guarded(setDealsRaw);
+  const dealsNow = useRef(deals);
+  dealsNow.current = deals;
+  const [soldBlocked, setSoldBlocked] = useState(0); // when a change was last turned away by a sold asset's lock
+  useEffect(() => { setSoldBlocked(0); }, [activeDealId, activeTab]);
+  const setDeals = guarded((u) => {
+    // Tell the person when the lock turned their change away (the bar says so).
+    const asked = typeof u === "function" ? u(dealsNow.current) : u;
+    if (guardDeals(dealsNow.current, asked) !== asked) setSoldBlocked(Date.now());
+    setDealsRaw((prev) => guardDeals(prev, typeof u === "function" ? u(prev) : u));
+  });
   const setSavedDeals = guarded(setSavedDealsRaw);
   const setFunds = guarded(setFundsRaw);
   const setComps = guarded(setCompsRaw);
@@ -1043,6 +1062,10 @@ export default function Home() {
   }
 
   const activeDeal = deals.find((d) => d.id === activeDealId) ?? deals[0];
+  // 1.2.7: the asset on screen is sold and locked (not while an administrator has it unlocked).
+  const soldLock = lockInfo(activeDeal?.inputs);
+  const lockedHere = locked || soldLock.locked;
+  const [leasingAll, setLeasingAll] = useState(true); // Active Leasing opens on every available unit
   const inputs = activeDeal.inputs;
 
   function setInputs(updater) {
@@ -1490,7 +1513,7 @@ export default function Home() {
     noteAudit("Loaded the test scenario");
     const { savedDeals: testDeals } = generateTestScenario();
     // Three saved Model Fund I assets; earlier test deals are replaced.
-    setDeals((prev) => {
+    setDealsOpen((prev) => {
       const existing = prev.filter((d) => !d.id.startsWith("test-"));
       return existing.length ? existing : [linkedDeal()];
     });
@@ -1530,7 +1553,7 @@ export default function Home() {
     })();
     const screened = plRows.filter((r) => !liveUnderwritings(r, deals).length).map((r) => [r.id, { ...pipelineToDeal(r), id: sampleUwId(r.id) }]);
     const screenedBy = new Map(screened);
-    setDeals((prev) => [
+    setDealsOpen((prev) => [
       ...prev.filter((d) => !d.id.startsWith("sample-deal-")),
       ...built,
       ...screened.map(([, d]) => d),
@@ -1581,7 +1604,7 @@ export default function Home() {
     const n = deals.filter((d) => withSampleMedia(d) !== d).length;
     if (!n) { window.alert("Every sample asset already has photos or a floor plan."); return; }
     noteAudit(`Added drawn sample photos and floor plans to ${n} sample asset${n === 1 ? "" : "s"}`);
-    setDeals((prev) => prev.map(withSampleMedia));
+    setDealsOpen((prev) => prev.map(withSampleMedia));
   }
 
   // Risk test data (phase L): made-up lenders, cap counterparties and
@@ -1591,7 +1614,7 @@ export default function Home() {
     const n = deals.filter((d) => withRiskTestData(d) !== d).length;
     if (!n) { window.alert("The sample assets already have lenders, cap providers and environmental entries."); return; }
     noteAudit(`Added risk test data (lenders, cap providers, environmental) to ${n} sample asset${n === 1 ? "" : "s"}`);
-    setDeals((prev) => prev.map(withRiskTestData));
+    setDealsOpen((prev) => prev.map(withRiskTestData));
   }
 
   // Sample documents (user, 11/25): upload the fictional Model Fund I
@@ -1632,7 +1655,7 @@ export default function Home() {
     const n = deals.filter((d) => withSampleComps(d, today) !== d).length;
     if (!n) { window.alert("Every sample asset already has sales and rent comps."); return; }
     noteAudit(`Added fictional sales and rent comps to ${n} sample asset${n === 1 ? "" : "s"}`);
-    setDeals((prev) => prev.map((d) => withSampleComps(d, today)));
+    setDealsOpen((prev) => prev.map((d) => withSampleComps(d, today)));
   }
 
   // Sample data menu: the fictional construction jobs and invoices (mock TI actuals) for Model Fund I.
@@ -1688,12 +1711,12 @@ export default function Home() {
     if (!plan.changed) return plan;
     // 1.2.3: the sample deal with a detailed underwriting gets it as its underwriting is made.
     const detailed = (d) => withSampleDetail(d, rows.find((r) => r.id === d.pipelineId), sampleRemodel);
-    if (plan.addDeals.length) setDeals((prev) => [...prev, ...plan.addDeals.filter((d) => !prev.some((x) => x.id === d.id)).map(detailed)]);
+    if (plan.addDeals.length) setDealsOpen((prev) => [...prev, ...plan.addDeals.filter((d) => !prev.some((x) => x.id === d.id)).map(detailed)]);
     setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map(plan.patchRow) }));
     return plan;
   }
   function addSampleVentures(ven) {
-    if (ven.deals.length) setDeals((prev) => [...prev, ...ven.deals.filter((d) => !prev.some((x) => x.id === d.id))]);
+    if (ven.deals.length) setDealsOpen((prev) => [...prev, ...ven.deals.filter((d) => !prev.some((x) => x.id === d.id))]);
     if (Object.keys(ven.funds).length) setFunds((prev) => ({ ...Object.fromEntries(Object.entries(ven.funds).filter(([n]) => !prev[n])), ...prev }));
     if (Object.keys(ven.valuations).length) setValuations((prev) => ({ ...Object.fromEntries(Object.entries(ven.valuations).filter(([id]) => !Object.keys(prev[id] ?? {}).length)), ...prev }));
     if (ven.pipeline.length) setPipeline((p) => ({ ...p, deals: [...(p?.deals ?? []), ...ven.pipeline.filter((r) => !(p?.deals ?? []).some((x) => x.id === r.id))] }));
@@ -1754,7 +1777,7 @@ export default function Home() {
       };
       const built = cur.deals.map(withDocs);
       noteAudit("Model Fund I sample data updated automatically (tenant credit, aged rent, sample documents and the terms they state, property managers, legal entities, GP partners)");
-      setDeals((prev) => prev.map(withDocs));
+      setDealsOpen((prev) => prev.map(withDocs));
       // 1.2.2 (version 21): the closing calendar's added dates on the sample
       // purchases and sales in process, each worked out from the dates the
       // deal holds now and only where the date is blank.
@@ -1764,30 +1787,32 @@ export default function Home() {
       // Declared before version 22's step and queued after it by React, so a firm coming from before 22 gets the whole underwriting from that step.
       if (fromVersion < 23) {
         const rowsNow23 = latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? [];
-        setDeals((prev) => prev.map((d) => (d.pipelineId ? withSamplePart2(d, rowsNow23.find((r) => r.id === d.pipelineId), sampleRemodel) : d)));
+        setDealsOpen((prev) => prev.map((d) => (d.pipelineId ? withSamplePart2(d, rowsNow23.find((r) => r.id === d.pipelineId), sampleRemodel) : d)));
       }
       if (fromVersion < 22) {
         setPipeline((p) => (p?.deals?.some((d) => withSamplePropertyFacts(d) !== d) ? { ...p, deals: p.deals.map(withSamplePropertyFacts) } : p));
         const rowsNow22 = latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? []; // the pipeline as it is (the sample deal with a detailed underwriting is one of Model Fund I's)
-        setDeals((prev) => prev.map((d) => (d.pipelineId ? withSampleDetail(d, rowsNow22.find((r) => r.id === d.pipelineId), sampleRemodel) : d)));
+        setDealsOpen((prev) => prev.map((d) => (d.pipelineId ? withSampleDetail(d, rowsNow22.find((r) => r.id === d.pipelineId), sampleRemodel) : d)));
       }
       if (fromVersion < 21) {
         setPipeline((p) => (p?.deals?.some((d) => String(d.id).startsWith("sample-pl-") && withSampleMilestones(d) !== d) ? { ...p, deals: p.deals.map((d) => (String(d.id).startsWith("sample-pl-") ? withSampleMilestones(d) : d)) } : p));
-        setDeals((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleMilestones); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
+        setDealsOpen((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleMilestones); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
       }
       // 1.2.5 (version 24), after version 21's dates (it reads them): one event of the user's kind on each sample purchase under contract and each sample sale in process (only when it has none).
       if (fromVersion < 24) {
         setPipeline((p) => (p?.deals?.some((d) => withSampleEvent(d) !== d) ? { ...p, deals: p.deals.map(withSampleEvent) } : p));
-        setDeals((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleEvent); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
+        setDealsOpen((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleEvent); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
       }
       // 1.2.6 (version 25): the sample underwritings' exit cap, 4.00% (the Underwriter's starting figure) to 5.00%, only where it is still 4.00%.
       if (fromVersion < 25) {
-        setDeals((prev) => prev.map((d) => withSampleExitCap(d, sampleRemodel)));
+        setDealsOpen((prev) => prev.map((d) => withSampleExitCap(d, sampleRemodel)));
         // The IC memos' sample material: SIC codes on the sample tenants, loan quotes and a draft memo on the sample purchase, each sample offer's key terms from its offer letter, a draft memo on each sample sale with offers (each only where there is none).
         const today25 = todayLocalISO();
-        setDeals((prev) => prev.map((d) => { const a = withSampleSic(d); const list = a.inputs?.dispositions ?? []; const next = list.map((x) => withSampleSaleMemo(withSampleKeyTerms(x, d.id), today25)); return next.some((x, i) => x !== list[i]) ? { ...a, inputs: { ...a.inputs, dispositions: next } } : a; }));
+        setDealsOpen((prev) => prev.map((d) => { const a = withSampleSic(d); const list = a.inputs?.dispositions ?? []; const next = list.map((x) => withSampleSaleMemo(withSampleKeyTerms(x, d.id), today25)); return next.some((x, i) => x !== list[i]) ? { ...a, inputs: { ...a.inputs, dispositions: next } } : a; }));
         setPipeline((p) => (p?.deals?.some((d) => withSampleMemoRow(d, today25) !== d) ? { ...p, deals: p.deals.map((d) => withSampleMemoRow(d, today25)) } : p));
       }
+      // 1.2.7 (version 26): the sold sample asset's lock history (one unlock for a correction, locked again), only where it has none.
+      if (fromVersion < 26) setDealsOpen((prev) => prev.map(withSampleLockHistory));
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -1860,7 +1885,7 @@ export default function Home() {
       // uploads (on the firm's live data, 11/27, version 3 saved the fund's
       // terms but not the nine assets'). withDocs only fills what is empty,
       // so applying it twice changes nothing more.
-      setDeals((prev) => prev.map(withDocs));
+      setDealsOpen((prev) => prev.map(withDocs));
       // The version is recorded only when everything went in; otherwise the next open tries again.
       // 1.1.22: the fund-level sample records (capital activity, the original
       // plan and its targets, sell / hold decisions, an impact scenario, an
@@ -2020,7 +2045,7 @@ export default function Home() {
   function handleClearTest() {
     if (!requireEdit()) return;
     noteAudit("Cleared test and sample data");
-    setDeals((prev) => {
+    setDealsOpen((prev) => {
       const next = prev.filter((d) => !d.id.startsWith("test-") && !d.id.startsWith("sample-deal-"));
       return next.length > 0 ? next : [linkedDeal()];
     });
@@ -2565,10 +2590,21 @@ export default function Home() {
                 deals={viewDeals}
                 snapshots={savedDeals.filter((s) => !deals.some((d) => d.id === s.id))}
                 activeId={activeDealId}
-                onPick={setActiveDealId}
+                onPick={(id) => { setActiveDealId(id); setLeasingAll(false); }}
+                allOption={activeTab === "leasing" ? { label: scope ? `All of ${scopeLabel(scope, funds)}` : "All", active: leasingAll, onPick: () => setLeasingAll(true) } : null}
                 onOpenSnapshot={handleOpenSnapshot}
                 onEdit={() => setPanelOpen(true)}
                 label={`${viewDeals.length} asset${viewDeals.length === 1 ? "" : "s"}${scope ? ` in ${scope}` : ""}${savedDeals.length ? ` · ${savedDeals.length} saved snapshot${savedDeals.length === 1 ? "" : "s"}` : ""}`}
+              />
+            )}
+            {DEAL_TABS.has(activeTab) && activeTab !== "quick" && !(activeTab === "leasing" && leasingAll) && activeDeal && (
+              <SoldLockBar
+                inputs={activeDeal.inputs}
+                isAdmin={isAdmin}
+                canEdit={!locked}
+                blocked={soldBlocked}
+                onUnlock={(reason) => { noteAudit(`Unlocked ${activeDeal.inputs.propertyName || "a sold asset"} for a correction: ${reason}`); updateDealInputs(activeDeal.id, (inp) => unlockAsset(inp, { by: session?.user?.email ?? auditUser ?? "", reason })); }}
+                onRelock={() => { noteAudit(`Locked ${activeDeal.inputs.propertyName || "a sold asset"} again`); updateDealInputs(activeDeal.id, (inp) => relockAsset(inp, { by: session?.user?.email ?? auditUser ?? "" })); }}
               />
             )}
             {activeTab === "delinquency" && (
@@ -2609,7 +2645,7 @@ export default function Home() {
                 deal={activeDeal?.inputs?.fundName?.trim() ? activeDeal : null}
                 deals={viewDeals.filter((d) => d.inputs.fundName?.trim())}
                 funds={funds}
-                canEdit={!locked}
+                canEdit={!lockedHere}
                 onUpdate={updateDealInputs}
                 onOpenLeases={(id) => { setActiveDealId(id); setActiveTab("leases"); }}
               />
@@ -2620,9 +2656,11 @@ export default function Home() {
                 email={session?.user?.email ?? null}
                 deal={activeDeal}
                 deals={viewDeals.filter((d) => d.inputs.fundName?.trim())}
-                canEdit={!locked}
+                canEdit={!lockedHere}
                 onUpdate={updateDealInputs}
                 onOpenDeal={(id) => setActiveDealId(id)}
+                all={leasingAll}
+                onAll={setLeasingAll}
                 scopeName={scope ? scopeLabel(scope, funds) : ""}
               />
             )}
@@ -2653,7 +2691,7 @@ export default function Home() {
                   email={session?.user?.email ?? ""}
                   onOpen={() => goTab("delinquency")}
                   delinq={funds[resolveFund(inputs.fundName)]?.delinquency ?? {}}
-                  canEdit={!locked}
+                  canEdit={!lockedHere}
                   onChange={(updater, note) => setDelinquency(resolveFund(inputs.fundName), updater, note)}
                 />
               </div>
@@ -2739,7 +2777,7 @@ export default function Home() {
             )}
             {/* 1.2.5 (user, 11/30): recourse, guarantees, guarantor covenants and crossed loans. */}
             {activeTab === "debt" && (
-              <LoanRecourse deal={activeDeal} deals={deals} loanAmount={results?.debt?.loanAmount ?? null} canEdit={!locked} onChange={setInputs} onOpenDocuments={() => setActiveTab("documents")} />
+              <LoanRecourse deal={activeDeal} deals={deals} loanAmount={results?.debt?.loanAmount ?? null} canEdit={!lockedHere} onChange={setInputs} onOpenDocuments={() => setActiveTab("documents")} />
             )}
 {activeTab === "returns" && (
               <ReturnsAnalysis returns={returns} cashFlows={annualCashFlows} waterfall={waterfall} inputs={inputs} savedDeals={fundDeals.filter((d) => d.id !== activeDealId)} dscr={debt.dscr} />
@@ -2970,7 +3008,7 @@ export default function Home() {
                 fundDeals={fundDeals.filter((d) => resolveFund(d.inputs.fundName) === resolveFund(inputs.fundName))}
                 fundName={resolveFund(inputs.fundName)}
                 terms={inputs.fundName?.trim() ? { ...DEFAULT_FUND_TERMS, ...(funds[resolveFund(inputs.fundName)] ?? {}), name: resolveFund(inputs.fundName) } : null}
-                canEdit={!locked}
+                canEdit={!lockedHere}
                 onTermsChange={(patch) => handleFundTermsChange(resolveFund(inputs.fundName), patch)}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}
                 onStartSale={handleStartSale}
@@ -3045,7 +3083,7 @@ export default function Home() {
                 fundName={resolveFund(inputs.fundName)}
                 fundType={inputs.fundName?.trim() ? fundType(funds[resolveFund(inputs.fundName)]?.type) : ""}
                 fundDeals={fundDeals.filter((d) => resolveFund(d.inputs.fundName) === resolveFund(inputs.fundName)).map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs }))}
-                canEdit={!locked}
+                canEdit={!lockedHere}
                 email={session?.user?.email ?? null}
                 onApplyDeal={applyToDeal}
               />
@@ -3054,7 +3092,7 @@ export default function Home() {
                   key={`media-${activeDealId}`}
                   dealId={activeDealId}
                   inputs={inputs}
-                  canEdit={!locked}
+                  canEdit={!lockedHere}
                   workspaceId={session && dbLink?.id ? dbLink.id : null}
                   onApplyDeal={applyToDeal}
                 />
@@ -3116,12 +3154,19 @@ export default function Home() {
                 onOpenLibrary={() => setActiveTab("documents")}
               />
             )}
+            {["documents", "acqdocs", "dispdocs"].includes(activeTab) && (
+              <MemoFiles
+                rows={memoFiles(pipeline?.deals ?? [], viewDeals, { side: activeTab === "acqdocs" ? "acq" : activeTab === "dispdocs" ? "disp" : "" })}
+                where={activeTab === "acqdocs" ? "purchases" : activeTab === "dispdocs" ? "sales" : "purchases and sales"}
+                onOpen={openMemo}
+              />
+            )}
             {activeTab === "research" && (
               <Research
                 deal={activeDeal}
                 deals={viewDeals}
                 firmComps={comps}
-                canEdit={!locked}
+                canEdit={!lockedHere}
                 onUpdate={updateDealInputs}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 email={session?.user?.email ?? null}

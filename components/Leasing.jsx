@@ -48,8 +48,10 @@ const psf = (v) => (v == null || !Number.isFinite(v) ? "—" : `$${v.toFixed(2)}
 const pct = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
 const STAGE_CLS = { inquiry: "bg-gray-100 text-gray-700", tour: "bg-sky-50 text-sky-800", proposal: "bg-indigo-50 text-indigo-800", loi: "bg-violet-50 text-violet-800", leaseout: "bg-amber-50 text-amber-800", signed: "bg-emerald-50 text-emerald-800", lost: "bg-red-50 text-red-700" };
 
-export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, onOpenDeal = null, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null }) {
-  const [scope, setScope] = useState("asset");
+export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, onOpenDeal = null, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, all = true, onAll = null }) {
+  // 1.2.7: the page holds All or one asset (the asset list above has an "All" choice).
+  const scope = all ? "fund" : "asset";
+  const setScope = (k) => onAll?.(k === "fund");
   const [showDone, setShowDone] = useState(false);
   const [f, setF] = useState({ since: "", minSF: "", maxSF: "", submarket: "", leaseType: "" });
   const [msg, setMsg] = useState(null);
@@ -115,6 +117,7 @@ export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, o
 
       {/* ── Vacant Units (1.1.3, moved from the Dashboard) ── */}
       <VacantUnits
+        available
         deals={scope === "fund" ? deals : [deal]}
         todayISO={todayISO}
         showAsset={scope === "fund"}
