@@ -184,9 +184,11 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
       <div className={page ? "w-full text-gray-900" : "mt-16 w-full max-w-2xl rounded-2xl bg-white p-5 text-gray-900 shadow-xl"} onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-[22px] leading-7 font-semibold" data-testid="cloud-title">{signedIn ? "Database" : "Sign in"}</h2>
+            <h2 className="text-[22px] leading-7 font-semibold" data-testid="cloud-title">{signedIn ? (page && !link ? "No access yet" : "Database") : "Sign in"}</h2>
             <p className="text-xs text-gray-500">
-              {signedIn
+              {signedIn && page && !link
+                ? "You are signed in, but this account cannot open a firm's data on Baywise."
+                : signedIn
                 ? "The firm's data is saved here, in the database, and nowhere else: every change within about two minutes (or at once with Save now), with a verified change log. Everyone sees the same data."
                 : "Sign in to open your firm's data."}
             </p>

@@ -47,7 +47,8 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
   // ── 1. Signed out, on a phone: the two buttons, with email and password still there ──
   for (const id of ["google", "apple"]) {
     const { p, errs, ctx, seen } = await open(b);
-    await p.getByRole("button", { name: "Sign in", exact: true }).first().click();
+    // 1.2.24: signed out, the sign-in screen is the page itself; there is no app behind it and no button to press first.
+    await p.getByTestId("sign-in-gate").waitFor({ timeout: 15000 });
     await p.waitForTimeout(400);
     const box = p.getByTestId("signin-providers");
     if (id === "google") {
@@ -106,9 +107,9 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
   {
     const user = { id: "u9", email: "x7k2@privaterelay.appleid.com", app_metadata: { provider: "apple", providers: ["apple"] }, identities: [{ provider: "apple" }] };
     const { p, errs, ctx, seen } = await open(b, { user, member: false });
-    const dbBtn = p.getByRole("button", { name: "Database…" }).first();
-    await dbBtn.click();
-    await p.waitForTimeout(500);
+    // 1.2.24: an account in no firm gets the No access page itself, not the sample app with a Database button.
+    await p.getByTestId("gate-noaccess").waitFor({ timeout: 15000 });
+    check((await p.getByTestId("sign-in-gate").getAttribute("data-state")) === "noaccess" && (await p.getByTestId("cloud-title").innerText()) === "No access yet" && (await p.getByTestId("top-bar").count()) === 0, "signed in but in no firm: a No access yet page, and nothing of the app behind it");
     const box = p.getByTestId("no-firm");
     const text = (await box.innerText()).replace(/\s+/g, " ");
     check(/This email is not part of a firm yet\. Ask your firm's administrator to add x7k2@privaterelay\.appleid\.com, then sign in again\./.test(text), "an email nobody has added opens no firm's data, and is told who to ask");
@@ -123,8 +124,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
   {
     const user = { id: "u8", email: "pat@example.com", app_metadata: { provider: "google", providers: ["google"] }, identities: [{ provider: "google" }] };
     const { p, ctx } = await open(b, { user, member: false });
-    await p.getByRole("button", { name: "Database…" }).first().click();
-    await p.waitForTimeout(500);
+    await p.getByTestId("gate-noaccess").waitFor({ timeout: 15000 });
     check((await p.getByTestId("no-firm").count()) === 1 && (await p.getByTestId("hidden-email-note").count()) === 0, "an ordinary email in no firm sees the same message without the Apple note");
     await ctx.close();
   }

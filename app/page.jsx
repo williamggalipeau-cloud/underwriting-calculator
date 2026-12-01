@@ -382,7 +382,6 @@ export default function Home() {
   const [pipeline, setPipelineRaw] = useState(EMPTY_PIPELINE);
   const [gpPartners, setGpPartnersRaw] = useState(EMPTY_GP_PARTNERS); // 1.1.10: Finance → GP Partners
   const mainRef = useRef(null);
-  useEffect(() => watchTableHints(mainRef.current), []); // 1.2.1: "N more columns" on a table wider than its box
   const notesThrough = useRef(null); // 1.1.36: the newest change-log note already sent with a save
   const firstUnsavedAt = useRef(null); // 1.1.12: when the oldest unsaved edit was made
   const [navOpen, setNavOpen] = useState(false); // 1.1.11: the phone Menu
@@ -2340,9 +2339,14 @@ export default function Home() {
   const TAB_COUNT_WORDS = { pipeline: "active", forsale: "in progress", offers: "offers" };
   const savedClock = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
 
+  // 1.2.1: "N more columns" on a table wider than its box. 1.2.24: started when the page is first drawn (it now waits
+  // for the sign-in) and again when Reset view draws it afresh (1.2.22), so the hint follows the page that is on screen.
+  const appShown = !REQUIRE_SIGN_IN || (authReady && !!session && !!dbLink?.id);
+  useEffect(() => (appShown ? watchTableHints(mainRef.current) : undefined), [appShown, viewKey]);
+
   // 1.2.24 (user, 12/1: "Should we layer a login screen in front of it?"): nothing of the app is drawn until a person
   // has signed in and their firm's data has opened. Signed in without a firm is "no access", not the sample portfolio.
-  const gate = !REQUIRE_SIGN_IN ? null : !authReady ? "loading" : !session ? "signin" : dbLink?.id ? null : dbLink?.error ? "noaccess" : "loading";
+  const gate = appShown ? null : !authReady ? "loading" : !session ? "signin" : dbLink?.error ? "noaccess" : "loading";
   if (gate) return <SignInGate state={gate} session={session} error={dbLink?.error ?? ""} startMsg={signInProblem} recovery={pwRecovery} onRecoveryDone={() => setPwRecovery(false)} onSignOut={() => handleSignOut()} onSwitchAccount={() => handleSignOut(true)} />;
 
   return (

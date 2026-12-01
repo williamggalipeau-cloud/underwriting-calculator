@@ -28,13 +28,9 @@ export default function SignInGate({ state, session = null, error = "", startMsg
         )}
         {state === "noaccess" && (
           <div className="rounded-2xl bg-white p-5 text-gray-900 shadow-xl" data-testid="gate-noaccess">
-            <h2 className="text-[22px] font-semibold leading-7">No access yet</h2>
-            <p className="mt-1 text-sm text-gray-700">You are signed in as <span className="font-semibold">{session?.user?.email ?? "this account"}</span>, but this account cannot open a firm&apos;s data on Baywise.</p>
-            {error && <p className="mt-2 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900" data-testid="gate-error">{error}</p>}
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={onSwitchAccount} className="inline-flex h-10 items-center rounded-md border border-blue-700 bg-blue-700 px-3 text-sm font-medium text-white" data-testid="gate-switch">Sign in with a different account</button>
-              <button type="button" onClick={onSignOut} className="inline-flex h-10 items-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium" data-testid="gate-signout">Sign out</button>
-            </div>
+            {/* The panel's own words for an account that is in no firm (who to ask; Apple's hidden address; a different account). */}
+            <CloudPanel page session={session} link={null} recovery={false} onClose={() => {}} onSaveNow={() => {}} onSignOut={onSignOut} onSwitchAccount={onSwitchAccount} />
+            {error && <p className="mt-3 rounded-lg bg-gray-100 px-3 py-2 text-xs text-gray-700" data-testid="gate-error">{error}</p>}
           </div>
         )}
         <p className="text-xs text-white/60">For the people of firms that use Baywise. Your firm&apos;s administrator adds you.</p>

@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.23** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.24** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -133,11 +133,10 @@ confirm a new account, and if you ever click **Forgot password?**.
 - **Which ways are on for you** is listed under **How you sign in** in the
   Database panel.
 
-**What works without signing in.** You can open every tab, look at the
-sample deals, sort tables and read results. Anything you type is not kept,
-and a yellow **View only** banner appears at the top. Restoring from a
-backup and the **Sample data (test)** actions are also blocked until you
-sign in.
+**Nothing works without signing in (since 1.2.24).** A visitor who is not
+signed in sees the sign-in screen and nothing else: no tab, no figure, no
+sample portfolio. Until 1.2.23 every tab could be opened, read-only, on the
+made-up sample portfolio. See §7.95.
 
 **First time: your administrator gives you an account**
 
@@ -255,7 +254,7 @@ Supabase database** (named **Baywise**). Everyone with access sees the same
 data. Nothing is saved in the browser, and no files are written
 automatically.
 
-- **Sign in first.** Signed out, the app is View only and nothing is saved.
+- **Sign in first.** Signed out, only the sign-in screen shows (1.2.24).
 - **The firm opens on sign-in:** deals, fund terms, valuation marks (a mark
   is the fair value entered for an asset for one quarter), comps
   and the forward curve. There is nothing to open, create or delete.
@@ -350,9 +349,9 @@ portfolio, or **All portfolios**) and, beside it, when your work was last
 saved ("Saved 2:14 PM") and, when you are signed in, **Sign out**. It is the only portfolio picker for the app.
 **Unsaved changes** and the **Save changes** button show in the dark bar
 itself, so they are always in view and never cover a button (before 1.2.0
-they floated over the bottom right of the page). Signed out, or with viewer
-access, one blue line under the picker says **View only** and, signed out,
-carries **Sign in**.
+they floated over the bottom right of the page). With viewer
+access, one blue line under the picker says **View only**. (Signed out,
+there is no app to see since 1.2.24: the sign-in screen is the page.)
 
 **Database and people…**, **Download backup** and **Restore from backup…**
 are on the **⚙ Setup** page under **Firm data and people**, which only
@@ -458,6 +457,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.8.** **Sign in with Google or Apple.** The sign-in form has two new buttons, **Continue with Google** and **Continue with Apple**, above the email and password boxes, which stay as they are. Someone with a password account who uses Google or Apple under the same email lands in the same account, with the same firm and the same rights. Signing in this way never opens a firm's data by itself: an email no administrator has added sees who to ask, and can **Sign in with a different account**. With Apple, choose **Share My Email**; the app says so when Apple's Hide My Email was used. The Database panel lists the ways you sign in under **How you sign in**. See "Signing in" in §1 and §7.81. No database change; no change to the sample data.
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
+
+**New in 1.2.24.** **A sign-in screen in front of the app.** **No database script and nothing to update in Supabase.** Until now anyone who opened the site's address saw every screen, read-only, on the made-up sample portfolio. Now a visitor who is not signed in sees the Baywise logo, the name and the sign-in form, and nothing else: no bar, no menu, no figure. Signed in and in a firm, the app opens as before. Signed in but in no firm, a **No access yet** page says who to ask and offers to sign in with a different account. Your firm's data was already behind the sign-in and the database's own rules; that has not changed. **What this does not do:** the site is still delivered as plain files, so the manual, the sample PDFs and the program's code can still be downloaded by someone who looks for them. Locking the site at the host is the stronger step, to be decided in the plan recast. **A fix:** the "N more columns" hint on a wide table on a phone now comes back after Reset view. See §7.95.
 
 **New in 1.2.23.** **Start it where you work.** **No database script to run; one function to update in your Supabase project** (Claude does it with your OK), for reading an offer letter. **Offers:** a new offer now starts on the **Offers** tab. **+ New offer** at the top, or **+ Add offer** on a listing: pick the listing (only sales in progress are offered; New offer never starts a sale), then **Upload offer letter** and have it read, or type the offer in. A read letter shows each term with the letter's own words and the page, and the net proceeds, and saves nothing until you press **Add offer**; the letter is filed in the Document Library under the sale by itself. **Assets for Sale** shows each listing's count of offers and its best net proceeds, with **Open offers**; offers are no longer started there. **Chat is first** on every tab, right under the top bar, above the portfolio bar. **Finance** has two groups: **Profitability** (the four tabs that were there) and **Treasury** (a placeholder page until it is scoped). **Upcoming Events** on the Executive Dashboard holds executive-level dates only: a portfolio's own dates, purchases and sales, loans (a closing or refinance, a maturity, an extension notice), construction completion, and a lease expiration when the lease is 10% or more of its portfolio's rent. Everything else stays on its own tab and comes up in Actions Needed as its date nears. **The Document Library's** last column is now **Filed from** and opens the page a document came from. **Loan setup's** button reads **Upload loan document**. **The IC memo page** has what there is to do on top (**Enter loan quotes**, the sections not finalized, the committee's decision, Issue and the exports) and the memo below; it opens straight on the memo, and the Memos box is gone. **One page template** for new screens (`docs/mockups/template_*`). **GitHub's tests** run in four parts side by side. See §7.94.
 
@@ -847,6 +848,19 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.24** — built in the same session. New in the record since the
+  entry below (counted from the session record when this was written):
+  Supabase `deploy_edge_function` once (**the Chat function was updated
+  to version 4 on the user's "Ok on all 3"**, so an offer letter can be
+  read, as 1.2.23 needs; a check with the public key showed it starting,
+  accepting an offer letter and refusing a kind it does not know; a
+  first real reading by a signed-in person had not been reported when
+  this was written); `subscribe_pr_activity` and
+  `unsubscribe_pr_activity` once each (the 1.2.23 pull request),
+  `send_later` once and `delete_trigger` once. No skill and no agent.
+  **The live database was not read or changed.** Nothing is deployed
+  for 1.2.24. The watch on this release's pull request was set after
+  this was written.
 - **1.2.23** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
   `subscribe_pr_activity` once and `unsubscribe_pr_activity` once (the
@@ -6529,6 +6543,27 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.95 The sign-in screen (`components/SignInGate.jsx`, `app/page.jsx`, version 1.2.24)
+
+You: "if anyone on the internet pulls up the site what will they see? The entire app? Should we layer a login screen in front of it?" Before this release the answer was: every screen, read-only, on the made-up sample portfolio (never your firm's data, which needs a sign-in). On whether to keep a public demo: "choice - not yet".
+
+**What a visitor sees now.** One of three pages, and never the app until the last line is true:
+
+| Who | The page |
+|---|---|
+| Not signed in | The sign-in screen: the logo, Baywise, "CRE Intelligence and Analytics", and the sign-in form (Google, Apple, or email and password; Forgot password). There is no Close button and Escape does nothing, because there is nothing behind it. |
+| Signed in, but the account is in no firm | **No access yet**: the account's email, who to ask ("Ask your firm's administrator to add ..."), the note about Apple's Hide My Email when it applies, **Sign in with a different account** and **Sign out**. The sample portfolio is not shown. |
+| Signed in, the firm's data opening | "Opening your firm's data…" for a moment. |
+| Signed in and in a firm | The app, as before. |
+
+**What has not changed.** Who can sign in, how (§2), what each role may do, and the database's own rules for your firm's data. A password-reset link still lands on the form to choose a new password.
+
+**What this does not do.** Baywise is delivered to the browser as plain files. The sign-in screen stops the screens from being shown; it does not stop someone from downloading the files themselves: this manual, the sample PDFs in `public/sample-docs`, and the program's code. None of them holds your firm's data or any key that gives access to it. Locking the site at the host, so that nothing is delivered without a sign-in, is the stronger step and is for the plan recast.
+
+**A fix found on the way.** On a phone, a table wider than its box says "N more columns". The watcher that keeps that hint was started once, when the app first loaded. It is now started when the page is drawn (which now waits for the sign-in) and again when **Reset view** (1.2.22) draws the page afresh, so the hint no longer goes missing after Reset view.
+
+**Tests.** `tests/e2e/signin1224.e2e.cjs` (19): signed out on a desk and a phone, nothing of the app and no sample name on the page; signed in, the app; signing out, the sign-in screen again; an account in no firm. `tests/node/signin1224.test.cjs`. `tests/e2e/signin128.e2e.cjs` updated: the form is the page, not a panel over the app.
+
 ### 7.94 Start it where you work (`components/NewOffer.jsx`, `lib/newOffer.js`, `lib/home.js`, `supabase/functions/chat/readDoc.ts`, version 1.2.23)
 
 From the pictures of 12/1 (`docs/mockups/start_1223_*` and `docs/mockups/template_*`), your "yes to 1-7" and "yes to all".
@@ -7611,8 +7646,8 @@ the net change between saves.
 ## 12. Database (Supabase)
 
 The app saves the firm's data only to a hosted Postgres database on
-[Supabase](https://supabase.com). Without signing in the app is View only
-and nothing is saved; nothing is ever saved in the browser.
+[Supabase](https://supabase.com). Without signing in nothing of the app is
+shown (1.2.24); nothing is ever saved in the browser.
 
 **What the database adds:**
 - **Sharing:** one firm, with owner, editor and viewer access.
@@ -7759,12 +7794,13 @@ and nothing is saved; nothing is ever saved in the browser.
 
 ### 12.3 How the app uses it
 
-**Sign-in is required to change data.** `REQUIRE_SIGN_IN` is set in
+**Sign-in is required to see or change anything.** `REQUIRE_SIGN_IN` is set in
 `lib/cloud.js`.
-- **Signed out:** the app is view-only. A banner says "View only. Sign in
-  to enter or change data". Every tab can still be viewed, sorted and
-  opened, but nothing typed is kept.
-- **Signed in:** editing starts once your firm's data has opened.
+- **Signed out (since 1.2.24):** the sign-in screen, and nothing of the
+  app. Until 1.2.23 the app showed view-only on the sample portfolio.
+- **Signed in, in no firm:** a No access yet page that says who to ask.
+- **Signed in:** the app opens once your firm's data has opened; editing
+  starts then.
 - **Blocked while view-only:** restoring from a backup and every Sample
   data (test) action.
 - **Viewers** stay view-only after signing in.
@@ -8153,8 +8189,8 @@ Every future release is checked against these:
 | **1.2.20** | **The data service, finished.** Every market kept (one database script, once), matching a market at any time, removing a service's data; a pipeline deal's submarket and zip code with the market view on the Underwriter; the exit cap rate flag; the sold-asset lock for valuations, files and lease documents; the source on every borrowed figure. Also Reset all on Stress Testing, a Loan setup card on the Debt tab, and the Asset Watch List ahead of Upcoming Events on Home. The last release before the end-to-end review. | Live 12/1 |
 | **1.2.21** | **Loan setup (you, 12/1: "There needs to be easier way to setup a loan"; "I like your suggestion. go with it").** On the Debt tab and the Underwriter: read the terms from a term sheet or loan agreement there, or enter them in one form; and a refinance recorded as a new loan from a date, the old loan kept in the history with its payoff and net proceeds. Documents are read in the app (your "a"). | Live 12/1 |
 | **1.2.22** | **Screens that flow, and Reset view (you, 12/1).** Portfolio Return's Returns tab as returns only, with setup on Capital and the warnings as one line that opens; the Refinance planner under the Portfolio Debt summary, with planned refinances listed; the live rates first on an asset's Debt tab; **Reset view** on every page; a clear upload button in Loan setup; the headline "CRE Intelligence and Analytics"; and a fix so the sample data service steps aside for a real one. | Live 12/1 |
-| **1.2.23** | **Start it where you work (you, 12/1).** A new offer starts on the Offers tab, on an active listing only: typed in, or read from the buyer's letter and saved only when you confirm. Assets for Sale shows the count and a link. Chat first on every tab. Finance in two groups, Profitability and Treasury (a placeholder). Upcoming Events at executive level. The library's Filed from column. One page template for new screens. The IC memo page with its to-do list on top. GitHub's tests in four parts. | Built, in review |
-| **1.2.24** | **A sign-in screen in front of the app (you, 12/1: "if anyone on the internet pulls up the site what will they see? The entire app? Should we layer a login screen in front of it?").** Today a visitor who is not signed in sees every screen, read-only, on the made-up sample portfolio; your firm's data needs a sign-in. Next: nothing shows until a person signs in. No public demo for now ("choice - not yet"). The stronger lock at the host, which also keeps the program's code from being downloaded, is decided in the plan recast of 12/2. | Planned |
+| **1.2.23** | **Start it where you work (you, 12/1).** A new offer starts on the Offers tab, on an active listing only: typed in, or read from the buyer's letter and saved only when you confirm. Assets for Sale shows the count and a link. Chat first on every tab. Finance in two groups, Profitability and Treasury (a placeholder). Upcoming Events at executive level. The library's Filed from column. One page template for new screens. The IC memo page with its to-do list on top. GitHub's tests in four parts. | Live 12/1 |
+| **1.2.24** | **A sign-in screen in front of the app (you, 12/1: "if anyone on the internet pulls up the site what will they see? The entire app? Should we layer a login screen in front of it?").** A visitor who is not signed in sees the sign-in screen and nothing of the app; an account in no firm sees No access yet. No public demo for now ("choice - not yet"). The stronger lock at the host, which also keeps the site's files from being downloaded, is decided in the plan recast of 12/2. | Built, in review |
 | **1.2.25** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
@@ -8175,6 +8211,16 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.24
+
+**No database script to run and nothing to update in Supabase.** Built on top of 1.2.23.
+
+- **A sign-in screen in front of the app.** Not signed in: the logo, the name and the sign-in form, and nothing else. No tab, no figure, no sample portfolio.
+- **No access yet:** an account that is in no firm is told who to ask, and can sign in with a different account.
+- **Signed in and in a firm:** the app, as before.
+- **Not yet locked at the host:** the manual, the sample PDFs and the program's code are still plain files someone could download. None holds your firm's data. The stronger lock is for the plan recast.
+- **A fix:** the "N more columns" hint on a phone comes back after Reset view.
 
 ### What's in 1.2.23
 
