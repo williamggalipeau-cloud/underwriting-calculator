@@ -41,7 +41,7 @@ export default function MarketHistory({ market, setMarket, canEdit = false }) {
           {h.groups.map((g) => (
             <div key={g.id} className="border-b border-gray-100 px-3 py-2 last:border-b-0" data-testid="history-series">
               <div className="flex items-start justify-between gap-2 text-sm font-medium"><span>{g.label}</span>{g.loaded ? <Chip tone={g.rough ? "amber" : "green"}>{g.rough ? "Last resort" : "Loaded"}</Chip> : <Chip>Not loaded yet</Chip>}</div>
-              {!g.loaded && <p className="text-xs text-gray-500">From the {g.from}. Its free service was over its daily allowance when this version was built, so the factor keeps its default until the series is loaded.</p>}
+              {!g.loaded && <p className="text-xs text-gray-500">From the {g.from}. It was not in the snapshot when this version was built, so the factor keeps its default until the series is loaded.</p>}
               {g.loaded && <p className="text-xs text-gray-500">{g.detail} · {g.source}</p>}
               {g.figure && <p className="text-xs text-gray-700" data-testid="history-figure">{figureText(g.figure)}</p>}
               {g.rough && g.loaded && <p className="text-xs text-gray-500">A rough series: used only when your own history is thin.</p>}

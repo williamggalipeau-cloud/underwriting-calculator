@@ -8,6 +8,7 @@ const FX = require("./fixture.cjs");
 const j = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } });
 const S = j(FX.R + "/lib/stressSigma.js");
 const SMK = j(FX.R + "/lib/sampleMarket.js");
+const PH = j(FX.R + "/lib/publicHistory.js");
 const now = Math.floor(Date.now() / 1000);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
@@ -68,8 +69,10 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
       "before anything is moved: six factors, each \"Not moved\", and no odds for the stress");
     const vol = await volsOf(p);
     check(S.FACTORS.every((k) => vol[k] > 0), `the screen's standard deviations are read (${S.FACTORS.map((k) => vol[k]).join(", ")})`);
-    check(vol.vacancyDelta === 1.5 && vol.rentEscDelta === 2 && (await p.getByTestId("vol-row").filter({ hasText: "too flat to measure from" }).count()) >= 2,
-      "the sample submarket's flat history is set aside: vacancy 1.5 points and rent growth 2.0, and the table says why");
+    // 1.2.13: rent growth has a national public series below the firm's own history, so it is measured rather than the default.
+    const natRent = PH.nationalFigure(null, "rentEscDelta");
+    check(vol.vacancyDelta === 1.5 && vol.rentEscDelta === (natRent ? Math.round(natRent.sd * 100) / 100 : 2) && (await p.getByTestId("vol-row").filter({ hasText: "too flat to measure from" }).count()) >= 1,
+      "the sample submarket's flat history is set aside: vacancy keeps 1.5 points and the table says why; rent growth falls to the next rung of the ladder");
 
     // One factor.
     await setFactor(p, "vacancyDelta", 3);
