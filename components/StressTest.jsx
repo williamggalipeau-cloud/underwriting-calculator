@@ -2,11 +2,11 @@
 
 import HowThisWorks from "@/components/HowThisWorks";
 import { moneyShort } from "@/lib/format";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { applyStress } from "@/lib/stress";
 import { underwrite } from "@/lib/calculations";
 import { assetQuarterlyEvents, xirr } from "@/lib/fundTimeline";
-import { DEFAULT_CORR, FACTORS, FACTOR_LABELS, combinedSigma, oneInText, sigmas, simulate, volatility } from "@/lib/stressSigma";
+import { DEFAULT_CORR, FACTORS, FACTOR_LABELS, bandOfProb, combinedSigma, factorOdds, jointOdds, oddsText, oneInText, sigmas, simulate, volatility } from "@/lib/stressSigma";
 
 // ── Formatting helpers ────────────────────────────────────────────────────────
 function fmt(n, d = 0) {
@@ -20,8 +20,17 @@ const fmtM = (v) => moneyShort(v);
 // Apply stress factors to a copy of inputs
 
 // ── Factor slider input ───────────────────────────────────────────────────────
-function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffix, sigma = null }) {
+// 1.2.12 (user, 12/1): the word for a band of odds, shown beside the number.
+const BAND_CLS = { plausible: "bg-emerald-50 text-emerald-700", unlikely: "bg-amber-50 text-amber-800", highly: "bg-red-50 text-red-700" };
+function OddsTag({ band }) {
+  if (!band) return null;
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${BAND_CLS[band.id]}`} data-testid="odds-word">{band.label}</span>;
+}
+const sdText = (s) => `${s.toFixed(1)} standard deviation${Math.abs(s - 1) < 0.05 ? "" : "s"}`;
+
+function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffix, sigma = null, odds = null }) {
   return (
+    <div>
     <div className="flex items-center gap-4 max-sm:flex-wrap max-sm:gap-x-2 max-sm:gap-y-1">
       <div className="w-48 shrink-0 max-sm:w-full">
         <p className="text-sm font-medium text-gray-700">{label}</p>
@@ -62,6 +71,11 @@ function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffi
         </span>
         {sigma != null && value !== 0 && <span className="mt-0.5 block text-xs font-semibold text-gray-500" data-testid="factor-sigma">= {sigma.toFixed(1)}σ</span>}
       </div>
+    </div>
+    {/* 1.2.12: the odds of a move this large or larger in one year (the direction that hurts), and the word for it. */}
+    <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-gray-500 sm:pl-52" data-testid="factor-odds">
+      {!odds ? "Not moved" : odds.favourable ? "A move that helps: no odds shown" : <><span>{sdText(odds.sigma)}</span><span aria-hidden="true">·</span><span className="font-semibold text-gray-900">{oddsText(odds.prob)}</span><OddsTag band={odds.band} /></>}
+    </p>
     </div>
   );
 }
@@ -140,6 +154,13 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
   const vol = { ...volInfo.vol, ...volEdits };
   const sig = sigmas(currentFactors, vol);
   const combined = combinedSigma(currentFactors, vol, DEFAULT_CORR);
+  // 1.2.12 (user, 12/1): odds for each factor, for the moves together, and for the return.
+  const volKey = FACTORS.map((k) => vol[k]).join("|");
+  const factorKey = FACTORS.map((k) => currentFactors[k] ?? 0).join("|");
+  const odds = useMemo(() => factorOdds(currentFactors, vol), [factorKey, volKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const joint = useMemo(() => jointOdds(currentFactors, vol, DEFAULT_CORR), [factorKey, volKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const simKey = `${selectedId}|${factorKey}|${volKey}`;
+  const simNow = sim?.key === simKey ? sim : null; // a simulation counts only for the stress it was run for
 
   const selectedBaseResults = useMemo(() => {
     if (selectedId === "active") return results;
@@ -147,6 +168,15 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
   }, [selectedId, selectedInputs, results]);
 
   const baseExitCap = selectedInputs.exitCapRatePct ?? 0;
+
+  // 1.2.12 (your choice 4): the simulation runs by itself a moment after a factor, a volatility or the asset changes.
+  useEffect(() => {
+    if (isBaseCase || sim?.key === simKey) return undefined;
+    const t = setTimeout(() => {
+      try { setSim({ key: simKey, ...simulate(selectedInputs, currentFactors, { vol, corr: DEFAULT_CORR, paths: 2000, seed: 7 }) }); } catch (e) { setSim({ key: simKey, error: e.message }); }
+    }, 500);
+    return () => clearTimeout(t);
+  }, [simKey, isBaseCase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Stress selected asset ─────────────────────────────────────────────────
   const stressedSelectedInputs = useMemo(
@@ -202,8 +232,8 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
           <h2 className="text-base font-semibold text-gray-900">Stress Testing</h2>
           <p className="text-xs text-gray-500 mt-0.5">
             Adjust risk factors below to see how returns shift under adverse scenarios.
@@ -211,20 +241,11 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           </p>
           <HowThisWorks tab="stress" />
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {!isBaseCase && (
-            <button
-              type="button"
-              onClick={resetCurrentFactors}
-              className="text-xs text-gray-500 hover:text-gray-600 border border-gray-200 rounded-lg px-3 py-1.5 transition-colors"
-            >
-              Reset
-            </button>
-          )}
+        <div className="flex min-w-0 max-w-full items-center gap-2 sm:shrink-0">
           <select
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-700 outline-none focus:ring-2 focus:ring-blue-500"
+            className="min-w-0 max-w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-700 outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="active">{inputs.propertyName || "Active Deal"}</option>
             {savedDeals.map((d) => (
@@ -236,13 +257,18 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
 
       {/* ── Risk Factor Controls ─────────────────────────────────────────────── */}
       <div className="bg-gray-50 rounded-2xl border border-gray-200 p-5 space-y-5">
-        <h3 className="text-sm font-semibold text-gray-700 mb-1">Risk Factor Adjustments</h3>
+        {/* 1.2.12 (user, 12/1): "add a button on the top of the adjust factors to reset everything to their default levels of 0"; "Just name it Reset". It replaces the small Reset that sat beside the asset picker and showed only once a factor had been moved. */}
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-gray-700">Risk Factor Adjustments</h3>
+          <button type="button" onClick={resetCurrentFactors} disabled={isBaseCase} data-testid="stress-reset" title={isBaseCase ? "Every factor is at 0" : "Put every factor back to 0 for this asset"} className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40">Reset</button>
+        </div>
 
         <FactorRow
           label="Higher Unit Vacancy"
           sublabel="Added to base vacancy rate"
           value={currentFactors.vacancyDelta}
           sigma={sig.vacancyDelta}
+          odds={odds.vacancyDelta}
           onChange={setFactor("vacancyDelta")}
           min={0} max={30} step={1} suffix="%"
         />
@@ -252,6 +278,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           sublabel="Subtracted from market rent growth (below 0 = rents fall)"
           value={currentFactors.rentEscDelta}
           sigma={sig.rentEscDelta}
+          odds={odds.rentEscDelta}
           onChange={setFactor("rentEscDelta")}
           min={0} max={15} step={0.25} suffix="%"
         />
@@ -261,6 +288,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           sublabel="Added to rate (floating spread or fixed rate)"
           value={currentFactors.rateDelta}
           sigma={sig.rateDelta}
+          odds={odds.rateDelta}
           onChange={setFactor("rateDelta")}
           min={0} max={300} step={25} suffix=" bps"
         />
@@ -270,6 +298,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           sublabel={`Base: ${baseExitCap.toFixed(2)}% → stressed: ${(baseExitCap + currentFactors.exitCapDelta).toFixed(2)}%`}
           value={currentFactors.exitCapDelta}
           sigma={sig.exitCapDelta}
+          odds={odds.exitCapDelta}
           onChange={setFactor("exitCapDelta")}
           min={0} max={3} step={0.25} suffix="%"
         />
@@ -279,6 +308,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           sublabel="Applied to all opex line items"
           value={currentFactors.opexDelta}
           sigma={sig.opexDelta}
+          odds={odds.opexDelta}
           onChange={setFactor("opexDelta")}
           min={0} max={50} step={5} suffix="%"
         />
@@ -288,6 +318,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           sublabel="Applied to construction and TI costs"
           value={currentFactors.constructionDelta}
           sigma={sig.constructionDelta}
+          odds={odds.constructionDelta}
           onChange={setFactor("constructionDelta")}
           min={0} max={50} step={5} suffix="%"
         />
@@ -299,6 +330,29 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           <h3 className="text-sm font-semibold text-gray-700">How unusual is this stress?</h3>
           <span className="text-xs text-gray-600" data-testid="combined-sigma">{isBaseCase ? "Base case" : combined != null ? `All shocks together: ${combined.toFixed(1)}σ from the base case` : ""}</span>
         </div>
+        <HowThisWorks tab="stressodds" className="max-w-4xl" />
+        {/* 1.2.12 (user, 12/1): two answers for the whole stress. */}
+        <div className="grid gap-3 sm:grid-cols-2" data-testid="scenario-odds">
+          <div className="rounded-xl border border-gray-200 px-4 py-3" data-testid="odds-return">
+            <p className="text-xs text-gray-500">A return this bad or worse, by any mix of moves</p>
+            {isBaseCase ? <p className="mt-1 text-sm text-gray-600">Move a factor to see the odds.</p>
+              : !simNow ? <p className="mt-1 text-sm text-gray-600" data-testid="odds-working">Working it out…</p>
+              : simNow.error ? <p className="mt-1 text-sm text-red-700">{simNow.error}</p>
+              : <>
+                <p className="mt-0.5 text-xl font-semibold text-gray-900 first-letter:uppercase" data-testid="odds-return-figure">{oddsText(simNow.probWorse, { draws: simNow.paths })}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-gray-600"><OddsTag band={bandOfProb(simNow.probWorse)} /><span>IRR {fmtPct(simNow.stressed)} against {fmtPct(simNow.base)} in the plan</span></p>
+              </>}
+          </div>
+          <div className="rounded-xl border border-gray-200 px-4 py-3" data-testid="odds-joint">
+            <p className="text-xs text-gray-500">{!joint ? "The moves themselves" : joint.moved === 1 ? "This one move, this large or larger" : `These ${joint.moved} moves all together, each this large or larger`}</p>
+            {!joint ? <p className="mt-1 text-sm text-gray-600">{isBaseCase ? "Move a factor to see the odds." : "Only moves that help are set, so no odds are shown."}</p>
+              : <>
+                <p className="mt-0.5 text-xl font-semibold text-gray-900 first-letter:uppercase" data-testid="odds-joint-figure">{oddsText(joint.prob, { draws: joint.draws })}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-gray-600"><OddsTag band={joint.band} />{joint.moved > 1 && <span>Factors that move together are counted as such</span>}</p>
+              </>}
+          </div>
+        </div>
+        <p className="text-xs text-gray-500" data-testid="odds-note">Odds are for one year and for the direction that hurts. <span className="font-medium text-gray-700">Read them as a guide:</span> property markets have bad years more often than a bell curve says, so &quot;highly unlikely&quot; does not mean &quot;cannot happen&quot;.</p>
         <p className="text-xs text-gray-500">Each shock is a one-year move measured against that factor&apos;s volatility (one standard deviation of a year&apos;s move). Vacancy, rent growth and cap rates come from the asset&apos;s submarket on Market Data when it has at least three years of history; the rest are defaults you can edit.</p>
         <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
           <thead className="text-gray-500"><tr><th className="text-left font-medium">Factor</th><th className="text-left font-medium">1σ (one year)</th><th className="text-left font-medium">Source</th><th className="text-left font-medium">This stress</th></tr></thead>
@@ -312,16 +366,16 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           ))}</tbody>
         </table></div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" disabled={simBusy} onClick={() => { setSimBusy(true); setTimeout(() => { try { setSim(simulate(selectedInputs, currentFactors, { vol, corr: DEFAULT_CORR, paths: 2000, seed: 7 })); } catch (e) { setSim({ error: e.message }); } finally { setSimBusy(false); } }, 10); }} className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">{simBusy ? "Simulating…" : "Run simulation (2,000 years)"}</button>
-          {sim && !sim.error && <span className="text-xs font-semibold text-gray-800" data-testid="sim-headline">Stressed IRR {fmtPct(sim.stressed)}: {isBaseCase ? "the base case" : oneInText(sim)}</span>}
-          {sim?.error && <span className="text-xs text-red-700">{sim.error}</span>}
+          <button type="button" disabled={simBusy} onClick={() => { setSimBusy(true); setTimeout(() => { try { setSim({ key: simKey, ...simulate(selectedInputs, currentFactors, { vol, corr: DEFAULT_CORR, paths: 2000, seed: 7 }) }); } catch (e) { setSim({ key: simKey, error: e.message }); } finally { setSimBusy(false); } }, 10); }} className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">{simBusy ? "Simulating…" : "Run simulation (2,000 years)"}</button>
+          {simNow && !simNow.error && <span className="text-xs font-semibold text-gray-800" data-testid="sim-headline">Stressed IRR {fmtPct(simNow.stressed)}: {isBaseCase ? "the base case" : oneInText(simNow)}</span>}
+          {simNow?.error && <span className="text-xs text-red-700">{simNow.error}</span>}
         </div>
-        {sim && !sim.error && (
+        {simNow && !simNow.error && (
           <div className="space-y-1" data-testid="sim-result">
             <div className="flex h-16 items-end gap-px" role="img" aria-label="Simulated IRR distribution">
-              {(() => { const mx = Math.max(...sim.histogram.map((h) => h.count), 1); return sim.histogram.map((h, i) => <div key={i} title={`${h.from.toFixed(1)}% to ${h.to.toFixed(1)}%: ${h.count}`} className={`flex-1 ${h.to <= sim.stressed ? "bg-red-400" : "bg-blue-300"}`} style={{ height: `${(h.count / mx) * 100}%` }} />); })()}
+              {(() => { const mx = Math.max(...simNow.histogram.map((h) => h.count), 1); return simNow.histogram.map((h, i) => <div key={i} title={`${h.from.toFixed(1)}% to ${h.to.toFixed(1)}%: ${h.count}`} className={`flex-1 ${h.to <= simNow.stressed ? "bg-red-400" : "bg-blue-300"}`} style={{ height: `${(h.count / mx) * 100}%` }} />); })()}
             </div>
-            <p className="text-xs text-gray-500">Simulated IRR over {sim.paths.toLocaleString("en-US")} one-year shock draws (factors moving together as they have historically): 5th percentile {fmtPct(sim.p5)}, median {fmtPct(sim.p50)}, 95th {fmtPct(sim.p95)}; base {fmtPct(sim.base)}. Red bars are as bad as the stressed case or worse.</p>
+            <p className="text-xs text-gray-500">Simulated IRR over {simNow.paths.toLocaleString("en-US")} one-year shock draws (factors moving together as they have historically): 5th percentile {fmtPct(simNow.p5)}, median {fmtPct(simNow.p50)}, 95th {fmtPct(simNow.p95)}; base {fmtPct(simNow.base)}. Red bars are as bad as the stressed case or worse.</p>
           </div>
         )}
       </div>

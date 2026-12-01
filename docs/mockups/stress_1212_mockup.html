@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.12 mockup: odds on the Stress Testing tab</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .opt { padding:9px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .opt:first-child { border-top:0; }
+  .part { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--t3); background:#F9FAFB; padding:5px 14px; border-top:1px solid var(--line); }
+  .tk { display:inline-block; border:1px solid var(--line-strong); border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; font-size:12px; background:#fff; }
+  .tk.on { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:600; }
+  .fld { background:#fff; border:1px solid var(--line-strong); border-radius:6px; padding:7px 10px; display:flex; justify-content:space-between; margin-top:6px; }
+
+  .fr { padding:12px 14px; border-top:1px solid var(--line); }
+  .fr:first-child { border-top:0; }
+  .fr .top2 { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .fr .nm { font-weight:600; }
+  .fr .val { font-variant-numeric:tabular-nums; font-weight:600; }
+  .track { height:6px; background:var(--subtle); border-radius:999px; margin:8px 0 6px; position:relative; }
+  .track i { position:absolute; left:0; top:0; bottom:0; background:var(--primary); border-radius:999px; }
+  .track b { position:absolute; top:-5px; width:16px; height:16px; border-radius:50%; background:#fff; border:2px solid var(--primary); margin-left:-8px; }
+  .odds { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; line-height:16px; color:var(--t2); }
+  .odds b { color:var(--t1); font-weight:600; }
+  .big { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .pad { padding:12px 14px; }
+  table.w { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12px; line-height:16px; }
+  table.w th { text-align:right; font-weight:500; color:var(--t2); background:var(--subtle); padding:6px 8px; }
+  table.w td { text-align:right; padding:7px 8px; border-top:1px solid var(--line); }
+  table.w th:first-child, table.w td:first-child { text-align:left; }
+</style></head><body><main class="doc">
+<h1 class="doc">Baywise 1.2.12 · mockup for your mark-up</h1>
+<p class="docsub">Odds on the Stress Testing tab. The figures are worked from the sample portfolio's Airport Flex Park (fictional) with today's default standard deviations. Nothing is built until you have marked this up.</p>
+<section class="screen" id="A"><span class="tag">A · Each factor</span><h2>Odds beside every factor you move</h2><p class="why">The standard deviations are there today; the odds and the word are new.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Portfolio Management · Stress Testing</div><h3 class="title">Airport Flex Park</h3><p class="lede">Move a factor and see how unusual the move is.</p><div class="card"><div class="hd"><h3>Risk factor adjustments</h3></div><div class="fr"><div class="top2"><span class="nm">Higher vacancy</span><span class="val">+3.0 pts</span></div><div class="track"><i style="width:60%"></i><b style="left:60%"></b></div><div class="odds"><span>2.0 standard deviations</span><span>·</span><b>about 1 year in 44</b><span class="chip warn">Unlikely</span></div></div><div class="fr"><div class="top2"><span class="nm">Rent growth cut</span><span class="val">−2.0 pts</span></div><div class="track"><i style="width:40%"></i><b style="left:40%"></b></div><div class="odds"><span>1.0 standard deviation</span><span>·</span><b>about 1 year in 6</b><span class="chip pos">Plausible</span></div></div><div class="fr"><div class="top2"><span class="nm">Interest rate</span><span class="val">+150 bp</span></div><div class="track"><i style="width:50%"></i><b style="left:50%"></b></div><div class="odds"><span>1.3 standard deviations</span><span>·</span><b>about 1 year in 9</b><span class="chip warn">Unlikely</span></div></div><div class="fr"><div class="top2"><span class="nm">Exit cap rate</span><span class="val">+0.50 pts</span></div><div class="track"><i style="width:33%"></i><b style="left:33%"></b></div><div class="odds"><span>1.0 standard deviation</span><span>·</span><b>about 1 year in 6</b><span class="chip pos">Plausible</span></div></div><div class="fr"><div class="top2"><span class="nm">Opex overrun</span><span class="val">0%</span></div><div class="track"><i style="width:0%"></i><b style="left:0%"></b></div><div class="odds"><span>Not moved</span></div></div><div class="fr"><div class="top2"><span class="nm">Construction overrun</span><span class="val">0%</span></div><div class="track"><i style="width:0%"></i><b style="left:0%"></b></div><div class="odds"><span>Not moved</span></div></div></div><p class="muted">Today each factor shows only its standard deviations. <span class="new">New</span> The odds of a move this large or larger in one year, and the word for it.</p></div></div></section>
+<section class="screen" id="B"><span class="tag">B · The whole scenario</span><h2>How unusual is this stress?</h2><p class="why">The return, and the moves themselves.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Portfolio Management · Stress Testing</div><h3 class="title">How unusual is this stress?</h3><p class="lede">Two different questions, each with its own answer.</p><div class="card"><div class="pad"><div class="muted">A return this bad or worse, by any mix of moves <span class="new">New</span></div><div class="big">About 1 year in 9</div><div class="odds" style="margin-top:2px"><span class="chip warn">Unlikely</span><span>IRR 26.0% against 31.9% in the plan</span></div><div class="muted" style="margin-top:12px">These four moves all together, each this large or larger <span class="new">New</span></div><div class="big">About 1 year in 350</div><div class="odds" style="margin-top:2px"><span class="chip neg">Highly unlikely</span><span>Factors that move together are counted as such</span></div></div><div class="strip"><span>Worked out from 2,000 simulated years. It reruns by itself when you move a factor.</span></div></div><div class="card"><div class="hd"><h3>Where the odds come from</h3></div><div style="border-top:1px solid var(--line)"><table class="w"><tr><th>Factor</th><th>One standard deviation</th><th>From</th></tr><tr><td>Vacancy</td><td>1.5 pts</td><td>Default</td></tr><tr><td>Rent growth</td><td>2.0 pts</td><td>Default</td></tr><tr><td>Interest rate</td><td>120 bp</td><td>Default</td></tr><tr><td>Exit cap rate</td><td>0.50 pts</td><td>Default</td></tr></table></div><div class="pad"><p class="muted" style="margin:0">A standard deviation is a typical one-year move. It comes from your Market Data history where a submarket has enough of it; otherwise a default, which you can change. The history release that follows replaces the defaults with measured figures.</p></div></div><div class="note"><b>Read the odds as a guide.</b> They assume moves follow a bell curve. Property markets have bad years more often than that, so "highly unlikely" does not mean "cannot happen".</div></div></div></section>
+<section class="screen" id="Q"><span class="tag">Q · Questions for you</span><h2>Five choices</h2><p class="why">Most have my recommendation. "Yes to all" works, or name the ones to change.</p><ol class="q">
+<li><b>The number leads, the word follows.</b> Odds as "about 1 year in 44", with Plausible, Unlikely or Highly unlikely as a small tag. <span class="rec">Recommended.</span> The other choice: the number alone.</li>
+<li><b>Your bands, as you set them.</b> Up to 1 standard deviation Plausible, 1 to 2 Unlikely, over 2 Highly unlikely. For a whole scenario the same bands in odds: 1 year in 6 or more often, down to 1 in 44, and rarer. <span class="rec">Recommended.</span></li>
+<li><b>Two answers for a scenario,</b> as in picture B. "A return this bad or worse" is the headline, because several different mixes of moves can do the same damage. "These moves all together" sits under it. <span class="rec">Recommended.</span> The other choice: show only one of the two.</li>
+<li><b>The simulation runs by itself</b> a moment after you move a factor (today it waits for a button). <span class="rec">Recommended.</span></li>
+<li><b>Bad direction only.</b> Odds are for moves that hurt (more vacancy, higher rates). A factor left at zero shows "Not moved". <span class="rec">Recommended.</span></li>
+</ol><div class="note"><b>Not in 1.2.12:</b> loading rate and cost history, the proxy ladder and back-testing. Those are the release after, once the check of free public sources is back.</div></section></main></body></html>

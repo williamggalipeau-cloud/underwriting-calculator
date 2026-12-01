@@ -4,7 +4,21 @@
       "mcp__Supabase__list_projects",
       "mcp__Supabase__get_project",
       "mcp__Supabase__list_tables",
-      "mcp__Supabase__execute_sql"
+      "mcp__Supabase__execute_sql",
+      "WebSearch",
+      "WebFetch(domain:markets.newyorkfed.org)",
+      "WebFetch(domain:www.newyorkfed.org)",
+      "WebFetch(domain:fred.stlouisfed.org)",
+      "WebFetch(domain:api.stlouisfed.org)",
+      "WebFetch(domain:www.bls.gov)",
+      "WebFetch(domain:api.bls.gov)",
+      "WebFetch(domain:data.bls.gov)",
+      "WebFetch(domain:www.census.gov)",
+      "WebFetch(domain:api.census.gov)",
+      "WebFetch(domain:home.treasury.gov)",
+      "WebFetch(domain:fiscaldata.treasury.gov)",
+      "WebFetch(domain:api.fiscaldata.treasury.gov)",
+      "WebFetch(domain:www.federalreserve.gov)"
     ]
   }
 }

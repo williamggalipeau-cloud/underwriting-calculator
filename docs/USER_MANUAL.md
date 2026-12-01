@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.11** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.12** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -436,6 +436,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.12.** **Odds on the Stress Testing tab.** Each factor you move now shows the odds of a move that large or larger in one year ("about 1 year in 44"), next to the standard deviations it showed before, with a word for it: **Plausible** (up to 1 standard deviation), **Unlikely** (over 1 and up to 2) or **Highly unlikely** (over 2). The whole stress gets two answers, because they are different questions: the odds of **a return this bad or worse, by any mix of moves** (from the 2,000-year simulation, which now runs by itself a moment after you move a factor), and the odds of **these moves all together**. Odds are for the direction that hurts, and the screen says plainly that they are a guide: bad years come more often than a bell curve suggests. The section has its own **How this works** link, and a **Reset** button at the top of the factors puts them all back to 0. **A fix (your decision, 12/1):** on an asset with a rent roll the vacancy slider had no effect on the return; it now takes its points as extra vacancy on gross rent each year, and the Risk Report's vacancy stress follows (§7.18). Also: on a phone the tab's heading no longer pushes the page wider than the screen. See §7.47. No database change, no new sample data.
+
 **New in 1.2.11.** **Value by method.** The Valuation screen has a new card under the asset list: a value worked out by the app, by a method you choose for each asset, shown beside the value the asset carries. Four methods: **discounted cash flow** (the Cash Flow tab's own cash flows, discounted), **initial yield** (one year of NOI ÷ a yield, on the plan's NOI and on actual NOI), **term and reversion** and **hardcore** (both read the rent roll lease by lease). You set the rates; each starts from the asset's last appraisal and its business plan. All four show side by side, with the working one tap away, a table of how far the value moves if the rates move, a Worked value column in the asset list, an Excel export, a page in the valuation PDF, and Chat can answer from it. **It is an addition, not a change:** nothing on the rent roll or in an appraisal is touched, and the value carried, NAV and returns stay exactly as they were unless you press **Use for Q1** or **Use for Q3** on an asset, which enters the worked value as that quarter's internal value and can be taken off again. Q2 and Q4 stay the independent appraisal. See §7.84. **Also:** the "Internal: not for distribution" notes are gone from GP Economics, Operator Economics and Total Economics (every screen and report is for the firm's own use). No database change.
 
 **New in 1.2.10.** **Chat.** The box at the top of every tab, "What can I help you with today?", now opens Chat over the screen you are on. Ask about your portfolios in plain words: which leases expire, what rent is past due, what a loan agreement says about recourse. Chat answers from **your firm's data in Baywise and its uploaded documents**, limited to what you can see yourself. Every figure names the screen it is from, as a link; a document answer gives the document's name, the page and a short quote; anything that is general knowledge is tagged **General knowledge**. Chat has **no web search and no outside connectors, and it cannot change anything**: a draft it writes is shown in full with **Copy**. Past chats are kept until you delete them and are private to each person. Only people an administrator has added on **Setup → Chat** see the box; the same card shows the month's cost against the monthly limit, and the model. At the limit Chat stops until next month and says so. Chat needs a one-time setup by an administrator: database script 17, the Chat function and an Anthropic key kept in your Supabase project (§12.2, step 3). See §7.83. **Also in 1.2.10 (you, 12/1): all reports are internal only.** The Performance Report has no letter (portfolio or asset; screen, PDF and Excel), and the red "Internal, not for distribution" box is gone from the Risk Report, as is the matching amber line on the Performance Report. Sample data version stays 27.
@@ -659,6 +661,7 @@ Claude Code) built and maintains it, using the tools below.
 | **CREparser Lease Abstraction** | Reading the fictional sample leases and validating their abstracts (§7.24); saving the "Light industrial (Model Fund I)" export template. Not used in the app's calculations. | `lease_prepare_upload`, `lease_open_upload`, `lease_read_pdf`, `lease_read_pages`, `lease_search_text`, `lease_combine_pdfs`, `lease_validate_abstract`, `lease_show_abstract`, `lease_save_template` |
 | **CREparser Deal Review** | Checking the account and its plan. Its validators were **not** run on the sample deal documents: their abstracts are written by script from the fund and marked "Sample (fictional)", not connector-validated (the app shows that badge). A user can validate their own documents with it (§7.28). | `cre_account` |
 | **FactIQ** | Searching for SOFR data series while choosing a live rate source. The app uses the NY Fed API instead (§5). | `search_series` |
+| **Context.dev** | On 12/1, by the research agent checking free public data sources for the stress factors (§3 Agents): reading the public pages of FRED, the Bureau of Labor Statistics, the Treasury, the Federal Reserve Board, the Census Bureau and Nareit, which this session's own network would not open. Public pages only; nothing about your firm was sent. Not used by the app. | `web-scrape` |
 
 The tool names are the ones recorded in the build sessions. Many more
 connectors are installed in the Claude Code environment (finance, legal,
@@ -687,6 +690,7 @@ request.
 | `creparser-leases:lease-abstraction` | Lease abstraction workflow (start of the project). |
 | `dataviz` | Chart design for the Cash Flow tab (colors, marks); on 12/1, for the Custom Report's chart of one measure by asset (1.2.9). |
 | `ui-design-review:review` and `ui-design-review:ui-review` | The ease-of-use review of the screens behind the 1.1.11 polish patch. |
+| `update-config` | On 12/1, at your request ("can I allow you do query external data all the time rather than having to approve each one?" ... "yes"): the rules for adding an allow-list to `.claude/settings.json`, so read-only look-ups of named public data sites do not ask each time. |
 | `claude-api` | Reading Anthropic's current list prices on 12/1, for the cost estimate of Chat sent to you that day. For 1.2.10, read again before the Chat function was written: the model names, the request's shape, how a conversation must be continued, documents and page quotes, and the errors to tell apart. |
 
 This is every skill called in the build sessions, checked against the
@@ -697,6 +701,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
 
 - **Explore** — on 12/1 (1.2.9), read-only, to list which existing
   functions hold each figure the new report tables read.
+- **general-purpose** — on 12/1, once, web only: to check which free public
+  data series exist for the six stress factors (interest rates, Treasury
+  yields, construction costs, operating costs, industrial rents and property
+  prices), how each is reached, and what its terms allow. It read the
+  providers' own pages (through the Context.dev connector where this
+  session's network blocked them) and called the New York Fed's public API
+  directly. Its findings are in the plan, for the market history release.
 - **web-fetch** — used to read the Pensford pages while working out how to
   get the forward curve and cap prices. On 12/1 (1.2.10), twice: to re-read
   Anthropic's public pricing page (the prices in `release_1_2_10.sql` match
@@ -791,6 +802,20 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.11 and 1.2.12** — built in the same session as 1.2.10. New in the
+  record since 1.2.10's entry: the Supabase tools `list_projects`,
+  `execute_sql` (three read-only queries: the Chat tables and functions
+  after you ran script 17; the month's Chat usage count after your first
+  question; how many Library documents of four kinds have a PDF),
+  `list_edge_functions` and `deploy_edge_function` (the Chat function, at
+  your request; the note under the connector table); the `update-config`
+  skill and the change to `.claude/settings.json` (your request); one
+  **general-purpose** agent (free public data sources), which used the
+  Context.dev `web-scrape` tool; `read_documentation` once (how approvals
+  work in a cloud session); and `subscribe_pr_activity`,
+  `unsubscribe_pr_activity`, `send_later` and `delete_trigger` for the pull
+  requests. No row of your firm's data was changed; the one change to the
+  live project was adding the Chat function.
 - **1.2.6** — no agent, skill or new connector. The session record shows
   two connector calls, both cloud-session tools already in the table:
   `subscribe_pr_activity` (watching this release's pull request) and
@@ -834,8 +859,11 @@ skill, agent or connector beyond the two Supabase tools noted above).
 
 **Custom agents.** There are none. The four above are standard Claude Code
 agent types. The repository defines no agents, skills or commands of its own
-(`.claude/` holds only `settings.json`, the list of pre-approved Supabase
-read tools). If one is ever added, for example an agent that runs the
+(`.claude/` holds only `settings.json`: the list of pre-approved Supabase
+read tools and, since 12/1 at your request, web search and read-only
+fetches of thirteen named public data hosts of the New York Fed, FRED, the
+Bureau of Labor Statistics, the Census Bureau, the Treasury and the Federal
+Reserve Board; nothing else is pre-approved). If one is ever added, for example an agent that runs the
 release checks, it is listed here with what it does and what it may touch.
 
 ### Useful next to the app
@@ -2329,8 +2357,16 @@ history up to the move, kept for reading. Nothing is kept in the browser.
 
 **Stress sliders:**
 - **Vacancy +x pts:**
-  - Rent roll: vacancy % + x, renewal probability − 2x, downtime + 0.15x
-    months.
+  - Asset with a rent roll (units): x points of gross rent are lost to
+    vacancy each year, on top of the vacancy the unit leases produce
+    (`stressVacancyPct`, read only by the rent-roll path of the model).
+    **Changed in 1.2.12 (your decision, 12/1):** before, the points went
+    to the asset-level vacancy, renewal probability and downtime, which a
+    rent-roll asset does not read when its units carry their own settings,
+    so the slider, and the Risk Report's "Vacancy +10 pts" line, left the
+    return unchanged.
+  - Asset without units: vacancy % + x, renewal probability − 2x, downtime
+    + 0.15x months.
   - Direct NOI: year-1 NOI × (1 − x%).
 - **Rent / NOI growth −x pts** (Lower Rent Increases, 0–15%): cuts market
   rent growth (or NOI growth on direct-NOI deals); a cut larger than the base
@@ -4097,7 +4133,12 @@ firm.
   standard deviation of a one-year move). For example, +120 bp on rates is
   1.0σ at the default 120 bp.
   - Vacancy, rent growth and cap rates take their volatility from the
-    asset's submarket when it has at least three years of history.
+    asset's submarket when it has at least three years of history. Since
+    1.2.12 a history that barely moves is not measured from: if its
+    standard deviation comes out under a tenth of the default, the default
+    is used and the table says "the Market Data history is too flat to
+    measure from". (The sample submarkets climb in a straight line, which
+    gave a standard deviation of almost nothing and absurd odds.)
   - The rest use editable defaults: rates 120 bp (the app reads only
     today's SOFR, not its history), opex 5% and construction 8%.
   - The table shows each volatility and its source; an edited value says
@@ -4109,6 +4150,47 @@ firm.
     percentile, median, 95th) and where the stressed case falls, worded as
     "this outcome or worse ≈ 1 year in N". The bars as bad as the stressed
     case or worse are red.
+- **Odds, and the word for them (1.2.12; user, 12/1).** You asked for a
+  probability on a stress: "Anything within one standard deviation of the
+  mean should have a probability assessment of Plausible; greater than 1 STD
+  but less than 2 STD Unlikely, and greater than two Highly Unlikely", and
+  then for the computed probability itself, with the word beside it.
+  - **Each factor** that is moved shows, under its slider, its standard
+    deviations, the odds of a move that large or larger in one year, and the
+    word. The odds are the bell curve's own: 1 standard deviation or more is
+    about 1 year in 6, 2 or more about 1 year in 44, 3 or more about 1 year
+    in 740. Odds are written as whole years, and to two figures past a
+    hundred, because the inputs are estimates. A factor left at zero says
+    "Not moved".
+  - **The whole stress** has two answers, in two boxes under "How unusual
+    is this stress?":
+    - **A return this bad or worse, by any mix of moves.** The share of the
+      2,000 simulated years whose IRR is as bad as the stressed case or
+      worse. This is the headline, because several different mixes of moves
+      can do the same damage. The simulation runs by itself half a second
+      after a factor, a standard deviation or the asset changes (the button
+      is still there), and its result is shown only for the stress it was
+      run for.
+    - **These moves all together, each this large or larger.** One move:
+      its own odds, exactly. Several: counted over 100,000 simulated years
+      with the factors moving together as the correlations say, so two
+      moves that tend to come together are likelier than their two odds
+      multiplied. This figure is usually much rarer than the first: the
+      exact stress is unusual even when its damage is not.
+  - **The word for a whole stress** uses your bands as odds: as often as a
+    1 standard deviation move (about 1 year in 6) or more is Plausible, down
+    to a 2 standard deviation move (about 1 year in 44) is Unlikely, rarer
+    is Highly unlikely.
+  - **Direction.** Odds are for the direction that hurts. The sliders only
+    move that way.
+  - **A guide, not a forecast.** The odds assume moves follow a bell curve
+    and are only as good as the standard deviations behind them (the table
+    says where each comes from). Property markets have bad years more often
+    than a bell curve says, so "highly unlikely" does not mean "cannot
+    happen". Measured standard deviations, odds counted from history and
+    replays of past periods are the release that follows (§13).
+  - Checked in `tests/node/stress1212.test.cjs` (42 checks, including the vacancy fix, the flat-history rule and the How this works note) and
+    `tests/e2e/stress1212.e2e.cjs` (21 in the browser, including a phone).
 - Still to come: showing the market next to the asset on Valuation and the
   business plan.
 
@@ -5708,9 +5790,18 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 **Stress Testing** (the full rules are in §7.18). How the returns move when things go worse than planned.
 - Each slider worsens one input and reruns the asset's model: vacancy, rent or NOI growth, interest rate, exit cap, operating expenses, and construction, tenant and capital costs.
 - Base case figures are in grey; stressed figures are in colour.
-- Vacancy also lowers renewal probability and lengthens downtime on a rent-roll asset.
+- On an asset with a rent roll, added vacancy takes that many points of gross rent each year, on top of the vacancy its leases already produce; on an asset without one it is added to the vacancy rate, and renewals and downtime worsen to match.
 - A rate increase is added to the spread (floating) or to the fixed rate.
 - The portfolio effect reruns the stressed asset's cash flows inside its portfolio and recomputes the portfolio's IRR.
+
+**Stress Testing, "How unusual is this stress?"** (the full rules are in §7.47; 1.2.12). How likely a stress like this is in any one year.
+- Each factor you move shows the odds of a move that large or larger in one year, in the direction that hurts: its size is divided by that factor's standard deviation (a typical one-year move) and read off a bell curve.
+- Up to 1 standard deviation is Plausible (about 1 year in 6, or more often); over 1 and up to 2 is Unlikely (down to about 1 year in 44); over 2 is Highly unlikely.
+- A return this bad or worse: 2,000 years are simulated with the factors moving together as they tend to, the asset's model is run for each, and the odds are the share of those years whose IRR is as bad as the stressed case or worse. It is worked out again by itself when you move a factor.
+- These moves all together: the share of 100,000 simulated years in which every factor you moved is at least as far out as you set it. One move alone shows its own odds.
+- The two answers often differ by a lot: the exact stress can be rare while many other mixes of moves do the same damage to the return.
+- A standard deviation comes from your Market Data history where the asset's submarket has at least three years of it and the figures move enough to measure from; otherwise it is a default, which you can change in the table.
+- The odds assume moves follow a bell curve. Property markets have bad years more often than that, so read them as a guide.
 
 **Sell/Hold Analysis** (the full rules are in §7.23). Sell now, hold, or refinance and hold, compared on the same footing.
 - Value on the decision date = NOI over the next 12 months ÷ the cap rate. Net proceeds = value − sale costs − the loan balance.
@@ -7527,7 +7618,9 @@ Every future release is checked against these:
 | **1.2.8** | **Sign in with Google or Apple** (you, 12/1; mockup `signin_128_*`, "yes to all four"). Two buttons on the sign-in form, above email and password, which stay. The same email opens the same account. An email no administrator has added opens no firm's data and is told who to ask. A note for Apple's Hide My Email. The Database panel lists the ways you sign in (§7.81). No database change; no change to the sample data | Live |
 | **1.2.9** | **Reports.** One Reports screen with no inner tabs: choose Performance Report (the quarterly report, renamed), Risk Report or Custom Report, then the portfolio or one asset, and the quarter. A Performance Report has four parts, any of the added three of which can be left out: Performance, Operations, Debt and risk, Activity. The new Custom Report: a row per asset, a total and one chart; PDF and Excel; saved to run again; each run filed. Issued reports and filed runs are listed in the Document Library. No "Create an account" link on the sign-in form (§7.82). No database change. Sample data version 27 | Live |
 | **1.2.10** | **Chat, and all reports internal only.** The box at the top of every tab opens Chat: questions about your portfolios answered from your firm's data and its uploaded documents, limited to what the asker can see; each figure names its screen, a document answer gives its page and a quote; no web search, no connectors, nothing changed; drafts with Copy; past chats private to each person; a monthly limit; who may use it, the model and the month's cost on Setup (§7.83). Needs a one-time setup: script 17, the Chat function and an Anthropic key in Supabase (§12.2). Also: no letter in the Performance Report, no internal warning box on the Risk Report (you, 12/1). The last planned release of v1.2 | Live |
-| **1.2.11** | **Value by method (your yes, and "yes to all 8" on the mockup, 12/1).** On the Valuation screen, a value worked out by the app by a method you choose for each asset, beside the value the asset carries: discounted cash flow (the Cash Flow tab's own cash flows), initial yield (on the plan's NOI and on actual NOI), term and reversion, hardcore. Your rates, starting from the last appraisal and the business plan; all four side by side with the working, a range if the rates move, a Worked value column, Excel, a PDF page and Chat. An addition: the rent roll, the appraisals and the valuation rules are untouched, and nothing moves unless you press Use for Q1 or Q3. Also: the internal notes off GP Economics, Operator Economics and Total Economics. No database change. The last feature release of v1.2; the end-to-end review of v1.2 follows, with its fixes as 1.2.12 onward | In review |
+| **1.2.11** | **Value by method (your yes, and "yes to all 8" on the mockup, 12/1).** On the Valuation screen, a value worked out by the app by a method you choose for each asset, beside the value the asset carries: discounted cash flow (the Cash Flow tab's own cash flows), initial yield (on the plan's NOI and on actual NOI), term and reversion, hardcore. Your rates, starting from the last appraisal and the business plan; all four side by side with the working, a range if the rates move, a Worked value column, Excel, a PDF page and Chat. An addition: the rent roll, the appraisals and the valuation rules are untouched, and nothing moves unless you press Use for Q1 or Q3. Also: the internal notes off GP Economics, Operator Economics and Total Economics. No database change. The last feature release of v1.2; the end-to-end review of v1.2 follows, with its fixes as 1.2.12 onward | Live |
+| **1.2.12** | **Odds on the Stress Testing tab (your "yes to all" on the mockup, 12/1).** Each factor shows the odds of a move that large or larger in a year, with your word for it (Plausible up to 1 standard deviation, Unlikely up to 2, Highly unlikely beyond). The whole stress gets two answers: a return this bad or worse by any mix of moves (the simulation, which now runs by itself), and these moves all together. Also: the vacancy stress now reaches the return of an asset with a rent roll (it did nothing before), and the section has a How this works link. No database change | In review |
+| **Market history and back-testing** (number to be set) | **Agreed 12/1 as its own release after 1.2.12, to be scoped with a mockup.** Load free public history by itself (interest rates from the New York Fed; construction and operating cost indexes and an industrial rent index from the Bureau of Labor Statistics; Treasury yields), so the stress tab's standard deviations and correlations are measured instead of defaults; use the paid history you upload on Market Data for vacancy, rents and cap rates, with a proxy ladder where a submarket's history is thin (submarket, then market, then a national figure, then the stated default, blended by years of data); odds counted from history; replays of 2008 to 2010, 2020 and 2022. The source check of 12/1 found no free national series for industrial vacancy or cap rates | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | *Moved to 2.0 (you, 12/1: "Let's move v1.4 to a future release in v2.0 as I won't have Yardi access setup this week"; the demo firm too: "Move it to v2.0").* Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Moved to 2.0 |
@@ -7546,6 +7639,23 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.12
+
+From the mockup of 12/1 ("yes to all of your recomendations"). **No database script to run.** Built on top of 1.2.11.
+
+- **Odds on every stress factor.** Under each factor you move: its standard deviations, the odds of a move that large or larger in one year ("about 1 year in 44"), and the word for it.
+- **Your three bands:** Plausible up to 1 standard deviation, Unlikely over 1 and up to 2, Highly unlikely over 2.
+- **Two answers for the whole stress.** "A return this bad or worse, by any mix of moves" is the headline; "these moves all together" sits beside it. They differ, often by a lot: the exact stress can be rare while its damage is not.
+- **The simulation runs by itself** a moment after you move a factor, and its result is never shown for a stress it was not run for.
+- **A plain caution on the screen:** the odds assume a bell curve and are only as good as the standard deviations behind them.
+- **How this works:** the "How unusual is this stress?" section has its own link, with the rules in seven lines.
+- **Fixed, at your decision:** on an asset with a rent roll, the vacancy slider did nothing to the return. It now takes its points as extra vacancy on gross rent each year, which is what its label says. The Risk Report's "Vacancy +10 pts" and "All four together" stresses use the same rule, so new Risk Reports show a vacancy effect where they showed none. Issued reports are not changed.
+- **Fixed before release:** a Market Data history that barely moves gave a standard deviation of almost nothing, so on the sample assets any change in vacancy or rent growth read as "Highly unlikely". Such a history is now set aside and the default is used; the table says so.
+- **Reset:** one button at the top of the factors puts every factor back to 0 for the asset. It replaces the small Reset beside the asset picker, which showed only after a factor had been moved.
+- **On a phone** the Stress Testing heading no longer pushes the page sideways once a factor is moved.
+- **For Claude's sessions, at your request:** read-only look-ups of named public data sites no longer ask for approval each time (`.claude/settings.json`).
+- Tests: 42 new Node checks and 21 in the browser.
 
 ### What's in 1.2.11
 
