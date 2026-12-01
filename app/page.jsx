@@ -2307,14 +2307,14 @@ export default function Home() {
           covers a button (it used to float over the page). */}
       <header className="sticky top-0 z-30 bg-ink text-white" data-testid="top-bar">{/* above a table's fixed first column (1.1.31) */}
         <div className={`flex flex-wrap items-center sm:gap-x-0.5 ${navOpen ? "max-sm:max-h-screen max-sm:overflow-y-auto" : ""}`}>
-          <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className="flex h-12 min-w-0 flex-1 items-center gap-2.5 pl-4 text-left sm:mr-3 sm:flex-none sm:pl-6">
+          <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className="flex h-12 min-w-0 flex-1 items-center gap-2 pl-4 text-left sm:mr-1 sm:flex-none">{/* 1.2.16: tighter beside the logo, so the subtitle does not push the bar onto a second row */}
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white">
               <LogoMark className="h-[22px] w-[22px]" />{/* 1.2.16: logo B (user, 12/1: "go with B") */}
             </div>
             <div className="min-w-0">
               <h1 className="text-[15px] font-semibold leading-tight">Baywise <span className="ml-1 rounded bg-white/15 px-1.5 py-px align-middle text-xs font-medium text-white/80" data-testid="app-version" title={`Version ${APP_VERSION}, released ${RELEASE_DATE}`}>{versionLabel()}</span></h1>
               {/* 1.2.16 (user, 12/1): the subtitle under the name. */}
-              <p className="truncate text-[10.5px] leading-tight tracking-wide text-white/70" data-testid="app-tagline">{TAGLINE}</p>
+              <p className="truncate text-[10px] leading-tight text-white/70" data-testid="app-tagline">{TAGLINE}</p>
             </div>
           </button>
           {/* Save status (user, 11/24; in the bar since 1.2.0): shows whenever there are unsaved changes. */}
