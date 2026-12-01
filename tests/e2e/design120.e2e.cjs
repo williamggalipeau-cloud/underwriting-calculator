@@ -72,7 +72,7 @@ const open = async (b, viewport) => {
   const chatBox = await chat.boundingBox(), pickBox = await p.getByTestId("picker-row").boundingBox(), homeBox = await home.boundingBox();
   // 1.2.10: the box opens Chat (it was a placeholder marked "Coming later in 1.2"); tests/e2e/chat1210.e2e.cjs covers Chat itself.
   check((await chat.count()) === 1 && /What can I help you with today\?/.test(await chat.innerText()) && !/Coming later/.test(await chat.innerText()) && (await chat.getByTestId("chat-open").count()) === 1, "the Chat box is on Home: one box that opens Chat");
-  check(chatBox.y >= pickBox.y + pickBox.height - 1 && chatBox.y < homeBox.y, "it sits under the bar and the picker, above the page");
+  check(chatBox.y + chatBox.height <= pickBox.y + 1 && pickBox.y < homeBox.y, "1.2.23 (user: \"I want chat first.\"): it sits right under the bar, above the picker and the page");
   const tabs = home.getByTestId("attention-tabs");
   if (await tabs.count()) {
     const past = Number(/Past due (\d+)/.exec(await tabs.innerText())?.[1] ?? 0), due = Number(/Due now (\d+)/.exec(await tabs.innerText())?.[1] ?? 0);

@@ -48,7 +48,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(2000);
   const eq0 = await money(p.getByTestId("fe-equity"));
   const tabs = await p.getByRole("group", { name: "Finance" }).getByRole("button").allInnerTexts();
-  check(tabs.map((x) => x.trim()).join("|") === "GP Economics|GP Partners|Operator Economics|Total Economics", `Finance tabs: ${tabs.join(", ")}`);
+  check(tabs.map((x) => x.trim()).join("|") === "GP Economics|GP Partners|Operator Economics|Total Economics|Treasury", `Finance tabs: ${tabs.join(", ")}`);
+  const groups = await p.getByRole("group", { name: "Finance" }).getByTestId("tab-subgroup").allInnerTexts();
+  check(groups.map((x) => x.trim()).join("|") === "Profitability|Treasury", `1.2.23: Finance in two groups (${groups.join(", ")})`);
 
   // ── GP Partners: empty, then a partner, then Claude's reading of its agreement ──
   await FX.openTab(p, "GP Partners");

@@ -9,7 +9,9 @@ const JV = "Example JV II";
 const plus = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 data.funds[JV] = { ...data.funds["Model Fund I"], name: JV, type: "Joint Venture", capitalActivity: [] };
 data.deals = data.deals.map((d) => {
-  if (d.id === "sample-deal-1") return { ...d, inputs: { ...d.inputs, units: [{ id: "u1", name: "Suite A", tenantName: "Example Tenant Co", leaseStatus: "occupied", squareFeet: 10000, baseRentPerSF: 10, leaseStart: "2021-01-01", leaseEnd: plus(30) }] } };
+  if (d.id === "sample-deal-1") return { ...d, inputs: { ...d.inputs, units: [{ id: "u1", name: "Suite A", tenantName: "Example Tenant Co", leaseStatus: "occupied", squareFeet: 10000, baseRentPerSF: 10, leaseStart: "2021-01-01", leaseEnd: plus(30) }],
+    // 1.2.23: Upcoming Events holds executive-level dates only; three construction jobs give it dates in three months.
+    construction: { jobs: [{ id: "j1", name: "Roof replacement", code: "R-1", status: "Open", scheduledCompletion: plus(20) }, { id: "j2", name: "Dock doors", code: "D-1", status: "Open", scheduledCompletion: plus(50) }, { id: "j3", name: "Paving", code: "P-1", status: "Open", scheduledCompletion: plus(80) }, { id: "j4", name: "Sprinklers", code: "S-1", status: "Open", scheduledCompletion: plus(200) }] } } };
   if (d.id === "sample-deal-3") return { ...d, inputs: { ...d.inputs, fundName: JV } };
   return d;
 });
@@ -104,8 +106,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   for (let i = 1; i < (await toggles.count()); i++) await toggles.nth(i).click();
   await p.waitForTimeout(200);
   const ct = await cal.innerText();
-  check(/^Upcoming Events/.test(ct) && /Rate cap expires/.test(ct) && (await p.getByTestId("calendar-month").count()) >= 2, "Calendar: upcoming dates by month, incl. rate caps expiring");
-  check(/Quarterly covenant tests/.test(ct) || /Appraisal due/.test(ct) || /Extension notice due/.test(ct) || (await p.getByTestId("calendar-item").count()) >= 10, "Calendar: debt and appraisal dates");
+  check(/^Upcoming Events/.test(ct) && /Job completion: Roof replacement/.test(ct) && (await p.getByTestId("calendar-month").count()) >= 2, "Calendar: upcoming dates by month, incl. construction completion");
+  check(/Job completion: Dock doors/.test(ct) && /Job completion: Paving/.test(ct), "Calendar: each construction completion in its month");
   const calDays = await p.getByTestId("calendar-item").evaluateAll((els) => els.map((e) => Number(e.dataset.days)));
   const calStats = new Set(await cal.getByTestId("status").evaluateAll((els) => els.map((e) => e.value || e.textContent)));
   check([...calStats].every((x) => ["Due now", "Past Due", "Upcoming", "Completed"].includes(x)) && calStats.has("Upcoming"), `Upcoming Events statuses: ${[...calStats].join(", ")}`);
@@ -114,6 +116,10 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(300);
   const allDays = await p.getByTestId("calendar-item").evaluateAll((els) => els.map((e) => Number(e.dataset.days)));
   check(allDays.length > calDays.length && Math.max(...allDays) > 92 && allDays.every((d) => d >= 0 && d <= 366), `Show all: a year out (${allDays.length} items, to ${Math.max(...allDays)} d)`);
+  // 1.2.23 (user, 12/1): executive-level dates only. The year's list has no rate cap, covenant test, appraisal, lender report or small lease.
+  const yearText = await cal.innerText();
+  check(!/Rate cap expires|covenant test|Appraisal due|Quarterly statements|Example Tenant Co expires/i.test(yearText), "Upcoming Events (a year out): no rate cap, covenant test, appraisal, lender reporting or small lease expiration");
+  check(/Example Tenant Co expires/.test(await FX.attentionText(p)), "the small lease expiring in 30 days is still in Actions Needed");
   await cal.getByRole("button", { name: "Show the next three months only" }).click();
   await p.waitForTimeout(200);
 

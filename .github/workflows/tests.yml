@@ -17,9 +17,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  # The quick checks: lint, the Node suites and the regression check.
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 75 # 1.2.5: 63 browser suites take about 40 minutes; the run was stopped at the old limit of 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -44,6 +45,29 @@ jobs:
       - name: Regression check (model numbers unchanged)
         run: npm run test:regression
 
+  # 1.2.23 (user, 12/1: "we have to speed up these github browser tests"): the browser suites in four equal
+  # parts on four machines at once (tests/run-e2e.cjs, E2E_SHARD). Every suite still runs once on every pull
+  # request; a run takes about a quarter of the time it took on one machine.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install pdftotext
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
       - name: Build
         run: npm run build
 
@@ -54,16 +78,28 @@ jobs:
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
 
-      - name: Browser tests
+      - name: Browser tests (part ${{ matrix.part }} of 4)
         run: npm run test:e2e:built
         env:
+          E2E_SHARD: ${{ matrix.part }}/4
           TEST_OUT: ${{ runner.temp }}/e2e
 
       - name: Keep screenshots and downloads
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-output
+          name: e2e-output-${{ matrix.part }}
           path: ${{ runner.temp }}/e2e
           if-no-files-found: ignore
           retention-days: 7
+
+  # One result under the name the project has always used: green only when the checks and all four parts are green.
+  test:
+    runs-on: ubuntu-latest
+    needs: [checks, browser]
+    if: always()
+    steps:
+      - name: All checks and all four browser parts passed
+        run: |
+          echo "checks: ${{ needs.checks.result }} · browser: ${{ needs.browser.result }}"
+          test "${{ needs.checks.result }}" = "success" && test "${{ needs.browser.result }}" = "success"
