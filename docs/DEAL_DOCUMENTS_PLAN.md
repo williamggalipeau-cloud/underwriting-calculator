@@ -123,7 +123,7 @@ on the firm's own data warehouse 2.3.
 - **Built:** `lib/serviceComps.js` (`serviceLocation`, `salesComps`, `salesSummary`, `rentComps`, `rentSummary`, `rentLine`, `marketView`, `heldFor`: readers only); `components/ServiceComps.jsx` (`ServiceSalesComps`, `ServiceRentComps`, `ServiceMarketView`, `serviceRentLineFor`, `compFromSale`); wired into `Research.jsx`, `Leasing.jsx`, `AssetSummary.jsx`, `UnitRoll.jsx`; `lib/comps.js` keeps a comp's `source`; the sample service's five new tables and `SAMPLE_ZIPS` (`lib/sampleDataService.js`), the version 30 step.
 - **Checked on the user's real files, outside the repository:** the readers on the sales comps, grades, submarket grades and local cap rate files for two matched markets (counts, dates, and every cap rate inside a sensible range; a zip code from a sale finds its submarket). The rent comps file held no lease in those two markets, so the rent reader is checked on its column names and on made-up rows only.
 - **Not done, to tell the user:** the market view on the Underwriter (a pipeline deal has no submarket tag or zip of its own); the browser suite and the full browser run; phone pictures; §3 from the session record.
-- **Tests:** `tests/node/comps1217.test.cjs` (67).
+- **Tests:** `tests/node/comps1217.test.cjs` (67), `tests/e2e/comps1217.e2e.cjs` (15).
 
 **Built, on its own branch on top of 1.2.15: version 1.2.16, the logo, the subtitle and the report header** (built 12/1 overnight, branch `claude/v1.2.16-logo-report-header`; no database change; no sample data change).
 - **The user's words** are under "Next after 1.2.14" below ("go with B"; the subtitle; the logo, the date created and the version in the header of the IC memos and reports).

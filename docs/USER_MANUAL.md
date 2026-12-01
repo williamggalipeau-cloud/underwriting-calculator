@@ -6410,7 +6410,7 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Sample data (version 30).** The made-up data service gains five sales and four leases for each of the nine sample markets, a submarket with a grade, and cap rates for that submarket and for the sample asset's own zip code, all invented around the sample submarket's own latest figures. It loads by itself; a firm that holds the earlier sample file gets the file again, whole, and a firm that has brought in sales comps of its own keeps them.
 
-**Checked in** `tests/node/comps1217.test.cjs` (67 checks: the readers on the service's ways of writing a figure; each sample asset's market and submarket; the medians re-worked from the file's own rows; the market view against each asset's own plan, the tie-out; nothing held or assumed changes; the load).
+**Checked in** `tests/node/comps1217.test.cjs` (67 checks: the readers on the service's ways of writing a figure; each sample asset's market and submarket; the medians re-worked from the file's own rows; the market view against each asset's own plan, the tie-out; nothing held or assumed changes; the load) and `tests/e2e/comps1217.e2e.cjs` (15 in the browser: each card's figures against the app's own function on what is saved; a sale copied into the deal's comps and saved with its source; the Excel file; the Rent Roll's line; a market view box for each asset; a phone; a read-only person).
 
 ## 8. Worked example: the default deal
 
@@ -7866,7 +7866,7 @@ From the picture of 12/1 (`docs/mockups/comps_1217_*`) and your "yes to all 6". 
 - **Licensed data stays with your firm,** as in 1.2.14. The tests and sample data use made-up figures.
 - **Not in this release:** the market view on the Underwriter, because a pipeline deal has no submarket of its own yet.
 - **Sample data** loads by itself (version 30): made-up sales, leases, grades and local cap rates for the nine sample markets.
-- Tests: 67 new Node checks.
+- Tests: 67 new Node checks and 15 in the browser (a desk, a phone, a read-only person).
 
 ### What's in 1.2.16
 
