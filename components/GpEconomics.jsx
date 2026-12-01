@@ -96,7 +96,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <select aria-label="Fund type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5"><option value="">All portfolio types</option>{FUND_TYPES.map((x) => <option key={x} value={x}>{x}</option>)}</select>
-          <button type="button" onClick={async () => downloadBlob(await writeXlsx(partyXlsx(role, firm, { title }), { sheetName: name, title: `Baywise · ${title} ${name} (internal)` }), `${slug}-${todayISO}.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
+          <button type="button" onClick={async () => downloadBlob(await writeXlsx(partyXlsx(role, firm, { title }), { sheetName: name, title: `Baywise · ${title} ${name}` }), `${slug}-${todayISO}.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
           <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export PDF</button>
         </div>
       </div>

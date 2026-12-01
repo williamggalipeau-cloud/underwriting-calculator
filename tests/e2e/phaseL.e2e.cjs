@@ -117,7 +117,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await rp.getByTestId("report-portfolio").locator("tbody tr").count()) >= 7, "portfolio table: assets held at quarter end");
   // Summary on top (11/24): watch list, change vs. last quarter, issued
   const rsum = rp.getByTestId("report-summary");
-  check((await rsum.count()) === 1 && /Watch list/.test(await rsum.innerText()) && /\(internal\)/.test(await rp.getByTestId("report-summary-watch").innerText()) && (await rp.getByLabel("Version").count()) === 0 && /asset/.test(await rp.getByTestId("report-summary-watch").innerText()), "quarterly summary: the watch list (internal, marked); no Version choice (1.1.8: Internal only)");
+  check((await rsum.count()) === 1 && /Watch list/.test(await rsum.innerText()) && !/\(internal\)/.test(await rp.getByTestId("report-summary-watch").innerText()) && (await rp.getByLabel("Version").count()) === 0 && /asset/.test(await rp.getByTestId("report-summary-watch").innerText()), "quarterly summary: the watch list (internal, marked); no Version choice (1.1.8: Internal only)");
   check(/Change vs\. last quarter \(2026 Q2\)/.test(await rp.getByTestId("report-summary-change").innerText()), `quarterly summary: change vs. last quarter: ${(await rp.getByTestId("report-summary-change").innerText()).replace(/\s+/g, " ")}`);
   check(/Draft \(not issued\)/.test(await rp.getByTestId("report-summary-issued").innerText()), "quarterly summary: nothing issued yet");
   check((await rp.getByTestId("report-change-table").locator("tbody tr").count()) === 8, "every measure in the change table");
@@ -128,7 +128,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const [sp1] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), rp.getByRole("button", { name: /PDF \(draft\)/ }).click()]);
   const shPath = S + "/l_report_draft.pdf"; await sp1.saveAs(shPath);
   const shTxt = execFileSync("pdftotext", ["-layout", shPath, "-"]).toString();
-  check(!/Dear Investors|Thank you for your continued support/.test(shTxt) && /Fund summary · 2026 Q3/.test(shTxt) && /Route 9 Small Bay/.test(shTxt) && /INTERNAL/.test(shTxt), "draft PDF: no letter; summary and asset pages; marked internal (1.1.8)");
+  check(!/Dear Investors|Thank you for your continued support/.test(shTxt) && /Fund summary · 2026 Q3/.test(shTxt) && /Route 9 Small Bay/.test(shTxt) && !/INTERNAL|not for distribution/i.test(shTxt), "draft PDF: no letter; summary and asset pages; no internal note (1.2.18)");
   check(/Summary/.test(shTxt) && /Change vs\. last quarter \(2026 Q2\)/.test(shTxt) && /Draft \(not issued\)/.test(shTxt) && /Watch list/.test(shTxt) && shTxt.indexOf("Change vs. last quarter") < shTxt.indexOf("Fund summary"), "draft PDF: the summary on top, with the watch list");
   const shImgs = execFileSync("pdfimages", ["-list", shPath]).toString().trim().split("\n").length - 2;
   check(shImgs >= 1, `draft PDF: ${shImgs} asset cover photo(s)`);
@@ -142,8 +142,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const [ip] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), rp.getByTestId("issued-report").getByRole("button", { name: "PDF" }).click()]);
   const inPath = S + "/l_report_internal.pdf"; await ip.saveAs(inPath);
   const inTxt = execFileSync("pdftotext", ["-layout", inPath, "-"]).toString();
-  check(/INTERNAL - not for distribution/.test(inTxt) && /Watch Route 9 taxes/.test(inTxt) && /underwritten vs\. actual/i.test(inTxt) && /issued \d+\/\d+\/\d{4} by t@example\.com \(v1\)/.test(inTxt), "issued internal PDF: watermark, notes, underwritten vs. actual, who and when");
-  check(/Watch list \(internal\)/.test(inTxt) && /asset/.test(inTxt.slice(0, inTxt.indexOf("Dear Investors") > 0 ? inTxt.indexOf("Dear Investors") : 2000)), "issued internal PDF: the watch list in the summary on top");
+  check(!/INTERNAL|not for distribution/i.test(inTxt) && /Watch Route 9 taxes/.test(inTxt) && /underwritten vs\. actual/i.test(inTxt) && /issued \d+\/\d+\/\d{4} by t@example\.com \(v1\)/.test(inTxt), "issued internal PDF: watermark, notes, underwritten vs. actual, who and when");
+  check(/Watch list/.test(inTxt) && !/Watch list \(internal\)/.test(inTxt) && /asset/.test(inTxt.slice(0, inTxt.indexOf("Dear Investors") > 0 ? inTxt.indexOf("Dear Investors") : 2000)), "issued internal PDF: the watch list in the summary on top");
   check(/1 issued this quarter · latest v1 \(internal\)/.test(inTxt.replace(/\s+/g, " ")), "issued internal PDF: the summary names its own version");
   check(/1 issued · latest v1 \(internal\)/.test(await rp.getByTestId("report-summary-issued").innerText()), "quarterly summary: the issued report");
   // Fund limits

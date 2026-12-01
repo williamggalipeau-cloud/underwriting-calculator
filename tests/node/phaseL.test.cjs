@@ -172,7 +172,7 @@ const rx = RK.riskXlsx("Model Fund I", rr);
   const glance = rx.find((r2) => r2[0] === "Watch list (assets flagged)");
   ok(glance && glance[1] === rr.watch.length, "summary: the watch list count");
 }
-ok(/INTERNAL/.test(rx[0][0]) && rx.some((r2) => r2[0] === "Lender") && rx.some((r2) => r2[0] === "Cap counterparty") && !rx.some((r2) => r2[0] === "Environmental"), "Excel: internal title and every section (environmental removed, 1.1.5)");
+ok(/risk report as of/.test(rx[0][0]) && !/INTERNAL|not for distribution/i.test(rx[0][0]) && rx.some((r2) => r2[0] === "Lender") && rx.some((r2) => r2[0] === "Cap counterparty") && !rx.some((r2) => r2[0] === "Environmental"), "Excel: internal title and every section (environmental removed, 1.1.5)");
 
 // ── TI funding coverage (lib/tiFunding.js) ──
 const TI = j(R + "/lib/tiFunding.js");

@@ -109,6 +109,8 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   const fundName = fundNames.includes(fundPick) ? fundPick : fundNames[0];
   const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fundName), [deals, fundName]);
   const terms = useMemo(() => ({ ...DEFAULT_FUND_TERMS, ...(funds[fundName] ?? {}), name: fundName }), [funds, fundName]);
+  // 1.2.18: every portfolio, for the risk report's "Value at sale" section.
+  const allPortfolios = useMemo(() => fundNames.map((n) => ({ name: n, deals: deals.filter((d) => d.inputs.fundName?.trim() === n), terms: { ...DEFAULT_FUND_TERMS, ...(funds[n] ?? {}), name: n } })), [fundNames, deals, funds]);
   const t0 = todayLocalISO();
   const lastQ = lastCompletedQuarterEnd(t0);
   const qs = useMemo(() => { const o = []; let q = lastQ; for (let i = 0; i < 6; i++) { o.push(q); q = prevQ(q); } return o; }, [lastQ]);
@@ -242,6 +244,8 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           fundName={fundName}
           terms={terms}
           deals={fundDeals.filter((d) => report.portfolio.some((x) => x.id === d.id))}
+          portfolios={allPortfolios}
+          marks={marks}
           values={Object.fromEntries(report.portfolio.map((x) => [x.id, x.value]))}
           asOf={report.qEnd}
           lineBalance={report.nav.lineBalance}
@@ -267,7 +271,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
       <div className="grid gap-2 sm:grid-cols-3" data-testid="report-summary">
         {canEdit && (
           <div className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs" data-testid="report-summary-watch">
-            <p className="text-xs text-gray-500">Watch list <span className="text-red-700">(internal)</span></p>
+            <p className="text-xs text-gray-500">Watch list</p>
             <p className="text-sm font-semibold">{watch ? `${watch.length} asset${watch.length === 1 ? "" : "s"} flagged` : "—"}</p>
             <p className="text-gray-600">{watch?.slice(0, 3).map((w) => `${w.name} (${w.score})`).join(", ") || "Nothing flagged"}</p>
           </div>

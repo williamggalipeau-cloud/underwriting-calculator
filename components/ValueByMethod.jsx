@@ -6,6 +6,7 @@
 // valuation, and writes only (a) the person's method and rates on the asset
 // and (b) a Q1 or Q3 internal value when they press "Use" (lib/valuationMethods.js).
 import { useMemo, useState } from "react";
+import ProfitSplit from "@/components/ProfitSplit";
 import { moneyShort } from "@/lib/format";
 import { quarterLabel } from "@/lib/valuations";
 import { RATE_FIELDS, SETTING_KEYS, clearUsedMark, markFromWorked, methodWords, ratesText, usableQuarter, withSetting, workedValues } from "@/lib/valuationMethods";
@@ -251,6 +252,8 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
           {RATE_FIELDS[shown.id].map((f) => <RateInput key={`${asset.id}-${f.key}`} label={f.label} value={s[f.key]} start={w.defaults[f.key]} disabled={!canEdit} onSave={(v) => save(f.key, v)} testid={`vm-rate-${f.key}`} />)}
         </div>
         <Working w={w} m={shown} />
+        {/* 1.2.18: the profit split, beside the sale share of the two DCF workings. */}
+        <ProfitSplit inputs={deal.inputs} testId="vm-profit-split" className="border-t border-gray-100 px-4 py-3" />
         <details className="border-t border-gray-100 px-4 py-2 text-xs text-gray-600">
           <summary className="cursor-pointer font-medium text-blue-700" data-testid="vm-more">More settings</summary>
           <div className="grid grid-cols-2 gap-3 py-2">
