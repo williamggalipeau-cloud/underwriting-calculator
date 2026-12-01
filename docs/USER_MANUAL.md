@@ -7848,6 +7848,7 @@ From your words of 12/1 and the sketch you chose ("go with B"). **No database sc
 - **The date created** is in that header.
 - **The version** is in that header where the document has one: an IC memo's stage and version, "Issued, version N" or "Draft" on the Performance and Risk Reports, a business plan's revision, a saved scenario's version, a Custom Report's run. A one-off export shows the date only.
 - **Nothing new is counted or saved:** each version is the one the document already had.
+- **Fixed before release:** with the subtitle, the top bar could wrap onto a second row on a 1440-pixel screen just after a save. The spacing beside the logo is tighter and the bar is one row again.
 - Tests: 70 new Node checks; each of the 23 PDF makers is checked for the header.
 
 ### What's in 1.2.15
