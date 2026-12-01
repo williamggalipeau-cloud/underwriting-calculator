@@ -654,7 +654,7 @@ version:
 | 1.2.13 | **History for stress testing** (user's "yes to 1-6", 12/1): public history shipped with the app (New York Fed rates, measured at 150 bp; BLS cost and rent indexes); rates refresh by themselves; a ladder for every standard deviation; the source data in one Excel file | Live (12/1, PR #157, `2279b8b`) |
 | 1.2.14 | **Market data from a data service, and Market Data in the Library** (user, 12/1): Green Street's files uploaded at Market Data, matched to the firm's submarkets, kept with the firm only; cap rates and rent growth by market in the stress odds; the tab moved to the Library | In review |
 | 1.2.15 | **DCF (10yr) beside DCF (Remaining Hold)** on Value by method (user, 12/1) | Built, in review |
-| 1.2.16 | **The logo, the subtitle and the report header** (user, 12/1): logo B, "CRE Intelligence and Analysis" under the name, and one header (logo, date created, document version) on every IC memo and report | Planned |
+| 1.2.16 | **The logo, the subtitle and the report header** (user, 12/1): logo B, "CRE Intelligence and Analysis" under the name, and one header (logo, date created, document version) on every IC memo and report | Built, in review |
 | 1.2.17 | **Comps, grades and local cap rates from the data service** (bundled 12/1): sales comps in Comps; rent comps beside Active Leasing and the rent roll; grades and local cap rates beside each asset; the service's forecasts beside the firm's assumptions | Planned |
 | 1.2.18 | **Back-test and replays** (the history mockup's pictures C and D) | Planned |
 | Outside services and subscriptions | User, 12/1: the list of services that need a subscription or registration at volume (above); dealt with in a later release | Planned |
