@@ -236,7 +236,8 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
   // 1.2.11 (user, 12/1): the internal notes are off the two Finance screens.
   check(!/Internal: not for distribution/.test(read("components/GpEconomics.jsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "")) && !/Internal: not for distribution/.test(read("components/FirmEconomics.jsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "")) && /operator's fees are on Operator Economics/.test(read("components/GpEconomics.jsx")), "GP Economics, Operator Economics and Total Economics no longer carry an internal note; the line saying where the fees are stays");
   const ver = j(R + "/lib/version.js");
-  check(ver.APP_VERSION === "1.2.11" && JSON.parse(read("package.json")).version === "1.2.11", "the version is 1.2.11");
+  const patch = Number(ver.APP_VERSION.split(".")[2]);
+  check(/^1\.2\.\d+$/.test(ver.APP_VERSION) && patch >= 11 && JSON.parse(read("package.json")).version === ver.APP_VERSION, "the version is 1.2.11 or later, the same in both places");
 
   console.log(`value1211: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
