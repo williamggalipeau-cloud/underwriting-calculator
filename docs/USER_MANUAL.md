@@ -6367,7 +6367,7 @@ With one yield used throughout, term and reversion and hardcore give the same va
 
 **What you asked for (12/1).** "add a subtitle under Baywise in the upper left hand corner that reads: CRE Intelligence and Analysis"; "We also need a better logo", and on four sketches (`docs/mockups/logo_options_1201.png`), "go with B"; then "can we also include that logo in the header of the IC memos and reports we generate. Each report should also have the date created in the header and what version the document is."
 
-**The logo.** The letter B, its two openings drawn as roll-up bay doors with two slats each. It is one drawing (`lib/logo.js`). The top bar draws it in the white tile beside the name; the browser-tab icon (`app/icon.svg`), a phone's home-screen icon (`app/apple-icon.png`) and the PDFs' picture (`lib/logoData.js`) are the same icon in the same two colours on white. **One icon everywhere (you, 12/1: "I want the icon from the IC memo to be consistent throughout the app. I'm going to copyright it."):** it is never recoloured; on a dark background it sits on a small white tile, as in the top bar. A test fails if the drawing changes and any copy is not written again, or if a second version of the logo appears.
+**The logo.** The letter B, its two openings drawn as roll-up bay doors with two slats each. It is one drawing (`lib/logo.js`). The top bar draws it in the white tile beside the name; the browser-tab icon (`app/icon.svg`, and `app/favicon.ico` for older browsers), a phone's home-screen icon (`app/apple-icon.png`) and the PDFs' picture (`lib/logoData.js`) are the same icon in the same two colours on white. **One icon everywhere (you, 12/1: "I want the icon from the IC memo to be consistent throughout the app. I'm going to copyright it."):** it is never recoloured; on a dark background it sits on a small white tile, as in the top bar. A test fails if the drawing changes and any copy is not written again, or if a second version of the logo appears.
 
 **The subtitle.** "CRE Intelligence and Analysis" shows under the Baywise name in the top bar on every screen, and in the browser tab's title. It replaces "Industrial Real Estate Management", which was there for screen readers only.
 
@@ -6386,7 +6386,7 @@ With one yield used throughout, term and reversion and hardcore give the same va
 
 These follow the versions each document already had; nothing new is counted or saved. **This table is a proposal built while you were away (your "ok" on 12/1 was to settle it on a picture): tell me what to change.**
 
-**Checked in** `tests/node/header1216.test.cjs` (69 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
+**Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
 ## 8. Worked example: the default deal
 
@@ -7838,7 +7838,7 @@ From your words of 12/1 and the sketch you chose ("go with B"). **No database sc
 - **The date created** is in that header.
 - **The version** is in that header where the document has one: an IC memo's stage and version, "Issued, version N" or "Draft" on the Performance and Risk Reports, a business plan's revision, a saved scenario's version, a Custom Report's run. A one-off export shows the date only.
 - **Nothing new is counted or saved:** each version is the one the document already had.
-- Tests: 69 new Node checks; each of the 23 PDF makers is checked for the header.
+- Tests: 70 new Node checks; each of the 23 PDF makers is checked for the header.
 
 ### What's in 1.2.15
 

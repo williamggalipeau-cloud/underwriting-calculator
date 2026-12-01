@@ -21,6 +21,11 @@ check(L.TAGLINE === "CRE Intelligence and Analysis", "the subtitle is the user's
 check(LD.LOGO_FOR === L.logoSignature() && /^data:image\/png;base64,/.test(LD.LOGO_PNG_INK) && Object.keys(LD).filter((k) => /^LOGO_PNG/.test(k)).length === 1, "the PDFs' picture of the logo was written from the drawing as it is now, and there is only the one (no white version)");
 const icon = read("app/icon.svg");
 check(icon.trim() === L.logoSvg({ tile: "#FFFFFF", size: 64 }) && icon.includes(`stroke="${L.LOGO_INK}"`) && icon.includes(`stroke="${L.LOGO_BLUE}"`) && fs.existsSync(path.join(R, "app/apple-icon.png")), "the browser-tab icon is the same icon in the same two colours on a white tile, and a phone has its own copy");
+{
+  // app/favicon.ico holds PNG pictures of the same icon (written by a script from lib/logo.js): not the framework's stock icon.
+  const ico = fs.readFileSync(path.join(R, "app/favicon.ico"));
+  check(ico.readUInt16LE(2) === 1 && ico.readUInt16LE(4) === 2 && ico[6] === 32 && ico[22] === 48 && ico.slice(ico.readUInt32LE(18), ico.readUInt32LE(18) + 8).toString("latin1") === "\x89PNG\r\n\x1a\n", "the older favicon file holds the same icon at two sizes, so no browser shows a different one");
+}
 const mark = read("components/LogoMark.jsx"), page = read("app/page.jsx");
 check(/LOGO_B_PATH/.test(mark) && /LOGO_SLATS\.map/.test(mark) && /<LogoMark /.test(page) && !/M19 21V5a2 2 0 00-2-2H7/.test(page), "the top bar draws that logo; the old building icon is gone");
 check(/data-testid="app-tagline">\{TAGLINE\}<\/p>/.test(page) && !/sr-only">Industrial Real Estate Management/.test(page) && /title: "Baywise · CRE Intelligence and Analysis"/.test(read("app/layout.jsx")), "the subtitle shows under the name and in the browser tab's title");
