@@ -83,7 +83,7 @@ function Working({ w, m }) {
           </tbody>
         </Fit>
         {buyers}
-        <p className="px-4 py-2 text-xs text-gray-500">{pct(m.salePct, 0)} of the value is the sale.</p>
+        <p className="px-4 py-2 text-xs text-gray-500" data-testid="vm-dcf-share"><b className="font-semibold text-gray-900" data-testid="vm-share-bold">{pct(m.salePct, 0)} of the value is the sale.</b></p>
       </>
     );
   }
@@ -103,7 +103,7 @@ function Working({ w, m }) {
           </tbody>
         </Fit>
         {buyers}
-        <p className="px-4 py-2 text-xs text-gray-500" data-testid="vm-dcf10-share">{pct(m.salePct, 0)} of the value is the sale{w.byId.dcf.available ? `, against ${pct(w.byId.dcf.salePct, 0)} for DCF (Remaining Hold)` : ""}. Shaded years are past the business plan&apos;s sale date; the sale is priced on the NOI of the 12 months after year 10.</p>
+        <p className="px-4 py-2 text-xs text-gray-500" data-testid="vm-dcf10-share"><b className="font-semibold text-gray-900" data-testid="vm-share-bold">{pct(m.salePct, 0)} of the value is the sale</b>{w.byId.dcf.available ? `, against ${pct(w.byId.dcf.salePct, 0)} for DCF (Remaining Hold)` : ""}. Shaded years are past the business plan&apos;s sale date; the sale is priced on the NOI of the 12 months after year 10.</p>
       </>
     );
   }

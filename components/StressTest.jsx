@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { applyStress } from "@/lib/stress";
 import { underwrite } from "@/lib/calculations";
 import { assetQuarterlyEvents, xirr } from "@/lib/fundTimeline";
+import { allHistoryOdds, factorHistories, heldUp, moveText, replay, replayYears, yearsWithHistory, HISTORY_MIN_YEARS } from "@/lib/backtest";
+import { todayLocalISO } from "@/lib/today";
 import { DEFAULT_CORR, FACTORS, FACTOR_LABELS, bandOfProb, combinedSigma, factorOdds, jointOdds, oddsText, oneInText, sigmas, simulate, volatility } from "@/lib/stressSigma";
 
 // ── Formatting helpers ────────────────────────────────────────────────────────
@@ -28,7 +30,7 @@ function OddsTag({ band }) {
 }
 const sdText = (s) => `${s.toFixed(1)} standard deviation${Math.abs(s - 1) < 0.05 ? "" : "s"}`;
 
-function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffix, sigma = null, odds = null }) {
+function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffix, sigma = null, odds = null, hist = null }) {
   return (
     <div>
     <div className="flex items-center gap-4 max-sm:flex-wrap max-sm:gap-x-2 max-sm:gap-y-1">
@@ -76,6 +78,12 @@ function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffi
     <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-gray-500 sm:pl-52" data-testid="factor-odds">
       {!odds ? "Not moved" : odds.favourable ? "A move that helps: no odds shown" : <><span>{sdText(odds.sigma)}</span><span aria-hidden="true">·</span><span className="font-semibold text-gray-900">{oddsText(odds.prob)}</span><OddsTag band={odds.band} /></>}
     </p>
+    {/* 1.2.18: the same move counted in history, beside the bell curve's odds. */}
+    {hist && !hist.thin && (
+      <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-gray-500 sm:pl-52" data-testid="factor-history">
+        <span>History</span><span className="font-semibold text-gray-900">{hist.count ? oddsText(hist.prob) : "never this large"}</span><span>{hist.count} of {hist.n} yearly changes since {hist.since}</span>
+      </p>
+    )}
     </div>
   );
 }
@@ -161,6 +169,25 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
   const joint = useMemo(() => jointOdds(currentFactors, vol, DEFAULT_CORR), [factorKey, volKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const simKey = `${selectedId}|${factorKey}|${volKey}`;
   const simNow = sim?.key === simKey ? sim : null; // a simulation counts only for the stress it was run for
+
+  // 1.2.18: each factor's history of yearly moves, the same move counted in it, and the replay of a real year.
+  const histories = useMemo(() => factorHistories(market, selectedInputs?.submarketId), [market, selectedInputs]);
+  const hOdds = useMemo(() => allHistoryOdds(histories, currentFactors), [histories, factorKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const held = useMemo(() => heldUp(histories), [histories]);
+  const years = useMemo(() => replayYears(todayLocalISO()), []);
+  const otherYears = useMemo(() => yearsWithHistory(histories).filter((y) => !years.includes(y)), [histories, years]);
+  const [replayYearById, setReplayYearById] = useState({});
+  const replayed = useMemo(() => {
+    const y = replayYearById[selectedId];
+    if (!y) return null;
+    const r = replay(histories, y);
+    return FACTORS.every((k) => (currentFactors[k] ?? 0) === r.factors[k]) ? r : null; // a factor moved by hand ends the replay
+  }, [replayYearById, selectedId, histories, factorKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const runReplay = (y) => {
+    const r = replay(histories, y);
+    setFactorsById((prev) => ({ ...prev, [selectedId]: { ...DEFAULT_FACTORS, ...r.factors } }));
+    setReplayYearById((prev) => ({ ...prev, [selectedId]: y }));
+  };
 
   const selectedBaseResults = useMemo(() => {
     if (selectedId === "active") return results;
@@ -255,6 +282,43 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
         </div>
       </div>
 
+      {/* ── 1.2.18: replay a real year (user, 12/1: the named years and the five years before this one, rolling) ── */}
+      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5" data-testid="stress-replay">
+        <div>
+          <h3 className="text-sm font-semibold text-gray-700">Replay a real year</h3>
+          <p className="text-xs text-gray-500">Sets the factors to what actually happened in that year. Adjust them afterwards as you like.</p>
+          {/* user, 12/1: "add a brief how this works line to the replay years noting why they were chosen". */}
+          <p className="mt-1 text-xs text-gray-500" data-testid="replay-why"><span className="font-medium text-gray-700">How this works:</span> 2005 is a boom year with rates rising, 2008 and 2009 are the financial crisis, and 2020 is the pandemic. The other years are the five before this one; they roll forward each January, so a whole recent market cycle is always here. &quot;Other&quot; has every year with history.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {years.map((y) => (
+            <button key={y} type="button" onClick={() => runReplay(y)} data-testid={`replay-${y}`} aria-pressed={replayed?.year === y} className={`h-9 rounded-full border px-3 text-sm font-medium ${replayed?.year === y ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}>{y}</button>
+          ))}
+          {otherYears.length > 0 && (
+            <select aria-label="Replay another year" data-testid="replay-other" value={replayed && otherYears.includes(replayed.year) ? replayed.year : ""} onChange={(e) => e.target.value && runReplay(Number(e.target.value))} className="h-9 rounded-full border border-gray-300 bg-white px-3 text-sm text-gray-700">
+              <option value="">Other…</option>
+              {otherYears.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          )}
+        </div>
+        {replayed && (
+          <div data-testid="replay-result">
+            <p className="text-sm font-semibold text-gray-900">{replayed.year}, as it happened</p>
+            <div className="overflow-x-auto"><table className="mt-1 w-full text-xs tabular-nums">
+              <thead className="text-gray-500"><tr><th className="text-left font-medium">Factor</th><th className="text-right font-medium">Move</th><th className="pl-3 text-left font-medium">From</th></tr></thead>
+              <tbody>{replayed.rows.map((r) => (
+                <tr key={r.factor} className="border-t border-gray-100 align-top" data-testid="replay-row">
+                  <td className="py-1 pr-2">{r.label}</td>
+                  <td className={`py-1 text-right ${r.moved ? "font-semibold text-gray-900" : "text-gray-500"}`}>{r.moved ? moveText(r.factor, r.value) : "not moved"}</td>
+                  <td className="whitespace-normal py-1 pl-3 text-gray-500">{r.moved ? `${r.detail} · ${r.from}` : r.detail}</td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+            {replayed.missing.length > 0 && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="replay-missing">A replay is only as complete as the history behind it. {replayed.missing.join(", ")}: no history for {replayed.year}, so {replayed.missing.length === 1 ? "it is" : "they are"} not moved. Upload that history on Market Data and the replay uses it.</p>}
+          </div>
+        )}
+      </div>
+
       {/* ── Risk Factor Controls ─────────────────────────────────────────────── */}
       <div className="bg-gray-50 rounded-2xl border border-gray-200 p-5 space-y-5">
         {/* 1.2.12 (user, 12/1): "add a button on the top of the adjust factors to reset everything to their default levels of 0"; "Just name it Reset". It replaces the small Reset that sat beside the asset picker and showed only once a factor had been moved. */}
@@ -269,6 +333,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           value={currentFactors.vacancyDelta}
           sigma={sig.vacancyDelta}
           odds={odds.vacancyDelta}
+          hist={hOdds.vacancyDelta}
           onChange={setFactor("vacancyDelta")}
           min={0} max={30} step={1} suffix="%"
         />
@@ -279,6 +344,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           value={currentFactors.rentEscDelta}
           sigma={sig.rentEscDelta}
           odds={odds.rentEscDelta}
+          hist={hOdds.rentEscDelta}
           onChange={setFactor("rentEscDelta")}
           min={0} max={15} step={0.25} suffix="%"
         />
@@ -289,6 +355,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           value={currentFactors.rateDelta}
           sigma={sig.rateDelta}
           odds={odds.rateDelta}
+          hist={hOdds.rateDelta}
           onChange={setFactor("rateDelta")}
           min={0} max={300} step={25} suffix=" bps"
         />
@@ -299,6 +366,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           value={currentFactors.exitCapDelta}
           sigma={sig.exitCapDelta}
           odds={odds.exitCapDelta}
+          hist={hOdds.exitCapDelta}
           onChange={setFactor("exitCapDelta")}
           min={0} max={3} step={0.25} suffix="%"
         />
@@ -309,6 +377,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           value={currentFactors.opexDelta}
           sigma={sig.opexDelta}
           odds={odds.opexDelta}
+          hist={hOdds.opexDelta}
           onChange={setFactor("opexDelta")}
           min={0} max={50} step={5} suffix="%"
         />
@@ -319,6 +388,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           value={currentFactors.constructionDelta}
           sigma={sig.constructionDelta}
           odds={odds.constructionDelta}
+          hist={hOdds.constructionDelta}
           onChange={setFactor("constructionDelta")}
           min={0} max={50} step={5} suffix="%"
         />
@@ -367,6 +437,25 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
             </tr>
           ))}</tbody>
         </table></div>
+        {/* 1.2.18: the bell curve against what happened. */}
+        <div data-testid="held-up">
+          <h4 className="text-sm font-semibold text-gray-700">Has the bell curve held up?</h4>
+          <p className="text-xs text-gray-500">The share of yearly moves beyond 1 and 2 standard deviations in the direction that hurts, counted from history. For rare moves, read the history line: it is counted, not assumed. A factor needs about {HISTORY_MIN_YEARS} years of history before it is shown.</p>
+          <div className="overflow-x-auto"><table className="mt-1 w-full text-xs tabular-nums">
+            <thead className="text-gray-500"><tr><th className="text-left font-medium">Share of years with a move</th><th className="text-right font-medium">beyond 1σ</th><th className="text-right font-medium">beyond 2σ</th></tr></thead>
+            <tbody>
+              <tr className="border-t border-gray-100"><td className="py-1">Bell curve expects</td><td className="py-1 text-right">{(held.expects.one * 100).toFixed(0)}%</td><td className="py-1 text-right">{(held.expects.two * 100).toFixed(1)}%</td></tr>
+              {held.rows.map((r) => (
+                <tr key={r.factor} className="border-t border-gray-100" data-testid="held-row">
+                  <td className="whitespace-normal py-1 pr-2">{r.label}, happened{r.enough && <div className="text-gray-500">{r.n} yearly changes since {r.since} · {r.from}</div>}</td>
+                  {r.enough
+                    ? <><td className="py-1 text-right">{(r.one * 100).toFixed(0)}%</td><td className={`py-1 text-right ${r.two > held.expects.two ? "font-semibold text-gray-900" : ""}`}>{(r.two * 100).toFixed(1)}%</td></>
+                    : <td colSpan={2} className="whitespace-normal py-1 text-right text-gray-500">{r.years ? `Needs more history (${Number.isInteger(r.years) ? r.years : r.years.toFixed(1)} of ${HISTORY_MIN_YEARS} years)` : "Needs history"}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" disabled={simBusy} onClick={() => { setSimBusy(true); setTimeout(() => { try { setSim({ key: simKey, ...simulate(selectedInputs, currentFactors, { vol, corr: DEFAULT_CORR, paths: 2000, seed: 7 }) }); } catch (e) { setSim({ key: simKey, error: e.message }); } finally { setSimBusy(false); } }, 10); }} className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">{simBusy ? "Simulating…" : "Run simulation (2,000 years)"}</button>
           {simNow && !simNow.error && <span className="text-xs font-semibold text-gray-800" data-testid="sim-headline">Stressed IRR {fmtPct(simNow.stressed)}: {isBaseCase ? "the base case" : oneInText(simNow)}</span>}
