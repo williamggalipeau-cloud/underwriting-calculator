@@ -838,12 +838,14 @@ skill, agent or connector beyond the two Supabase tools noted above).
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
 - **1.2.18** — built in the same session. New in the record since the
-  entry below: `subscribe_pr_activity` for 1.2.17's pull request,
-  `unsubscribe_pr_activity` twice (after the merges of 1.2.14 and 1.2.15)
-  and `send_later` three times (a wake-up after each of those two release
-  messages, and a check on the test runs of 1.2.16 and 1.2.17). No other
-  connector, no skill and no agent. The live database was not read or
-  changed.
+  entry below: `subscribe_pr_activity` for the pull requests of 1.2.17
+  and of this release, `unsubscribe_pr_activity` twice (after the merges
+  of 1.2.14 and 1.2.15), `send_later` three times (a wake-up after each
+  of those two release messages, and a check on the test runs of 1.2.16
+  and 1.2.17), and Supabase `execute_sql` once: a read of the firm's nine
+  submarket names, to prepare the list of matches to Green Street's
+  markets for the user's OK. No skill and no agent. The live database was
+  read once and not changed.
 - **1.2.17** — built in the same session. New in the record since the
   entry below: `subscribe_pr_activity` for 1.2.16's pull request. The
   Green Street comps, grades and cap rate files were read with Claude's
