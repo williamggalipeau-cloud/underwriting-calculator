@@ -2694,6 +2694,8 @@ export default function Home() {
                 label={`${(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage)).length} active on the Pipeline`}
               />
             )}
+            {/* 1.2.22 (user, 12/1: "move the live rates to the top", above the asset picker): the first thing on the Debt tab. */}
+            {activeTab === "debt" && liveRatesPanel}
             {DEAL_TABS.has(activeTab) && activeTab !== "quick" && (
               <AssetPicker
                 deals={viewDeals}
@@ -2893,9 +2895,10 @@ export default function Home() {
               );
             })()}
             {activeTab === "cashflow" && <CashFlowAnalysis inputs={inputs} results={results} />}
-            {activeTab === "debt" && liveRatesPanel}
-            {/* 1.2.20 (user, 12/1): where a loan is set up, on the Debt tab, right under the live rates (which stay at the very top). */}
             {activeTab === "debt" && (
+              <DebtSizingPanel
+                /* 1.2.22: Loan setup sits right under the tab's heading (the asset's name), ahead of the figures worked out from the loan. */
+                top={(
               <LoanSetup
                 key={activeDealId}
                 inputs={inputs}
@@ -2912,9 +2915,7 @@ export default function Home() {
                 todayISO={todayLocalISO()}
                 onOpenDocuments={() => setActiveTab("documents")}
               />
-            )}
-            {activeTab === "debt" && (
-              <DebtSizingPanel
+                )}
                 debt={debt}
                 cashFlows={annualCashFlows}
                 inputs={inputs}

@@ -115,13 +115,15 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // ── Portfolio Return: Fund terms at the top of the card ──
   await FX.openTab(p, "Portfolio Return");
   await p.waitForTimeout(1500);
-  // 1.2.1: Portfolio Return is in sub-tabs. Fund terms is the first thing on Returns; GP commitment and the subscription line are on Capital.
+  // 1.2.1: Portfolio Return is in sub-tabs. 1.2.22 (user, 12/1, mockup returns_1222): Returns opens on the returns; the
+  // portfolio's dates ("Fund terms") moved to the top of Capital, above the GP commitment and the subscription line.
   await FX.openSub(p, "Returns");
   const txt = await main.innerText();
-  const iTerms = txt.indexOf("Fund terms"), iRoster = txt.indexOf("Performance");
+  const iGross = txt.indexOf("Gross"), iRoster = txt.indexOf("Performance");
   await FX.openSub(p, "Capital");
   const cap = await main.innerText();
-  check(iTerms > 0 && iTerms < iRoster && !txt.includes("GP commitment") && cap.includes("GP commitment") && cap.includes("Subscription line") && !cap.includes("Fund terms"), `Fund terms is at the top of Returns; GP commitment and the subscription line are on Capital (${iTerms} < ${iRoster})`);
+  const iTerms = cap.indexOf("Fund terms"), iGp = cap.indexOf("GP commitment");
+  check(iGross > 0 && iGross < iRoster && !txt.includes("Fund terms") && !txt.includes("GP commitment") && !txt.includes("Remove fund") && iTerms > 0 && iTerms < iGp && cap.includes("Subscription line") && cap.includes("Remove fund"), `Returns opens on the returns; Fund terms is at the top of Capital, above the GP commitment and the subscription line (${iTerms} < ${iGp})`);
 
   // ── Load Model Fund I: the sample pipeline deals come pre-screened ──
   const sm = p.getByTestId("sample-data-menu");

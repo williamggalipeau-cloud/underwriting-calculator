@@ -286,7 +286,7 @@ function TIReserveSection({ debt, cashFlows }) {
   );
 }
 
-export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapChange }) {
+export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapChange, top = null }) {
   const { dscr } = debt;
   const ds = dscrStatus(dscr);
   const ls = ltvStatus(debt.ltv);
@@ -305,6 +305,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
           Sized by {binding}
         </span>
       </div>
+      {top && <div className="mb-6">{top}</div>}
 
       {/* Key callouts */}
       <div className="grid grid-cols-2 gap-3 mb-6">

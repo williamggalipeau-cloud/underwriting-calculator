@@ -141,7 +141,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   // Edit fund terms: LPA panel shows limits now applied
   await FX.openTab(p, /^Portfolio Return/);
   await p.waitForTimeout(1500);
-  await FX.openSub(p, "Returns"); // 1.2.1
+  await FX.openSub(p, "Capital"); // 1.2.22: the portfolio's terms are edited from the Capital sub-tab (it was Returns)
   await main.getByRole("button", { name: "Edit all terms" }).first().click();
   await p.waitForTimeout(800);
   const panel = p.getByTestId("lpa-panel");

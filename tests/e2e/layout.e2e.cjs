@@ -132,7 +132,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await tab("Portfolio Return").click();
   await p.waitForTimeout(1200);
   check((await main.getByTestId("fund-type-badge").first().innerText()) === "Fund", "existing fund reads as type Fund");
-  await FX.openSub(p, "Returns"); // 1.2.1: the portfolio cards start on the Returns sub-tab
+  await FX.openSub(p, "Capital"); // 1.2.22: setting up a portfolio is on the Capital sub-tab (it was on Returns)
   await main.getByRole("button", { name: "New Portfolio Setup", exact: true }).click();
   await p.waitForTimeout(500);
   const dlg = p.getByRole("dialog", { name: "New portfolio setup" });
