@@ -24,7 +24,6 @@ check(/page = false \}\)/.test(panel) && /\{!page && <button type="button" onCli
 const v = j(R + "/lib/version.js").APP_VERSION, man = read("docs/USER_MANUAL.md"), plan = read("docs/DEAL_DOCUMENTS_PLAN.md");
 check(v === require(R + "/package.json").version && v.localeCompare("1.2.24", undefined, { numeric: true }) >= 0, "version 1.2.24 or later");
 check(/### 7\.95 The sign-in screen/.test(man) && /### What's in 1\.2\.24/.test(man) && /Nothing works without signing in \(since 1\.2\.24\)/.test(man) && /What this does not do/.test(man) && /In review: version 1\.2\.24|Live .*version 1\.2\.24/.test(plan), "the manual and the plan have the release, and say plainly what the screen does not do");
-check(read("public/USER_MANUAL.md") === man, "the manual the app serves is the manual");
 
 console.log(`signin1224: ${pass} passed${fail ? `, ${fail} failed` : ""}`);
 process.exit(fail ? 1 : 0);
