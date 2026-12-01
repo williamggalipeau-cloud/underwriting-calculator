@@ -175,6 +175,13 @@ const removed = [], removedLeases = [];
     const own = pl.filter((d) => Z[d.id]);
     check(own.length >= 2 && own.every((d) => d.zip === Z[d.id]) && !mine?.zip && (sd?.deals ?? []).filter((d) => Z[d.pipelineId]).every((d) => d.inputs?.zip === Z[d.pipelineId]), `1.2.20 saved: each sample pipeline deal and its sample underwriting has its zip code (${own.map((d) => d.zip).join(", ")}); the firm's own deal has none`);
   }
+  { // 1.2.21 (version 32): the planned refinance on one sample asset, on what is saved, worked out from that asset as it is saved.
+    const jj = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } });
+    const SRF = jj(FX.R + "/lib/sampleRefinance.js"), CC = jj(FX.R + "/lib/calculations.js");
+    const d = (sd?.deals ?? []).find((x) => x.id === SRF.SAMPLE_REFI_DEAL), rf = d?.inputs?.refinance;
+    const model = rf ? CC.underwrite(d.inputs).debt.refinance : null;
+    check(!!rf && rf.status === "planned" && JSON.stringify(rf) === JSON.stringify(SRF.sampleRefinance({ ...d.inputs, refinance: null })) && !!model && Math.abs(model.netProceeds - (rf.loanAmount - model.payoff - rf.prepayCost - rf.closingCosts)) < 0.01 && (sd?.deals ?? []).filter((x) => x.inputs?.refinance).length === 1, `1.2.21 saved: one sample asset has a planned refinance worked out from the asset itself (${rf ? `$${rf.loanAmount.toLocaleString("en-US")} on ${rf.date}` : "none"})`);
+  }
   check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 32, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.2.14 (version 29), on what is saved: the made-up data service, brought in by the upload's own function and matched to the nine sample submarkets.
