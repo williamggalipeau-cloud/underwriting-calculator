@@ -75,17 +75,18 @@ export default function DataServiceUpload({ market, setMarket, canEdit = false, 
           </div>
           <div className="mt-3 text-sm font-semibold">Match your markets</div>
           {subs.length === 0 ? <p className="text-xs text-gray-600">Add your submarkets above first: a file&apos;s figures are kept for the markets you match.</p> : (
-            <div className="mt-1 overflow-x-auto rounded-lg border border-gray-200 bg-white"><table className="w-full text-xs">
-              <thead className="bg-gray-50 text-gray-500"><tr><th className="px-2 py-1.5 text-left font-medium">Your submarket</th><th className="px-2 py-1.5 text-left font-medium">{cur.parsed.service} market</th></tr></thead>
-              <tbody>{subs.map((sm) => (
-                <tr key={sm.id} className="border-t border-gray-100" data-testid="service-match">
-                  <td className="px-2 py-1.5">{sm.name}</td>
-                  <td className="px-2 py-1.5">{!cur.matches[sm.id] && sum.mapping[sm.id] && !cur.parsed.markets.includes(sum.mapping[sm.id]) ? <span className="text-gray-500" data-testid="service-kept-match">{sum.mapping[sm.id]} (not in this file; the match is kept)</span> : <select aria-label={`Market for ${sm.name}`} className="max-w-[12rem] rounded border border-gray-200 px-1.5 py-1" value={cur.matches[sm.id] ?? ""} onChange={(e) => setCur((c) => ({ ...c, matches: { ...c.matches, [sm.id]: e.target.value } }))}>
+            <div className="mt-1 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white text-xs">
+              <div className="hidden bg-gray-50 px-2 py-1.5 font-medium text-gray-500 sm:flex sm:justify-between"><span>Your submarket</span><span>{cur.parsed.service} market</span></div>
+              {/* On a phone the choice sits under the submarket's name, so it is on screen without swiping. */}
+              {subs.map((sm) => (
+                <div key={sm.id} className="flex flex-col gap-1 px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between" data-testid="service-match">
+                  <span>{sm.name}</span>
+                  {!cur.matches[sm.id] && sum.mapping[sm.id] && !cur.parsed.markets.includes(sum.mapping[sm.id]) ? <span className="text-gray-500" data-testid="service-kept-match">{sum.mapping[sm.id]} (not in this file; the match is kept)</span> : <select aria-label={`Market for ${sm.name}`} className="w-full max-w-[16rem] rounded border border-gray-200 px-1.5 py-1 sm:w-auto" value={cur.matches[sm.id] ?? ""} onChange={(e) => setCur((c) => ({ ...c, matches: { ...c.matches, [sm.id]: e.target.value } }))}>
                     <option value="">Not matched</option>{cur.parsed.markets.filter((m) => !/average/i.test(m)).map((m) => <option key={m} value={m}>{m}</option>)}
-                  </select>}</td>
-                </tr>
-              ))}</tbody>
-            </table></div>
+                  </select>}
+                </div>
+              ))}
+            </div>
           )}
           <p className="mt-1 text-xs text-gray-600" data-testid="service-matched">{matched} of {subs.length} matched to a market in this file, by name or by you. Figures are kept for matched markets only.</p>
           <div className="mt-2 flex flex-wrap gap-2">

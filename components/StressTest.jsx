@@ -359,7 +359,8 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           <tbody>{FACTORS.map((k) => (
             <tr key={k} className="border-t border-gray-100" data-testid="vol-row">
               {/* 1.2.13: on a phone the source sits under the factor's name, in full, instead of in a column cut off at the edge. */}
-              <td className="py-1">{FACTOR_LABELS[k]}<div className="max-w-[11rem] whitespace-normal text-gray-500 sm:hidden" data-testid="vol-source-phone">{volEdits[k] != null ? "edited" : volInfo.source[k]}</div></td>
+              {/* 1.2.14: the name's column is held narrow on a phone, so the figure beside it is on screen without swiping. */}
+              <td className="w-[9.5rem] max-w-[9.5rem] whitespace-normal py-1 pr-2 align-top sm:w-auto sm:max-w-none">{FACTOR_LABELS[k]}<div className="whitespace-normal text-gray-500 sm:hidden" data-testid="vol-source-phone">{volEdits[k] != null ? "edited" : volInfo.source[k]}</div></td>
               <td className="py-1"><input aria-label={`${FACTOR_LABELS[k]} volatility`} type="number" step="any" value={Math.round(vol[k] * 100) / 100} onChange={(e) => { const v = Number(e.target.value); if (v > 0) setVolEdits({ ...volEdits, [k]: v }); setSim(null); }} className="w-20 rounded border border-gray-200 px-1.5 py-0.5" /> <span className="text-gray-500">{k === "rateDelta" ? "bp" : "%"}</span></td>
               <td className="hidden py-1 text-gray-500 sm:table-cell">{volEdits[k] != null ? "edited" : volInfo.source[k]}</td>
               <td className="py-1">{sig[k] ? `${sig[k] >= 0 ? "+" : ""}${sig[k].toFixed(1)}σ` : "—"}</td>
