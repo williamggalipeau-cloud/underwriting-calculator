@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.11 mockup: value by method</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .opt { padding:9px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .opt:first-child { border-top:0; }
+  .part { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--t3); background:#F9FAFB; padding:5px 14px; border-top:1px solid var(--line); }
+  .tk { display:inline-block; border:1px solid var(--line-strong); border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; font-size:12px; background:#fff; }
+  .tk.on { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:600; }
+  .fld { background:#fff; border:1px solid var(--line-strong); border-radius:6px; padding:7px 10px; display:flex; justify-content:space-between; margin-top:6px; }
+
+  .mrow { display:flex; align-items:center; gap:10px; padding:11px 14px; border-top:1px solid var(--line); }
+  .mrow:first-child { border-top:0; }
+  .mrow .n { flex:1; min-width:0; }
+  .mrow .n b { font-weight:600; display:block; }
+  .mrow .v { text-align:right; font-variant-numeric:tabular-nums; }
+  .mrow .v b { display:block; font-weight:600; font-size:15px; }
+  .mrow.on { background:var(--primary-soft); }
+  .radio { width:18px; height:18px; border-radius:50%; border:2px solid var(--line-strong); flex:none; background:#fff; }
+  .mrow.on .radio { border:6px solid var(--primary); }
+  .up { color:var(--pos); } .dn { color:var(--neg); }
+  table.w { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12px; line-height:16px; }
+  table.w th { text-align:right; font-weight:500; color:var(--t2); background:var(--subtle); padding:6px 8px; white-space:nowrap; }
+  table.w td { text-align:right; padding:7px 8px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.w th:first-child, table.w td:first-child { text-align:left; }
+  table.w td:first-child { white-space:normal; }
+  table.w.tight th, table.w.tight td { padding-left:5px; padding-right:5px; } table.w.tight td:first-child, table.w.tight th:first-child { padding-left:10px; } table.w.tight td:last-child, table.w.tight th:last-child { padding-right:10px; }
+  table.w tr.tot td { font-weight:600; border-top:1.5px solid var(--line-strong); }
+  table.w td.mid { background:var(--primary-soft); font-weight:600; }
+  .pad { padding:12px 14px; }
+  .formula { background:var(--subtle); border-radius:6px; padding:8px 10px; color:var(--t2); font-size:12px; line-height:17px; margin:8px 0 0; }
+</style></head><body><main class="doc">
+<h1 class="doc">Baywise 1.2.11 · mockup for your mark-up</h1>
+<p class="docsub">A value worked out by the app, by a method you choose. Figures are the sample portfolio's Airport Flex Park (fictional), worked roughly for this mockup. Nothing is built until you have marked this up.</p>
+<section class="screen" id="A"><span class="tag">A · Value by method</span><h2>Four methods, side by side</h2><p class="why">On an asset's Valuation screen, under the value it carries today.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset Management · Valuation</div><h3 class="title">Airport Flex Park</h3><p class="lede">24,000 SF · 12 units · Phoenix, AZ</p><div class="kpis"><div class="kpi"><div class="l">Value carried</div><div class="v">$7.60M</div><div class="s">Appraisal, 09/30/2026</div></div><div class="kpi"><div class="l">Worked value <span class="new">New</span></div><div class="v">$10.87M</div><div class="s">Discounted cash flow, today</div></div></div><div class="card"><div class="hd"><h3>Value by method</h3><span class="new">New</span></div><div class="mrow on"><span class="radio"></span><div class="n"><b>Discounted cash flow</b><span class="muted">The Cash Flow tab's own cash flows, discounted</span></div><div class="v"><b>$10,867,000</b><span class="muted">$453/SF · <span class="up">+43%</span></span></div></div><div class="mrow"><span class="radio"></span><div class="n"><b>Initial yield</b><span class="muted">Direct cap: next 12 months' NOI ÷ yield</span></div><div class="v"><b>$7,581,000</b><span class="muted">$316/SF · <span class="">in line</span></span></div></div><div class="mrow"><span class="radio"></span><div class="n"><b>Term and reversion</b><span class="muted">Passing rent for the term, then market rent</span></div><div class="v"><b>$11,117,000</b><span class="muted">$463/SF · <span class="up">+46%</span></span></div></div><div class="mrow"><span class="radio"></span><div class="n"><b>Hardcore</b><span class="muted">Layer method: passing rent for ever, plus the uplift</span></div><div class="v"><b>$11,636,000</b><span class="muted">$485/SF · <span class="up">+53%</span></span></div></div><div class="more"><span>% is against the value carried. The dot marks this asset's method.</span></div></div><p class="muted">A worked value sits beside the appraisal. It changes nothing by itself: the value carried, NAV and returns stay as they are until you choose to use it (picture D).</p><div class="note"><b>Why the gap here:</b> this sample asset's market rent ($39.64/SF) is about twice its passing rent, so every method that counts the uplift lands well above the appraisal. The mockup shows the sample's real figures.</div></div></div></section>
+<section class="screen" id="B"><span class="tag">B · Capitalisation</span><h2>The working, lease by lease</h2><p class="why">Shown for term and reversion.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Valuation · Airport Flex Park</div><h3 class="title">Term and reversion</h3><p class="lede">Lease by lease, from the rent roll as it stands today.</p><div class="card"><div class="pad"><div class="two"><div><label class="fl" style="margin-top:0">Term yield</label><div class="inp"><span class="val">6.00</span><span class="pre" style="border-right:0;border-left:1px solid var(--line-strong)">%</span></div></div><div><label class="fl" style="margin-top:0">Reversion yield</label><div class="inp"><span class="val">7.50</span><span class="pre" style="border-right:0;border-left:1px solid var(--line-strong)">%</span></div></div></div><dl class="kv"><div><dt>Market rent</dt><dd>$39.64/SF</dd></div><div><dt>Passing rent</dt><dd>$18.59/SF</dd></div><div><dt>Owner's costs</dt><dd>10% of rent</dd></div><div><dt>Avg. term left</dt><dd>0.8 years</dd></div></dl><div class="formula">Each lease: its net passing rent for the years it has left, at the term yield; then net market rent for ever, at the reversion yield, put back to today. Market rent and costs come from the asset; you set the two yields.</div></div><div style="border-top:1px solid var(--line)"><table class="w tight"><tr><th>Unit</th><th>Ends</th><th>Term</th><th>Reversion</th></tr><tr><td>001<br><span class="muted">Ironwood Electrical</span></td><td>07/2026</td><td>$0</td><td>$951,360</td></tr><tr><td>003<br><span class="muted">Desert Sky Fitness</span></td><td>12/2026</td><td>$2,768</td><td>$945,795</td></tr><tr><td>005<br><span class="muted">Blue Mesa Fulfillment</span></td><td>04/2027</td><td>$14,570</td><td>$923,339</td></tr><tr><td>008<br><span class="muted">Summit Electronics</span></td><td>11/2027</td><td>$32,729</td><td>$885,018</td></tr><tr><td>010<br><span class="muted">Harbor Roofing</span></td><td>01/2029</td><td>$72,480</td><td>$812,872</td></tr><tr><td>011<br><span class="muted">Copper Canyon Ind.</span></td><td>07/2029</td><td>$79,052</td><td>$784,780</td></tr><tr><td class="muted" colspan="4" style="text-align:left">6 more units</td></tr><tr class="tot"><td>Total</td><td></td><td>$321,000</td><td>$10,796,000</td></tr></table></div><div class="strip"><span><b>Value $11,117,000</b> · $463/SF</span><span>Initial yield 4.2% · Reversionary 7.7%</span></div></div><p class="muted"><b>Initial yield</b> and <b>Hardcore</b> open the same way, each with its own yields. A lease that has ended and holds over reverts at once. A unit let above market: the overage is valued for the lease term only.</p></div></div></section>
+<section class="screen" id="C"><span class="tag">C · Discounted cash flow</span><h2>The Cash Flow tab, discounted</h2><p class="why">No second set of cash flows.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Valuation · Airport Flex Park</div><h3 class="title">Discounted cash flow</h3><p class="lede">The cash flows are the Cash Flow tab's own, before debt.</p><div class="card"><div class="pad"><div class="two"><div><label class="fl" style="margin-top:0">Discount rate</label><div class="inp"><span class="val">9.00</span><span class="pre" style="border-right:0;border-left:1px solid var(--line-strong)">%</span></div></div><div><label class="fl" style="margin-top:0">Exit cap rate</label><div class="inp"><span class="val">6.75</span><span class="pre" style="border-right:0;border-left:1px solid var(--line-strong)">%</span></div></div></div><dl class="kv"><div><dt>Period</dt><dd>4 years</dd></div><div><dt>Selling costs</dt><dd>6.0%</dd></div></dl><div class="formula">The period and the exit cap rate start from the asset's business plan; change them here without changing the plan.</div></div><div style="border-top:1px solid var(--line)"><table class="w"><tr><th>Year</th><th>NOI</th><th>Cash flow</th><th>Value today</th></tr><tr><td>1</td><td>$462,412</td><td>$134,937</td><td>$123,795</td></tr><tr><td>2</td><td>$675,311</td><td>$530,575</td><td>$446,574</td></tr><tr><td>3</td><td>$839,219</td><td>$760,734</td><td>$587,426</td></tr><tr><td>4</td><td>$901,686</td><td>$772,231</td><td>$547,068</td></tr><tr><td>Sale, year 4</td><td></td><td>$12,933,517</td><td>$9,162,430</td></tr><tr class="tot"><td>Value</td><td></td><td></td><td>$10,867,293</td></tr></table></div><div class="strip"><span><b>Value $10,867,000</b> · $453/SF</span><span>84% of it is the sale</span></div></div><p class="muted">Cash flow = NOI less leasing costs and capital, before debt. Sale = year 5 NOI ÷ exit cap rate, less selling costs.</p></div></div></section>
+<section class="screen" id="D"><span class="tag">D · Range and use</span><h2>A range, and an optional step</h2><p class="why">The worked value is information until you say otherwise.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Valuation · Airport Flex Park</div><h3 class="title">Range, and using it</h3><p class="lede">How far the value moves, and what you can do with it.</p><div class="card"><div class="hd"><h3>If the rates move</h3><span class="new">New</span></div><div style="border-top:1px solid var(--line)"><table class="w"><tr><th>Discount rate</th><th>Exit 6.50%</th><th>6.75%</th><th>7.00%</th></tr><tr><td>8.50%</td><td>$11.42M</td><td>$11.06M</td><td>$10.73M</td></tr><tr><td>9.00%</td><td>$11.22M</td><td class="mid">$10.87M</td><td>$10.54M</td></tr><tr><td>9.50%</td><td>$11.02M</td><td>$10.68M</td><td>$10.36M</td></tr></table></div></div><div class="card"><div class="hd"><h3>Use it as the quarter's value</h3><span class="new">New</span></div><div class="pad" style="padding-top:8px"><p style="margin:0 0 8px">Q1 and Q3 are the firm's own value. Today that is the last appraisal rolled forward. You can use the worked value instead, one quarter at a time.</p><dl class="kv" style="grid-template-columns:1fr"><div><dt>Q1 2027 today (rolled forward)</dt><dd>$7,600,000</dd></div><div><dt>Q1 2027 if used (discounted cash flow)</dt><dd>$10,867,000</dd></div></dl><span class="btn p full">Use for Q1 2027</span><p class="muted" style="margin:8px 0 0">Never automatic. Q2 and Q4 stay the independent appraisal. The valuation history shows which method set the value, the rates used and who chose it.</p></div></div><div class="card"><div class="hd"><h3>Where else it shows</h3></div><div class="row"><div class="a"><span>Valuation list</span><span class="chip neu">Worked value column</span></div></div><div class="row"><div class="a"><span>Valuation PDF and Excel</span><span class="chip neu">Method and working</span></div></div><div class="row"><div class="a"><span>Chat</span><span class="chip neu">Can answer from it</span></div></div></div></div></div></section>
+<section class="screen" id="Q"><span class="tag">Q · Questions for you</span><h2>Eight choices</h2><p class="why">Most have my recommendation. "Yes to all" works, or name the ones to change.</p><ol class="q">
+<li><b>The four methods</b> as named in picture A: discounted cash flow, initial yield (direct cap), term and reversion, hardcore (layer). <span class="rec">Recommended.</span></li>
+<li><b>One method per asset, all four side by side.</b> You pick the asset's method; the other three stay visible for comparison. <span class="rec">Recommended.</span></li>
+<li><b>Beside the appraisal, never over it.</b> The worked value changes nothing until you press "Use for Q1" or "Use for Q3". Q2 and Q4 stay the independent appraisal. <span class="rec">Recommended.</span> The other choice: for information only, with no button.</li>
+<li><b>Yields are yours, kept per asset.</b> A new asset starts from its last appraisal's cap rate and its business plan's exit cap rate. <span class="rec">Recommended.</span></li>
+<li><b>Market rent</b> comes from the asset's own market rent (and a vacant unit's asking rent), not typed again here. <span class="rec">Recommended.</span></li>
+<li><b>Discounted cash flow period:</b> the years left in the asset's business plan, as in picture C. <span class="rec">Recommended.</span> The other choice: always 10 years.</li>
+<li><b>Buyer's costs:</b> no deduction, as is usual in the US. An optional percentage for anyone who values net of purchaser's costs. <span class="rec">Recommended.</span></li>
+<li><b>Where it shows:</b> the Valuation screens, their PDF and Excel, and Chat. The quarterly reports keep showing the value carried. <span class="rec">Recommended.</span></li>
+</ol><div class="note"><b>Also in 1.2.11:</b> the "Internal" notes come off GP Economics and Total Economics, and the manual's opening description is rewritten once you are happy with the wording I sent.</div></section></main></body></html>
