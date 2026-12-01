@@ -70,6 +70,10 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
   check(SD.sampleGivesWay(market, SD.sampleServiceParsed(market, { todayISO: T })) === market && SD.sampleGivesWay(next, real) === next, "the sample's own file, and a firm with no sample file, are left as they are");
   const mine = { ...market, services: { ...DS.servicesOf(market), files: DS.servicesOf(market).files.map((x) => ({ ...x, by: "t@example.com" })) } };
   check(SD.sampleGivesWay(mine, real) === mine && SD.SAMPLE_BY === "Sample (fictional)" && DS.servicesOf(market).files[0].by === SD.SAMPLE_BY, "only the sample the app loaded by itself gives way: a file a person uploaded under that name stays");
+  // 1.2.22 (found on the firm's own upload of 12/1): a sample loaded before 1.2.20 carries no marker of who loaded it. It is the app's own too.
+  const early = { ...market, services: { ...DS.servicesOf(market), files: DS.servicesOf(market).files.map((x) => ({ ...x, by: "" })) } };
+  const earlyNoKey = { ...market, services: { ...DS.servicesOf(market), files: DS.servicesOf(market).files.map(({ by, ...x }) => x) } }; // eslint-disable-line no-unused-vars
+  check(DS.servicesOf(SD.sampleGivesWay(early, real)).files.length === 0 && DS.servicesOf(SD.sampleGivesWay(earlyNoKey, real)).files.length === 0, "a sample loaded by an earlier version (no marker) gives way too");
   // A match to a market nothing holds any more is dropped.
   const gone = DS.pruneMapping(DS.removeServiceFile(next, "real-cap-rates.xlsx"));
   check(Object.values(DS.servicesOf(gone).mapping).filter(Boolean).length === 0 && DS.pruneMapping(next) === next, "after a file is removed, a match to a market nothing holds is dropped; the others stay");
@@ -179,8 +183,9 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
 
     const ls = read("components/LoanSetup.jsx");
     // 1.2.21 made the card the full Loan setup: the terms are typed in it (not in the asset's inputs) and a document is read in it.
-    const debtCard = page.indexOf("<LoanSetup\n                key={activeDealId}");
-    check(["loan-setup", "loan-setup-enter", "loan-setup-doc", "loan-setup-note"].every((k) => ls.includes(`data-testid="${k}"`)) && debtCard > page.indexOf('{activeTab === "debt" && liveRatesPanel}') && debtCard < page.indexOf("<DebtSizingPanel") && /id="loan-inputs"/.test(read("components/DealInputs.jsx")) && /onOpenDocuments=\{\(\) => setActiveTab\("documents"\)\}/.test(page), "the Debt tab has Loan setup right under the live rates, above everything worked out from the loan (1.2.21: the terms are typed and a document is read in the card itself)");
+    // 1.2.22 (user, 12/1: the live rates above the asset picker; the heading first): the rates line opens the Debt tab, and Loan setup sits right under the tab's heading, ahead of the figures.
+    const ds = read("components/DebtSizing.jsx");
+    check(["loan-setup", "loan-setup-enter", "loan-setup-doc", "loan-setup-note"].every((k) => ls.includes(`data-testid="${k}"`)) && page.indexOf('{activeTab === "debt" && liveRatesPanel}') < page.indexOf("<AssetPicker") && page.split('{activeTab === "debt" && liveRatesPanel}').length === 2 && /<DebtSizingPanel\s+\/\*[^*]*\*\/\s+top=\{\(\s*<LoanSetup/.test(page) && ds.indexOf("{top && <div") > ds.indexOf("Sized by {binding}") && ds.indexOf("{top && <div") < ds.indexOf("{/* Key callouts */}") && /id="loan-inputs"/.test(read("components/DealInputs.jsx")), "the Debt tab opens with the live rates, then the asset, its heading and Loan setup, above everything worked out from the loan");
     const home = read("components/Home.jsx");
     const at = (id) => home.indexOf(`p-4" data-testid="${id}"`); // each section's own opening tag
     check(at("attention") > 0 && at("attention") < at("deals-in-process") && at("deals-in-process") < at("assets-watch") && at("assets-watch") < at("calendar"), "Home: the Asset Watch List sits ahead of Upcoming Events");

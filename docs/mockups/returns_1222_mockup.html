@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.22 mockup: Portfolio Return and the refinance planner</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .opt { padding:9px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .opt:first-child { border-top:0; }
+  .part { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--t3); background:#F9FAFB; padding:5px 14px; border-top:1px solid var(--line); }
+  .tk { display:inline-block; border:1px solid var(--line-strong); border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; font-size:12px; background:#fff; }
+  .tk.on { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:600; }
+  .fld { background:#fff; border:1px solid var(--line-strong); border-radius:6px; padding:7px 10px; display:flex; justify-content:space-between; margin-top:6px; }
+
+  .odds { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; line-height:16px; color:var(--t2); }
+  .odds b { color:var(--t1); font-weight:600; }
+  .big { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .pad { padding:12px 14px; }
+  table.w { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12px; line-height:16px; }
+  table.w th { text-align:right; font-weight:500; color:var(--t2); background:var(--subtle); padding:6px 8px; vertical-align:bottom; }
+  table.w td { text-align:right; padding:7px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  table.w th:first-child, table.w td:first-child { text-align:left; }
+  table.w td.l, table.w th.l { text-align:left; }
+  .sr { padding:10px 14px; border-top:1px solid var(--line); }
+  .sr:first-child { border-top:0; }
+  .sr .a { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; font-weight:600; }
+  .sr .s { color:var(--t2); font-size:12px; line-height:16px; margin-top:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  .yr { border:1px solid var(--line-strong); border-radius:999px; padding:4px 12px; font-size:13px; background:#fff; }
+  .yr.on { background:var(--primary); border-color:var(--primary); color:#fff; font-weight:600; }
+  ol.lad { margin:0; padding:0 14px 12px 34px; } ol.lad li { margin:6px 0 0; }
+  .was { color:var(--t3); text-decoration:line-through; margin-right:4px; }
+</style><style>.q{border-top:1px solid var(--line);padding:9px 0;color:var(--t2)} .q b{color:var(--t1)} .hd{display:flex;align-items:center;justify-content:space-between;gap:8px} .setrow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;gap:10px} .inp{border:1px solid var(--line-strong);border-radius:6px;padding:3px 10px;background:#fff;white-space:nowrap} .btn{display:inline-block;border:1px solid var(--line-strong);border-radius:8px;padding:6px 12px;font-weight:500;background:#fff;white-space:nowrap} .btn.sm{padding:3px 10px;font-size:12px} .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff} .acts{display:flex;gap:8px;flex-wrap:wrap} .pad{padding:10px 12px} .new{font-size:11px;font-weight:600;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;padding:1px 8px;white-space:nowrap} .subtabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin:8px 0 10px;font-size:13px;color:var(--t2)} .subtabs span{padding:6px 2px} .subtabs .on{color:#1d4ed8;border-bottom:2px solid #1d4ed8;font-weight:600} .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px} .kpi{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px} .kpi i{display:block;font-style:normal;font-size:11px;color:var(--t2)} .kpi b{display:block;font-size:15px} .kpi span{font-size:11px;color:var(--t2)} .look{display:flex;justify-content:space-between;align-items:center;border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:8px;padding:7px 10px;font-size:12.5px;margin-bottom:10px} .look.open{border-radius:8px 8px 0 0;margin-bottom:0} .lookbody{border:1px solid #fde68a;border-top:0;border-radius:0 0 8px 8px;background:#fff;padding:8px 10px;font-size:12.5px;margin-bottom:10px} .lookbody p{margin:0 0 4px} .planned{border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;padding:7px 10px;font-size:12.5px} u{color:#1d4ed8;text-decoration:underline}</style></head><body><main class="doc"><h1 class="doc">1.2.22: Portfolio Return, and the refinance planner</h1><p class="docsub">A mockup for your mark-up. Made-up figures. Nothing is built yet.</p><section class="screen" id="A"><span class="tag">A · Portfolio Return · Returns</span><h2>Returns first</h2><p class="why">The tab opens on the returns. Setup controls and the yellow box are no longer in the way.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Portfolio Management › Portfolio Return</div><h3 class="title">Portfolio Return</h3><p class="lede">Model Fund I · 9 assets · $86.40M purchase price</p><div class="subtabs"><span class="">NAV</span><span class="on">Returns</span><span class="">Capital</span><span class="">Cash flows</span></div>
+<div class="kpis"><div class="kpi"><i>Gross</i><b>33.8% · 3.03x</b><span>IRR · multiple</span></div><div class="kpi"><i>Net fund</i><b>41.0% · 2.83x</b><span>IRR · multiple</span></div><div class="kpi"><i>Net LP</i><b>30.9% · 2.22x</b><span>IRR · multiple</span></div><div class="kpi"><i>Cash-on-cash</i><b>9.3% · 5.6%</b><span>gross · net, life avg.</span></div></div>
+<div class="look"><b>2 assets need a look</b><span>Show ▾</span></div>
+<div class="card"><div class="hd"><h3>Returns by asset</h3></div><table class="w"><tr><th>Asset</th><th>Equity</th><th>IRR</th><th>Multiple</th></tr>
+<tr><td>Airport Flex Park</td><td>$3.13M</td><td>31.8%</td><td>2.89x</td></tr><tr><td>Route 9 Small Bay</td><td>$5.92M</td><td>33.9%</td><td>3.09x</td></tr><tr><td>Harbor Light Industrial</td><td>$4.26M</td><td>25.0%</td><td>2.36x</td></tr><tr><td>Ridgeway Trade Center</td><td>$3.91M</td><td>40.7%</td><td>3.75x</td></tr><tr><td><i>and 5 more</i></td><td></td><td></td><td></td></tr><tr><td><b>Portfolio</b></td><td><b>$39.71M</b></td><td><b>33.8%</b></td><td><b>3.03x</b></td></tr></table></div>
+<div class="card"><div class="hd"><h3>Performance attribution</h3></div><table class="w"><tr><th>Asset</th><th>Weight</th><th>vs. portfolio</th><th>Adds</th></tr>
+<tr><td>Mill Creek Business Park</td><td>17.7%</td><td>−1.7%</td><td>5.69 pts</td></tr><tr><td>Route 9 Small Bay</td><td>14.9%</td><td>+0.0%</td><td>5.05 pts</td></tr><tr><td>Southpoint Flex</td><td>10.8%</td><td>+8.0%</td><td>4.51 pts</td></tr><tr><td><i>and 6 more</i></td><td></td><td></td><td></td></tr></table></div>
+<p class="muted">Underwritten vs. actual: no asset has a frozen underwriting baseline yet. <u>How to freeze one</u></p></div></div></section><section class="screen" id="B"><span class="tag">B · The yellow box</span><h2>One line that opens</h2><p class="why">The warning stays right under the headline, as one line. Tap it to see which assets and why.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Portfolio Management › Portfolio Return</div><h3 class="title">Portfolio Return</h3><p class="lede">Model Fund I · 9 assets · $86.40M purchase price</p><div class="subtabs"><span class="">NAV</span><span class="on">Returns</span><span class="">Capital</span><span class="">Cash flows</span></div>
+<div class="kpis"><div class="kpi"><i>Gross</i><b>33.8% · 3.03x</b><span>IRR · multiple</span></div><div class="kpi"><i>Net fund</i><b>41.0% · 2.83x</b><span>IRR · multiple</span></div></div>
+<div class="look open"><b>2 assets need a look</b><span>Hide ▴</span></div>
+<div class="lookbody"><p><b>Acquired outside the investment period:</b> Lakeshore Service Center.</p><p><b>Sold after the 5-year term, using extensions:</b> Granite Ave Industrial.</p><p class="muted" style="margin:6px 0 0">The portfolio's dates are on the Capital tab. <u>Open Capital</u></p></div>
+<div class="card"><div class="hd"><h3>Returns by asset</h3></div><table class="w"><tr><th>Asset</th><th>Equity</th><th>IRR</th><th>Multiple</th></tr><tr><td>Airport Flex Park</td><td>$3.13M</td><td>31.8%</td><td>2.89x</td></tr><tr><td><i>and 8 more</i></td><td></td><td></td><td></td></tr></table></div></div></div></section><section class="screen" id="C"><span class="tag">C · Portfolio Return · Capital</span><h2>Setup lives on Capital</h2><p class="why">Everything that changes the portfolio, rather than reports on it, moves here: its dates, its terms, and which assets are in it.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Portfolio Management › Portfolio Return</div><h3 class="title">Portfolio Return</h3><p class="lede">Model Fund I · 9 assets · $86.40M purchase price</p><div class="subtabs"><span class="">NAV</span><span class="">Returns</span><span class="on">Capital</span><span class="">Cash flows</span></div>
+<div class="card"><div class="hd"><h3>Portfolio setup</h3><span class="new">Moved here</span></div><div class="pad">
+<div class="setrow"><span>Final close</span><span class="inp">12/31/2025</span></div><div class="setrow"><span>Investment period</span><span class="inp">2 yrs</span></div><div class="setrow"><span>Term</span><span class="inp">5 yrs</span></div><div class="setrow"><span>Extensions</span><span class="inp">2 × 1 yr</span></div>
+<p class="muted" style="margin:6px 0">Term ends 12/31/2030 · fully extended 12/31/2032</p>
+<div class="acts"><span class="btn">Edit all terms</span><span class="btn">Export terms</span></div></div></div>
+<div class="card"><div class="hd"><h3>Assets in this portfolio</h3><span class="new">Moved here</span></div><div class="pad">
+<div class="setrow"><span>Airport Flex Park</span><span class="btn sm">Remove</span></div><div class="setrow"><span>Route 9 Small Bay</span><span class="btn sm">Remove</span></div><div class="setrow"><span><i>and 7 more</i></span><span></span></div>
+<div class="acts" style="margin-top:8px"><span class="btn primary">+ Add to portfolio</span><span class="btn">New portfolio setup</span></div>
+<p class="muted" style="margin:8px 0 0">Remove portfolio is at the bottom of this card, behind a confirmation.</p></div></div>
+<p class="muted">Below, as today: commitments and calls, the hurdle, portfolio expenses, the credit line.</p></div></div></section><section class="screen" id="D"><span class="tag">D · Portfolio Debt</span><h2>Refinance planner, right under the summary</h2><p class="why">Your note of 12/1. It also shows a refinance already planned on an asset (new in 1.2.21) and takes you to that asset's Loan setup.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Portfolio Management › Portfolio Debt</div><h3 class="title">Portfolio Debt</h3><p class="lede">Model Fund I · as of today</p>
+<div class="kpis"><div class="kpi"><i>Debt</i><b>$56.16M</b><span>9 loans</span></div><div class="kpi"><i>Weighted DSCR</i><b>1.42x</b><span></span></div><div class="kpi"><i>LTV</i><b>61.3%</b><span>debt ÷ value</span></div><div class="kpi"><i>Maturing in 18 mo.</i><b>$0</b><span></span></div></div>
+<div class="card"><div class="hd"><h3>Refinance planner</h3><span class="new">Moved up</span></div><table class="w"><tr><th>Loan</th><th>Matures</th><th>New loan at today's tests</th><th>Gap</th></tr>
+<tr><td>Airport Flex Park</td><td>1/30/2029</td><td>$4.9M</td><td>+$0.2M</td></tr><tr><td>Route 9 Small Bay</td><td>3/16/2029</td><td>$8.0M</td><td>−$0.1M</td></tr><tr><td><i>and 7 more</i></td><td></td><td></td><td></td></tr></table>
+<div class="pad"><div class="planned"><b>Planned:</b> Lakeshore Service Center, $7.92M fixed from 11/13/2029, net proceeds $0.30M. <u>Open its Loan setup</u></div></div></div>
+<div class="card"><div class="hd"><h3>Loans</h3></div><div class="pad"><p class="muted" style="margin:0">Then, as today: loans, maturity ladder, rate exposure and caps, recourse, SNDA coverage, lender concentration, covenant certificates.</p></div></div></div></div></section><section class="screen" id="Q"><span class="tag">Q · Questions</span><h2>Seven things to confirm</h2><p class="why">My proposal is under each. "Yes to all" works, or tell me which to change.</p><div class="q"><b>1. Returns first</b><br>Headline returns, then returns by asset, then performance attribution. Nothing removed, no figure changed.</div><div class="q"><b>2. The yellow box</b><br>One line under the headline that opens. Red if an asset is past the fully extended term.</div><div class="q"><b>3. Setup on Capital</b><br>The dates and terms, Edit all terms, Export terms, Add to portfolio, New portfolio setup, Remove portfolio and each asset's Remove move to the Capital tab.</div><div class="q"><b>4. The baseline note</b><br>A small line at the bottom of Returns, with how to freeze a baseline.</div><div class="q"><b>5. Refinance planner</b><br>Right under the Portfolio Debt summary, with a line for each refinance already planned and a link to that asset's Loan setup.</div><div class="q"><b>6. Also in 1.2.22</b><br>The fix so the sample data service steps aside by itself for a new firm.</div><div class="q"><b>7. Upload where you work</b><br>Becomes 1.2.23, with its own mockup, placed in tomorrow's plan recast.</div><p class="fict">Every figure and name here is made up.</p></section></main></body></html>

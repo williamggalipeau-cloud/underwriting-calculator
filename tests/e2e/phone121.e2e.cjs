@@ -82,9 +82,9 @@ const phoneTab = async (p, name) => {
   const has = async (re) => re.test(await main.innerText());
   check((await has(/Fund NAV and interim returns/)) && !(await has(/Fund terms|GP commitment|LP \/ GP Waterfall/)), "NAV shows the fund NAV and nothing from the other sub-tabs");
   await FX.openSub(p, "Returns");
-  check((await has(/Fund terms/)) && (await has(/Performance Attribution/)) && (await shown(main.locator('[data-sub="returns"] table'))) && !(await has(/Fund NAV and interim returns|GP commitment|LP \/ GP Waterfall/)), "Returns: the fund's terms, the asset roster and performance attribution; not NAV, capital or the waterfall");
+  check(!(await has(/Fund terms|Remove fund|Edit all terms/)) && (await has(/Performance Attribution/)) && (await shown(main.locator('[data-sub="returns"] table'))) && !(await has(/Fund NAV and interim returns|GP commitment|LP \/ GP Waterfall/)), "Returns (1.2.22: returns first, no setup controls): the asset roster and performance attribution; not NAV, capital or the waterfall");
   await FX.openSub(p, "Capital");
-  check((await has(/GP commitment/)) && (await has(/Cost of capital/)) && (await has(/Capital activity/i)) && !(await has(/Fund terms|LP \/ GP Waterfall|Fund NAV and interim returns/)), "Capital: GP commitment, cost of capital, capital called and capital activity");
+  check((await has(/GP commitment/)) && (await has(/Cost of capital/)) && (await has(/Capital activity/i)) && (await has(/Fund terms/)) && (await has(/Edit all terms/)) && !(await has(/LP \/ GP Waterfall|Fund NAV and interim returns|Performance Attribution/)), "Capital (1.2.22: with the portfolio's setup): the fund's terms, GP commitment, cost of capital, capital called and capital activity");
   await FX.openSub(p, "Cash flows");
   check((await has(/LP \/ GP Waterfall/)) && (await has(/Fund timeline/)) && (await has(/Cash Flows by Calendar Year/)) && !(await has(/Cost of capital|Fund NAV and interim returns/)), "Cash flows: the timeline, the waterfall and cash flows by year");
   // nothing is unmounted: a value typed on one sub-tab is still there after a visit to another

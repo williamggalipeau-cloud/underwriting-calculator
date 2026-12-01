@@ -39,9 +39,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const tab = (name) => ({ click: () => FX.openTab(p, name) });
 
   // Name and title
-  check((await p.title()) === "Baywise · CRE Intelligence and Analysis", `browser tab title: ${await p.title()}`);
+  check((await p.title()) === "Baywise · CRE Intelligence and Analytics", `browser tab title: ${await p.title()}`);
   check(/^Baywise\s+v\d+\.\d+(\.\d+)?$/.test((await p.locator("header h1").innerText()).trim()) && /^v\d+\.\d+/.test(await p.getByTestId("app-version").innerText()), "header: Baywise, with the version (user 11/25)");
-  check((await p.getByTestId("app-tagline").innerText()) === "CRE Intelligence and Analysis" && (await p.getByTestId("app-tagline").isVisible()) && (await p.locator("header").getByTestId("logo-mark").count()) === 1, "header: the logo and, under the name, the subtitle the user asked for (1.2.16)");
+  check((await p.getByTestId("app-tagline").innerText()) === "CRE Intelligence and Analytics" && (await p.getByTestId("app-tagline").isVisible()) && (await p.locator("header").getByTestId("logo-mark").count()) === 1, "header: the logo and, under the name, the subtitle the user asked for (1.2.16)");
 
   // Function areas (11/24), in order; each opens its tabs, with the renamed tabs
   const areas = (await p.getByTestId("function-area").allInnerTexts()).map((t) => t.replace(/[▾▴\d\s]+$/u, "").trim());
@@ -132,7 +132,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await tab("Portfolio Return").click();
   await p.waitForTimeout(1200);
   check((await main.getByTestId("fund-type-badge").first().innerText()) === "Fund", "existing fund reads as type Fund");
-  await FX.openSub(p, "Returns"); // 1.2.1: the portfolio cards start on the Returns sub-tab
+  await FX.openSub(p, "Capital"); // 1.2.22: setting up a portfolio is on the Capital sub-tab (it was on Returns)
   await main.getByRole("button", { name: "New Portfolio Setup", exact: true }).click();
   await p.waitForTimeout(500);
   const dlg = p.getByRole("dialog", { name: "New portfolio setup" });
