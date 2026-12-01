@@ -2673,6 +2673,8 @@ export default function Home() {
                 key={`disp-${saleOpen ?? ""}`}
                 onMemo={(dealId, saleId) => openMemo({ side: "disp", dealId, saleId })}
                 initialOpen={saleOpen}
+                gate={chatState}
+                onOffers={() => goTab("offers")}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 email={session?.user?.email ?? null}
                 userId={session?.user?.id ?? null}

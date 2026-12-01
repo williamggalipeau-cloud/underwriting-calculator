@@ -8,11 +8,13 @@ import MoneyInput from "@/components/MoneyInput";
 import { CONTRACT_DATES } from "@/lib/contractDates";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ACTIVE_SALE_STAGES, BUYER_TYPES, ROUNDS, SALE_REASONS, SALE_STAGES, activeSales, allSales, changeContractPrice, closeSale, makeBov, makeOffer, makeSale,
+  ACTIVE_SALE_STAGES, BUYER_TYPES, ROUNDS, SALE_REASONS, SALE_STAGES, activeSales, allSales, changeContractPrice, closeSale, makeBov, makeSale,
   netProceeds, offersCompared, reasonLabel, saleDistribution, saleSubject, salesXlsx, selectOffer, stageLabel, trackRecord, trackTotals, trackXlsx, underwrittenReturns,
 } from "@/lib/dispositions";
 import { CLOSED_DOC_TYPES, DISP_DOC_TYPES, OFFER_DOC_TYPES, SALE_DOC_TYPES, dispTypeLabel, dispositionDocs, uploadDispDoc } from "@/lib/dispositionDocs";
 import { dealFileLink, listDealDocs, updateDealDoc } from "@/lib/dealDocs";
+import NewOffer from "@/components/NewOffer";
+import { offerListings } from "@/lib/newOffer";
 import { DISP_REVIEW_TYPES, applyDisposition, canReview, dispositionRows } from "@/lib/dispositionApply";
 import { DocViewer, ReviewPanel } from "@/components/Documents";
 import { DEFAULT_FUND_TERMS } from "@/lib/fundTerms";
@@ -125,7 +127,7 @@ function DocBox({ docs = [], types, docCtx, label = "Documents", compact = false
 }
 
 // ── One sale, expanded ──
-function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [], docCtx = null, split = null, crossed = null, onMemo = null }) {
+function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [], docCtx = null, split = null, crossed = null, onMemo = null, onOffers = null }) {
   const s = x.sale;
   const sub = saleSubject(x.inputs, s);
   const offers = offersCompared(x.inputs, s, { allSales: sales, todayISO });
@@ -186,7 +188,7 @@ function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [
 
       {/* Offers on this sale */}
       <div>
-        <p className="mb-1 font-semibold">Offers ({offers.length}) · best net proceeds first</p>
+        <p className="mb-1 font-semibold" data-testid="sale-offers-line">Offers ({offers.length}){offers.some((o) => o.price) ? ` · best net ${money(Math.max(...offers.filter((o) => o.price).map((o) => o.net)))}` : ""}</p>
         {offers.length > 0 && (
           <table className="w-full tabular-nums" data-testid="sale-offers">
             <thead className="text-gray-500"><tr><th className="text-left font-medium">Buyer</th><th className="text-left font-medium">Round</th><th className="text-right font-medium">Price</th><th className="text-right font-medium">$/SF</th><th className="text-right font-medium">Cap</th><th className="text-right font-medium">Costs</th><th className="text-right font-medium">Loan payoff</th><th className="text-right font-medium">Net proceeds</th><th /></tr></thead>
@@ -201,7 +203,8 @@ function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [
             ))}</tbody>
           </table>
         )}
-        {canEdit && <button type="button" onClick={() => onUpdateSale((cur) => ({ ...cur, offers: [...(cur.offers ?? []), makeOffer({ date: todayISO })], stage: ["preparing", "marketing"].includes(cur.stage) ? "offers" : cur.stage }))} className="mt-1 text-xs text-blue-700 hover:underline">Add offer (edit it on the Offers tab)</button>}
+        {/* 1.2.23 (user, 12/1): offers start on the Offers tab; a listing shows its count and a way there. */}
+        {onOffers && <button type="button" onClick={() => onOffers(s.id)} className="mt-1 text-sm font-semibold text-blue-700 hover:underline" data-testid="sale-open-offers">{offers.length ? "Open offers ›" : ACTIVE_SALE_STAGES.includes(s.stage) ? "Add the first offer on Offers ›" : "Open offers ›"}</button>}
       </div>
 
       {/* Contract */}
@@ -267,7 +270,9 @@ function NewSale({ deals, onStart }) {
   );
 }
 
-export default function Dispositions({ view = "forsale", deals = [], valuations = {}, canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, userId = null, funds = {}, fundDeals = [], initialOpen = null , onMemo = null }) {
+export default function Dispositions({ view = "forsale", deals = [], valuations = {}, canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, userId = null, funds = {}, fundDeals = [], initialOpen = null , onMemo = null, gate = null, onOffers = null, offerStart = null }) {
+  const [newOffer, setNewOffer] = useState(offerStart ? { saleId: offerStart } : null); // 1.2.23: the New offer panel on the Offers tab
+  const [offerDone, setOfferDone] = useState("");
   const [open, setOpen] = useState(initialOpen);
   const [showDone, setShowDone] = useState(false);
   const [cardView, setCardView] = useState(true); // 1.2.1: on a phone, a card per offer (or the full table)
@@ -278,7 +283,8 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
   const dDocs = useMemo(() => dispositionDocs(allDocs, deals), [allDocs, deals]);
   const [docOpen, setDocOpen] = useState(null);
   const docCtx = workspaceId ? { canEdit, email, userId, todayISO, reload, onUpdate, inputsOf: (id) => deals.find((x) => x.id === id)?.inputs ?? null, upload: async (a) => { await uploadDispDoc(workspaceId, a, email); await reload(); } } : null;
-  const docsFor = (saleId, offerId = undefined) => dDocs.filter((d) => d.saleId === saleId && (offerId === undefined || d.offerId === offerId));
+  // 1.2.23: a letter read on New offer is filed under the sale before its offer exists; the offer carries the document's id (docId).
+  const docsFor = (saleId, offerId = undefined, docId = null) => dDocs.filter((d) => d.saleId === saleId && (offerId === undefined || d.offerId === offerId || (docId && d.id === docId)));
   const splitFor = (x) => {
     if (!x.sale.closing || !x.fund || !funds[x.fund]) return null;
     try { return saleDistribution(fundDeals.filter((d) => d.inputs?.fundName === x.fund), { ...DEFAULT_FUND_TERMS, ...funds[x.fund], name: x.fund }, x.dealId, x.sale.closing); } catch { return null; }
@@ -355,13 +361,24 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
     const setOffer = (x, offerId, patch) => updateSale(x.dealId, x.sale.id)((cur) => ({ ...cur, offers: cur.offers.map((o) => (o.id === offerId ? { ...o, ...patch } : o)) }));
     return (
       <div className="space-y-3 text-gray-900" data-testid="offers-view">
-        <div className="flex items-end justify-between"><div><h2 className="text-[22px] leading-7 font-semibold">Offers</h2><p className="text-xs text-gray-500">Every offer received, by sale, with net proceeds after costs and loan payoff. Select one per sale.</p></div>
+        <div className="flex items-end justify-between"><div><h2 className="text-[22px] leading-7 font-semibold">Offers</h2><p className="text-sm text-gray-700">Every offer on your listings, by sale, with net proceeds after costs and loan payoff. Select one per sale.</p></div>
           <label className="text-xs text-gray-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Include closed and withdrawn</label></div>
+        {/* 1.2.23 (user, 12/1): a new offer starts here, on an active listing. */}
+        {canEdit && !newOffer && <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setOfferDone(""); setNewOffer({ saleId: "" }); }} className="inline-flex h-10 items-center rounded-md border border-blue-700 bg-blue-700 px-3 text-sm font-medium text-white" data-testid="new-offer">+ New offer</button></div>}
+        {offerDone && !newOffer && <p className="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900" role="status" data-testid="new-offer-done">{offerDone}</p>}
+        {newOffer && <NewOffer key={newOffer.saleId} sales={sales} startSaleId={newOffer.saleId} canEdit={canEdit} workspaceId={workspaceId} email={email} gate={gate} todayISO={todayISO} onUpdate={onUpdate} onReload={reload} onClose={(msg) => { setNewOffer(null); setOfferDone(typeof msg === "string" ? msg : ""); }} />}
         <div className="flex justify-end sm:hidden"><CardSwitch cards={cardView} onChange={setCardView} /></div>
-        {rows.every((x) => !(x.sale.offers ?? []).length) && <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No offers yet. Add one on a sale (Assets for Sale).</p>}
+        {rows.every((x) => !(x.sale.offers ?? []).length) && !newOffer && (
+          <div className="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-center" data-testid="offers-empty">
+            <p className="text-sm font-semibold">No offers yet</p>
+            <p className="mt-1 text-sm text-gray-700">{offerListings(sales).length ? "Add the first offer on an active listing." : "An offer goes on a sale in progress. Start the sale on Assets for Sale first."}</p>
+            {canEdit && offerListings(sales).length > 0 && <button type="button" onClick={() => { setOfferDone(""); setNewOffer({ saleId: "" }); }} className="mt-3 inline-flex h-10 items-center rounded-md border border-blue-700 bg-blue-700 px-3 text-sm font-medium text-white" data-testid="offers-empty-new">+ New offer</button>}
+          </div>
+        )}
         {rows.filter((x) => (x.sale.offers ?? []).length).map((x) => (
           <div key={x.sale.id} className="rounded-xl border border-gray-200 p-3 text-xs" data-testid="offer-group">
-            <p className="mb-1 font-semibold">{x.asset} <span className={`ml-1 rounded px-1.5 py-0.5 text-xs ${STAGE_CLS[x.sale.stage]}`}>{stageLabel(x.sale.stage)}</span></p>
+            <div className="mb-1 flex items-center justify-between gap-2"><p className="font-semibold">{x.asset} <span className={`ml-1 rounded px-1.5 py-0.5 text-xs ${STAGE_CLS[x.sale.stage]}`}>{stageLabel(x.sale.stage)}</span></p>
+              {canEdit && ACTIVE_SALE_STAGES.includes(x.sale.stage) && <button type="button" onClick={() => { setOfferDone(""); setNewOffer({ saleId: x.sale.id }); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="inline-flex h-8 items-center rounded-md border border-gray-300 bg-white px-2.5 text-xs font-medium" data-testid="offer-add">+ Add offer</button>}</div>
             <div className="overflow-x-auto"><table className={`w-full tabular-nums ${cardView ? "card-list card-1col" : ""}`} data-testid="offers-table">
               <thead className="text-gray-500"><tr>{["Buyer", "Type", "Broker", "Date", "Round", "Price", "Deposit", "DD days", "Close days", "Financing", "Notes", "Offer document", "Net proceeds", "IRR if it closes", "Multiple", ""].map((h) => <th key={h} className="px-1 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody>{(() => { const list = offersCompared(x.inputs, x.sale, { allSales: sales, todayISO, sort: false }); const best = Math.max(...list.filter((z) => z.price).map((z) => z.net)); return list.map((o) => (
@@ -379,7 +396,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                   <td data-card="Financing contingency" className="px-1"><input aria-label="Financing contingency" type="checkbox" checked={!!o.financingContingency} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { financingContingency: e.target.checked })} /></td>
                   <td data-card="Notes" className="px-1"><input aria-label="Offer notes" value={o.notes} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { notes: e.target.value })} className={`${inp} w-36`} /></td>
                   {/* 1.2.2 (user, 11/30): the buyer's offer document has its own column (it was a small button under Notes). */}
-                  <td data-card="Offer document" className="px-1 min-w-[9rem]" data-testid="offer-doc">{docCtx ? <DocBox compact docs={docsFor(x.sale.id, o.id)} types={OFFER_DOC_TYPES} docCtx={{ ...docCtx, at: { dealId: x.dealId, saleId: x.sale.id, offerId: o.id } }} /> : <span className="text-gray-500">Sign in to upload</span>}</td>
+                  <td data-card="Offer document" className="px-1 min-w-[9rem]" data-testid="offer-doc">{docCtx ? <DocBox compact docs={docsFor(x.sale.id, o.id, o.docId)} types={OFFER_DOC_TYPES} docCtx={{ ...docCtx, at: { dealId: x.dealId, saleId: x.sale.id, offerId: o.id } }} /> : <span className="text-gray-500">Sign in to upload</span>}</td>
                   <td data-card="Net proceeds" className="px-1 font-semibold" data-testid="offer-net">{o.price ? money(o.net) : "—"}{o.price && o.net === best && list.filter((z) => z.price).length > 1 && <span className="ml-1 rounded bg-emerald-50 px-1 text-xs text-emerald-700">best</span>}</td>
                   {/* 1.2.2 (user, 11/30): the asset's return if this offer closed, beside the underwriting. */}
                   <td data-card="IRR if it closes" className="px-1 whitespace-nowrap" data-testid="offer-irr">{o.irr != null ? pct(o.irr) : "—"}</td>
@@ -443,7 +460,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                   <span className="text-gray-600">Target {money(x.sale.targetPrice)}{x.sale.targetClose ? ` by ${usDate(x.sale.targetClose)}` : ""}</span>
                   <span className="ml-auto text-gray-600">{(x.sale.offers ?? []).length} offer{(x.sale.offers ?? []).length === 1 ? "" : "s"}{best ? ` · best net ${money(best.net)}` : ""}</span>
                 </button>
-                {open === x.sale.id && <div className="border-t border-gray-100 p-2"><SaleCard onMemo={onMemo} crossed={crossedOnSale(deals.find((d) => d.id === x.dealId) ?? { id: x.dealId, inputs: {} }, deals)} x={x} sales={sales} canEdit={canEdit} todayISO={todayISO} docs={docsFor(x.sale.id)} docCtx={docCtx} split={splitFor(x)} onUpdateSale={updateSale(x.dealId, x.sale.id)} onClose={(c) => onUpdate(x.dealId, (inp) => closeSale(inp, x.sale.id, c))} /></div>}
+                {open === x.sale.id && <div className="border-t border-gray-100 p-2"><SaleCard onMemo={onMemo} onOffers={onOffers} crossed={crossedOnSale(deals.find((d) => d.id === x.dealId) ?? { id: x.dealId, inputs: {} }, deals)} x={x} sales={sales} canEdit={canEdit} todayISO={todayISO} docs={docsFor(x.sale.id)} docCtx={docCtx} split={splitFor(x)} onUpdateSale={updateSale(x.dealId, x.sale.id)} onClose={(c) => onUpdate(x.dealId, (inp) => closeSale(inp, x.sale.id, c))} /></div>}
               </div>
             );
           })}

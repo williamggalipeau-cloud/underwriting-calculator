@@ -22,7 +22,7 @@
 
 import { abstractFrom, buildReadParams, checkReadRequest } from "./readDoc.ts";
 
-export const VERSION = "1.2.21"; // 1.2.21: also reads a loan document for Loan setup (readDoc.ts)
+export const VERSION = "1.2.23"; // 1.2.21: also reads a loan document for Loan setup (readDoc.ts); 1.2.23: and an offer letter on a sale
 export const MODELS = ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"];
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const EFFORT = "medium"; // Anthropic's starting point for multi-step tool use on this model
