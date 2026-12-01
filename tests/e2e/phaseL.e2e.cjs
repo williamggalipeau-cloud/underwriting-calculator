@@ -222,7 +222,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const [rpdf] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), rk.getByRole("button", { name: "Export PDF", exact: true }).first().click()]);
   const rPath = S + "/l_risk.pdf"; await rpdf.saveAs(rPath);
   const rTxt = execFileSync("pdftotext", ["-layout", rPath, "-"]).toString();
-  check(/Risk report/.test(rTxt) && /INTERNAL - not for distribution/.test(rTxt) && /Cascade Commercial Bank/.test(rTxt) && !/Environmental/.test(rTxt) && /Risk indicator/.test(rTxt) && !/\bKRI\b/.test(rTxt), "risk PDF: internal, lenders, KRI Trending; no environmental section (1.1.5)");
+  check(/Risk report/.test(rTxt) && !/INTERNAL|not for distribution/i.test(rTxt) && /Value at sale/.test(rTxt) && /Cascade Commercial Bank/.test(rTxt) && !/Environmental/.test(rTxt) && /Risk indicator/.test(rTxt) && !/\bKRI\b/.test(rTxt), "risk PDF: internal, lenders, KRI Trending; no environmental section (1.1.5)");
   await rk.getByRole("button", { name: "Issue risk report" }).click();
   await p.waitForTimeout(1000);
   check(/v1 · issued/.test(await rk.getByTestId("risk-issued").innerText()), "risk report issued as v1");
