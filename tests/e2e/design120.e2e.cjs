@@ -70,7 +70,8 @@ const open = async (b, viewport) => {
   check((await figs.count()) === 5 && /Assets under management/.test(strip) && /Square feet/.test(strip) && /Tenants/.test(strip) && /Occupancy/.test(strip) && /across 2 portfolios/.test(strip), `the five firm figures are on Home: ${strip}`);
   const chat = p.getByTestId("chat-placeholder");
   const chatBox = await chat.boundingBox(), pickBox = await p.getByTestId("picker-row").boundingBox(), homeBox = await home.boundingBox();
-  check((await chat.count()) === 1 && /Chat/.test(await chat.innerText()) && /Coming later in 1\.2/.test(await chat.innerText()) && (await chat.locator("input, textarea, button").count()) === 0, "the Chat placeholder is on Home: marked as coming later, nothing to type in or press");
+  // 1.2.10: the box opens Chat (it was a placeholder marked "Coming later in 1.2"); tests/e2e/chat1210.e2e.cjs covers Chat itself.
+  check((await chat.count()) === 1 && /What can I help you with today\?/.test(await chat.innerText()) && !/Coming later/.test(await chat.innerText()) && (await chat.getByTestId("chat-open").count()) === 1, "the Chat box is on Home: one box that opens Chat");
   check(chatBox.y >= pickBox.y + pickBox.height - 1 && chatBox.y < homeBox.y, "it sits under the bar and the picker, above the page");
   const tabs = home.getByTestId("attention-tabs");
   if (await tabs.count()) {

@@ -109,7 +109,8 @@ const fin = TAB_GROUPS.find((g) => g.label === "Finance").tabs;
 check(fin.map((t) => t.label).join(" · ") === "GP Economics · GP Partners · Operator Economics · Total Economics" && fin.map((t) => t.id).join() === "gpecon,gppartners,sponsorecon,firmecon", "Finance: GP Economics · GP Partners · Operator Economics · Total Economics (the tabs' ids are unchanged)");
 
 // ── Chat box on every tab ──
-check(!/activeTab === "home" && \(\s*<div[^>]*data-testid="chat-placeholder"/.test(page) && page.includes('data-testid="chat-placeholder"'), "the chat box is no longer tied to Home: it shows on every tab");
+// 1.2.10: the box is components/ChatPanel.jsx's ChatBox, shown to the people on the firm's Chat list.
+check(!/activeTab === "home" && \(?\s*<ChatBox/.test(page) && /\{chatShown && <ChatBox /.test(page) && read("components/ChatPanel.jsx").includes('data-testid="chat-placeholder"'), "the chat box is no longer tied to Home: it shows on every tab");
 
 // ── Operator Economics: fee revenue only, each fee then the total ──
 const f = buildSampleFund({ todayISO: T });
