@@ -71,6 +71,23 @@ check(sim.probWorse > all.prob, "a return this bad comes about by many mixes of 
 const mild = S.simulate(inputs, { ...zero, rentEscDelta: 0.5 }, { vol: VOL, paths: 2000, seed: 7 });
 check(mild.probWorse > sim.probWorse && S.bandOfProb(mild.probWorse).label === "Plausible", "a mild stress is Plausible, and likelier than a severe one");
 
+// ── A history that barely moves is not measured from (found 12/1 on the sample submarkets) ──
+{
+  const flatV = f.deals.map((d) => S.volatility(f.market, d.inputs.submarketId));
+  check(f.deals.length === 9 && flatV.every((v) => S.FACTORS.every((k) => v.vol[k] >= S.DEFAULT_VOL[k] * S.MIN_MEASURED_SHARE)),
+    "no sample asset has a standard deviation near zero: each is measured, or the default");
+  check(flatV.every((v) => v.vol.vacancyDelta === S.DEFAULT_VOL.vacancyDelta && v.vol.rentEscDelta === S.DEFAULT_VOL.rentEscDelta && v.source.vacancyDelta === S.TOO_FLAT && v.source.rentEscDelta === S.TOO_FLAT),
+    "the sample submarkets' vacancy and rent history is too flat: the defaults are used, and the source says why");
+  const v0 = flatV[0], o = S.factorOdds({ ...zero, vacancyDelta: 3, rentEscDelta: 2 }, v0.vol);
+  check(near(o.vacancyDelta.sigma, 2, 1e-9) && o.vacancyDelta.band.label === "Unlikely" && near(o.rentEscDelta.sigma, 1, 1e-9) && o.rentEscDelta.band.label === "Plausible",
+    "on the first sample asset +3 points of vacancy is 2.0 standard deviations and a 2 point rent cut is 1.0, as in the mockup");
+  const sm = { id: "sm-x", name: "X", metro: "X", propertyType: "Industrial" };
+  const mk = (vac) => ({ submarkets: [sm], stats: vac.map((x, i) => ({ id: `q${i}`, submarketId: sm.id, quarter: `${2023 + Math.floor(i / 4)}-Q${(i % 4) + 1}`, vacancyPct: x })), mapping: null });
+  const moving = S.volatility(mk([5, 5.4, 6.1, 5.2, 4.1, 6.9, 7.5, 5.0, 4.4, 6.2]), sm.id), still = S.volatility(mk([5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9]), sm.id);
+  check(/Market Data vacancy \(6 yearly changes\)/.test(moving.source.vacancyDelta) && moving.vol.vacancyDelta > 0.15 && still.vol.vacancyDelta === 1.5 && still.source.vacancyDelta === S.TOO_FLAT,
+    "a history that moves is still measured from; one that climbs in a straight line is not");
+}
+
 // ── The vacancy stress reaches an asset with a rent roll (user, 12/1: "yes, fix in 1.2.12") ──
 {
   const { applyStress } = j(R + "/lib/stress.js"), C = j(R + "/lib/calculations.js");

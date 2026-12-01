@@ -7,6 +7,7 @@ const { chromium } = require("playwright");
 const FX = require("./fixture.cjs");
 const j = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } });
 const S = j(FX.R + "/lib/stressSigma.js");
+const SMK = j(FX.R + "/lib/sampleMarket.js");
 const now = Math.floor(Date.now() / 1000);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
@@ -18,6 +19,10 @@ const LABEL = { vacancyDelta: "Higher Unit Vacancy", rentEscDelta: "Lower Rent I
 const open = async (b, viewport = { width: 1280, height: 900 }) => {
   const data = FX.workspaceData();
   data.activeDealId = "sample-deal-1";
+  // The sample submarkets and their eight quarters, tagged to the sample assets, as the sample portfolio has them.
+  const mk = SMK.sampleMarket(data.deals, { todayISO: "2026-11-27" });
+  data.comps = { ...data.comps, market: { submarkets: mk.submarkets, stats: mk.stats, mapping: null } };
+  data.deals = data.deals.map((d) => (mk.tags[d.id] ? { ...d, inputs: { ...d.inputs, submarketId: mk.tags[d.id] } } : d));
   const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new Date().toISOString(), updated_by_email: "t@example.com" };
   const ctx = await b.newContext({ viewport });
   await ctx.addInitScript((v) => { try { localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v); window.__baywiseLeaveModal = true; } catch { /* a frame of another site */ } }, JSON.stringify(sess));
@@ -63,6 +68,8 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
       "before anything is moved: six factors, each \"Not moved\", and no odds for the stress");
     const vol = await volsOf(p);
     check(S.FACTORS.every((k) => vol[k] > 0), `the screen's standard deviations are read (${S.FACTORS.map((k) => vol[k]).join(", ")})`);
+    check(vol.vacancyDelta === 1.5 && vol.rentEscDelta === 2 && (await p.getByTestId("vol-row").filter({ hasText: "too flat to measure from" }).count()) >= 2,
+      "the sample submarket's flat history is set aside: vacancy 1.5 points and rent growth 2.0, and the table says why");
 
     // One factor.
     await setFactor(p, "vacancyDelta", 3);

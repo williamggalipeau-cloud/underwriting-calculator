@@ -4133,7 +4133,12 @@ firm.
   standard deviation of a one-year move). For example, +120 bp on rates is
   1.0σ at the default 120 bp.
   - Vacancy, rent growth and cap rates take their volatility from the
-    asset's submarket when it has at least three years of history.
+    asset's submarket when it has at least three years of history. Since
+    1.2.12 a history that barely moves is not measured from: if its
+    standard deviation comes out under a tenth of the default, the default
+    is used and the table says "the Market Data history is too flat to
+    measure from". (The sample submarkets climb in a straight line, which
+    gave a standard deviation of almost nothing and absurd odds.)
   - The rest use editable defaults: rates 120 bp (the app reads only
     today's SOFR, not its history), opex 5% and construction 8%.
   - The table shows each volatility and its source; an edited value says
@@ -4184,8 +4189,8 @@ firm.
     than a bell curve says, so "highly unlikely" does not mean "cannot
     happen". Measured standard deviations, odds counted from history and
     replays of past periods are the release that follows (§13).
-  - Checked in `tests/node/stress1212.test.cjs` (38 checks, including the vacancy fix and the How this works note) and
-    `tests/e2e/stress1212.e2e.cjs` (20 in the browser, including a phone).
+  - Checked in `tests/node/stress1212.test.cjs` (42 checks, including the vacancy fix, the flat-history rule and the How this works note) and
+    `tests/e2e/stress1212.e2e.cjs` (21 in the browser, including a phone).
 - Still to come: showing the market next to the asset on Valuation and the
   business plan.
 
@@ -5795,7 +5800,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - A return this bad or worse: 2,000 years are simulated with the factors moving together as they tend to, the asset's model is run for each, and the odds are the share of those years whose IRR is as bad as the stressed case or worse. It is worked out again by itself when you move a factor.
 - These moves all together: the share of 100,000 simulated years in which every factor you moved is at least as far out as you set it. One move alone shows its own odds.
 - The two answers often differ by a lot: the exact stress can be rare while many other mixes of moves do the same damage to the return.
-- A standard deviation comes from your Market Data history where the asset's submarket has at least three years of it; otherwise it is a default, which you can change in the table.
+- A standard deviation comes from your Market Data history where the asset's submarket has at least three years of it and the figures move enough to measure from; otherwise it is a default, which you can change in the table.
 - The odds assume moves follow a bell curve. Property markets have bad years more often than that, so read them as a guide.
 
 **Sell/Hold Analysis** (the full rules are in §7.23). Sell now, hold, or refinance and hold, compared on the same footing.
@@ -7646,10 +7651,11 @@ From the mockup of 12/1 ("yes to all of your recomendations"). **No database scr
 - **A plain caution on the screen:** the odds assume a bell curve and are only as good as the standard deviations behind them.
 - **How this works:** the "How unusual is this stress?" section has its own link, with the rules in seven lines.
 - **Fixed, at your decision:** on an asset with a rent roll, the vacancy slider did nothing to the return. It now takes its points as extra vacancy on gross rent each year, which is what its label says. The Risk Report's "Vacancy +10 pts" and "All four together" stresses use the same rule, so new Risk Reports show a vacancy effect where they showed none. Issued reports are not changed.
+- **Fixed before release:** a Market Data history that barely moves gave a standard deviation of almost nothing, so on the sample assets any change in vacancy or rent growth read as "Highly unlikely". Such a history is now set aside and the default is used; the table says so.
 - **Reset:** one button at the top of the factors puts every factor back to 0 for the asset. It replaces the small Reset beside the asset picker, which showed only after a factor had been moved.
 - **On a phone** the Stress Testing heading no longer pushes the page sideways once a factor is moved.
 - **For Claude's sessions, at your request:** read-only look-ups of named public data sites no longer ask for approval each time (`.claude/settings.json`).
-- Tests: 38 new Node checks and 20 in the browser.
+- Tests: 42 new Node checks and 21 in the browser.
 
 ### What's in 1.2.11
 
