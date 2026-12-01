@@ -63,7 +63,8 @@ const phoneTab = async (p, name) => {
   const page = main.getByTestId("setup-page");
   check((await shown(page)) && !(await shown(main.getByRole("heading", { name: "Change Log" }))) && (await p.getByTestId("setup-area").getAttribute("aria-pressed")) === "true", "Setup opens as its own page: the Change log is no longer underneath it");
   const heads = await page.locator("h3").allInnerTexts();
-  check(heads.length === 3 && /^Assets and portfolios/.test(heads[0]) && /^Uploads and records/.test(heads[1]) && /^Firm data and people/.test(heads[2]), `three sections: ${heads.map((h) => h.replace(/\s+/g, " ")).join(" | ")}`);
+  // 1.2.10: an administrator of a firm has a fourth card, Chat (tests/e2e/chat1210.e2e.cjs covers it).
+  check(heads.length === 4 && /^Assets and portfolios/.test(heads[0]) && /^Uploads and records/.test(heads[1]) && /^Firm data and people/.test(heads[2]) && /^Chat/.test(heads[3]), `three sections, and Chat for an administrator: ${heads.map((h) => h.replace(/\s+/g, " ")).join(" | ")}`);
   const a1 = page.getByTestId("setup-assets"), a2 = page.getByTestId("setup-records"), a3 = page.getByTestId("setup-firm");
   check((await a1.getByRole("button", { name: "New asset" }).count()) === 1 && (await a1.getByRole("button", { name: "New Portfolio Setup" }).count()) === 1 && (await a1.getByLabel("Edit asset").count()) === 1 && (await a1.getByLabel("Edit portfolio").count()) === 1, "Assets and portfolios: New asset, New Portfolio Setup, Edit asset, Edit portfolio");
   check((await a2.getByRole("button").allInnerTexts()).join(" | ") === "Upload rent roll | Upload Yardi actuals | Import valuations | Record capital activity | New report", "Uploads and records: the five that open their tab");

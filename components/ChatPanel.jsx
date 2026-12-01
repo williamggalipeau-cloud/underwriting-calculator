@@ -50,10 +50,11 @@ function Answer({ text, quotes, onGo }) {
       {blocks.map((b, i) => {
         if (b.type === "ul") return <ul key={i} className="list-disc space-y-0.5 pl-5">{b.items.map((it, k) => <li key={k}><Parts parts={it} onGo={onGo} /></li>)}</ul>;
         if (b.type === "table") return (
-          <div key={i} className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
+          // The inner box keeps the app's phone rule for wide tables (40rem, scrolled sideways) off an answer's small table: it fits the panel and its cells wrap.
+          <div key={i} className="overflow-x-auto"><div><table className="w-full text-xs tabular-nums">
             <thead className="text-gray-500"><tr>{b.head.map((c, k) => <th key={k} className="px-1.5 py-1 text-left font-medium"><Parts parts={c} onGo={onGo} /></th>)}</tr></thead>
             <tbody>{b.rows.map((r, k) => <tr key={k} className="border-t border-gray-100">{r.map((c, n) => <td key={n} className="px-1.5 py-1 align-top"><Parts parts={c} onGo={onGo} /></td>)}</tr>)}</tbody>
-          </table></div>
+          </table></div></div>
         );
         return <p key={i}>{b.general && <span className="mr-1.5 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600" data-testid="chat-general">General knowledge</span>}<Parts parts={b.parts} onGo={onGo} /></p>;
       })}
