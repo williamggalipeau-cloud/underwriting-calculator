@@ -51,6 +51,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     await p.waitForTimeout(400);
     const box = p.getByTestId("signin-providers");
     if (id === "google") {
+      check((await p.getByTestId("cloud-title").innerText()) === "Sign in" && /Sign in to open your firm's data\./.test(await p.locator("body").innerText()), "signed out, the panel is headed Sign in, as in the mockup");
       check((await box.getByRole("button").allInnerTexts()).map((t) => t.replace(/^G\s*/, "").trim()).join("|") === "Continue with Google|Continue with Apple", "signed out: Continue with Google and Continue with Apple, in that order");
       check(/or with your email/.test(await box.innerText()) && (await p.locator('input[type="email"]').count()) === 1 && (await p.locator('input[type="password"]').count()) === 1 && (await p.getByRole("button", { name: "Forgot password?" }).count()) === 1, "email and password stay under them, with Forgot password?");
       const g = await p.getByTestId("signin-google").boundingBox(), e = await p.locator('input[type="email"]').boundingBox();
@@ -94,6 +95,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const ways = p.getByTestId("signin-ways");
     const state = async (id) => `${await ways.getByTestId(`signin-way-${id}`).getAttribute("data-on")}:${(await ways.getByTestId(`signin-way-${id}`).innerText()).replace(/\s+/g, " ")}`;
     check((await state("email")) === "yes:Email and password On" && (await state("google")) === "yes:Google On" && (await state("apple")) === "no:Apple Not used yet", `signed in: How you sign in lists email and Google as on, Apple as not used yet (${await state("email")} | ${await state("google")} | ${await state("apple")})`);
+    check((await p.getByTestId("cloud-title").innerText()) === "Database", "signed in, the panel is still headed Database");
     check((await p.getByTestId("firm-status").count()) === 1 && (await p.getByTestId("no-firm").count()) === 0 && /Signed in as t@example\.com/.test(await p.locator("body").innerText()), "the same account and the same firm as with the password");
     check(errs.length === 0, `no page errors (${errs.join("; ") || "none"})`);
     await ctx.close();
