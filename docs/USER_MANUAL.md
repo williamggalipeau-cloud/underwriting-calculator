@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.19** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.20** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -459,6 +459,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.20.** **The data service, finished.** **One database script to run, once** (`supabase/release_1_2_20.sql`). An upload from a data service now keeps **every market** of its files, so a new market needs no second upload: on **Market Data** each of your submarkets can be matched to a market at any time, and an owner can **remove a service's data** with one button. On the **Underwriter**, a pipeline deal has a **submarket and a zip code**; a submarket new to you is added and the service's market for it is suggested, used only after you say yes, and the **Market view** then shows there. An **exit cap rate below the market's** is flagged on Asset Summary, on Valuation and in a new section of the Risk Report. A **sold asset's valuations, files and lease documents are locked**, as its model has been since 1.2.7. **Every figure borrowed from a data service shows its source and the file's date.** Also: **Reset all** on Stress Testing, a **Loan setup** card at the top of the Debt tab, and on Home the **Asset Watch List sits ahead of Upcoming Events**. See §7.91.
+
 **New in 1.2.19.** **Risk-adjusted return for each asset.** Stress Testing has a new card for the asset chosen: its **expected IRR** and the **spread of outcomes** from the 2,000 simulated outcomes the tab already draws, a **Sharpe ratio** (return over the risk-free rate, per point of risk) and a **Sortino ratio** (the same, counting only the shortfall below the target), a small chart of the outcomes, and the downside: the **chance of missing the target**, the **chance of losing money**, and the **IRR in the worst 5%** of outcomes. The risk-free rate starts at the average of the forward curve over the hold and the target at the business plan's IRR target; both can be typed. Asset level only, as you asked. See §7.90.
 
 **New in 1.2.18.** **The bell curve against what happened, a replay of a real year, and how much rides on the sale.** On **Stress Testing**: each factor you move now has a second line of odds, **counted from history** ("4 of 101 yearly changes since 2001") beside the bell curve's; a table, **Has the bell curve held up?**, shows how often moves beyond 1 and 2 standard deviations really came; and **Replay a real year** sets every factor to what happened in 2005, 2008, 2009, 2020 or any of the five years before this one (they roll forward each January), with "Other" for any year with history and a "How this works" line saying why those years. On **Valuation**: "% of the value is the sale" is in **bold** in both DCF workings, and a new box shows **where the profit comes from**: income after loan payments, the sale above what was paid, and the loan paid down (also on Asset Summary). In the **Risk Report**: a new section, **Value at sale**, lists every asset by portfolio with the share of its DCF (10yr) value that is the sale; an asset is marked at 75% or more and a portfolio's value-weighted figure is in red at 85% or more, and you can change both lines. The **"internal" notes are gone** from every report, export and title, the risk report's watermark included. The titles read **CRE Intelligence and Analysis**, and §1 of this manual is rewritten. See §7.89.
@@ -839,6 +841,15 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.20** — built in the same session. New in the record since the
+  entry below: Supabase `execute_sql` once more (a second read, after the
+  user opened the app on 1.2.17: the sample data version was 30 and the
+  made-up sample service was held), `unsubscribe_pr_activity` and
+  `send_later` once each (after the merge of 1.2.18). No skill and no
+  agent. The live database was read once and not changed: the Green
+  Street figures were not written through the connector (it takes data
+  only as typed text, which is not a safe way to carry licensed figures);
+  the user uploads the files through Market Data instead.
 - **1.2.19** — built in the same session. New in the record since the
   entry below: `unsubscribe_pr_activity` twice (after the merges of
   1.2.16 and 1.2.17), `send_later` twice (a wake-up after each of those
@@ -1063,7 +1074,9 @@ underwriting-calculator/
 │   ├── MemoFiles.jsx         IC memos listed with the documents (1.2.7)
 │   ├── IcMemosTab.jsx        The IC Memos tab of Acquisitions and of Dispositions (1.2.7)
 │   ├── UnderwriterDetail.jsx Underwriter: Quick | Detailed, and Detailed's sub-tabs (five in 1.2.3; Capital, Debt and Exit in 1.2.4)
+│   ├── LoanSetup.jsx         Where a loan is set up, at the top of the Debt tab (1.2.20)
 │   ├── ProfitSplit.jsx       Where an asset's profit comes from: income, sale, loan paid down (1.2.18)
+│   ├── UnderwriterMarket.jsx A pipeline deal's submarket and zip code, the suggested match, the market view (1.2.20)
 │   ├── ServiceComps.jsx      The data service's sales comps, rent comps and market view, beside the firm's own (1.2.17)
 │   ├── SetupPage.jsx         Setup as its own page: assets and portfolios, uploads and records, firm data and people (administrators) (1.2.4)
 │   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
@@ -1329,6 +1342,7 @@ underwriting-calculator/
 │   ├── backtest.js           Each stress factor's history of yearly moves: odds counted from history, the held-up table, the replay of a real year (1.2.18)
 │   ├── riskAdjusted.js       One asset's return for the risk taken: Sharpe, Sortino, the chance of missing the target, the worst 5% (1.2.19)
 │   ├── saleShare.js          The share of each asset's DCF (10yr) value that is the sale, by portfolio; where the profit comes from (1.2.18)
+│   ├── serviceStore.js       A data service's files kept whole (public.service_files): split, save, load, match a market later, remove (1.2.20)
 │   ├── serviceComps.js       A data service's sales comps, rent comps, grades and local cap rates for one asset, read-only (1.2.17)
 │   ├── sampleRentRolls.js    Model Fund I rent rolls with a 20–40% mark to market
 │   ├── sampleLeaseSteps.js / .json  The rent steps each sample lease states
@@ -6458,6 +6472,32 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.91 The data service, finished (`lib/serviceStore.js`, `supabase/release_1_2_20.sql`, version 1.2.20)
+
+**What it is (you, 12/1).** "If a deal is added to the aquisition pipelline in a new submarket the app should load the corresponding market data", "lock the sold asset valuation markets", "yes to all 3" (the exit cap flag and the source on borrowed figures), then on the picture (`docs/mockups/dataservice_1220_*`) "yes to all your questions" and "ok. then keep all markets". It is the last release before the end-to-end review.
+
+**One database script, once.** `supabase/release_1_2_20.sql` adds one table, `service_files`, and two functions. A firm reads only its own rows; owners and editors save; only an owner removes. The same script serves every later upload, every data service and every firm. Until it is run the app works as before (matched markets only) and Market Data says so, naming the script.
+
+**Every market is kept.** An upload still brings the matched markets into your firm's settings, where every screen reads them (§7.86, §7.88). It now also keeps each file **whole**, one row per part (a series, a table, the file's description), in calls of about 0.7 MB. A file is treated as held only when every part has arrived.
+
+**Matching later (Market Data).** Under the upload card, each of your submarkets has a box listing every market in the files held. Choosing one, or tapping "Yes, use …" on a suggestion, brings that market's history, comps, grades and local cap rates in from what is held. Nothing already matched changes.
+
+**Removing a service's data.** An owner sees **Remove [service]…**: it asks to confirm, then takes out every file, figure and match of that service, in the firm's settings and in the files held, and writes a line to the change log. Your own submarkets, history and comps are not touched.
+
+**A deal in a new market (the Underwriter).** A pipeline deal's underwriting has a **Market** box: its submarket (one of yours, or "New submarket…", which adds it to Market Data with the deal's city and state as its metro) and its **zip code** (also a column of the pipeline upload). A submarket that is not matched gets the service's market suggested by name; nothing is used until you say yes, or choose another. From then the **Market view** (§7.88) shows on the Underwriter, and Stress Testing measures that deal's odds from that market's history.
+
+**Exit cap rate against the market.** Where an asset's exit cap rate is below the service's latest market cap rate, a note says so on Asset Summary and under the working on Valuation: amber when it is below, red when it is more than 0.50 points below. The Risk Report (Financial) lists every asset with its exit cap rate beside its market's, the furthest below first; the 0.50 is a risk threshold of the portfolio, changed in the section's heading. A plan that sells at a lower cap rate than the market shows today is counting on prices rising.
+
+**The sold-asset lock, completed.** Since 1.2.7 a sold asset's own record is locked. Now so are its **valuations** (a change to them is put back, and the Valuation screen shows "Locked" with the boxes off) and its **uploaded files and lease documents** (adding, replacing or deleting one is refused with the reason). An administrator unlocks the asset for a correction from its lock bar, as before; it locks again after 24 hours. The app's own sample load is not stopped by a sold sample asset's lock.
+
+**The source on every borrowed figure.** Each card of a data service's figures (sales comps, rent comps, the market view) ends with "Service, as of m/d/yyyy", the date of the service's file. So do the rent roll's comparison line, the exit cap note and the Risk Report's section; the two comps exports say it in their first row; the Stress Testing table names the service, the market and the file's date.
+
+**Three small additions.** **Reset all** on Stress Testing, beside Reset: the factors back to 0, the standard deviations you typed back to the measured ones, and the risk-free rate and target back to where they started. A **Loan setup** card at the top of the Debt tab: the asset's loan in one line, a button to the loan terms in the asset's inputs (Financing), and a button to Documents for a loan term sheet or loan agreement (a fuller loan setup, with a refinance as a new loan, is planned as 1.2.21). On **Home**, the Asset Watch List sits ahead of Upcoming Events.
+
+**Sample data (version 31).** The sample pipeline deals gain zip codes, and the made-up data service is kept whole by itself once the script has been run, with three extra made-up markets (Boise, Reno, Tacoma) for those deals, so the new-market flow can be tried without uploading anything.
+
+**Licensed data.** As in 1.2.14: a service's figures are saved in your firm's data only. None is in the app or the repository; the tests, the sample data and the pictures use made-up figures.
+
 ### 7.90 Risk-adjusted return for an asset (`lib/riskAdjusted.js`, version 1.2.19)
 
 **What it is (you, 12/1).** "do you know of a way to calculate a sharpe ration on a real estate asset? If not, is there any other measure of risk adjusted return?", then on the picture (`docs/mockups/riskadj_*`): "I only want to do this for each asset. The first of the four slides", and "Yes on 1-6". So it is a card on **Stress Testing** for the asset chosen there; there is no portfolio table and no information ratio.
@@ -7940,7 +7980,8 @@ Every future release is checked against these:
 | **1.2.17** | **Comps, grades and local cap rates from the data service (bundled 12/1 when you asked whether these could go together).** The sales comps you uploaded appear in Comps for pricing a deal, and the rent comps (effective rent, term, tenant improvements, free rent) beside Active Leasing and the rent roll (you, 12/1: "should also help with leasing comps"). Market and submarket grades, and cap rates by submarket and zip code, shown beside each asset; the service's forecasts beside your own rent growth and exit cap assumptions. | Built, waiting behind 1.2.16 |
 | **1.2.18** | **Back-test, replays and value at sale.** Beside the bell-curve odds, the odds counted from history; how the bell curve has held up; one tap sets the factors to a real year (the named years and the last five, rolling). The sale share in bold, a Value at sale section in the Risk Report by portfolio with two lines you can change, where the profit comes from, the "internal" notes removed, and the new titles and §1. | Built, in review |
 | **1.2.19** | **Risk-adjusted return for each asset (you, 12/1).** A card on Stress Testing: expected IRR, spread, Sharpe and Sortino ratios, the chance of missing the target or losing money, and the worst 5% of outcomes. Asset level only. | Built, in review |
-| **1.2.20** | **The data service, finished (was planned as 1.2.19; renumbered 12/1 because the card above was built first).** An upload keeps every market of the service's files, and a new submarket picks up its market by itself; the market view on the Underwriter; a button to remove a data service's data; the sold-asset lock for valuation marks, files and lease documents; a flag where an exit cap rate is below the service's market cap rate; the source and date on every borrowed figure. The last release before the end-to-end review. | Planned |
+| **1.2.20** | **The data service, finished.** Every market kept (one database script, once), matching a market at any time, removing a service's data; a pipeline deal's submarket and zip code with the market view on the Underwriter; the exit cap rate flag; the sold-asset lock for valuations, files and lease documents; the source on every borrowed figure. Also Reset all on Stress Testing, a Loan setup card on the Debt tab, and the Asset Watch List ahead of Upcoming Events on Home. The last release before the end-to-end review. | Built, in review |
+| **1.2.21** | **Loan setup (you, 12/1: "There needs to be easier way to setup a loan"; "I like your suggestion. go with it").** On the Debt tab and the Underwriter: read the terms from a term sheet or loan agreement there, or enter them in one form; and a refinance recorded as a new loan from a date, the old loan kept in the history with its payoff and net proceeds. Mockup first. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
@@ -7960,6 +8001,26 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.20
+
+From the picture of 12/1 (`docs/mockups/dataservice_1220_*`), your "yes to all your questions" and "ok. then keep all markets". **One database script to run, once: `supabase/release_1_2_20.sql`.** Built on top of 1.2.19. The last release before the end-to-end review.
+
+- **An upload keeps every market** of the service's files, so a new market needs no second upload.
+- **One script, once:** it adds one table for the files. It serves every later upload, every data service and every firm. Until you run it the app works as before and Market Data says what is needed.
+- **Match a submarket at any time** on Market Data: its figures come in from the files held.
+- **Remove a service's data** with one button (owners): every file, figure and match of that service. Your own history and comps are not touched.
+- **A pipeline deal has a submarket and a zip code,** on the Underwriter and in the pipeline upload.
+- **A new submarket picks up its market:** the service's market is suggested by name and used only after you say yes. The Market view then shows on the Underwriter.
+- **An exit cap rate below the market's is flagged** on Asset Summary, on Valuation and in a new section of the Risk Report: amber below the market, red more than 0.50 points below. You can change the 0.50.
+- **A sold asset's valuations, files and lease documents are locked,** like its model since 1.2.7, with the same unlock for a correction.
+- **Every borrowed figure shows its source:** the service and the date of its file, on screens, in the Risk Report and in the exports.
+- **Reset all** on Stress Testing, beside Reset: the factors, the standard deviations you typed, and the risk-free rate and target.
+- **Loan setup,** a card at the top of the Debt tab: the asset's loan in one line, a button to its terms, and a button to upload a term sheet or loan agreement. A fuller loan setup, with a refinance as a new loan, is planned as 1.2.21.
+- **Home:** the Asset Watch List now sits ahead of Upcoming Events.
+- **Sample data** loads by itself (version 31): zip codes on the sample pipeline deals, and the made-up data service kept whole with three extra markets, once the script has been run.
+- **Licensed data stays with your firm,** as before. The tests, sample data and pictures use made-up figures.
+- Tests: 56 new Node checks and 20 in the browser (the script run and not run, the Underwriter, a phone).
 
 ### What's in 1.2.19
 
