@@ -2221,16 +2221,6 @@ export default function Home() {
     todayISO: todayLocalISO(), scopeName: scope || "", funds, deals: firmFundDeals, valuations, pipeline: pipeline?.deals ?? [], curve: chatCurve,
     canSeeRisk: !locked, documents: chatDocs, email: session?.user?.email ?? "", roleWord: dbLink?.role ? roleWord(dbLink.role) : "",
   }), [scope, funds, firmFundDeals, valuations, pipeline, chatCurve, locked, chatDocs, session, dbLink]);
-  // A draft Chat wrote goes into the Performance Report's letter only on the person's own tap (and only for someone who may edit).
-  function putChatDraft(draft) {
-    if (locked) return "You have view-only access, so the letter was not changed.";
-    const name = String(draft?.portfolio ?? ""), q = String(draft?.quarter ?? "");
-    if (draft?.kind !== "performance_report_letter" || !funds[name] || !/^\d{4}-Q[1-4]$/.test(q)) return "That draft does not say which report it is for. Copy it instead.";
-    const store = funds[name].reports ?? {};
-    handleFundTermsChange(name, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [q]: { ...(store.drafts?.[q] ?? {}), letter: String(draft.text ?? "") } } } });
-    noteAudit(`Chat's draft put in the letter of the ${q} Performance Report (${name}) on your tap`);
-    return `Put in the letter of the ${q.replace("-", " ")} Performance Report for ${name}. Open Library, Reports to read or edit it.`;
-  }
   // 1.2.9: a report listed in the Library opens on the Reports screen, on its portfolio, report and quarter.
   const [reportTarget, setReportTarget] = useState(null);
   const openReport = (target) => {
@@ -2452,9 +2442,7 @@ export default function Home() {
           workspaceId={dbLink.id}
           ctx={chatCtx}
           gate={chatState}
-          canEdit={!locked}
           onGo={(tab) => setActiveTab(tab)}
-          onUseDraft={putChatDraft}
           onGate={(u) => setChatState((g) => (g ? { ...g, spent: u.spent ?? g.spent, limit: u.limit ?? g.limit } : g))}
           onClose={() => setChatOpen(false)}
         />

@@ -59,7 +59,8 @@ What you cannot do
 - Keep to commercial real estate investment management and this firm's data in Baywise. If asked for anything else, say in one sentence that you can't help with that here.
 
 Drafts
-- When asked to draft wording for a report letter or an investment committee memo, get the figures first with get_figures, then call propose_draft with the full text. The app shows the draft with a button the person can tap to use it; nothing is changed until they do. In your reply, say in a line what the draft covers. Do not repeat the draft's text in the reply.
+- When asked to draft wording (for an investment committee memo, a summary of the quarter, a note to a colleague), get the figures first with get_figures, then call propose_draft with the full text. The app shows the draft with a Copy button; nothing in Baywise is changed by a draft. In your reply, say in a line what the draft covers. Do not repeat the draft's text in the reply.
+- Every report in Baywise is for the firm's own use. Do not write a letter to investors unless the person asks for one in so many words.
 
 How to write
 - Plain English, and short. Lead with the answer.
@@ -76,7 +77,7 @@ export const FIGURE_TOPICS = [
 export const TOOLS = [
   {
     name: "get_figures",
-    description: "Read figures from this firm's Baywise, worked out by the app's own screens. Call it before answering anything about the firm's portfolios. Topics: portfolio_summary (returns, NAV, capital called and distributed, debt, at the last completed quarter end); assets (each asset's city, size, value, occupancy, NOI and loan); leases_expiring (leases ending within `months` of today, default 12); rent_roll (every unit of one asset today: give `asset`); available_units (vacant units able to lease now); leasing_prospects (prospects in process); rent_past_due (by tenant, by age); capital_projects (budget, spent, status); loans (lender, balance, maturity, recourse, guarantees, crossed loans); watch_list (assets the Risk Report flags, and why); underwriting_vs_actual (IRR now against the underwriting); pipeline (purchases being pursued); sales (assets for sale and closed sales with their results); ic_memos (investment committee memos and decisions); calendar (Closing Calendar dates in the next 90 days); performance_report (the latest Performance Report in full, for drafting its letter). The result names the screen the figures are from.",
+    description: "Read figures from this firm's Baywise, worked out by the app's own screens. Call it before answering anything about the firm's portfolios. Topics: portfolio_summary (returns, NAV, capital called and distributed, debt, at the last completed quarter end); assets (each asset's city, size, value, occupancy, NOI and loan); leases_expiring (leases ending within `months` of today, default 12); rent_roll (every unit of one asset today: give `asset`); available_units (vacant units able to lease now); leasing_prospects (prospects in process); rent_past_due (by tenant, by age); capital_projects (budget, spent, status); loans (lender, balance, maturity, recourse, guarantees, crossed loans); watch_list (assets the Risk Report flags, and why); underwriting_vs_actual (IRR now against the underwriting); pipeline (purchases being pursued); sales (assets for sale and closed sales with their results); ic_memos (investment committee memos and decisions); calendar (Closing Calendar dates in the next 90 days); performance_report (the latest Performance Report in full: summary, assets, operations, debt and risk, activity). The result names the screen the figures are from.",
     strict: true,
     input_schema: {
       type: "object", additionalProperties: false, required: ["topic", "portfolio", "asset", "months"],
@@ -111,16 +112,14 @@ export const TOOLS = [
   },
   {
     name: "propose_draft",
-    description: "Hand the person a draft they asked for. The app shows it with Copy and, where it fits, a button to put it into the report letter or memo. Nothing changes until the person taps. kind: performance_report_letter (the letter of the portfolio's Performance Report for a quarter), ic_memo_text (wording for an investment committee memo), or other.",
+    description: "Hand the person a draft they asked for. The app shows it in full with a Copy button; nothing in Baywise is changed. kind: ic_memo_text (wording for an investment committee memo; the app adds a link to IC Memos), or other.",
     strict: true,
     input_schema: {
-      type: "object", additionalProperties: false, required: ["kind", "title", "text", "portfolio", "quarter"],
+      type: "object", additionalProperties: false, required: ["kind", "title", "text"],
       properties: {
-        kind: { type: "string", enum: ["performance_report_letter", "ic_memo_text", "other"] },
+        kind: { type: "string", enum: ["ic_memo_text", "other"] },
         title: { type: "string", description: "A few words naming the draft." },
         text: { type: "string", description: "The full draft, in plain paragraphs separated by blank lines." },
-        portfolio: nullable("string", "The portfolio the draft is for."),
-        quarter: nullable("string", "For a report letter: the quarter, as the performance_report result gave it, like 2026-Q3."),
       },
     },
   },

@@ -61,6 +61,7 @@ ok(next.funds["Model Fund I"].prefPct === 10, "a remote fund change applies");
 // 1.1.34 (F9): the one-time migration named the firm by its id; it ran on
 // 11/23 and was taken out of the file. No database script names a firm.
 const sqlDir = R + "/supabase";
-const withIds = require("fs").readdirSync(sqlDir).filter((f) => /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/.test(require("fs").readFileSync(`${sqlDir}/${f}`, "utf8")));
+// 1.2.10: the folder also holds the Chat function (supabase/functions); its files are read too.
+const withIds = require("fs").readdirSync(sqlDir, { recursive: true }).filter((f) => /\.(sql|ts)$/.test(f)).filter((f) => /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/.test(require("fs").readFileSync(`${sqlDir}/${f}`, "utf8")));
 ok(withIds.length === 0, `no database script holds a firm's id${withIds.length ? ": " + withIds.join(", ") : ""}`);
 console.log(fail ? fail + " FAILED" : "ALL PASS"); process.exit(fail ? 1 : 0);

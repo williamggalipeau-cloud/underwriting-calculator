@@ -4,8 +4,8 @@
 // The box sits where it has been since 1.2.2, at the top of every tab; tapping
 // it opens Chat over the screen the person is on. Chat reads what the person
 // can see, names the screen each figure is from, quotes documents with their
-// page, and changes nothing by itself: a draft is put into a report letter
-// only when the person taps the button.
+// page, and changes nothing: a draft is shown in full for the person to copy
+// (the report letter a draft could be put into was removed in this release).
 // The conversation is lib/chatTalk.js; the figures are lib/chatTools.js; the
 // only thing that talks to Claude is the function in the firm's Supabase
 // project (supabase/functions/chat), reached through lib/chatClient.js.
@@ -67,29 +67,28 @@ function Answer({ text, quotes, onGo }) {
   );
 }
 
-function Draft({ draft, canUse, onUse, onGo }) {
+// A draft is shown in full with Copy. It goes nowhere by itself (1.2.10: the report letter it could be put into is gone).
+function Draft({ draft, onGo }) {
   const [msg, setMsg] = useState("");
-  const letter = draft.kind === "performance_report_letter" && draft.portfolio && draft.quarter;
   return (
     <div className="mr-6 space-y-2 rounded-2xl rounded-bl-md border border-blue-200 bg-blue-50/40 px-3 py-2.5 text-sm" data-testid="chat-draft">
       <p className="font-semibold text-gray-900">Draft: {draft.title}</p>
       <div className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800" data-testid="chat-draft-text">{draft.text}</div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} data-testid="chat-draft-copy" onClick={async () => { try { await navigator.clipboard.writeText(draft.text); setMsg("Copied."); } catch { setMsg("Could not copy: select the text and copy it."); } }}>Copy</button>
-        {letter && canUse && <button type="button" className={`${btn} border-blue-600 bg-blue-600 text-white`} data-testid="chat-draft-use" onClick={() => setMsg(onUse(draft) || "")}>Put it in the letter</button>}
         {draft.kind === "ic_memo_text" && onGo && <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => onGo("acqmemos")}>Open IC Memos</button>}
       </div>
       {msg && <p className="text-xs text-emerald-800" data-testid="chat-draft-msg">{msg}</p>}
-      <p className="text-xs text-gray-500">Chat changes nothing by itself{letter && canUse ? ": the letter changes only when you tap, and it stays yours to edit" : ""}.</p>
+      <p className="text-xs text-gray-500">Chat changes nothing by itself: copy the draft to where you want it.</p>
     </div>
   );
 }
 
 // workspaceId: the firm. ctx: what Chat may read (lib/chatTools.js ctx), as it is now.
-// gate: the database's answer for this person. onGo(tabId): open a tab. onUseDraft(draft): put a letter draft in; returns the words to show.
+// gate: the database's answer for this person. onGo(tabId): open a tab.
 // open: whether it is on screen. The panel stays in place while closed, so a chat is still there when the person
 // comes back from the screen an answer pointed to.
-export default function ChatPanel({ open = true, workspaceId, ctx, gate, canEdit, onGo, onUseDraft, onClose, onGate }) {
+export default function ChatPanel({ open = true, workspaceId, ctx, gate, onGo, onClose, onGate }) {
   const [messages, setMessages] = useState([]);
   const [threadId, setThreadId] = useState(null);
   const [startScope, setStartScope] = useState(null);
@@ -184,7 +183,7 @@ export default function ChatPanel({ open = true, workspaceId, ctx, gate, canEdit
             {items.map((x, i) => {
               if (x.kind === "me") return <div key={i} className="ml-10 rounded-2xl rounded-br-md bg-primary px-3 py-2 text-sm text-white" data-testid="chat-question">{x.text}</div>;
               if (x.kind === "step") return <p key={i} className="text-xs text-gray-500" data-testid="chat-step">· {x.text}</p>;
-              if (x.kind === "draft") return <Draft key={i} draft={x.draft} canUse={canEdit} onUse={onUseDraft} onGo={(tab) => { onGo(tab); onClose(); }} />;
+              if (x.kind === "draft") return <Draft key={i} draft={x.draft} onGo={(tab) => { onGo(tab); onClose(); }} />;
               return <Answer key={i} text={x.text} quotes={x.quotes} onGo={(tab) => { onGo(tab); onClose(); }} />;
             })}
             {busy && <p className="text-xs text-gray-500" data-testid="chat-busy">Working…</p>}

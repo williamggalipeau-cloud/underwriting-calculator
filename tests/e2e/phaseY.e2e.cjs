@@ -147,7 +147,7 @@ const docs = []; // the documents store (1.1.29: the Dashboard reads it for tena
   const at = await ar.innerText().catch(() => "");
   check(at.includes(pickName) && /Equity IRR to date/i.test(at) && /Occupancy/i.test(at) && (await p.getByTestId("report-benchmarks").count()) === 0, "Report on an asset: the asset's report (value, returns, operations), no fund sections");
   check(/Benchmark since \d{4}-Q\d: asset -?\d+\.\d% a year vs\. NCREIF NPI Industrial/.test(await p.getByTestId("asset-report-bench").innerText()), "the asset's benchmark line");
-  check((await ar.getByLabel("Letter").inputValue()).includes(pickName), `a draft letter for the asset (${pickName}; options: ${ron.slice(0, 4).join(", ")})`);
+  check((await ar.getByLabel("Letter").count()) === 0 && !/Dear Investors|Not for distribution/i.test(at), `no letter and no internal banner on the asset's report (1.2.10) (${pickName}; options: ${ron.slice(0, 4).join(", ")})`);
   const [ap] = await Promise.all([p.waitForEvent("download"), ar.getByRole("button", { name: "PDF (draft)" }).click()]);
   await ap.saveAs(`${S}/asset-report.pdf`);
   const apt = require("child_process").execFileSync("pdftotext", ["-layout", `${S}/asset-report.pdf`, "-"]).toString();

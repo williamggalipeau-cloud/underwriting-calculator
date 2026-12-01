@@ -1,6 +1,7 @@
 // 1.2.10 Playwright (user, 12/1): Chat. The box at the top of every tab opens Chat over the screen. Chat's
 // figures are the screens' own, each answer names its screen, a document is quoted with its page, a draft goes
-// into the letter only on the person's tap, past chats are kept, and at the limit Chat stops with a plain message.
+// shown in full with Copy and changes nothing (the report letter it could go into was removed in this release),
+// past chats are kept, and at the limit Chat stops with a plain message.
 // Only people on the firm's Chat list see the box. The Chat function and Claude are stood in for: what the app
 // SENDS to the function is checked (the conversation only ever grows, and the figures tie to the app's own).
 // Fictional fixture; Supabase mocked; nothing leaves the machine.
@@ -15,7 +16,7 @@ const sess = { access_token: jwt, token_type: "bearer", expires_in: 3600, expire
 let fails = 0, saved = null;
 const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 const FUND = "Model Fund I";
-const LETTER = "Dear Investors,\n\nThis is the test draft Chat wrote for the letter.\n\nThank you.";
+const DRAFT = "The quarter in brief.\n\nThis is the test draft Chat wrote.\n\nEnd.";
 const msg = (content, stop_reason = "end_turn") => ({ message: { id: "msg_x", role: "assistant", content, stop_reason, stop_details: null, model: "claude-sonnet-5-5" }, usage: { cost: 0.01, spent: 0.42, limit: 20 } });
 const think = (n) => ({ type: "thinking", thinking: "", signature: `sig-${n}` });
 const tool = (id, name, input) => ({ type: "tool_use", id, name, input });
@@ -111,24 +112,24 @@ const expected = (topic, extra = {}) => {
     check((await p.getByTestId("chat-answer").count()) === 1 && (await p.getByTestId("chat-step").count()) === 1, "opening it shows the chat as it was");
     let quarter = "";
     script.push(msg([think(2), tool("t2", "get_figures", { topic: "performance_report", portfolio: FUND, asset: null, months: null })], "tool_use"));
-    script.push((body) => { quarter = resultsOf(body)[0].quarter; return msg([tool("t3", "propose_draft", { kind: "performance_report_letter", title: "Letter for the quarter", text: LETTER, portfolio: FUND, quarter })], "tool_use"); });
+    script.push((body) => { quarter = resultsOf(body)[0].quarter; return msg([tool("t3", "propose_draft", { kind: "other", title: "The quarter in brief", text: DRAFT })], "tool_use"); });
     script.push(msg([{ type: "text", text: "The draft covers the quarter's results. [[Reports]]" }]));
-    await ask(p, "Draft the letter for the latest Performance Report", 3500);
+    await ask(p, "Summarize the latest Performance Report in a few paragraphs", 3500);
     const rep = resultsOf(posts[3])[0], wantRep = expected("performance_report");
-    check(rep.screen === "Reports" && rep.quarter === wantRep.quarter && rep.lp_nav.end_of_quarter === wantRep.lp_nav.end_of_quarter && rep.property_debt === wantRep.property_debt && rep.operations.length >= 4 && rep.activity.length >= 4, `the Performance Report Chat is given is the app's own (${rep.quarter}, LP NAV ${Math.round(rep.lp_nav.end_of_quarter)})`);
+    check(rep.screen === "Reports" && rep.quarter === wantRep.quarter && rep.quarter === quarter && rep.lp_nav.end_of_quarter === wantRep.lp_nav.end_of_quarter && rep.property_debt === wantRep.property_debt && rep.gross_asset_value === wantRep.gross_asset_value && rep.operations.length >= 4 && rep.activity.length >= 4 && !/Dear Investors/.test(JSON.stringify(rep)), `the Performance Report Chat is given is the app's own (${rep.quarter}, gross asset value ${Math.round(rep.gross_asset_value)}), with no letter`);
     check(posts.length === 5 && posts[2].messages.length === 5 && JSON.stringify(posts[2].messages.slice(0, 4)) === JSON.stringify(DB.chat.threads[0].messages.slice(0, 4)) && /shown/.test(JSON.stringify(resultsOf(posts[4])[0])), "a later question is added to the same conversation; the draft tool is answered with: shown, nothing changed");
     const draft = p.getByTestId("chat-draft");
-    check((await draft.count()) === 1 && (await draft.getByTestId("chat-draft-text").innerText()) === LETTER && /Chat changes nothing by itself/.test(await draft.innerText()), "the draft is on screen in full, with Copy and Put it in the letter");
+    check((await draft.count()) === 1 && (await draft.getByTestId("chat-draft-text").innerText()) === DRAFT && /Chat changes nothing by itself: copy the draft/.test(await draft.innerText()) && (await draft.locator("button").count()) === 1 && (await p.getByTestId("chat-draft-use").count()) === 0, "the draft is on screen in full with Copy, and no button that would put it anywhere");
     await save(p);
-    check((sd().funds[FUND].reports?.drafts?.[quarter]?.letter ?? "") !== LETTER, "saved: the letter has not changed yet");
-    await draft.getByTestId("chat-draft-use").click();
-    await p.waitForTimeout(600);
-    check(/Put in the letter of the .* Performance Report for Model Fund I/.test(await draft.getByTestId("chat-draft-msg").innerText()), "Put it in the letter: says where it went");
+    const before = JSON.stringify(sd().funds[FUND].reports ?? null);
+    await draft.getByTestId("chat-draft-copy").click();
+    await p.waitForTimeout(500);
+    check((await draft.getByTestId("chat-draft-msg").innerText()) === "Copied." && (await p.evaluate(() => navigator.clipboard.readText())) === DRAFT, "Copy puts the draft on the clipboard");
     await p.getByTestId("chat-close").click();
     await save(p);
-    check(sd().funds[FUND].reports?.drafts?.[quarter]?.letter === LETTER, `saved: after the tap, the ${quarter} letter is the draft`);
+    check(JSON.stringify(sd().funds[FUND].reports ?? null) === before && !JSON.stringify(sd()).includes("The quarter in brief."), "saved: the firm's data holds nothing of the draft");
     await tab(p, /^Reports/);
-    check((await p.getByTestId("reports").getByLabel("Letter").inputValue()) === LETTER, "and Reports shows it in the letter box, still editable");
+    check((await p.getByTestId("reports").getByLabel("Letter").count()) === 0 && !/Dear Investors/.test(await p.getByTestId("reports").innerText()), "and the Performance Report has no letter");
 
     // ── A document: its PDF is asked for by reference, and quoted with its page ──
     await p.getByTestId("chat-open").click();
@@ -222,16 +223,16 @@ const expected = (topic, extra = {}) => {
     await ctx.close();
   }
 
-  // ── A viewer on the list: can ask, cannot put a draft in the letter ──
+  // ── A viewer on the list: can ask; is not given the Risk Report ──
   {
     const { p, ctx, script } = await open(b, { role: "viewer" });
     await p.getByTestId("chat-open").click();
     await p.waitForTimeout(500);
-    script.push(msg([tool("v1", "get_figures", { topic: "watch_list", portfolio: FUND, asset: null, months: null }), tool("v2", "propose_draft", { kind: "performance_report_letter", title: "Letter", text: LETTER, portfolio: FUND, quarter: "2026-Q3" })], "tool_use"));
+    script.push(msg([tool("v1", "get_figures", { topic: "watch_list", portfolio: FUND, asset: null, months: null }), tool("v2", "propose_draft", { kind: "ic_memo_text", title: "Memo wording", text: DRAFT })], "tool_use"));
     let both = null;
     script.push((body) => { both = resultsOf(body); return msg([{ type: "text", text: "Done." }]); });
-    await ask(p, "Draft the letter", 2500);
-    check(both?.length === 2 && /administrators and editors/.test(both[0].error) && (await p.getByTestId("chat-draft-use").count()) === 0 && (await p.getByTestId("chat-draft-copy").count()) === 1, "a viewer is not given the Risk Report's watch list, and gets Copy but not Put it in the letter; two tool calls are answered in one message");
+    await ask(p, "Draft the memo's risk paragraph", 2500);
+    check(both?.length === 2 && /administrators and editors/.test(both[0].error) && (await p.getByTestId("chat-draft-copy").count()) === 1 && (await p.getByTestId("chat-draft").getByRole("button", { name: "Open IC Memos" }).count()) === 1, "a viewer is not given the Risk Report's watch list; a memo draft has Copy and a way to IC Memos; two tool calls are answered in one message");
     await ctx.close();
   }
 

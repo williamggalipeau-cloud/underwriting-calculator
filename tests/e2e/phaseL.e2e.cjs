@@ -123,20 +123,18 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await rp.getByTestId("report-change-table").locator("tbody tr").count()) === 8, "every measure in the change table");
   const sumBox = await rsum.boundingBox(), statBox = await rp.getByTestId("report-stats").boundingBox();
   check(sumBox && statBox && sumBox.y < statBox.y, "the summary sits above the report");
-  const letterBox = rp.getByLabel("Letter");
-  check(/Dear Investors/.test(await letterBox.inputValue()) && /2026 Q3/.test(await letterBox.inputValue()), "letter drafted from the figures");
-  await letterBox.fill("Dear Investors,\n\nRoute 9 leased two units this quarter (test letter).");
-  await p.waitForTimeout(600);
+  // 1.2.10 (user, 12/1): no letter, and no "internal" banner. Every report is internal.
+  check((await rp.getByLabel("Letter").count()) === 0 && (await rp.getByRole("button", { name: "Redraft from the figures" }).count()) === 0 && !/Dear Investors/.test(await rp.innerText()), "no letter on the Performance Report");
   const [sp1] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), rp.getByRole("button", { name: /PDF \(draft\)/ }).click()]);
   const shPath = S + "/l_report_draft.pdf"; await sp1.saveAs(shPath);
   const shTxt = execFileSync("pdftotext", ["-layout", shPath, "-"]).toString();
-  check(/Route 9 leased two units this quarter/.test(shTxt) && /Fund summary · 2026 Q3/.test(shTxt) && /Route 9 Small Bay/.test(shTxt) && /INTERNAL/.test(shTxt), "draft PDF: the letter, summary and asset pages; marked internal (1.1.8)");
-  check(/Summary/.test(shTxt) && /Change vs\. last quarter \(2026 Q2\)/.test(shTxt) && /Draft \(not issued\)/.test(shTxt) && /Watch list/.test(shTxt) && shTxt.indexOf("Change vs. last quarter") < shTxt.indexOf("Route 9 leased two units"), "draft PDF: the summary on top, with the watch list");
+  check(!/Dear Investors|Thank you for your continued support/.test(shTxt) && /Fund summary · 2026 Q3/.test(shTxt) && /Route 9 Small Bay/.test(shTxt) && /INTERNAL/.test(shTxt), "draft PDF: no letter; summary and asset pages; marked internal (1.1.8)");
+  check(/Summary/.test(shTxt) && /Change vs\. last quarter \(2026 Q2\)/.test(shTxt) && /Draft \(not issued\)/.test(shTxt) && /Watch list/.test(shTxt) && shTxt.indexOf("Change vs. last quarter") < shTxt.indexOf("Fund summary"), "draft PDF: the summary on top, with the watch list");
   const shImgs = execFileSync("pdfimages", ["-list", shPath]).toString().trim().split("\n").length - 2;
   check(shImgs >= 1, `draft PDF: ${shImgs} asset cover photo(s)`);
   // Internal version (the only one since 1.1.8)
-  check((await rp.getByTestId("internal-banner").count()) === 1 && /1 asset with an underwriting baseline/.test(await rp.getByTestId("internal-summary").innerText()), "internal version: banner and Route 9's baseline counted");
-  await rp.getByLabel("Internal notes").fill("Watch Route 9 taxes (test note).");
+  check((await rp.getByTestId("internal-banner").count()) === 0 && !/Not for distribution/i.test(await rp.innerText()) && /1 asset with an underwriting baseline/.test(await rp.getByTestId("internal-summary").innerText()), "no internal banner (1.2.10); Route 9's baseline counted");
+  await rp.getByLabel("Notes", { exact: true }).fill("Watch Route 9 taxes (test note).");
   await p.waitForTimeout(600);
   await rp.getByRole("button", { name: "Issue report" }).click();
   await p.waitForTimeout(1000);
@@ -176,7 +174,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await rp.getByTestId("report-kind").selectOption("risk");
   await p.waitForTimeout(2000);
   const rk = rp.getByTestId("risk-report");
-  check((await rk.count()) === 1 && /Internal — not for distribution/.test(await rk.innerText()), "risk report: marked internal");
+  check((await rk.count()) === 1 && !/not for distribution/i.test(await rk.innerText()) && /^Risk Report as of \d{2}\/\d{2}\/\d{4} \(the quarter end\)/.test((await rk.getByTestId("risk-head").innerText()).replace(/\s+/g, " ")) && (await rk.locator(".bg-red-50").count()) === 0, "Risk Report: no red internal warning box (1.2.10); its date and the pointer stay");
   check(/Cascade Commercial Bank/.test(await rk.getByTestId("risk-lenders").textContent()) && /Cascade Commercial Bank holds/.test(await rk.getByTestId("risk-fund-flags").innerText()), "lender concentration over 35% flagged");
   check(/Atlas Derivatives Bank/.test(await rk.getByTestId("risk-caps").textContent()) && /No provider entered/.test(await rk.getByTestId("risk-caps").textContent()), "cap counterparties, and the asset with no provider");
   check((await rk.getByTestId("risk-watch").locator("tbody tr").count()) >= 3, "watch list ranks assets");
@@ -235,7 +233,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const sfr = (saved?.new_data ?? saved?.data)?.funds?.["Model Fund I"]?.reports;
   check((await (async () => { const f = (saved?.new_data ?? saved?.data)?.funds?.["Model Fund I"]; return f?.internalLimits?.[0]?.key === "hold_years" && f.internalLimits[0].limit === 4; })()), "saved: the internal limit on the fund");
   check(sfr?.issued?.length === 1 && sfr.issued[0].kind === "internal" && sfr.issued[0].report?.portfolio?.length >= 7 && sfr.issued[0].notes.includes("Route 9 taxes"), "saved: the issued report with its frozen figures");
-  check(/test letter/.test(sfr?.drafts?.["2026-Q3"]?.letter ?? ""), "saved: the edited letter draft");
+  check(!("letter" in (sfr?.drafts?.["2026-Q3"] ?? {})) && !("letter" in (sfr?.issued?.[0] ?? {})) && /Route 9 taxes/.test(sfr?.drafts?.["2026-Q3"]?.notes ?? ""), "saved: the notes; no letter in the draft or the issued report");
   check((saved?.new_data ?? saved?.data)?.funds?.["Model Fund I"]?.tiScenario?.actions?.[0]?.kind === "cut", "saved: the TI scenario on the fund");
   check(sfr?.riskIssued?.length === 1 && sfr.riskIssued[0].report?.lenders?.rows?.length >= 3, "saved: the issued risk report");
   const hlSaved = (saved?.new_data ?? saved?.data)?.deals?.find((d) => d.inputs.propertyName === "Harbor Light Industrial")?.inputs;
