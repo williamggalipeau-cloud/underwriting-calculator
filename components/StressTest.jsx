@@ -353,7 +353,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           </div>
         </div>
         <p className="text-xs text-gray-500" data-testid="odds-note">Odds are for one year and for the direction that hurts. <span className="font-medium text-gray-700">Read them as a guide:</span> property markets have bad years more often than a bell curve says, so &quot;highly unlikely&quot; does not mean &quot;cannot happen&quot;.</p>
-        <p className="text-xs text-gray-500">Each shock is a one-year move measured against that factor&apos;s volatility (one standard deviation of a year&apos;s move). Each comes from the best history there is: the asset&apos;s submarket on Market Data, then its metro, then a national public series, then a default, blended by years of data. You can edit any of them.</p>
+        <p className="text-xs text-gray-500">Each shock is a one-year move measured against that factor&apos;s volatility (one standard deviation of a year&apos;s move). Each comes from the best history there is: the asset&apos;s submarket on Market Data, then its metro, then its market from a data service you have uploaded, then a national public series, then a default, blended by years of data. You can edit any of them.</p>
         <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
           <thead className="text-gray-500"><tr><th className="text-left font-medium">Factor</th><th className="text-left font-medium">1σ (one year)</th><th className="hidden text-left font-medium sm:table-cell">Source</th><th className="text-left font-medium">This stress</th></tr></thead>
           <tbody>{FACTORS.map((k) => (

@@ -156,7 +156,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
     const offCents = mfInputs.flatMap(([k, i]) => Object.entries(i.businessPlan?.actuals ?? {}).filter(([, L]) => Math.abs(L.rent + L.recoveries + L.vacancy + L.taxes + L.insurance + L.utilities + L.repairs + L.management + L.otherOpex - L.noi) >= 0.005).map(([m]) => `${k} ${m}`));
     check(mfInputs.some(([, i]) => Object.keys(i.businessPlan?.actuals ?? {}).length > 3) && offCents.length === 0, `1.1.33 saved: every sample actual's lines add up to its NOI to the cent (${offCents.length} months off${offCents.length ? ": " + offCents.slice(0, 3).join(", ") : ""})`);
   }
-  check(fund?.data?.sampleDataVersion === 28 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
+  check(fund?.data?.sampleDataVersion === 29 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
   {
     // 1.1.22: the fund-level sample records, in the saved fund record.
     const fd = fund?.data ?? {};

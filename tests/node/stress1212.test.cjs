@@ -73,7 +73,8 @@ check(mild.probWorse > sim.probWorse && S.bandOfProb(mild.probWorse).label === "
 
 // ── A history that barely moves is not measured from (found 12/1 on the sample submarkets) ──
 {
-  const flatV = f.deals.map((d) => S.volatility(f.market, d.inputs.submarketId));
+  const bare = { ...f.market, services: undefined }; // 1.2.14: the sample data service set aside; this is about the firm's own history
+  const flatV = f.deals.map((d) => S.volatility(bare, d.inputs.submarketId));
   check(f.deals.length === 9 && flatV.every((v) => S.FACTORS.every((k) => v.vol[k] >= S.DEFAULT_VOL[k] * S.MIN_MEASURED_SHARE)),
     "no sample asset has a standard deviation near zero: each is measured, or the default");
   // 1.2.13: rent growth has a national public series below the firm's own history, so only vacancy is certain to fall to the default.

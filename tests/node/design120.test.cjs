@@ -23,7 +23,8 @@ const check = (ok, msg) => { if (ok) pass++; else { fail++; console.log("FAIL", 
 const areas = T.TAB_GROUPS.map((g) => g.label);
 check(areas.join(" | ") === "Acquisitions | Asset Management | Property Management | Portfolio Management | Dispositions | Finance | Library", `areas in the order of an asset's life: ${areas.join(" | ")}`);
 const acq = T.TAB_GROUPS[0].tabs.map((t) => t.label);
-check(acq.indexOf("Market Data") === acq.indexOf("Comps") + 1, "Market Data sits in Acquisitions, right after Comps");
+// 1.2.14 (user, 12/1): Market Data moved to the Library, since more than Acquisitions uses it.
+check(!acq.includes("Market Data") && T.TAB_GROUPS.at(-1).label === "Library" && T.TAB_GROUPS.at(-1).tabs.map((t) => t.label).join(" | ") === "Documents | Reports | Market Data", "Market Data sits in the Library, after Documents and Reports");
 const am = T.TAB_GROUPS.find((g) => g.label === "Asset Management").tabs;
 const groups = [...new Set(am.map((t) => t.group))];
 check(groups.join(" | ") === "Overview | Leasing | Financials" && am.every((t) => t.group), "Asset Management's tabs are in three groups, none left out");

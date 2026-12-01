@@ -9,6 +9,7 @@ import { parseCSV, downloadBlob } from "@/lib/fundTerms";
 import { readXlsxGrid, writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 import MarketHistory from "@/components/MarketHistory";
+import DataServiceUpload from "@/components/DataServiceUpload";
 
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:bg-transparent disabled:border-transparent";
 const fmt = (v, unit) => (v == null || !Number.isFinite(Number(v)) ? "—" : unit === "pct" ? `${Number(v).toFixed(1)}%` : unit === "psf" ? `$${Number(v).toFixed(2)}` : unit === "money" ? `$${(Number(v) / 1e6).toFixed(1)}M` : Math.round(Number(v)).toLocaleString("en-US"));
@@ -21,7 +22,7 @@ function Spark({ values, label }) {
   return <svg width={W} height={H} role="img" aria-label={`${label} trend`} className="inline-block"><polyline points={pts} fill="none" stroke="#2563eb" strokeWidth="1.5" /></svg>;
 }
 
-export default function MarketData({ comps, onChange, deals = [], canEdit = false, onUpdateDeal }) {
+export default function MarketData({ comps, onChange, deals = [], canEdit = false, onUpdateDeal, email = "" }) {
   const market = marketOf(comps);
   const [sel, setSel] = useState(market.submarkets[0]?.id ?? "");
   const [msg, setMsg] = useState(null);
@@ -136,6 +137,7 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
         </table></div>
         <p className="text-xs text-gray-500">Market figures: the submarket&apos;s latest quarter; rent growth is the asking-rent trend over the last four quarters (small-bay when given). Asset figures are the model inputs.</p>
       </section>
+      <DataServiceUpload market={market} setMarket={setMarket} canEdit={canEdit} email={email} />
       <MarketHistory market={market} setMarket={setMarket} canEdit={canEdit} />
     </div>
   );

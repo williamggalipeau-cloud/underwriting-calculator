@@ -162,7 +162,14 @@ const removed = [], removedLeases = [];
     const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
     check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 28, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 29, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  {
+    // 1.2.14 (version 29), on what is saved: the made-up data service, brought in by the upload's own function and matched to the nine sample submarkets.
+    const sv1214 = sd?.comps?.market?.services ?? {};
+    check((sv1214.files ?? []).some((f) => f.name === "sample-data-service-industrial.xlsx" && f.service === "Sample data service (fictional)") && Object.values(sv1214.mapping ?? {}).filter(Boolean).length === 9
+      && ["capRate", "rentGrowth", "supplyGrowth", "demandGrowth"].every((k) => Object.keys(sv1214.series?.[k] ?? {}).length === 9) && (sv1214.tables?.marketGrades?.rows ?? []).length === 9,
+      `1.2.14 saved: the sample data service's file, nine matched markets and their four series and grades (${(sv1214.files ?? []).length} file, ${Object.keys(sv1214.series ?? {}).join(", ")})`);
+  }
   {
     // 1.2.9 (version 27), on what is saved: two saved Custom Reports and one filed run, made by the Custom Report's own function, beside the issued report the fund already had.
     const rp129 = sd?.funds?.["Model Fund I"]?.reports ?? {}, run129 = (rp129.customRuns ?? [])[0];

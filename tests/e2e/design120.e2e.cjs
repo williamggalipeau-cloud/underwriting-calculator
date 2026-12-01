@@ -92,7 +92,7 @@ const open = async (b, viewport) => {
   check((await grp.getByTestId("tab-subgroup").allInnerTexts()).join(" | ") === "Overview | Leasing | Financials", "Asset Management's tabs are under Overview, Leasing and Financials");
   check((await bar.getByRole("group", { name: "Asset Management" }).count()) === 1, "an area's tabs are a row of the bar");
   await FX.openArea(p, "Market Data");
-  check((await p.getByRole("group", { name: "Acquisitions" }).getByRole("button", { name: "Market Data" }).count()) === 1, "Market Data is in Acquisitions");
+  check((await p.getByRole("group", { name: "Library" }).getByRole("button", { name: "Market Data" }).count()) === 1 && (await p.getByRole("group", { name: "Acquisitions" }).count()) === 0, "Market Data is in the Library (1.2.14)");
   await FX.openTab(p, "Market Data");
   await p.waitForTimeout(500);
   check(/Market Data/.test(await main.locator("h2").first().innerText()), "and opens the Market Data screen");
