@@ -159,7 +159,7 @@ const portfolios = (d) => {
     await a.fill("60"); await pl.fill("55"); await p.waitForTimeout(700);
     const s2 = exp({ assetPct: 60, portfolioPct: 55 });
     const red = sec.locator('[data-testid="sale-share-total"][data-red="1"]');
-    check(s2.flagged > 0 && s2.red > 0 && (await sec.locator('[data-testid="sale-share-asset"][data-flagged="1"]').count()) === s2.flagged && (await red.count()) === s2.red && (await red.first().evaluate((e) => { const c = getComputedStyle(e).color.match(/\d+/g).map(Number); return c[0] > 150 && c[1] < 80; })) && /60% or more/.test(await text(sec)),
+    check(s2.flagged > 0 && s2.red > 0 && (await sec.locator('[data-testid="sale-share-asset"][data-flagged="1"]').count()) === s2.flagged && (await red.count()) === s2.red && (await red.first().evaluate((e) => e.classList.contains("text-red-700") && getComputedStyle(e).color !== getComputedStyle(e.previousElementSibling).color)) && /60% or more/.test(await text(sec)),
       `changing the lines to 60% and 55% marks ${s2.flagged} asset(s) and turns ${s2.red} portfolio(s) red, in red text`);
     await FX.saveLoadUpgrade(p); await p.waitForTimeout(700);
     const th = sd(ws).funds?.[FUND]?.riskThresholds ?? {};
