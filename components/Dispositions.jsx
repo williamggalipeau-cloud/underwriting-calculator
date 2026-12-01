@@ -125,7 +125,7 @@ function DocBox({ docs = [], types, docCtx, label = "Documents", compact = false
 }
 
 // ── One sale, expanded ──
-function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [], docCtx = null, split = null, crossed = null }) {
+function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [], docCtx = null, split = null, crossed = null, onMemo = null }) {
   const s = x.sale;
   const sub = saleSubject(x.inputs, s);
   const offers = offersCompared(x.inputs, s, { allSales: sales, todayISO });
@@ -136,6 +136,8 @@ function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [
   return (
     <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/50 p-3 text-xs" data-testid="sale-card">
       {/* 1.2.5 (user, 11/30): the asset's loan is crossed with another loan of the portfolio. */}
+      {/* 1.2.6: the sale's IC memos */}
+      {onMemo && <p><button type="button" onClick={() => onMemo(x.dealId, x.sale.id)} data-testid="sale-memo" className="rounded-lg border border-blue-600 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50">IC memo{(x.sale.icMemos ?? []).length ? ` (${x.sale.icMemos.length})` : ""}</button></p>}
       {crossed && <p className="rounded bg-warn-soft px-2 py-1.5 text-warn" data-testid="sale-crossed"><span className="mr-1 rounded bg-amber-200 px-1.5 py-0.5 font-semibold text-amber-900">Crossed loan</span>{crossed.text}</p>}
       <div className="flex flex-wrap items-end gap-2">
         <Field label="Stage">
@@ -265,7 +267,7 @@ function NewSale({ deals, onStart }) {
   );
 }
 
-export default function Dispositions({ view = "forsale", deals = [], valuations = {}, canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, userId = null, funds = {}, fundDeals = [], initialOpen = null }) {
+export default function Dispositions({ view = "forsale", deals = [], valuations = {}, canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, userId = null, funds = {}, fundDeals = [], initialOpen = null , onMemo = null }) {
   const [open, setOpen] = useState(initialOpen);
   const [showDone, setShowDone] = useState(false);
   const [cardView, setCardView] = useState(true); // 1.2.1: on a phone, a card per offer (or the full table)
@@ -386,6 +388,16 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                 </tr>
               )); })()}</tbody>
             </table></div>
+            {/* 1.2.6 (user, 11/30): the key terms of each offer letter that should be called out, with the letter's own words. */}
+            {(x.sale.offers ?? []).some((o) => (o.keyTerms ?? []).length) && (
+              <div className="mt-2 rounded-lg border border-gray-200 bg-white p-2" data-testid="offer-key-terms">
+                <p className="text-xs font-semibold text-gray-700">Key terms to call out <span className="font-normal text-gray-500">(from each offer letter)</span></p>
+                {(x.sale.offers ?? []).filter((o) => (o.keyTerms ?? []).length).map((o) => (
+                  <div key={o.id} className="mt-1"><p className="text-xs font-medium">{o.buyer || "Buyer"}</p>
+                    <ul className="list-disc pl-4 text-xs text-gray-700">{o.keyTerms.map((k) => <li key={k.term}><b>{k.term}.</b> <span className="text-gray-600">&ldquo;{k.quote}&rdquo;</span></li>)}</ul></div>
+                ))}
+              </div>
+            )}
             {(() => {
               // 1.2.2 (user, 11/30): the offers side by side, summarized: the best one's return against the underwriting.
               const u = underwrittenReturns(x.inputs); const at = x.sale.contract?.closingDate || x.sale.targetClose || todayISO;
@@ -431,7 +443,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                   <span className="text-gray-600">Target {money(x.sale.targetPrice)}{x.sale.targetClose ? ` by ${usDate(x.sale.targetClose)}` : ""}</span>
                   <span className="ml-auto text-gray-600">{(x.sale.offers ?? []).length} offer{(x.sale.offers ?? []).length === 1 ? "" : "s"}{best ? ` · best net ${money(best.net)}` : ""}</span>
                 </button>
-                {open === x.sale.id && <div className="border-t border-gray-100 p-2"><SaleCard crossed={crossedOnSale(deals.find((d) => d.id === x.dealId) ?? { id: x.dealId, inputs: {} }, deals)} x={x} sales={sales} canEdit={canEdit} todayISO={todayISO} docs={docsFor(x.sale.id)} docCtx={docCtx} split={splitFor(x)} onUpdateSale={updateSale(x.dealId, x.sale.id)} onClose={(c) => onUpdate(x.dealId, (inp) => closeSale(inp, x.sale.id, c))} /></div>}
+                {open === x.sale.id && <div className="border-t border-gray-100 p-2"><SaleCard onMemo={onMemo} crossed={crossedOnSale(deals.find((d) => d.id === x.dealId) ?? { id: x.dealId, inputs: {} }, deals)} x={x} sales={sales} canEdit={canEdit} todayISO={todayISO} docs={docsFor(x.sale.id)} docCtx={docCtx} split={splitFor(x)} onUpdateSale={updateSale(x.dealId, x.sale.id)} onClose={(c) => onUpdate(x.dealId, (inp) => closeSale(inp, x.sale.id, c))} /></div>}
               </div>
             );
           })}

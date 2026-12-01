@@ -143,6 +143,7 @@ const phoneTab = async (p, name) => {
   const cal = main.getByTestId("closing-calendar");
   const acqTabs = await p.locator("header").getByRole("button").allInnerTexts();
   check(acqTabs.map((t) => t.trim()).filter((t) => /^(Pipeline|Underwriter|Portfolio Impact|Comps|Market Data|Acquisition Documents|Closing Calendar)/.test(t)).at(-1)?.startsWith("Closing Calendar"), "Closing Calendar is the last tab of Acquisitions");
+  await cal.locator('[data-testid="cal-kind"][data-kind="all"]').click(); // 1.2.6: from Acquisitions it opens on purchases
   await cal.getByRole("tab", { name: "By deal" }).click();
   await p.waitForTimeout(300);
   const rows0 = CC.calendarDeals({ pipeline: sd().pipeline.deals, deals: sd().deals, today: TODAY, done: sd().comps?.actionsDone ?? {} });

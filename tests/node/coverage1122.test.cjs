@@ -153,6 +153,10 @@ const DATA = [
   // 1.2.2: the Closing Calendar's deals in process, each with the added milestone dates.
   // 1.2.5: an event of the user's kind on a sample purchase in process.
   ["calendar", "an added event on a deal in process", (() => { const CC = j(R + "/lib/closingCalendar.js"); return CC.calendarDeals({ pipeline, deals, today: T }).some((r) => r.milestones.some((m) => m.custom)); })()],
+  ["pipeline", "loan quotes and a draft IC memo on a sample purchase (1.2.6)", pipeline.some((r) => (r.loanQuotes ?? []).length >= 2 && (r.icMemos ?? []).length >= 1)],
+  ["forsale", "a draft IC memo on a sample sale with offers (1.2.6)", (() => { const SM = j(R + "/lib/sampleMemos.js"); return deals.flatMap((d) => d.inputs?.dispositions ?? []).map((x) => SM.withSampleSaleMemo(x, T)).some((x) => (x.icMemos ?? []).length === 1); })()],
+  ["quick", "a SIC code on every tenant of the sample detailed underwriting (1.2.6)", (() => { const SD = j(R + "/lib/sampleUnderwriterDetail.js"); const row = pipeline.find((r) => r.id === SD.SAMPLE_DETAIL_ROW); return !!row && SD.sampleRentRoll(row, row.expectedClose).filter((u) => u.tenant).every((u) => /^\d{4}$/.test(u.sicCode)); })()],
+  ["dispcalendar", "a sample sale in process with a dated milestone (the calendar opened from Dispositions)", (() => { const CC = j(R + "/lib/closingCalendar.js"); return CC.calendarDeals({ pipeline, deals, today: T }).some((r) => r.kind === "sale" && r.milestones.some((m) => m.date)); })()],
   ["calendar", "a sample purchase in process with every milestone dated", (() => { const CC = j(R + "/lib/closingCalendar.js"); const rows = CC.calendarDeals({ pipeline, deals, today: T }); return rows.some((r) => r.kind === "purchase" && r.milestones.every((m) => m.date)); })()],
   ["sponsorecon", "fee terms", Number(terms.mgmtFeePct) > 0],
   ["firmecon", "fee terms", Number(terms.mgmtFeePct) > 0],

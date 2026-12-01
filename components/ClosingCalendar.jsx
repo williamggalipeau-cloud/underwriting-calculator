@@ -29,11 +29,16 @@ const Legend = () => (
 // 1.2.5 (user, 11/30): "On calendar add an option for a user to create a new event. Require the event to be
 // assigned to a purchase or sale." And a Done tick on each date: a date that has passed is past due only while it is
 // still open. The tick and Home's "Completed" are the same record (done / onMarkDone).
-export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal, done = {}, onMarkDone = null, onAddEvent = null, onRemoveEvent = null }) {
+export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal, done = {}, onMarkDone = null, onAddEvent = null, onRemoveEvent = null, startOn = "all" }) {
   const today = todayLocalISO();
-  const rows = useMemo(() => calendarDeals({ pipeline, deals, today, done }), [pipeline, deals, today, done]);
+  const allRows = useMemo(() => calendarDeals({ pipeline, deals, today, done }), [pipeline, deals, today, done]);
+  // 1.2.6 (user, 11/30): the calendar is a tab of Acquisitions and of Dispositions. It is one calendar: it opens on
+  // purchases in one and on sales in the other, and All is one tap away.
+  const [kind, setKind] = useState(startOn);
+  const rows = useMemo(() => (kind === "all" ? allRows : allRows.filter((r) => r.kind === kind)), [allRows, kind]);
   const [adding, setAdding] = useState(null); // the new event being typed: { rowId, name, date }
   const events = useMemo(() => calendarEvents(rows), [rows]);
+  const allDates = useMemo(() => calendarEvents(allRows).length, [allRows]);
   // A phone opens on List, a computer on Month (known only in the browser).
   const [view, setView] = useState(null);
   const [mounted, setMounted] = useState(false);
@@ -43,7 +48,8 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
   const open = (rowId) => { const r = rows.find((x) => x.id === rowId); if (!r) return; if (r.dealId && onOpenDeal) onOpenDeal(r.dealId, r.tab); else onOpenTab?.(r.tab); };
   if (!mounted) return <div className="text-xs text-gray-500">Loading the calendar…</div>;
 
-  const buys = rows.filter((r) => r.kind === "purchase").length, sells = rows.length - buys;
+  const buys = allRows.filter((r) => r.kind === "purchase").length, sells = allRows.length - buys;
+  const kindTab = (k, l, n) => <button type="button" role="tab" aria-selected={kind === k} data-testid="cal-kind" data-kind={k} onClick={() => setKind(k)} className={`rounded-full px-3 py-1 text-sm font-medium ${kind === k ? "bg-ink text-white" : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}>{l} <span className="tabular-nums">{n}</span></button>;
   const tab = (k, l) => <button type="button" role="tab" aria-selected={view === k} data-testid="cal-view" onClick={() => setView(k)} className={`rounded-md px-3 py-1.5 text-sm font-medium ${view === k ? "bg-primary text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>{l}</button>;
   const groups = listGroups(events, today);
   const shownGroups = allLater ? groups : groups.slice(0, 3);
@@ -66,23 +72,23 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-[22px] leading-7 font-semibold">Closing Calendar</h2>
-          <p className="text-sm text-gray-600" data-testid="cal-count">{rows.length} deal{rows.length === 1 ? "" : "s"} in process · {buys} purchase{buys === 1 ? "" : "s"} · {sells} sale{sells === 1 ? "" : "s"} · {events.length} dates</p>
+          <p className="text-sm text-gray-600" data-testid="cal-count">{allRows.length} deal{allRows.length === 1 ? "" : "s"} in process · {buys} purchase{buys === 1 ? "" : "s"} · {sells} sale{sells === 1 ? "" : "s"} · {allDates} dates</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {onAddEvent && <button type="button" data-testid="cal-add-event" disabled={!rows.length} title={rows.length ? "Add a date of your own to a purchase or a sale" : "There is no purchase or sale in process to add an event to"} className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40" onClick={() => setAdding({ rowId: "", name: "", date: "" })}>Add event</button>}
+          {onAddEvent && <button type="button" data-testid="cal-add-event" disabled={!allRows.length} title={allRows.length ? "Add a date of your own to a purchase or a sale" : "There is no purchase or sale in process to add an event to"} className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40" onClick={() => setAdding({ rowId: "", name: "", date: "" })}>Add event</button>}
           <button type="button" className={btn} onClick={async () => downloadBlob(await writeXlsx(calendarXlsx(rows), { sheetName: "Closing calendar", title: "Baywise · Closing calendar" }), `closing-calendar-${today}.xlsx`)}>Export Excel</button>
           <button type="button" className={btn} onClick={exportPdf}>Export PDF</button>
         </div>
       </div>
       <p className="text-xs text-gray-500">Purchases from LOI onward and sales from listing through closing. Each date is typed on the deal: Pipeline (Contract dates) for a purchase, Assets for Sale for a sale. A blank date is left off. Add event adds a date of your own to a deal. Under By deal, tick a date Done when it is finished: a date that has passed stays past due until then.</p>
       {adding && (
-        <form data-testid="cal-event-form" className="space-y-2 rounded-xl border border-blue-200 bg-blue-50 p-3" onSubmit={(e) => { e.preventDefault(); if (!eventReady(adding)) return; onAddEvent(rows.find((r) => r.id === adding.rowId), { name: adding.name.trim(), date: adding.date }); setAdding(null); }}>
+        <form data-testid="cal-event-form" className="space-y-2 rounded-xl border border-blue-200 bg-blue-50 p-3" onSubmit={(e) => { e.preventDefault(); if (!eventReady(adding)) return; onAddEvent(allRows.find((r) => r.id === adding.rowId), { name: adding.name.trim(), date: adding.date }); setAdding(null); }}>
           <p className="text-sm font-semibold">New event</p>
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.5fr)_auto]">
             <label className="text-xs font-medium text-gray-700">Purchase or sale (required)
               <select aria-label="Event's purchase or sale" required value={adding.rowId} onChange={(e) => setAdding((a) => ({ ...a, rowId: e.target.value }))} className="mt-0.5 block w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm">
                 <option value="">Choose the deal…</option>
-                {rows.map((r) => <option key={r.id} value={r.id}>{r.kind === "sale" ? "Sale" : "Purchase"}: {r.name}</option>)}
+                {allRows.map((r) => <option key={r.id} value={r.id}>{r.kind === "sale" ? "Sale" : "Purchase"}: {r.name}</option>)}
               </select>
             </label>
             <label className="text-xs font-medium text-gray-700">Event
@@ -99,9 +105,11 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
           </div>
         </form>
       )}
+      <div role="tablist" aria-label="Purchases or sales" className="flex flex-wrap gap-1.5" data-testid="cal-kinds">{kindTab("all", "All", allRows.length)}{kindTab("purchase", "Purchases", buys)}{kindTab("sale", "Sales", sells)}</div>
       <div role="tablist" aria-label="Calendar view" className="flex flex-wrap gap-1.5">{tab("month", "Month")}{tab("list", "List")}{tab("deal", "By deal")}</div>
 
-      {!rows.length && <p className="rounded-xl border border-gray-200 bg-white px-4 py-6 text-sm text-gray-600" data-testid="cal-empty">No deals in process. A purchase shows here once it reaches LOI in Pipeline; a sale once it is listed in Assets for Sale.</p>}
+      {!rows.length && allRows.length > 0 && <p className="rounded-xl border border-gray-200 bg-white px-4 py-6 text-sm text-gray-600" data-testid="cal-none-of-kind">No {kind === "sale" ? "sales" : "purchases"} in process. <button type="button" className="font-medium text-blue-700 hover:underline" onClick={() => setKind("all")}>Show all {allRows.length}</button></p>}
+      {!allRows.length && <p className="rounded-xl border border-gray-200 bg-white px-4 py-6 text-sm text-gray-600" data-testid="cal-empty">No deals in process. A purchase shows here once it reaches LOI in Pipeline; a sale once it is listed in Assets for Sale.</p>}
 
       {rows.length > 0 && view === "month" && (
         <div className="space-y-2" data-testid="cal-month">

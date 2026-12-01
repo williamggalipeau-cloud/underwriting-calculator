@@ -95,12 +95,16 @@ const home_ = read("components/Home.jsx"), cal = read("components/ClosingCalenda
 check(/calendarDeals\(\{ pipeline, deals, today: todayISO \}\)/.test(home_) && /calendarDeals\(\{ pipeline, deals, today, done \}\)/.test(cal), "Home's deals in process and the Closing Calendar read the same rows");
 check(home_.indexOf('bg-white p-4" data-testid="attention"') < home_.indexOf('data-testid="deals-in-process"') && home_.indexOf('data-testid="deals-in-process"') < home_.indexOf('bg-white p-4" data-testid="calendar"'), "Deals in process sits under Actions Needed, above Upcoming Events");
 check(/max-width: 639px\)"\)\.matches \? "list" : "month"/.test(cal) && ["month", "list", "deal"].every((k) => cal.includes(`tab("${k}"`)), "three views; a phone opens on List, a computer on Month");
-check(/activeTab === "calendar" && \(\s*<ClosingCalendar pipeline=\{pipeline\?\.deals \?\? \[\]\} deals=\{fundDeals\}/.test(page) && /pipeline=\{pipeline\?\.deals \?\? \[\]\}[\s\S]{0,400}deals=\{fundDeals\}/.test(page), "the tab is given the same deals as Home");
+check(/activeTab === "dispcalendar"\) && \(\s*<ClosingCalendar [^>]{0,160}pipeline=\{pipeline\?\.deals \?\? \[\]\} deals=\{fundDeals\}/.test(page) && /pipeline=\{pipeline\?\.deals \?\? \[\]\}[\s\S]{0,400}deals=\{fundDeals\}/.test(page), "the tab is given the same deals as Home");
 check(read("components/Pipeline.jsx").includes("PURCHASE_DATE_FIELDS") && /estoppelsDue[\s\S]{0,80}icApproval/.test(read("components/Dispositions.jsx")) && read("components/Dispositions.jsx").includes('setIn("listing", { listDate'), "the new dates are typed on the deal: Pipeline for a purchase, Assets for Sale for a sale");
 
 // ── The menu ──
 const acq = TAB_GROUPS.find((g) => g.label === "Acquisitions").tabs.map((t) => t.label);
-check(acq[0] === "Pipeline" && acq.at(-1) === "Closing Calendar" && TABS.length === 41, "Closing Calendar is the last tab of Acquisitions (1.2.5; it was right after Pipeline) (41 tabs)");
+check(acq[0] === "Pipeline" && acq.at(-1) === "Closing Calendar" && TABS.length === 42, "Closing Calendar is the last tab of Acquisitions (1.2.5; it was right after Pipeline) (42 tabs)");
+// 1.2.6 (user, 11/30): "yes, show in both places": the same calendar is also the last tab of Dispositions.
+const disp = TAB_GROUPS.find((g) => g.label === "Dispositions").tabs;
+check(disp.at(-1).label === "Closing Calendar" && disp.at(-1).id === "dispcalendar" && TABS.filter((t) => t.label === "Closing Calendar").length === 2, "Closing Calendar is also the last tab of Dispositions (1.2.6)");
+check(/activeTab === "calendar" \|\| activeTab === "dispcalendar"/.test(read("app/page.jsx")) && /activeTab === "dispcalendar" \? "sale" : "purchase"/.test(read("app/page.jsx")) && read("components/ClosingCalendar.jsx").includes('data-testid="cal-kind"'), "one calendar on both tabs: it opens on purchases in Acquisitions and on sales in Dispositions, with All, Purchases and Sales to choose");
 const fin = TAB_GROUPS.find((g) => g.label === "Finance").tabs;
 check(fin.map((t) => t.label).join(" · ") === "GP Economics · GP Partners · Operator Economics · Total Economics" && fin.map((t) => t.id).join() === "gpecon,gppartners,sponsorecon,firmecon", "Finance: GP Economics · GP Partners · Operator Economics · Total Economics (the tabs' ids are unchanged)");
 

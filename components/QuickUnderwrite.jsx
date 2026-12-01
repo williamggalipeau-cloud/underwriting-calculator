@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import MoneyInput from "@/components/MoneyInput";
 import { usDate } from "@/lib/format";
 import { assetSF, breakEvenOccupancy } from "@/lib/assetMetrics";
@@ -320,6 +321,7 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           NOI-driven model: forward 12-month NOI, annual growth, floating-rate loan with rate caps, sale at
           final-year NOI ÷ exit cap. Independent of the rent-roll inputs on the left.
         </p>
+        <HowThisWorks tab="quick" />
       </div>
 
       {onLinkChange && (

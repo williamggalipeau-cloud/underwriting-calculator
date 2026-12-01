@@ -81,7 +81,7 @@ function PipelineReport({ pipeline, deals, funds, curve, canEdit, email, onChang
   );
 }
 
-export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, email, onScreen, onConvert, onSendToFundImpact, deals: allDeals = [], funds = {}, curve, workingOn = "" }) {
+export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, email, onScreen, onConvert, onSendToFundImpact, deals: allDeals = [], funds = {}, curve, workingOn = "", onMemo = null }) {
   const deals = pipeline?.deals ?? [];
   const [openDetails, setOpenDetails] = useState(() => new Set()); // 1.2.3: the deals whose property details are open
   const [f, setF] = useState({ stage: "active", fund: "", market: "", owner: "" }); // 1.1.35: every deal shows, whatever portfolio is selected in the header
@@ -244,6 +244,8 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                           {/* 1.2.1 (mockup F): on a phone the button that moves the deal forward is on its card. */}
                           {nextStage(d.stage) && <button type="button" data-testid="pipeline-move" onClick={() => update(d.id, { stage: nextStage(d.stage), probabilityPct: STAGE_PROBABILITY[nextStage(d.stage)], stageDate: today })} className="order-last rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white sm:hidden">Move to {stageLabel(nextStage(d.stage))}</button>}
                           {ACTIVE_STAGES.includes(d.stage) && <button type="button" onClick={() => onScreen?.(d)} className="font-medium text-blue-700 hover:underline">Underwrite</button>}
+                          {/* 1.2.6: the deal's IC memos (and its loan quotes) */}
+                          {onMemo && d.stage !== "passed" && <button type="button" onClick={() => onMemo(d)} data-testid="pipeline-memo" className="text-blue-700 hover:underline">IC memo{(d.icMemos ?? []).length ? ` (${d.icMemos.length})` : ""}</button>}
                           {ACTIVE_STAGES.includes(d.stage) && onSendToFundImpact && <button type="button" onClick={() => onSendToFundImpact(d)} className="text-blue-700 hover:underline">Send to Portfolio Impact</button>}
                           {d.stage === "closed" && !d.converted && (convertOptions(d, allDeals).length
                             ? <button type="button" onClick={() => onConvert?.(d)} className="font-medium text-emerald-700 hover:underline">Convert to asset</button>

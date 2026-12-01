@@ -10,6 +10,8 @@ const data = FX.workspaceData();
 const CC122 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/closingCalendar.js");
 const today122 = new Date().toISOString().slice(0, 10);
 data.pipeline = { mappings: {}, deals: [{ id: "sample-pl-1", name: "Example Crossroads Logistics", address: "1200 Example Crossroads Blvd", stage: "psa", askingPrice: 9600000, sf: 48000, psaDate: CC122.addDays(today122, -20), depositDue: CC122.addDays(today122, -17), ddStart: CC122.addDays(today122, -20), ddDeadline: CC122.addDays(today122, 10), hardDate: CC122.addDays(today122, 10), loanClosing: CC122.addDays(today122, 40), expectedClose: CC122.addDays(today122, 45), appraisalDue: "2027-01-02" }, { id: "my-own-deal", name: "My Own Deal", stage: "psa", psaDate: CC122.addDays(today122, -5), ddDeadline: CC122.addDays(today122, 20), expectedClose: CC122.addDays(today122, 60) }] };
+// 1.2.6 (version 25): the sample purchase that has a detailed underwriting, as a firm held it before 1.2.6: no loan quotes and no IC memo.
+{ const { loanQuotes, icMemos, ...old126 } = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/samplePipeline.js").samplePipelineDeals(today122).find((r) => r.id === "sample-pl-2"); data.pipeline.deals.push(old126); }
 const now = Math.floor(Date.now() / 1000);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
@@ -131,6 +133,22 @@ const removed = [], removedLeases = [];
       const mf = (sd?.deals ?? []).filter((d) => /^sample-deal-\d+$/.test(d.id));
       if (mf.length) check(mf.every((d) => LR125.recourseOf(d).entered) && mf.some((d) => LR125.fieldSource(d.inputs.loanTerms, "recourse") === "document") && mf.filter((d) => LR125.crossedWith(d, mf).length).length === 2 && mf.filter((d) => d.inputs.loanTerms?.recourse === "partial").length === 1, `1.2.5 saved: every Model Fund I loan has its recourse terms (some from the loan agreement), one is partial recourse and two are crossed (${mf.length} loans)`);
     }
+    // 1.2.6 (version 25): every sample underwriting is on the sample exit cap (5.00%), in the Underwriter's inputs and in its asset model, on what is saved.
+    {
+      const SU126 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/samplePipelineUw.js");
+      const uws = (sd?.deals ?? []).filter((d) => String(d.id).startsWith("sample-uw-"));
+      check(uws.length > 0 && uws.every((d) => d.quick?.exitCapPct === SU126.SAMPLE_EXIT_CAP_PCT && (!d.linked || d.inputs?.exitCapRatePct === SU126.SAMPLE_EXIT_CAP_PCT)), `1.2.6 saved: the ${uws.length} sample underwritings are on a ${SU126.SAMPLE_EXIT_CAP_PCT}% exit cap (${uws.map((d) => d.quick?.exitCapPct).join(", ")})`);
+      // The IC memos' sample material, on what is saved: SIC codes on the sample tenants, loan quotes and a draft memo on the sample purchase, a draft memo on each sample sale with offers.
+      const jj126 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } });
+      const M126 = jj126(FX.R + "/lib/icMemo.js"), SD126 = jj126(FX.R + "/lib/sampleUnderwriterDetail.js");
+      const row126 = samplePl.find((d) => d.id === SD126.SAMPLE_DETAIL_ROW);
+      check(!!row126 && M126.quotesOf(row126).length === 3 && M126.memosOf(row126).length === 1 && M126.memosOf(row126)[0].type === "prelim_acq" && M126.memosOf(mine ?? {}).length === 0, "1.2.6 saved: the sample purchase has its three loan quotes and a draft Preliminary Acquisition memo; a deal of the firm's own has neither");
+      const det126 = uws.find((d) => d.quick?.detail?.enabled);
+      if (det126) check(det126.quick.detail.units.filter((u) => u.tenant && String(u.id).startsWith("sample-du-")).every((u) => /^\d{4}$/.test(u.sicCode ?? "")), "1.2.6 saved: every tenant of the sample detailed underwriting has its SIC code");
+      const sales126 = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && ["offers", "contract"].includes(x.stage) && (x.offers ?? []).length);
+      check(sales126.length > 0 && sales126.every((x) => M126.memosOf(x).length === 1 && M126.memosOf(x)[0].type === "prelim_disp"), `1.2.6 saved: each sample sale with offers has a draft Preliminary Disposition memo (${sales126.length})`);
+      check(sales126.every((x) => (x.offers ?? []).every((o) => (o.keyTerms ?? []).length >= 3 && o.keyTerms.every((t) => t.term && t.quote))), "1.2.6 saved: each sample offer carries the key terms of its offer letter, with the letter's words");
+    }
     // 1.2.4 (version 23): its capital plan, loan terms and exit, on what is saved; the asset model carries the same list and loan.
     if (uwd.length) {
       const QU124 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/quickUnderwrite.js");
@@ -144,7 +162,7 @@ const removed = [], removedLeases = [];
     const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
     check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 24, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 25, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];

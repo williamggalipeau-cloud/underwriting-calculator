@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.5** (2026-11-30). The version shows next to the Baywise
+Version: **1.2.6** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -409,6 +409,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.5.** **Loans.** The **Debt** tab has a new section, **Recourse and guarantees**: whether the loan is non-recourse (with the standard bad boy carve-outs), partial recourse (a percent of the loan or a dollar amount) or full recourse; who gives the bad boy guarantee (the GP entity, the GP Principal, or both, each by name); the completion, payment / carry and environmental guarantees; the guarantor's minimum net worth and liquidity; and the other loans of the portfolio it is crossed with. Claude reads each from the term sheet or loan agreement and shows the document's own words; with no document you type them, and each line says **From the loan agreement** or **Entered by hand**. **Portfolio Debt** has a card with every loan's recourse, the tightest covenant the guarantor must meet, and the crossed loans; a sale of an asset whose loan is crossed is flagged; the internal risk report has two new lines. **Closing Calendar** is now the last tab of Acquisitions, has **Add event** (an event must belong to a purchase or a sale), and a **Done** tick on each date: a date that has passed is past due only while it is still open, on the calendar and on Home alike. §7.74 and §7.71.
 
+**New in 1.2.6.** **IC memos, made by the app.** On a Pipeline deal, **IC memo** opens the deal's memo page; on an asset for sale, **IC memo** on the sale does the same. There are four memos, each with its name as the heading at the top: **Preliminary Acquisition IC Memo**, **Final Acquisition IC Memo**, **Preliminary Disposition IC Memo** and **Final Disposition IC Memo**. A Preliminary and a Final have the same sections; any section that is **not finalized** is listed in a box at the top and marked on its own heading, with the reason. Every figure is the app's own (the Underwriter, the Pipeline deal, the Offers tab); the app writes the draft sentences and you edit them. **Loan quotes** for a purchase are kept on the same page: the Preliminary Acquisition memo runs each through the Underwriter and suggests which to pursue. A memo downloads as a **PDF** and an editable **Word** file; **Issue** freezes it, and the committee's decision is recorded on it. **Key terms to call out** of each offer letter show on the Offers tab and in the sale memo. **Closing Calendar** is now a tab of Dispositions as well as Acquisitions. **How this works** is on nine more tabs. See §7.75 to §7.77.
+
 **Comps** (11/24; named Research until later on 11/24) holds two sections: the asset's **Acquisition Comps** (the Sales Comps tool, moved here from Asset
 Management) and its **Third-Party** research
 (§7.48). Both belong to the asset, not the fund.
@@ -698,6 +700,13 @@ session record on 11/27.
   request was opened and its test runs read with the `gh` command line, a
   built-in tool. The live database was not read or changed, and the release
   has no database script.
+- **1.2.6** — no agent, skill or new connector. The session record shows
+  two connector calls, both cloud-session tools already in the table:
+  `subscribe_pr_activity` (watching this release's pull request) and
+  `unsubscribe_pr_activity` (ending the watch on 1.2.5's pull request once it
+  was merged). The pull requests were opened, read and merged with the `gh`
+  command line, a built-in tool. The live database was not read or changed,
+  and the release has no database script.
 - **1.2.5** — no agent, skill or new connector. The session record shows
   one connector call, a cloud-session tool already in the table:
   `subscribe_pr_activity` (watching this release's pull request). The pull
@@ -828,6 +837,8 @@ underwriting-calculator/
 │   ├── CardSwitch.jsx        Cards | Table on a phone list (1.2.1)
 │   ├── ClosingCalendar.jsx   Closing Calendar tab: Month, List, By deal (1.2.2); Add event and the Done tick (1.2.5)
 │   ├── LoanRecourse.jsx      Debt tab: Recourse and guarantees, from the loan document or by hand (1.2.5)
+│   ├── IcMemoPage.jsx        IC memos of a purchase or a sale; the loan quotes of a purchase (1.2.6)
+│   ├── HowThisWorks.jsx      The "How this works" link of a tab (1.2.6)
 │   ├── UnderwriterDetail.jsx Underwriter: Quick | Detailed, and Detailed's sub-tabs (five in 1.2.3; Capital, Debt and Exit in 1.2.4)
 │   ├── SetupPage.jsx         Setup as its own page: assets and portfolios, uploads and records, firm data and people (administrators) (1.2.4)
 │   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
@@ -991,6 +1002,12 @@ underwriting-calculator/
 │   ├── sampleUnderwriterDetail.js  Sample property details and one sample detailed underwriting (1.2.3)
 │   ├── underwriterHandover.js  At closing: a detailed underwriting's rent roll as the asset's units (1.2.4)
 │   ├── loanRecourse.js       Recourse, guarantees, guarantor covenants and crossed loans (1.2.5)
+│   ├── icMemo.js             IC memos: the four kinds, the acquisition memo, loan quotes, the memo record (1.2.6)
+│   ├── icMemoSale.js         The disposition IC memo, from the sale and its offers (1.2.6)
+│   ├── icMemoPdf.js          An IC memo as a PDF (1.2.6)
+│   ├── icMemoDocx.js         An IC memo as an editable Word file (1.2.6)
+│   ├── sampleMemos.js        Sample loan quotes, draft memos, SIC codes and offer key terms (1.2.6)
+│   ├── howItWorks.js         The "How this works" notes of nine tabs (1.2.6)
 │   ├── sampleLoans.js        Sample recourse terms for the sample loans with no loan agreement (1.2.5)
 │   ├── roles.js              The on-screen names of the roles (owner reads Administrator) (1.2.4)
 │   ├── closingCalendar.js    The closing calendar: milestones of a purchase and a sale, deals in process, month grid (1.2.2)
@@ -5418,6 +5435,11 @@ saved) and `tests/node/sampleTieOut.test.cjs`.
 
 **Checked in** `tests/node/calendar122.test.cjs` (54 checks: the milestones, the sample dates, the month grid, the list, the tie to Home's events), `tests/e2e/calendar122.e2e.cjs` (the three views on a computer and a phone, a date typed in Pipeline showing on the calendar, Home's Deals in process) and `tests/e2e/sampleSync.e2e.cjs` (the sample dates as saved).
 
+**Changed in 1.2.6 (you asked on 11/30: "the closing calendar sits under acquisitions, even though it covers acquisitions and dispositions"; "yes, show in both places").**
+- **Closing Calendar is the last tab of Acquisitions and also the last tab of Dispositions.** It is one calendar, not two copies.
+- **Purchases or sales.** Three buttons at the top: **All**, **Purchases** and **Sales**, each with its count. Opened from Acquisitions the calendar starts on Purchases; opened from Dispositions it starts on Sales; opened from Home's **Closing calendar** link it starts on All. The count line always counts every deal, and Add event offers every deal whichever is showing. The exports hold what is showing.
+- Checked in `tests/node/calendar122.test.cjs` and `tests/e2e/calendar122.e2e.cjs` (it opens on purchases in one and on sales in the other; All is one tap away).
+
 **Changed in 1.2.5 (you asked on 11/30).**
 - **Last tab.** Closing Calendar is the last tab of Acquisitions (it was right after Pipeline).
 - **Add event.** The button at the top adds a date of your own: an event name, a date, and **the purchase or sale it belongs to, which is required**; with no deal chosen the event cannot be saved, and the form says why. The event is kept on that deal (the pipeline deal for a purchase, the sale for a sale) and shows with the deal's own milestones under **Other dates**, in all three views, in the exports, on Home's Deals in process and in Upcoming Events. **Remove** takes it off. With no purchase or sale in process the button is greyed, because there is nothing to add an event to.
@@ -5534,6 +5556,146 @@ From your six answers and the mockup you approved on 11/30 ("yes to all"). None 
 **Sample data.** All nine Model Fund I loans have their terms. Two are read from their loan agreements. The other seven have no loan agreement in the sample set, so theirs are entered the way a person would type them, with the guarantors and covenants the two agreements state: **Lakeshore Service Center** is partial recourse (25% of its loan, with a payment guarantee); **Ridgeway Trade Center** and **Canal Street Workshops** (both Gulf Coast Capital loans) are crossed, cross-default and cross-collateral. It loads by itself, and only onto a sample loan that has no terms.
 
 **Checked in** `tests/node/loans125.test.cjs` (32 checks: each recourse amount by hand, the three choices of guarantor, two-way crossing within a portfolio, the tightest covenants, the document's terms applied with their quotes, a typed-over term, the sample data against the documents and the fund, and the same figures on Portfolio Debt and the risk report) and `tests/e2e/loans125.e2e.cjs` (the Debt tab from a loan agreement and by hand, typing a change, Portfolio Debt, a sale, the risk report, and a phone).
+
+### 7.75 "How this works" on nine more tabs (`lib/howItWorks.js`, `components/HowThisWorks.jsx`, version 1.2.6)
+
+You asked on 11/30 for the **ⓘ How this works** link that Home has on the Underwriter, Portfolio Impact, Distribution Analysis, Stress Testing and Sell/Hold Analysis, and then on every Finance tab. Each of those tabs now has one short line under its heading and the link beside it; the link opens the rules below and **Hide** closes them. GP Partners and Total Economics already had the link and keep their own wording. The notes are held in one file and printed here word for word; a test fails if the screen and this section differ.
+
+**Underwriter** (the full rules are in §7.2). A deal's returns from its NOI, its loan and its sale.
+- NOI: Quick takes year 1 NOI and a growth rate. Detailed builds each year from the rent roll, leasing assumptions and expenses.
+- Loan: the smallest of the loan-to-value limit and, in Detailed, the debt service coverage and debt yield tests. Floating is SOFR (limited by the rate cap) plus the spread; fixed is the rate you type.
+- Equity at closing = price + closing costs + loan fees + rate cap + capital plan − the loan.
+- Sale price = exit NOI ÷ exit cap rate, less sale costs and the loan payoff.
+- IRR and equity multiple are worked out on the equity in and each year's cash to equity, sale included.
+- Returns by exit cap rate reruns the whole model at each cap rate from 4.0% to 7.0%; the deal's own exit cap is the Base case row.
+
+**Portfolio Impact** (the full rules are in §7.37). What a portfolio looks like with a pipeline deal in it, before you buy it.
+- Choose the portfolio and tick the candidates: pipeline deals not yet in a portfolio. Nothing changes the portfolio until you press Add to fund.
+- With vs. without: the portfolio's IRR and multiple (gross and net to investors), GP promote, equity, dry powder, largest tenant and state shares, loan to value, and each limit before and after. New breaches are in red.
+- Compare candidates ranks each deal alone by its effect on the net investor IRR.
+- Break-even price is the highest price at which the portfolio's net investor IRR stays at or above its target with no new breach.
+- A saved scenario is frozen with its inputs, results, who saved it and when.
+
+**Distribution Analysis** (the full rules are in §7.34). How much the portfolio can distribute for a quarter, and how it splits.
+- Asset cash: each asset's cash at quarter end (uploaded from Yardi, typed, or the model's projection), less lender reserves, committed tenant and capital costs, and 3 months of operating expenses kept back.
+- Portfolio cash: the portfolio's own cash less 6 months of its expenses, then any repayment the subscription line requires.
+- Distributable cash = asset cash + portfolio cash available − the subscription line repayment.
+- The distribution (a percent of distributable cash or an amount) is split between investors and the GP by the portfolio's waterfall.
+- Yield = the investors' distribution × 4 ÷ their contributed capital, and ÷ their net asset value.
+
+**Stress Testing** (the full rules are in §7.18). How the returns move when things go worse than planned.
+- Each slider worsens one input and reruns the asset's model: vacancy, rent or NOI growth, interest rate, exit cap, operating expenses, and construction, tenant and capital costs.
+- Base case figures are in grey; stressed figures are in colour.
+- Vacancy also lowers renewal probability and lengthens downtime on a rent-roll asset.
+- A rate increase is added to the spread (floating) or to the fixed rate.
+- The portfolio effect reruns the stressed asset's cash flows inside its portfolio and recomputes the portfolio's IRR.
+
+**Sell/Hold Analysis** (the full rules are in §7.23). Sell now, hold, or refinance and hold, compared on the same footing.
+- Value on the decision date = NOI over the next 12 months ÷ the cap rate. Net proceeds = value − sale costs − the loan balance.
+- Sell now: the net proceeds today.
+- Hold to year n: the cash flows after the decision date, then a sale valued the same way.
+- Refinance and hold: a new loan sized to the lower of loan to value and debt service coverage repays the old one; any cash out is paid on the decision date.
+- Forward IRR treats today's net proceeds as the money invested by holding. It is compared with the portfolio's hurdle.
+
+**GP Economics** (the full rules are in §7.49). What the GP side earns: its return on invested capital and its share of the promote.
+- Promote: what the portfolio's waterfall pays the GP beyond its capital's own share. It is a capital gain, counted in the year each asset is sold.
+- Co-invest profit: the GP's return on its own capital at its share, also counted when an asset is sold.
+- Shown in total, then split by GP party, using each party's share of the GP capital and of the promote.
+- The parties, fees and promote split come from each portfolio's terms (Edit Portfolio, step 2, Parties and economics).
+- Where a portfolio has actual capital activity, actuals are used to date and the model after that, as on Portfolio Return.
+
+**Operator Economics** (the full rules are in §7.55). The operator's fee revenue, fee by fee and portfolio by portfolio.
+- One row a portfolio: asset management, property management, construction management and acquisition / disposition fees, then Total fees.
+- The last row, All portfolios, totals each fee.
+- A fee paid to an outside provider (outsourced property or construction management) is nobody's revenue here and is shown separately.
+- Revenue Yield = fee income over the portfolio's life ÷ committed capital.
+- The operator's share of the promote is on Total Economics, not here.
+
+**Checked in** `tests/node/release126.test.cjs` (each of the nine tabs has a note; the manual carries each word for word) and `tests/e2e/how126.e2e.cjs` (on a computer and a phone: the link is under each heading, opens every line of the note, Hide closes it, and it fits a phone).
+
+### 7.76 IC memos made by the app (`lib/icMemo.js`, `lib/icMemoSale.js`, `components/IcMemoPage.jsx`, version 1.2.6)
+
+From the mockup you marked up on 11/30 (`docs/mockups/ic_memo_126_*`) and what you said that day: "The memo should have clear heading at the top. There will be: Preliminary Acquisition IC Memo, Final Acquisition IC Memo, Preliminary Disposition IC Memo, Final Disposition IC memo." The Preliminary and the Final have the "same" sections; "call out the sections that are not finalized"; "the Preliminary Acquisition memo should display the various loan quotes received and make a suggestion on which to pursue."
+
+**Where it starts.**
+- **A purchase:** Acquisitions → Pipeline → **IC memo** on the deal (beside Underwrite). The link shows the number of memos the deal has.
+- **A sale:** Dispositions → Assets for Sale → open the sale → **IC memo**.
+- Either opens the deal's **IC memos** page, with **← Back** to where you came from.
+
+**The page.**
+- **New Preliminary … memo** and **New Final … memo** make a memo of that kind. A second one of the same kind is version 2, and so on; earlier ones are kept.
+- **Memos** lists them: the kind, the version, started or issued and when, Draft or Issued, and the committee's decision once recorded.
+- Tap a memo to read it underneath.
+
+**The memo.**
+- **The heading** is the memo's kind, the largest text on the page, with the property and its city under it, then "Draft as of" or "Issued", the date and the version.
+- **Not finalized.** A box under the heading lists every section that is not final, each with the reason ("The purchase and sale agreement is not signed: the price, deposit and dates can still change."). The same sections carry a **Not finalized** mark on their own headings. When nothing is open the box is gone.
+- **Leave out** on a section's heading removes it from this memo; **put back** restores it.
+- **Wording drafted by the app** is in a blue box: the recommendation, the market commentary, the loan suggestion and the risks. The app writes it from the deal's figures; type over it and it is yours ("Your wording."), with **Back to the app's draft** to undo. The app has no live link to Claude yet (that comes with Chat), so nothing here is written by Claude and no figure is ever typed by anyone: figures sit in tables under the wording and come straight from the app.
+- **PDF** and **Word**. The PDF has the heading, the not-finalized list, every section, the unit diagram and your pictures. The Word file (.docx) is plain headings, paragraphs and tables so every line can be edited; it names the pictures rather than holding them. A printed memo carries the address and a Google Maps link in place of the map (Google's free map cannot be printed, as on the Asset Business Plan's PDF).
+- **Issue this memo** freezes it: its sections as they read that day, the date and who issued it. From then on it reads the same whatever the underwriting or the offers do later. A draft can be deleted; an issued memo cannot.
+- **The committee's decision** is recorded on an issued memo: Approved, Approved with conditions (with the conditions) or Declined, and the date. When a **Final** memo is approved, that date fills the deal's **IC approval** date (the Closing Calendar's milestone) if it is blank. A Preliminary approval does not.
+
+**The acquisition memo's sections** (sixteen; seventeen in the Preliminary, which adds the loan quotes):
+
+| Section | Where it comes from | Not finalized while |
+|---|---|---|
+| 1. Recommendation and the ask | Drafted; the price, equity, loan, IRR and multiple are the Underwriter's | The deal has no underwriting |
+| 2. Deal summary and key terms | Price and closing costs from the Underwriter; the dates from the Pipeline deal's Contract dates | The P&S is not signed |
+| 3. Current owner | The Pipeline deal's Seller and Source | No seller is entered |
+| 4. Property | The Pipeline deal's description (size, units, year built, clear height, loading, office, parking, leased) | The description is incomplete |
+| 5. Pictures | Your photos, added with **Add pictures** (up to six are shown) | There are none |
+| 6. Map | The Google map of the address | There is no address |
+| 7. Diagram of all the units | Each unit of the Detailed Underwriter's rent roll, drawn to its share of the building and coloured by when its lease ends (within 12 months of closing, 12 to 24, later, vacant) | There is no rent roll |
+| 8. Tenant roster | Each tenant, its **SIC code**, square feet, share of the rent and lease end | A SIC code is missing or is only the app's suggestion |
+| 9. Rent roll: in place and planned | Each unit as it is beside what the underwriting plans for it | The deal is in Quick mode |
+| 10. Market and comps | The firm's comparable sales in the same state and the same city or submarket (the six most recent); the comparison is drafted | No comparable sale is on file |
+| 11. Capital plan | The Detailed Underwriter's projects: year, budget, paid by the loan or equity; and the reserve | There is no project list |
+| 12. Underwriting and returns | The Underwriter's figures and its returns-by-exit-cap-rate table, base case marked | Quick mode, or no underwriting |
+| 13. Expected cash flows | Each year, in thousands: NOI, debt service, leasing costs with fees, reserve and rate cap, the sale net of costs and the loan, and the cash to equity | No underwriting |
+| 14. Loan quotes received (Preliminary only) | The quotes on this page, each run through the Underwriter, with the suggestion | No quote is entered, or no lender is chosen |
+| 15. Debt | The chosen lender's quote run through the Underwriter; with none chosen, the Underwriter's own loan | No lender is chosen, or its commitment is not in (the deal's Loan commitment date) |
+| 16. Risks and mitigants | Drafted from the figures (below) | — |
+| 17. Portfolio impact | The Portfolio Impact tab's own run: the portfolio with this purchase and without it | The deal is not underwritten in a portfolio |
+
+- **Planned rent roll.** For a vacant unit: "Leased in month *n* at $*market*" (the Leasing tab's lease-up month and market rent). For a lease that ends within the hold: "Renew or re-lease *month/year* at $*market* (*x*% renewal)". Otherwise "In place, *x*% bumps".
+- **SIC code.** New in the Detailed Underwriter's **Rent roll** sub-tab: a four-digit **SIC** box beside each tenant. With none typed, the memo shows the app's suggestion from the tenant's name and says it is a suggestion. At closing the code goes to the asset's unit with the tenant.
+- **Risks drafted from the figures:** leases ending in the first year (with their share of the rent); vacancy at closing; a tenant paying 25% or more of the rent; the IRR at an exit cap half a point higher, and a note when the exit cap is below the going-in cap; capital work in year 1; debt service coverage under 1.25x; a floating rate, with or without a cap; a recourse loan; a hold that runs past the loan's first term. Each is a sentence you can edit, cut or add to.
+
+**Loan quotes** (on the purchase's memo page; kept on the Pipeline deal).
+- **Add quote:** the lender, the loan (a percent of the price, or an amount), floating (spread over SOFR) or fixed (the rate), the term, interest-only years, the origination fee, and recourse (non-recourse, partial or full). A quote needs a lender, a loan and a rate before it can be saved.
+- **Each quote is run through the Underwriter** with everything else unchanged, and shows its loan, IRR and multiple.
+- **The suggestion** is the quote with the highest IRR, except that a non-recourse quote within 1.0 point of the best is preferred to a recourse one. The reason is written out ("Demo Life Co is suggested: it gives the highest IRR…"). It is a suggestion: **Choose** marks the lender you are going with, and the Debt section then shows that quote.
+- In **Quick** mode the Underwriter has no fixed rate, interest-only period or origination fee, so quotes are compared on amount, spread, term and amortization and the memo says so. Turn on Detailed for the rest.
+
+**The disposition memo's sections** (twelve): Recommendation and the ask; The offer and its key terms (the chosen offer, or the best net proceeds if none is chosen, with every offer side by side); Property; Pictures; Map; Diagram of all the units; Tenant roster; What we did (bought, price, time held, equity, capital plan, NOI at purchase and today); Returns: sell now or hold (this sale against the underwriting, with the Sell/Hold Analysis rows when they are passed in); Debt (the payoff, recourse, and whether the loan is crossed); Proceeds and distributions (price less sale costs less the loan payoff, then the split between investors and the GP by the portfolio's waterfall); Risks, and the portfolio after the sale.
+- **Ties out.** The price, net proceeds, IRR and multiple are the Offers tab's (`offersCompared`), the payoff and proceeds are Assets for Sale's (`netProceeds`), the split is `saleDistribution`.
+- **Not finalized while:** no offer is entered; no offer is chosen; the P&S is not signed; the loan is crossed with another (the lender's release is needed); there are no pictures; a SIC code is unconfirmed.
+
+**Where a memo is kept.** On the Pipeline deal (a purchase) or on the sale, in your firm's data, with everything else. It is not a file in the Library: the PDF and Word files are made when you press the button.
+
+**Decided by Claude while building, for you to overrule.**
+- The wording is drafted by the app, not by Claude (the mockup said Claude). Claude can draft it once Chat is in the app.
+- Pictures for a purchase are kept on the deal's underwriting, so they carry to the asset at closing.
+- The map prints as an address and a link. A printed map image needs a paid Google key.
+- "Planned" is the underwriting's plan for each unit, not a full rent roll at the end of the hold (your answer to question 8: yes to the recommendation).
+- An approved **Final** memo fills the IC approval date; a Preliminary one does not.
+- The suggestion's margin for preferring a non-recourse loan is 1.0 point of IRR.
+
+**Sample data (version 25).** Example Canyon Flex has three fictional loan quotes (a bank, a credit fund with full recourse, a life company at a fixed rate) and a draft Preliminary Acquisition memo; its four tenants have SIC codes; each sample sale with offers has a draft Preliminary Disposition memo. The sample underwritings' exit cap is 5.00% (it was 4.00%, the Underwriter's own starting figure, which is unchanged for your own deals), so the base case sits inside the returns table. All of it loads by itself.
+
+**Checked in** `tests/node/release126.test.cjs` (the four headings; the sections; every figure against the Underwriter and the Offers tab to the dollar; the cash flow lines adding up; the suggestion and its rule; what is not finalized and why; issuing and the decision; the Word file's text) and `tests/e2e/memo126.e2e.cjs` (on a computer and a phone: the quotes, both acquisition memos, the sale memo, the wording edited and saved, the PDF and Word files downloaded, issuing, the decision, the IC approval date).
+
+### 7.77 An offer letter's key terms to call out (`lib/dispositionApply.js`, version 1.2.6)
+
+You asked on 11/30: "Can we display any key terms in the offer letter that should be called out? This will be important when we build the IC memo." and "create mock up offer letters for all offers received."
+
+- **What they are.** The terms of a buyer's offer letter that are not the price, deposit or dates but that the committee should know: a right to extend due diligence, a closing condition, an assignment right, a credit, a financing contingency, anything unusual. Each is held with **the letter's own words**.
+- **How they get there.** When Claude reads an offer letter (Offers → the offer's document → Review with Claude), its abstract lists them as `key_terms` (each a term and the sentence that states it). **Apply** offers a row, **Key terms to call out**, ticked when the offer does not have them; applied, they are on the offer.
+- **Where they show.** On the **Offers** tab, a box under the offers table lists each buyer's key terms with the letter's words. In the **sale IC memo**, the offer section has a table of them for the offer the memo recommends.
+- **Sample offer letters.** Each of the three sample offers (Route 9 Small Bay, Harbor Light Industrial, Mill Creek Business Park) has its fictional offer letter, rewritten with an "Other terms" section: a right to extend due diligence by 15 days for an additional deposit (half the offer's own deposit), tenant estoppels from 75% of the leased area as a closing condition, and assignment to an affiliate; the financed buyer's financing contingency is a fourth. The sample offers carry them, read by the app's own apply function.
+
+**Checked in** `tests/node/release126.test.cjs` (each letter states its terms in its own words; the sample offer holds exactly those; the extension deposit is half the offer's deposit; reading a letter offers the row and applying it stores the list; the sale memo lists them) and `tests/e2e/sampleSync.e2e.cjs` (saved on each sample offer).
 
 ## 8. Worked example: the default deal
 
@@ -6901,7 +7063,8 @@ Every future release is checked against these:
 | **1.2.2** | **The closing calendar, Home's deals in process and the Finance tabs** (from the mockup you approved on 11/30: "yes to all"). A **Closing Calendar** tab in Acquisitions for purchases and sales, with eleven new milestone dates on a purchase and three on a sale; **Deals in process** on Home; the **Chat** box at the top of every tab; Finance as GP Economics · GP Partners · **Operator Economics** (fee revenue only, each fee then the total, by portfolio and across all portfolios) · **Total Economics**; "operator" wherever the app said sponsor; and, asked for that night, each offer's **IRR and multiple if it closes** with a summary against the underwriting, the offer document in its own column, and Sell/Hold's charts no longer cut off. Sample data version 21. No database change. | Live (11/30, PR #146) |
 | **1.2.3** | **The detailed Underwriter, part 1: the NOI** (from the mockup you approved on 11/30: "mock up looks good"). The Underwriter has Quick and Detailed. Detailed builds the NOI from the property: a rent roll, market leasing assumptions (renewal against new tenant), expenses line by line, recoveries (NNN, modified gross, gross, with an optional cap) and property taxes reassessed on your price, in five sub-tabs with a Summary against the seller's NOI. Pipeline has a Details link on each deal for the property's description, which the Underwriter reads. Sample data version 22. No database change. | Live |
 | **1.2.4** | **The detailed Underwriter, part 2 (capital, debt, exit), and Setup as its own page.** Detailed gets Capital (projects by year, paid by the loan or by equity, and a reserve), Debt (floating or fixed, interest-only then amortization, an origination fee, the loan sized to the smallest of three tests) and Exit (the sale on next year's NOI or the final year's, and two break-evens). One table of **Returns by exit cap rate** (4.0% to 7.0%, the base case highlighted) replaces the grid of growth against exit cap. At closing a detailed deal's rent roll becomes the asset's Rent Roll. **Setup** is a page with three sections; **Firm data and people** (Database and people, Download backup, Restore from backup, Sample data) is for administrators only; the ⋯ button is gone; Sign out has its own button; "owner" reads Administrator. Sample data version 23. No database change. | Live |
-| **1.2.5** | **Loans, and the Closing Calendar's own events** (from your six answers and the mockup you approved on 11/30: "yes to all"). On each loan: recourse (non-recourse, partial, full), who gives the bad boy guarantee (GP entity, GP Principal or both, by name), the completion, payment and environmental guarantees, the guarantor's net worth and liquidity covenants, and crossed loans. Read from the term sheet or loan agreement with the document's words, or typed by hand. Shown on the Debt tab, Portfolio Debt (with the tightest covenant), a sale (a Crossed flag) and the risk report. The Closing Calendar is the last tab of Acquisitions, has Add event (an event must belong to a purchase or a sale) and a Done tick shared with Home. Sample data version 24. No database change. | In review |
+| **1.2.5** | **Loans, and the Closing Calendar's own events** (from your six answers and the mockup you approved on 11/30: "yes to all"). On each loan: recourse (non-recourse, partial, full), who gives the bad boy guarantee (GP entity, GP Principal or both, by name), the completion, payment and environmental guarantees, the guarantor's net worth and liquidity covenants, and crossed loans. Read from the term sheet or loan agreement with the document's words, or typed by hand. Shown on the Debt tab, Portfolio Debt (with the tightest covenant), a sale (a Crossed flag) and the risk report. The Closing Calendar is the last tab of Acquisitions, has Add event (an event must belong to a purchase or a sale) and a Done tick shared with Home. Sample data version 24. No database change. | Live |
+| **1.2.6** | **IC memos made by the app.** Four memos, each with its name as the heading: Preliminary and Final, for an acquisition and for a disposition, with the same sections and every section that is not finalized called out. Built from the Underwriter, the Pipeline deal and the Offers tab; the wording is drafted by the app and edited by you; PDF and Word; issuing freezes a memo and the committee's decision is recorded. **Loan quotes** on a purchase, each run through the Underwriter, with a suggestion. **Key terms to call out** of each offer letter, on the Offers tab and in the sale memo; the sample offer letters state them. A **SIC code** beside each tenant in the Underwriter. **Closing Calendar** in Dispositions as well as Acquisitions. **How this works** on nine more tabs. The sample underwritings' exit cap is 5.00%. Sample data version 25. No database change. | In review |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Planned |
@@ -6920,6 +7083,27 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.6
+
+IC memos made by the app, from the mockup you marked up on 11/30 and the points you added that day; with the smaller things you asked for alongside. No database change. Sample data version 25 (it loads by itself).
+
+- **Four IC memos,** each with its name as the heading at the top: Preliminary Acquisition, Final Acquisition, Preliminary Disposition and Final Disposition.
+- **Where:** **IC memo** on a Pipeline deal, and on a sale in Assets for Sale.
+- **The same sections in the Preliminary and the Final.** Every section that is **not finalized** is listed in a box at the top and marked on its own heading, with the reason.
+- **The acquisition memo:** the recommendation and the ask, key terms, current owner, property, pictures, map, a diagram of all the units, the tenant roster with SIC codes, the rent roll in place and planned, market and comps, the capital plan, underwriting and returns with the exit cap table, expected cash flows, debt, risks and mitigants, and portfolio impact.
+- **Loan quotes** on a purchase: add each lender's quote; each is run through the Underwriter. The Preliminary Acquisition memo lists them and suggests which to pursue (the highest IRR, preferring a non-recourse loan within a point of the best).
+- **The disposition memo:** the offer and its key terms, every offer side by side, the property, what we did, this sale against the underwriting, the loan payoff, and the proceeds split between investors and the GP.
+- **Every figure is the app's own.** The wording is drafted by the app from those figures and is yours to edit. (Claude will be able to draft it once Chat is in the app.)
+- **PDF and an editable Word file.**
+- **Issue** a memo and it is frozen as it read that day. Record the committee's decision on it; an approved Final memo fills the IC approval date on the Closing Calendar.
+- **Key terms to call out** of each offer letter, with the letter's own words: on the Offers tab and in the sale memo. The three sample offer letters now state them.
+- **SIC code** beside each tenant on the Underwriter's rent roll.
+- **Closing Calendar** is now the last tab of Dispositions as well as Acquisitions: one calendar, opening on purchases in one and on sales in the other, with All one tap away.
+- **How this works** on nine more tabs: Underwriter, Portfolio Impact, Distribution Analysis, Stress Testing, Sell/Hold Analysis and the four Finance tabs.
+- **Sample data:** the sample underwritings' exit cap is 5.00% (it was 4.00%); three sample loan quotes and draft memos to try.
+- **Not in this release:** a printed map image (needs a paid Google key), and wording drafted by Claude (comes with Chat).
+- **Next:** locking a sold asset, reports and Chat.
 
 ### What's in 1.2.5
 

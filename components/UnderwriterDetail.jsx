@@ -8,6 +8,7 @@
 // it, so every figure below this card follows it. The property's description
 // is the pipeline deal's own (entered in Pipeline); it is shown and edited
 // here, not kept a second time. Mockup: docs/mockups/underwriter_detail_*.
+import { sicLabel } from "@/lib/sicCodes";
 import { useMemo, useState } from "react";
 import MoneyInput from "@/components/MoneyInput";
 import { PROPERTY_FACTS } from "@/lib/pipeline";
@@ -147,11 +148,13 @@ export default function UnderwriterDetail({ inputs, onChange, result, pipelineRo
           {tab === "rentroll" && (
             <div data-testid="uw-rentroll">
               <div className="overflow-x-auto border-t border-gray-100"><table className="w-full text-sm tabular-nums" data-testid="uw-units-table">
-                <thead className="bg-gray-50 text-xs text-gray-600"><tr>{["Unit", "Tenant", "SF", "Rent / SF", "Start", "Expiry", "Bump %", "Lease type", "Cap %", ""].map((h) => <th key={h} className="whitespace-nowrap px-1.5 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
+                <thead className="bg-gray-50 text-xs text-gray-600"><tr>{["Unit", "Tenant", "SIC", "SF", "Rent / SF", "Start", "Expiry", "Bump %", "Lease type", "Cap %", ""].map((h) => <th key={h} className="whitespace-nowrap px-1.5 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
                 <tbody>{(d.units ?? []).map((u) => (
                   <tr key={u.id} className="border-t border-gray-100" data-testid="uw-unit-row">
                     <td className="px-1.5 py-1"><input aria-label="Unit" value={u.name ?? ""} disabled={!canEdit} onChange={(e) => setUnit(u.id, { name: e.target.value })} className={`${inp} w-20`} /></td>
                     <td className="px-1.5 py-1"><input aria-label="Tenant" value={u.tenant ?? ""} placeholder="Vacant" disabled={!canEdit} onChange={(e) => setUnit(u.id, { tenant: e.target.value })} className={`${inp} w-40`} /></td>
+                    {/* 1.2.6: the tenant's SIC code (the IC memo's tenant roster shows it) */}
+                    <td className="px-1.5 py-1"><input aria-label="SIC code" inputMode="numeric" maxLength={4} placeholder="SIC" title={sicLabel(u.sicCode) || "The tenant's four-digit SIC code"} value={u.sicCode ?? ""} disabled={!canEdit} onChange={(e) => setUnit(u.id, { sicCode: e.target.value.replace(/[^0-9]/g, "").slice(0, 4) })} className={`${inp} w-16`} /></td>
                     <td className="px-1.5 py-1"><input aria-label="Unit SF" type="number" value={u.sf ?? ""} disabled={!canEdit} onChange={(e) => setUnit(u.id, { sf: numOf(e.target.value) })} className={`${inp} w-20 text-right`} /></td>
                     <td className="px-1.5 py-1"><input aria-label="Rent per SF" type="number" step="0.01" value={u.rentPSF ?? ""} disabled={!canEdit} onChange={(e) => setUnit(u.id, { rentPSF: numOf(e.target.value) })} className={`${inp} w-20 text-right`} /></td>
                     <td className="px-1.5 py-1"><input aria-label="Lease start" type="date" value={u.start ?? ""} disabled={!canEdit} onChange={(e) => setUnit(u.id, { start: e.target.value })} className={`${inp} w-32`} /></td>

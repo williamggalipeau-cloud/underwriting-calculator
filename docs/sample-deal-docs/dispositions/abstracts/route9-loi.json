@@ -1,5 +1,19 @@
 {
  "doc_type": "offer_letter",
+ "key_terms": [
+  {
+   "term": "Right to extend due diligence",
+   "quote": "Buyer may extend the due diligence period once, by 15 days, by delivering an additional deposit of $125,000."
+  },
+  {
+   "term": "Tenant estoppels as a closing condition",
+   "quote": "As a condition to closing, Seller shall deliver estoppel certificates from tenants occupying at least 75% of the leased area."
+  },
+  {
+   "term": "Assignment to an affiliate",
+   "quote": "Buyer may assign its rights under this letter to an affiliate without Seller's consent."
+  }
+ ],
  "title": "Route 9 Small Bay LOI from Example Logistics REIT",
  "summary": "Example Logistics REIT offers $13,150,000 for Route 9 Small Bay with a $250,000 deposit and 30-day due diligence.",
  "fields": [

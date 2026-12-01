@@ -29,7 +29,7 @@ const groups = [...new Set(am.map((t) => t.group))];
 check(groups.join(" | ") === "Overview | Leasing | Financials" && am.every((t) => t.group), "Asset Management's tabs are in three groups, none left out");
 check(am.filter((t) => t.group === "Overview").length === 2 && am.filter((t) => t.group === "Leasing").length === 4 && am.filter((t) => t.group === "Financials").length === 5, "2 + 4 + 5 tabs in the groups");
 check(am.every((t, i) => !i || groups.indexOf(t.group) >= groups.indexOf(am[i - 1].group)), "each group's tabs are together");
-check(T.TABS.length === 41 && new Set(T.TABS.map((t) => t.id)).size === 41, `41 tabs, each once (${T.TABS.length})`);
+check(T.TABS.length === 42 && new Set(T.TABS.map((t) => t.id)).size === 42, `42 tabs, each once (${T.TABS.length})`);
 check([...T.ONE_PORTFOLIO_TABS].every((id) => T.TABS.some((t) => t.id === id)), "every one-portfolio screen is a real tab");
 check(["home", "pipeline", "delinquency", "documents"].every((id) => !T.ONE_PORTFOLIO_TABS.has(id)), "Home, Pipeline, Rent Delinquency and Documents still work with All portfolios");
 check([...T.DEAL_TABS].every((id) => !T.ONE_PORTFOLIO_TABS.has(id)), "a screen that shows one asset never asks for a portfolio");

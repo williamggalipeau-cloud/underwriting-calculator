@@ -58,7 +58,7 @@ async function openArea(p, tabName) {
   const want = typeof tabName === "string" ? (t) => t === tabName : (t) => tabName.test(t);
   for (const b of await p.getByTestId("function-area").all()) {
     const title = (await b.getAttribute("title")) ?? "";
-    const [, list = ""] = title.split(": ");
+    const [, list = ""] = title.replace(/ \(you are here\)$/, "").split(": "); // the area you are in says so after its last tab
     if (list.split(", ").some(want)) {
       if ((await b.getAttribute("aria-expanded")) !== "true") { await b.click(); await p.waitForTimeout(150); }
       return title.split(": ")[0];
