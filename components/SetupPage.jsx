@@ -25,7 +25,8 @@ function Action({ a }) {
   return <button type="button" onClick={a.run} disabled={a.disabled} title={a.title} className={`${btn} ${a.primary ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}>{a.label}</button>;
 }
 
-export default function SetupPage({ actions = [], isAdmin = false, signedIn = false, hasFirm = false, onDatabase, onBackup, onRestore, children = null }) {
+// chat (1.2.10): the Chat card, for administrators of a firm (components/ChatSetup.jsx).
+export default function SetupPage({ actions = [], isAdmin = false, signedIn = false, hasFirm = false, onDatabase, onBackup, onRestore, children = null, chat = null }) {
   const first = actions.filter((a) => a.section !== "records");
   const records = actions.filter((a) => a.section === "records");
   return (
@@ -69,6 +70,7 @@ export default function SetupPage({ actions = [], isAdmin = false, signedIn = fa
           </div>
         </section>
       )}
+      {isAdmin && hasFirm && chat}
       {!isAdmin && signedIn && <p className="text-xs text-gray-500" data-testid="setup-not-admin">The firm&apos;s database, its people, backups and restores are looked after by your firm&apos;s administrators.</p>}
     </div>
   );

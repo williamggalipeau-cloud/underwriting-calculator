@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { underwrite } from "@/lib/calculations";
 import { generateTestScenario, REMOVED_TEST_ASSETS, TEST_ACQUISITION_DATES, TEST_PREVIOUS_HOLDS } from "@/lib/testScenario";
 import DealInputsPanel from "@/components/DealInputs";
@@ -42,6 +42,12 @@ import { SAMPLE_CONSTRUCTION_AS_OF, SAMPLE_CONSTRUCTION_INVOICES_CSV, SAMPLE_CON
 import { ACTIVE_SALE_STAGES, makeSale } from "@/lib/dispositions";
 import { guardDeals, lockInfo, unlockAsset, relockAsset } from "@/lib/soldLock";
 import { returnError, withoutReturn } from "@/lib/signIn";
+import ChatPanel, { ChatBox } from "@/components/ChatPanel";
+import ChatSetup from "@/components/ChatSetup";
+import { chatGate } from "@/lib/chatClient";
+import { roleWord } from "@/lib/roles";
+import { libraryRows } from "@/lib/docLibrary";
+import { listLeases } from "@/lib/leaseDocs";
 const SIGN_IN_AGAIN = "baywise-sign-in-again";
 import SoldLockBar from "@/components/SoldLockBar";
 import MemoFiles from "@/components/MemoFiles";
@@ -2189,6 +2195,42 @@ export default function Home() {
   const [calStartAll, setCalStartAll] = useState(false);
   // 1.2.6: the deal whose IC memos are open ({ side: "acq", rowId } or { side: "disp", dealId, saleId }).
   const [memoFor, setMemoFor] = useState(null);
+  // 1.2.10: Chat. The database says whether this person may use it (chat_gate); nobody else sees the box.
+  const [chatState, setChatState] = useState(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatDocs, setChatDocs] = useState(null);
+  const chatFirm = session && dbLink?.id ? dbLink.id : null;
+  const refreshChat = useCallback(() => { if (chatFirm) chatGate(chatFirm).then(setChatState).catch(() => setChatState(null)); }, [chatFirm]);
+  useEffect(() => {
+    let stop = false;
+    Promise.resolve(chatFirm ? chatGate(chatFirm) : null).then((g) => { if (!stop) setChatState(g); }).catch(() => { if (!stop) setChatState(null); });
+    return () => { stop = true; };
+  }, [chatFirm]);
+  const chatShown = !!chatFirm && !!chatState && (chatState.allowed || chatState.reason === "limit_reached");
+  // The documents Chat may list are the Document Library's own rows, read as this person when Chat opens.
+  useEffect(() => {
+    if (!chatOpen || !chatFirm) return;
+    let stop = false;
+    Promise.all([listDealDocs(chatFirm), listLeases(chatFirm)])
+      .then(([docs, leases]) => { if (!stop) setChatDocs(libraryRows({ docs, leases, deals: libraryDeals, funds, resolve: resolveFund })); })
+      .catch(() => { if (!stop) setChatDocs(null); });
+    return () => { stop = true; };
+  }, [chatOpen, chatFirm, libraryDeals, funds, resolveFund]);
+  const chatCurve = useMemo(() => effectiveCurve(baseCurve, anchorToLive, live), [baseCurve, anchorToLive, live]);
+  const chatCtx = useMemo(() => ({
+    todayISO: todayLocalISO(), scopeName: scope || "", funds, deals: firmFundDeals, valuations, pipeline: pipeline?.deals ?? [], curve: chatCurve,
+    canSeeRisk: !locked, documents: chatDocs, email: session?.user?.email ?? "", roleWord: dbLink?.role ? roleWord(dbLink.role) : "",
+  }), [scope, funds, firmFundDeals, valuations, pipeline, chatCurve, locked, chatDocs, session, dbLink]);
+  // A draft Chat wrote goes into the Performance Report's letter only on the person's own tap (and only for someone who may edit).
+  function putChatDraft(draft) {
+    if (locked) return "You have view-only access, so the letter was not changed.";
+    const name = String(draft?.portfolio ?? ""), q = String(draft?.quarter ?? "");
+    if (draft?.kind !== "performance_report_letter" || !funds[name] || !/^\d{4}-Q[1-4]$/.test(q)) return "That draft does not say which report it is for. Copy it instead.";
+    const store = funds[name].reports ?? {};
+    handleFundTermsChange(name, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [q]: { ...(store.drafts?.[q] ?? {}), letter: String(draft.text ?? "") } } } });
+    noteAudit(`Chat's draft put in the letter of the ${q} Performance Report (${name}) on your tap`);
+    return `Put in the letter of the ${q.replace("-", " ")} Performance Report for ${name}. Open Library, Reports to read or edit it.`;
+  }
   // 1.2.9: a report listed in the Library opens on the Reports screen, on its portfolio, report and quarter.
   const [reportTarget, setReportTarget] = useState(null);
   const openReport = (target) => {
@@ -2401,17 +2443,19 @@ export default function Home() {
         </div>
       )}
 
-      {/* Chat (user, 11/30): a placeholder under the bar and the picker. 1.2.2 (user, 11/30): on every tab, not only Home. Chat itself is the last part of 1.2. */}
-      {(
-        <div className="border-b border-gray-200 bg-white" data-testid="chat-placeholder">
-          <div className="mx-auto max-w-screen-2xl px-4 py-2 sm:px-6">
-            <div className="mb-1 flex items-center gap-2 text-xs font-medium text-gray-600">Chat <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600">Coming later in 1.2</span></div>
-            <div className="flex h-10 items-center overflow-hidden rounded-md border border-gray-300 bg-gray-100 text-sm text-gray-500" aria-disabled="true" title="Chat is not built yet: it comes later in version 1.2">
-              <span className="flex-1 px-3" data-testid="chat-prompt">What can I help you with today?</span>{/* 1.2.7 (user, 12/1): the words in the chat box */}
-              <span aria-hidden="true" className="flex h-full items-center border-l border-gray-300 px-3">➤</span>
-            </div>
-          </div>
-        </div>
+      {/* Chat (1.2.10). The box has been under the bar and the picker, on every tab, since 1.2.2; now it opens Chat. Only people on the firm's Chat list see it. */}
+      {chatShown && <ChatBox onOpen={() => setChatOpen(true)} />}
+      {chatOpen && chatShown && (
+        <ChatPanel
+          workspaceId={dbLink.id}
+          ctx={chatCtx}
+          gate={chatState}
+          canEdit={!locked}
+          onGo={(tab) => setActiveTab(tab)}
+          onUseDraft={putChatDraft}
+          onGate={(u) => setChatState((g) => (g ? { ...g, spent: u.spent ?? g.spent, limit: u.limit ?? g.limit } : g))}
+          onClose={() => setChatOpen(false)}
+        />
       )}
       {/* The toolbar row is gone (11/24): New / Edit asset and fund are in the
           Dashboard's Setup & Maintenance; save status is in the
@@ -2494,7 +2538,7 @@ export default function Home() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3">
             {activeTab === "manual" && <Manual />}
             {activeTab === "setup" && (
-              <SetupPage actions={setupActions} isAdmin={isAdmin} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
+              <SetupPage actions={setupActions} isAdmin={isAdmin} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} chat={<ChatSetup workspaceId={dbLink?.id} email={session?.user?.email ?? ""} onChanged={refreshChat} />} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
                   {(!session || dbLink?.role === "owner") && (
                     <div className="relative ml-auto" data-testid="sample-data-menu">{/* ml-auto: at the right of its row even when the row wraps, so the menu (which opens leftward) stays on the screen */}
                       <button
