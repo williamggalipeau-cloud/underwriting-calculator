@@ -48,8 +48,8 @@ The data and the functions are sound. The "wonky" feel comes from eight habits t
 
 | # | Finding | Weight | What to do |
 |---|---|---|---|
-| D1 | Any signed-in account could call `create_workspace()` directly and make an empty firm of its own, and so pass the sign-in screen. No other firm's data could be reached. New sign-ups are off, which limits it. | Medium | `supabase/release_1_2_25.sql`, for the user to run once |
-| D2 | Supabase's "leaked password protection" is off (it refuses passwords known from data breaches). | Low | A switch in Supabase, under Authentication, for the user to turn on |
+| D1 | Any signed-in account could call `create_workspace()` directly and make an empty firm of its own, and so pass the sign-in screen. No other firm's data could be reached. New sign-ups are off, which limits it. | Medium | `supabase/release_1_2_25.sql`. **Run by the user on 12/1 and confirmed on the live project.** |
+| D2 | Supabase's "leaked password protection" is off (it refuses passwords known from data breaches). | Low | A switch in Supabase, under Authentication. **Switched on by the user on 12/1 and confirmed.** |
 | D3 | Supabase lists the tables as visible to signed-in accounts through GraphQL. The access rules still apply; the app does not use GraphQL. | Note | Could be switched off; no hurry |
 
 ## Where the reviewers and the user differ

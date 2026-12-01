@@ -856,14 +856,15 @@ skill, agent or connector beyond the two Supabase tools noted above).
   v1.2 (three read the code: every page against the template, where
   things start and the upload controls, and the text, headings and menu;
   four judged pictures of every tab at phone and desktop width);
-  Supabase `execute_sql` twice and `get_advisors` once (**reads of the
-  live project for the review**: every table's access rule, the file
+  Supabase `execute_sql` three times and `get_advisors` twice (**reads of
+  the live project**: for the review, every table's access rule, the file
   stores and their rules, the functions, and Supabase's own security
-  advice); `subscribe_pr_activity` and `unsubscribe_pr_activity` once
+  advice; then, after the user wrote "Script ran successfully. leaked
+  password protection enabled", one read of each to confirm both); `subscribe_pr_activity` and `unsubscribe_pr_activity` once
   each (the 1.2.24 pull request), `send_later` twice and `delete_trigger`
   once. No skill. **The live database was read and not changed.** The
-  release has one database script, `supabase/release_1_2_25.sql`, for
-  you to run; Claude did not run it. Nothing is deployed. The watch on
+  release has one database script, `supabase/release_1_2_25.sql`, which
+  you ran; Claude did not run it. Nothing is deployed. The watch on
   this release's pull request was set after this was written.
 - **1.2.24** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
