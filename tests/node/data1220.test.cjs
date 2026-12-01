@@ -153,6 +153,10 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
     check(/data-testid="stress-reset-all"/.test(st) && /const resetAll = \(\) => \{ resetCurrentFactors\(\); setVolEdits\(\{\}\); setRiskEdits\(/.test(st) && /data-testid="stress-reset"[^>]*>Reset<\/button>/.test(st.replace(/\s+/g, " ")), "Stress Testing: “Reset all” beside Reset puts back the factors, the typed standard deviations and the two rates");
     check(!fs.readdirSync(path.join(R, "docs/mockups")).filter((n) => /dataservice_1220/.test(n)).some((n) => /1,068|5,939/.test(n.endsWith(".html") ? read(`docs/mockups/${n}`) : "")), "the mockup's counts are made up (none of the licensed files' counts)");
 
+    const home = read("components/Home.jsx");
+    const at = (id) => home.indexOf(`p-4" data-testid="${id}"`); // each section's own opening tag
+    check(at("attention") > 0 && at("attention") < at("deals-in-process") && at("deals-in-process") < at("assets-watch") && at("assets-watch") < at("calendar"), "Home: the Asset Watch List sits ahead of Upcoming Events");
+
     console.log(`${pass} passed, ${fail} failed`);
     process.exit(fail ? 1 : 0);
   })();
