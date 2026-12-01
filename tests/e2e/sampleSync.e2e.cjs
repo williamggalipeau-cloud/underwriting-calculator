@@ -147,6 +147,7 @@ const removed = [], removedLeases = [];
       if (det126) check(det126.quick.detail.units.filter((u) => u.tenant && String(u.id).startsWith("sample-du-")).every((u) => /^\d{4}$/.test(u.sicCode ?? "")), "1.2.6 saved: every tenant of the sample detailed underwriting has its SIC code");
       const sales126 = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && ["offers", "contract"].includes(x.stage) && (x.offers ?? []).length);
       check(sales126.length > 0 && sales126.every((x) => M126.memosOf(x).length === 1 && M126.memosOf(x)[0].type === "prelim_disp"), `1.2.6 saved: each sample sale with offers has a draft Preliminary Disposition memo (${sales126.length})`);
+      check(sales126.every((x) => (x.offers ?? []).every((o) => (o.keyTerms ?? []).length >= 3 && o.keyTerms.every((t) => t.term && t.quote))), "1.2.6 saved: each sample offer carries the key terms of its offer letter, with the letter's words");
     }
     // 1.2.4 (version 23): its capital plan, loan terms and exit, on what is saved; the asset model carries the same list and loan.
     if (uwd.length) {
