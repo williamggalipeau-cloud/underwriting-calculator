@@ -116,7 +116,7 @@ export default function AssetMedia({ dealId, inputs, canEdit, workspaceId, onApp
         right={canUpload && (
           <>
             <input ref={photoRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="sr-only" aria-label="Upload photos" onChange={(e) => { addFiles(e.target.files ?? []); e.target.value = ""; }} />
-            <button type="button" disabled={busy} className={`${btn} border-blue-600 bg-blue-600 text-white`} onClick={() => photoRef.current?.click()}>{busy ? "Uploading…" : "Add photos"}</button>
+            <button type="button" disabled={busy} className={`upload-btn ${btn} border-blue-600 bg-blue-600 text-white`} onClick={() => photoRef.current?.click()}>{busy ? "Uploading…" : "Upload photos"}</button>
           </>
         )}
       >
@@ -309,7 +309,7 @@ function FloorPlan({ name, units, media, planUrl, canEdit, canUpload, busy, onUp
       right={canUpload && (
         <>
           <input ref={planRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" aria-label="Upload floor plan" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadPlan(f); e.target.value = ""; }} />
-          <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => planRef.current?.click()}>{hasPlan ? "Replace plan" : "Upload plan"}</button>
+          <button type="button" disabled={busy} className={`upload-btn ${btn} border-gray-300 bg-white text-gray-700`} onClick={() => planRef.current?.click()}>{hasPlan ? "Replace plan" : "Upload plan"}</button>
         </>
       )}
     >

@@ -134,7 +134,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                 <option value="costar">CoStar export</option>
                 <option value="internal">Internal spreadsheet</option>
               </select>
-              <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border-blue-200 bg-blue-50 text-blue-700`}>Upload</button>
+              <button type="button" onClick={() => fileRef.current?.click()} className={`upload-btn ${btn} border-blue-200 bg-blue-50 text-blue-700`}>Upload pipeline</button>
               <input ref={fileRef} type="file" accept=".csv,.xlsx" className="hidden" data-testid="pipeline-file" onChange={(e) => { const x = e.target.files?.[0]; if (x) upload(x); e.target.value = ""; }} />
               <button type="button" onClick={() => downloadBlob(writeXlsx(templateRows(), { sheetName: "Pipeline", title: "Baywise · pipeline template" }), "pipeline-template.xlsx")} className={`${btn} border-gray-300 bg-white text-gray-700`}>Template</button>
               <button type="button" onClick={() => setAdding((a) => !a)} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Add deal</button>

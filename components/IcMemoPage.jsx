@@ -281,7 +281,7 @@ export default function IcMemoPage({ target, pipeline = [], deals = [], funds = 
               <button type="button" className={btn} onClick={exportWord} data-testid="memo-word">Word</button>
               {canEdit && memo.status !== "issued" && <button type="button" className={primary} onClick={issue} data-testid="memo-issue">Issue this memo</button>}
               {canEdit && memo.status !== "issued" && <button type="button" className="text-xs text-red-700 hover:underline" onClick={() => { save((h) => removeMemo(h, memo.id)); setOpenId(null); }} data-testid="memo-delete">Delete draft</button>}
-              {canEdit && mediaDeal && memo.status !== "issued" && <label className={`${btn} cursor-pointer`}>{busy === "photos" ? "Adding…" : "Add pictures"}<input type="file" accept="image/*" multiple className="sr-only" aria-label="Add pictures" onChange={(e) => { addPictures([...e.target.files]); e.target.value = ""; }} /></label>}
+              {canEdit && mediaDeal && memo.status !== "issued" && <label className={`upload-btn ${btn} cursor-pointer`}>{busy === "photos" ? "Adding…" : "Upload pictures"}<input type="file" accept="image/*" multiple className="sr-only" aria-label="Add pictures" onChange={(e) => { addPictures([...e.target.files]); e.target.value = ""; }} /></label>}
             </div>
             {note && <p className="mt-2 rounded bg-primary-soft px-2 py-1.5 text-xs text-blue-900" data-testid="memo-note">{note}</p>}
           </>

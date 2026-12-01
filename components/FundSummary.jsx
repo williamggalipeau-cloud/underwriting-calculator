@@ -55,7 +55,7 @@ function LegalDocs({ workspaceId, fundName, canEdit, email }) {
       {canEdit && (
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label="Document type" value={cat} onChange={(e) => setCat(e.target.value)} className="rounded border border-gray-300 px-1.5 py-1">{DOC_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
-          <button type="button" onClick={() => ref.current?.click()} className={`${btn} border-blue-200 bg-blue-50 text-blue-700`}>Upload PDF</button>
+          <button type="button" onClick={() => ref.current?.click()} className={`upload-btn ${btn} border-blue-200 bg-blue-50 text-blue-700`}>Upload document</button>
           <input ref={ref} type="file" accept="application/pdf" className="hidden" data-testid="legal-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { await createDealDoc(workspaceId, { fundName, docType: "other", title: `${cat}: ${f.name}`, files: [f] }, email); setMsg(`Uploaded ${f.name}.`); load(); } catch (err) { setMsg(err.message); } }} />
         </div>
       )}

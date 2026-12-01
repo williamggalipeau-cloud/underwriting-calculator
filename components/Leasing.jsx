@@ -209,7 +209,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
             {canEdit && (
               <div className="flex items-center gap-2 text-xs">
                 <button type="button" onClick={() => edit((l) => ({ ...l, comps: [...l.comps, makeRentComp()] }))} className={`${btn} border-gray-300 bg-white`}>Add comp</button>
-                <label className={`${btn} cursor-pointer border-gray-300 bg-white`}>Upload CoStar / spreadsheet<input type="file" accept=".xlsx,.xls,.csv" className="hidden" data-testid="rent-comp-file" onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ""; if (fl) upload(fl); }} /></label>
+                <label className={`upload-btn ${btn} cursor-pointer border-gray-300 bg-white`}>Upload rent comps<input type="file" accept=".xlsx,.xls,.csv" className="hidden" data-testid="rent-comp-file" onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ""; if (fl) upload(fl); }} /></label>
               </div>
             )}
           </div>

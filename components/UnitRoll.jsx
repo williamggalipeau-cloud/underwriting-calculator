@@ -469,9 +469,9 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
               <button
                 type="button"
                 onClick={() => { setCsvError(null); fileInput.current?.click(); }}
-                className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                className="upload-btn px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                Import CSV / Excel
+                Upload rent roll
               </button>
               <button type="button" onClick={downloadRentRoll} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                 Download template
@@ -482,9 +482,9 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
               <button
                 type="button"
                 onClick={() => { setCsvError(null); fileInput.current?.click(); }}
-                className="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                className="upload-btn px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                Import CSV / Excel
+                Upload rent roll
               </button>
               <button type="button" onClick={downloadRentRoll} className="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                 Download Excel

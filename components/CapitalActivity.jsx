@@ -83,8 +83,8 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
               e.target.value = "";
             }}
           />
-          <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-50">
-            Import…
+          <button type="button" onClick={() => fileRef.current?.click()} className="upload-btn rounded-lg border border-gray-300 bg-white px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-50">
+            Upload capital activity
           </button>
           <button
             type="button"

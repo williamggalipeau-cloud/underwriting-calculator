@@ -108,9 +108,9 @@ export function DelinquencyUpload({ deals, delinq, canEdit, email = "", onChange
         {canEdit && (
           <>
             <input ref={fileRef} type="file" accept=".csv,.xlsx" className="sr-only" aria-label="Upload aged receivables" onChange={(e) => { if (e.target.files?.[0]) upload(e.target.files[0]); e.target.value = ""; }} />
-            <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Upload aged receivables</button>
+            <button type="button" onClick={() => fileRef.current?.click()} className={`upload-btn ${btn} border-blue-600 bg-blue-600 text-white`}>Upload aged receivables</button>
             <input ref={ledgerRef} type="file" accept=".csv,.xlsx" className="sr-only" aria-label="Upload tenant ledger" onChange={(e) => { if (e.target.files?.[0]) uploadLedger(e.target.files[0]); e.target.value = ""; }} />
-            <button type="button" onClick={() => ledgerRef.current?.click()} className={`${btn} border-gray-300 bg-white text-gray-700`}>Upload tenant ledger</button>
+            <button type="button" onClick={() => ledgerRef.current?.click()} className={`upload-btn ${btn} border-gray-300 bg-white text-gray-700`}>Upload tenant ledger</button>
           </>
         )}
       </div>

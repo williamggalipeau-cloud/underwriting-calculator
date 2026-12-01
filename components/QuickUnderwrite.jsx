@@ -119,8 +119,8 @@ function PensfordImport({ onImport, onClose }) {
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <label className="inline-flex items-center gap-2 font-medium text-blue-700 border border-blue-200 bg-white rounded-lg px-3 py-1.5 cursor-pointer hover:border-blue-300">
-          Choose Excel or CSV file
+        <label className="upload-btn inline-flex items-center gap-2 font-medium text-blue-700 border border-blue-200 bg-white rounded-lg px-3 py-1.5 cursor-pointer hover:border-blue-300">
+          Upload forward curve
           <input
             type="file"
             accept=".xlsx,.csv,.txt"

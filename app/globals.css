@@ -148,3 +148,11 @@ main h3:not([data-own-heading]) { font-size: 1rem; line-height: 1.5rem; font-wei
    button read as broken). */
 main button:disabled, main label[aria-disabled="true"] { background-color: #F2F4F7 !important; color: #667085 !important; border-color: #E4E7EC !important; opacity: 1 !important; cursor: not-allowed; }
 main h4:not([data-own-heading]) { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; color: #101828; }
+
+/* 1.2.26, design step 1 (second half): ONE upload button. Any control that opens the file chooser carries the class
+   upload-btn: a dashed blue outline on a blue tint, an up arrow, and the words "Upload" and what is uploaded
+   (docs/mockups/template_E-pieces.png). Written outside Tailwind's layers so it wins over the look a screen gave it. */
+.upload-btn { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; padding: 0 0.75rem; border: 1.5px dashed #1D4ED8; border-radius: 0.5rem; background-color: #EEF4FF; color: #1D4ED8; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.upload-btn::before { content: "\2B06"; font-size: 0.8em; }
+.upload-btn:hover { background-color: #DCE8FF; }
+.upload-btn.upload-sm { min-height: 2rem; padding: 0 0.5rem; font-size: 0.8125rem; }

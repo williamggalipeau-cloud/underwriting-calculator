@@ -95,7 +95,7 @@ function FactDocuments({ inputs, onChange, docCtx }) {
       {canEdit && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select aria-label="Document type" value={kind} onChange={(e) => setKind(e.target.value)} className="rounded border border-gray-200 bg-white px-1.5 py-1">{FACT_DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-          <button type="button" onClick={() => ref.current?.click()} className="rounded-lg border border-gray-300 bg-white px-3 py-1 font-medium" data-testid="fact-doc-upload">Upload PDF</button>
+          <button type="button" onClick={() => ref.current?.click()} className="upload-btn rounded-lg border border-gray-300 bg-white px-3 py-1 font-medium" data-testid="fact-doc-upload">Upload report</button>
           <input ref={ref} type="file" accept="application/pdf" className="hidden" data-testid="fact-doc-file" onChange={onFile} />
         </div>
       )}
@@ -137,7 +137,7 @@ export default function AssetFacts({ inputs, onChange, SectionHeader, docCtx = n
         <SectionHeader title="Building" subtitle="Industrial characteristics. Type them in or import a file; dashed boxes are calculated." />
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
           <button type="button" onClick={template} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50" data-testid="facts-template">Export Excel</button>
-          <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50" data-testid="facts-import">Import a file</button>
+          <button type="button" onClick={() => fileRef.current?.click()} className="upload-btn rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50" data-testid="facts-import">Upload asset facts</button>
           <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" data-testid="facts-file" onChange={onFile} />
           <span className="text-gray-500">One row per asset; the first column is the asset&apos;s name ({FACT_COLUMNS.length - 1} columns). Blank cells change nothing.</span>
         </div>

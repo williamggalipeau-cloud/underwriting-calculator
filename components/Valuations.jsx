@@ -237,7 +237,7 @@ function ImportPanel({ deals, valuation, onImport, onClose }) {
       </p>
       <div className="flex flex-wrap gap-2">
         <input ref={fileRef} type="file" accept=".xlsx,.csv,.txt" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); e.target.value = ""; }} />
-        <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">Choose file…</button>
+        <button type="button" onClick={() => fileRef.current?.click()} className="upload-btn rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">Upload valuations</button>
         <button type="button" onClick={async () => downloadBlob(await marksTemplateXlsx(valuation), "valuation-marks-template.xlsx")} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
           Download template (your assets & quarters)
         </button>

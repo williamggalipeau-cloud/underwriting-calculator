@@ -656,8 +656,8 @@ function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, emai
 
       <div className="mt-2 flex flex-wrap gap-2">
         {canEdit && adding.length === 0 && (
-          <label className={`${btn} cursor-pointer border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>
-            + Add documents
+          <label className={`upload-btn ${btn} cursor-pointer border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>
+            Upload documents
             <input type="file" accept="application/pdf,.pdf" multiple className="sr-only" onChange={(e) => { setAdding([...(e.target.files ?? [])].map((file) => ({ file, kind: "amendment" }))); e.target.value = ""; }} />
           </label>
         )}

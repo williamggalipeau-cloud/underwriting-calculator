@@ -308,7 +308,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
           </>}
           {canEdit && <>
             <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="sr-only" aria-label="Import actuals" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) importActuals(f); }} />
-            <button type="button" className={`${btn} border-blue-600 bg-blue-600 text-white`} onClick={() => fileRef.current?.click()}>Import actuals</button>
+            <button type="button" className={`upload-btn ${btn} border-blue-600 bg-blue-600 text-white`} onClick={() => fileRef.current?.click()}>Upload actuals</button>
           </>}
         </div>
       }>

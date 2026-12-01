@@ -95,7 +95,7 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
                         {x.doc.abstract?.doc_type === "snda" && <button type="button" onClick={() => setOpen(open === x.id ? null : x.id)} className="rounded border border-gray-300 px-1 text-xs" data-testid="snda-terms">{open === x.id ? "Hide terms" : "Terms"}</button>}
                       </span>
                     ))}
-                    {canEdit && workspaceId && <button type="button" onClick={() => { setTarget(r); fileRef.current?.click(); }} className="text-xs text-blue-700 hover:underline" data-testid="snda-upload">Upload PDF</button>}
+                    {canEdit && workspaceId && <button type="button" onClick={() => { setTarget(r); fileRef.current?.click(); }} className="upload-btn upload-sm text-xs text-blue-700 hover:underline" data-testid="snda-upload">Upload SNDA</button>}
                     {d.filter((x) => x.id === open).map((x) => {
                       const terms = sndaDocRows(x.doc.abstract, inputs, { todayISO });
                       return (

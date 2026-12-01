@@ -163,7 +163,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
           </select>
           {canEdit && (
             <>
-              <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border-blue-200 bg-blue-50 text-blue-700`}>Upload Yardi cash</button>
+              <button type="button" onClick={() => fileRef.current?.click()} className={`upload-btn ${btn} border-blue-200 bg-blue-50 text-blue-700`}>Upload Yardi cash</button>
               <input ref={fileRef} type="file" accept=".csv,.xlsx" className="hidden" data-testid="yardi-cash-file" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ""; }} />
             </>
           )}
