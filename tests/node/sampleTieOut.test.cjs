@@ -310,7 +310,9 @@ for (const l of leaseIndex) {
   // A fund saved before 1.1.13 (no document terms) comes out as the fund the app builds.
   const RX = j(R + "/lib/sampleResearch.js");
   const SL = j(R + "/lib/sampleLoans.js"); // 1.2.5: and the recourse terms of the loans with no loan agreement, as the load adds them (after the document terms)
-  const upgraded = bare.deals.map((d) => ({ ...d, inputs: RX.withSampleResearchExtra(T.withSampleSaleComps(SL.withSampleRecourse(T.withSampleSale(T.applySampleDocTerms(d.inputs, d.id, { keepExisting: true }), d.id), d.id)), d.id, { valuations: fund.valuations }) }));
+  const SVM = j(R + "/lib/sampleValueMethod.js"); // 1.2.11: and the valuation method, which the load adds last (version 28)
+  const before28 = (inp) => { const x = { ...inp }; delete x.valueMethod; return x; };
+  const upgraded = bare.deals.map((d) => SVM.withSampleValueMethod({ ...d, inputs: RX.withSampleResearchExtra(T.withSampleSaleComps(SL.withSampleRecourse(T.withSampleSale(T.applySampleDocTerms(before28(d.inputs), d.id, { keepExisting: true }), d.id), d.id)), d.id, { valuations: fund.valuations }) }));
   const byId = (xs) => [...(xs ?? [])].sort((a, b) => (a.id < b.id ? -1 : 1)); // the order research items were added in does not matter
   const strip = (inp) => JSON.stringify({ ...inp, research: byId(inp.research), propertyManager: undefined, propertyManagementFirm: undefined }).replace(/mtm-[a-z0-9]+-/g, "mtm-"); // unit ids are made afresh on every build
   ok(upgraded.every((d, i) => strip(d.inputs) === strip(fund.deals[i].inputs)), "a fund saved before 1.1.13 gets exactly the document terms, lease terms and sales the app's own fund holds");

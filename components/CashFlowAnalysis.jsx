@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { calcIRR } from "@/lib/calculations";
+import { buildCashFlowStatement } from "@/lib/cashFlowStatement";
 
 // Chart colors (validated pair: inflow blue / outflow red on the light surface).
 const C = {
@@ -28,95 +28,7 @@ function usdM(n) {
 const pct = (n, d = 1) => (isFinite(n) ? `${n.toFixed(d)}%` : "—");
 const mult = (n) => (isFinite(n) ? `${n.toFixed(2)}x` : "—");
 
-// Builds the deal's cash flow statement from the underwriting result.
-export function buildCashFlowStatement(inputs, results) {
-  const { annualCashFlows: cfs, debt, returns, closingCosts, irrFlows } = results;
-  const hold = cfs.length;
-  const capex = inputs.capexBudget ?? 0;
-  const financingClosing = (closingCosts.loanOrigination ?? 0) + (closingCosts.titleInsuranceLender ?? 0);
-
-  const uses = [
-    { label: "Purchase price", value: inputs.purchasePrice },
-    { label: "Closing costs", value: closingCosts.total },
-    { label: "Rate cap premium", value: debt.capPremium ?? 0 },
-    { label: "Capex budget", value: capex },
-  ].filter((u) => u.value > 0);
-  const sources = [
-    { label: inputs.capexLenderFunded && capex > 0 ? "Loan (incl. capex)" : "Loan", value: debt.loanAmount },
-    { label: "Equity", value: debt.equityRequired },
-  ];
-
-  const finalBalance = cfs[hold - 1].loanBalance;
-  const rows = cfs.map((cf, i) => {
-    const last = i === hold - 1;
-    const tiNet = (cf.tiAndLeasing ?? 0) - (cf.tiDrawApproved ?? 0);
-    const sale = last ? returns.exitValue : 0;
-    const saleCosts = last ? returns.sellingCosts : 0;
-    const payoff = last ? finalBalance : 0;
-    return {
-      year: cf.year,
-      noi: cf.noi,
-      tiLC: cf.tiAndLeasing ?? 0,
-      tiNet,
-      reserve: cf.reserveBelowNOI ?? 0, // 1.2.4: the Detailed Underwriter's capital reserve
-      unleveredOp: cf.noi - (cf.tiAndLeasing ?? 0) - (cf.reserveBelowNOI ?? 0) - (cf.constructionMgmtFee ?? 0),
-      debtService: cf.debtService,
-      extensionFee: cf.extensionFee ?? 0,
-      capReplacement: cf.capReplacement ?? 0,
-      amFees: cf.belowLineAMFees ?? 0,
-      cmFee: cf.constructionMgmtFee ?? 0,
-      pmFee: cf.managementFee ?? 0,
-      operatingCF: cf.pretaxCashFlow,
-      sale,
-      saleCosts,
-      payoff,
-      netCF: cf.pretaxCashFlow + (last ? returns.equityReversion : 0),
-      dscr: cf.debtService > 0 ? cf.noi / cf.debtService : Infinity,
-      debtYield: cf.loanBalance > 0 ? (cf.noi / cf.loanBalance) * 100 : Infinity,
-      rate: cf.interestRate,
-      coc: (cf.pretaxCashFlow / debt.equityRequired) * 100,
-    };
-  });
-
-  // Unlevered: all-cash purchase, excluding loan-only costs (cap, origination, lender title).
-  const unleveredInvest = inputs.purchasePrice + closingCosts.total - financingClosing + capex;
-  const unleveredFlows = [
-    -unleveredInvest,
-    ...rows.map((r, i) => r.unleveredOp + (i === hold - 1 ? returns.exitValue - returns.sellingCosts : 0)),
-  ];
-  const leveredFlows = irrFlows;
-
-  let cum = 0;
-  const cumulative = leveredFlows.map((f) => (cum += f));
-  const peakEquity = -Math.min(...cumulative);
-  const paybackIdx = cumulative.findIndex((c, i) => i > 0 && c >= 0);
-
-  const sum = (a) => a.reduce((s, v) => s + v, 0);
-  return {
-    hold,
-    sources,
-    uses,
-    rows,
-    leveredFlows,
-    unleveredFlows,
-    cumulative,
-    unlevered: {
-      invested: unleveredInvest,
-      profit: sum(unleveredFlows),
-      irr: calcIRR(unleveredFlows) * 100,
-      multiple: sum(unleveredFlows.slice(1)) / unleveredInvest,
-    },
-    levered: {
-      invested: debt.equityRequired,
-      profit: sum(leveredFlows),
-      irr: returns.irr,
-      multiple: returns.equityMultiple,
-    },
-    peakEquity,
-    paybackYear: paybackIdx > 0 ? paybackIdx : null,
-    avgCoC: (sum(rows.map((r) => r.operatingCF)) / hold / debt.equityRequired) * 100,
-  };
-}
+export { buildCashFlowStatement }; // 1.2.11: it lives in lib/cashFlowStatement.js
 
 // ── Chart: annual equity cash flow (bars) + cumulative (line), one $ axis ──
 function CashFlowChart({ flows, cumulative }) {

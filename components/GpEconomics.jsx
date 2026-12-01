@@ -100,7 +100,8 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
           <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export PDF</button>
         </div>
       </div>
-      <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Internal: not for distribution. {isGp ? "No fee income here unless a fee is paid to the GP; the operator's fees are on Operator Economics." : "Fee revenue only: each fee, then the total. The promote is on Total Economics."}</p>
+      {/* 1.2.11 (user, 12/1): the "Internal: not for distribution" note is gone. Every screen and report is for the firm's own use. */}
+      <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600" data-testid="econ-note">{isGp ? "No fee income here unless a fee is paid to the GP; the operator's fees are on Operator Economics." : "Fee revenue only: each fee, then the total. The promote is on Total Economics."}</p>
 
       <div className={`flex flex-wrap items-center justify-between gap-2 ${isGp ? "" : "order-last"}`}>
         <h3 className="text-sm font-bold text-gray-900" data-testid="gp-totals-label">Consolidated <span className="font-normal text-gray-500">· portfolios where this firm is {isGp ? "a GP" : "the operator"} ({firm.count}{firm.count !== perFund.length ? ` of ${perFund.length}` : ""})</span></h3>

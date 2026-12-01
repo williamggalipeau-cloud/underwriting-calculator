@@ -123,6 +123,8 @@ const DATA = [
   ["leasing", "leasing prospects", any((a) => n(a.leasing?.prospects ?? a.leasingProspects) > 0)],
   // An asset is held at cost for its first six months, so only older ones are marked.
   ["valuations", "marks on assets held over six months", deals.filter((d) => d.inputs.acquisitionDate <= "2026-03-31").every((d) => n(f.valuations?.[d.id]) > 0)],
+  // 1.2.11: Value by method: each of the three methods besides the starting one is chosen on a sample asset (the starting one on the rest).
+  ["valuations", "a valuation method on the sample assets, one of each", ["term", "initial", "hardcore"].every((m) => deals.some((d) => d.inputs.valueMethod?.method === m)) && deals.some((d) => !d.inputs.valueMethod)],
   ["debt", "loans", any((a) => Number(a.ltvPct) > 0)],
   // 1.2.5: recourse and guarantees on every sample loan (two from their loan agreement, the rest by hand), one partial recourse, one crossed pair.
   ["debt", "recourse and guarantees", (() => { const LR = j(R + "/lib/loanRecourse.js"); return deals.every((d) => LR.recourseOf(d).entered) && deals.some((d) => LR.fieldSource(d.inputs.loanTerms, "recourse") === "document") && deals.some((d) => LR.fieldSource(d.inputs.loanTerms, "recourse") === "hand") && deals.some((d) => d.inputs.loanTerms.recourse === "partial"); })()],

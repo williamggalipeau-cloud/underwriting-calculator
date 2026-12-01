@@ -22,6 +22,8 @@ import {
   valueTrend,
 } from "@/lib/valuations";
 import { todayLocalISO } from "@/lib/today";
+import ValueByMethod from "@/components/ValueByMethod";
+import { METHOD_MARK_KEYS, basisWords, methodLabel, workedTable, workedXlsx } from "@/lib/valuationMethods";
 
 const fmt = (n, d = 0) =>
   n == null || !isFinite(n) ? "—" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -33,6 +35,7 @@ const fmtDate = (iso) => {
   const [y, m, d] = iso.split("-");
   return `${Number(m)}/${Number(d)}/${y}`;
 };
+const quartersOf = (val) => val?.quarters ?? [];
 const irrText = (irr, years) => (years < MIN_IRR_YEARS ? "n/m" : fmtPct(irr));
 const signed = (n, f) => (n == null || !isFinite(n) ? "—" : n > 0 ? `+${f(n)}` : f(n));
 const tone = (n) => (n > 0 ? "text-emerald-700" : n < 0 ? "text-red-600" : "text-gray-500");
@@ -110,7 +113,9 @@ function BasisBadge({ row }) {
   if (row.overdue) return <span className="rounded border border-red-200 bg-red-50 px-1.5 py-0.5 text-xs font-medium text-red-700">Appraisal overdue</span>;
   if (row.appraisalPending) return <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700">Appraisal due</span>;
   const b = BASIS[row.heldAtCost ? "held" : row.basis];
-  return <span className={`rounded border px-1.5 py-0.5 text-xs font-medium ${b.cls}`}>{b.label}</span>;
+  // 1.2.11: an internal value that came from a worked value says which method.
+  const by = row.basis === "internal" && !row.heldAtCost && row.mark?.method ? methodLabel(row.mark.method) : "";
+  return <span className={`rounded border px-1.5 py-0.5 text-xs font-medium ${b.cls}`} title={by ? `Worked value: ${by}` : undefined}>{b.label}{by ? `: ${by.toLowerCase()}` : ""}</span>;
 }
 
 function MarkEditor({ asset, marks, onChange, onOpenDoc }) {
@@ -149,7 +154,7 @@ function MarkEditor({ asset, marks, onChange, onOpenDoc }) {
                     placeholder={fmt(r.value)}
                     disabled={r.heldAtCost && !(m.value > 0)}
                     title={r.heldAtCost ? (r.markIgnored ? "Not used: the asset is held at cost for its first 6 months. Clear it or keep it for reference." : "Held at cost for the first 6 months after acquisition") : ""}
-                    onChange={(e) => set(r.quarterEnd, { value: numIn(e.target.value), source: m.source ?? (r.appraisalQuarter ? "appraisal" : "internal") })}
+                    onChange={(e) => set(r.quarterEnd, { value: numIn(e.target.value), source: m.source ?? (r.appraisalQuarter ? "appraisal" : "internal"), ...(m.method ? Object.fromEntries(METHOD_MARK_KEYS.map((k) => [k, undefined])) : {}) })}
                     className={`w-32 rounded border px-1.5 py-0.5 text-right disabled:bg-gray-50 ${r.markIgnored ? "border-amber-300 text-gray-500 line-through" : "border-gray-300"}`}
                     aria-label={`Fair value ${quarterLabel(r.quarterEnd)}`}
                   />
@@ -190,7 +195,7 @@ function MarkEditor({ asset, marks, onChange, onOpenDoc }) {
         </tbody>
       </table>
       <p className="mt-1.5 text-xs text-gray-500">
-        Quarters ending within 6 months of acquisition are held at cost (purchase price + capex budget, plus capex added), whatever the quarter; no appraisal is due for them. After that, leave Fair value blank to use the roll-forward (last mark plus capex since). An entered Q1/Q3 value overrides the roll-forward.
+        Quarters ending within 6 months of acquisition are held at cost (purchase price + capex budget, plus capex added), whatever the quarter; no appraisal is due for them. After that, leave Fair value blank to use the roll-forward (last mark plus capex since). An entered Q1/Q3 value overrides the roll-forward; so does a worked value you chose to use (Value by method, below the asset list), which shows its method under Basis used.
       </p>
     </div>
   );
@@ -241,7 +246,7 @@ function ImportPanel({ deals, valuation, onImport, onClose }) {
   );
 }
 
-export default function Valuations({ deals, funds = {}, marks = {}, onMarksChange, curve, onOpenDoc, onOpenFundReturn, market = null }) {
+export default function Valuations({ deals, funds = {}, marks = {}, onMarksChange, curve, onOpenDoc, onOpenFundReturn, market = null, onDealInputs = null, email = "" }) {
   const fundNames = useMemo(() => [...new Set(deals.map((d) => d.inputs.fundName?.trim()).filter(Boolean))], [deals]);
   const [fundPick, setFundPick] = useState(null);
   const fundName = fundNames.includes(fundPick) ? fundPick : fundNames[0];
@@ -255,6 +260,11 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
   const [asOfPick, setAsOfPick] = useState(null);
   const [open, setOpen] = useState(null);
   const [showImport, setShowImport] = useState(false);
+  const [methodPick, setMethodPick] = useState(null); // 1.2.11: the asset shown in Value by method
+  // 1.2.11: each asset's worked value on the quarter shown, by its own method (read only; lib/valuationMethods.js).
+  const workedAt = quartersOf(val).some((q) => q.quarterEnd === asOfPick) ? asOfPick : quartersOf(val).at(-1)?.quarterEnd;
+  const workedRows = useMemo(() => (val && workedAt ? workedTable(fundDeals, val, workedAt) : []), [val, fundDeals, workedAt]);
+  const worked = useMemo(() => new Map(workedRows.map((t) => [t.id, t.worked.chosen])), [workedRows]);
 
   if (!fundName) {
     return (
@@ -317,7 +327,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
               const { valueTrendPdf } = await import("@/lib/valuationPdf");
               const trend = valueTrend(val, asOf, 4);
               const impact = valuationImpact(fundDeals, marks, terms, { todayISO, curve }, val, trend.quarters);
-              const blob = await valueTrendPdf(val, trend, { fundName, fundType: fundType(funds[fundName]?.type), todayISO, impact });
+              const blob = await valueTrendPdf(val, trend, { fundName, fundType: fundType(funds[fundName]?.type), todayISO, impact, worked: workedTable(fundDeals, val, asOf).map((t) => ({ ...t, basisWords: basisWords(t) })) });
               downloadBlob(blob, `${safeFileName(fundName)}-valuation-changes-${asOf}.pdf`);
             }}
             className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40"
@@ -392,7 +402,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
             <table className="w-full text-xs tabular-nums">
               <thead className="bg-gray-50 text-gray-500">
                 <tr>
-                  {["Asset", "Fair value", "Basis", "Last appraisal", "Value / SF", "Implied cap", "Unrealized vs cost", "Loan", "Equity NAV", "Interim IRR", "TVPI", "DPI", ""].map((h, i) => (
+                  {["Asset", "Fair value", "Basis", "Worked value", "Last appraisal", "Value / SF", "Implied cap", "Unrealized vs cost", "Loan", "Equity NAV", "Interim IRR", "TVPI", "DPI", ""].map((h, i) => (
                     <th key={i} className={`px-2.5 py-2 font-medium whitespace-nowrap ${i === 0 ? "text-left" : "text-right"}`}>{h}</th>
                   ))}
                 </tr>
@@ -410,6 +420,13 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                         </td>
                         <td className="px-2.5 py-2 text-right font-semibold text-gray-900">{fmtM(r.value)}</td>
                         <td className="px-2.5 py-2 text-right whitespace-nowrap"><BasisBadge row={r} /></td>
+                        <td className="px-2.5 py-2 text-right whitespace-nowrap" data-testid="worked-cell">
+                          {(() => {
+                            const m = worked.get(a.id);
+                            if (!m?.available) return <span className="text-gray-400">—</span>;
+                            return <button type="button" onClick={() => { setMethodPick(a.id); document.querySelector('[data-testid="value-by-method"]')?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="text-right hover:underline" title="Open Value by method for this asset"><span className="block font-medium text-gray-900">{fmtM(m.value)}</span><span className="block text-xs text-gray-500">{m.label}</span></button>;
+                          })()}
+                        </td>
                         <td className="px-2.5 py-2 text-right text-gray-600">
                           {r.lastAppraisal ? `${fmtM(r.lastAppraisal.value)} · ${quarterLabel(r.lastAppraisal.quarterEnd)}` : "—"}
                         </td>
@@ -442,7 +459,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                       </tr>
                       {isOpen && (
                         <tr className="bg-blue-50/20">
-                          <td colSpan={13} className="px-3 py-3">
+                          <td colSpan={14} className="px-3 py-3">
                             <MarkEditor asset={a} marks={marks[a.id] ?? {}} onChange={(m) => setAssetMarks(a.id, m)} onOpenDoc={onOpenDoc} />
                           </td>
                         </tr>
@@ -453,6 +470,10 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
               </tbody>
             </table>
           </div>
+
+          {/* 1.2.11 (user, 12/1): a value worked out by a chosen method, beside the value carried. */}
+          <ValueByMethod deals={fundDeals} assets={heldAssets} asOf={asOf} marks={marks} onAssetMarks={setAssetMarks} onDealInputs={onDealInputs} pick={methodPick ?? open} onPick={setMethodPick} email={email}
+            onExport={async (id) => downloadBlob(await workedXlsx(workedRows, { working: id }), `${safeFileName(fundName)}-value-by-method-${asOf}.xlsx`)} />
 
           {/* Market check (1.1, user 11/25): each asset's latest mark and model assumptions vs. its submarket. */}
           {(() => {
