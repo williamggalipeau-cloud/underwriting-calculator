@@ -49,6 +49,7 @@ import { ACTIVE_SALE_STAGES, makeSale } from "@/lib/dispositions";
 import { guardDeals, guardValuations, lockInfo, lockedAssetIds, setLockedAssets, unlockAsset, relockAsset } from "@/lib/soldLock";
 import { returnError, withoutReturn } from "@/lib/signIn";
 import ChatPanel, { ChatBox } from "@/components/ChatPanel";
+import Treasury from "@/components/Treasury";
 import ChatSetup from "@/components/ChatSetup";
 import { chatGate } from "@/lib/chatClient";
 import { roleWord } from "@/lib/roles";
@@ -2431,6 +2432,8 @@ export default function Home() {
         </div>
       </header>
 
+      {/* Chat (1.2.10). 1.2.23 (user, 12/1: "I want chat first."; "every tab"): the box is the first thing under the bar, above the portfolio picker, on every tab. Only people on the firm's Chat list see it. */}
+      {chatShown && <ChatBox onOpen={() => setChatOpen(true)} />}
       {/* The one portfolio picker, with the firm's data status beside it. */}
       <div className="border-b border-gray-200 bg-white" data-testid="picker-row">
         <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
@@ -2481,8 +2484,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* Chat (1.2.10). The box has been under the bar and the picker, on every tab, since 1.2.2; now it opens Chat. Only people on the firm's Chat list see it. */}
-      {chatShown && <ChatBox onOpen={() => setChatOpen(true)} />}
       {chatShown && (
         <ChatPanel
           key={`${dbLink.id}:${session?.user?.id ?? ""}`}
@@ -3072,6 +3073,7 @@ export default function Home() {
               <GpPartners deals={fundDeals} funds={viewFunds} curve={effectiveCurve(baseCurve, anchorToLive, live)} gp={gpPartners} canEdit={!locked} workspaceId={dbLink?.id ?? null} email={session?.user?.email ?? null} scopeName={scope ? scopeLabel(scope, funds) : ""}
                 onAddPartner={handleAddGpPartner} onSaveAgreement={handleSaveGpAgreement} onRemoveAgreement={handleRemoveGpAgreement} />
             )}
+            {activeTab === "treasury" && <Treasury />}
             {activeTab === "firmecon" && (
               <FirmEconomics deals={fundDeals} funds={viewFunds} curve={effectiveCurve(baseCurve, anchorToLive, live)} scopeName={scope ? scopeLabel(scope, funds) : ""} />
             )}

@@ -176,6 +176,8 @@ const DATA = [
   ["market", "public history for stress testing, with a measured interest rate figure (1.2.13)", (() => { const PH = j(R + "/lib/publicHistory.js"); return PH.publicSeries(f.market).length >= 2 && PH.nationalFigure(f.market, "rateDelta")?.sd > 0 && PH.historySummary(f.market).own.length > 0; })()],
   // 1.2.14: Upload from a data service on Market Data: a made-up service matched to the sample submarkets, brought in by the upload's own function.
   ["market", "a data service matched to the sample submarkets, with its series (1.2.14)", (() => { const DS = j(R + "/lib/dataService.js"); const x = DS.serviceSummary(f.market); return x.files.length >= 1 && x.markets.length === 9 && x.series.length >= 4; })()],
+  // 1.2.23: Treasury is a placeholder page with no figures until it is scoped (user, 12/1).
+  ["treasury", "treasury figures", false],
   ["documents", "library documents", manifest.deals.length > 0],
   ["reports", "issued reports", n(terms.reports?.issued) > 0],
   ["reports", "saved custom reports (1.2.9)", n(terms.reports?.custom) >= 2],
@@ -183,7 +185,7 @@ const DATA = [
   ["documents", "reports listed in the Library (1.2.9)", j(R + "/lib/reportFiles.js").reportFiles({ [SAMPLE_FUND_NAME]: terms }).length >= 2],
 ];
 // Still missing, with the patch that adds it.
-const PENDING_DATA = {};
+const PENDING_DATA = { "treasury / treasury figures": "the release that scopes Treasury (user, 12/1: a placeholder until then)" };
 for (const t of TABS) check(DATA.some(([tab]) => tab === t.id), `tab "${t.label}" (${t.id}) has no sample data set listed in this test`);
 for (const [tab, name, has] of DATA) {
   const key = `${tab} / ${name}`, pending = PENDING_DATA[key];

@@ -100,13 +100,14 @@ check(read("components/Pipeline.jsx").includes("PURCHASE_DATE_FIELDS") && /estop
 
 // ── The menu ──
 const acq = TAB_GROUPS.find((g) => g.label === "Acquisitions").tabs.map((t) => t.label);
-check(acq[0] === "Pipeline" && acq.at(-1) === "Closing Calendar" && TABS.length === 44, "Closing Calendar is the last tab of Acquisitions (1.2.5; it was right after Pipeline) (42 tabs)");
+check(acq[0] === "Pipeline" && acq.at(-1) === "Closing Calendar" && TABS.length === 45, "Closing Calendar is the last tab of Acquisitions (1.2.5; it was right after Pipeline) (42 tabs)");
 // 1.2.6 (user, 11/30): "yes, show in both places": the same calendar is also the last tab of Dispositions.
 const disp = TAB_GROUPS.find((g) => g.label === "Dispositions").tabs;
 check(disp.at(-1).label === "Closing Calendar" && disp.at(-1).id === "dispcalendar" && TABS.filter((t) => t.label === "Closing Calendar").length === 2, "Closing Calendar is also the last tab of Dispositions (1.2.6)");
 check(/activeTab === "calendar" \|\| activeTab === "dispcalendar"/.test(read("app/page.jsx")) && /activeTab === "dispcalendar" \? "sale" : "purchase"/.test(read("app/page.jsx")) && read("components/ClosingCalendar.jsx").includes('data-testid="cal-kind"'), "one calendar on both tabs: it opens on purchases in Acquisitions and on sales in Dispositions, with All, Purchases and Sales to choose");
 const fin = TAB_GROUPS.find((g) => g.label === "Finance").tabs;
-check(fin.map((t) => t.label).join(" · ") === "GP Economics · GP Partners · Operator Economics · Total Economics" && fin.map((t) => t.id).join() === "gpecon,gppartners,sponsorecon,firmecon", "Finance: GP Economics · GP Partners · Operator Economics · Total Economics (the tabs' ids are unchanged)");
+check(fin.map((t) => t.label).join(" · ") === "GP Economics · GP Partners · Operator Economics · Total Economics · Treasury" && fin.map((t) => t.id).join() === "gpecon,gppartners,sponsorecon,firmecon,treasury", "Finance: GP Economics · GP Partners · Operator Economics · Total Economics (the tabs' ids are unchanged), then Treasury (1.2.23)");
+check(fin.slice(0, 4).every((t) => t.group === "Profitability") && fin[4].group === "Treasury", "Finance in two groups (1.2.23): Profitability holds the four tabs, Treasury its placeholder");
 
 // ── Chat box on every tab ──
 // 1.2.10: the box is components/ChatPanel.jsx's ChatBox, shown to the people on the firm's Chat list.
