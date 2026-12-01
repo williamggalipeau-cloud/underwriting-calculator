@@ -2384,7 +2384,7 @@ export default function Home() {
           <div className="mx-auto max-w-screen-2xl px-4 py-2 sm:px-6">
             <div className="mb-1 flex items-center gap-2 text-xs font-medium text-gray-600">Chat <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600">Coming later in 1.2</span></div>
             <div className="flex h-10 items-center overflow-hidden rounded-md border border-gray-300 bg-gray-100 text-sm text-gray-500" aria-disabled="true" title="Chat is not built yet: it comes later in version 1.2">
-              <span className="flex-1 px-3">Ask a question about your portfolios</span>
+              <span className="flex-1 px-3" data-testid="chat-prompt">What can I help you with today?</span>{/* 1.2.7 (user, 12/1): the words in the chat box */}
               <span aria-hidden="true" className="flex h-full items-center border-l border-gray-300 px-3">➤</span>
             </div>
           </div>
