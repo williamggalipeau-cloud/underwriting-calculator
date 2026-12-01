@@ -18,7 +18,7 @@ import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (v) => moneyShort(v, { wholeM: true });
-const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
+const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}%`);
 const mult = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 // Committed capital, with * when no commitments are entered (total equity used).
@@ -26,7 +26,7 @@ const fmtC = (ry) => (ry ? `${fmtM(ry.committed)}${ry.fromCommitments === false 
 const payee = { sponsor: "Operator", gp: "GP", third: "Third party" };
 
 function Card({ label, value, sub, testId, tone = "" }) {
-  const c = tone === "accent" ? "border-blue-300 bg-blue-50/60" : tone === "gain" ? "border-violet-200 bg-violet-50/50" : "border-gray-200 bg-white";
+  const c = tone === "accent" ? "border-blue-300 bg-blue-50/60" : tone === "gain" ? "border-gray-300 bg-gray-100/50" : "border-gray-200 bg-white";
   return (
     <div className={`rounded-xl border px-4 py-3 ${c}`} data-testid={testId}>
       <p className="text-xs text-gray-500">{label}</p>
@@ -82,7 +82,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
   }
 
   if (!names.length) return <p className="text-sm text-gray-500">Put deals in a portfolio to see the {isGp ? "GP's" : "operator's"} economics here.</p>;
-  const tab = (k, l) => <button type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-md px-3 py-1 text-xs font-medium ${view === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}>{l}</button>;
+  const tab = (k, l) => <button type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} data-on={view === k} className="tog">{l}</button>;
 
   return (
     <section className="flex flex-col gap-4" data-testid={slug}>{/* 1.2.2: on Operator Economics the fee table comes first and the summary cards after it (order-last) */}
@@ -135,7 +135,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
       )}
       {both && isGp && <p className="text-xs text-gray-500" data-testid="firm-both-total">Where this firm is both GP and operator, its total is {fmtM(t.total + other.totals.total)} (GP {fmtM(t.total)} + operator {fmtM(other.totals.total)}, fees and promote; see Total Economics).</p>}
 
-      <div role="tablist" aria-label={`${name} view`} className="flex w-fit gap-1 rounded-lg bg-gray-100 p-1">{isGp ? <>{tab("consolidated", "Consolidated")}{tab("firm", "By year")}{tab("fund", "By portfolio")}{tab("asset", "By asset")}</> : <>{tab("fund", "By portfolio")}{tab("firm", "By year")}{tab("asset", "By asset")}{tab("consolidated", "By portfolio type")}</>}</div>
+      <div role="tablist" aria-label={`${name} view`} className="tog-group">{isGp ? <>{tab("consolidated", "Consolidated")}{tab("firm", "By year")}{tab("fund", "By portfolio")}{tab("asset", "By asset")}</> : <>{tab("fund", "By portfolio")}{tab("firm", "By year")}{tab("asset", "By asset")}{tab("consolidated", "By portfolio type")}</>}</div>
 
       {view === "consolidated" && (
         isGp ? (

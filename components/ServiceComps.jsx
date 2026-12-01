@@ -26,7 +26,7 @@ const Tile = ({ label, value, sub, testid }) => (
   </div>
 );
 const Chip = ({ on, onClick, children, testid }) => (
-  <button type="button" aria-pressed={on} onClick={onClick} data-testid={testid} className={`rounded-full border px-3 py-1 text-xs ${on ? "border-blue-600 bg-blue-50 font-medium text-blue-700" : "border-gray-300 bg-white text-gray-600"}`}>{children}</button>
+  <button type="button" aria-pressed={on} onClick={onClick} data-testid={testid} data-on={on} className="tog">{children}</button>
 );
 const serviceName = (market) => servicesOf(market).files.at(-1)?.service || "your data service";
 // 1.2.20: every card of a data service's figures ends with where they come from and the file's date.
@@ -172,7 +172,7 @@ export function ServiceMarketView({ market, rows = [] }) {
                 <Row k={`Cap rate${v.forecast.capThrough ? ` at ${monthOf(v.forecast.capThrough)}` : ""}`} a={pct(v.forecast.capPct, 2)} b={pct(v.own.exitCapPct, 2)} />
               </tbody>
             </table></div></div>
-            {v.note && <p className="bg-blue-50 px-3 py-1.5 text-xs text-blue-800" data-testid="sv-note">{v.note}</p>}
+            {v.note && <p className="bg-gray-50 px-3 py-1.5 text-xs text-gray-900" data-testid="sv-note">{v.note}</p>}
           </div>
         ))}
       </div>

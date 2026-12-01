@@ -46,8 +46,8 @@ export default function AcquisitionDocs({ workspaceId = null, email = null, deal
             <div className="flex flex-wrap items-end gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs" data-testid="acq-upload">
               <label className="flex flex-col gap-0.5">Deal or asset<select aria-label="Upload for deal" value={up.deal} onChange={(e) => setUp({ ...up, deal: e.target.value })} className={sel}><option value="">Choose…</option>{dealOpts.map((d) => <option key={d.id} value={d.id}>{d.inputs.propertyName}{d.inputs.fundName ? ` · ${d.inputs.fundName}` : " · Underwriter"}</option>)}</select></label>
               <label className="flex flex-col gap-0.5">Document<select aria-label="Upload type" value={up.type} onChange={(e) => setUp({ ...up, type: e.target.value })} className={sel}>{ACQ_STAGES.map(([s, sl, ts]) => <optgroup key={s} label={sl}>{ts.filter(([k]) => ACQ_UPLOAD_TYPES.some((t) => t.key === k)).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>)}</select></label>
-              <label className={`rounded-lg border px-3 py-1.5 font-medium ${up.deal && !busy ? "cursor-pointer border-blue-600 bg-blue-600 text-white hover:bg-blue-700" : "border-gray-200 bg-white text-gray-500"}`}>
-                {busy ? "Uploading…" : "Upload PDF"}
+              <label className={`upload-btn rounded-lg border px-3 py-1.5 font-medium ${up.deal && !busy ? "cursor-pointer border-blue-600 bg-blue-600 text-white hover:bg-blue-700" : "border-gray-200 bg-white text-gray-500"}`}>
+                {busy ? "Uploading…" : "Upload document"}
                 <input type="file" accept="application/pdf" className="hidden" data-testid="acq-file" disabled={!up.deal || busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; upload(f); }} />
               </label>
             </div>

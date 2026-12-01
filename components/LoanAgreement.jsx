@@ -60,7 +60,7 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
           {canEdit && workspaceId && (
             <>
               <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="sr-only" aria-label="Upload rate cap confirmation" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
-              <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className={`${btn} border-violet-300 bg-white text-violet-800`}>{busy ? "Uploading…" : "Upload cap confirmation"}</button>
+              <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className={`${btn} border-gray-300 bg-white text-gray-700`}>{busy ? "Uploading…" : "Upload cap confirmation"}</button>
             </>
           )}
           <button type="button" onClick={onOpenDocuments} className={`${btn} border-blue-200 bg-blue-50 text-blue-700`}>Documents tab</button>
@@ -115,7 +115,7 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
             return (
               <div key={c.holdYear} className="rounded-lg border border-gray-100 px-2.5 py-1.5">
                 <p>
-                  <span className="mr-1.5 rounded bg-violet-100 px-1 text-xs font-medium uppercase text-violet-800">executed</span>
+                  <span className="mr-1.5 rounded bg-gray-100 px-1 text-xs font-medium uppercase text-gray-700">executed</span>
                   Hold year {c.holdYear} ({c.holdYear === 1 ? "initial" : "renewal"}): <span className="font-medium">{c.provider}</span>{c.rating ? ` (${c.rating})` : ""} · strike {pct(c.strikePct)} {c.index} · {c.effective} to {c.termination} · notional {usd(c.notional)} · premium {usd(c.premium)}
                   {c.docId && <button type="button" onClick={() => open(c.docId)} className="ml-1 text-blue-600 hover:underline">Export PDF</button>}
                 </p>

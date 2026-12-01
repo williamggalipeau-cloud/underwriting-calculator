@@ -21,11 +21,11 @@ const btn = "rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font
 const PAID = { sponsor: "Operator (this firm)", third: "Third party (not counted)" };
 
 function Card({ label, value, sub, testId, tone = "" }) {
-  const c = tone === "total" ? "border-blue-300 bg-blue-50/60" : "border-gray-200 bg-white";
+  const c = tone === "total" ? "border-gray-400 bg-gray-50" : "border-gray-200 bg-white";
   return (
     <div className={`rounded-xl border px-4 py-3 ${c}`} data-testid={testId}>
       <p className="text-xs text-gray-500">{label}</p>
-      <p className={`text-xl font-bold tabular-nums ${tone === "total" ? "text-blue-700" : "text-gray-900"}`}>{value}</p>
+      <p className={`text-xl font-bold tabular-nums text-gray-900`}>{value}</p>
       {sub && <div className="mt-0.5 text-xs text-gray-500">{sub}</div>}
     </div>
   );
@@ -58,7 +58,7 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
   const title = scopeName || "All portfolios";
 
   if (!fe.shown) return <p className="text-sm text-gray-500" data-testid="firm-economics-none">Put deals in a portfolio to see the firm&apos;s economics here.</p>;
-  const tab = (k, l) => <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-md px-3 py-1 text-xs font-medium ${view === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}>{l}</button>;
+  const tab = (k, l) => <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} data-on={view === k} className="tog">{l}</button>;
   const exportPdf = async () => { const { firmPdf } = await import("@/lib/gpEconomicsPdf"); downloadBlob(await firmPdf(fe, { title, todayISO }), `firm-economics-${todayISO}.pdf`); };
   const exportXlsx = async () => downloadBlob(await writeXlsx(firmXlsx(fe, { title }), { sheetName: "Total Economics", title: `Baywise · ${title} Total Economics` }), `firm-economics-${todayISO}.xlsx`);
   const bar = [[t.feesShare, "bg-blue-400"], [t.promoteShare, "bg-blue-700"], [t.coinvestShare, "bg-blue-300"]];
@@ -90,7 +90,7 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
       </div>
       <p className="text-xs text-gray-500">ROE, IRR and multiple are on capital only: fees need almost no capital, so with fees the IRR can&apos;t be measured and ROE loses its meaning. Fees are measured by Revenue Yield.{ry.anyFallback ? " * total equity where no commitments are entered." : ""}</p>
 
-      <div role="tablist" aria-label="Total Economics view" className="flex w-fit gap-1 rounded-lg bg-gray-100 p-1">{tab("portfolio", "By portfolio")}{tab("year", "By year")}{tab("fees", "Fees by type")}{tab("promote", "Promote split")}{tab("asset", "By asset")}</div>
+      <div role="tablist" aria-label="Total Economics view" className="tog-group">{tab("portfolio", "By portfolio")}{tab("year", "By year")}{tab("fees", "Fees by type")}{tab("promote", "Promote split")}{tab("asset", "By asset")}</div>
 
       {view === "portfolio" && (<>
         <T testId="fe-by-portfolio" right={[3, 4, 5, 6, 7, 8, 9, 10]} head={["Portfolio", "Type", "Outside GP partner", "Firm equity", "Fees", "Promote", "Co-invest profit", "Total", "ROE*", "IRR*", "Multiple*"]}

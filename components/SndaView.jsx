@@ -70,7 +70,7 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
         </div>
       </div>
       {rule.rule === "none" && <p className="rounded bg-gray-50 px-2 py-1 text-gray-600" data-testid="snda-none">No requirement is set for this loan, so none is assumed. Set it above when the loan agreement says which leases need one.</p>}
-      {msg && <p className="rounded bg-blue-50 px-2 py-1 text-blue-900" role="status">{msg}</p>}
+      {msg && <p className="rounded bg-gray-50 px-2 py-1 text-gray-900" role="status">{msg}</p>}
       <div className="overflow-x-auto">
         <table className="w-full tabular-nums">
           <thead className="text-gray-500"><tr>{["Unit", "Tenant", "SF", "Lease end", "SNDA", "Lender", "Requested", "Signed", "Document"].map((h) => <th key={h} className={`px-1.5 py-1 font-medium ${h === "SF" ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
@@ -95,7 +95,7 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
                         {x.doc.abstract?.doc_type === "snda" && <button type="button" onClick={() => setOpen(open === x.id ? null : x.id)} className="rounded border border-gray-300 px-1 text-xs" data-testid="snda-terms">{open === x.id ? "Hide terms" : "Terms"}</button>}
                       </span>
                     ))}
-                    {canEdit && workspaceId && <button type="button" onClick={() => { setTarget(r); fileRef.current?.click(); }} className="text-xs text-blue-700 hover:underline" data-testid="snda-upload">Upload PDF</button>}
+                    {canEdit && workspaceId && <button type="button" onClick={() => { setTarget(r); fileRef.current?.click(); }} className="upload-btn upload-sm text-xs text-blue-700 hover:underline" data-testid="snda-upload">Upload SNDA</button>}
                     {d.filter((x) => x.id === open).map((x) => {
                       const terms = sndaDocRows(x.doc.abstract, inputs, { todayISO });
                       return (

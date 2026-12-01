@@ -90,13 +90,13 @@ function LpaPanel({ workspaceId, email, fundName, terms, onUse, onUseLimit }) {
     }
   };
   return (
-    <div className="rounded-xl border border-violet-200 bg-violet-50/40 p-3 text-xs" data-testid="lpa-panel">
+    <div className="rounded-xl border border-gray-300 bg-gray-100/40 p-3 text-xs" data-testid="lpa-panel">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-semibold text-gray-800">{docLabel}</p>
         {kinds.length > 1 && <select value={kind} onChange={(e) => setKind(e.target.value)} className="rounded border border-gray-300 bg-white px-1.5 py-1" aria-label="LPA or PPM">
           {kinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>}
-        <label className="cursor-pointer rounded-lg border border-violet-300 bg-white px-2.5 py-1 font-medium text-violet-800">
+        <label className="cursor-pointer rounded-lg border border-gray-300 bg-white px-2.5 py-1 font-medium text-gray-700">
           {busy ? "Uploading…" : `Upload ${docLabel}`}
           <input type="file" accept="application/pdf,.pdf" className="sr-only" aria-label={`Upload ${docLabel}`} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
@@ -114,13 +114,13 @@ function LpaPanel({ workspaceId, email, fundName, terms, onUse, onUseLimit }) {
               <table className="mt-1 w-full">
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.key} className="border-t border-violet-100 align-top" data-testid={`lpa-row-${r.key}`}>
+                    <tr key={r.key} className="border-t border-gray-300 align-top" data-testid={`lpa-row-${r.key}`}>
                       <td className="py-1 pr-2">{r.label}</td>
                       <td className="py-1 pr-2 text-gray-500">now {r.appValue == null || r.appValue === "" ? "—" : String(r.appValue)}</td>
                       <td className="py-1 pr-2 font-medium">{String(r.docValue)}{r.limit?.clause ? <span className="ml-1 text-xs font-normal text-gray-500">§ {r.limit.clause}</span> : null}</td>
                       <td className="py-1 text-right">
                         {r.differs ? (
-                          <button type="button" onClick={() => (r.limit ? onUseLimit({ ...r.setValue, docId: d.id, quote: r.limit.evidence?.[0]?.quote ?? "" }) : onUse(r.target, r.setValue))} className="rounded border border-violet-300 bg-white px-2 py-0.5 text-violet-800">Use</button>
+                          <button type="button" onClick={() => (r.limit ? onUseLimit({ ...r.setValue, docId: d.id, quote: r.limit.evidence?.[0]?.quote ?? "" }) : onUse(r.target, r.setValue))} className="rounded border border-gray-300 bg-white px-2 py-0.5 text-gray-700">Use</button>
                         ) : <span className="text-emerald-700">✓</span>}
                       </td>
                     </tr>
@@ -209,7 +209,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
           <div className="px-6 py-6 space-y-3" data-testid="type-chooser">
             <p className="text-sm font-semibold text-gray-900">What are you setting up?</p>
             <div className="grid gap-3 sm:grid-cols-3">
-              {[["Fund", "type-fund", "Many investors, an LPA and PPM, an investment period.", "border-blue-200 bg-blue-50/60"], ["Joint Venture", "type-jv", "One capital partner and a joint venture agreement.", "border-amber-200 bg-amber-50/60"], ["Separate Account", "type-sma", "One client and a separate account or investment management agreement.", "border-violet-200 bg-violet-50/60"]].map(([ty, id, blurb, cls]) => (
+              {[["Fund", "type-fund", "Many investors, an LPA and PPM, an investment period.", "border-blue-200 bg-blue-50/60"], ["Joint Venture", "type-jv", "One capital partner and a joint venture agreement.", "border-amber-200 bg-amber-50/60"], ["Separate Account", "type-sma", "One client and a separate account or investment management agreement.", "border-gray-300 bg-gray-100/60"]].map(([ty, id, blurb, cls]) => (
                 <button key={ty} type="button" data-testid={id} onClick={() => pickType(ty)} className={`rounded-xl border p-3 text-left hover:shadow ${cls}`}>
                   <span className="block text-sm font-semibold text-gray-900">{ty}</span>
                   <span className="block text-xs text-gray-600">{blurb}</span>
@@ -255,8 +255,8 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
           {/* Upload / template (a fund's terms sheet) */}
           {step === "doc" && isFund && <div className="rounded-xl border border-blue-200 bg-blue-50/50 px-4 py-3 text-xs text-gray-700 space-y-2">
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg px-3 py-1.5 cursor-pointer">
-                Upload terms (Excel or CSV)
+              <label className="upload-btn inline-flex items-center gap-2 font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg px-3 py-1.5 cursor-pointer">
+                Upload terms
                 <input
                   type="file"
                   accept=".xlsx,.csv,.txt"
@@ -454,7 +454,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
                   {gps.reduce((a, g) => a + g.promotePct, 0) > 100 && <span className="font-medium text-amber-700">GP promote shares add to more than 100%.</span>}
                 </div>
                 <p className="text-xs text-gray-500">A partner&apos;s capital and promote shares come from its agreement with the firm, saved in Finance → GP Partners (often a separate agreement, not the {doc}); without one they can be entered here. The operator (this firm) has whatever promote the GP parties don&apos;t.</p>
-                <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs text-blue-900" data-testid="firm-role">This firm&apos;s role in this {unitLc}: <b>{firmRoleLabel(P.firmRole)}</b>. {P.firmRole === "both" ? "Its GP return and its fees appear on GP Economics and Operator Economics; Total Economics adds them up." : "It is the operator, with no GP capital of its own here: its fees and the operator's promote appear on Operator Economics and Total Economics."}</p>
+                <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-900" data-testid="firm-role">This firm&apos;s role in this {unitLc}: <b>{firmRoleLabel(P.firmRole)}</b>. {P.firmRole === "both" ? "Its GP return and its fees appear on GP Economics and Operator Economics; Total Economics adds them up." : "It is the operator, with no GP capital of its own here: its fees and the operator's promote appear on Operator Economics and Total Economics."}</p>
                 </>)}
                 {step === "capital" && (<>
                 <h3 className="text-sm font-semibold text-gray-900">Who is paid each fee</h3>

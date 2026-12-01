@@ -17,7 +17,7 @@ const money = (v) => (v == null || !Number.isFinite(v) ? "—" : `$${(v / 1e6).t
 const pct = (v, d = 1) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 const x2 = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
-const HEDGE = { floating: ["Floating", "bg-red-50 text-red-700"], capped: ["Capped", "bg-sky-50 text-sky-800"], swapped: ["Swapped", "bg-violet-50 text-violet-800"], fixed: ["Fixed", "bg-emerald-50 text-emerald-800"] };
+const HEDGE = { floating: ["Floating", "bg-red-50 text-red-700"], capped: ["Capped", "bg-gray-100 text-gray-700"], swapped: ["Swapped", "bg-gray-100 text-gray-700"], fixed: ["Fixed", "bg-emerald-50 text-emerald-800"] };
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs";
 const Card = ({ title, children, testid }) => <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid={testid}><h3 className="mb-2 text-sm font-semibold">{title}</h3>{children}</section>;
 

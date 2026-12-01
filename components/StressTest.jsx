@@ -315,7 +315,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {years.map((y) => (
-            <button key={y} type="button" onClick={() => runReplay(y)} data-testid={`replay-${y}`} aria-pressed={replayed?.year === y} className={`h-9 rounded-full border px-3 text-sm font-medium ${replayed?.year === y ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}>{y}</button>
+            <button key={y} type="button" onClick={() => runReplay(y)} data-testid={`replay-${y}`} aria-pressed={replayed?.year === y} data-on={replayed?.year === y} className="tog h-9">{y}</button>
           ))}
           {otherYears.length > 0 && (
             <select aria-label="Replay another year" data-testid="replay-other" value={replayed && otherYears.includes(replayed.year) ? replayed.year : ""} onChange={(e) => e.target.value && runReplay(Number(e.target.value))} className="h-9 rounded-full border border-gray-300 bg-white px-3 text-sm text-gray-700">

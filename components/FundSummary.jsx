@@ -31,7 +31,7 @@ function Box({ title, testId, children, right }) {
 }
 
 function OrgNode({ e, depth = 0 }) {
-  const cls = { fund: "border-blue-400 bg-blue-50", gp: "border-emerald-400 bg-emerald-50", manager: "border-violet-400 bg-violet-50", asset: "border-gray-300 bg-white", other: "border-gray-300 bg-gray-50" }[e.role] ?? "border-gray-300";
+  const cls = { fund: "border-blue-400 bg-blue-50", gp: "border-emerald-400 bg-emerald-50", manager: "border-gray-300 bg-gray-100", asset: "border-gray-300 bg-white", other: "border-gray-300 bg-gray-50" }[e.role] ?? "border-gray-300";
   return (
     <div className={depth ? "ml-6 border-l border-gray-300 pl-3" : ""}>
       <div className={`my-1 inline-block rounded-lg border px-2.5 py-1 text-xs ${cls}`} data-testid="org-node">
@@ -55,7 +55,7 @@ function LegalDocs({ workspaceId, fundName, canEdit, email }) {
       {canEdit && (
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label="Document type" value={cat} onChange={(e) => setCat(e.target.value)} className="rounded border border-gray-300 px-1.5 py-1">{DOC_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
-          <button type="button" onClick={() => ref.current?.click()} className={`${btn} border-blue-200 bg-blue-50 text-blue-700`}>Upload PDF</button>
+          <button type="button" onClick={() => ref.current?.click()} className={`upload-btn ${btn} border-blue-200 bg-blue-50 text-blue-700`}>Upload document</button>
           <input ref={ref} type="file" accept="application/pdf" className="hidden" data-testid="legal-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { await createDealDoc(workspaceId, { fundName, docType: "other", title: `${cat}: ${f.name}`, files: [f] }, email); setMsg(`Uploaded ${f.name}.`); load(); } catch (err) { setMsg(err.message); } }} />
         </div>
       )}

@@ -62,13 +62,13 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
           <h2 className="text-[22px] leading-7 font-semibold">Tenant Credit</h2>
           <InfoNote short="The credit review of every tenant." testId="credit-info" className="">Screenings, credit reports, our own assessments and credit-change flags. Credit is reviewed at renewal (review due = the renewal notice deadline, else the lease end). Weak: an open credit-change flag, a score below its threshold (portfolio setting: Risk report → Risk thresholds), our own assessment &quot;Weak&quot;, a declined screening, or rent 60+ days late. Watch: issues noted or conditions, a falling score, rising leverage or overdue statements on the lease. Missing: no credit record.</InfoNote>
         </div>
-        <div className="flex rounded-lg border border-gray-200 p-0.5 text-xs">
-          {[["asset", deal?.inputs?.propertyName || "This asset"], ["fund", "All assets"]].map(([k, l]) => <button key={k} type="button" onClick={() => setScope(k)} className={`rounded px-2 py-1 ${scope === k ? "bg-blue-600 text-white" : "text-gray-700"}`}>{l}</button>)}
+        <div className="tog-group">
+          {[["asset", deal?.inputs?.propertyName || "This asset"], ["fund", "All assets"]].map(([k, l]) => <button key={k} type="button" onClick={() => setScope(k)} data-on={scope === k} className="tog">{l}</button>)}
         </div>
       </div>
-      <div className="flex flex-wrap gap-2 text-xs" role="tablist" aria-label="Tenant Credit filter">
+      <div className="tog-group" role="tablist" aria-label="Tenant Credit filter">
         {[["attention", `Needs attention ${counts.attention}`], ["review", `Review due at renewal (next 12 months) ${counts.review}`], ["all", `All tenants ${counts.all}`]].map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)} className={`rounded-md border px-2 py-1 ${filter === k ? "border-blue-500 bg-blue-50 font-semibold text-blue-700" : "border-gray-300 bg-white text-gray-700"}`}>{l}</button>
+          <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)} data-on={filter === k} className="tog">{l}</button>
         ))}
       </div>
       {list.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-5 text-center text-xs text-gray-500" data-testid="credit-empty">{filter === "attention" ? "No tenant needs attention." : filter === "review" ? "No credit review due at renewal in the next 12 months." : "No occupied units with a tenant name."}</p> : (

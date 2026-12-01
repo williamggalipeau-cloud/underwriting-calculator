@@ -27,7 +27,7 @@ export default function SoldLockBar({ inputs, isAdmin = false, canEdit = true, o
       ? `Sold${info.buyer ? ` to ${info.buyer}` : ""}${info.price ? ` for ${money(info.price)}` : ""}. This asset is kept as it was at closing and cannot be changed. Every screen, report and export still works.`
       : "The units sold are kept as they were at closing and cannot be changed. The rest of the asset stays open.";
   return (
-    <div className={`mb-4 rounded-lg border border-l-4 px-3 py-2 text-xs ${info.open ? "border-blue-200 border-l-blue-600 bg-blue-50 text-blue-900" : "border-amber-200 border-l-amber-600 bg-amber-50 text-amber-900"}`} data-testid="sold-lock" data-state={info.open ? "open" : "locked"}>
+    <div className={`mb-4 rounded-lg border border-l-4 px-3 py-2 text-xs ${info.open ? "border-gray-200 border-l-gray-500 bg-gray-50 text-gray-900" : "border-amber-200 border-l-amber-600 bg-amber-50 text-amber-900"}`} data-testid="sold-lock" data-state={info.open ? "open" : "locked"}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0"><b className="block text-sm" data-testid="sold-lock-title"><span aria-hidden="true">{info.open ? "🔓" : "🔒"}</span> {title}</b><span>{text}</span></div>
         <div className="flex flex-wrap gap-2">

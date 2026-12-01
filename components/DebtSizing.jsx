@@ -71,9 +71,9 @@ function ltvStatus(ltv) {
 
 const constraintColors = {
   LTV:          "bg-blue-50 text-blue-700 border-blue-200",
-  DSCR:         "bg-purple-50 text-purple-700 border-purple-200",
+  DSCR:         "bg-gray-100 text-gray-700 border-gray-300",
   LTC:          "bg-orange-50 text-orange-700 border-orange-200",
-  "Debt Yield": "bg-teal-50 text-teal-700 border-teal-200",
+  "Debt Yield": "bg-gray-100 text-gray-700 border-gray-300",
 };
 
 // ─── Covenant compliance ──────────────────────────────────────────────────────

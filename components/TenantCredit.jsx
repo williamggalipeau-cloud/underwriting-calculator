@@ -130,7 +130,7 @@ export default function TenantCredit({ lease, docs, workspaceId, units, onApply,
     if (!ok) onError("Couldn't change the rent roll: open this asset and try again.");
   };
   return (
-    <div className="mt-2 space-y-2 rounded-lg border border-violet-200 bg-violet-50/40 p-3 text-xs" data-testid="tenant-credit">
+    <div className="mt-2 space-y-2 rounded-lg border border-gray-300 bg-gray-100/40 p-3 text-xs" data-testid="tenant-credit">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-semibold text-gray-800">Tenant credit</p>
         <span className="text-xs text-gray-500">Credit reports and tenant / guarantor financial statements. Administrators and editors only: viewers can&apos;t see or open these.</span>
@@ -138,7 +138,7 @@ export default function TenantCredit({ lease, docs, workspaceId, units, onApply,
           linked[0].creditRating === rating.rating ? (
             <span className="ml-auto text-xs text-emerald-700">Unit {linked[0].name} credit rating: {rating.rating} ✓</span>
           ) : (
-            <button type="button" onClick={applyRating} className={`${btn} ml-auto border-violet-300 bg-white text-violet-800 hover:bg-violet-50`}>Apply rating {rating.rating} to unit {linked[0].name}</button>
+            <button type="button" onClick={applyRating} className={`${btn} ml-auto border-gray-300 bg-white text-gray-700 hover:bg-gray-100`}>Apply rating {rating.rating} to unit {linked[0].name}</button>
           )
         )}
       </div>
@@ -171,12 +171,12 @@ export default function TenantCredit({ lease, docs, workspaceId, units, onApply,
           <p className="text-xs text-gray-500">Key figures (optional; you can also read them with Claude after saving). Ratios are calculated from their parts when left blank and checked when entered.</p>
           <FigureInputs value={fig} onChange={setFig} />
           <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={save} className={`${btn} border-violet-600 bg-violet-600 text-white`}>{busy ? "Saving…" : "Save credit document"}</button>
+            <button type="button" disabled={busy} onClick={save} className={`${btn} border-blue-600 bg-blue-600 text-white`}>{busy ? "Saving…" : "Save credit document"}</button>
             <button type="button" onClick={() => setAdding(false)} className={`${btn} border-gray-200 bg-white text-gray-600`}>Cancel</button>
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className={`${btn} border-violet-300 bg-white text-violet-800 hover:bg-violet-50`}>Add credit report or statements</button>
+        <button type="button" onClick={() => setAdding(true)} className={`${btn} border-gray-300 bg-white text-gray-700 hover:bg-gray-100`}>Add credit report or statements</button>
       )}
     </div>
   );

@@ -89,7 +89,7 @@ export default function UnderwriterMarket({ market, setMarket, deal, onInputs, r
           <p className="mt-3 text-xs text-gray-600" data-testid="uw-matched">Matched to <span className="font-semibold text-gray-900">{matchedTo}</span> in {service}.{canEdit && held?.markets.length ? <> <button type="button" className="text-blue-700 underline" onClick={() => setChoosing(true)}>Change</button></> : null}</p>
         )}
         {sm && !matchedTo && hint && !choosing && (
-          <div className="mt-3 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-900" data-testid="uw-suggest">
+          <div className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-900" data-testid="uw-suggest">
             <p>{sm.name} is not matched yet. Suggested: <span className="font-semibold">{hint}</span> in {service}.</p>
             {canEdit && <div className="mt-2 flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={() => use(hint)} className="h-9 rounded-md border border-blue-600 bg-blue-600 px-3 font-medium text-white disabled:opacity-50" data-testid="uw-suggest-yes">Yes, use {hint}</button><button type="button" onClick={() => setChoosing(true)} className="h-9 rounded-md border border-gray-300 bg-white px-3 font-medium text-gray-700">Choose another</button></div>}
           </div>

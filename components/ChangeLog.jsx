@@ -107,7 +107,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
           </span>
         ) : (
           <label className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs">
-            <span className="font-medium text-blue-900">Your name</span>
+            <span className="font-medium text-gray-900">Your name</span>
             <input
               value={user}
               onChange={(e) => onUserChange(e.target.value)}
@@ -126,7 +126,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
               key={k}
               type="button"
               onClick={() => setSource(k)}
-              className={`rounded-lg border px-2.5 py-1 font-medium ${(k === "browser") === (source === "browser") ? "border-blue-300 bg-blue-50 text-blue-800" : "border-gray-200 bg-white text-gray-600"}`}
+              data-on={(k === "browser") === (source === "browser")} className="tog"
             >
               {label}
             </button>
@@ -226,7 +226,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
                   <td className="px-2.5 py-1.5 whitespace-nowrap font-medium">{e.user}</td>
                   <td className="px-2.5 py-1.5 whitespace-nowrap text-gray-600">{e.area}</td>
                   <td className="px-2.5 py-1.5">{e.item}</td>
-                  <td className="px-2.5 py-1.5">{noteOnly(e) ? <span className="text-gray-500">{e.field}</span> : e.field}{(e.source || (e.note && !noteOnly(e))) && <span className="ml-1.5 rounded bg-violet-50 px-1 py-px text-xs text-violet-700" title={e.source || e.note}>{e.source || e.note}</span>}</td>
+                  <td className="px-2.5 py-1.5">{noteOnly(e) ? <span className="text-gray-500">{e.field}</span> : e.field}{(e.source || (e.note && !noteOnly(e))) && <span className="ml-1.5 rounded bg-gray-100 px-1 py-px text-xs text-gray-700" title={e.source || e.note}>{e.source || e.note}</span>}</td>
                   <td className="px-2.5 py-1.5 text-red-700">{noteOnly(e) ? "" : formatValue(e.from)}</td>
                   <td className="px-2.5 py-1.5 text-emerald-700">{noteOnly(e) ? "" : formatValue(e.to)}</td>
                   {onRevert && (

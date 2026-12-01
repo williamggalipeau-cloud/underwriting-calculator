@@ -95,8 +95,8 @@ export default function DataServiceUpload({ market, setMarket, canEdit = false, 
         <HowThisWorks tab="dataservice" />
       </div>
       {canEdit && !cur && (
-        <label className="inline-block cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium">
-          {busy ? "Reading…" : "Choose files (Green Street)"}
+        <label className="upload-btn inline-block cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium">
+          {busy ? "Reading…" : "Upload data service files"}
           <input type="file" accept=".xlsx" multiple className="hidden" data-testid="service-file" disabled={busy} onChange={(e) => { const fs = [...e.target.files]; e.target.value = ""; open(fs); }} />
         </label>
       )}

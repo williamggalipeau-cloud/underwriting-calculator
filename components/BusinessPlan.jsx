@@ -181,7 +181,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
           {canEdit && !editing && shown.n === revs.length && <button type="button" className={`${btn} border-blue-600 bg-blue-600 text-white`} onClick={() => { setDraft(structuredClone(cur.plan)); setMsg(null); }}>Edit plan</button>}
         </div>
       </div>
-      {msg && <p className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900" data-testid="plan-msg"><span className="flex-1">{msg}</span><button type="button" onClick={() => setMsg(null)} aria-label="Dismiss">✕</button></p>}
+      {msg && <p className="flex items-start gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900" data-testid="plan-msg"><span className="flex-1">{msg}</span><button type="button" onClick={() => setMsg(null)} aria-label="Dismiss">✕</button></p>}
       {canEdit && !editing && modelDiff.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="plan-model-changed">
           <span className="flex-1">The model changed since revision {cur.n}: {modelDiff.join(", ")}. Save a new revision to record it.</span>
@@ -308,7 +308,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
           </>}
           {canEdit && <>
             <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="sr-only" aria-label="Import actuals" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) importActuals(f); }} />
-            <button type="button" className={`${btn} border-blue-600 bg-blue-600 text-white`} onClick={() => fileRef.current?.click()}>Import actuals</button>
+            <button type="button" className={`upload-btn ${btn} border-blue-600 bg-blue-600 text-white`} onClick={() => fileRef.current?.click()}>Upload actuals</button>
           </>}
         </div>
       }>

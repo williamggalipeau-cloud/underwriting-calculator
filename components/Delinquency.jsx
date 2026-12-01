@@ -108,9 +108,9 @@ export function DelinquencyUpload({ deals, delinq, canEdit, email = "", onChange
         {canEdit && (
           <>
             <input ref={fileRef} type="file" accept=".csv,.xlsx" className="sr-only" aria-label="Upload aged receivables" onChange={(e) => { if (e.target.files?.[0]) upload(e.target.files[0]); e.target.value = ""; }} />
-            <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Upload aged receivables</button>
+            <button type="button" onClick={() => fileRef.current?.click()} className={`upload-btn ${btn} border-blue-600 bg-blue-600 text-white`}>Upload aged receivables</button>
             <input ref={ledgerRef} type="file" accept=".csv,.xlsx" className="sr-only" aria-label="Upload tenant ledger" onChange={(e) => { if (e.target.files?.[0]) uploadLedger(e.target.files[0]); e.target.value = ""; }} />
-            <button type="button" onClick={() => ledgerRef.current?.click()} className={`${btn} border-gray-300 bg-white text-gray-700`}>Upload tenant ledger</button>
+            <button type="button" onClick={() => ledgerRef.current?.click()} className={`upload-btn ${btn} border-gray-300 bg-white text-gray-700`}>Upload tenant ledger</button>
           </>
         )}
       </div>
@@ -196,7 +196,7 @@ export default function Delinquency({ fundName, deals, dealId, delinq, canEdit, 
         </p>
         <span className="flex gap-3">
           {onOpen && <button type="button" onClick={onOpen} className="text-blue-600 hover:underline" data-testid="delinquency-open">Open Rent Delinquency</button>}
-          {canEdit && <button type="button" onClick={() => setOpen(!open)} className="text-blue-600 hover:underline" data-testid="delinquency-upload-toggle">{open ? "Hide upload" : "Upload a report"}</button>}
+          {canEdit && <button type="button" onClick={() => setOpen(!open)} className="text-blue-600 hover:underline" data-testid="delinquency-upload-toggle">{open ? "Hide upload" : "Upload report"}</button>}
         </span>
       </div>
       {open && <DelinquencyUpload deals={deals} delinq={delinq} canEdit={canEdit} email={email} onChange={onChange} />}

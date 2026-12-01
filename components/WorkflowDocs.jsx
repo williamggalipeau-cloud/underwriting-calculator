@@ -81,7 +81,7 @@ export default function WorkflowDocs({ label = "Documents", workspaceId, canEdit
               <select value={t} onChange={(e) => setType(e.target.value)} className={sel} aria-label={`${label}: type`}>{upTypes.map((k) => <option key={k} value={k}>{TYPE[k].label}</option>)}</select>
               {level === "portfolio" ? (portfolios.length > 1 && <select value={toPortfolio} onChange={(e) => setPortfolio(e.target.value)} className={sel} aria-label={`${label}: portfolio`}>{portfolios.map((p) => <option key={p} value={p}>{p}</option>)}</select>)
                 : (deals.length > 1 && <select value={toAsset} onChange={(e) => setAsset(e.target.value)} className={sel} aria-label={`${label}: asset`}>{deals.map((d) => <option key={d.id} value={d.id}>{d.inputs?.propertyName || "Untitled"}</option>)}</select>)}
-              <label className={`${btn} cursor-pointer border-blue-200 bg-white text-blue-700`}>{busy ? "Uploading…" : "+ Upload PDF"}
+              <label className={`upload-btn ${btn} cursor-pointer border-blue-200 bg-white text-blue-700`}>{busy ? "Uploading…" : "Upload document"}
                 <input type="file" accept="application/pdf,.pdf" multiple className="sr-only" disabled={busy} aria-label={`${label}: upload`} onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ""; upload(f); }} />
               </label>
               <span className="text-gray-500">PDF, up to {MAX_FILE_MB} MB</span>

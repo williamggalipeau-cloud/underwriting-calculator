@@ -46,7 +46,7 @@ export default function UnderwritingBar({ row, cards = [], activeDealId, funds =
         )}
       </div>
       {startedFrom && startedFrom.dealId === activeDealId && (
-        <p className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-sky-900" data-testid="uw-started-from">
+        <p className="rounded-lg border border-gray-300 bg-gray-100 px-2.5 py-1.5 text-gray-900" data-testid="uw-started-from">
           Started from the {startedFrom.fund || "first"} underwriting{startedFrom.saved ? ` of ${short(startedFrom.saved)}` : ""}. Changes here do not touch it.
         </p>
       )}

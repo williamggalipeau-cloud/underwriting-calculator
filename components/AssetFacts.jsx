@@ -68,7 +68,7 @@ function FactDocuments({ inputs, onChange, docCtx }) {
   return (
     <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs" data-testid="fact-docs">
       <p className="mb-1 font-semibold text-gray-800">Source documents ({mine.length})</p>
-      {msg && <p className="mb-1 rounded bg-blue-50 px-2 py-1 text-blue-900" role="status">{msg}</p>}
+      {msg && <p className="mb-1 rounded bg-gray-50 px-2 py-1 text-gray-900" role="status">{msg}</p>}
       {mine.length === 0 && <p className="text-gray-500">None yet. Upload a property condition report, an environmental report, a survey or a roof warranty.</p>}
       <ul className="space-y-1">
         {mine.map((d) => {
@@ -95,7 +95,7 @@ function FactDocuments({ inputs, onChange, docCtx }) {
       {canEdit && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select aria-label="Document type" value={kind} onChange={(e) => setKind(e.target.value)} className="rounded border border-gray-200 bg-white px-1.5 py-1">{FACT_DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-          <button type="button" onClick={() => ref.current?.click()} className="rounded-lg border border-gray-300 bg-white px-3 py-1 font-medium" data-testid="fact-doc-upload">Upload PDF</button>
+          <button type="button" onClick={() => ref.current?.click()} className="upload-btn rounded-lg border border-gray-300 bg-white px-3 py-1 font-medium" data-testid="fact-doc-upload">Upload report</button>
           <input ref={ref} type="file" accept="application/pdf" className="hidden" data-testid="fact-doc-file" onChange={onFile} />
         </div>
       )}
@@ -137,11 +137,11 @@ export default function AssetFacts({ inputs, onChange, SectionHeader, docCtx = n
         <SectionHeader title="Building" subtitle="Industrial characteristics. Type them in or import a file; dashed boxes are calculated." />
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
           <button type="button" onClick={template} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50" data-testid="facts-template">Export Excel</button>
-          <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50" data-testid="facts-import">Import a file</button>
+          <button type="button" onClick={() => fileRef.current?.click()} className="upload-btn rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50" data-testid="facts-import">Upload asset facts</button>
           <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" data-testid="facts-file" onChange={onFile} />
           <span className="text-gray-500">One row per asset; the first column is the asset&apos;s name ({FACT_COLUMNS.length - 1} columns). Blank cells change nothing.</span>
         </div>
-        {msg && <p className="mb-2 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-900" role="status" data-testid="facts-msg">{msg}</p>}
+        {msg && <p className="mb-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-900" role="status" data-testid="facts-msg">{msg}</p>}
         {flags.length > 0 && <ul className="mb-3 space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="facts-flags">{flags.map((t) => <li key={t}>{t}</li>)}</ul>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {BUILDING_FIELDS.map((def) => <FactField key={def[0]} section="building" def={def} value={b[def[0]]} onSet={onSet} />)}

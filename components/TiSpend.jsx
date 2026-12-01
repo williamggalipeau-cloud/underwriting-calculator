@@ -62,7 +62,7 @@ export default function TiSpend({ deal, deals = [], canEdit = false, onUpdate })
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Construction (Yardi Construction Manager) and TI spend by unit</h3>
         <div className="flex items-center gap-2 text-xs">
-          {canEdit && <label className="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Upload jobs / invoices<input type="file" multiple accept=".csv,.xlsx,.xls" className="hidden" data-testid="construction-file" onChange={(e) => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; if (fs.length) upload(fs); }} /></label>}
+          {canEdit && <label className="upload-btn cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Upload jobs / invoices<input type="file" multiple accept=".csv,.xlsx,.xls" className="hidden" data-testid="construction-file" onChange={(e) => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; if (fs.length) upload(fs); }} /></label>}
           <button type="button" onClick={async () => downloadBlob(await writeXlsx(constructionXlsx(deals), { sheetName: "Construction" }), "construction-ti.xlsx")} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Export Excel</button>
         </div>
       </div>

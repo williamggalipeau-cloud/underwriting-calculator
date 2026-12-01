@@ -265,10 +265,10 @@ function LeaseDetails({ unit, inputs, onField }) {
   return (
     <div className="grid gap-3 px-3 py-3 sm:grid-cols-2 lg:grid-cols-4">
       {steps.length > 0 && (
-        <div className="rounded-md border border-violet-200 bg-violet-50/60 px-2 py-1.5 text-xs text-violet-900 sm:col-span-2 lg:col-span-4" data-testid="rent-steps">
+        <div className="rounded-md border border-gray-300 bg-gray-100/60 px-2 py-1.5 text-xs text-gray-900 sm:col-span-2 lg:col-span-4" data-testid="rent-steps">
           <span className="font-medium">Rent steps from the lease</span> (drive the cash flow while this lease runs; $/SF/yr):{" "}
           {steps.map((st) => `${st.start} $${Number(st.rentPSF).toFixed(2)}`).join(" · ")}
-          <button type="button" onClick={() => onField("rentSteps", undefined)} className="ml-2 text-violet-600 underline hover:text-violet-800">Remove steps</button>
+          <button type="button" onClick={() => onField("rentSteps", undefined)} className="ml-2 text-blue-700 underline hover:text-blue-800">Remove steps</button>
         </div>
       )}
       {LEASE_FIELDS.map((f) => {
@@ -469,9 +469,9 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
               <button
                 type="button"
                 onClick={() => { setCsvError(null); fileInput.current?.click(); }}
-                className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                className="upload-btn px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                Import CSV / Excel
+                Upload rent roll
               </button>
               <button type="button" onClick={downloadRentRoll} className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                 Download template
@@ -482,9 +482,9 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
               <button
                 type="button"
                 onClick={() => { setCsvError(null); fileInput.current?.click(); }}
-                className="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                className="upload-btn px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                Import CSV / Excel
+                Upload rent roll
               </button>
               <button type="button" onClick={downloadRentRoll} className="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                 Download Excel

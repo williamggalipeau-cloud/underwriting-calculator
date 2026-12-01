@@ -20,7 +20,7 @@ const pts = (v) => (v == null || !isFinite(v) ? "—" : `${v >= 0 ? "+" : ""}${v
 const x2 = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const metricFmt = (m, v) => (m === "irr" ? pct(v) : x2(v));
 const qLabel = (q) => (q ? `${q.slice(5)} ${q.slice(0, 4)}` : "—");
-const Q_CLS = { 1: "bg-emerald-50 text-emerald-800", 2: "bg-sky-50 text-sky-800", 3: "bg-amber-50 text-amber-800", 4: "bg-red-50 text-red-700" };
+const Q_CLS = { 1: "bg-emerald-50 text-emerald-800", 2: "bg-gray-100 text-gray-700", 3: "bg-amber-50 text-amber-800", 4: "bg-red-50 text-red-700" };
 
 function Upload({ b, onSave, email }) {
   const ref = useRef(null);
@@ -57,7 +57,7 @@ function Upload({ b, onSave, email }) {
         <label className="flex flex-col gap-0.5">Kind<select aria-label="Benchmark kind" value={kind} onChange={(e) => { const k = e.target.value; setKind(k); setKey(k === "index" ? "npiInd" : k === "vintage" ? "preqin" : ""); setPending(null); }} className="rounded border border-gray-300 px-1.5 py-1"><option value="index">Quarterly index (NCREIF)</option><option value="vintage">Vintage quartiles (Preqin / Cambridge)</option><option value="monthly">Monthly returns (REITs, for PME)</option></select></label>
         {keys.length > 0 && <label className="flex flex-col gap-0.5">Benchmark<select aria-label="Benchmark" value={key} onChange={(e) => setKey(e.target.value)} className="rounded border border-gray-300 px-1.5 py-1">{keys.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>}
         <label className="flex flex-col gap-0.5">Source / license note<input aria-label="Benchmark source" value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. NCREIF subscription, Q3 2026 release" className="w-64 rounded border border-gray-300 px-1.5 py-1" /></label>
-        <button type="button" onClick={() => ref.current?.click()} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Choose file</button>
+        <button type="button" onClick={() => ref.current?.click()} className={`upload-btn ${btn} border-blue-600 bg-blue-600 text-white`}>Upload benchmark</button>
         <input ref={ref} type="file" accept=".csv,.xlsx" className="hidden" data-testid="bm-file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFile(f); }} />
       </div>
       {pending && (

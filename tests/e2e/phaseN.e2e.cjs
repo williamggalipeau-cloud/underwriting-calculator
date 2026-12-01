@@ -75,7 +75,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await fs.getByTestId("entity-row").last().getByLabel(/^EIN/).inputValue()) === "••••6789", "EIN kept as the last 4 digits only");
   const chart = await fs.getByTestId("org-chart").innerText();
   check(/Model GP LLC · General partner/.test(chart) && /Model Fund I LP · Fund/.test(chart) && (await fs.getByTestId("org-node").count()) === nEnt + 1, "ownership chart: GP and the fund with its property companies");
-  check((await fs.getByTestId("fs-docs").innerText()).includes("Upload PDF"), "org chart / formation document uploads (signed in)");
+  check((await fs.getByTestId("fs-docs").innerText()).includes("Upload document"), "org chart / formation document uploads (signed in)");
   // Exports
   const [pdf] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), fs.getByRole("button", { name: "Fact sheet (PDF)" }).click()]);
   const pPath = S + "/n_fact_sheet.pdf"; await pdf.saveAs(pPath);

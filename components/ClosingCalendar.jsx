@@ -50,8 +50,8 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
   if (!mounted) return <div className="text-xs text-gray-500">Loading the calendar…</div>;
 
   const buys = allRows.filter((r) => r.kind === "purchase").length, sells = allRows.length - buys;
-  const kindTab = (k, l, n) => <button type="button" role="tab" aria-selected={kind === k} data-testid="cal-kind" data-kind={k} onClick={() => setKind(k)} className={`rounded-full px-3 py-1 text-sm font-medium ${kind === k ? "bg-ink text-white" : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`}>{l} <span className="tabular-nums">{n}</span></button>;
-  const tab = (k, l) => <button type="button" role="tab" aria-selected={view === k} data-testid="cal-view" onClick={() => setView(k)} className={`rounded-md px-3 py-1.5 text-sm font-medium ${view === k ? "bg-primary text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>{l}</button>;
+  const kindTab = (k, l, n) => <button type="button" role="tab" aria-selected={kind === k} data-testid="cal-kind" data-kind={k} onClick={() => setKind(k)} data-on={kind === k} className="tog">{l} <span className="tabular-nums">{n}</span></button>;
+  const tab = (k, l) => <button type="button" role="tab" aria-selected={view === k} data-testid="cal-view" onClick={() => setView(k)} data-on={view === k} className="tog">{l}</button>;
   const groups = listGroups(events, today);
   const shownGroups = allLater ? groups : groups.slice(0, 3);
   const hidden = groups.slice(3);
@@ -107,8 +107,8 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
           </div>
         </form>
       )}
-      <div role="tablist" aria-label="Purchases or sales" className="flex flex-wrap gap-1.5" data-testid="cal-kinds">{kindTab("all", "All", allRows.length)}{kindTab("purchase", "Purchases", buys)}{kindTab("sale", "Sales", sells)}</div>
-      <div role="tablist" aria-label="Calendar view" className="flex flex-wrap gap-1.5">{tab("month", "Month")}{tab("list", "List")}{tab("deal", "By deal")}</div>
+      <div role="tablist" aria-label="Purchases or sales" className="tog-group" data-testid="cal-kinds">{kindTab("all", "All", allRows.length)}{kindTab("purchase", "Purchases", buys)}{kindTab("sale", "Sales", sells)}</div>
+      <div role="tablist" aria-label="Calendar view" className="tog-group">{tab("month", "Month")}{tab("list", "List")}{tab("deal", "By deal")}</div>
 
       {!rows.length && allRows.length > 0 && <p className="rounded-xl border border-gray-200 bg-white px-4 py-6 text-sm text-gray-600" data-testid="cal-none-of-kind">No {kind === "sale" ? "sales" : "purchases"} in process. <button type="button" className="font-medium text-blue-700 hover:underline" onClick={() => setKind("all")}>Show all {allRows.length}</button></p>}
       {!allRows.length && <p className="rounded-xl border border-gray-200 bg-white px-4 py-6 text-sm text-gray-600" data-testid="cal-empty">No deals in process. A purchase shows here once it reaches LOI in Pipeline; a sale once it is listed in Assets for Sale.</p>}

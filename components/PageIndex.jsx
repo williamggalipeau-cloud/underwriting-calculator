@@ -44,7 +44,7 @@ export default function PageIndex({ rootRef, testId = "page-index" }) {
       {items.map((x) => (
         <button key={x.label} type="button" onClick={() => { x.el.scrollIntoView({ behavior: "smooth", block: "start" }); setActive(x.label); }}
           aria-current={active === x.label ? "location" : undefined}
-          className={`rounded-full px-2.5 py-1 ${active === x.label ? "bg-blue-100 font-semibold text-blue-800" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
+          data-on={active === x.label} className="tog">
           {x.label}
         </button>
       ))}

@@ -47,7 +47,7 @@ const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 const num = (v) => (v === "" || v == null ? null : Number(v));
 const psf = (v) => (v == null || !Number.isFinite(v) ? "—" : `$${v.toFixed(2)}`);
 const pct = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
-const STAGE_CLS = { inquiry: "bg-gray-100 text-gray-700", tour: "bg-sky-50 text-sky-800", proposal: "bg-indigo-50 text-indigo-800", loi: "bg-violet-50 text-violet-800", leaseout: "bg-amber-50 text-amber-800", signed: "bg-emerald-50 text-emerald-800", lost: "bg-red-50 text-red-700" };
+const STAGE_CLS = { inquiry: "bg-gray-100 text-gray-700", tour: "bg-gray-100 text-gray-700", proposal: "bg-gray-100 text-gray-700", loi: "bg-gray-100 text-gray-700", leaseout: "bg-amber-50 text-amber-800", signed: "bg-emerald-50 text-emerald-800", lost: "bg-red-50 text-red-700" };
 
 export default function Leasing({ market = null, deal, deals = [], canEdit = false, onUpdate, onOpenDeal = null, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, all = true, onAll = null }) {
   // 1.2.7: the page holds All or one asset (the asset list above has an "All" choice).
@@ -209,7 +209,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
             {canEdit && (
               <div className="flex items-center gap-2 text-xs">
                 <button type="button" onClick={() => edit((l) => ({ ...l, comps: [...l.comps, makeRentComp()] }))} className={`${btn} border-gray-300 bg-white`}>Add comp</button>
-                <label className={`${btn} cursor-pointer border-gray-300 bg-white`}>Upload CoStar / spreadsheet<input type="file" accept=".xlsx,.xls,.csv" className="hidden" data-testid="rent-comp-file" onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ""; if (fl) upload(fl); }} /></label>
+                <label className={`upload-btn ${btn} cursor-pointer border-gray-300 bg-white`}>Upload rent comps<input type="file" accept=".xlsx,.xls,.csv" className="hidden" data-testid="rent-comp-file" onChange={(e) => { const fl = e.target.files?.[0]; e.target.value = ""; if (fl) upload(fl); }} /></label>
               </div>
             )}
           </div>
