@@ -119,7 +119,7 @@ on the firm's own data warehouse 2.3.
 **Built in 1.1.34: Home's Upcoming Events shorter** (user, 11/29: "the upcoming events section of the home page is too long. Can we display only the upcoming month and have the following two months collapse, with an expandable button under both months?"). The first month in the list is shown open; each of the next two shows its heading and count with a button to expand it. "Show all" (the year ahead) and the past 12 months stay as they are. The design review's finding D17 / E (Home is a very long list) is the same point.
 
 **In review: version 1.2.7, a sold asset is locked; Active Leasing across the portfolios; IC memos with the documents** (built 12/1 on top of 1.2.6, pull request #151; one database script, `supabase/release_1_2_7.sql`, for the user to run; `SAMPLE_DATA_VERSION` 26).
-- **What's live:** 1.2.5. 1.2.6 (pull request #150) is in review and not merged; 1.2.7 is built on it. **Next:** the quarterly and custom investor reports (1.2.8), Chat (1.2.9).
+- **What's live:** 1.2.6 (merged 12/1 as PR #150, `ebf3e36`, on the user's "ok to merge" with GitHub's tests green). 1.2.7 is built on it. **Next:** the quarterly and custom investor reports (1.2.8), Chat (1.2.9).
 - **What the user asked for, in their words (12/1):**
   - "in the Active Leasing the default view should be all available units across evert portfolio. In the Asset Selection Drop down there should be an option to display all." Then: "sort by longest vacant first. Available means able to lease now. yes to adding it to 1.2.7".
   - On IC memos in the document tabs and the Library: "yes, all documents should be stored in the library". On a printed map picture (a paid Google key): "leave as is".
@@ -138,7 +138,7 @@ on the firm's own data warehouse 2.3.
   - 1.2.8: the two quarterly reports are one for a portfolio and one for a single asset. Audience: "Inside the firm only". The custom report builder first (portfolio, assets, period, measures; PDF and Excel); uploaded Excel and PowerPoint templates come with Chat. A custom report can be saved to run again, and each run is filed in the Library. Open: how "inside the firm only" sits with the custom investor reports (to raise with the 1.2.8 mockup).
   - 1.2.9: the key: "Tell me the cost first" (an estimate of the monthly cost before any key is asked for). Chat is read-only and drafts the written parts of IC memos and report commentary. Administrators first. Past chats kept, private to each person.
 
-**In review: version 1.2.6, IC memos made by the app** (built 11/30 to 12/1; no database change; `SAMPLE_DATA_VERSION` 25).
+**Live: version 1.2.6, IC memos made by the app** (built 11/30 to 12/1; no database change; `SAMPLE_DATA_VERSION` 25).
 - **What's live:** 1.2.5 (merged 11/30 as PR #149, `6f62f11`, on the user's "ok to merge"; the user: "Published"). **Next after 1.2.6:** locking a sold asset (1.2.7), the quarterly and custom investor reports (1.2.8), Chat (1.2.9).
 - **What the user asked for on 11/30 and 12/1, in their words:**
   - The memo's contents (answers to Claude's three questions before the mockup): "1 correct [a purchase memo and a sale memo], 2 yes to all the above, plus the capital pan, pictures, a map, tenant roster with SIC code, and current owner. 3. yes [PDF and an editable Word file]". Then: "also the diagram of all the units"; "In the IC memo, and the expected cash flows"; "oh, we also need to add the planned rent roll to the acquisitions memo."
