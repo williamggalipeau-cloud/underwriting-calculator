@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import HowThisWorks from "@/components/HowThisWorks";
 import { downloadBlob } from "@/lib/fundTerms";
 import { usDate } from "@/lib/format";
-import { fetchRefresh, historySummary, refreshDue, sourceDataRows, withRefresh } from "@/lib/publicHistory";
+import { fetchRefresh, historySummary, refreshDue, withRefresh } from "@/lib/publicHistory";
+import { fullSourceDataRows, serviceSummary } from "@/lib/dataService";
 import { todayLocalISO } from "@/lib/today";
 import { writeXlsx } from "@/lib/xlsx";
 
@@ -26,7 +27,7 @@ export default function MarketHistory({ market, setMarket, canEdit = false }) {
     if (!refreshDue(market, today)) return;
     fetchRefresh(market, today).then((r) => { if (r) setMarket((m) => (refreshDue(m, today) ? withRefresh(m, r) : m)); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const h = historySummary(market);
+  const h = historySummary(market), svc = serviceSummary(market);
   const years = h.ownYears;
   return (
     <section className="space-y-2" data-testid="market-history">
@@ -68,9 +69,10 @@ export default function MarketHistory({ market, setMarket, canEdit = false }) {
             <dt className="text-gray-500">Snapshot taken</dt><dd className="text-right font-medium tabular-nums">{usDate(h.snapshot.takenAt)}</dd>
             <dt className="text-gray-500">Public series</dt><dd className="text-right font-medium tabular-nums">{h.public}</dd>
             <dt className="text-gray-500">Your uploads</dt><dd className="text-right font-medium tabular-nums">{h.own.length} submarket{h.own.length === 1 ? "" : "s"}</dd>
+            {svc.files.length > 0 && <><dt className="text-gray-500">Data services</dt><dd className="text-right font-medium tabular-nums" data-testid="history-services">{svc.markets.length} market{svc.markets.length === 1 ? "" : "s"}, as of {usDate(svc.files.at(-1).asOf)}</dd></>}
           </dl>
           <button type="button" className="mt-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white" data-testid="history-export"
-            onClick={async () => downloadBlob(await writeXlsx(sourceDataRows(market), { sheetName: "Source data", colWidths: [34, 22, 20, 16, 14, 14, 44] }), `stress-history-source-data-${h.snapshot.takenAt}.xlsx`)}>Export to Excel</button>
+            onClick={async () => downloadBlob(await writeXlsx(fullSourceDataRows(market), { sheetName: "Source data", colWidths: [34, 22, 20, 16, 14, 14, 44] }), `stress-history-source-data-${h.snapshot.takenAt}.xlsx`)}>Export to Excel</button>
           <p className="mt-1 max-w-2xl text-xs text-gray-500">One file: the figures as received, each with its source and date, and the working down to every standard deviation as live formulas. A refresh adds to what is held; it never overwrites.</p>
         </div>
       )}

@@ -137,6 +137,8 @@ const txt = async (l) => (await l.innerText()).replace(/\s+/g, " ").trim();
     const phoneSrc = (await r4.p.getByTestId("vol-source-phone").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
     check(phoneSrc.length === 6 && phoneSrc[2] === `New York Fed, fed funds, ${rate.years} years` && phoneSrc[0] === S.TOO_FLAT && (await r4.p.evaluate(() => document.documentElement.scrollWidth)) <= 390,
       "on a phone each factor's source is written out in full under its name, and the page still does not scroll sideways");
+    const box = await r4.p.getByTestId("stress-sigma").getByLabel("Vacancy volatility").boundingBox();
+    check(box && box.x >= 0 && box.x + box.width <= 390, `on a phone the figure itself is on screen beside the name, without swiping (${box ? Math.round(box.x + box.width) : "none"} of 390)`);
     await r4.p.context().close();
   } catch (e) { check(false, `suite error: ${e.stack || e.message}`); }
   await b.close();

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.14 mockup: market data from a data service</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .opt { padding:9px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .opt:first-child { border-top:0; }
+  .part { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--t3); background:#F9FAFB; padding:5px 14px; border-top:1px solid var(--line); }
+  .tk { display:inline-block; border:1px solid var(--line-strong); border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; font-size:12px; background:#fff; }
+  .tk.on { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:600; }
+  .fld { background:#fff; border:1px solid var(--line-strong); border-radius:6px; padding:7px 10px; display:flex; justify-content:space-between; margin-top:6px; }
+
+  .pad { padding:12px 14px; }
+  table.w { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12px; line-height:16px; }
+  table.w th { text-align:right; font-weight:500; color:var(--t2); background:var(--subtle); padding:6px 8px; vertical-align:bottom; }
+  table.w td { text-align:right; padding:7px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  table.w th:first-child, table.w td:first-child { text-align:left; }
+  table.w td.l, table.w th.l { text-align:left; }
+  .sr { padding:10px 14px; border-top:1px solid var(--line); }
+  .sr:first-child { border-top:0; }
+  .sr .a { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; font-weight:600; }
+  .sr .s { color:var(--t2); font-size:12px; line-height:16px; margin-top:2px; }
+  .ck { display:inline-block; width:16px; height:16px; border-radius:4px; background:var(--primary); color:#fff; font-size:12px; line-height:16px; text-align:center; margin-right:8px; flex:none; }
+  .ck.off { background:#fff; border:1px solid var(--line-strong); }
+  .was { color:var(--t3); text-decoration:line-through; margin-right:4px; }
+</style></head><body><main class="doc">
+<h1 class="doc">Baywise 1.2.14 · market data from a data service · mockup for your mark-up</h1>
+<p class="docsub">Green Street first, from the layout of the files you sent on 12/1. Every figure in these pictures is made up. Nothing is built until you have marked this up.</p>
+<section class="screen" id="A"><span class="tag">A · Upload</span><h2>Upload from a data service</h2><p class="why">The app recognises the file and lists what it holds.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Market Data</div><h3 class="title">Upload from a data service <span class="new">New</span></h3><p class="lede">Choose a file as it came from the service. Baywise works out what it is.</p><div class="card"><div class="pad"><div class="muted">Fundamentals and Valuation Data, Industrial.xlsx</div><div style="font-weight:600;margin-top:2px">Green Street · Industrial · as of 11/23/2026</div></div><div style="border-top:1px solid var(--line)"><div class="sr"><div class="a"><span style="display:flex;align-items:flex-start"><span class="ck">✓</span>Cap rates by market</span><span class="chip pos">21 years</span></div><div class="s" style="margin-left:24px">50 markets · every quarter, 2005 to 2026</div></div><div class="sr"><div class="a"><span style="display:flex;align-items:flex-start"><span class="ck">✓</span>Rent and revenue growth</span><span class="chip pos">25 years</span></div><div class="s" style="margin-left:24px">50 markets · yearly, 2001 to 2025</div></div><div class="sr"><div class="a"><span style="display:flex;align-items:flex-start"><span class="ck">✓</span>Supply and demand growth</span><span class="chip pos">25 years</span></div><div class="s" style="margin-left:24px">50 markets · yearly, 2001 to 2025</div></div><div class="sr"><div class="a"><span style="display:flex;align-items:flex-start"><span class="ck">✓</span>Forecasts, 2026 to 2030</span><span class="chip warn">Forecast</span></div><div class="s" style="margin-left:24px">Kept apart from history. Never used to measure a standard deviation</div></div><div class="sr"><div class="a"><span style="display:flex;align-items:flex-start"><span class="ck off"></span>Market and submarket grades</span><span class="chip neu">Later</span></div><div class="s" style="margin-left:24px">50 markets, 443 submarkets</div></div></div><div class="pad" style="padding-top:8px"><span class="btn full p">Bring in the ticked items</span><p class="muted" style="margin:8px 0 0">The file itself is not stored. The figures are saved with your firm's data only, marked with the service, the file name and its "as of" date.</p></div></div></div></div></section>
+<section class="screen" id="B"><span class="tag">B · Match</span><h2>Match your markets</h2><p class="why">Your submarkets, paired with the service's markets.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Market Data · Upload from a data service</div><h3 class="title">Match your markets <span class="new">New</span></h3><p class="lede">Each of your submarkets is paired with the service's market. Suggested by name; you confirm once and it is remembered.</p><div class="card"><table class="w"><tr><th>Your submarket</th><th class="l">Green Street market</th></tr><tr><td>Las Vegas Small Bay</td><td class="l">Las Vegas ▾</td></tr><tr><td>Kent Small Bay</td><td class="l">Seattle ▾</td></tr><tr><td>Long Beach Small Bay</td><td class="l">Los Angeles ▾</td></tr><tr><td>Fort Worth Small Bay</td><td class="l">Dallas / Fort Worth ▾</td></tr><tr><td>Fontana Small Bay</td><td class="l">Inland Empire ▾</td></tr><tr><td>Everett Small Bay</td><td class="l"><span class="chip warn">Choose</span> ▾</td></tr></table><div class="strip"><span>5 of 6 matched by name. One needs your choice.</span><b>Confirm</b></div></div><p class="muted">Your own quarterly uploads stay as they are. The service's history is added beside them, never over them.</p></div></div></section>
+<section class="screen" id="C"><span class="tag">C · Stress Testing</span><h2>Cap rates and rent growth are measured</h2><p class="why">The data service becomes a rung of the ladder.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Portfolio Management · Stress Testing</div><h3 class="title">Where the odds come from</h3><p class="lede">After the import, for an asset in Las Vegas. Figures here are made up for the picture.</p><div class="card"><table class="w"><tr><th>Factor</th><th>One standard deviation</th><th class="l">From</th></tr><tr><td>Vacancy</td><td>1.5 pts</td><td class="l">Default (question 3)</td></tr><tr><td>Rent growth <span class="new">New</span></td><td><span class="was">4.0</span><b>3.1 pts</b></td><td class="l">Green Street, Las Vegas, 21 years</td></tr><tr><td>Interest rate</td><td>150 bp</td><td class="l">New York Fed, 26 years</td></tr><tr><td>Exit cap rate <span class="new">New</span></td><td><span class="was">0.50</span><b>0.95 pts</b></td><td class="l">Green Street, Las Vegas, 21 years</td></tr><tr><td>Opex overrun</td><td>1.9%</td><td class="l">Bureau of Labor Statistics, 23 years</td></tr><tr><td>Construction overrun</td><td>6.5%</td><td class="l">Bureau of Labor Statistics, 22 years</td></tr></table><div class="strip"><span>Exit cap rate +0.50 pts was 1.0 standard deviation, about 1 year in 6. Measured, it is 0.5: about 1 year in 3.</span></div></div><div class="card"><div class="hd"><h3>The ladder, with a data service</h3></div><ol style="margin:0;padding:0 14px 12px 34px"><li style="margin-top:6px"><b>Your submarket,</b> from your own uploads.</li><li style="margin-top:6px"><b>Its market,</b> from the data service <span class="new">New</span></li><li style="margin-top:6px"><b>National public series.</b></li><li style="margin-top:6px"><b>A stated default.</b></li></ol></div></div></div></section>
+<section class="screen" id="D"><span class="tag">D · Source data</span><h2>Checked the same way</h2><p class="why">And kept within your firm.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Market Data · History for stress testing</div><h3 class="title">Source data</h3><p class="lede">The service's figures join the one Excel file, so they can be checked the same way.</p><div class="card"><dl class="kv" style="padding:6px 14px 10px;grid-template-columns:1fr"><div><dt>Public series</dt><dd>9</dd></div><div><dt>Your uploads</dt><dd>9 submarkets</dd></div><div><dt>Green Street <span class="new">New</span></dt><dd>50 markets, as of 11/23/2026</dd></div></dl><div class="pad" style="padding-top:0"><span class="btn full p">Export to Excel</span></div></div><div class="note"><b>Licensed data stays with the firm that licensed it.</b> It is saved in your firm's data only. It never ships with the app, and no other firm using Baywise sees it. The sample file in the app is made up.</div></div></div></section>
+<section class="screen" id="Q"><span class="tag">Q · Questions for you</span><h2>Six choices</h2><p class="why">Most have my recommendation. "Yes to all" works, or name the ones to change. Number 6 needs your answer.</p><ol class="q">
+<li><b>Green Street first.</b> I have its real layout from your files. CoStar, CBRE, MSCI and NCREIF each get their own reader when a firm supplies a real export; I will not guess a layout. <span class="rec">Recommended.</span></li>
+<li><b>This release: history for the stress odds</b> (cap rates and rent growth by market). Your sales comps and rent comps files go into the Comps tools in the release after; grades after that. <span class="rec">Recommended.</span></li>
+<li><b>Vacancy.</b> Green Street gives supply and demand growth, not vacancy. I can use "supply growth less demand growth" as a stand-in for the yearly change in vacancy, marked as worked out. <span class="rec">Recommended, marked clearly.</span> The other choice: vacancy stays on its default.</li>
+<li><b>Forecasts are kept apart.</b> Years after the file's "as of" date are never used to measure history. They can be shown beside your own assumptions later. <span class="rec">Recommended.</span></li>
+<li><b>Matching as in picture B:</b> suggested by name, confirmed by you once, remembered. <span class="rec">Recommended.</span></li>
+<li><b>Green Street's terms.</b> Are you allowed to keep their figures in a tool like Baywise for your firm's own use? I will build it so the figures stay in your firm's data only, but the answer is yours to confirm with them.</li>
+</ol><div class="note"><b>What your files showed:</b> in every market a typical year's move in cap rates has been larger than the default of 0.50 points, so today's odds understate cap rate risk. (The figures themselves stay out of this copy: it is kept in the repository.)</div></section></main></body></html>

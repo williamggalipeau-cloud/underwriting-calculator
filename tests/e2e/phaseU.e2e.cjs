@@ -41,7 +41,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(3500);
 
   const groups = await FX.areas(p);
-  check(!groups.includes("Research") && groups.at(-1) === "Library", "no Research area (1.2.0): Market Data is in Acquisitions, and Library is last");
+  check(!groups.includes("Research") && groups.at(-1) === "Library", "no Research area (1.2.0): Market Data is in the Library (1.2.14), and Library is last");
   await FX.openTab(p, "Market Data");
   await p.waitForTimeout(600);
 

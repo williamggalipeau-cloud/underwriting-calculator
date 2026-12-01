@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.13** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.14** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -406,13 +406,13 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 | Area | Tabs (left to right) |
 |---|---|
-| **Acquisitions** | Pipeline · Underwriter · Portfolio Impact · Comps · Market Data (moved here in 1.2.0; the Research area is gone) · IC Memos (1.2.7; §7.80) · Acquisition Documents · Closing Calendar (1.2.2, last since 1.2.5; §7.71) |
+| **Acquisitions** | Pipeline · Underwriter · Portfolio Impact · Comps · IC Memos (1.2.7; §7.80) · Acquisition Documents · Closing Calendar (1.2.2, last since 1.2.5; §7.71) |
 | **Asset Management** | *Overview:* Asset Summary · Asset Business Plan. *Leasing:* Rent Roll · Leases · Tenant Credit · Active Leasing. *Financials:* Valuation · Debt · Cash Flow · Asset Return · Return Sensitivity |
 | **Property Management** | Rent Delinquency · Property Taxes · Insurance · Property Condition · Service Contracts |
 | **Portfolio Management** | Portfolio Summary (with Plan vs. actual) · Portfolio Return · Portfolio Debt · Distribution Analysis · Stress Testing · Benchmarking |
 | **Dispositions** | Disposition Candidates (1.1.5) · Sell/Hold Analysis · Assets for Sale · Offers · Track Record · IC Memos (1.2.7; §7.80) · Disposition Documents · Closing Calendar (the same calendar, 1.2.6; §7.71) |
 | **Finance** | GP Economics · GP Partners (1.1.10; §7.64) · Operator Economics (11/24; §7.55; named Sponsor Economics until 1.2.2) · Total Economics (1.1.9; §7.63; named Firm Economics until 1.2.2). This order since 1.2.2. |
-| **Library** | Documents · Reports |
+| **Library** | Documents · Reports · Market Data (moved here in 1.2.14; it was in Acquisitions from 1.2.0; §7.47) |
 
 **Leaving with unsaved changes (1.2.0 wording).** The app's own box asks **Save your changes?** with three buttons: **Save and leave**, **Leave without saving** (drops only what hasn't been saved and reloads the saved data) and **Stay on this screen**. Closing the browser tab itself can only show the browser's own warning.
 
@@ -435,6 +435,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.8.** **Sign in with Google or Apple.** The sign-in form has two new buttons, **Continue with Google** and **Continue with Apple**, above the email and password boxes, which stay as they are. Someone with a password account who uses Google or Apple under the same email lands in the same account, with the same firm and the same rights. Signing in this way never opens a firm's data by itself: an email no administrator has added sees who to ask, and can **Sign in with a different account**. With Apple, choose **Share My Email**; the app says so when Apple's Hide My Email was used. The Database panel lists the ways you sign in under **How you sign in**. See "Signing in" in §1 and §7.81. No database change; no change to the sample data.
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
+
+**New in 1.2.14.** **Market data from a data service, and Market Data in the Library.** Market Data has moved from Acquisitions to the **Library**, since Stress Testing, Valuation, the business plan and Dispositions all draw on it. On it, **Upload from a data service** takes Green Street's files as they come: the app says what each holds, pairs your submarkets with the service's markets, and keeps the matched markets' figures with your firm only. Their cap rate and rent growth history now drives the Stress Testing odds for each asset's own market. Details in §7.86.
 
 **New in 1.2.13.** **History for stress testing.** Market Data has a new card at the bottom: the public history that now ships with Baywise (overnight interest rates from the New York Fed, and cost and rent indexes from the Bureau of Labor Statistics), your own history from your uploads, and the **source data** with one Excel file to check the app's figures against. The Stress Testing tab now measures a typical one-year move from that history where a public series exists (interest rates 150 bp, where the default was 120; construction cost 6.5%, was 8; operating costs 1.9%, was 5; rent growth 4.0 points, was 2) and says where every standard deviation comes from. Details in §7.85.
 
@@ -804,6 +806,17 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.14** — built in the same session. New in the record since the
+  entry below: `subscribe_pr_activity`, `send_later`, `delete_trigger` and
+  `unsubscribe_pr_activity` for 1.2.13's pull request (watching it, a
+  check-in, the check-in removed once the tests were green, and the watch
+  ended at the merge); and Supabase `execute_sql` once, read-only: a count
+  of the submarkets in your firm's saved market data (nine, all nine the
+  sample ones), to confirm that this release's sample step has something
+  to match on the live firm. No figure was read and nothing was changed.
+  The 14 Green Street files you attached were read with Claude's built-in
+  tools on its own machine, outside the repository; no connector saw them.
+  No new connector, no skill and no agent.
 - **1.2.13** — built in the same session. New in the record since the
   entry below: the Context.dev `web-scrape` tool, called by Claude itself
   (five reads of one Bureau of Labor Statistics series, for the mockup's
@@ -1016,6 +1029,7 @@ underwriting-calculator/
 │   ├── BusinessPlan.jsx      Asset Business Plan tab (plan revisions, budget vs actual) and the portfolio NOI card
 │   ├── MarketCheck.jsx       Market check on the Asset Business Plan and Valuation
 │   ├── MarketHistory.jsx     Market Data: history for stress testing, and the source data export (1.2.13)
+│   ├── DataServiceUpload.jsx Market Data: upload from a data service, the matching and what is held (1.2.14)
 │   ├── AssetMedia.jsx        Photos, location map, floor plan, demise / combine
 │   ├── UnitRoll.jsx          Rent Roll tab: rent roll editor and CSV / Excel import
 │   ├── LeaseHistory.jsx      Rent Roll: leases in effect today, a unit's lease history, move-outs
@@ -1212,6 +1226,8 @@ underwriting-calculator/
 │   ├── enterprise.js         The firm figures on Home (AUM, SF, assets, tenants, occupancy)
 │   ├── home.js               Home page: actions, upcoming events, asset watch list
 │   ├── market.js             Market Data: submarket statistics by quarter, trends
+│   ├── dataService.js        A paid data service's files: the reader (Green Street's layout), matching, what is kept, the ladder's rung (1.2.14)
+│   ├── sampleDataService.js  A made-up data service for the sample portfolio, and its workbook for the tests (1.2.14)
 │   ├── publicHistory.js      Public history for the stress odds: yearly changes, standard deviations, the rate refresh, the source data (1.2.13)
 │   ├── publicHistoryData.js  Generated: the public figures as received (scripts/build-public-history.cjs) (1.2.13)
 │   ├── marketPdf.js          Market Data PDF
@@ -4119,9 +4135,11 @@ Everything is kept on the asset, so edits save and log like any other.
 
 ### 7.47 Market Data (`lib/market.js`, phase U)
 
-A **Market** group sits before Library, with the **Market Data** tab. It's
-kept with the firm's sales-comps settings, so it saves and logs with the
-firm.
+**Market Data** is a tab of the **Library** (since 1.2.14: you, 12/1: "we
+may want to move the market data tab into the library as more than
+acquisitions will use it"; it sat in Acquisitions from 1.2.0 and in its own
+Market area before that). It's kept with the firm's sales-comps settings, so
+it saves and logs with the firm.
 
 - **Submarkets:** **+ Submarket** adds one (name, metro, property type), or
   an upload creates them by name.
@@ -5829,7 +5847,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - A return this bad or worse: 2,000 years are simulated with the factors moving together as they tend to, the asset's model is run for each, and the odds are the share of those years whose IRR is as bad as the stressed case or worse. It is worked out again by itself when you move a factor.
 - These moves all together: the share of 100,000 simulated years in which every factor you moved is at least as far out as you set it. One move alone shows its own odds.
 - The two answers often differ by a lot: the exact stress can be rare while many other mixes of moves do the same damage to the return.
-- A standard deviation comes from the best history there is: the asset's submarket in your Market Data, then its metro, then a national public series, then a default, blended by years of data (Market Data, History for stress testing). You can change any of them in the table.
+- A standard deviation comes from the best history there is: the asset's submarket in your Market Data, then its metro, then its market from a data service you have uploaded, then a national public series, then a default, blended by years of data (Market Data, History for stress testing). You can change any of them in the table.
 - The odds assume moves follow a bell curve. Property markets have bad years more often than that, so read them as a guide.
 
 **Sell/Hold Analysis** (the full rules are in §7.23). Sell now, hold, or refinance and hold, compared on the same footing.
@@ -6248,7 +6266,7 @@ With one yield used throughout, term and reversion and hardcore give the same va
 - Public history ships with Baywise: the last published figure of each finished quarter, as received from its source. Overnight interest rates come from the New York Fed; construction cost, operating cost and industrial rent indexes come from the Bureau of Labor Statistics, and the card shows which are loaded. These are real public figures, the same for every firm.
 - The overnight rates refresh by themselves once a quarter has finished and someone who can edit opens Market Data. What a refresh brings in is kept with your firm's data and never replaces a figure already held.
 - Every figure is measured the same way: the yearly change at each quarter end, and one standard deviation of those changes.
-- The Stress Testing tab takes each factor's standard deviation from the best history there is: the asset's submarket, then its metro (all your submarkets there), then a national public series, then a stated default.
+- The Stress Testing tab takes each factor's standard deviation from the best history there is: the asset's submarket, then its metro (all your submarkets there), then its market from a data service you have uploaded, then a national public series, then a stated default.
 - It is blended by years of data: each year of history takes a tenth of the weight still unassigned, so ten years stand alone and two years count for a fifth. A history that barely moves is set aside.
 - No free public source has vacancy or cap rates by market, so those rest on your uploads and the defaults.
 - Export to Excel gives one file: every figure as received with its source and date, and the working down to each standard deviation as live formulas.
@@ -6272,14 +6290,68 @@ With one yield used throughout, term and reversion and hardcore give the same va
 
 **Your history (uploads).** The card counts your submarkets with quarterly figures and the longest run in years. No free public source has vacancy or cap rates by market.
 
-**The ladder** (`volatility()` in `lib/stressSigma.js`). For each factor, in order: the asset's submarket; its metro (your submarkets with the same metro, their yearly changes pooled; counted by the longest of them); a national public series, where one exists; a stated default. Each rung takes `min(1, years ÷ 10)` of the weight still unassigned, and the figure is the weighted sum. Ten quarters are 2.5 years: a quarter of the weight. A rung needs three yearly changes, and a history under a tenth of the default is set aside (§7.47). The table on Stress Testing says the result in words, for example "Your submarket, 2.5 years (25%) + default (75%)" or "New York Fed, fed funds, 26 years". A figure you type still wins and is marked "edited". On a phone each source is written out under the factor's name.
+**The ladder** (`volatility()` in `lib/stressSigma.js`). For each factor, in order: the asset's submarket; its metro (your submarkets with the same metro, their yearly changes pooled; counted by the longest of them); since 1.2.14 its market from a data service you have uploaded (§7.86); a national public series, where one exists; a stated default. Each rung takes `min(1, years ÷ 10)` of the weight still unassigned, and the figure is the weighted sum. Ten quarters are 2.5 years: a quarter of the weight. A rung needs three yearly changes, and a history under a tenth of the default is set aside (§7.47). The table on Stress Testing says the result in words, for example "Your submarket, 2.5 years (25%) + default (75%)" or "New York Fed, fed funds, 26 years". A figure you type still wins and is marked "edited". On a phone each source is written out under the factor's name.
 
 **Source data.** **See the source data** opens a short panel: the snapshot's date, the number of public series and of your submarkets, and **Export to Excel**. The file (`stress-history-source-data-<date>.xlsx`, one sheet) has:
 - a summary: each measured factor's standard deviation as a live `STDEV` over its yearly changes, with the count and the quarters covered;
 - each public series: what it is, its source and address, then every figure as received with the day it was brought in, and its yearly change as a live formula;
 - each of your submarkets: its quarterly vacancy, asking rents and cap rate as they stand in Market Data, with their source, their yearly changes and a standard deviation each.
 
-**Checked in** `tests/node/history1213.test.cjs` (53 checks: every formula in the Excel file is worked again from the figures as received and gives the app's value; each standard deviation is the same in the file, in its saved value and on the Stress Testing tab; the ladder's weights add to 1; a refresh adds and never replaces) and `tests/e2e/history1213.e2e.cjs` (28 in the browser: the card, the file read back, the Stress Testing table, a refresh with the New York Fed stood in for, a read-only person, a phone).
+**Checked in** `tests/node/history1213.test.cjs` (53 checks: every formula in the Excel file is worked again from the figures as received and gives the app's value; each standard deviation is the same in the file, in its saved value and on the Stress Testing tab; the ladder's weights add to 1; a refresh adds and never replaces) and `tests/e2e/history1213.e2e.cjs` (29 in the browser since 1.2.14: the card, the file read back, the Stress Testing table, a refresh with the New York Fed stood in for, a read-only person, a phone, and on the phone the standard deviation box inside the screen).
+
+### 7.86 Upload from a data service (`lib/dataService.js`, `components/DataServiceUpload.jsx`, `lib/sampleDataService.js`, `lib/xlsx.js`, version 1.2.14)
+
+**What it is (user, 12/1).** "Since this the app is going to be licensed to different firms that may use different paid data sources, we should be able to pull from all the sources you listed." Then, with Green Street's files in hand: "Let's upload every one of these to the Market Data tab." From the mockup (`docs/mockups/service_1214_*`, "yes to 1-5, and yes to 6"). Green Street is the first service: its layout was read from the files you sent on 12/1. Those files are not in the repository, and neither is any figure from them; the tests write a made-up workbook in the same layout each run. Another service gets its own reader when a firm supplies a real export. A layout is never guessed.
+
+**Where:** Library → Market Data, the card **Upload from a data service**, above History for stress testing.
+
+**How this works** (the link on the card; the same words):
+
+*Bring in the files of a paid data service, and what Baywise does with them.*
+
+- Choose one or more files as they came from the data service. Baywise reads Green Street's Standardized Downloads (cap rates, growth, grades) and its sales comps, rent comps and grades downloads, and says what each file holds before anything is kept.
+- Each of your submarkets is paired with the service's market, suggested by name. You confirm it and it is remembered. Figures are kept for matched markets only, with the service's own averages.
+- What is kept is saved with your firm's data only, marked with the service, the file's name and its "as of" date. Licensed figures never ship with Baywise and no other firm sees them. The file itself is not stored.
+- Forecasts are kept apart: a period that had not ended on the file's "as of" date is never used to measure history.
+- The Stress Testing odds use the service's history for the asset's market as a rung of the ladder, after your own submarket and metro history and before the national public series: cap rates for the exit cap rate, rent growth for rent growth.
+- Green Street's files have no vacancy series, so vacancy is worked out: supply growth less demand growth stands in for the year's change in vacancy, and the table says so.
+- Market rents move far more from year to year than the rents in your leases, so read the rent growth figure with care. You can type your own figure in the Stress Testing table.
+- Sales comps, rent comps, grades and cap rates by submarket and zip code are held for the comps, leasing and asset screens that follow.
+
+**What the reader recognises.**
+
+| File | What it holds | What 1.2.14 does with it |
+|---|---|---|
+| A Standardized Download (a contents sheet, then sheets with one row per market and one column per quarter or year) | Cap rates, rent growth, revenue growth, supply and demand growth, a property price index, NOI growth; market and submarket grades; cap rates by submarket and zip code | The series feed the Stress Testing odds. The tables are held |
+| The forecast file for smaller markets (one sheet of about 100 MB) | The same series for several hundred markets, in several forecast scenarios | Read a row at a time, so it opens on an ordinary computer. Only the baseline scenario is read |
+| Sales comps, rent comps and grade downloads (a header row, one row per record) | Sales with price and cap rate; leases with effective rent, term and free rent; grades | Held for the matched markets, for the comps, leasing and asset screens that follow |
+| Anything else | | "Not a file Baywise recognises": nothing is kept |
+
+- Several files can be chosen at once; each is shown in turn.
+- A quarter-on-quarter series is never taken for a yearly one. Series the app has no use for yet (employment, retail sales and the like) are listed as recognised and not brought in.
+- A file that states no "as of" date takes the day it is uploaded, so its forecast years are still kept apart.
+
+**Matching.** Each of your submarkets is offered the service's market with the same metro, or whose name contains its city ("Fort Worth" inside "Dallas / Fort Worth"). You can change any of them or choose Not matched. The service writes one market two ways in different files ("Las Vegas" and "Las Vegas, NV"); they are treated as one place, and the same name in two states is not. A file that does not have one of your matched markets leaves that match alone.
+
+**What is kept** (`comps.market.services`): the pairings, a line for each file (its name, service, "as of" date, who brought it in and when), each series for the matched markets and the service's own averages, and each table's rows for the matched markets. The file itself is not stored. **Remove** takes out exactly what a file brought in.
+
+**Licensed data stays with the firm that licensed it.** It is saved in your firm's data only. It never ships with Baywise, it is not in the repository, and no other firm using Baywise sees it. You confirmed on 12/1 that Green Street's terms allow your firm to keep its figures here for its own use.
+
+**What the Stress Testing odds measure from it** (`serviceFigure`), for the asset's matched market, from history only:
+
+| Factor | Measured as | Marked |
+|---|---|---|
+| Exit cap rate | The cap rate less the cap rate a year before, in points | |
+| Rent growth | Rent growth over the year before, as the service gives it; if it gives none, revenue growth (rent and occupancy together) | |
+| Vacancy | Supply growth less demand growth, as a stand-in for the year's change in vacancy | "worked out from supply and demand" |
+
+- It is one rung of the ladder (§7.85): after your own submarket and metro history, before the national public series. With more than ten years it takes all the weight your own history leaves.
+- **Read the rent growth figure with care.** Market rents move far more from year to year than the rents in your leases. You can type your own figure in the Stress Testing table.
+- The **source data** Excel file (§7.85) now also has, for each matched market, the service's figures as received with their file and date, each yearly change and standard deviation as a live formula, and the forecast listed apart.
+
+**Sample data (version 29).** A made-up "Sample data service (fictional)" is matched to the nine sample submarkets and loads by itself, brought in by the upload's own function. Its figures are invented and nothing in it claims to be Green Street's.
+
+**Checked in** `tests/node/data1214.test.cjs` (44 checks: the reader returns every figure of a written workbook; scenarios, forecasts and unrecognised files; matching; what is kept and removed; each measure re-worked by hand; the ladder's weights; every formula of the export worked again from the cells as received) and `tests/e2e/data1214.e2e.cjs` (23 in the browser: three files chosen together, the pairings, what is saved, the Stress Testing table, the Excel file read back, Remove, a read-only person, a phone).
 
 ## 8. Worked example: the default deal
 
@@ -6535,7 +6607,7 @@ named in §11.0.
 | `baseCurve` | `baseCurve` | Forward curve (§11.11) | Imported Pensford curve (before live anchoring) |
 | `anchorToLive` | `anchorToLive` | yes / no | Shift the curve to today's NY Fed 30-day average SOFR |
 | `activeDealId` | `activeDealId` | text | The asset on screen. In backup files only: it is kept per browser, not saved with the firm's data |
-| `comps` | `comps` | Sales comps (§11.10) | Comps and their settings. Also holds `comps.market` (Market Data: `submarkets`, `stats`, `mapping`; §7.47; since 1.2.13 `publicHistory.refreshes`, each `{ takenAt, source, rows: { effr: [[date, rate]], sofr: [...] } }`: the overnight rates a refresh brought in, §7.85), `comps.benchmarks` (Benchmarking uploads: `index`, `monthly`, `vintage`; §7.50) and `comps.actionsDone` (Home: the actions marked Completed, by whom and when; §7.42) |
+| `comps` | `comps` | Sales comps (§11.10) | Comps and their settings. Also holds `comps.market` (Market Data: `submarkets`, `stats`, `mapping`; §7.47; since 1.2.14 `services`: `{ mapping: { submarket id: the service's market }, files: [{ name, service, kind, asOf, by, at, held }], series: { capRate | rentGrowth | revenueGrowth | supplyGrowth | demandGrowth | priceIndex | noiGrowth: { market: { rows: [[period, figure]], freq, asOf, file, service } } }, tables: { sales | rents | marketGrades | submarketGrades | capBySubmarket | capByZip: { header, rows, of, asOf, file } } }`, §7.86; since 1.2.13 `publicHistory.refreshes`, each `{ takenAt, source, rows: { effr: [[date, rate]], sofr: [...] } }`: the overnight rates a refresh brought in, §7.85), `comps.benchmarks` (Benchmarking uploads: `index`, `monthly`, `vintage`; §7.50) and `comps.actionsDone` (Home: the actions marked Completed, by whom and when; §7.42) |
 | `pipeline` | `pipeline` | `{ deals: [...], mappings: { [source]: column mapping } }` | Acquisitions → Pipeline (§7.35). Each deal: `id`, `name`, `address`, `city`, `state`, `market`, `sf`, `askingPrice`, `noi`, `capRatePct`, `seller`, `source`, `stage` (`watching`, `screening`, `loi`, `psa`, `closed`, `passed`), `stageDate`, `probabilityPct`, `underwritings` (1.1.35: one `{ fund, dealId, at }` per portfolio the deal is underwritten in; §7.69), `targetFund` (since 1.1.35 only a mirror of the underwriting last opened, kept so an earlier release still reads the row; nothing filters on it), `owner`, `nextStep`, `nextDate`, `expectedClose`, `dateAdded`, `passReason`, `notes`, the contract dates (`psaDate`, `depositDue`, `hardDate`, `ddStart`, `ddDeadline`, `loanClosing`), `omDocId` (the offering memo it came from) and `dealId` (the deal record of the underwriting last opened; each underwriting's own record is in `underwritings`, and that record carries `uwAt`, the day the underwriting was last changed) |
 | `auditLog` | `auditLog` | list of Change (§7.17) | The working change log: `id`, `at`, `user`, `area`, `item`, `field`, `path`, `from`, `to`, `note`. In backup files; in the database only as the `local_log` record (§7.17). The verified log is the `audit_log` table (§11.13). |
 | `valuations` | `valuations` | map: deal id → quarter end → Mark (§11.9) | Fair value marks (one `valuation` record per asset) |
@@ -7695,9 +7767,12 @@ Every future release is checked against these:
 | **1.2.10** | **Chat, and all reports internal only.** The box at the top of every tab opens Chat: questions about your portfolios answered from your firm's data and its uploaded documents, limited to what the asker can see; each figure names its screen, a document answer gives its page and a quote; no web search, no connectors, nothing changed; drafts with Copy; past chats private to each person; a monthly limit; who may use it, the model and the month's cost on Setup (§7.83). Needs a one-time setup: script 17, the Chat function and an Anthropic key in Supabase (§12.2). Also: no letter in the Performance Report, no internal warning box on the Risk Report (you, 12/1). The last planned release of v1.2 | Live |
 | **1.2.11** | **Value by method (your yes, and "yes to all 8" on the mockup, 12/1).** On the Valuation screen, a value worked out by the app by a method you choose for each asset, beside the value the asset carries: discounted cash flow (the Cash Flow tab's own cash flows), initial yield (on the plan's NOI and on actual NOI), term and reversion, hardcore. Your rates, starting from the last appraisal and the business plan; all four side by side with the working, a range if the rates move, a Worked value column, Excel, a PDF page and Chat. An addition: the rent roll, the appraisals and the valuation rules are untouched, and nothing moves unless you press Use for Q1 or Q3. Also: the internal notes off GP Economics, Operator Economics and Total Economics. No database change. The last feature release of v1.2; the end-to-end review of v1.2 follows, with its fixes as 1.2.12 onward | Live |
 | **1.2.12** | **Odds on the Stress Testing tab (your "yes to all" on the mockup, 12/1).** Each factor shows the odds of a move that large or larger in a year, with your word for it (Plausible up to 1 standard deviation, Unlikely up to 2, Highly unlikely beyond). The whole stress gets two answers: a return this bad or worse by any mix of moves (the simulation, which now runs by itself), and these moves all together. Also: the vacancy stress now reaches the return of an asset with a rent roll (it did nothing before), and the section has a How this works link. No database change | Live |
-| **1.2.13** | **History for stress testing (your "yes to 1-6" on the mockup, 12/1).** Public history ships with the app: overnight interest rates from the New York Fed, measured at 150 bp for a typical year (the default was 120). Rates refresh by themselves each quarter. Construction cost (6.5%, was 8), operating costs (1.9%, was 5) and rent growth (4.0 points, was 2) are measured from the Bureau of Labor Statistics' indexes. Every standard deviation comes from a ladder (your submarket, its metro, a national public series, a default) blended by years of data. A card on Market Data shows what is loaded, and one Excel file gives every figure as received with the working as live formulas. | In review |
-| **1.2.14** | **Market data from each paid service (you, 12/1: "the app is going to be licensed to different firms that may use different paid data sources, we should be able to pull from all the sources you listed").** The Market Data upload reads the export layouts of CoStar, CBRE, Green Street, MSCI and NCREIF, with a step to match any column it does not recognise. Fictional sample files for each. | Planned |
-| **1.2.15** | **Back-test and replays (pictures C and D of the mockup).** Beside the bell-curve odds, the odds counted from history ("4 of 102 yearly changes"); a table of how the bell curve has held up; one tap sets the factors to a real year, such as 2022. | Planned |
+| **1.2.13** | **History for stress testing (your "yes to 1-6" on the mockup, 12/1).** Public history ships with the app: overnight interest rates from the New York Fed, measured at 150 bp for a typical year (the default was 120). Rates refresh by themselves each quarter. Construction cost (6.5%, was 8), operating costs (1.9%, was 5) and rent growth (4.0 points, was 2) are measured from the Bureau of Labor Statistics' indexes. Every standard deviation comes from a ladder (your submarket, its metro, a national public series, a default) blended by years of data. A card on Market Data shows what is loaded, and one Excel file gives every figure as received with the working as live formulas. | Live (12/1, PR #157) |
+| **1.2.14** | **Market data from a data service, and Market Data in the Library (your "yes to 1-5, and yes to 6" on the mockup, 12/1).** Market Data moves from Acquisitions to the Library. Green Street's files are uploaded there as they come: the app says what each holds, pairs your submarkets with its markets, and keeps the matched markets' figures with your firm only. Its cap rate and rent growth history becomes a rung of the Stress Testing ladder; vacancy is worked out from supply and demand; forecasts are kept apart. Sales comps, rent comps and grades are held. Another service gets a reader when a firm supplies a real export. | In review |
+| **1.2.15** | **Two discounted cash flows on Value by method (you, 12/1: "Clearly label that DCF (10yr) and the existing one DCF (Remaining Hold)").** The existing method is relabelled DCF (Remaining Hold). A second, DCF (10yr), discounts ten years from the valuation date whatever the business plan's sale date, as an appraiser's would, with the projection carried past the plan's sale. A choice per asset beside the others, never a replacement. | Planned |
+| **1.2.16** | **A new logo, the subtitle and one header on every report (you, 12/1).** Logo B of the 12/1 sketches (the letter B, its two openings drawn as roll-up doors) in the top bar, on the browser tab and on the sign-in screen, with "CRE Intelligence and Analysis" under the Baywise name. The same logo in the header of every IC memo and report Baywise makes, with the date the document was created and its version. A picture of the header first, which also settles what "version" means on each kind of document | Planned |
+| **1.2.17** | **Comps, grades and local cap rates from the data service (bundled 12/1 when you asked whether these could go together).** The sales comps you uploaded appear in Comps for pricing a deal, and the rent comps (effective rent, term, tenant improvements, free rent) beside Active Leasing and the rent roll (you, 12/1: "should also help with leasing comps"). Market and submarket grades, and cap rates by submarket and zip code, shown beside each asset; the service's forecasts beside your own rent growth and exit cap assumptions. | Planned |
+| **1.2.18** | **Back-test and replays (pictures C and D of the 12/1 history mockup).** Beside the bell-curve odds, the odds counted from history; how the bell curve has held up; one tap sets the factors to a real year, now with cap rate history by market behind it. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
@@ -7717,6 +7792,25 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.14
+
+From the mockup of 12/1 ("yes to 1-5, and yes to 6") and what you added that day: every Green Street file uploads at Market Data, and Market Data moves to the Library. **No database script to run.** Built on top of 1.2.13.
+
+- **Market Data is now in the Library,** after Documents and Reports. It left Acquisitions because Stress Testing, Valuation, the business plan and Dispositions all draw on it.
+- **Upload from a data service,** a new card on Market Data. Choose Green Street's files as they came, several at once. The app says what each holds before anything is kept.
+- **Your markets are paired with theirs,** suggested by name. You confirm, and it is remembered. Figures are kept for matched markets only.
+- **Cap rates and rent growth are measured for each asset's own market,** from the service's history, in the Stress Testing odds. The service is a rung of the ladder, after your own history and before the national series.
+- **Vacancy is worked out** from supply growth less demand growth, since Green Street's files have no vacancy series. The table says so.
+- **Forecasts are kept apart** and never used to measure history.
+- **Read the rent growth figure with care:** market rents move far more from year to year than the rents in your leases. You can type your own.
+- **The large forecast file opens** (one sheet of about 100 MB): it is read a row at a time, and only its baseline scenario.
+- **Held for the releases that follow:** sales comps, rent comps, grades, and cap rates by submarket and zip code, for your matched markets.
+- **Licensed data stays with your firm.** It is saved in your firm's data only. It is not in the app, not in the repository, and no other firm sees it. The tests use made-up figures.
+- **Source data:** the one Excel file now carries the service's figures for your matched markets, with the working as live formulas.
+- **Sample data** loads by itself (version 29): a made-up data service matched to the nine sample submarkets.
+- **Fixed on a phone:** on the Stress Testing table the standard deviation figures sat just past the right edge in 1.2.13 and needed a swipe. They are on the screen again.
+- Tests: 44 new Node checks and 23 in the browser; all 101 Node suites and all 73 browser suites were run.
 
 ### What's in 1.2.13
 

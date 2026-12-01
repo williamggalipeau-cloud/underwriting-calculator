@@ -28,6 +28,7 @@ import { importConstruction, parseInvoices, parseJobs } from "@/lib/construction
 import { addSamplePlans, samplePlanFor } from "@/lib/samplePlans";
 import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
+import { withSampleService } from "@/lib/sampleDataService";
 import { addSampleCredit, mergeCreditUpdate } from "@/lib/sampleCredit";
 import { DEFAULT_INPUTS, NEW_ASSET_BLANK } from "@/lib/defaultInputs";
 import { buildSampleFund, sampleEntities, samplePropertyManager } from "@/lib/sampleFund";
@@ -1837,6 +1838,8 @@ export default function Home() {
       if (fromVersion < 26) setDealsOpen((prev) => prev.map(withSampleLockHistory));
       // 1.2.11 (version 28): a valuation method on the sample assets (Value by method), only where the asset has none.
       if (fromVersion < 28) setDealsOpen((prev) => prev.map(withSampleValueMethod));
+      // 1.2.14 (version 29): a made-up data service matched to the sample submarkets (Market Data: upload from a data service), only where the firm holds no file of that name.
+      if (fromVersion < 29) setComps((c) => { const m = withSampleService(c?.market, { todayISO: todayLocalISO() }); return m === c?.market ? c : { ...c, market: m }; });
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -2696,7 +2699,7 @@ export default function Home() {
               />
             )}
             {activeTab === "market" && (
-              <MarketData comps={comps} onChange={setComps} deals={viewDeals.filter((d) => d.inputs.fundName?.trim())} canEdit={!locked} onUpdateDeal={updateDealInputs} />
+              <MarketData comps={comps} onChange={setComps} deals={viewDeals.filter((d) => d.inputs.fundName?.trim())} canEdit={!locked} onUpdateDeal={updateDealInputs} email={session?.user?.email ?? ""} />
             )}
             {activeTab === "funddebt" && (
               <FundDebt deals={viewDeals.filter((d) => d.inputs.fundName?.trim()).map((d) => ({ ...d, inputs: { ...d.inputs, fundName: resolveFund(d.inputs.fundName) } }))} funds={viewFunds} marks={valuations} />

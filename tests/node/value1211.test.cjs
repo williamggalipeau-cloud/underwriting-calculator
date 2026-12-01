@@ -218,7 +218,7 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
   // Sample data (version 28): one of each method on the sample assets, made by the screen's own function, no rate of its own.
   const fresh = buildSampleFund({ todayISO: T }).deals;
   const methods = fresh.map((x) => x.inputs.valueMethod?.method ?? "dcf");
-  check(SP.SAMPLE_DATA_VERSION === 28 && ["dcf", "initial", "term", "hardcore"].every((m) => methods.includes(m)) && fresh.every((x) => !x.inputs.valueMethod || Object.keys(x.inputs.valueMethod).join() === "method") && fresh.every((x) => (x.inputs.valueMethod?.method ?? "dcf") === SVM.sampleMethodFor(x.id)),
+  check(SP.SAMPLE_DATA_VERSION >= 28 && ["dcf", "initial", "term", "hardcore"].every((m) => methods.includes(m)) && fresh.every((x) => !x.inputs.valueMethod || Object.keys(x.inputs.valueMethod).join() === "method") && fresh.every((x) => (x.inputs.valueMethod?.method ?? "dcf") === SVM.sampleMethodFor(x.id)),
     `sample data version 28: every method is chosen on a sample asset, and no sample asset carries a rate of its own (${methods.join(", ")})`);
   const bare = { id: "sample-deal-2", inputs: { ...fresh[1].inputs } }; delete bare.inputs.valueMethod;
   const once = SVM.withSampleValueMethod(bare);

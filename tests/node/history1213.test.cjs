@@ -80,7 +80,8 @@ const gap = stats(smC, vacC).filter((_, i) => i !== 9);
 const g = S.volatility({ ...mk, stats: gap }, smC.id);
 check(g.rungs.vacancyDelta[0].n === vacC.length - 4 - 2, "a missing quarter drops the two yearly changes that need it, and nothing is compared across the gap");
 const f = buildSampleFund({ todayISO: "2026-11-27" });
-check(f.deals.every((d) => { const v = S.volatility(f.market, d.inputs.submarketId); return v.vol.vacancyDelta === 1.5 && v.vol.exitCapDelta === 0.5 && v.vol.rateDelta === rate.sd; }),
+const bare = { ...f.market, services: undefined }; // 1.2.14: without the sample data service, which would stand in for the defaults
+check(f.deals.every((d) => { const v = S.volatility(bare, d.inputs.submarketId); return v.vol.vacancyDelta === 1.5 && v.vol.exitCapDelta === 0.5 && v.vol.rateDelta === rate.sd; }),
   "on the sample assets vacancy and cap rates keep their defaults (the sample history is flat) and interest rates are measured");
 
 // ── Rates refresh by themselves ──
@@ -153,7 +154,7 @@ const days = [{ effectiveDate: "2026-12-30", percentRate: 3.6 }, { effectiveDate
   const HW = j(R + "/lib/howItWorks.js").HOW_IT_WORKS, manual = read("docs/USER_MANUAL.md");
   check(HW.markethistory?.manual === "7.85" && HW.markethistory.points.length === 7 && manual.includes(HW.markethistory.short) && HW.markethistory.points.every((p) => manual.includes(p)) && /<HowThisWorks tab="markethistory"/.test(read("components/MarketHistory.jsx")) && /### 7\.85 /.test(manual),
     "History for stress testing has its own How this works note, carried word for word in the manual (§7.85)");
-  check(HW.stressodds.points.every((p) => manual.includes(p)) && HW.stressodds.points.some((p) => /then its metro, then a national public series, then a default/.test(p)), "the Stress Testing note says where a standard deviation comes from, as the manual does");
+  check(HW.stressodds.points.every((p) => manual.includes(p)) && HW.stressodds.points.some((p) => /then its metro, then (its market from a data service you have uploaded, then )?a national public series, then a default/.test(p)), "the Stress Testing note says where a standard deviation comes from, as the manual does");
   check(/<MarketHistory market=\{market\} setMarket=\{setMarket\} canEdit=\{canEdit\} \/>/.test(read("components/MarketData.jsx")) && /if \(!canEdit \|\| asked\.current\) return;/.test(read("components/MarketHistory.jsx")), "the card is on Market Data, and only a person who can edit triggers a refresh");
   check(fs.existsSync(path.join(R, "docs/mockups/history_1213_mockup.html")) && ["A-history", "B-measured", "E-source", "Q-questions"].every((n) => fs.existsSync(path.join(R, `docs/mockups/history_1213_${n}.png`))), "the mockup the user marked up is kept in docs/mockups");
   const ver = j(R + "/lib/version.js");
