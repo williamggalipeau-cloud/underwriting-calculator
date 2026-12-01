@@ -29,10 +29,33 @@ This manual covers:
 
 ## 1. What the app is
 
-A browser-based underwriting model for light-industrial real estate. It
-underwrites a single asset, stress-tests it, and rolls a set of assets up
-into a closed-end fund with a dated LP/GP waterfall, a subscription line and
-a dry-powder calculation. It also has a sales comps tool.
+Baywise is a workbench for commercial real estate investment managers. It
+follows a property through its whole life, from the first look at a deal to
+the sale and the track record, in one place and on one set of figures.
+
+- **Acquisitions:** the deal pipeline, underwriting, comps, what a purchase
+  does to the portfolio, investment committee memos, deal documents and the
+  closing calendar.
+- **Asset management:** the business plan, rent roll and leases, tenant
+  credit, leasing in progress, valuation by several methods, debt, cash
+  flow, returns and sensitivities.
+- **Property management:** rent delinquency, property taxes, insurance,
+  property condition and service contracts.
+- **Portfolio management:** fund returns with a dated LP/GP waterfall, the
+  credit line and portfolio debt, distributions, stress tests built on
+  market history, and benchmarking.
+- **Dispositions:** sale candidates, sell or hold analysis, assets for sale,
+  offers, sale memos and the track record.
+- **Finance:** the economics of the GP, its partners, the operator and the
+  firm in total.
+- **Library:** the firm's documents, its reports (quarterly performance,
+  risk and asset reports), and market data, including uploads from a paid
+  data service.
+- **Chat:** ask questions of your firm's figures and documents in plain
+  English.
+
+Every figure ties out: asset to fund to firm, and screen to report to
+export. (Wording agreed 12/1: you, "i like it".)
 
 **What Baywise is, and isn't (user, 11/25).** Baywise is one place that
 brings everything a CRE investment manager needs into one workbench:
