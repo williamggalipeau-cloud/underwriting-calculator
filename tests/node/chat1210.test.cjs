@@ -199,6 +199,8 @@ const fig = (topic, extra = {}, c = ctx) => CT.getFigures({ topic, portfolio: nu
     // When Anthropic cannot answer
     const cases = [
       [[429, "rate_limit_error", "x", { error_code: "enforced_spend_limit_reached" }], 429, "limit_reached"],
+      [[400, "invalid_request_error", "You have reached your specified workspace API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."], 429, "limit_reached"],
+      [[400, "invalid_request_error", "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."], 429, "limit_reached"],
       [[429, "rate_limit_error", "x"], 429, "busy"],
       [[529, "overloaded_error", "x"], 503, "busy"],
       [[401, "authentication_error", "x"], 503, "not_set_up"],

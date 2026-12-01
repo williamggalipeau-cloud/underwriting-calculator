@@ -311,7 +311,12 @@ export function makeCaller(Anthropic: any, apiKey: string, options: Record<strin
     if (e instanceof Anthropic.RateLimitError) return (e as any).errorCode === "enforced_spend_limit_reached" ? new ChatError("limit_reached", 429, "the limit set at Anthropic") : new ChatError("busy", 429);
     if (e instanceof Anthropic.OverloadedError) return new ChatError("busy", 503);
     if (e instanceof Anthropic.ContentTooLargeError) return new ChatError("too_long", 413);
-    if (e instanceof Anthropic.BadRequestError) return new ChatError(/too long|too large|context/i.test(String((e as any).apiMessage ?? "")) ? "too_long" : "bad_request", 400, String((e as any).apiMessage ?? "").slice(0, 300));
+    if (e instanceof Anthropic.BadRequestError) {
+      const said = String((e as any).apiMessage ?? "");
+      // A spending limit the firm set itself at Anthropic answers 400 ("You have reached your specified API usage limits…"); the tier's own cap answers 429 (above).
+      if (/reached your specified (workspace )?API usage limits/i.test(said)) return new ChatError("limit_reached", 429, "the limit set at Anthropic");
+      return new ChatError(/too long|too large|context/i.test(said) ? "too_long" : "bad_request", 400, said.slice(0, 300));
+    }
     if (e instanceof Anthropic.APIConnectionError) return new ChatError("busy", 502);
     if (e instanceof Anthropic.APIError) return new ChatError("failed", 502, `Anthropic ${(e as any).status ?? ""}`.trim());
     return new ChatError("failed", 500);

@@ -693,8 +693,9 @@ session record on 11/27 and again on 12/1 (1.2.8).
 - **Explore** — on 12/1 (1.2.9), read-only, to list which existing
   functions hold each figure the new report tables read.
 - **web-fetch** — used to read the Pensford pages while working out how to
-  get the forward curve and cap prices. On 12/1 (1.2.10), once, to re-read
-  Anthropic's public pricing page; the prices in `release_1_2_10.sql` match it.
+  get the forward curve and cap prices. On 12/1 (1.2.10), twice: to re-read
+  Anthropic's public pricing page (the prices in `release_1_2_10.sql` match
+  it), and to read its pages on making a key and setting a spend limit.
 - **1.2.0** — no agent, skill or new connector. The session record shows five
   connector calls, all for the pull request: GitHub `create_pull_request`,
   `pull_request_read` and `update_pull_request`, and the cloud session's
@@ -767,9 +768,12 @@ session record on 11/27 and again on 12/1 (1.2.8).
   (ending the watch on this pull request).
 - **1.2.10** — one skill, one agent and two connectors already in the
   tables, with one tool new to each table's list. The session record shows:
-  the `claude-api` skill (read before the Chat function was written); one
-  **web-fetch** agent (Anthropic's public pricing page, to re-check the
-  prices the database script charges); Vercel `search_vercel_documentation`
+  the `claude-api` skill (read before the Chat function was written); two
+  **web-fetch** agents (Anthropic's public pricing page, to re-check the
+  prices the database script charges; and its Console pages on making a key
+  and setting a monthly spend limit, which showed that a limit you set
+  yourself is answered differently from Anthropic's own cap, so the function
+  now reads both); Vercel `search_vercel_documentation`
   once (whether Vercel could run the Chat function beside a site of plain
   pages; the answer led to Supabase instead); Supabase `search_docs` once
   (documentation only); and the cloud-session tools `send_later` and
@@ -6044,7 +6048,7 @@ It can also **list the Document Library** (the rows you can open, narrowed by as
 - **What Chat may use:** stated in words; it is not a setting.
 - Until database script 17 has been run, the card says what to run.
 
-**Two limits; set both.** Baywise's monthly limit is its own count at list prices, and it is where "This month's limit has been reached" comes from. The limit that actually stops spending is the one set on the key in your Anthropic account. If that one is reached first, Chat says the same thing.
+**Two limits; set both.** Baywise's monthly limit is its own count at list prices, and it is where "This month's limit has been reached" comes from. The limit that actually stops spending is the monthly spend limit set in your Anthropic account. If that one is reached first, Chat says the same thing (Anthropic answers a limit you set yourself differently from its own cap; the function reads both).
 
 **What it costs** (estimates, at Anthropic's list prices on 12/1 for Claude Sonnet: $2 per million tokens read, $10 per million written; checked against Anthropic's pricing page that day).
 - A question answered from figures: about 1 to 4 cents (the full Performance Report is the largest).
@@ -7049,9 +7053,13 @@ and nothing is saved; nothing is ever saved in the browser.
    until it is done the Chat box does not show. Claude walks you through
    each step, and never asks for the key in chat.
    1. **Run script 17** (`release_1_2_10.sql`), as in step 1.
-   2. **Make an Anthropic key** in your Anthropic account, and set a
-      monthly spending limit there ($20, as you chose on 12/1). Copy the
-      key once; do not paste it into chat, email or the repository.
+   2. **Make an Anthropic key** in your Anthropic account (the Claude
+      Console, `platform.claude.com`). As Anthropic's pages gave the steps
+      on 12/1: under **Settings → Spend limits**, next to **Monthly spend
+      limit**, choose **Set limit** and enter 20 (as you chose on 12/1);
+      then under **Settings → API keys**, **Create key**. The Console
+      shows the key once: copy it then, and do not paste it into chat,
+      email or the repository.
    3. **Give the key to Supabase:** in the Supabase project, **Edge
       Functions → Secrets**, add a secret named `ANTHROPIC_API_KEY` with
       the key as its value, and save. Nothing else holds the key.
