@@ -110,8 +110,15 @@ const savedUw = () => (sd()?.deals ?? []).find((d) => d.id === uwDeal.id);
   // A Preliminary Acquisition memo.
   await page.getByTestId("memo-new-prelim_acq").click();
   await p.waitForTimeout(600);
-  const memo = page.getByTestId("memo");
+  const memo = page.getByTestId("memo"), todo = page.getByTestId("memo-todo"); // 1.2.23: what there is to do is above the memo
   check((await memo.getByTestId("memo-heading").innerText()) === "Preliminary Acquisition IC Memo", "the memo's heading is at the top: Preliminary Acquisition IC Memo");
+  // 1.2.23 (user, 12/1: "The top of the page is action oriented... The bottom is information in the memo."; "Let's just jump into the memo").
+  {
+    const tb = await todo.boundingBox(), mb = await memo.boundingBox(), qb = await todo.getByTestId("loan-quotes").boundingBox();
+    check(tb.y < mb.y && qb.y > tb.y && qb.y + qb.height <= mb.y + 1 && (await page.getByTestId("memo-list").count()) === 0 && (await page.getByTestId("memo-row").count()) === 0, "To do is above the memo, with loan quote entry inside it; there is no Memos box to click through");
+    check(/^Enter loan quotes/.test((await todo.getByTestId("loan-quotes").locator("h3").innerText()).trim()) && /\d+ entered, (1|none) chosen/.test(await todo.getByTestId("quotes-state").innerText()), `loan quote entry is labelled as entry, with how many are in (${await todo.getByTestId("quotes-state").innerText()})`);
+    check((await todo.getByTestId("memo-issue").count()) === 1 && (await todo.getByTestId("memo-pdf").count()) === 1 && (await memo.getByTestId("memo-issue").count()) === 0 && (await memo.getByTestId("memo-open").count()) === 0 && /Preliminary Acquisition IC Memo · version 1 · Draft/.test(await todo.getByTestId("memo-pick").locator("option:checked").innerText()), "Issue, PDF, Word and the list of what is not finalized are in To do; the memo below is for reading; the picker names the memo shown");
+  }
   check((await memo.getByTestId("memo-heading").evaluate((el) => el.tagName)) === "H1" && (await memo.getByTestId("memo-heading").evaluate((el) => parseFloat(getComputedStyle(el).fontSize))) >= 24, "and it is the page's largest heading");
   await FX.saveLoadUpgrade(p);
   await p.waitForTimeout(500);
@@ -120,7 +127,7 @@ const savedUw = () => (sd()?.deals ?? []).find((d) => d.id === uwDeal.id);
   check(keys.join() === M.sectionsFor("prelim_acq").map(([k]) => k).join() && keys.includes("quotes"), `its sections are the seventeen, in order, the loan quotes among them (${keys.length})`);
   const openOnScreen = await memo.getByTestId("memo-section").evaluateAll((els) => els.filter((e) => e.dataset.status === "open").map((e) => e.dataset.key));
   const wantOpen = want.sections.filter((s) => s.status === "open" && s.key !== "impact").map((s) => s.key);
-  check(wantOpen.every((k) => openOnScreen.includes(k)) && (await memo.getByTestId("memo-open").innerText()).includes("Not finalized") && (await memo.getByTestId("memo-not-final").count()) === openOnScreen.length, `the sections that are not finalized are listed at the top and marked on their headings (${openOnScreen.join(", ")})`);
+  check(wantOpen.every((k) => openOnScreen.includes(k)) && /not finalized/.test(await todo.getByTestId("memo-open").innerText()) && (await memo.getByTestId("memo-not-final").count()) === openOnScreen.length, `the sections that are not finalized are listed at the top and marked on their headings (${openOnScreen.join(", ")})`);
   const text = (await memo.innerText()).replace(/\s+/g, " ");
   const r = Q.quickUnderwrite(savedUw().quick);
   check(text.includes(M.pct(r.irr)) && text.includes(M.usd(r.equity)) && text.includes(M.usd(r.loan)) && text.includes(M.mult(r.equityMultiple)), `the memo's IRR, multiple, equity and loan are the Underwriter's (${M.pct(r.irr)}, ${M.usd(r.equity)})`);
@@ -139,20 +146,20 @@ const savedUw = () => (sd()?.deals ?? []).find((d) => d.id === uwDeal.id);
   const m1 = M.memosOf(savedRow())[0];
   check(m1?.text?.recommendation === "Approve continuing with Example Canyon Flex. My own words." && m1.status === "draft" && m1.type === "prelim_acq", "saved: the memo, a draft, with the user's wording");
   // Word and PDF.
-  const [dl] = await Promise.all([p.waitForEvent("download"), memo.getByTestId("memo-word").click()]);
+  const [dl] = await Promise.all([p.waitForEvent("download"), todo.getByTestId("memo-word").click()]);
   const docx = fs.readFileSync(await dl.path());
   check(/\.docx$/.test(dl.suggestedFilename()) && docx.slice(0, 2).toString() === "PK" && docx.includes("Preliminary Acquisition IC Memo") && docx.includes("My own words.") && docx.includes("Not finalized"), `Word: an editable file with the heading, the wording and the not-finalized list (${dl.suggestedFilename()})`);
-  const [dl2] = await Promise.all([p.waitForEvent("download"), memo.getByTestId("memo-pdf").click()]);
+  const [dl2] = await Promise.all([p.waitForEvent("download"), todo.getByTestId("memo-pdf").click()]);
   const pdf = fs.readFileSync(await dl2.path());
   check(/\.pdf$/.test(dl2.suggestedFilename()) && pdf.slice(0, 4).toString() === "%PDF" && pdf.length > 8000, `PDF: downloads (${dl2.suggestedFilename()}, ${pdf.length} bytes)`);
   await memo.screenshot({ path: S + "/memo126_prelim.png" });
   // Issue: frozen from then on; then the committee's decision.
-  await memo.getByTestId("memo-issue").click();
+  await todo.getByTestId("memo-issue").click();
   await p.waitForTimeout(400);
-  check((await memo.locator("textarea").count()) === 0 && (await shown(memo.getByTestId("memo-decision"))) && /Issued/.test(await page.getByTestId("memo-row").first().innerText()), "issued: the wording can no longer be edited, and the decision can be recorded");
-  await memo.getByLabel("Decision", { exact: true }).selectOption("conditions");
-  await memo.getByLabel("Conditions").fill("Roof inspection before the deposit goes hard");
-  await memo.getByTestId("memo-decide").click();
+  check((await memo.locator("textarea").count()) === 0 && (await shown(todo.getByTestId("memo-decision"))) && /Issued/.test(await todo.getByTestId("memo-pick").locator("option:checked").innerText()), "issued: the wording can no longer be edited, and the decision can be recorded");
+  await todo.getByLabel("Decision", { exact: true }).selectOption("conditions");
+  await todo.getByLabel("Conditions").fill("Roof inspection before the deposit goes hard");
+  await todo.getByTestId("memo-decide").click();
   await p.waitForTimeout(300);
   await FX.saveLoadUpgrade(p);
   await p.waitForTimeout(500);
@@ -166,11 +173,11 @@ const savedUw = () => (sd()?.deals ?? []).find((d) => d.id === uwDeal.id);
   await memo.getByRole("button", { name: "Leave out Pictures" }).click();
   await p.waitForTimeout(300);
   check((await memo.locator('[data-key="pictures"]').count()) === 0 && (await shown(memo.getByTestId("memo-off"))), "a section can be left out, and put back");
-  await memo.getByTestId("memo-issue").click();
+  await todo.getByTestId("memo-issue").click();
   await p.waitForTimeout(300);
-  await memo.getByLabel("Decision", { exact: true }).selectOption("approved");
-  await memo.getByLabel("Decision date").fill(TODAY);
-  await memo.getByTestId("memo-decide").click();
+  await todo.getByLabel("Decision", { exact: true }).selectOption("approved");
+  await todo.getByLabel("Decision date").fill(TODAY);
+  await todo.getByTestId("memo-decide").click();
   await p.waitForTimeout(300);
   await FX.saveLoadUpgrade(p);
   await p.waitForTimeout(500);

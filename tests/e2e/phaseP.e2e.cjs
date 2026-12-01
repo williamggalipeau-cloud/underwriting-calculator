@@ -67,17 +67,21 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(/Chosen/.test(await card.innerText()), "BOV recorded and broker chosen");
 
   // ── Offers ──
-  await card.getByRole("button", { name: /Add offer/ }).click();
-  await card.getByRole("button", { name: /Add offer/ }).click();
-  await p.waitForTimeout(300);
-  check(/Offers/.test(await p.getByTestId("sale-row").innerText()), "adding an offer moves the sale to Offers");
-  await FX.openTab(p, "Offers");
-  await p.waitForTimeout(600);
+  // 1.2.23: offers start on the Offers tab (New offer, the typed form), reached from the sale's own link.
+  check((await card.getByRole("button", { name: /Add offer \(edit it/ }).count()) === 0 && /Add the first offer on Offers/.test(await card.getByTestId("sale-open-offers").innerText()), "the sale no longer adds an empty offer; it links to Offers");
+  await card.getByTestId("sale-open-offers").click();
+  await p.getByTestId("offers-view").waitFor({ timeout: 10000 });
+  for (const [buyer, price] of [["Example REIT", "8800000"], ["Fictional Fund", "9400000"]]) {
+    await p.getByTestId("new-offer").click();
+    const np = p.getByTestId("new-offer-panel");
+    await np.getByTestId("offer-how-type").click();
+    await np.getByLabel("New offer buyer", { exact: true }).fill(buyer);
+    await np.getByLabel("New offer price").fill(price);
+    await np.getByTestId("offer-form-save").click();
+    await p.waitForTimeout(400);
+  }
   const og = p.getByTestId("offer-group");
-  await og.getByLabel("Buyer", { exact: true }).nth(0).fill("Example REIT");
-  await og.getByLabel("Offer price").nth(0).fill("8800000");
-  await og.getByLabel("Buyer", { exact: true }).nth(1).fill("Fictional Fund");
-  await og.getByLabel("Offer price").nth(1).fill("9400000");
+  check((await og.getByLabel("Buyer", { exact: true }).count()) === 2 && /Offers/.test(await og.innerText()), "adding an offer moves the sale to Offers");
   // 1.2.1 (mockup F): on a phone each offer is a card, every field one to a line.
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(400);

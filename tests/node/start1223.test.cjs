@@ -152,5 +152,13 @@ const letter = { doc_type: "offer_letter", title: "Letter of intent", summary: "
   check(/>Filed from<\/th>/.test(docs) && !/Workflow tab/.test(docs) && /data-testid="doc-workflow"/.test(docs) && /> Upload loan document\n/.test(read("components/LoanSetup.jsx")), "the library's column is named Filed from and opens that page; Loan setup's button says Upload loan document");
 }
 
+// ── I. The IC memo page: what to do on top, the memo below ──
+{
+  const m = read("components/IcMemoPage.jsx");
+  const iTodo = m.indexOf('data-testid="memo-todo"'), iQuotes = m.indexOf("<LoanQuotes quotes="), iOpen = m.indexOf('data-testid="memo-open"'), iDec = m.indexOf('data-testid="memo-decision"'), iIssue = m.indexOf('data-testid="memo-issue"'), iMemo = m.indexOf('data-testid="memo">');
+  check(iTodo > 0 && [iQuotes, iOpen, iDec, iIssue].every((i) => i > iTodo && i < iMemo) && !/data-testid="memo-list"/.test(m) && />Enter loan quotes </.test(m), "To do holds loan quote entry, what is not finalized, the committee's decision and the Issue and export buttons, all above the memo; the Memos box is gone");
+  check(/memos\.find\(\(m\) => m\.id === openId\) \?\? \[\.\.\.memos\]\.reverse\(\)\.find\(\(m\) => m\.status !== "issued"\) \?\? memos\.at\(-1\)/.test(m) && /data-testid="memo-pick"/.test(m), "the page opens on a memo by itself (the newest draft, else the newest), with a picker for the others");
+}
+
 console.log(`start1223: ${pass} passed${fail ? `, ${fail} failed` : ""}`);
 process.exit(fail ? 1 : 0);

@@ -244,8 +244,8 @@ export default function IcMemoPage({ target, pipeline = [], deals = [], funds = 
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div><h3 className="text-base font-semibold">To do</h3><p className="text-sm text-gray-700">What this memo needs before it goes to the committee. The memo itself is below.</p></div>
           {memos.length > 0 && (
-            <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-600">Memo
-              <select aria-label="Memo" value={memo?.id ?? ""} onChange={(e) => { setOpenId(e.target.value); setNote(""); }} className="h-9 rounded-md border border-gray-300 px-2 text-sm font-normal normal-case tracking-normal text-gray-900" data-testid="memo-pick">
+            <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-600 max-sm:w-full">Memo
+              <select aria-label="Memo" value={memo?.id ?? ""} onChange={(e) => { setOpenId(e.target.value); setNote(""); }} className="h-9 min-w-0 max-w-full flex-1 rounded-md border border-gray-300 px-2 text-sm font-normal normal-case tracking-normal text-gray-900" data-testid="memo-pick">
                 {memos.map((m) => <option key={m.id} value={m.id}>{memoTitle(m.type)} · version {versionOf(holder, m)} · {m.status === "issued" ? `Issued ${usDate(m.issuedAt)}` : `Draft, started ${usDate(m.createdAt)}`}{m.decision ? ` · ${decisionLabel(m.decision.result)}` : ""}</option>)}
               </select>
             </label>
