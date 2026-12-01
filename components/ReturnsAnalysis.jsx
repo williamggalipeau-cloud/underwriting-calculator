@@ -140,7 +140,7 @@ export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs,
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-gray-900">Returns Analysis</h2>
+        <h2 className="text-base font-semibold text-gray-900">Asset Return</h2>
         {dealOptions.length > 1 && (
           <select
             value={selectedId}

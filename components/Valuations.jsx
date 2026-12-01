@@ -494,8 +494,8 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
             const tagged = checks.filter((x) => x.c.submarket);
             return (
               <div className="space-y-1.5" data-testid="valuation-market-check">
-                <h3 className="text-sm font-semibold text-gray-900">Market check <span className="font-normal text-gray-500">· latest valuation and assumptions vs. each asset&apos;s submarket (Research → Market Data)</span></h3>
-                {tagged.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500">No asset in {fundName} is tagged to a submarket yet. Tag assets on Research → Market Data to compare them with the market.</p> : (
+                <h3 className="text-sm font-semibold text-gray-900">Market check <span className="font-normal text-gray-500">· latest valuation and assumptions vs. each asset&apos;s submarket (Library → Market Data)</span></h3>
+                {tagged.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500">No asset in {fundName} is tagged to a submarket yet. Tag assets on Library → Market Data to compare them with the market.</p> : (
                   <div className="overflow-x-auto rounded-xl border border-gray-200">
                     <table className="w-full text-xs tabular-nums">
                       <thead className="bg-gray-50 text-gray-500"><tr>{["Asset", "Submarket", "Cap rate", "Market rent", "Vacancy", "Rent growth"].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>

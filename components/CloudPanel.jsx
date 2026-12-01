@@ -239,7 +239,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
                   </span>
                   <span className="flex gap-2">
                     {link.role !== "viewer" && (
-                      <button type="button" disabled={busy} onClick={() => run(onSaveNow, "Saved.")} className={`${btn} border border-emerald-300 bg-white text-emerald-800`}>Save now</button>
+                      <button type="button" disabled={busy} onClick={() => run(onSaveNow, "Saved.")} className={`${btn} border border-gray-300 bg-white text-gray-900`}>Save now</button>
                     )}
                   </span>
                 </div>

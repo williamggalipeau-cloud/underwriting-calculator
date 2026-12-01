@@ -68,8 +68,8 @@ function DispDocCard({ d, docCtx }) {
         <span className="text-xs text-gray-500">Applies to: {DISP_REVIEW_TYPES[d.type]}</span>
       </div>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
-        {doc.abstract && <button type="button" onClick={() => setPanel(panel === "view" ? null : "view")} className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">{panel === "view" ? "Hide abstract" : "View abstract"}</button>}
-        {docCtx.canEdit && doc.abstract && <button type="button" onClick={() => setPanel(panel === "apply" ? null : "apply")} className="rounded border border-emerald-300 bg-white px-2 py-0.5 text-xs font-medium text-emerald-800" data-testid="disp-apply-open">{panel === "apply" ? "Close" : "Apply"}</button>}
+        {doc.abstract && <button type="button" onClick={() => setPanel(panel === "view" ? null : "view")} className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs font-medium text-gray-900">{panel === "view" ? "Hide abstract" : "View abstract"}</button>}
+        {docCtx.canEdit && doc.abstract && <button type="button" onClick={() => setPanel(panel === "apply" ? null : "apply")} className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs font-medium text-gray-900" data-testid="disp-apply-open">{panel === "apply" ? "Close" : "Apply"}</button>}
         {docCtx.canEdit && <button type="button" onClick={() => setPanel(panel === "review" ? null : "review")} className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">{doc.abstract ? "Re-review with Claude" : "Review with Claude"}</button>}
       </div>
       {msg && <p className="mt-1 text-xs text-emerald-700" role="status">{msg}</p>}
@@ -238,10 +238,10 @@ function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [
             <Field label="Selling costs (blank = model)"><MoneyInput aria-label="Selling costs" type="number" value={closing.costs} onChange={(e) => setClosing({ ...closing, costs: e.target.value })} className={`${inp} w-28`} /></Field>
             <Field label="Loan payoff (blank = model)"><MoneyInput aria-label="Loan payoff" type="number" value={closing.payoff} onChange={(e) => setClosing({ ...closing, payoff: e.target.value })} className={`${inp} w-28`} /></Field>
             {closing.date && closing.price && <span className="pb-1 text-gray-600">Net ≈ {money(netProceeds(x.inputs, s, Number(closing.price), closing.date).net)}</span>}
-            <button type="button" disabled={!closing.date || !closing.price} onClick={() => { onClose({ date: closing.date, price: Number(closing.price), costs: num(closing.costs), loanPayoff: num(closing.payoff) }); setClosing(null); }} className={`${btn} border-emerald-600 bg-emerald-600 text-white disabled:opacity-40`}>Record closing</button>
+            <button type="button" disabled={!closing.date || !closing.price} onClick={() => { onClose({ date: closing.date, price: Number(closing.price), costs: num(closing.costs), loanPayoff: num(closing.payoff) }); setClosing(null); }} className={`${btn} border-blue-700 bg-blue-700 text-white disabled:opacity-40`}>Record closing</button>
             <button type="button" onClick={() => setClosing(null)} className="text-gray-500 hover:underline">Cancel</button>
           </div>
-        ) : <button type="button" onClick={() => setClosing({ date: s.contract?.closingDate || todayISO, price: s.contract?.price ?? sel?.price ?? "", costs: "", payoff: "" })} className={`${btn} border-emerald-300 bg-white text-emerald-800`}>Record closing statement…</button>
+        ) : <button type="button" onClick={() => setClosing({ date: s.contract?.closingDate || todayISO, price: s.contract?.price ?? sel?.price ?? "", costs: "", payoff: "" })} className={`${btn} border-gray-300 bg-white text-gray-900`}>Record closing statement…</button>
       )}
       <DocBox docs={docs.filter((d) => !d.offerId)} types={s.closing ? [...SALE_DOC_TYPES, ...CLOSED_DOC_TYPES.filter((k) => !SALE_DOC_TYPES.includes(k))] : SALE_DOC_TYPES} docCtx={docCtx && { ...docCtx, at: { dealId: x.dealId, saleId: s.id } }} label="Sale documents (BOVs, listing agreement, OM, PSA, estoppels, closing statement)" />
     </div>

@@ -144,4 +144,7 @@ body {
    Tailwind's layers so it wins over a screen's own size classes; a screen opts out with data-own-heading. */
 main h2:not([data-own-heading]) { font-size: 1.375rem; line-height: 1.75rem; font-weight: 600; color: #101828; }
 main h3:not([data-own-heading]) { font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: #101828; }
+/* A button that cannot be pressed looks switched off, in grey, whatever colour it has when it can (a pale blue
+   button read as broken). */
+main button:disabled, main label[aria-disabled="true"] { background-color: #F2F4F7 !important; color: #667085 !important; border-color: #E4E7EC !important; opacity: 1 !important; cursor: not-allowed; }
 main h4:not([data-own-heading]) { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; color: #101828; }

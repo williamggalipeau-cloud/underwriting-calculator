@@ -155,7 +155,7 @@ export default function CashFlowAnalysis({ inputs, results }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-base font-semibold text-gray-900">Cash Flow Analysis</h2>
+        <h2 className="text-base font-semibold text-gray-900">Cash Flow</h2>
         <p className="text-xs text-gray-500 mt-0.5">
           {inputs.propertyName || "This deal"} · {s.hold}-year hold · annual cash flows from closing (Year 0) to sale (Year {s.hold}).
         </p>
