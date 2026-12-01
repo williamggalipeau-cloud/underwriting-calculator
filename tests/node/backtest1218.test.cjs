@@ -119,7 +119,7 @@ const terms = { ...DEFAULT_FUND_TERMS, ...SP.SAMPLE_FUND_FEE_TERMS, name: FUND, 
   const left = files.filter((p) => /INTERNAL|\(internal\)|\(internal;|not for distribution|Internal: |Internal\. /i.test(strip(read(p)).replace(/doc\.internal/g, "")) && /INTERNAL -|INTERNAL ·|· INTERNAL|\(internal\)|\(internal;|not for distribution|"Internal: |Internal\. |INTERNAL,/.test(strip(read(p))));
   check(left.length === 0, `no “internal” note is left on a report, an export or a title (${left.join(", ") || "none"})`);
   check(/Appraisal \/ Internal/.test(read("components/Valuations.jsx")) && /Internal limit/.test(read("components/FundLimits.jsx")) && /Internal spreadsheet/.test(read("components/Pipeline.jsx")) && /Licensed data/.test(read("components/Benchmarking.jsx")), "the four other uses stay: the valuation source, internal limits, the internal spreadsheet, licensed data");
-  check(/CRE Intelligence and Analysis/.test(read("app/layout.jsx")) && /CRE Intelligence and Analysis/.test(read("README.md")) && /^# Baywise · CRE Intelligence and Analysis/.test(read("docs/USER_MANUAL.md")), "the titles carry the subtitle");
+  check(/CRE Intelligence and Analytics/.test(read("app/layout.jsx")) && /CRE Intelligence and Analytics/.test(read("README.md")) && /^# Baywise · CRE Intelligence and Analytics/.test(read("docs/USER_MANUAL.md")), "the titles carry the subtitle");
 }
 
 console.log(`${pass} passed, ${fail} failed`);

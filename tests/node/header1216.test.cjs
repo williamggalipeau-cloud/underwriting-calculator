@@ -17,7 +17,7 @@ const { jsPDF } = require(R + "/node_modules/jspdf");
 const walk = (d) => fs.readdirSync(path.join(R, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : /\.(js|jsx)$/.test(e.name) ? [`${d}/${e.name}`] : []));
 
 // ── A. One drawing ──
-check(L.TAGLINE === "CRE Intelligence and Analysis", "the subtitle is the user's words");
+check(L.TAGLINE === "CRE Intelligence and Analytics", "the subtitle is the user's words (1.2.22: Analytics)");
 check(LD.LOGO_FOR === L.logoSignature() && /^data:image\/png;base64,/.test(LD.LOGO_PNG_INK) && Object.keys(LD).filter((k) => /^LOGO_PNG/.test(k)).length === 1, "the PDFs' picture of the logo was written from the drawing as it is now, and there is only the one (no white version)");
 const icon = read("app/icon.svg");
 check(icon.trim() === L.logoSvg({ tile: "#FFFFFF", size: 64 }) && icon.includes(`stroke="${L.LOGO_INK}"`) && icon.includes(`stroke="${L.LOGO_BLUE}"`) && fs.existsSync(path.join(R, "app/apple-icon.png")), "the browser-tab icon is the same icon in the same two colours on a white tile, and a phone has its own copy");
@@ -28,7 +28,7 @@ check(icon.trim() === L.logoSvg({ tile: "#FFFFFF", size: 64 }) && icon.includes(
 }
 const mark = read("components/LogoMark.jsx"), page = read("app/page.jsx");
 check(/LOGO_B_PATH/.test(mark) && /LOGO_SLATS\.map/.test(mark) && /<LogoMark /.test(page) && !/M19 21V5a2 2 0 00-2-2H7/.test(page), "the top bar draws that logo; the old building icon is gone");
-check(/data-testid="app-tagline">\{TAGLINE\}<\/p>/.test(page) && !/sr-only">Industrial Real Estate Management/.test(page) && /title: "Baywise · CRE Intelligence and Analysis"/.test(read("app/layout.jsx")), "the subtitle shows under the name and in the browser tab's title");
+check(/data-testid="app-tagline">\{TAGLINE\}<\/p>/.test(page) && !/sr-only">Industrial Real Estate Management/.test(page) && /title: "Baywise · CRE Intelligence and Analytics"/.test(read("app/layout.jsx")), "the subtitle shows under the name and in the browser tab's title");
 check(/<path d="M14 9 V39 H27\.5 a8 8 0 0 0 0 -16 H14 M25\.5 23 a7 7 0 0 0 0 -14 H14"/.test(L.logoSvg()) && (L.logoSvg().match(/<line /g) ?? []).length === 4, "logo B: the letter B with two roll-up doors, two slats in each");
 
 // ── B. The header ──
