@@ -1,5 +1,6 @@
 "use client";
 
+import { lockInfo } from "@/lib/soldLock";
 import MoneyInput from "@/components/MoneyInput";
 import { moneyShort } from "@/lib/format";
 import { StatusChip } from "@/components/MarketCheck";
@@ -460,7 +461,18 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                       {isOpen && (
                         <tr className="bg-blue-50/20">
                           <td colSpan={14} className="px-3 py-3">
-                            <MarkEditor asset={a} marks={marks[a.id] ?? {}} onChange={(m) => setAssetMarks(a.id, m)} onOpenDoc={onOpenDoc} />
+                            {(() => {
+                              // 1.2.20: a sold asset's valuations are locked, as its model has been since 1.2.7.
+                              const lock = lockInfo(deals.find((d) => d.id === a.id)?.inputs);
+                              return (
+                                <>
+                                  {lock.locked && <p className="mb-2 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-700" data-testid="val-locked"><span className="mr-2 rounded-full border border-gray-300 bg-white px-2 py-0.5 font-medium">Locked</span>Sold {lock.soldDate ? `on ${lock.soldDate.slice(5, 7).replace(/^0/, "")}/${lock.soldDate.slice(8, 10).replace(/^0/, "")}/${lock.soldDate.slice(0, 4)}` : ""}: its valuations cannot be changed. An administrator can unlock the asset for a correction from the lock bar on the asset&apos;s own tabs; it locks again after 24 hours.</p>}
+                                  <fieldset disabled={lock.locked} className="min-w-0" data-testid={lock.locked ? "val-locked-fields" : undefined}>
+                                    <MarkEditor asset={a} marks={marks[a.id] ?? {}} onChange={(m) => setAssetMarks(a.id, m)} onOpenDoc={onOpenDoc} />
+                                  </fieldset>
+                                </>
+                              );
+                            })()}
                           </td>
                         </tr>
                       )}
