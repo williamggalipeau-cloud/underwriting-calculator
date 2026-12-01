@@ -169,6 +169,9 @@ const DATA = [
   ["market", "submarket statistics", n(f.market?.stats) > 0],
   ["documents", "library documents", manifest.deals.length > 0],
   ["reports", "issued reports", n(terms.reports?.issued) > 0],
+  ["reports", "saved custom reports (1.2.9)", n(terms.reports?.custom) >= 2],
+  ["reports", "a filed custom report run (1.2.9)", n(terms.reports?.customRuns) >= 1 && n(terms.reports.customRuns[0].result?.rows) > 0],
+  ["documents", "reports listed in the Library (1.2.9)", j(R + "/lib/reportFiles.js").reportFiles({ [SAMPLE_FUND_NAME]: terms }).length >= 2],
 ];
 // Still missing, with the patch that adds it.
 const PENDING_DATA = {};

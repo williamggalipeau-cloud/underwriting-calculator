@@ -125,9 +125,8 @@ function PasswordForm({ busy, run, clearMsg, onPasswordSet, recovery = false, st
         {mode === "signin" && (
           <>
             <button type="button" onClick={() => go("forgot")} className={linkBtn}>Forgot password?</button>
-            <span>
-              New here? <button type="button" onClick={() => go("signup")} className={linkBtn}>Create an account</button>
-            </span>
+            {/* 1.2.9 (user, 12/1): new sign-ups are off in the project, so the "Create an account" link could not work for anyone. */}
+            <span data-testid="need-account">Need an account? Ask your firm&apos;s administrator.</span>
           </>
         )}
       </p>

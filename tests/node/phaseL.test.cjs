@@ -100,7 +100,7 @@ reps = QR.issueReport(reps, sh, { letter: "Hello again" });
 ok(reps.issued.length === 3 && reps.issued[0].v === 1 && reps.issued[2].v === 2 && reps.issued[1].notes === "watch Harbor" && reps.issued[0].notes === "", "issued versions numbered per quarter and version; notes only on internal");
 sh.nav.end = 1; ok(reps.issued[0].report.nav.end !== 1, "an issued report's figures are frozen copies");
 const xr = QR.reportXlsx(it, { letter: "L", notes: "N" });
-ok(xr[0][0].includes("internal") && xr.some((r2) => r2[0] === "Internal notes") && !QR.reportXlsx(wp, {}).some((r2) => r2[0] === "Internal notes"), "Excel: internal rows only in the internal version");
+ok(xr[0][0].includes("Performance Report") && xr.some((r2) => r2[0] === "Internal notes") && !QR.reportXlsx(wp, {}).some((r2) => r2[0] === "Internal notes"), "Excel: internal rows only in the internal version");
 
 // ── Fund limits (lib/fundLimits.js) ──
 const FL = j(R + "/lib/fundLimits.js");

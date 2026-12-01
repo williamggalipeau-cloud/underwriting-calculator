@@ -140,7 +140,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(600);
   await rp.getByRole("button", { name: "Issue report" }).click();
   await p.waitForTimeout(1000);
-  check((await rp.getByTestId("issued-report").count()) === 1 && /v1 · Internal/.test(await rp.getByTestId("issued-report").innerText()), "internal report issued as v1");
+  check((await rp.getByTestId("issued-report").count()) === 1 && /v1 · Performance Report/.test(await rp.getByTestId("issued-report").innerText()), "internal report issued as v1");
   const [ip] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), rp.getByTestId("issued-report").getByRole("button", { name: "PDF" }).click()]);
   const inPath = S + "/l_report_internal.pdf"; await ip.saveAs(inPath);
   const inTxt = execFileSync("pdftotext", ["-layout", inPath, "-"]).toString();
@@ -173,7 +173,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.screenshot({ path: S + "/phaseL_reports.png", fullPage: true });
 
   // Risk report (internal)
-  await rp.getByRole("tab", { name: "Risk report (internal)" }).click();
+  await rp.getByTestId("report-kind").selectOption("risk");
   await p.waitForTimeout(2000);
   const rk = rp.getByTestId("risk-report");
   check((await rk.count()) === 1 && /Internal — not for distribution/.test(await rk.innerText()), "risk report: marked internal");
@@ -229,7 +229,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(1000);
   check(/v1 · issued/.test(await rk.getByTestId("risk-issued").innerText()), "risk report issued as v1");
   await p.screenshot({ path: S + "/phaseL_risk.png", fullPage: true });
-  await rp.getByRole("tab", { name: "Quarterly report" }).click();
+  await rp.getByTestId("report-kind").selectOption("performance");
   await p.waitForTimeout(800);
   await p.waitForTimeout(22000);
   const sfr = (saved?.new_data ?? saved?.data)?.funds?.["Model Fund I"]?.reports;

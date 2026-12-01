@@ -54,6 +54,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
       check((await p.getByTestId("cloud-title").innerText()) === "Sign in" && /Sign in to open your firm's data\./.test(await p.locator("body").innerText()), "signed out, the panel is headed Sign in, as in the mockup");
       check((await box.getByRole("button").allInnerTexts()).map((t) => t.replace(/^G\s*/, "").trim()).join("|") === "Continue with Google|Continue with Apple", "signed out: Continue with Google and Continue with Apple, in that order");
       check(/or with your email/.test(await box.innerText()) && (await p.locator('input[type="email"]').count()) === 1 && (await p.locator('input[type="password"]').count()) === 1 && (await p.getByRole("button", { name: "Forgot password?" }).count()) === 1, "email and password stay under them, with Forgot password?");
+      check((await p.getByRole("button", { name: "Create an account" }).count()) === 0 && /Need an account\? Ask your firm's administrator\./.test(await p.getByTestId("need-account").innerText()), "1.2.9: no Create an account link (new sign-ups are off); it says who to ask");
       const g = await p.getByTestId("signin-google").boundingBox(), e = await p.locator('input[type="email"]').boundingBox();
       check(g.y < e.y && g.height >= 40 && (await noSideScroll(p)), `the buttons are above the email box, 40px or taller, and the phone does not scroll sideways (${Math.round(g.height)}px)`);
       await p.getByRole("button", { name: "Forgot password?" }).click();

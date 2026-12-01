@@ -162,7 +162,13 @@ const removed = [], removedLeases = [];
     const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
     check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 26, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 27, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  {
+    // 1.2.9 (version 27), on what is saved: two saved Custom Reports and one filed run, made by the Custom Report's own function, beside the issued report the fund already had.
+    const rp129 = sd?.funds?.["Model Fund I"]?.reports ?? {}, run129 = (rp129.customRuns ?? [])[0];
+    check((rp129.custom ?? []).length === 2 && (rp129.customRuns ?? []).length === 1 && (rp129.issued ?? []).length >= 1, `1.2.9 saved: two saved custom reports, one filed run, and the issued report is still there (${(rp129.custom ?? []).map((x) => x.name).join(" | ")}; issued ${(rp129.issued ?? []).length})`);
+    check(run129?.reportId === "custom-sample-1" && (run129.result?.rows ?? []).length >= 7 && run129.result.total?.value > 0 && Math.abs(run129.result.total.value - run129.result.rows.reduce((t, r) => t + (r.values.value ?? 0), 0)) < 1, `1.2.9 saved: the filed run holds a row per asset and its total is their sum (${(run129?.result?.rows ?? []).length} assets, $${Math.round(run129?.result?.total?.value ?? 0).toLocaleString("en-US")})`);
+  }
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];

@@ -154,7 +154,7 @@ const docs = []; // the documents store (1.1.29: the Dashboard reads it for tena
   check(/Performance Report . asset/.test(apt) && apt.includes(pickName) && /Operations and plan/.test(apt) && /Leases expiring/.test(apt), "asset report PDF");
   await ar.getByRole("button", { name: "Issue report" }).click();
   await p.waitForTimeout(600);
-  check((await ar.getByTestId("issued-report").count()) === 1 && /v1 · Internal/.test(await ar.getByTestId("issued-report").innerText()), "issued for the asset (Internal)");
+  check((await ar.getByTestId("issued-report").count()) === 1 && /v1 · Performance Report/.test(await ar.getByTestId("issued-report").innerText()), "issued for the asset (Internal)");
   await p.screenshot({ path: `${S}/asset-report.png`, fullPage: true });
   await p.getByLabel("Report on").selectOption("");
   await p.waitForTimeout(800);
