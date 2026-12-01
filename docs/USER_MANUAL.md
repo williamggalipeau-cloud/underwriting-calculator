@@ -1,4 +1,4 @@
-# Baywise · Industrial Real Estate Management — User Manual
+# Baywise · CRE Intelligence and Analysis — User Manual
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
