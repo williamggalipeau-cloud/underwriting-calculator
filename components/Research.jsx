@@ -5,6 +5,9 @@
 // the asset's inputs (salesComps, research), so every change is in the log.
 import { useEffect, useState } from "react";
 import SalesComps from "@/components/SalesComps";
+import { ServiceSalesComps, compFromSale } from "@/components/ServiceComps";
+import { makeComp } from "@/lib/comps";
+import { servicesOf } from "@/lib/dataService";
 import {
   RESEARCH_ASSUMPTIONS, RESEARCH_TYPES, allResearch, assumptionLabel, compsFor, makeResearch, parseResearchTitle, researchOf,
   researchSummary, researchTypeLabel, researchXlsx, safeLink, saveAssetComps, uploadResearchDoc,
@@ -167,7 +170,7 @@ function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeN
   );
 }
 
-export default function Research({ deal, deals = [], firmComps, subject, onSetExitCap, canEdit = false, onUpdate, workspaceId = null, email = null, scopeName = "", todayISO = todayLocalISO() }) {
+export default function Research({ deal, deals = [], firmComps, market = null, subject, onSetExitCap, canEdit = false, onUpdate, workspaceId = null, email = null, scopeName = "", todayISO = todayLocalISO() }) {
   const [view, setView] = useState("comps");
   if (!deal) return <p className="text-xs text-gray-500">Choose an asset.</p>;
   const { state, own } = compsFor(deal.inputs, firmComps);
@@ -184,6 +187,10 @@ export default function Research({ deal, deals = [], firmComps, subject, onSetEx
       {view === "comps" ? (
         <div className="space-y-2">
           {!own && (state.comps?.length ?? 0) > 0 && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800" data-testid="comps-firm-note">This asset has no comps of its own yet, so this is the firm comps list. Your first change saves a copy to this asset.</p>}
+          {/* 1.2.17: the data service's sales for this asset's market, read-only, above the asset's own comps. */}
+          <ServiceSalesComps market={market} place={{ submarketId: deal.inputs.submarketId, zip: deal.inputs.zip }} subject={subject} todayISO={todayISO}
+            added={(state.comps ?? []).filter((c) => c.source).map((c) => `${c.name}|${c.saleDate}`)}
+            onAdd={canEdit ? (c) => onUpdate(deal.id, (cur) => { const st = compsFor(cur, firmComps).state; return { ...cur, salesComps: saveAssetComps({ ...st, comps: [...(st.comps ?? []), makeComp(compFromSale(c, servicesOf(market).files.at(-1)?.service ?? "Data service"))] }) }; }) : null} />
           <SalesComps
             state={state}
             onChange={(next) => canEdit && onUpdate(deal.id, (cur) => ({ ...cur, salesComps: saveAssetComps(next) }))}

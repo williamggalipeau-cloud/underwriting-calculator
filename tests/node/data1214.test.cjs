@@ -101,12 +101,12 @@ const book = async (sheets, name = "x.xlsx", opts = { today: TODAY }) => DS.read
   check(v8.vol.exitCapDelta === 0.5 && v8.rungs.rentEscDelta[0].rung === "national", "an unmatched submarket falls through to the national series and the defaults, as before");
 
   // ── The sample data service loads by itself ──
-  check(SP.SAMPLE_DATA_VERSION === 29 && DS.servicesOf(f.market).files.length === 1 && Object.values(DS.servicesOf(f.market).mapping).filter(Boolean).length === 9 && f.deals.every((d) => S.volatility(f.market, d.inputs.submarketId).rungs.exitCapDelta[0].rung === "service"),
+  check(SP.SAMPLE_DATA_VERSION >= 29 && DS.servicesOf(f.market).files.length === 1 && Object.values(DS.servicesOf(f.market).mapping).filter(Boolean).length === 9 && f.deals.every((d) => S.volatility(f.market, d.inputs.submarketId).rungs.exitCapDelta[0].rung === "service"),
     "sample data version 29: the sample fund's market holds the made-up service, matched to all nine sample submarkets, and every sample asset's exit cap rate is measured from it");
   check(SD.withSampleService(f.market, { todayISO: TODAY }) === f.market && SD.withSampleService({ submarkets: [], stats: [] }, { todayISO: TODAY }).services === undefined && JSON.stringify(SD.withSampleService(base, { todayISO: TODAY }).services) === JSON.stringify(f.market.services),
     "the load changes nothing where the file is already held or there are no sample submarkets, and it is made by the function the screen calls");
   const page = read("app/page.jsx");
-  check(/if \(fromVersion < 29\) setComps\(\(c\) => \{ const m = withSampleService\(c\?\.market, \{ todayISO: todayLocalISO\(\) \}\); return m === c\?\.market \? c : \{ \.\.\.c, market: m \}; \}\);/.test(page) && /withSampleService\(nextMarket, \{ todayISO \}\)/.test(read("lib/sampleMarket.js")), "the automatic load has the version 29 step, and a fresh sample fund gets the same");
+  check(/if \(fromVersion < (29|30)\) setComps\(\(c\) => \{ const m = withSampleService\(c\?\.market, \{ todayISO: todayLocalISO\(\) \}\); return m === c\?\.market \? c : \{ \.\.\.c, market: m \}; \}\);/.test(page) && /withSampleService\(nextMarket, \{ todayISO \}\)/.test(read("lib/sampleMarket.js")), "the automatic load has the version 29 step, and a fresh sample fund gets the same");
   check(f.market.services.files[0].service === SD.SAMPLE_SERVICE && /fictional/.test(SD.SAMPLE_SERVICE) && !JSON.stringify(f.market.services).includes("Green Street"), "the sample service is named as made up, and nothing in it claims to be Green Street's");
 
   // ── The source data export carries the service's figures, worked again from the cells as received ──

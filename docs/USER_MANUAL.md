@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.16** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.17** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -435,6 +435,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.8.** **Sign in with Google or Apple.** The sign-in form has two new buttons, **Continue with Google** and **Continue with Apple**, above the email and password boxes, which stay as they are. Someone with a password account who uses Google or Apple under the same email lands in the same account, with the same firm and the same rights. Signing in this way never opens a firm's data by itself: an email no administrator has added sees who to ask, and can **Sign in with a different account**. With Apple, choose **Share My Email**; the app says so when Apple's Hide My Email was used. The Database panel lists the ways you sign in under **How you sign in**. See "Signing in" in §1 and §7.81. No database change; no change to the sample data.
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
+
+**New in 1.2.17.** **Comps, grades and local cap rates from your data service.** What you uploaded in 1.2.14 now shows beside your own figures, read-only: the service's **sales comps** on the Comps tab for the asset's market, with one tap to copy a sale into the deal's own comps; its **rent comps** on Active Leasing, with one comparison line on the Rent Roll; and a **Market view** on Asset Summary for each asset: the market and submarket grades, cap rates for the market, submarket and zip code beside your exit cap rate, and the service's forecast beside your plan's rent growth. Each asset's submarket is found from its zip code. Nothing here changes an assumption, a value or a return (§7.88).
 
 **New in 1.2.16.** **A new logo, a subtitle, and one header on every report.** The top bar has the new Baywise logo (the letter B, its two openings drawn as roll-up bay doors) and, under the name, **CRE Intelligence and Analysis**. The browser tab and a phone's home screen carry the same logo. Every PDF Baywise makes, the IC memos and all the reports, now has the same header in the top right corner of every page: the logo and name, the date the document was created, and its version (§7.87).
 
@@ -999,6 +1001,7 @@ underwriting-calculator/
 │   ├── MemoFiles.jsx         IC memos listed with the documents (1.2.7)
 │   ├── IcMemosTab.jsx        The IC Memos tab of Acquisitions and of Dispositions (1.2.7)
 │   ├── UnderwriterDetail.jsx Underwriter: Quick | Detailed, and Detailed's sub-tabs (five in 1.2.3; Capital, Debt and Exit in 1.2.4)
+│   ├── ServiceComps.jsx      The data service's sales comps, rent comps and market view, beside the firm's own (1.2.17)
 │   ├── SetupPage.jsx         Setup as its own page: assets and portfolios, uploads and records, firm data and people (administrators) (1.2.4)
 │   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
 │   ├── MoneyInput.jsx        The one box for a dollar amount: commas as you type (1.2.0)
@@ -1260,6 +1263,7 @@ underwriting-calculator/
 │   │  Sample data (all fictional)
 │   ├── sampleFund.js         Model Fund I, built in one place (the app and the tests use it)
 │   ├── samplePortfolio.js    The nine sample assets, deal snapshots, SAMPLE_DATA_VERSION
+│   ├── serviceComps.js       A data service's sales comps, rent comps, grades and local cap rates for one asset, read-only (1.2.17)
 │   ├── sampleRentRolls.js    Model Fund I rent rolls with a 20–40% mark to market
 │   ├── sampleLeaseSteps.js / .json  The rent steps each sample lease states
 │   ├── sampleDocTerms.js / .json    What the sample documents add to Model Fund I
@@ -6388,6 +6392,26 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (69 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.88 Comps, grades and local cap rates from a data service (`lib/serviceComps.js`, `components/ServiceComps.jsx`, version 1.2.17)
+
+**What it is (you, 12/1).** "this data should help with our stress testing and underwriting", "should also help with leasing comps", and on the picture (`docs/mockups/comps_1217_*`), "yes to all 6". The upload in 1.2.14 (§7.86) already keeps the service's sales comps, rent comps, grades and local cap rates for your matched markets. This release shows them beside your own figures. **Everything here is read-only:** no comp, assumption, value or return changes. The one thing you can do is copy a sale into a deal's own comps.
+
+**Where an asset is, in the service's terms.** Its market is the one you matched to its submarket in the upload. Its submarket in the service is found from the asset's **zip code**, using the service's own zip code table, so there is no second matching step (your answer 4). An asset with no zip code, or one the service does not list, still gets the market's figures; the submarket and zip lines show a dash.
+
+**Sales comps (the Comps tab, above the asset's own comps).** The service's sales for the asset's market: how many, the median price per square foot beside this deal's, the median cap rate, and the date of the file. Three choices narrow the list: this submarket, similar size (half to twice the asset's square feet), and the last 24 months (on to start with). Each sale shows when it sold, its price per square foot and its cap rate. **Add to this deal's comps** copies one sale into the asset's own comps (§7.19), marked with the service's name; the sale then reads "Added". **Export Excel** gives the list as shown. The card is not shown when no sales are held for the asset's market.
+
+**Rent comps (Active Leasing, above the asset's own rent comps).** The service's leases for the asset's market: the median effective rent beside the asset's market rent, the typical term beside yours, and tenant improvement work and free rent beside your new-lease assumptions. Effective rent is the service's, per square foot a year as it states it. The **Rent Roll** gets one line under its heading, for example "Market rent $18.00/SF, 3% above the service's median effective rent ($17.40, 9 leases)".
+
+**Market view (Asset Summary, one box per asset held).** The market's grade and rank, the submarket's grade; the service's cap rate for the market (its latest history), the submarket and the zip code, beside your business plan's exit cap rate; and the service's forecast beside your plan: rent growth a year (the average of the forecast periods) against your plan's, and its cap rate at the end of the forecast against your exit cap rate. A note states the gap in rent growth. Forecasts are the service's opinion: they are only the periods after the file's date, and they are never used to measure history or to change an assumption (your answer 5).
+
+**How the service writes its figures.** Dates come as a spreadsheet's day number, cap rates and occupancy as fractions (0.0575), prices in millions, and a missing figure as a dash. The reader turns these into plain figures and leaves out what is not a figure; a zip code keeps its leading zero.
+
+**Which markets (your answer 6).** Matched markets only, as in 1.2.14, so nothing more is stored and there is no database script. On the Underwriter a pipeline deal has no submarket of its own yet, so the market view there is left for a later release (noted in the plan).
+
+**Sample data (version 30).** The made-up data service gains five sales and four leases for each of the nine sample markets, a submarket with a grade, and cap rates for that submarket and for the sample asset's own zip code, all invented around the sample submarket's own latest figures. It loads by itself; a firm that holds the earlier sample file gets the file again, whole, and a firm that has brought in sales comps of its own keeps them.
+
+**Checked in** `tests/node/comps1217.test.cjs` (67 checks: the readers on the service's ways of writing a figure; each sample asset's market and submarket; the medians re-worked from the file's own rows; the market view against each asset's own plan, the tie-out; nothing held or assumed changes; the load).
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -7806,7 +7830,7 @@ Every future release is checked against these:
 | **1.2.14** | **Market data from a data service, and Market Data in the Library (your "yes to 1-5, and yes to 6" on the mockup, 12/1).** Market Data moves from Acquisitions to the Library. Green Street's files are uploaded there as they come: the app says what each holds, pairs your submarkets with its markets, and keeps the matched markets' figures with your firm only. Its cap rate and rent growth history becomes a rung of the Stress Testing ladder; vacancy is worked out from supply and demand; forecasts are kept apart. Sales comps, rent comps and grades are held. Another service gets a reader when a firm supplies a real export. | In review |
 | **1.2.15** | **Two discounted cash flows on Value by method (you, 12/1: "Clearly label that DCF (10yr) and the existing one DCF (Remaining Hold)").** The existing method is relabelled DCF (Remaining Hold). A second, DCF (10yr), discounts ten years from the valuation date whatever the business plan's sale date, as an appraiser's would, with the projection carried past the plan's sale. A choice per asset beside the others, never a replacement. | Built, waiting behind 1.2.14 |
 | **1.2.16** | **A new logo, the subtitle and one header on every report (you, 12/1).** Logo B of the 12/1 sketches (the letter B, its two openings drawn as roll-up doors) in the top bar, on the browser tab and on the sign-in screen, with "CRE Intelligence and Analysis" under the Baywise name. The same logo in the header of every IC memo and report Baywise makes, with the date the document was created and its version. A picture of the header first, which also settles what "version" means on each kind of document | Built, waiting behind 1.2.15 |
-| **1.2.17** | **Comps, grades and local cap rates from the data service (bundled 12/1 when you asked whether these could go together).** The sales comps you uploaded appear in Comps for pricing a deal, and the rent comps (effective rent, term, tenant improvements, free rent) beside Active Leasing and the rent roll (you, 12/1: "should also help with leasing comps"). Market and submarket grades, and cap rates by submarket and zip code, shown beside each asset; the service's forecasts beside your own rent growth and exit cap assumptions. | Planned |
+| **1.2.17** | **Comps, grades and local cap rates from the data service (bundled 12/1 when you asked whether these could go together).** The sales comps you uploaded appear in Comps for pricing a deal, and the rent comps (effective rent, term, tenant improvements, free rent) beside Active Leasing and the rent roll (you, 12/1: "should also help with leasing comps"). Market and submarket grades, and cap rates by submarket and zip code, shown beside each asset; the service's forecasts beside your own rent growth and exit cap assumptions. | Built, waiting behind 1.2.16 |
 | **1.2.18** | **Back-test and replays (pictures C and D of the 12/1 history mockup).** Beside the bell-curve odds, the odds counted from history; how the bell curve has held up; one tap sets the factors to a real year, now with cap rate history by market behind it. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
@@ -7827,6 +7851,22 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.17
+
+From the picture of 12/1 (`docs/mockups/comps_1217_*`) and your "yes to all 6". **No database script to run.** Built on top of 1.2.16.
+
+- **Sales comps from your data service** on the Comps tab, for the asset's market: the count, the median price per square foot beside this deal's, the median cap rate. Narrow by submarket, size or the last 24 months.
+- **One tap copies a sale** into the deal's own comps, marked with where it came from.
+- **Rent comps** on Active Leasing: effective rent, term, tenant improvement work and free rent, beside your own assumptions.
+- **One line on the Rent Roll:** your market rent against the service's median effective rent.
+- **Market view on Asset Summary,** a box per asset: market and submarket grades; cap rates for the market, submarket and zip code beside your exit cap rate; the service's forecast beside your plan's rent growth.
+- **No second matching step:** each asset's submarket is found from its zip code.
+- **Read-only:** nothing here changes an assumption, a value or a return. Forecasts are shown beside your figures and never used.
+- **Licensed data stays with your firm,** as in 1.2.14. The tests and sample data use made-up figures.
+- **Not in this release:** the market view on the Underwriter, because a pipeline deal has no submarket of its own yet.
+- **Sample data** loads by itself (version 30): made-up sales, leases, grades and local cap rates for the nine sample markets.
+- Tests: 67 new Node checks.
 
 ### What's in 1.2.16
 

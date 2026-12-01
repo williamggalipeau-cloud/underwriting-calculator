@@ -334,7 +334,7 @@ const COL_HEADERS = [
   { key: "tiConcR",   label: "TI Conc R", width: "w-20", tip: "TI concession $/SF — renewal (income-side deduction)" },
 ];
 
-export default function UnitRoll({ units, inputs, onChange, onInputs = () => {}, workspaceId, dealId, delinquencyByUnit, email = "" }) {
+export default function UnitRoll({ serviceLine = "", units, inputs, onChange, onInputs = () => {}, workspaceId, dealId, delinquencyByUnit, email = "" }) {
   const headerId  = useId();
   const fileInput = useRef(null);
   const [csvError, setCsvError] = useState(null);
@@ -444,6 +444,8 @@ export default function UnitRoll({ units, inputs, onChange, onInputs = () => {},
               ? "No units — model uses portfolio-level vacancy & rollover assumptions"
               : `${units.length} units · ${totalUnitSF.toLocaleString()} SF modeled individually`}
           </p>
+          {/* 1.2.17: the asset's market rent against the data service's rent comps (Active Leasing has them). */}
+          {serviceLine ? <p className="mt-0.5 text-xs text-gray-500" data-testid="service-rent-line">{serviceLine}</p> : null}
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Hidden file input */}

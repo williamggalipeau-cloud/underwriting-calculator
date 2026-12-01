@@ -30,6 +30,7 @@ import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { withSampleService } from "@/lib/sampleDataService";
 import LogoMark from "@/components/LogoMark";
+import { serviceRentLineFor } from "@/components/ServiceComps";
 import { TAGLINE } from "@/lib/logo";
 import { addSampleCredit, mergeCreditUpdate } from "@/lib/sampleCredit";
 import { DEFAULT_INPUTS, NEW_ASSET_BLANK } from "@/lib/defaultInputs";
@@ -1841,7 +1842,8 @@ export default function Home() {
       // 1.2.11 (version 28): a valuation method on the sample assets (Value by method), only where the asset has none.
       if (fromVersion < 28) setDealsOpen((prev) => prev.map(withSampleValueMethod));
       // 1.2.14 (version 29): a made-up data service matched to the sample submarkets (Market Data: upload from a data service), only where the firm holds no file of that name.
-      if (fromVersion < 29) setComps((c) => { const m = withSampleService(c?.market, { todayISO: todayLocalISO() }); return m === c?.market ? c : { ...c, market: m }; });
+      // 1.2.17 (version 30): the same made-up service gains sales comps, rent comps, submarket grades and local cap rates; a firm holding the earlier sample file gets it again, whole.
+      if (fromVersion < 30) setComps((c) => { const m = withSampleService(c?.market, { todayISO: todayLocalISO() }); return m === c?.market ? c : { ...c, market: m }; });
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -2719,6 +2721,7 @@ export default function Home() {
             )}
             {activeTab === "leasing" && (
               <Leasing
+                market={comps?.market ?? null}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 email={session?.user?.email ?? null}
                 deal={activeDeal}
@@ -2733,6 +2736,7 @@ export default function Home() {
             )}
             {activeTab === "units" && (
               <UnitRoll
+                serviceLine={serviceRentLineFor(comps?.market ?? null, { submarketId: inputs.submarketId, zip: inputs.zip }, inputs.rentPerSF)}
                 units={inputs.units}
                 inputs={inputs}
                 email={session?.user?.email ?? ""}
@@ -3042,6 +3046,7 @@ export default function Home() {
             )}
             {activeTab === "assets" && (
               <AssetSummary
+                market={comps?.market ?? null}
                 deals={fundDeals}
                 funds={viewFunds}
                 marks={valuations}
@@ -3249,6 +3254,7 @@ export default function Home() {
                 deal={activeDeal}
                 deals={viewDeals}
                 firmComps={comps}
+                market={comps?.market ?? null}
                 canEdit={!lockedHere}
                 onUpdate={updateDealInputs}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
