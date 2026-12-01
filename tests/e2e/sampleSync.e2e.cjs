@@ -136,6 +136,15 @@ const removed = [], removedLeases = [];
       const SU126 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/samplePipelineUw.js");
       const uws = (sd?.deals ?? []).filter((d) => String(d.id).startsWith("sample-uw-"));
       check(uws.length > 0 && uws.every((d) => d.quick?.exitCapPct === SU126.SAMPLE_EXIT_CAP_PCT && (!d.linked || d.inputs?.exitCapRatePct === SU126.SAMPLE_EXIT_CAP_PCT)), `1.2.6 saved: the ${uws.length} sample underwritings are on a ${SU126.SAMPLE_EXIT_CAP_PCT}% exit cap (${uws.map((d) => d.quick?.exitCapPct).join(", ")})`);
+      // The IC memos' sample material, on what is saved: SIC codes on the sample tenants, loan quotes and a draft memo on the sample purchase, a draft memo on each sample sale with offers.
+      const jj126 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } });
+      const M126 = jj126(FX.R + "/lib/icMemo.js"), SD126 = jj126(FX.R + "/lib/sampleUnderwriterDetail.js");
+      const row126 = samplePl.find((d) => d.id === SD126.SAMPLE_DETAIL_ROW);
+      check(!!row126 && M126.quotesOf(row126).length === 3 && M126.memosOf(row126).length === 1 && M126.memosOf(row126)[0].type === "prelim_acq" && M126.memosOf(mine ?? {}).length === 0, "1.2.6 saved: the sample purchase has its three loan quotes and a draft Preliminary Acquisition memo; a deal of the firm's own has neither");
+      const det126 = uws.find((d) => d.quick?.detail?.enabled);
+      if (det126) check(det126.quick.detail.units.filter((u) => u.tenant && String(u.id).startsWith("sample-du-")).every((u) => /^\d{4}$/.test(u.sicCode ?? "")), "1.2.6 saved: every tenant of the sample detailed underwriting has its SIC code");
+      const sales126 = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && ["offers", "contract"].includes(x.stage) && (x.offers ?? []).length);
+      check(sales126.length > 0 && sales126.every((x) => M126.memosOf(x).length === 1 && M126.memosOf(x)[0].type === "prelim_disp"), `1.2.6 saved: each sample sale with offers has a draft Preliminary Disposition memo (${sales126.length})`);
     }
     // 1.2.4 (version 23): its capital plan, loan terms and exit, on what is saved; the asset model carries the same list and loan.
     if (uwd.length) {

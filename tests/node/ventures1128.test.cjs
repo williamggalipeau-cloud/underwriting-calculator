@@ -60,7 +60,7 @@ for (const d of deals) {
 
 // ── Tenant credit stories and aged receivables ──
 {
-  const rows = CR.creditRows(deals, { todayISO: T }), c = {};
+  const rows = CR.creditRows(deals, { asOf: T }), c = {};
   for (const r of rows) c[r.status] = (c[r.status] ?? 0) + 1;
   check(c.weak === 2 && c.missing === 1 && c.ok === rows.length - 3 && !rows.some((r) => r.dealId === "sample-jv-1"), `Tenant Credit: two tenants to watch and one with no record, the rest fine; none on the sold asset (${JSON.stringify(c)})`);
   const story = (id) => by(id).units.find((u) => u.sampleCreditStory);

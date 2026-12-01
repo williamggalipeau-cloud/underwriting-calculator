@@ -134,6 +134,7 @@ import { todayLocalISO } from "@/lib/today";
 import { afterConvert, applySwap, assignFund, underwritingCards, convertOptions, convertPlan, copyUnderwritingDeal, currentUnderwriting, fundOfDeal, liveUnderwritings, modelInAction, savedAt, underwritingFor, underwritingsOf, withUnderwriting } from "@/lib/pipelineUnderwritings";
 import UnderwritingBar, { ConvertDialog } from "@/components/UnderwritingBar";
 import { sampleUnderwritingPlan, sampleUwId, withSampleExitCap } from "@/lib/samplePipelineUw";
+import { withSampleMemoRow, withSampleSaleMemo, withSampleSic } from "@/lib/sampleMemos";
 // The firm's data is saved record by record (phase Q) this many seconds after
 // the last change: every 2 minutes (user, 11/25, 1.1.6; it was about 1 second).
 // Save changes saves at once, leaving a tab or page asks first, hiding or
@@ -1780,7 +1781,13 @@ export default function Home() {
         setDeals((prev) => prev.map((d) => { const list = d.inputs?.dispositions ?? []; const next = list.map(withSampleSaleEvent); return next.some((x, i) => x !== list[i]) ? { ...d, inputs: { ...d.inputs, dispositions: next } } : d; }));
       }
       // 1.2.6 (version 25): the sample underwritings' exit cap, 4.00% (the Underwriter's starting figure) to 5.00%, only where it is still 4.00%.
-      if (fromVersion < 25) setDeals((prev) => prev.map((d) => withSampleExitCap(d, sampleRemodel)));
+      if (fromVersion < 25) {
+        setDeals((prev) => prev.map((d) => withSampleExitCap(d, sampleRemodel)));
+        // The IC memos' sample material: SIC codes on the sample tenants, loan quotes and a draft memo on the sample purchase, a draft memo on each sample sale with offers (each only where there is none).
+        const today25 = todayLocalISO();
+        setDeals((prev) => prev.map((d) => { const a = withSampleSic(d); const list = a.inputs?.dispositions ?? []; const next = list.map((x) => withSampleSaleMemo(x, today25)); return next.some((x, i) => x !== list[i]) ? { ...a, inputs: { ...a.inputs, dispositions: next } } : a; }));
+        setPipeline((p) => (p?.deals?.some((d) => withSampleMemoRow(d, today25) !== d) ? { ...p, deals: p.deals.map((d) => withSampleMemoRow(d, today25)) } : p));
+      }
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
