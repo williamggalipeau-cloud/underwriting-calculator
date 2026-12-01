@@ -140,7 +140,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(1500);
   const rp = main.getByTestId("reports");
   check((await rp.getByLabel("Version").count()) === 0, "Reports: Internal only (no Version choice)");
-  await rp.getByRole("tab", { name: "Risk report (internal)" }).click();
+  await rp.getByTestId("report-kind").selectOption("risk");
   await p.waitForTimeout(2500);
   const rk = rp.getByTestId("risk-report");
   const cr = await rk.getByTestId("risk-credit").innerText();
