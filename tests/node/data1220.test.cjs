@@ -92,7 +92,7 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
   check(SPL.withSampleZip(old).zip === rows[0].zip && SPL.withSampleZip(rows[0]) === rows[0] && SPL.withSampleZip({ id: "x" }).zip === undefined && same({ ...SPL.withSampleZip(old), zip: undefined }, { ...old, zip: undefined }), "the load step adds only the zip code, to a sample row that has none");
   const model = { id: "m", pipelineId: "sample-pl-1", inputs: { propertyName: "x" } };
   check(SPL.withSampleModelZip(model).inputs.zip === "89502" && SPL.withSampleModelZip({ ...model, inputs: { zip: "11111" } }).inputs.zip === "11111" && SPL.withSampleModelZip({ id: "n", inputs: {} }).inputs.zip === undefined, "… and to its sample underwriting, where there is none");
-  check(SP.SAMPLE_DATA_VERSION === 31 && /if \(fromVersion < 31\) \{\s*setPipeline\(/.test(read("app/page.jsx")) && /keepSampleServiceWhole\(dbLink\.id, comps\.market/.test(read("app/page.jsx")), "sample data version 31: the load step, and the sample service kept whole by itself");
+  check(SP.SAMPLE_DATA_VERSION === 32 && /if \(fromVersion < 31\) \{\s*setPipeline\(/.test(read("app/page.jsx")) && /keepSampleServiceWhole\(dbLink\.id, comps\.market/.test(read("app/page.jsx")), "sample data version 32 now (31 added this step): the load step, and the sample service kept whole by itself");
 }
 
 // ── E. An exit cap rate below the market's ──
@@ -178,7 +178,9 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
     check(!fs.readdirSync(path.join(R, "docs/mockups")).filter((n) => /dataservice_1220/.test(n)).some((n) => /1,068|5,939/.test(n.endsWith(".html") ? read(`docs/mockups/${n}`) : "")), "the mockup's counts are made up (none of the licensed files' counts)");
 
     const ls = read("components/LoanSetup.jsx");
-    check(["loan-setup", "loan-setup-enter", "loan-setup-upload", "loan-setup-note"].every((k) => ls.includes(`data-testid="${k}"`)) && /<LoanSetup\s/.test(page) && page.indexOf("<LoanSetup") > page.indexOf('{activeTab === "debt" && liveRatesPanel}') && page.indexOf("<LoanSetup") < page.indexOf("<DebtSizingPanel") && /getElementById\("loan-inputs"\)/.test(page) && /id="loan-inputs"/.test(read("components/DealInputs.jsx")) && /onOpenDocuments=\{\(\) => setActiveTab\("documents"\)\}/.test(page), "the Debt tab has Loan setup right under the live rates, above everything worked out from the loan: one button to the loan terms in the asset's inputs, one to Documents for a term sheet or loan agreement");
+    // 1.2.21 made the card the full Loan setup: the terms are typed in it (not in the asset's inputs) and a document is read in it.
+    const debtCard = page.indexOf("<LoanSetup\n                key={activeDealId}");
+    check(["loan-setup", "loan-setup-enter", "loan-setup-doc", "loan-setup-note"].every((k) => ls.includes(`data-testid="${k}"`)) && debtCard > page.indexOf('{activeTab === "debt" && liveRatesPanel}') && debtCard < page.indexOf("<DebtSizingPanel") && /id="loan-inputs"/.test(read("components/DealInputs.jsx")) && /onOpenDocuments=\{\(\) => setActiveTab\("documents"\)\}/.test(page), "the Debt tab has Loan setup right under the live rates, above everything worked out from the loan (1.2.21: the terms are typed and a document is read in the card itself)");
     const home = read("components/Home.jsx");
     const at = (id) => home.indexOf(`p-4" data-testid="${id}"`); // each section's own opening tag
     check(at("attention") > 0 && at("attention") < at("deals-in-process") && at("deals-in-process") < at("assets-watch") && at("assets-watch") < at("calendar"), "Home: the Asset Watch List sits ahead of Upcoming Events");

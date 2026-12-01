@@ -715,7 +715,9 @@ function fmtK(n) {
   return `$${n.toFixed(0)}`;
 }
 
-export default function DealInputsPanel({ inputs, onChange, fundNames = [], linked = false, fundTerms = null, docCtx = null }) {
+// 1.2.21: `section="financing"` shows the loan terms alone (Loan setup's form on the Debt tab); `onLoanSetup` (the
+// asset's inputs panel) puts a line and a button to Loan setup where the loan terms used to be, so they are in one place.
+export default function DealInputsPanel({ inputs, onChange, fundNames = [], linked = false, fundTerms = null, docCtx = null, section = null, onLoanSetup = null }) {
   const set = (field, value) => onChange({ ...inputs, [field]: value });
   const pmFeeNote = fundTerms ? pmFeeNoteOf(inputs, fundTerms) : "";
   const [curveLoading, setCurveLoading] = useState(false);
@@ -747,7 +749,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
   const isGross = inputs.leaseType === "Gross";
 
   return (
-    <div className="space-y-7">
+    <div className={section === "financing" ? "[&>*:not([data-section=financing])]:hidden" : "space-y-7"} data-testid={section === "financing" ? "loan-form" : undefined}>
       {linked && (
         <p className="text-xs text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
           Linked to <span className="font-semibold">Underwriter</span>. Edit price, NOI, loan, caps, fees and
@@ -1103,9 +1105,16 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
       </div>
 
       {/* Financing */}
-      <div>
+      {onLoanSetup && section !== "financing" && (
+        <div data-testid="inputs-loan-moved">
+          <SectionHeader title="Financing" />
+          <p className="text-xs text-gray-600">The loan&apos;s terms are set in one place: Loan setup, on the Debt tab. You can read them from a term sheet or loan agreement there, type them, or record a refinance as a new loan.</p>
+          <button type="button" onClick={onLoanSetup} className="mt-2 h-10 rounded-lg border border-blue-600 bg-blue-600 px-3 text-xs font-medium text-white" data-testid="inputs-open-loan-setup">Open Loan setup</button>
+        </div>
+      )}
+      <div data-section="financing" className={onLoanSetup && section !== "financing" ? "hidden" : undefined}>
         <span id="loan-inputs" className="block scroll-mt-4" />{/* 1.2.20: "Enter the loan terms" on the Debt tab lands here */}
-        <SectionHeader title="Financing" />
+        {section !== "financing" && <SectionHeader title="Financing" />}
         <div className="mb-3">
           <Field label="Lender" value={inputs.lenderName ?? ""} field="lenderName" onChange={set} />
         </div>

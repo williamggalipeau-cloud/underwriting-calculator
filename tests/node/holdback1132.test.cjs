@@ -108,7 +108,7 @@ const eq = { ...base, capexLenderFunded: false };
     const r = underwrite(d.inputs), x = r.debt, i = d.inputs;
     if (!(x.capexHoldback === i.capexBudget && near(x.initialFunding, x.loanAmount - x.capexHoldback) && near(x.equityRequired, x.totalCost - x.loanAmount, 1))) bad.push(`${i.propertyName}: holdback or equity`);
     if (!i.loanAmountActual && x.loanAmount > i.purchasePrice * (i.ltvPct / 100) + 0.5) bad.push(`${i.propertyName}: loan above its LTV`);
-    if (r.annualCashFlows.some((cf) => cf.loanBalance > x.loanAmount + 0.5)) bad.push(`${i.propertyName}: balance above the loan`);
+    if (r.annualCashFlows.some((cf) => cf.loanBalance > (x.refinance && cf.year >= x.refinance.year ? x.refinance.loanAmount : x.loanAmount) + 0.5) /* 1.2.21: from its year, the refinance is the loan */) bad.push(`${i.propertyName}: balance above the loan`);
     if (i.loanAmountActual && (i.loanTerms?.holdbackCapex !== i.capexBudget || i.executedCaps?.[0]?.notional !== i.loanAmountActual)) bad.push(`${i.propertyName}: its loan agreement's holdback or its cap's notional`);
   }
   check(all.length === 13 && bad.length === 0, `all 13 sample assets: the capital budget is held back inside a loan no larger than its tests allow, equity is cost less the loan, and the two loan agreements state the holdback (${bad.slice(0, 3).join("; ")})`);

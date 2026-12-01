@@ -63,6 +63,7 @@ import { reportFiles } from "@/lib/reportFiles";
 import ReportFiles from "@/components/ReportFiles";
 import { withSampleLockHistory } from "@/lib/sampleSoldLock";
 import { withSampleValueMethod } from "@/lib/sampleValueMethod";
+import { withSampleRefinance } from "@/lib/sampleRefinance";
 import Leases from "@/components/Leases";
 import Documents from "@/components/Documents";
 import SellHold from "@/components/SellHold";
@@ -1867,6 +1868,8 @@ export default function Home() {
         setPipeline((p) => (p?.deals?.some((d) => withSampleZip(d) !== d) ? { ...p, deals: p.deals.map(withSampleZip) } : p));
         setDealsOpen((prev) => (prev.some((d) => withSampleModelZip(d) !== d) ? prev.map(withSampleModelZip) : prev));
       }
+      // 1.2.21 (version 32): a planned refinance on one sample asset (Loan setup on the Debt tab), only where it has none.
+      if (fromVersion < 32) setDealsOpen((prev) => (prev.some((d) => withSampleRefinance(d) !== d) ? prev.map(withSampleRefinance) : prev));
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -2544,6 +2547,7 @@ export default function Home() {
                 fundNames={[...new Set([...Object.keys(funds), ...fundDeals.map((d) => d.inputs.fundName?.trim()).filter(Boolean)])]}
                 fundTerms={funds[resolveFund(inputs.fundName)] ?? null}
                 docCtx={session && dbLink?.id ? { workspaceId: dbLink.id, dealId: activeDealId, email: session.user?.email ?? null, canEdit: !locked } : null}
+                onLoanSetup={activeDeal.linked ? null : () => { setPanelOpen(false); setActiveTab("debt"); setTimeout(() => document.querySelector('[data-testid="loan-setup"]')?.scrollIntoView({ block: "start" }), 250); }}
               />
             </div>
           </aside>
@@ -2827,6 +2831,21 @@ export default function Home() {
                     />
                   )}
                   <ScreenerPicker activeDeal={activeDeal} owned={owned} pipelineRow={row ?? null} activeRows={(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage))} onPickRow={(id) => handlePickScreener(`row:${id}`)} onSyncRow={locked || passed || !row ? null : (patch) => { if (!requireEdit()) return; noteAudit(`Updated pipeline row ${row.name} from Underwriter`); setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) })); }} />
+                  {/* 1.2.21: the loan from the lender's term sheet, read here and filed in Documents. */}
+                  {row && st?.model && !owned && !passed && (
+                    <LoanSetup
+                      key={`uw-${activeDeal.id}`}
+                      variant="underwriter"
+                      inputs={activeDeal.inputs}
+                      quick={activeDeal.quick ?? QUICK_DEFAULTS}
+                      onQuickChange={setQuick}
+                      workspaceId={session && dbLink?.id ? dbLink.id : null}
+                      dealId={activeDeal.id}
+                      email={session?.user?.email ?? null}
+                      gate={chatState}
+                      canEdit={!locked}
+                    />
+                  )}
                   {/* 1.2.20: the deal's submarket and zip code, and the data service's market view. */}
                   {row && st?.model && !owned && (
                     <UnderwriterMarket
@@ -2865,10 +2884,19 @@ export default function Home() {
             {/* 1.2.20 (user, 12/1): where a loan is set up, on the Debt tab, right under the live rates (which stay at the very top). */}
             {activeTab === "debt" && (
               <LoanSetup
+                key={activeDealId}
                 inputs={inputs}
-                debt={debt}
+                results={results}
+                workspaceId={session && dbLink?.id ? dbLink.id : null}
+                dealId={activeDealId}
+                email={session?.user?.email ?? null}
+                gate={chatState}
                 canEdit={!lockedHere}
-                onEnterTerms={() => { setPanelOpen(true); setTimeout(() => document.getElementById("loan-inputs")?.scrollIntoView({ block: "start" }), 250); }}
+                onChange={setInputs}
+                onApplyDeal={applyToDeal}
+                fundNames={Object.keys(funds)}
+                fundTerms={funds[resolveFund(inputs.fundName)] ?? null}
+                todayISO={todayLocalISO()}
                 onOpenDocuments={() => setActiveTab("documents")}
               />
             )}

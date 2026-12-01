@@ -440,9 +440,9 @@ const fig = (topic, extra = {}, c = ctx) => CT.getFigures({ topic, portfolio: nu
     check(!/putChatDraft|onUseDraft|chat-draft-use/.test(page + panel) && !/onFundTermsChange|handleFundTermsChange|setDeals|onChange=/.test(chatBlock + panel.replace(/onChange=\{\(e\) => setInput\(e\.target\.value\)\}/, "")) && panel.includes("Chat changes nothing by itself: copy the draft to where you want it."), "Chat is handed no way to change the firm's data: a draft is shown with Copy and nothing else");
     check(panel.includes("if (!open) return null;") && panel.includes('data-testid="chat-limit"') && panel.includes('data-testid="chat-retry"') && panel.includes("Only you can see yours. Kept until you delete them."), "the panel: the limit message, Try again, past chats private to the person");
     check(setup.includes('data-testid="setup-chat-usage"') && setup.includes('data-testid="setup-chat-people"') && setup.includes('data-testid="setup-chat-model-pick"') && /chat=\{/.test(page) && read("components/SetupPage.jsx").includes("chat"), "Setup has Chat's card for administrators: this month's cost, who may use it, the model");
-    check(TK.NOTES.refusal === "I can't help with that one." && Object.keys(C.ERRORS).length === 10, "the words for each thing that can go wrong are in one place each");
+    check(TK.NOTES.refusal === "I can't help with that one." && Object.keys(C.ERRORS).length === 11, "the words for each thing that can go wrong are in one place each");
     const v = j(R + "/lib/version.js").APP_VERSION;
-    check(v === pkg.version && v.localeCompare("1.2.10", undefined, { numeric: true }) >= 0 && C.VERSION === "1.2.10", "version 1.2.10 or later, the same in lib/version.js and package.json");
+    check(v === pkg.version && v.localeCompare("1.2.10", undefined, { numeric: true }) >= 0 && C.VERSION === "1.2.21", "version 1.2.10 or later, the same in lib/version.js and package.json");
   }
 
   console.log(`chat1210: ${pass} passed, ${fail} failed`);

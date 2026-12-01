@@ -20,7 +20,9 @@
 // This file has no Deno or Supabase import, so the same code runs in the
 // project's Node tests (tests/node/chat1210.test.cjs). index.ts wires it up.
 
-export const VERSION = "1.2.10";
+import { abstractFrom, buildReadParams, checkReadRequest } from "./readDoc.ts";
+
+export const VERSION = "1.2.21"; // 1.2.21: also reads a loan document for Loan setup (readDoc.ts)
 export const MODELS = ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"];
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const EFFORT = "medium"; // Anthropic's starting point for multi-step tool use on this model
@@ -137,6 +139,7 @@ export const ERRORS: Record<string, string> = {
   too_long: "This chat has grown too long to continue. Start a new chat.",
   bad_request: "That could not be sent. Start a new chat and try again.",
   failed: "Chat could not answer just now. Try again.",
+  not_read: "The document could not be read. Check that it is a PDF of the loan document, then try again, or type the terms in.",
 };
 export class ChatError extends Error {
   code: string; status: number; detail: string;
@@ -346,7 +349,12 @@ export function makeHandler(deps: Deps) {
       try { body = JSON.parse(raw); } catch { throw new ChatError("bad_request", 400, "not JSON"); }
       const ws = String(body?.workspace_id ?? "");
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ws)) throw new ChatError("bad_request", 400, "workspace_id");
-      const messages = checkMessages(body?.messages);
+      // 1.2.21: a loan document to read (Loan setup), in place of a conversation.
+      const reading = body?.mode === "read_document";
+      let readType = "";
+      if (reading) { try { readType = checkReadRequest(body); } catch (why) { throw new ChatError("bad_request", 400, String(why)); } }
+      const messages = reading ? checkMessages([{ role: "user", content: body.documents }]) : checkMessages(body?.messages);
+      if (reading && !messages[0].content.every((b: any) => b.type === "baywise_document")) throw new ChatError("bad_request", 400, "documents");
 
       // 1. May this person ask? The database answers, as them.
       const gate = await rpc("chat_gate", { ws }, auth, use);
@@ -355,7 +363,9 @@ export function makeHandler(deps: Deps) {
 
       // 2. Ask Claude.
       const appOrigin = allowedOrigin(origin, deps.extraOrigins) || deps.appOrigin || DEFAULT_ORIGINS[0];
-      const params = buildParams(gate.model, await attachDocuments(messages, auth, appOrigin, use));
+      const attached = await attachDocuments(messages, auth, appOrigin, use);
+      if (reading && !attached[0].content.every((b: any) => b.type === "document")) throw new ChatError("not_read", 422, attached[0].content.find((b: any) => b.type === "text")?.text ?? "");
+      const params = reading ? buildReadParams(MODELS.includes(gate.model) ? gate.model : DEFAULT_MODEL, readType, attached[0].content, BETAS.slice(0, 1)) : buildParams(gate.model, attached);
       let message: any;
       try { message = await deps.callModel(params); } catch (e) { throw deps.errorOf ? deps.errorOf(e) : e; }
 
@@ -370,6 +380,12 @@ export function makeHandler(deps: Deps) {
           new_question: isNewQuestion(messages),
         }, auth, use);
       } catch { used = null; } // the answer is not held back because the meter could not be written
+
+      if (reading) {
+        const abstract = abstractFrom(message, readType);
+        if (!abstract) throw new ChatError("not_read", 422, String(message?.stop_reason ?? ""));
+        return json({ abstract, model: message.model, usage: { cost: used?.cost ?? null, spent: used?.spent ?? gate.spent ?? null, limit: used?.limit ?? gate.limit ?? null } }, 200, origin);
+      }
 
       return json({
         message: { id: message.id, role: "assistant", content: message.content, stop_reason: message.stop_reason, stop_details: message.stop_details ?? null, model: message.model },
