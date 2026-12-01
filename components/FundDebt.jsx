@@ -12,6 +12,7 @@ import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
 import { usDate as usDateOf } from "@/lib/format";
+import { rateText } from "@/lib/refinance";
 const money = (v) => (v == null || !Number.isFinite(v) ? "—" : `$${(v / 1e6).toFixed(2)}M`);
 const pct = (v, d = 1) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 const x2 = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(2)}x`);
@@ -20,7 +21,7 @@ const HEDGE = { floating: ["Floating", "bg-red-50 text-red-700"], capped: ["Capp
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs";
 const Card = ({ title, children, testid }) => <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid={testid}><h3 className="mb-2 text-sm font-semibold">{title}</h3>{children}</section>;
 
-export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO = todayLocalISO(), children = null }) {
+export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO = todayLocalISO(), children = null, onOpenLoan = null }) {
   const names = useMemo(() => [...new Set(deals.map((d) => d.inputs?.fundName).filter(Boolean))].sort(), [deals]);
   const [fund, setFund] = useState(names[0] ?? "");
   const [refiId, setRefiId] = useState("");
@@ -39,6 +40,7 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
   const wLtv = fundLtvPct(loans); // 1.1.33: total debt over total value, as on Reports and Valuations
   const next18 = loans.filter((l) => l.currentMaturity && (Date.parse(l.currentMaturity) - Date.parse(todayISO)) / 86400000 <= 548);
   const refiLoan = loans.find((l) => l.id === refiId) ?? loans[0];
+  const planned = loans.filter((l) => l.refinance && !l.refinanced); // 1.2.22: a refinance set up on the asset and still ahead
   const refi = refiLoan ? refinance(refiLoan, { ...refiIn, minDebtYieldPct: refiIn.minDebtYieldPct === "" ? null : Number(refiIn.minDebtYieldPct) }) : null;
   const maxBar = Math.max(1, ...ladder.map((y) => Math.max(y.current, y.extended)));
 
@@ -59,6 +61,35 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
               <div key={k} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"><p className="text-xs text-gray-500">{k}</p><p className="text-sm font-semibold tabular-nums">{v}</p></div>
             ))}
           </div>
+
+          {/* 1.2.22 (user, 12/1: "move the debt refinancer tool be just below the Portfolio Debt Summary"). */}
+          <Card title="Refinance planner" testid="debt-refi">
+            <div className="flex flex-wrap items-end gap-2 text-xs">
+              <label className="flex flex-col"><span className="text-xs text-gray-500">Loan</span><select aria-label="Refinance loan" value={refiLoan?.id ?? ""} onChange={(e) => setRefiId(e.target.value)} className={inp}>{loans.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+              {[["ratePct", "Rate (%)"], ["maxLtvPct", "Max LTV (%)"], ["minDscr", "Min DSCR"], ["amortYears", "Amortization (yrs)"], ["minDebtYieldPct", "Min debt yield (%)"]].map(([k, l]) => <label key={k} className="flex flex-col"><span className="text-xs text-gray-500">{l}</span><input aria-label={l} type="number" step="any" value={refiIn[k]} onChange={(e) => setRefiIn({ ...refiIn, [k]: e.target.value === "" ? "" : Number(e.target.value) })} className={`${inp} w-20`} /></label>)}
+            </div>
+            {refi && (
+              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs tabular-nums" data-testid="refi-result">
+                <dt className="text-gray-500">Value ({refiLoan.valueBasis})</dt><dd className="text-right">{money(refi.value)}</dd>
+                <dt className="text-gray-500">Proceeds by LTV / DSCR{refi.byDy != null ? " / debt yield" : ""}</dt><dd className="text-right">{money(refi.byLtv)} / {money(refi.byDscr)}{refi.byDy != null ? ` / ${money(refi.byDy)}` : ""}</dd>
+                <dt className="font-semibold">New loan ({refi.binding} binds)</dt><dd className="text-right font-semibold">{money(refi.proceeds)}</dd>
+                <dt className="text-gray-500">Payoff of the current loan</dt><dd className="text-right">{money(refi.payoff)}</dd>
+                <dt className="font-semibold">{refi.net >= 0 ? "Cash out" : "Equity needed (pay-down)"}</dt><dd className={`text-right font-semibold ${refi.net < 0 ? "text-red-700" : "text-emerald-700"}`}>{money(Math.abs(refi.net))}</dd>
+                <dt className="text-gray-500">New debt service / DSCR</dt><dd className="text-right">{money(refi.debtService)} / {x2(refi.dscr)}</dd>
+              </dl>
+            )}
+            {/* 1.2.22: a refinance already set up on an asset (Loan setup, 1.2.21), with the way to it. */}
+            {planned.length > 0 && (
+              <ul className="mt-3 space-y-1.5" data-testid="refi-planned">
+                {planned.map((l) => (
+                  <li key={l.id} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-gray-800" data-testid="refi-planned-row">
+                    <span className="font-semibold">{l.refinance.status === "closed" ? "Closed, starts later" : "Planned"}:</span> {l.name}, {money(l.refinance.loanAmount)} {rateText(l.refinance)} from {l.inputs?.refinance?.date ? usDate(l.inputs.refinance.date) : `the end of year ${l.refinance.year}`}, {l.refinance.netProceeds >= 0 ? "net proceeds" : "cash to pay in"} {money(Math.abs(l.refinance.netProceeds))}.
+                    {onOpenLoan && <button type="button" onClick={() => onOpenLoan(l.id)} className="ml-1 font-medium text-blue-700 underline" data-testid="refi-planned-open">Open its Loan setup</button>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
 
           <Card title="Loans" testid="debt-loans">
             <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
@@ -141,27 +172,11 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
             <p className="mt-1 text-xs text-gray-500">An SNDA (subordination, non-disturbance and attornment agreement) is signed by tenant, landlord and lender. Which leases a loan requires one from is set on the Leases tab → SNDAs; with nothing set, none is assumed. Rent and SF covered: the share of occupied rent and SF under a signed SNDA.</p>
           </Card>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div>
             <Card title="Lender concentration" testid="debt-lenders">
               <table className="w-full text-xs tabular-nums"><thead className="text-gray-500"><tr><th className="text-left font-medium">Lender</th><th className="text-right font-medium">Balance</th><th className="text-right font-medium">% of debt</th><th className="text-left pl-2 font-medium">Loans</th></tr></thead>
                 <tbody>{lc.rows.map((r) => <tr key={r.lender} className="border-t border-gray-100"><td className="py-0.5">{r.lender}</td><td className="py-0.5 text-right">{money(r.balance)}</td><td className="py-0.5 text-right">{pct(r.pct)}</td><td className="py-0.5 pl-2 text-gray-500">{r.loans.join(", ")}</td></tr>)}</tbody></table>
               <p className="mt-1 text-xs text-gray-500">Concentration index (HHI) {lc.hhi.toLocaleString("en-US")}: 10,000 is one lender, lower is more spread. Lender names come from each asset&apos;s Debt inputs.</p>
-            </Card>
-            <Card title="Refinance planner" testid="debt-refi">
-              <div className="flex flex-wrap items-end gap-2 text-xs">
-                <label className="flex flex-col"><span className="text-xs text-gray-500">Loan</span><select aria-label="Refinance loan" value={refiLoan?.id ?? ""} onChange={(e) => setRefiId(e.target.value)} className={inp}>{loans.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-                {[["ratePct", "Rate (%)"], ["maxLtvPct", "Max LTV (%)"], ["minDscr", "Min DSCR"], ["amortYears", "Amortization (yrs)"], ["minDebtYieldPct", "Min debt yield (%)"]].map(([k, l]) => <label key={k} className="flex flex-col"><span className="text-xs text-gray-500">{l}</span><input aria-label={l} type="number" step="any" value={refiIn[k]} onChange={(e) => setRefiIn({ ...refiIn, [k]: e.target.value === "" ? "" : Number(e.target.value) })} className={`${inp} w-20`} /></label>)}
-              </div>
-              {refi && (
-                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs tabular-nums" data-testid="refi-result">
-                  <dt className="text-gray-500">Value ({refiLoan.valueBasis})</dt><dd className="text-right">{money(refi.value)}</dd>
-                  <dt className="text-gray-500">Proceeds by LTV / DSCR{refi.byDy != null ? " / debt yield" : ""}</dt><dd className="text-right">{money(refi.byLtv)} / {money(refi.byDscr)}{refi.byDy != null ? ` / ${money(refi.byDy)}` : ""}</dd>
-                  <dt className="font-semibold">New loan ({refi.binding} binds)</dt><dd className="text-right font-semibold">{money(refi.proceeds)}</dd>
-                  <dt className="text-gray-500">Payoff of the current loan</dt><dd className="text-right">{money(refi.payoff)}</dd>
-                  <dt className="font-semibold">{refi.net >= 0 ? "Cash out" : "Equity needed (pay-down)"}</dt><dd className={`text-right font-semibold ${refi.net < 0 ? "text-red-700" : "text-emerald-700"}`}>{money(Math.abs(refi.net))}</dd>
-                  <dt className="text-gray-500">New debt service / DSCR</dt><dd className="text-right">{money(refi.debtService)} / {x2(refi.dscr)}</dd>
-                </dl>
-              )}
             </Card>
           </div>
           <Card title="Covenant compliance certificates" testid="debt-certs">

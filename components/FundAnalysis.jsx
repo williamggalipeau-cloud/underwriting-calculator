@@ -447,6 +447,7 @@ function DealRow({ deal, onRemove, fund }) {
       <td className="px-3 py-2.5 text-right text-xs text-gray-500 tabular-nums">
         {inputs.holdPeriodYears}yr
       </td>
+      {onRemove && (
       <td className="px-3 py-2.5 text-right">
         <button
           type="button"
@@ -456,6 +457,7 @@ function DealRow({ deal, onRemove, fund }) {
           Remove
         </button>
       </td>
+      )}
     </tr>
   );
 }
@@ -761,6 +763,8 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
         <div>
           <h3 className="scroll-mt-16 flex items-center gap-2 text-sm font-semibold text-gray-900" data-index="Fund terms and returns">{fundName} <FundTypeBadge type={terms?.type} /></h3>
           <p className="text-xs text-gray-500 mt-0.5">{deals.length} asset{deals.length !== 1 ? "s" : ""} · {fmt(totalSF)} SF · {fmtM(totalPurchasePrice)} total purchase price</p>
+          {/* 1.2.22 (user, 12/1: the Returns tab "doesn't flow at all"): what changes the portfolio is on the Capital tab only. */}
+          <span data-sub="capital" data-testid="fund-setup-links">
           <button
             type="button"
             onClick={() => onRemoveFund(deals.map((d) => d.id))}
@@ -780,6 +784,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           <button type="button" onClick={() => exportTerms("csv")} className="mt-1.5 text-xs text-blue-600 hover:text-blue-700">
             CSV
           </button>
+          </span>
         </div>
         <div className="flex flex-wrap items-start gap-3">
           {[
@@ -827,7 +832,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
       </div>
 
       {/* Fund terms: at the top of the card, under the fund name (user, 11/25, 1.1.6) */}
-      <div data-sub="returns" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs">
+      <div data-sub="capital" data-testid="fund-terms-row" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs">
         <span className="font-semibold text-gray-700">Fund terms</span>
         <label className="flex items-center gap-1.5 text-gray-600">
           Final close
@@ -855,25 +860,24 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
         </span>
       </div>
 
-      <div data-sub="returns" className="empty:hidden">{(outsideIP.length > 0 || pastExtensions.length > 0 || usingExtensions.length > 0) && (
-        <ul className="space-y-1.5 text-xs">
-          {outsideIP.length > 0 && (
-            <li className="text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              Acquired outside the investment period: {outsideIP.map((d) => d.inputs.propertyName).join(", ")}.
-            </li>
-          )}
-          {usingExtensions.length > 0 && (
-            <li className="text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              Sold after the {fund.termYears}-year term, using extensions: {usingExtensions.map((d) => d.inputs.propertyName).join(", ")}.
-            </li>
-          )}
-          {pastExtensions.length > 0 && (
-            <li className="text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-              Sold after the fully extended term: {pastExtensions.map((d) => d.inputs.propertyName).join(", ")}.
-            </li>
-          )}
-        </ul>
-      )}</div>
+      {/* 1.2.22: the warnings as one line under the headline that opens (they were a block in the middle of the page). */}
+      <div data-sub="returns" className="empty:hidden">{(outsideIP.length > 0 || pastExtensions.length > 0 || usingExtensions.length > 0) && (() => {
+        const names = new Set([...outsideIP, ...usingExtensions, ...pastExtensions].map((d) => d.id)), red = pastExtensions.length > 0;
+        return (
+        <details className={`group rounded-lg border text-xs ${red ? "border-red-200 bg-red-50 text-red-800" : "border-amber-200 bg-amber-50 text-amber-900"}`} data-testid="returns-look">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 font-semibold [&::-webkit-details-marker]:hidden">
+            <span>{names.size} asset{names.size === 1 ? " needs" : "s need"} a look</span>
+            <span className="font-normal"><span className="group-open:hidden">Show ▾</span><span className="hidden group-open:inline">Hide ▴</span></span>
+          </summary>
+          <ul className="space-y-1 border-t border-inherit bg-white px-3 py-2 text-gray-800">
+            {outsideIP.length > 0 && <li><span className="font-semibold">Acquired outside the investment period:</span> {outsideIP.map((d) => d.inputs.propertyName).join(", ")}.</li>}
+            {usingExtensions.length > 0 && <li><span className="font-semibold">Sold after the {fund.termYears}-year term, using extensions:</span> {usingExtensions.map((d) => d.inputs.propertyName).join(", ")}.</li>}
+            {pastExtensions.length > 0 && <li className="text-red-700"><span className="font-semibold">Sold after the fully extended term:</span> {pastExtensions.map((d) => d.inputs.propertyName).join(", ")}.</li>}
+            <li className="text-gray-500">The portfolio&apos;s dates are on the Capital tab.</li>
+          </ul>
+        </details>
+        );
+      })()}</div>
 
       {/* Fund-level GP commitment */}
       <div data-sub="capital" className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
@@ -1058,8 +1062,8 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
         <table className="w-full text-xs">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-200">
-              {["Property", "SF", "Purchase Price", "Equity", "IRR", "EM", "CoC Y1", "Acquired", "Exit", "Hold", ""].map((h) => (
-                <th key={h} className="px-3 py-2 text-right first:text-left font-semibold text-gray-500 whitespace-nowrap last:w-16">
+              {["Property", "SF", "Purchase Price", "Equity", "IRR", "EM", "CoC Y1", "Acquired", "Exit", "Hold"].map((h) => (
+                <th key={h} className="px-3 py-2 text-right first:text-left font-semibold text-gray-500 whitespace-nowrap">
                   {h}
                 </th>
               ))}
@@ -1067,7 +1071,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           </thead>
           <tbody>
             {deals.map((deal) => (
-              <DealRow key={deal.id} deal={deal} onRemove={onRemove} fund={fund} />
+              <DealRow key={deal.id} deal={deal} onRemove={null} fund={fund} />
             ))}
           </tbody>
           <tfoot>
@@ -1078,10 +1082,22 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
               <td className="px-3 py-2.5 text-right text-xs font-semibold text-gray-700 tabular-nums">{fmtM(totalEquity)}</td>
               <td className={`px-3 py-2.5 text-right text-xs font-bold tabular-nums ${isFinite(fundIRR) && fundIRR >= 14 ? "text-emerald-700" : "text-red-600"}`}>{fmtPct(fundIRR)}</td>
               <td className={`px-3 py-2.5 text-right text-xs font-bold tabular-nums ${isFinite(weightedEM) && weightedEM >= 2 ? "text-emerald-700" : "text-red-600"}`}>{fmtX(weightedEM)}</td>
-              <td className="px-3 py-2.5" colSpan={5} />
+              <td className="px-3 py-2.5" colSpan={4} />
             </tr>
           </tfoot>
         </table>
+      </div>
+      {/* 1.2.22: taking an asset out of the portfolio is setup, so it is on the Capital tab. */}
+      <div data-sub="capital" className="rounded-xl border border-gray-200 bg-white px-4 py-3" data-testid="fund-assets-setup">
+        <p className="text-xs font-semibold text-gray-700">Assets in this portfolio</p>
+        <ul className="mt-1 divide-y divide-gray-100">
+          {deals.map((deal) => (
+            <li key={deal.id} className="flex items-center justify-between gap-3 py-1.5 text-xs">
+              <span className="text-gray-900">{deal.inputs.propertyName}</span>
+              <button type="button" onClick={() => onRemove(deal.id)} className="rounded px-2 py-1 text-gray-500 hover:bg-red-50 hover:text-red-500" data-testid="fund-asset-remove">Remove</button>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Performance attribution */}
@@ -1157,7 +1173,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
       <div className="flex items-start justify-between">
         <div>
           <h2 className="scroll-mt-16 text-base font-semibold text-gray-900" data-index="Portfolio Return">Portfolio Return</h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-500 mt-0.5" data-sub="capital">
             Open deals with a Fund name are included live. Add to Fund saves a fixed snapshot.
           </p>
         </div>
@@ -1172,6 +1188,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
           <button
             type="button"
             onClick={onNewFund}
+            data-sub="capital"
             className="text-sm font-medium text-blue-600 border border-blue-200 hover:border-blue-300 bg-white px-4 py-2 rounded-lg"
           >
             New Portfolio Setup
@@ -1180,6 +1197,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
         <button
           type="button"
           onClick={onSave}
+          data-sub="capital"
           className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors shadow-sm"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -1194,12 +1212,15 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
       </div>
 
       {unassigned.length > 0 && fundNames.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-          <p className="font-semibold">
-            {unassigned.length} open {unassigned.length === 1 ? "property isn't" : "properties aren't"} in any fund, so {unassigned.length === 1 ? "it's" : "they're"} left
-            out of fund returns, attribution, capital activity, valuations and the asset summary.
+        <details className="group rounded-lg border border-amber-200 bg-amber-50 text-xs text-amber-900" data-testid="unassigned-look">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 font-semibold [&::-webkit-details-marker]:hidden">
+            <span>{unassigned.length} open {unassigned.length === 1 ? "property isn't" : "properties aren't"} in any portfolio</span>
+            <span className="font-normal"><span className="group-open:hidden">Show ▾</span><span className="hidden group-open:inline">Hide ▴</span></span>
+          </summary>
+          <p className="border-t border-amber-200 bg-white px-3 pt-2 text-gray-800">
+            {unassigned.length === 1 ? "It is" : "They are"} left out of the returns, attribution, capital activity, valuations and the asset summary.
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 bg-white px-3 py-2">
             {unassigned.map((u) => (
               <span key={u.id} className="flex items-center gap-1.5 rounded-lg border border-amber-200 bg-white px-2 py-1">
                 <span className="font-medium text-gray-800">{u.name}</span>
@@ -1221,7 +1242,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
               </span>
             ))}
           </div>
-        </div>
+        </details>
       )}
 
       {fundNames.length === 0 && allFundNames.length > 0 ? (

@@ -2197,6 +2197,16 @@ export default function Home() {
   // this window either way and save when the database is reachable).
   // Leaving a page with unsaved changes (user, 11/24): ask first. OK saves,
   // then goes on; Cancel stays. If the save fails, ask again before leaving.
+  // 1.2.22 (user, 12/1: "add a refresh button to every page to bring the user back to the default view. Keep the prompt
+  // to ask them to save their work"): the page as it opens. The screen is drawn afresh (first inner tab, filters and
+  // sorting cleared, panels closed, top of the page); the tab, the portfolio and the asset chosen stay, and no data changes.
+  const [viewKey, setViewKey] = useState(0);
+  async function resetView() {
+    if (!(await confirmLeave("this view"))) return;
+    setPanelOpen(false);
+    setViewKey((k) => k + 1);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  }
   async function confirmLeave(where = "this page") {
     // A save already under way isn't "unsaved": let it finish without asking.
     for (let i = 0; i < 100 && dbSaving.current; i++) await new Promise((r) => setTimeout(r, 100));
@@ -2430,6 +2440,9 @@ export default function Home() {
               {workingOptions.map((o) => <option key={o.value || "all"} value={o.value}>{o.label}</option>)}
             </select>
           </label>
+          <button type="button" onClick={resetView} data-testid="reset-view" aria-label="Reset view" title="Put this page back the way it opens: first inner tab, filters and sorting cleared, panels closed. No data changes. Asks you to save first if you have unsaved work." className="flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+            <span aria-hidden="true">↺</span><span className="max-sm:sr-only">Reset view</span>
+          </button>
           {session && !dbLink?.id && dbLink?.error ? (
             <span className="flex items-center gap-1.5 rounded-md bg-neg-soft px-2.5 py-1.5 text-xs text-neg">
               Couldn&apos;t open the firm&apos;s data: {dbLink.error}
@@ -2558,7 +2571,7 @@ export default function Home() {
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 py-6 flex gap-6 items-start">
 
         {/* Right: results */}
-        <main ref={mainRef} className="flex-1 min-w-0 space-y-5">
+        <main key={viewKey} ref={mainRef} className="flex-1 min-w-0 space-y-5">
 
           {/* Panel */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3">
@@ -2732,7 +2745,7 @@ export default function Home() {
               <MarketData workspaceId={session && dbLink?.id ? dbLink.id : null} isOwner={dbLink?.role === "owner"} comps={comps} onChange={setComps} deals={viewDeals.filter((d) => d.inputs.fundName?.trim())} canEdit={!locked} onUpdateDeal={updateDealInputs} email={session?.user?.email ?? ""} />
             )}
             {activeTab === "funddebt" && (
-              <FundDebt deals={viewDeals.filter((d) => d.inputs.fundName?.trim()).map((d) => ({ ...d, inputs: { ...d.inputs, fundName: resolveFund(d.inputs.fundName) } }))} funds={viewFunds} marks={valuations} />
+              <FundDebt onOpenLoan={async (id) => { if (!deals.some((d) => d.id === id) || !(await confirmLeave())) return; setActiveDealId(id); setActiveTab("debt"); }} deals={viewDeals.filter((d) => d.inputs.fundName?.trim()).map((d) => ({ ...d, inputs: { ...d.inputs, fundName: resolveFund(d.inputs.fundName) } }))} funds={viewFunds} marks={valuations} />
             )}
             {activeTab === "credit" && (
               <TenantCreditTab
@@ -3087,14 +3100,6 @@ export default function Home() {
                   />
                 </div>
               ))}
-              {[...new Set(fundDeals.map((d) => resolveFund(d.inputs.fundName)).filter(Boolean))].map((name) => (
-                <FundUwTable
-                  key={`uw-${name}`}
-                  fundName={name}
-                  deals={fundDeals.filter((d) => resolveFund(d.inputs.fundName) === name).map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs }))}
-                  onOpen={() => setActiveTab("assets")}
-                />
-              ))}
               <div className="mb-4">
                 <BudgetVsActualSummary deals={fundDeals.map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs }))} onOpen={() => setActiveTab("plan")} />
               </div>
@@ -3117,6 +3122,17 @@ export default function Home() {
                 onDeleteFund={handleDeleteFund}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}
               />
+              {/* 1.2.22: underwritten against actual (or the note that no baseline is frozen) comes after the returns, not before them. */}
+              <div data-sub="returns" className="mt-5">
+              {[...new Set(fundDeals.map((d) => resolveFund(d.inputs.fundName)).filter(Boolean))].map((name) => (
+                <FundUwTable
+                  key={`uw-${name}`}
+                  fundName={name}
+                  deals={fundDeals.filter((d) => resolveFund(d.inputs.fundName) === name).map((d) => ({ id: d.id, inputs: (deals.find((x) => x.id === d.id) ?? d).inputs }))}
+                  onOpen={() => setActiveTab("assets")}
+                />
+              ))}
+              </div>
               </SubTabs>
             )}
             {activeTab === "assets" && (
