@@ -37,6 +37,7 @@ const open = async (b, { viewport = PHONE, user = null, member = true, url = FX.
   await p.waitForTimeout(4000);
   return { p, errs, ctx, seen };
 };
+const phoneTab = async (p, name) => { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300); await FX.openTab(p, name); };
 const noSideScroll = async (p) => (await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1;
 
 (async () => {
@@ -68,7 +69,8 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     // One toggle.
     await FX.openTab(p, "Closing Calendar"); await p.waitForTimeout(1200);
     const kinds = p.getByTestId("cal-kind"), views = p.getByTestId("cal-view");
-    const kOn = await togLook(kinds.first()), kOff = await togLook(kinds.nth(1));
+    const kOn = await togLook(p.locator('[data-testid="cal-kind"][data-on="true"]')), kOff = await togLook(p.locator('[data-testid="cal-kind"][data-on="false"]').first());
+    check((await kinds.count()) === 3, "three kinds: all, purchases, sales");
     const vOn = await togLook(p.locator('[data-testid="cal-view"][data-on="true"]')), vOff = await togLook(p.locator('[data-testid="cal-view"][data-on="false"]').first());
     check(kOn.borderTopColor === BLUE && kOn.backgroundColor === TINT && kOn.color === BLUE && Number(kOn.fontWeight) >= 600, `Closing Calendar: the choice that is on has a blue outline on a blue tint, in bold (${JSON.stringify(kOn)})`);
     check(kOff.borderTopColor === OFFLINE && kOff.backgroundColor === WHITE && kOff.color === INK, `one that is off is white with a grey outline (${JSON.stringify(kOff)})`);
@@ -98,11 +100,11 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
   {
     const { p, errs, ctx } = await open(b, { viewport: PHONE, user });
     await FX.saveLoadUpgrade(p);
-    await FX.openTab(p, "Closing Calendar"); await p.waitForTimeout(1200);
+    await phoneTab(p, "Closing Calendar"); await p.waitForTimeout(1200);
     check(await noSideScroll(p), "Closing Calendar on a phone: no sideways scroll");
     const h = await p.getByTestId("cal-view").first().evaluate((el) => el.getBoundingClientRect().height);
     check(h >= 32, `a choice is at least 32px tall, easy to press (${Math.round(h)}px)`);
-    await FX.openTab(p, "Asset Summary"); await p.waitForTimeout(1200);
+    await phoneTab(p, "Asset Summary"); await p.waitForTimeout(1200);
     const sw = p.getByTestId("card-switch").first();
     if (await sw.count()) {
       const on = await togLook(sw.locator('.tog[data-on="true"]')), off = await togLook(sw.locator('.tog[data-on="false"]'));

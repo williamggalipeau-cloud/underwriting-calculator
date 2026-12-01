@@ -6595,7 +6595,7 @@ Kept, because they follow the rule: the green-to-red shading on Return Sensitivi
 
 **One number format.** A large percentage showed as "2,302%" on Total Economics and "2302%" on Operator Economics. Both now show the comma.
 
-**Tests.** `tests/node/design1226.test.cjs` (16) and `tests/e2e/design1226.e2e.cjs`, which measures real pages: an upload button's outline and words, a toggle on and off, the Closing Calendar's two rows, a note's colour.
+**Tests.** `tests/node/design1226.test.cjs` (16) and `tests/e2e/design1226.e2e.cjs` (21), which measures real pages: an upload button's outline and words, a toggle on and off, the Closing Calendar's two rows, a note's colour.
 
 ### 7.96 Design step 1: easier to read, a menu you can follow (`app/globals.css`, `app/page.jsx`, version 1.2.25)
 
