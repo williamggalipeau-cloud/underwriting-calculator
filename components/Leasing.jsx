@@ -3,6 +3,7 @@
 // Phase R: Leasing tab (Asset Management, after Leases). Leasing Pipeline
 // and Rent Comps for one asset, with a whole-fund view of the pipeline.
 // Data lives on each asset (inputs.leasing); onUpdate(dealId, fn) edits it.
+import { ServiceRentComps } from "@/components/ServiceComps";
 import { Fragment, useEffect, useRef, useState } from "react";
 import VacantUnits from "@/components/VacantUnits";
 import {
@@ -48,7 +49,7 @@ const psf = (v) => (v == null || !Number.isFinite(v) ? "—" : `$${v.toFixed(2)}
 const pct = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
 const STAGE_CLS = { inquiry: "bg-gray-100 text-gray-700", tour: "bg-sky-50 text-sky-800", proposal: "bg-indigo-50 text-indigo-800", loi: "bg-violet-50 text-violet-800", leaseout: "bg-amber-50 text-amber-800", signed: "bg-emerald-50 text-emerald-800", lost: "bg-red-50 text-red-700" };
 
-export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, onOpenDeal = null, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, all = true, onAll = null }) {
+export default function Leasing({ market = null, deal, deals = [], canEdit = false, onUpdate, onOpenDeal = null, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, all = true, onAll = null }) {
   // 1.2.7: the page holds All or one asset (the asset list above has an "All" choice).
   const scope = all ? "fund" : "asset";
   const setScope = (k) => onAll?.(k === "fund");
@@ -193,6 +194,12 @@ export default function Leasing({ deal, deals = [], canEdit = false, onUpdate, o
         )}
         <p className="text-xs text-gray-500">Net effective rent = rent over the term (with escalations) less free rent and TI, per year. Plan = the latest business plan revision&apos;s leasing row for the unit; downtime runs from the lease end (or today, when vacant) to the expected start.{scope === "fund" ? " Edit prospects on each asset's own view." : ""}</p>
       </section>
+
+      {/* 1.2.17: the data service's rent comps for this asset's market, read-only, beside the asset's own. */}
+      {scope === "asset" && deal && (
+        <ServiceRentComps market={market} place={{ submarketId: inputs.submarketId, zip: inputs.zip }} todayISO={todayISO}
+          own={{ marketRentPSF: Number(inputs.rentPerSF) || 0, termMonths: (Number(inputs.avgLeaseTerm) || 0) * 12, tiPSF: Number(inputs.tiPerSFNew) || 0, freeMonths: Number(inputs.freeRentMonthsNew) || 0 }} />
+      )}
 
       {/* ── Rent Comps ── */}
       {scope === "asset" && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { ServiceMarketView } from "@/components/ServiceComps";
 import { hasProjects } from "@/lib/capitalProjects";
 import { mixLine, mixToday } from "@/lib/unitMix";
 import UwVsActual from "@/components/UwVsActual";
@@ -372,7 +373,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
   );
 }
 
-export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onOpenDeal, onOpenLeases, workspaceId, canEdit = false, email = null, onApplyDeal }) {
+export default function AssetSummary({ market = null, deals, funds = {}, marks = {}, curve, onOpenDeal, onOpenLeases, workspaceId, canEdit = false, email = null, onApplyDeal }) {
   // Lease documents for the Leases column and Details (signed in with a workspace).
   const [leases, setLeases] = useState([]);
   useEffect(() => {
@@ -580,6 +581,9 @@ export default function AssetSummary({ deals, funds = {}, marks = {}, curve, onO
       {detailId && summary.rows.some((r) => r.id === detailId) && (
         <AssetDetail row={rows.find((r) => r.id === detailId)} onOpenDeal={onOpenDeal} onOpenLeases={onOpenLeases} onClose={() => setDetailId(null)} canEdit={canEdit} email={email} onApplyDeal={onApplyDeal} />
       )}
+
+      {/* 1.2.17: what the firm's data service says about each asset's market, beside the asset's own cap rate and rent growth. */}
+      <ServiceMarketView market={market} rows={deals.filter((d) => !(Number(d.inputs.realizedSalePrice) > 0)).map((d) => ({ id: d.id, name: d.inputs.propertyName, place: { submarketId: d.inputs.submarketId, zip: d.inputs.zip }, own: { exitCapPct: d.inputs.exitCapRatePct, rentGrowthPct: d.inputs.annualRentEscalationPct } }))} />
 
       <p className="text-xs leading-relaxed text-gray-500">
         <span className="font-medium text-gray-500">How totals work:</span>{" "}dollar figures and SF are summed. $/SF, loan / price (the loan includes lender-funded capex) and the going-in and
