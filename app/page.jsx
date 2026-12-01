@@ -12,6 +12,7 @@ import PipelineDealPicker from "@/components/PipelineDealPicker";
 import TenantCreditTab from "@/components/TenantCreditTab";
 import { screenerOptions, screenerState, selectedRow } from "@/lib/screenerPicker";
 import HomeView from "@/components/Home";
+import IcMemoPage from "@/components/IcMemoPage";
 import SetupPage from "@/components/SetupPage";
 import Manual from "@/components/Manual";
 import { ONE_PORTFOLIO_TABS } from "@/lib/tabs";
@@ -2139,6 +2140,9 @@ export default function Home() {
   }
   // 1.2.6: the Closing Calendar opens on purchases from Acquisitions and on sales from Dispositions; from Home, on all of them.
   const [calStartAll, setCalStartAll] = useState(false);
+  // 1.2.6: the deal whose IC memos are open ({ side: "acq", rowId } or { side: "disp", dealId, saleId }).
+  const [memoFor, setMemoFor] = useState(null);
+  const openMemo = (target) => { setMemoFor(target); setActiveTab("icmemo"); };
   async function goTab(id, opts) {
     setNavOpen(false); // 1.2.0: the phone menu closes once a tab is picked
     if (id === activeTab) return;
@@ -2525,6 +2529,7 @@ export default function Home() {
             {["forsale", "offers", "trackrecord", "dispdocs"].includes(activeTab) && (
               <Dispositions
                 key={`disp-${saleOpen ?? ""}`}
+                onMemo={(dealId, saleId) => openMemo({ side: "disp", dealId, saleId })}
                 initialOpen={saleOpen}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 email={session?.user?.email ?? null}
@@ -2751,6 +2756,16 @@ export default function Home() {
               const pl = (pipeline?.deals ?? []).find((r) => r.id === convertAsk);
               return pl ? <ConvertDialog row={pl} options={convertOptions(pl, deals, uwFigures)} close={pl.expectedClose || todayLocalISO()} onCancel={() => setConvertAsk(null)} onConvert={(id) => convertPipelineFrom(pl, id)} /> : null;
             })()}
+            {/* 1.2.6: the IC memos of a purchase or a sale, opened from the deal */}
+            {activeTab === "icmemo" && (
+              <IcMemoPage target={memoFor} pipeline={pipeline?.deals ?? []} deals={deals} funds={funds} firmComps={comps?.comps ?? []} fundDeals={firmFundDeals}
+                curve={effectiveCurve(baseCurve, anchorToLive, live)} todayISO={todayLocalISO()} canEdit={!locked} email={session?.user?.email ?? ""}
+                workspaceId={session && dbLink?.id ? dbLink.id : null} signedIn={!!session}
+                onRow={(rowId, fn) => { if (!requireEdit()) return; setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map((r) => (r.id === rowId ? fn(r) : r)) })); }}
+                onSale={(dealId, saleId, fn) => updateDealInputs(dealId, (inp) => ({ ...inp, dispositions: (inp.dispositions ?? []).map((s) => (s.id === saleId ? fn(s) : s)) }))}
+                onDealInputs={updateDealInputs}
+                onBack={() => setActiveTab(memoFor?.side === "disp" ? "forsale" : "pipeline")} />
+            )}
             {(activeTab === "calendar" || activeTab === "dispcalendar") && (
               <ClosingCalendar key={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
                 onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
@@ -2770,6 +2785,7 @@ export default function Home() {
                 onScreen={handleScreenPipeline}
                 onConvert={handleConvertPipeline}
                 onSendToFundImpact={handleSendToFundImpact}
+                onMemo={(d) => openMemo({ side: "acq", rowId: d.id })}
                 deals={deals}
                 funds={viewFunds}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}
