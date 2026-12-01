@@ -71,12 +71,45 @@ check(sim.probWorse > all.prob, "a return this bad comes about by many mixes of 
 const mild = S.simulate(inputs, { ...zero, rentEscDelta: 0.5 }, { vol: VOL, paths: 2000, seed: 7 });
 check(mild.probWorse > sim.probWorse && S.bandOfProb(mild.probWorse).label === "Plausible", "a mild stress is Plausible, and likelier than a severe one");
 
+// ── The vacancy stress reaches an asset with a rent roll (user, 12/1: "yes, fix in 1.2.12") ──
+{
+  const { applyStress } = j(R + "/lib/stress.js"), C = j(R + "/lib/calculations.js");
+  const irr = (inp, x) => C.underwrite(applyStress(inp, { ...zero, ...x })).returns.irr;
+  const three = f.deals.slice(0, 3).map((d) => d.inputs);
+  check(three.every((i) => i.units.length > 0 && i.units.every((u) => u.renewalProbabilityPct != null && u.downtimeBetweenLeases != null)), "the sample assets have a rent roll whose units carry their own renewal and downtime settings (the case the slider missed)");
+  check(three.every((i) => irr(i, { vacancyDelta: 3 }) < irr(i, {}) - 0.5 && irr(i, { vacancyDelta: 10 }) < irr(i, { vacancyDelta: 3 }) - 1), `on each of them more vacancy now lowers the return, and more of it lowers it further (${irr(three[0], {}).toFixed(2)}%, ${irr(three[0], { vacancyDelta: 3 }).toFixed(2)}% at +3, ${irr(three[0], { vacancyDelta: 10 }).toFixed(2)}% at +10)`);
+  const i0 = three[0], base = C.underwrite(i0), st = C.underwrite(applyStress(i0, { ...zero, vacancyDelta: 3 }));
+  check(base.annualCashFlows.every((y, n) => { const z = st.annualCashFlows[n]; return near(z.grossRevenue, y.grossRevenue, 0.01) && near(z.physicalVacancy - y.physicalVacancy, y.grossRevenue * 0.03, 0.01); }),
+    "the points are extra vacancy on gross revenue each year: +3 points takes exactly 3% of each year's gross revenue, on top of the vacancy the leases produce");
+  const s3 = applyStress(i0, { ...zero, vacancyDelta: 3 });
+  check(s3.stressVacancyPct === 3 && s3.vacancyPct === i0.vacancyPct && s3.renewalProbabilityPct === i0.renewalProbabilityPct && s3.downtimeBetweenLeases === i0.downtimeBetweenLeases && s3.units === i0.units, "nothing else about the asset or its rent roll is changed by the vacancy stress");
+  check(JSON.stringify(C.underwrite(applyStress(i0, zero)).annualCashFlows) === JSON.stringify(base.annualCashFlows) && applyStress(i0, zero).stressVacancyPct === 0 && JSON.stringify(C.underwrite({ ...i0, stressVacancyPct: undefined }).returns) === JSON.stringify(base.returns), "with no stress nothing moves: the model's results are identical");
+  const huge = C.underwrite(applyStress(i0, { ...zero, vacancyDelta: 500 })), neg = C.underwrite({ ...i0, stressVacancyPct: -500 });
+  check(huge.annualCashFlows.every((y) => y.physicalVacancy <= y.grossRevenue + 0.01) && neg.annualCashFlows.every((y) => y.physicalVacancy >= 0), "vacancy can take no more than all of the revenue, and no less than none");
+  // An asset without units is stressed as before.
+  const flat = { ...i0, units: [] }, sf = applyStress(flat, { ...zero, vacancyDelta: 4 });
+  check(!("stressVacancyPct" in sf) && sf.vacancyPct === (flat.vacancyPct ?? 0) + 4 && sf.renewalProbabilityPct === Math.max(0, (flat.renewalProbabilityPct ?? 60) - 8) && near(sf.downtimeBetweenLeases, (flat.downtimeBetweenLeases ?? 2) + 0.6, 1e-9) && irr(flat, { vacancyDelta: 4 }) < irr(flat, {}), "an asset without a rent roll is stressed as before: vacancy rate up, renewals down, downtime up");
+  // The Risk Report's vacancy stress uses the same function.
+  check(/applyStress\(a\.inp, \{ \.\.\.NO_SHOCK, \.\.\.f \}\)/.test(read("lib/riskReport.js")) && /\["vacancy", "Vacancy \+10 pts", \{ vacancyDelta: 10 \}\]/.test(read("lib/riskReport.js")), "the Risk Report's \"Vacancy +10 pts\" stress runs through the same rule, so it now shows an effect on rent-roll assets");
+  // The simulation's vacancy draws now count too.
+  const onlyVac = S.simulate(i0, { ...zero, vacancyDelta: 3 }, { vol: VOL, paths: 2000, seed: 7 });
+  check(onlyVac.stressed < onlyVac.base - 0.5 && onlyVac.probWorse < 0.5, `so a vacancy-only stress has odds of its own (${S.oddsText(onlyVac.probWorse)})`);
+}
+
+// ── How this works, for the section (user, 12/1) ──
+{
+  const HW = j(R + "/lib/howItWorks.js"), h = HW.HOW_IT_WORKS.stressodds, manual = read("docs/USER_MANUAL.md");
+  check(h && h.manual === "7.47" && h.points.length === 7 && manual.includes(h.short) && h.points.every((p) => manual.includes(p)) && /<HowThisWorks tab="stressodds"/.test(read("components/StressTest.jsx")), "the \"How unusual is this stress?\" section has its own How this works note, carried word for word in the manual");
+  check(/1 year in 6/.test(h.points[1]) && /1 year in 44/.test(h.points[1]) && /2,000 years/.test(h.points[2]) && /100,000 simulated years/.test(h.points[3]) && /bell curve/.test(h.points[6]) && HW.HOW_IT_WORKS.stress.points.some((p) => /points of gross rent each year/.test(p)), "it gives the bands, how each of the two answers is worked out, where a standard deviation comes from and the caution; the tab's own note states the new vacancy rule");
+}
+
 // ── Wiring ──
 const ui = read("components/StressTest.jsx");
 check(/odds=\{odds\.vacancyDelta\}/.test(ui) && (ui.match(/odds=\{odds\.\w+\}/g) ?? []).length === 6 && /data-testid="factor-odds"/.test(ui), "each of the six factors shows its odds");
 check(/data-testid="odds-return"/.test(ui) && /data-testid="odds-joint"/.test(ui) && /bandOfProb\(simNow\.probWorse\)/.test(ui) && /A return this bad or worse, by any mix of moves/.test(ui) && /moves all together, each this large or larger/.test(ui), "the whole stress has two answers: the return (the headline), and the moves together");
 check(/useEffect\(\(\) => \{\s*if \(isBaseCase \|\| sim\?\.key === simKey\) return undefined;/.test(ui) && /sim\?\.key === simKey \? sim : null/.test(ui) && /setSim\(\{ key: simKey, \.\.\.simulate\(/.test(ui), "the simulation runs by itself after a change, and its result is shown only for the stress it was run for");
 check(/does not mean &quot;cannot happen&quot;/.test(ui) && /direction that hurts/.test(ui) && /= \{sigma\.toFixed\(1\)\}σ/.test(ui) && /All shocks together: \$\{combined\.toFixed\(1\)\}σ from the base case/.test(ui), "the caution is on the screen, and what the tab showed before is still there");
+check(/data-testid="stress-reset"[^>]*>Reset<\/button>/.test(ui.replace(/\s+/g, " ")) && /onClick=\{resetCurrentFactors\} disabled=\{isBaseCase\} data-testid="stress-reset"/.test(ui) && (ui.match(/onClick=\{resetCurrentFactors\}/g) ?? []).length === 1, "one Reset button, at the top of the factors, resting when nothing is moved (user, 12/1)");
 const ver = j(R + "/lib/version.js");
 check(ver.APP_VERSION === "1.2.12" && JSON.parse(read("package.json")).version === "1.2.12", "the version is 1.2.12");
 void SP;

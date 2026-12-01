@@ -77,6 +77,15 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const ret = (await p.getByTestId("odds-return").innerText()).replace(/\s+/g, " ");
     const fig = (await p.getByTestId("odds-return-figure").innerText()).trim();
     check(/^(About 1 year in [\d,]+(, or more often)?|Rarer than 1 year in [\d,]+)$/.test(fig) && /(Plausible|Unlikely|Highly unlikely)/.test(ret) && /IRR -?[\d.]+% against -?[\d.]+% in the plan/.test(ret), `the odds of a return this bad or worse are worked out by themselves (${fig})`);
+    // The vacancy stress reaches this rent-roll asset's return (it did nothing before 1.2.12).
+    const [, sIrr, bIrr] = /IRR (-?[\d.]+)% against (-?[\d.]+)% in the plan/.exec(ret) ?? [];
+    check(Number(sIrr) < Number(bIrr) - 0.5, `vacancy +3 points lowers the return of an asset with a rent roll (${sIrr}% against ${bIrr}%)`);
+    // The section's own How this works.
+    const how = p.getByTestId("how-stressodds");
+    await how.getByRole("button").click(); await p.waitForTimeout(200);
+    const howTxt = await p.getByTestId("how-stressodds-body").innerText();
+    check((await how.innerText()).includes("How likely a stress like this is in any one year.") && /about 1 year in 44/.test(howTxt) && /2,000 years are simulated/.test(howTxt) && /100,000 simulated years/.test(howTxt) && (await p.getByTestId("how-stressodds-body").locator("li").count()) === 7, "the section has a How this works link with its seven rules");
+    await how.getByRole("button").click();
     const head = (await p.getByTestId("sim-headline").innerText()).trim();
     const n = /1 year in (\d+)$/.exec(head)?.[1];
     check(/^Stressed IRR/.test(head) && (!n || Number(n) >= 100 || fig === `About 1 year in ${n}`), `and agree with the simulation line below (${head})`);
@@ -103,10 +112,14 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     check(/does not mean "cannot happen"/.test(await p.getByTestId("odds-note").innerText()) && /= \d\.\dσ/.test(await row(p, "rateDelta").innerText()) && /All shocks together: \d\.\dσ from the base case/.test(await p.getByTestId("combined-sigma").innerText()),
       "the caution is on the screen, and the standard deviation labels the tab had are still there");
 
-    // Reset.
-    await p.getByRole("button", { name: "Reset" }).first().click();
+    // Reset: one button at the top of the factors (user, 12/1: "Just name it Reset"), always there.
+    const reset = p.getByTestId("stress-reset");
+    const box = await reset.boundingBox(), first = await row(p, "vacancyDelta").boundingBox();
+    check((await reset.innerText()).trim() === "Reset" && (await reset.isEnabled()) && box.y < first.y && (await p.getByRole("button", { name: /^Reset/ }).count()) === 1, "a Reset button sits at the top of the factors, above the first one");
+    await reset.click();
     await p.waitForTimeout(400);
-    check((await p.getByTestId("factor-odds").allInnerTexts()).every((t) => t.trim() === "Not moved") && (await p.getByTestId("odds-return-figure").count()) === 0, "reset: no factor moved, no odds");
+    const boxes = await p.locator("div.flex.items-center.gap-4 input[type=number]").evaluateAll((els) => els.map((e) => e.value));
+    check(boxes.length === 6 && boxes.every((v) => Number(v) === 0) && (await p.getByTestId("factor-odds").allInnerTexts()).every((t) => t.trim() === "Not moved") && (await p.getByTestId("odds-return-figure").count()) === 0 && (await reset.isDisabled()), "pressed, every factor is back at 0, the odds are gone, and the button rests until a factor is moved again");
     check(errs.length === 0, `no page errors (${errs.join("; ") || "none"})`);
     await ctx.close();
   }

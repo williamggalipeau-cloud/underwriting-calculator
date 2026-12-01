@@ -242,15 +242,6 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           <HowThisWorks tab="stress" />
         </div>
         <div className="flex min-w-0 max-w-full items-center gap-2 sm:shrink-0">
-          {!isBaseCase && (
-            <button
-              type="button"
-              onClick={resetCurrentFactors}
-              className="text-xs text-gray-500 hover:text-gray-600 border border-gray-200 rounded-lg px-3 py-1.5 transition-colors"
-            >
-              Reset
-            </button>
-          )}
           <select
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
@@ -266,7 +257,11 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
 
       {/* ── Risk Factor Controls ─────────────────────────────────────────────── */}
       <div className="bg-gray-50 rounded-2xl border border-gray-200 p-5 space-y-5">
-        <h3 className="text-sm font-semibold text-gray-700 mb-1">Risk Factor Adjustments</h3>
+        {/* 1.2.12 (user, 12/1): "add a button on the top of the adjust factors to reset everything to their default levels of 0"; "Just name it Reset". It replaces the small Reset that sat beside the asset picker and showed only once a factor had been moved. */}
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-gray-700">Risk Factor Adjustments</h3>
+          <button type="button" onClick={resetCurrentFactors} disabled={isBaseCase} data-testid="stress-reset" title={isBaseCase ? "Every factor is at 0" : "Put every factor back to 0 for this asset"} className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40">Reset</button>
+        </div>
 
         <FactorRow
           label="Higher Unit Vacancy"
@@ -335,6 +330,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           <h3 className="text-sm font-semibold text-gray-700">How unusual is this stress?</h3>
           <span className="text-xs text-gray-600" data-testid="combined-sigma">{isBaseCase ? "Base case" : combined != null ? `All shocks together: ${combined.toFixed(1)}σ from the base case` : ""}</span>
         </div>
+        <HowThisWorks tab="stressodds" className="max-w-4xl" />
         {/* 1.2.12 (user, 12/1): two answers for the whole stress. */}
         <div className="grid gap-3 sm:grid-cols-2" data-testid="scenario-odds">
           <div className="rounded-xl border border-gray-200 px-4 py-3" data-testid="odds-return">
@@ -356,7 +352,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
               </>}
           </div>
         </div>
-        <p className="text-xs text-gray-500" data-testid="odds-note">Odds are for one year and for the direction that hurts. The return&apos;s odds come from 2,000 simulated years and are worked out again by themselves when you move a factor. Up to 1 standard deviation is Plausible (about 1 year in 6, or more often), up to 2 is Unlikely (down to about 1 year in 44), beyond that Highly unlikely. <span className="font-medium text-gray-700">Read the odds as a guide:</span> they assume moves follow a bell curve, and property markets have bad years more often than that, so &quot;highly unlikely&quot; does not mean &quot;cannot happen&quot;.</p>
+        <p className="text-xs text-gray-500" data-testid="odds-note">Odds are for one year and for the direction that hurts. <span className="font-medium text-gray-700">Read them as a guide:</span> property markets have bad years more often than a bell curve says, so &quot;highly unlikely&quot; does not mean &quot;cannot happen&quot;.</p>
         <p className="text-xs text-gray-500">Each shock is a one-year move measured against that factor&apos;s volatility (one standard deviation of a year&apos;s move). Vacancy, rent growth and cap rates come from the asset&apos;s submarket on Market Data when it has at least three years of history; the rest are defaults you can edit.</p>
         <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
           <thead className="text-gray-500"><tr><th className="text-left font-medium">Factor</th><th className="text-left font-medium">1σ (one year)</th><th className="text-left font-medium">Source</th><th className="text-left font-medium">This stress</th></tr></thead>
