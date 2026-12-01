@@ -6259,14 +6259,14 @@ With one yield used throughout, term and reversion and hardcore give the same va
 
 **Your history (uploads).** The card counts your submarkets with quarterly figures and the longest run in years. No free public source has vacancy or cap rates by market.
 
-**The ladder** (`volatility()` in `lib/stressSigma.js`). For each factor, in order: the asset's submarket; its metro (your submarkets with the same metro, their yearly changes pooled; counted by the longest of them); a national public series, where one exists; a stated default. Each rung takes `min(1, years ÷ 10)` of the weight still unassigned, and the figure is the weighted sum. Ten quarters are 2.5 years: a quarter of the weight. A rung needs three yearly changes, and a history under a tenth of the default is set aside (§7.47). The table on Stress Testing says the result in words, for example "Your submarket, 2.5 years (25%) + default (75%)" or "New York Fed, fed funds, 26 years". A figure you type still wins and is marked "edited".
+**The ladder** (`volatility()` in `lib/stressSigma.js`). For each factor, in order: the asset's submarket; its metro (your submarkets with the same metro, their yearly changes pooled; counted by the longest of them); a national public series, where one exists; a stated default. Each rung takes `min(1, years ÷ 10)` of the weight still unassigned, and the figure is the weighted sum. Ten quarters are 2.5 years: a quarter of the weight. A rung needs three yearly changes, and a history under a tenth of the default is set aside (§7.47). The table on Stress Testing says the result in words, for example "Your submarket, 2.5 years (25%) + default (75%)" or "New York Fed, fed funds, 26 years". A figure you type still wins and is marked "edited". On a phone each source is written out under the factor's name.
 
 **Source data.** **See the source data** opens a short panel: the snapshot's date, the number of public series and of your submarkets, and **Export to Excel**. The file (`stress-history-source-data-<date>.xlsx`, one sheet) has:
 - a summary: each measured factor's standard deviation as a live `STDEV` over its yearly changes, with the count and the quarters covered;
 - each public series: what it is, its source and address, then every figure as received with the day it was brought in, and its yearly change as a live formula;
 - each of your submarkets: its quarterly vacancy, asking rents and cap rate as they stand in Market Data, with their source, their yearly changes and a standard deviation each.
 
-**Checked in** `tests/node/history1213.test.cjs` (53 checks: every formula in the Excel file is worked again from the figures as received and gives the app's value; each standard deviation is the same in the file, in its saved value and on the Stress Testing tab; the ladder's weights add to 1; a refresh adds and never replaces) and `tests/e2e/history1213.e2e.cjs` (27 in the browser: the card, the file read back, the Stress Testing table, a refresh with the New York Fed stood in for, a read-only person, a phone).
+**Checked in** `tests/node/history1213.test.cjs` (53 checks: every formula in the Excel file is worked again from the figures as received and gives the app's value; each standard deviation is the same in the file, in its saved value and on the Stress Testing tab; the ladder's weights add to 1; a refresh adds and never replaces) and `tests/e2e/history1213.e2e.cjs` (28 in the browser: the card, the file read back, the Stress Testing table, a refresh with the New York Fed stood in for, a read-only person, a phone).
 
 ## 8. Worked example: the default deal
 
@@ -7716,7 +7716,7 @@ From the mockup of 12/1 ("yes to 1-6"; the source data kept simple, as you asked
 - **Source data, kept simple:** one snapshot, and one Excel file with every figure as received, its source and date, and the working down to each standard deviation as live formulas.
 - **Not loaded yet, and the card says so:** the Bureau of Labor Statistics' construction cost, operating cost and industrial rent indexes. Its free service was over its daily allowance when this was built, so those factors keep their defaults. Nothing is made up.
 - **These are real public figures,** not sample data and not your firm's.
-- Tests: 53 new Node checks and 27 in the browser, including the tie-outs (every formula in the Excel file worked again from the figures as received; the same standard deviation in the file and on the Stress Testing tab).
+- Tests: 53 new Node checks and 28 in the browser, including the tie-outs (every formula in the Excel file worked again from the figures as received; the same standard deviation in the file and on the Stress Testing tab).
 
 ### What's in 1.2.12
 
