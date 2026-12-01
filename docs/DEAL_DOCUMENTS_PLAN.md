@@ -118,6 +118,25 @@ on the firm's own data warehouse 2.3.
 
 **Built in 1.1.34: Home's Upcoming Events shorter** (user, 11/29: "the upcoming events section of the home page is too long. Can we display only the upcoming month and have the following two months collapse, with an expandable button under both months?"). The first month in the list is shown open; each of the next two shows its heading and count with a button to expand it. "Show all" (the year ahead) and the past 12 months stay as they are. The design review's finding D17 / E (Home is a very long list) is the same point.
 
+**In review: version 1.2.7, a sold asset is locked; Active Leasing across the portfolios; IC memos with the documents** (built 12/1 on top of 1.2.6, pull request #151; one database script, `supabase/release_1_2_7.sql`, for the user to run; `SAMPLE_DATA_VERSION` 26).
+- **What's live:** 1.2.5. 1.2.6 (pull request #150) is in review and not merged; 1.2.7 is built on it. **Next:** the quarterly and custom investor reports (1.2.8), Chat (1.2.9).
+- **What the user asked for, in their words (12/1):**
+  - "in the Active Leasing the default view should be all available units across evert portfolio. In the Asset Selection Drop down there should be an option to display all." Then: "sort by longest vacant first. Available means able to lease now. yes to adding it to 1.2.7".
+  - On IC memos in the document tabs and the Library: "yes, all documents should be stored in the library". On a printed map picture (a paid Google key): "leave as is".
+  - On the mockup (`docs/mockups/v127_*`, six pictures) and its seven choices: "yes to all your questions. Ok on 7."
+- **The seven choices, as agreed:** (1) the lock starts by itself when the sale is closed with its closing date; (2) administrators only unlock, with a reason, for 24 hours, every unlock kept in the asset's history; (3) a partial sale locks only the units sold; (4) the lock is in the database too, one script for the user to run; (5) sold assets are last in the asset lists, under "Sold", with a lock; (6) Active Leasing's "All" follows the portfolio chosen at the top; (7) "able to lease now" is vacant today in an asset still held, and a unit with a signed lease not yet started is left out.
+- **What was built:**
+  - `lib/soldLock.js`: `lockInfo` (sold, open, locked, the units of a partial sale), `unlockAsset` (reason required, 24 hours), `relockAsset`, `lockHistory`, and `guardDeals`, which every change a person makes to the assets passes in `app/page.jsx` (`setDeals`); the sample load and clearing sample data use `setDealsOpen`. `components/SoldLockBar.jsx` on every asset tab. The asset tabs' edit switches follow the lock (`lockedHere`).
+  - `supabase/release_1_2_7.sql`: a before-update trigger on `firm_records` for a deal whose whole sale has closed and that is not unlocked. It keeps the record as it was (never fails the save), writes a "Turned away" line in `audit_log`, accepts an administrator's unlock, and leaves sample assets and partial sales alone. Run on a local Postgres after `setup.sql`, `firm_records.sql`, `release_1_1_31.sql` and `release_1_1_34.sql`, twice, and exercised.
+  - `lib/home.js` `availableUnits` (vacant, no signed lease waiting, longest vacant first; `signed` counts those left out); `components/VacantUnits.jsx` `available`; Active Leasing's All held by the page (`leasingAll`), with an "All" choice and a "Sold" group in `components/AssetPicker.jsx`.
+  - `lib/icMemoFiles.js` and `components/MemoFiles.jsx`: the IC memos listed under the Document Library, Acquisition Documents and Disposition Documents; Open goes to the memo (`IcMemoPage` takes `target.memoId`).
+  - Sample data version 26: `lib/sampleSoldLock.js` `withSampleLockHistory` on the sold sample asset (in the builder and as a load step), made by `unlockAsset` and `relockAsset`.
+  - Tests: `tests/node/release127.test.cjs` (50), `tests/e2e/lock127.e2e.cjs` (40), the load in `tests/e2e/sampleSync.e2e.cjs`, two lines in `tests/node/coverage1122.test.cjs`.
+- **Known limits, said to the user:** the lock covers the asset's own record. Valuation marks, files in the document store and lease documents are kept elsewhere and are not covered by the guard or the database rule. The database rule covers whole-asset sales only. A memo is listed with the documents, not copied into the document store.
+- **Scoped for 1.2.8 and 1.2.9 (the user's answers on 12/1, from question cards):**
+  - 1.2.8: the two quarterly reports are one for a portfolio and one for a single asset. Audience: "Inside the firm only". The custom report builder first (portfolio, assets, period, measures; PDF and Excel); uploaded Excel and PowerPoint templates come with Chat. A custom report can be saved to run again, and each run is filed in the Library. Open: how "inside the firm only" sits with the custom investor reports (to raise with the 1.2.8 mockup).
+  - 1.2.9: the key: "Tell me the cost first" (an estimate of the monthly cost before any key is asked for). Chat is read-only and drafts the written parts of IC memos and report commentary. Administrators first. Past chats kept, private to each person.
+
 **In review: version 1.2.6, IC memos made by the app** (built 11/30 to 12/1; no database change; `SAMPLE_DATA_VERSION` 25).
 - **What's live:** 1.2.5 (merged 11/30 as PR #149, `6f62f11`, on the user's "ok to merge"; the user: "Published"). **Next after 1.2.6:** locking a sold asset (1.2.7), the quarterly and custom investor reports (1.2.8), Chat (1.2.9).
 - **What the user asked for on 11/30 and 12/1, in their words:**
@@ -282,7 +301,7 @@ on the firm's own data warehouse 2.3.
   | 1.2.4 | The detailed Underwriter, part 2: capital and reserves, debt, exit and sensitivities | Same mockup (E, F, G) |
   | 1.2.5 (was 1.2.3) | Loans: recourse, the bad boy guarantor, other guarantees, guarantor covenants, crossed loans (read from the loan documents, or typed) | Sent 11/30 (`loans_123_*`), waiting for mark-up |
   | 1.2.6 (was 1.2.4) | IC Memos, created by the app (purchase and sale); an offer letter's key terms; sample offer letters | Yes, from a model memo |
-  | 1.2.7 (was 1.2.5) | Locking a sold asset | Small |
+  | 1.2.7 (was 1.2.5) | Locking a sold asset; Active Leasing across the portfolios with "All"; IC memos listed with the documents | Approved 12/1 (`v127_*`) |
   | 1.2.8 (was 1.2.6) | The two quarterly reports and the custom investor reports | Yes |
   | 1.2.9 (was 1.2.7) | Chat (with the server piece for the key) | Yes |
 
