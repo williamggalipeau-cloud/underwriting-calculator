@@ -5,6 +5,7 @@
 // listing through closing (Assets for Sale). Three views: Month, List and
 // By deal; a phone opens on List, a computer on Month. The dates are typed on
 // the deal itself; nothing is typed here. lib/closingCalendar.js.
+import { stampPdf } from "@/lib/pdfHeader";
 import { useEffect, useMemo, useState } from "react";
 import { calendarDeals, calendarEvents, calendarXlsx, daysFrom, eventReady, listGroups, monthGrid, monthName, shiftMonth } from "@/lib/closingCalendar";
 import { downloadBlob } from "@/lib/fundTerms";
@@ -64,6 +65,7 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
     doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(90).text(t(`As of ${usDate(today)} · ${rows.length} deal${rows.length === 1 ? "" : "s"} in process (${buys} purchase${buys === 1 ? "" : "s"}, ${sells} sale${sells === 1 ? "" : "s"}) · Baywise`), 40, 62);
     autoTable(doc, { startY: 74, margin: { left: 40, right: 40 }, theme: "grid", styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: [30, 64, 120], textColor: 255 },
       head: [["Date", "Milestone", "Deal", "Purchase or sale", "Money at risk"]], body: events.map((e) => [usDate(e.date), e.label, e.deal, e.kind === "sale" ? "Sale" : "Purchase", e.risk ? "Yes" : ""].map(t)) });
+    stampPdf(doc); // 1.2.16: the logo, the date created and the version, on every page
     downloadBlob(doc.output("blob"), `closing-calendar-${today}.pdf`);
   }
 

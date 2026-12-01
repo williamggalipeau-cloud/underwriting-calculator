@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.15** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.16** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -435,6 +435,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.8.** **Sign in with Google or Apple.** The sign-in form has two new buttons, **Continue with Google** and **Continue with Apple**, above the email and password boxes, which stay as they are. Someone with a password account who uses Google or Apple under the same email lands in the same account, with the same firm and the same rights. Signing in this way never opens a firm's data by itself: an email no administrator has added sees who to ask, and can **Sign in with a different account**. With Apple, choose **Share My Email**; the app says so when Apple's Hide My Email was used. The Database panel lists the ways you sign in under **How you sign in**. See "Signing in" in §1 and §7.81. No database change; no change to the sample data.
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
+
+**New in 1.2.16.** **A new logo, a subtitle, and one header on every report.** The top bar has the new Baywise logo (the letter B, its two openings drawn as roll-up bay doors) and, under the name, **CRE Intelligence and Analysis**. The browser tab and a phone's home screen carry the same logo. Every PDF Baywise makes, the IC memos and all the reports, now has the same header in the top right corner of every page: the logo and name, the date the document was created, and its version (§7.87).
 
 **New in 1.2.15.** **Two discounted cash flows on Value by method.** The discounted cash flow you had is now named **DCF (Remaining Hold)**: the years left in the asset's business plan, then the plan's sale. Its figures have not changed. Beside it is **DCF (10yr)**: ten years of cash flow from the date valued, then a sale at the end of year 10. The years the business plan holds are the Cash Flow tab's own; the years past the plan's sale date carry the same underwriting on. Both use one discount rate; the sale at year 10 has its own cap rate, which starts at the plan's exit cap rate. Either can be an asset's method (§7.84).
 
@@ -1139,6 +1141,9 @@ underwriting-calculator/
 │   ├── leasing.js            Active Leasing: leasing pipeline and rent comps
 │   ├── leasingDocs.js        Documents on leasing prospects and rent comps
 │   ├── leasingPdf.js         Active Leasing PDF
+│   ├── logo.js               The Baywise logo as one drawing, and the subtitle (1.2.16)
+│   ├── logoData.js           That logo as two small pictures for the PDFs (1.2.16)
+│   ├── pdfHeader.js          The header on every PDF: logo, date created, version (1.2.16)
 │   ├── businessPlan.js       Business plan revisions, budget from the model, actuals import, variance
 │   ├── businessPlanExtras.js What the full business plan PDF adds (cover, photos, floor plan…)
 │   ├── businessPlanPdf.js    Business plan PDF for a revision
@@ -6358,6 +6363,31 @@ With one yield used throughout, term and reversion and hardcore give the same va
 
 **Checked in** `tests/node/data1214.test.cjs` (44 checks: the reader returns every figure of a written workbook; scenarios, forecasts and unrecognised files; matching; what is kept and removed; each measure re-worked by hand; the ladder's weights; every formula of the export worked again from the cells as received) and `tests/e2e/data1214.e2e.cjs` (23 in the browser: three files chosen together, the pairings, what is saved, the Stress Testing table, the Excel file read back, Remove, a read-only person, a phone).
 
+### 7.87 The logo, the subtitle and the report header (`lib/logo.js`, `components/LogoMark.jsx`, `lib/pdfHeader.js`, `lib/logoData.js`, version 1.2.16)
+
+**What you asked for (12/1).** "add a subtitle under Baywise in the upper left hand corner that reads: CRE Intelligence and Analysis"; "We also need a better logo", and on four sketches (`docs/mockups/logo_options_1201.png`), "go with B"; then "can we also include that logo in the header of the IC memos and reports we generate. Each report should also have the date created in the header and what version the document is."
+
+**The logo.** The letter B, its two openings drawn as roll-up bay doors with two slats each. It is one drawing (`lib/logo.js`). The top bar draws it in the white tile beside the name; the browser-tab icon (`app/icon.svg`) and a phone's home-screen icon (`app/apple-icon.png`) are the same drawing in white on the app's dark blue; the PDFs use two small pictures written from it (`lib/logoData.js`), one dark and one white. A test fails if the drawing changes and any of these is not written again.
+
+**The subtitle.** "CRE Intelligence and Analysis" shows under the Baywise name in the top bar on every screen, and in the browser tab's title. It replaces "Industrial Real Estate Management", which was there for screen readers only.
+
+**The report header.** Every PDF Baywise makes (23 makers, 28 files: the IC memo, the quarterly and asset Performance Reports, the Risk Report, the business plan, the valuation trend, the lease report, the pipeline report, the closing calendar and the rest) calls one function, `stampPdf`, just before it returns its file. On every page, in the top right corner, it draws the logo and the name and, under them, one line: **Created {date}** and the document's version. On a report whose first page has a dark band across the top, the header is white on that page. The business plan's cover photo moved down 14 points to leave the corner free.
+
+**What "version" is, by document.**
+
+| Document | The header's version |
+|---|---|
+| An IC memo | Its stage, whether it is issued, and its saved version: "Final, issued, version 3" or "Preliminary, draft, version 1" |
+| The quarterly Performance Report, an asset's Performance Report, the Risk Report | "Issued, version N" once issued; "Draft" until then |
+| A business plan | "Revision N", the revision printed |
+| A fund impact scenario | "Version N" for a saved version; nothing for the live view |
+| A Custom Report | "Run version N" once filed; "Not filed" until then |
+| Every other export (one-off) | No version: the date created says which it is |
+
+These follow the versions each document already had; nothing new is counted or saved. **This table is a proposal built while you were away (your "ok" on 12/1 was to settle it on a picture): tell me what to change.**
+
+**Checked in** `tests/node/header1216.test.cjs` (69 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the name, the date created and the version, white on the band and dark elsewhere; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -7775,7 +7805,7 @@ Every future release is checked against these:
 | **1.2.13** | **History for stress testing (your "yes to 1-6" on the mockup, 12/1).** Public history ships with the app: overnight interest rates from the New York Fed, measured at 150 bp for a typical year (the default was 120). Rates refresh by themselves each quarter. Construction cost (6.5%, was 8), operating costs (1.9%, was 5) and rent growth (4.0 points, was 2) are measured from the Bureau of Labor Statistics' indexes. Every standard deviation comes from a ladder (your submarket, its metro, a national public series, a default) blended by years of data. A card on Market Data shows what is loaded, and one Excel file gives every figure as received with the working as live formulas. | Live (12/1, PR #157) |
 | **1.2.14** | **Market data from a data service, and Market Data in the Library (your "yes to 1-5, and yes to 6" on the mockup, 12/1).** Market Data moves from Acquisitions to the Library. Green Street's files are uploaded there as they come: the app says what each holds, pairs your submarkets with its markets, and keeps the matched markets' figures with your firm only. Its cap rate and rent growth history becomes a rung of the Stress Testing ladder; vacancy is worked out from supply and demand; forecasts are kept apart. Sales comps, rent comps and grades are held. Another service gets a reader when a firm supplies a real export. | In review |
 | **1.2.15** | **Two discounted cash flows on Value by method (you, 12/1: "Clearly label that DCF (10yr) and the existing one DCF (Remaining Hold)").** The existing method is relabelled DCF (Remaining Hold). A second, DCF (10yr), discounts ten years from the valuation date whatever the business plan's sale date, as an appraiser's would, with the projection carried past the plan's sale. A choice per asset beside the others, never a replacement. | Built, waiting behind 1.2.14 |
-| **1.2.16** | **A new logo, the subtitle and one header on every report (you, 12/1).** Logo B of the 12/1 sketches (the letter B, its two openings drawn as roll-up doors) in the top bar, on the browser tab and on the sign-in screen, with "CRE Intelligence and Analysis" under the Baywise name. The same logo in the header of every IC memo and report Baywise makes, with the date the document was created and its version. A picture of the header first, which also settles what "version" means on each kind of document | Planned |
+| **1.2.16** | **A new logo, the subtitle and one header on every report (you, 12/1).** Logo B of the 12/1 sketches (the letter B, its two openings drawn as roll-up doors) in the top bar, on the browser tab and on the sign-in screen, with "CRE Intelligence and Analysis" under the Baywise name. The same logo in the header of every IC memo and report Baywise makes, with the date the document was created and its version. A picture of the header first, which also settles what "version" means on each kind of document | Built, waiting behind 1.2.15 |
 | **1.2.17** | **Comps, grades and local cap rates from the data service (bundled 12/1 when you asked whether these could go together).** The sales comps you uploaded appear in Comps for pricing a deal, and the rent comps (effective rent, term, tenant improvements, free rent) beside Active Leasing and the rent roll (you, 12/1: "should also help with leasing comps"). Market and submarket grades, and cap rates by submarket and zip code, shown beside each asset; the service's forecasts beside your own rent growth and exit cap assumptions. | Planned |
 | **1.2.18** | **Back-test and replays (pictures C and D of the 12/1 history mockup).** Beside the bell-curve odds, the odds counted from history; how the bell curve has held up; one tap sets the factors to a real year, now with cap rate history by market behind it. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
@@ -7797,6 +7827,18 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.16
+
+From your words of 12/1 and the sketch you chose ("go with B"). **No database script to run.** Built on top of 1.2.15.
+
+- **A new logo:** the letter B, with its two openings drawn as roll-up bay doors. In the top bar, on the browser tab and as a phone's home-screen icon.
+- **A subtitle under the name:** CRE Intelligence and Analysis.
+- **One header on every PDF,** the IC memos and all the reports: the logo and name in the top right corner of every page.
+- **The date created** is in that header.
+- **The version** is in that header where the document has one: an IC memo's stage and version, "Issued, version N" or "Draft" on the Performance and Risk Reports, a business plan's revision, a saved scenario's version, a Custom Report's run. A one-off export shows the date only.
+- **Nothing new is counted or saved:** each version is the one the document already had.
+- Tests: 69 new Node checks; each of the 23 PDF makers is checked for the header.
 
 ### What's in 1.2.15
 

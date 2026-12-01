@@ -29,6 +29,8 @@ import { addSamplePlans, samplePlanFor } from "@/lib/samplePlans";
 import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { withSampleService } from "@/lib/sampleDataService";
+import LogoMark from "@/components/LogoMark";
+import { TAGLINE } from "@/lib/logo";
 import { addSampleCredit, mergeCreditUpdate } from "@/lib/sampleCredit";
 import { DEFAULT_INPUTS, NEW_ASSET_BLANK } from "@/lib/defaultInputs";
 import { buildSampleFund, sampleEntities, samplePropertyManager } from "@/lib/sampleFund";
@@ -2307,13 +2309,12 @@ export default function Home() {
         <div className={`flex flex-wrap items-center sm:gap-x-0.5 ${navOpen ? "max-sm:max-h-screen max-sm:overflow-y-auto" : ""}`}>
           <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className="flex h-12 min-w-0 flex-1 items-center gap-2.5 pl-4 text-left sm:mr-3 sm:flex-none sm:pl-6">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white">
-              <svg className="h-4 w-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
+              <LogoMark className="h-[22px] w-[22px]" />{/* 1.2.16: logo B (user, 12/1: "go with B") */}
             </div>
             <div className="min-w-0">
               <h1 className="text-[15px] font-semibold leading-tight">Baywise <span className="ml-1 rounded bg-white/15 px-1.5 py-px align-middle text-xs font-medium text-white/80" data-testid="app-version" title={`Version ${APP_VERSION}, released ${RELEASE_DATE}`}>{versionLabel()}</span></h1>
-              <p className="sr-only">Industrial Real Estate Management</p>
+              {/* 1.2.16 (user, 12/1): the subtitle under the name. */}
+              <p className="truncate text-[10.5px] leading-tight tracking-wide text-white/70" data-testid="app-tagline">{TAGLINE}</p>
             </div>
           </button>
           {/* Save status (user, 11/24; in the bar since 1.2.0): shows whenever there are unsaved changes. */}
