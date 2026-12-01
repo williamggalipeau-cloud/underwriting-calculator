@@ -220,8 +220,10 @@ export default function LoanSetup({ variant = "asset", inputs, results = null, q
                   </label>
                 )}
               </div>
-              <label className="block text-xs font-medium text-gray-600">The PDF
-                <input type="file" accept="application/pdf" disabled={!!busy || locked} className="mt-1 block w-full text-xs" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; upload(f); }} data-testid="loan-doc-file" />
+              {/* 1.2.22 (user, 12/1: "I had no idea that was file upload function"): a button that says what it does, not the browser's bare file box. */}
+              <label className={`flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-dashed px-3 py-2 text-sm font-semibold ${busy || locked ? "cursor-not-allowed border-gray-300 bg-gray-50 text-gray-400" : "cursor-pointer border-blue-400 bg-blue-50 text-blue-700 hover:bg-blue-100"}`} data-testid="loan-doc-upload">
+                <span aria-hidden="true">⬆</span> Upload the PDF to read
+                <input type="file" accept="application/pdf" disabled={!!busy || locked} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; upload(f); }} data-testid="loan-doc-file" />
               </label>
               <p className="text-xs text-gray-500">Baywise reads it here and shows you each term before anything changes. The file is put in Documents by itself. Reading costs your firm a little each time and counts under the Chat spending limit.</p>
               {docs.length > 0 && (

@@ -70,6 +70,10 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
   check(SD.sampleGivesWay(market, SD.sampleServiceParsed(market, { todayISO: T })) === market && SD.sampleGivesWay(next, real) === next, "the sample's own file, and a firm with no sample file, are left as they are");
   const mine = { ...market, services: { ...DS.servicesOf(market), files: DS.servicesOf(market).files.map((x) => ({ ...x, by: "t@example.com" })) } };
   check(SD.sampleGivesWay(mine, real) === mine && SD.SAMPLE_BY === "Sample (fictional)" && DS.servicesOf(market).files[0].by === SD.SAMPLE_BY, "only the sample the app loaded by itself gives way: a file a person uploaded under that name stays");
+  // 1.2.22 (found on the firm's own upload of 12/1): a sample loaded before 1.2.20 carries no marker of who loaded it. It is the app's own too.
+  const early = { ...market, services: { ...DS.servicesOf(market), files: DS.servicesOf(market).files.map((x) => ({ ...x, by: "" })) } };
+  const earlyNoKey = { ...market, services: { ...DS.servicesOf(market), files: DS.servicesOf(market).files.map(({ by, ...x }) => x) } }; // eslint-disable-line no-unused-vars
+  check(DS.servicesOf(SD.sampleGivesWay(early, real)).files.length === 0 && DS.servicesOf(SD.sampleGivesWay(earlyNoKey, real)).files.length === 0, "a sample loaded by an earlier version (no marker) gives way too");
   // A match to a market nothing holds any more is dropped.
   const gone = DS.pruneMapping(DS.removeServiceFile(next, "real-cap-rates.xlsx"));
   check(Object.values(DS.servicesOf(gone).mapping).filter(Boolean).length === 0 && DS.pruneMapping(next) === next, "after a file is removed, a match to a market nothing holds is dropped; the others stay");
