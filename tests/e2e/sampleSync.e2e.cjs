@@ -169,7 +169,13 @@ const removed = [], removedLeases = [];
     const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
     check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 30, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  { // 1.2.20 (version 31): the sample pipeline deals' zip codes, on what is saved; a deal of the firm's own gets none.
+    const Z = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/samplePipeline.js").SAMPLE_PIPELINE_ZIPS;
+    const pl = sd?.pipeline?.deals ?? [], mine = pl.find((d) => d.id === "my-own-deal");
+    const own = pl.filter((d) => Z[d.id]);
+    check(own.length >= 2 && own.every((d) => d.zip === Z[d.id]) && !mine?.zip && (sd?.deals ?? []).filter((d) => Z[d.pipelineId]).every((d) => d.inputs?.zip === Z[d.pipelineId]), `1.2.20 saved: each sample pipeline deal and its sample underwriting has its zip code (${own.map((d) => d.zip).join(", ")}); the firm's own deal has none`);
+  }
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 31, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.2.14 (version 29), on what is saved: the made-up data service, brought in by the upload's own function and matched to the nine sample submarkets.
     const sv1214 = sd?.comps?.market?.services ?? {};

@@ -230,7 +230,7 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
 
   // Wiring
   const vjs = read("components/Valuations.jsx"), card = read("components/ValueByMethod.jsx");
-  check(/onDealInputs=\{locked \? null : updateDealInputs\}/.test(page) && /<ValueByMethod deals=\{fundDeals\} assets=\{heldAssets\} asOf=\{asOf\}/.test(vjs) && /"Worked value"/.test(vjs) && /colSpan=\{14\}/.test(vjs), "the Valuation screen shows the card for the quarter chosen, a Worked value column, and saves a method only for someone who can edit");
+  check(/onDealInputs=\{locked \? null : updateDealInputs\}/.test(page) && /<ValueByMethod (market=\{market\} )?deals=\{fundDeals\} assets=\{heldAssets\} asOf=\{asOf\}/.test(vjs) && /"Worked value"/.test(vjs) && /colSpan=\{14\}/.test(vjs), "the Valuation screen shows the card for the quarter chosen, a Worked value column, and saves a method only for someone who can edit");
   check(/window\.confirm\(/.test(card) && /markFromWorked\(assetMarks\[asOf\], chosen/.test(card) && /clearUsedMark\(assetMarks\[asOf\]\)/.test(card) && /latest && u\.ok|!latest \?/.test(card) && !/onMarksChange/.test(card), "the card writes a value only from the Use button, after a confirmation, for the latest quarter");
   check(/from "@\/lib\/cashFlowStatement"/.test(read("components/CashFlowAnalysis.jsx")) && !/function buildCashFlowStatement/.test(read("components/CashFlowAnalysis.jsx")) && /export function buildCashFlowStatement/.test(read("lib/cashFlowStatement.js")), "the Cash Flow tab and the discounted cash flow read one cash flow statement");
   // 1.2.11 (user, 12/1): the internal notes are off the two Finance screens.

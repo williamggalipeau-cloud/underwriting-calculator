@@ -27,7 +27,7 @@ const Q = j(R + "/lib/records.js");
 //   chat.reply   (body, n) => what the Chat function answers to its n-th request: { message, usage } or { status, body }.
 //                With no reply the function is "not added yet" (404).
 //   DB.chat      { posts: every request body sent to the function, threads, people, settings, usage }
-function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {} } = {}) {
+function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {}, ...opts } = {}) {
   const chatDb = { posts: [], threads: [], people: chat.people ?? [{ email, added_by: email, added_at: new Date().toISOString() }], settings: chat.settings ?? null, usage: chat.usage ?? null, seq: 0 };
   const chatGateNow = () => (typeof chat.gate === "function" ? chat.gate(chatDb) : chat.gate ?? { allowed: true, reason: null, role: "owner", email, model: "claude-sonnet-5-5", limit: 20, spent: 0, month: `${new Date().toISOString().slice(0, 7)}-01`, questions: 0 });
   const stamp = () => new Date().toISOString();
@@ -35,6 +35,7 @@ function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {} } = {}
   const firm = { id: ws.id, name: ws.name, version: ws.version ?? 1, storage: "records", archived: false, records_from_version: ws.version ?? 1, updated_at: ws.updated_at ?? stamp() };
   const find = (kind, key) => rows.find((r) => r.kind === kind && r.key === key);
   const saves = [];
+  const serviceDb = { rows: [...(opts.serviceRows ?? [])], calls: [], removed: [], missing: !!opts.noServiceTable };
   const sync = () => { ws.data = Q.dataFromRecords(rows); };
   const json = (body, status = 200) => ({ status, contentType: "application/json", body: typeof body === "string" ? body : JSON.stringify(body) });
 
@@ -95,6 +96,25 @@ function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {} } = {}
       if (onSave) onSave(saved);
       return json(out);
     }
+    // ── 1.2.20: a data service's files, kept whole (public.service_files). opts.noServiceTable: the script has not been run. ──
+    if (u.includes("/rpc/save_service_parts") || u.includes("/rpc/remove_service_files") || u.includes("/rest/v1/service_files")) {
+      if (serviceDb.missing) return json({ code: u.includes("/rpc/") ? "PGRST202" : "PGRST205", message: u.includes("/rpc/") ? "Could not find the function public.save_service_parts in the schema cache" : "Could not find the table 'public.service_files' in the schema cache", details: null, hint: null }, 404);
+      if (u.includes("/rpc/save_service_parts")) {
+        const p = JSON.parse(req.postData());
+        if (p.fresh) serviceDb.rows = serviceDb.rows.filter((r) => r.file !== p.file_name);
+        for (const x of p.parts ?? []) { serviceDb.rows = serviceDb.rows.filter((r) => !(r.file === p.file_name && r.part === x.part)); serviceDb.rows.push({ file: p.file_name, part: x.part, data: x.data }); }
+        serviceDb.calls.push({ file: p.file_name, parts: (p.parts ?? []).length, fresh: !!p.fresh, bytes: (req.postData() || "").length });
+        return json((p.parts ?? []).length);
+      }
+      if (u.includes("/rpc/remove_service_files")) {
+        const p = JSON.parse(req.postData()), n = serviceDb.rows.length;
+        serviceDb.rows = serviceDb.rows.filter((r) => p.files && !p.files.includes(r.file));
+        serviceDb.removed.push(p.files ?? null);
+        return json(n - serviceDb.rows.length);
+      }
+      const file = u.match(/[?&]file=eq\.([^&]+)/)?.[1], part = u.match(/[?&]part=eq\.([^&]+)/)?.[1];
+      return json(serviceDb.rows.filter((r) => (!file || r.file === file) && (!part || r.part === part)));
+    }
     if (u.includes("/firm_records")) {
       const kind = u.match(/kind=eq\.([^&]+)/)?.[1], key = u.match(/key=eq\.([^&]+)/)?.[1];
       return json(kind ? find(kind, key) ?? null : rows);
@@ -106,7 +126,7 @@ function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {} } = {}
     }
     return null;
   }
-  return { handle, rows, firm, saves, find, sync, chat: chatDb };
+  return { handle, rows, firm, saves, find, sync, chat: chatDb, service: serviceDb };
 }
 
 module.exports = { mockFirm };

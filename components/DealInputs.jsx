@@ -1104,6 +1104,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
 
       {/* Financing */}
       <div>
+        <span id="loan-inputs" className="block scroll-mt-4" />{/* 1.2.20: "Enter the loan terms" on the Debt tab lands here */}
         <SectionHeader title="Financing" />
         <div className="mb-3">
           <Field label="Lender" value={inputs.lenderName ?? ""} field="lenderName" onChange={set} />

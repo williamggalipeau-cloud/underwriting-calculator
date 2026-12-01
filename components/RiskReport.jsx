@@ -8,6 +8,7 @@ import { listDealDocs } from "@/lib/dealDocs";
 import { listLeases } from "@/lib/leaseDocs";
 import { listCreditDocs } from "@/lib/creditDocs";
 import { saleShare } from "@/lib/saleShare";
+import { exitCapRows } from "@/lib/serviceComps";
 import { DEFAULT_RISK_LIMITS, DEFAULT_RISK_THRESHOLDS, RISK_THRESHOLD_LABELS, concentrationChange, riskReport, riskXlsx } from "@/lib/riskReport";
 import { DEFAULT_CREDIT_THRESHOLDS, SCORE_TYPES, STATUS_LABEL } from "@/lib/creditReview";
 import { BUCKETS } from "@/lib/delinquency";
@@ -76,7 +77,7 @@ function Group({ id, title, desc, children }) {
   );
 }
 
-export default function RiskReport({ fundName, terms, deals, values, asOf, curve, planGap, lineBalance = 0, email, canEdit, onFundTermsChange, onApplyDeal, workspaceId = null, prev = null, portfolios = null, marks = null }) {
+export default function RiskReport({ fundName, terms, deals, values, asOf, curve, planGap, lineBalance = 0, email, canEdit, onFundTermsChange, onApplyDeal, workspaceId = null, prev = null, portfolios = null, marks = null, market = null }) {
   const [docs, setDocs] = useState(null);
   const [docsErr, setDocsErr] = useState("");
   const [withActions, setWithActions] = useState(false);
@@ -101,6 +102,9 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
   // 1.2.18: value that depends on the sale, every portfolio, on the lines of the portfolio this report is open on.
   const saleSh = useMemo(() => saleShare(portfolios?.length ? portfolios : [{ name: fundName, deals, terms }], marks ?? {}, { asOf, todayISO: today, curve, assetPct: r.thresholds.saleShareAssetPct, portfolioPct: r.thresholds.saleSharePortfolioPct }), [portfolios, fundName, deals, terms, marks, asOf, today, curve, r.thresholds.saleShareAssetPct, r.thresholds.saleSharePortfolioPct]);
   r.saleShare = saleSh;
+  // 1.2.20: exit cap rates against the data service's market cap rate.
+  const exitCap = useMemo(() => { const rows = exitCapRows(market, deals, { redPts: r.thresholds.exitCapBelowMarketPts }); return rows.length ? { rows, redPts: r.thresholds.exitCapBelowMarketPts, source: rows[0].source, flagged: rows.filter((x) => x.level !== "ok").length } : null; }, [market, deals, r.thresholds.exitCapBelowMarketPts]);
+  if (exitCap) r.exitCap = exitCap;
   const lim = r.limits;
   const store = terms.reports ?? {};
   const issued = (store.riskIssued ?? []).filter((x) => x.asOf === asOf);
@@ -311,6 +315,23 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
           </div>
         ))}
       </Sec>
+      {/* 1.2.20 (user, 12/1: "yes to all 3"): an exit cap rate below the data service's market cap rate. */}
+      {exitCap && (
+        <Sec title={<>Exit cap rate against the market{exitCap.flagged > 0 && <span className="ml-2 rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{exitCap.flagged}</span>}</>} testId="risk-exit-cap" right={<label className="flex items-center gap-1 text-xs text-gray-500">Red when more than <input aria-label="Exit cap rate below the market, points" type="number" step="0.05" disabled={!canEdit} value={r.thresholds.exitCapBelowMarketPts} onChange={(e) => setThreshold("exitCapBelowMarketPts", e.target.value)} className="w-14 rounded border border-gray-300 px-1 py-0.5 text-right" /> points below</label>}>
+          <p className="text-xs text-gray-500">A plan that sells at a lower cap rate than the market shows today is counting on prices rising. Amber when the exit cap rate is below the market&apos;s; red when it is further below than the line.</p>
+          <table className="mt-1 w-full text-xs tabular-nums">
+            <thead className="text-gray-500"><tr><th className="text-left font-medium">Asset</th><th className="text-right font-medium">Exit</th><th className="text-right font-medium">Market</th></tr></thead>
+            <tbody>{exitCap.rows.map((x) => (
+              <tr key={x.id} className="border-t border-gray-100" data-testid="exit-cap-row" data-level={x.level}>
+                <td className="py-1 pr-2">{x.name}<span className="block text-gray-500">{x.market}</span></td>
+                <td className={`py-1 text-right ${x.level === "red" ? "font-semibold text-red-700" : x.level === "amber" ? "font-semibold text-amber-700" : ""}`}>{x.exitPct.toFixed(2)}%</td>
+                <td className="py-1 text-right">{x.marketPct.toFixed(2)}%</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <p className="mt-1 text-xs text-gray-500" data-testid="exit-cap-source">{exitCap.source}</p>
+        </Sec>
+      )}
       <Sec title={<>Valuation Risks<Count rows={r.valuationRisks} /></>} testId="risk-valuation-risks">
         <RiskRows rows={r.valuationRisks} empty={`No asset marked more than ${r.thresholds.markBelowCostPct}% below cost.`} />
       </Sec>

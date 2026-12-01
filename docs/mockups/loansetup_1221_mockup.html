@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.21 mockup: loan setup</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .opt { padding:9px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .opt:first-child { border-top:0; }
+  .part { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--t3); background:#F9FAFB; padding:5px 14px; border-top:1px solid var(--line); }
+  .tk { display:inline-block; border:1px solid var(--line-strong); border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; font-size:12px; background:#fff; }
+  .tk.on { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:600; }
+  .fld { background:#fff; border:1px solid var(--line-strong); border-radius:6px; padding:7px 10px; display:flex; justify-content:space-between; margin-top:6px; }
+
+  .odds { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; line-height:16px; color:var(--t2); }
+  .odds b { color:var(--t1); font-weight:600; }
+  .big { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .pad { padding:12px 14px; }
+  table.w { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12px; line-height:16px; }
+  table.w th { text-align:right; font-weight:500; color:var(--t2); background:var(--subtle); padding:6px 8px; vertical-align:bottom; }
+  table.w td { text-align:right; padding:7px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  table.w th:first-child, table.w td:first-child { text-align:left; }
+  table.w td.l, table.w th.l { text-align:left; }
+  .sr { padding:10px 14px; border-top:1px solid var(--line); }
+  .sr:first-child { border-top:0; }
+  .sr .a { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; font-weight:600; }
+  .sr .s { color:var(--t2); font-size:12px; line-height:16px; margin-top:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  .yr { border:1px solid var(--line-strong); border-radius:999px; padding:4px 12px; font-size:13px; background:#fff; }
+  .yr.on { background:var(--primary); border-color:var(--primary); color:#fff; font-weight:600; }
+  ol.lad { margin:0; padding:0 14px 12px 34px; } ol.lad li { margin:6px 0 0; }
+  .was { color:var(--t3); text-decoration:line-through; margin-right:4px; }
+</style><style>.q{border-top:1px solid var(--line);padding:9px 0;color:var(--t2)} .q b{color:var(--t1)} .hd{display:flex;align-items:center;justify-content:space-between;gap:8px} .setrow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;gap:10px} .inp{border:1px solid var(--line-strong);border-radius:6px;padding:3px 10px;background:#fff;white-space:nowrap} .inp.wide{min-width:150px} .btn{display:inline-block;border:1px solid var(--line-strong);border-radius:8px;padding:6px 12px;font-weight:500;background:#fff;white-space:nowrap} .btn.sm{padding:3px 10px;font-size:12px} .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff} .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px} .loan{border-top:1px solid var(--line);padding:10px 12px} .ln{display:flex;justify-content:space-between;align-items:center;gap:8px} .lf{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;font-variant-numeric:tabular-nums} .lf i{font-style:normal;color:var(--t3);font-size:12px;margin-right:4px} .pill{border:1px solid var(--line-strong);border-radius:999px;padding:0 9px;font-size:12px;color:var(--t2);white-space:nowrap} .pill.on{background:var(--pos-soft);border-color:transparent;color:var(--pos)} .way{border-top:1px solid var(--line);padding:9px 12px} .way b{display:block} .way span{color:var(--t2)} .grp{font-size:12px;font-weight:600;color:var(--t3);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.03em} .grp:first-child{margin-top:0} .pg{font-style:normal;color:var(--t3);font-size:11px;margin-left:3px} table.w td:last-child,table.w th:last-child{text-align:right} table.three td,table.three th{font-size:12px} table.three td:nth-child(2){color:var(--t3)}</style></head><body><main class="doc"><h1 class="doc">1.2.21: loan setup</h1><p class="docsub">A mockup for your mark-up. Made-up figures. Nothing is built yet.</p><section class="screen" id="A"><span class="tag">A · Debt tab</span><h2>Loan setup, in one place</h2><p class="why">The Debt tab opens with the asset's loans and one button. The same button is on the Underwriter for a deal's proposed loan.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset · Debt</div><h3 class="title">Airport Flex Park</h3><p class="lede">Loans</p>
+<div class="card"><div class="hd"><h3>Loans</h3><span class="btn primary">+ Set up a loan</span></div>
+<div class="loan"><div class="ln"><b>Cascade Commercial Bank</b><span class="pill on">Current</span></div><div class="lf"><span><i>Amount</i>$4,680,000</span><span><i>Rate</i>SOFR + 2.25%</span><span><i>Matures</i>6/30/2029</span></div><div class="acts"><span class="btn sm">Edit terms</span><span class="btn sm">Refinance…</span></div></div></div>
+<div class="card"><div class="hd"><h3>Set up a loan</h3><span class="new">New</span></div>
+<div class="way"><b>From a document</b><span>Upload the term sheet or loan agreement here. The app reads the terms and you confirm them.</span></div>
+<div class="way"><b>By hand</b><span>One form with every term of the loan.</span></div>
+<div class="way"><b>Refinance</b><span>A new loan from a date. The old loan is paid off and kept in the history.</span></div></div>
+<p class="muted">Everything else on the Debt tab (sizing, covenants, rate caps, recourse) is worked out from the current loan, as today.</p></div></div></section><section class="screen" id="B"><span class="tag">B · From a document</span><h2>The terms, read from the term sheet</h2><p class="why">Each term is shown beside what the app holds now, with the page it was read from. Nothing changes until you confirm.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset · Debt · Loan setup</div><h3 class="title">From a document</h3><p class="lede">example-term-sheet.pdf · 6 pages</p>
+<div class="card"><table class="w three"><tr><th>Term</th><th>Now</th><th>In the document</th></tr>
+<tr><td>Lender</td><td></td><td><b>Example National Bank</b> <i class='pg'>p.1</i></td></tr><tr><td>Loan amount</td><td>$4,680,000</td><td><b>$5,200,000</b> <i class='pg'>p.1</i></td></tr><tr><td>Rate</td><td>SOFR + 2.25%</td><td><b>SOFR + 1.95%</b> <i class='pg'>p.2</i></td></tr><tr><td>Term</td><td>4 years</td><td><b>5 years</b> <i class='pg'>p.2</i></td></tr><tr><td>Interest only</td><td>4 years</td><td><b>3 years</b> <i class='pg'>p.2</i></td></tr><tr><td>Extensions</td><td>2 × 1 year</td><td><b>1 × 1 year</b> <i class='pg'>p.3</i></td></tr><tr><td>Min. debt coverage</td><td>1.25x</td><td><b>1.30x</b> <i class='pg'>p.4</i></td></tr><tr><td>Rate cap required</td><td>Yes</td><td><b>Yes, 4.50% strike</b> <i class='pg'>p.4</i></td></tr></table>
+<div class="pad"><div class="acts"><span class="btn primary">Use these terms</span><span class="btn">Choose which to use</span></div><p class="muted" style="margin:8px 0 0">The document is filed in Documents by itself. A term the app could not read is left as it is and marked for you.</p></div></div></div></div></section><section class="screen" id="C"><span class="tag">C · By hand</span><h2>One form for the whole loan</h2><p class="why">The terms that are spread through the asset's inputs today, together, in the order a term sheet gives them.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset · Debt · Loan setup</div><h3 class="title">Loan terms</h3><p class="lede">Airport Flex Park</p>
+<div class="card"><div class="pad">
+<div class="grp">The loan</div><div class="setrow"><span>Lender</span><span class="inp wide">Cascade Commercial Bank</span></div><div class="setrow"><span>Loan amount</span><span class="inp">$4,680,000</span></div><div class="setrow"><span>Closing date</span><span class="inp">6/30/2025</span></div>
+<div class="grp">Rate</div><div class="setrow"><span>Fixed or floating</span><span class="inp">Floating</span></div><div class="setrow"><span>Spread over SOFR</span><span class="inp">2.25%</span></div><div class="setrow"><span>Rate cap strike</span><span class="inp">4.50%</span></div>
+<div class="grp">Term</div><div class="setrow"><span>Term</span><span class="inp">4 years</span></div><div class="setrow"><span>Interest only</span><span class="inp">4 years</span></div><div class="setrow"><span>Extensions</span><span class="inp">2 × 1 year</span></div>
+<div class="grp">Tests and holdbacks</div><div class="setrow"><span>Min. debt coverage</span><span class="inp">1.25x</span></div><div class="setrow"><span>Max. loan to cost</span><span class="inp">75%</span></div><div class="setrow"><span>Capital holdback</span><span class="inp">$250,000</span></div>
+<div class="acts" style="margin-top:10px"><span class="btn primary">Save the loan</span></div></div></div>
+<p class="muted">Recourse and guarantees stay in their own section below, as today.</p></div></div></section><section class="screen" id="D"><span class="tag">D · Refinance</span><h2>A refinance is a new loan</h2><p class="why">The old loan is paid off on the date and kept. Cash flows, Portfolio Debt and the covenants follow the right loan on each date.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset · Debt · Loan setup</div><h3 class="title">Refinance</h3><p class="lede">Airport Flex Park · on 3/31/2027</p>
+<div class="card"><div class="hd"><h3>What happens on 3/31/2027</h3></div>
+<table class="w"><tr><th></th><th></th></tr><tr><td>New loan, Example National Bank</td><td>$5,200,000</td></tr><tr><td>Pays off Cascade Commercial Bank</td><td>($4,680,000)</td></tr><tr><td>Prepayment cost</td><td>($46,800)</td></tr><tr><td>Closing costs of the new loan</td><td>($78,000)</td></tr><tr><td><b>Net proceeds to the asset</b></td><td><b>$395,200</b></td></tr></table></div>
+<div class="card"><div class="hd"><h3>Loans</h3></div>
+<div class="loan"><div class="ln"><b>Example National Bank</b><span class="pill on">From 3/31/2027</span></div><div class="lf"><span><i>Amount</i>$5,200,000</span><span><i>Rate</i>SOFR + 1.95%</span><span><i>Matures</i>3/31/2032</span></div></div>
+<div class="loan"><div class="ln"><b>Cascade Commercial Bank</b><span class="pill">Paid off 3/31/2027</span></div><div class="lf"><span><i>Amount</i>$4,680,000</span><span><i>Rate</i>SOFR + 2.25%</span><span><i>From</i>6/30/2025</span></div></div></div>
+<div class="note"><b>A planned refinance and a closed one are told apart.</b> Planned: it shows in the business plan and can be changed. Closed: it is the record, and the old loan's history is locked.</div></div></div></section><section class="screen" id="Q"><span class="tag">Q · Questions</span><h2>Eight things to confirm</h2><p class="why">My proposal is under each. "Yes to all" works, or tell me which to change.</p><div class="q"><b>1. The button</b><br>“Set up a loan” at the top of the Debt tab, and on the Underwriter for a deal's proposed loan.</div><div class="q"><b>2. From a document</b><br>Read on the spot, each term beside what is held now with its page, nothing changed until you confirm. The file is put in Documents by itself.</div><div class="q"><b>3. By hand</b><br>One form, in a term sheet's order. The same terms that are in the asset's inputs today; they come out of that panel so there is one place.</div><div class="q"><b>4. Refinance</b><br>A new loan from a date; the old one paid off and kept. Shows the payoff, prepayment cost, closing costs and net proceeds.</div><div class="q"><b>5. Planned or closed</b><br>A planned refinance can be changed and shows in the business plan; a closed one is the record.</div><div class="q"><b>6. What follows the loans</b><br>Cash Flow, returns, Portfolio Debt, covenants, the Risk Report and Sell/Hold use the loan in force on each date.</div><div class="q"><b>7. One loan at a time</b><br>One loan on an asset at any time. A second loan alongside the first (mezzanine) is left for later.</div><div class="q"><b>8. Before the review</b><br>Built as 1.2.21, before the end-to-end review.</div><p class="fict">Every figure and name here is made up.</p></section></main></body></html>

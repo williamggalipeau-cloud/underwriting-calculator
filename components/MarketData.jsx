@@ -22,7 +22,7 @@ function Spark({ values, label }) {
   return <svg width={W} height={H} role="img" aria-label={`${label} trend`} className="inline-block"><polyline points={pts} fill="none" stroke="#2563eb" strokeWidth="1.5" /></svg>;
 }
 
-export default function MarketData({ comps, onChange, deals = [], canEdit = false, onUpdateDeal, email = "" }) {
+export default function MarketData({ comps, onChange, deals = [], canEdit = false, onUpdateDeal, email = "", workspaceId = null, isOwner = false }) {
   const market = marketOf(comps);
   const [sel, setSel] = useState(market.submarkets[0]?.id ?? "");
   const [msg, setMsg] = useState(null);
@@ -137,7 +137,7 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
         </table></div>
         <p className="text-xs text-gray-500">Market figures: the submarket&apos;s latest quarter; rent growth is the asking-rent trend over the last four quarters (small-bay when given). Asset figures are the model inputs.</p>
       </section>
-      <DataServiceUpload market={market} setMarket={setMarket} canEdit={canEdit} email={email} />
+      <DataServiceUpload market={market} setMarket={setMarket} canEdit={canEdit} email={email} workspaceId={workspaceId} isOwner={isOwner} />
       <MarketHistory market={market} setMarket={setMarket} canEdit={canEdit} />
     </div>
   );

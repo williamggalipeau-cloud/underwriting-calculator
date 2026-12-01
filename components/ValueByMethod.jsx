@@ -7,6 +7,7 @@
 // and (b) a Q1 or Q3 internal value when they press "Use" (lib/valuationMethods.js).
 import { useMemo, useState } from "react";
 import ProfitSplit from "@/components/ProfitSplit";
+import { ExitCapNote } from "@/components/ServiceComps";
 import { moneyShort } from "@/lib/format";
 import { quarterLabel } from "@/lib/valuations";
 import { RATE_FIELDS, SETTING_KEYS, clearUsedMark, markFromWorked, methodWords, ratesText, usableQuarter, withSetting, workedValues } from "@/lib/valuationMethods";
@@ -164,7 +165,7 @@ function Range({ range, label }) {
 
 // deals: the portfolio's assets; assets: their valuations held on the quarter
 // shown (lib/valuations.js); asOf: that quarter end; marks: { [dealId]: { [quarterEnd]: mark } }.
-export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAssetMarks, onDealInputs = null, pick = null, onPick, email = "", onExport = null }) {
+export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAssetMarks, onDealInputs = null, pick = null, onPick, email = "", onExport = null, market = null }) {
   const asset = assets.find((a) => a.id === pick) ?? assets[0] ?? null;
   const deal = asset ? deals.find((d) => d.id === asset.id) : null;
   const row = asset?.byQuarter.get(asOf) ?? null;
@@ -252,6 +253,8 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
           {RATE_FIELDS[shown.id].map((f) => <RateInput key={`${asset.id}-${f.key}`} label={f.label} value={s[f.key]} start={w.defaults[f.key]} disabled={!canEdit} onSave={(v) => save(f.key, v)} testid={`vm-rate-${f.key}`} />)}
         </div>
         <Working w={w} m={shown} />
+        {/* 1.2.20: the plan's exit cap rate against the data service's market cap rate */}
+        <div className="px-4 pb-2"><ExitCapNote market={market} inputs={deal.inputs} testId="vm-exit-cap" /></div>
         {/* 1.2.18: the profit split, beside the sale share of the two DCF workings. */}
         <ProfitSplit inputs={deal.inputs} testId="vm-profit-split" className="border-t border-gray-100 px-4 py-3" />
         <details className="border-t border-gray-100 px-4 py-2 text-xs text-gray-600">

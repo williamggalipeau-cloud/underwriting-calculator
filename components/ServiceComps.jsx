@@ -7,7 +7,7 @@
 // Underwriter, and one comparison line on the Rent Roll. The only thing a
 // person can do here is copy a sale into the deal's own comps.
 import { useMemo, useState } from "react";
-import { heldFor, marketView, rentComps, rentLine, rentSummary, salesComps, salesSummary, serviceLocation } from "@/lib/serviceComps";
+import { exitCapCheck, heldFor, marketView, serviceSource, sourceLine, rentComps, rentLine, rentSummary, salesComps, salesSummary, serviceLocation } from "@/lib/serviceComps";
 import { servicesOf } from "@/lib/dataService";
 import { writeXlsx } from "@/lib/xlsx";
 import { downloadBlob } from "@/lib/fundTerms";
@@ -29,10 +29,12 @@ const Chip = ({ on, onClick, children, testid }) => (
   <button type="button" aria-pressed={on} onClick={onClick} data-testid={testid} className={`rounded-full border px-3 py-1 text-xs ${on ? "border-blue-600 bg-blue-50 font-medium text-blue-700" : "border-gray-300 bg-white text-gray-600"}`}>{children}</button>
 );
 const serviceName = (market) => servicesOf(market).files.at(-1)?.service || "your data service";
-const Shell = ({ title, testid, children, right = null }) => (
+// 1.2.20: every card of a data service's figures ends with where they come from and the file's date.
+const Shell = ({ title, testid, children, right = null, source = "" }) => (
   <section className="rounded-xl border border-gray-200 bg-white" data-testid={testid}>
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3"><h3 className="text-base font-semibold text-gray-900">{title}</h3>{right}</div>
     {children}
+    {source && <p className="border-t border-gray-100 px-4 py-2 text-xs text-gray-500" data-testid="service-source">{source}</p>}
   </section>
 );
 
@@ -54,7 +56,7 @@ export function ServiceSalesComps({ market, place, subject = {}, todayISO, onAdd
   const exportXlsx = async () => downloadBlob(await writeXlsx([[`Sales comps from ${serviceName(market)}, ${loc.market}; file as of ${table.asOf}. For the firm's own use.`], [], ["Property", "Address", "City", "State", "Zip", "Submarket", "Sold", "Square feet", "Price ($)", "Price per SF ($)", "Cap rate (%)", "Cap rate type", "Year built", "Occupancy (%)", "Buyer", "Seller"],
     ...comps.map((c) => [c.name, c.address, c.city, c.state, c.zip, c.submarket, c.date, isFinite(c.sf) ? c.sf : "", isFinite(c.price) ? Math.round(c.price) : "", isFinite(c.psf) ? Number(c.psf.toFixed(2)) : "", isFinite(c.capPct) ? Number(c.capPct.toFixed(2)) : "", c.capType, c.yearBuilt ?? "", isFinite(c.occupancyPct) ? Number(c.occupancyPct.toFixed(1)) : "", c.buyer, c.seller])], { sheetName: "Service sales comps" }), `service-sales-comps-${todayISO}.xlsx`);
   return (
-    <Shell title={`Sales comps from ${serviceName(market)}`} testid="service-sales">
+    <Shell title={`Sales comps from ${serviceName(market)}`} testid="service-sales" source={sourceLine(serviceName(market), table.asOf)}>
       <div className="space-y-3 px-4 py-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Tile label={f.recent ? "Sales in 24 months" : "Sales held"} value={fmt(sum.count)} sub={`${loc.market}${f.submarket && loc.submarket ? ` · ${loc.submarket}` : ""}`} testid="ss-count" />
@@ -107,7 +109,7 @@ export function ServiceRentComps({ market, place, own = {}, todayISO }) {
   const exportXlsx = async () => downloadBlob(await writeXlsx([[`Rent comps from ${serviceName(market)}, ${loc.market}; file as of ${table.asOf}. For the firm's own use.`], [], ["Address", "City", "State", "Zip", "As of", "Building SF", "Effective rent ($/SF)", "Average lease SF", "Term (months)", "Work ($/SF)", "Free months", "Year built"],
     ...comps.map((c) => [c.address, c.city, c.state, c.zip, c.asOf, isFinite(c.sf) ? c.sf : "", c.rentPSF, isFinite(c.dealSF) ? c.dealSF : "", isFinite(c.termMonths) ? c.termMonths : "", isFinite(c.tiPSF) ? c.tiPSF : "", isFinite(c.freeMonths) ? c.freeMonths : "", c.yearBuilt ?? ""])], { sheetName: "Service rent comps" }), `service-rent-comps-${todayISO}.xlsx`);
   return (
-    <Shell title={`Rent comps from ${serviceName(market)}`} testid="service-rents">
+    <Shell title={`Rent comps from ${serviceName(market)}`} testid="service-rents" source={sourceLine(serviceName(market), table.asOf)}>
       <div className="grid grid-cols-2 gap-2 px-4 py-3 sm:grid-cols-4">
         <Tile label="Median effective rent" value={`${usd(sum.medianRentPSF, 2)}/SF`} sub={`${sum.count} lease${sum.count === 1 ? "" : "s"}, ${loc.market}`} testid="sr-rent" />
         <Tile label="Your market rent" value={own.marketRentPSF > 0 ? `${usd(own.marketRentPSF, 2)}/SF` : "—"} sub={isFinite(d) ? (Math.round(Math.abs(d)) === 0 ? "in line with the median" : `${Math.round(Math.abs(d))}% ${d > 0 ? "above" : "below"} the median`) : ""} testid="sr-own" />
@@ -135,7 +137,8 @@ export function ServiceRentComps({ market, place, own = {}, todayISO }) {
 export function serviceRentLineFor(market, place, marketRentPSF) {
   const loc = serviceLocation(market, place);
   if (!loc.market) return "";
-  return rentLine(Number(marketRentPSF) || 0, rentSummary(rentComps(market, { marketName: loc.market })));
+  const line = rentLine(Number(marketRentPSF) || 0, rentSummary(rentComps(market, { marketName: loc.market })));
+  return line ? `${line} · ${serviceSource(market)}` : ""; // 1.2.20: with its source
 }
 
 // ── The market view, on Asset Summary and the Underwriter ──
@@ -145,7 +148,7 @@ export function ServiceMarketView({ market, rows = [] }) {
   if (!views.length) return null;
   const Row = ({ k, a, b }) => (<tr><td className="border-t border-gray-100 px-2 py-1.5 text-left text-gray-600">{k}</td><td className="border-t border-gray-100 px-2 py-1.5 text-right tabular-nums">{a}</td><td className="border-t border-gray-100 px-2 py-1.5 text-right tabular-nums">{b}</td></tr>);
   return (
-    <Shell title={`Market view · ${views[0].v.service || serviceName(market)}`} testid="service-view">
+    <Shell title={`Market view · ${views[0].v.service || serviceName(market)}`} testid="service-view" source={serviceSource(market)}>
       <div className="grid grid-cols-1 gap-3 px-4 py-3 lg:grid-cols-2">
         {views.map(({ id, name, v }) => (
           <div key={id} className="rounded-lg border border-gray-200" data-testid="sv-asset">
@@ -175,5 +178,16 @@ export function ServiceMarketView({ market, rows = [] }) {
       </div>
       <p className="border-t border-gray-100 px-4 py-2 text-xs text-gray-500">Shown beside your figures. Nothing here changes an assumption, a value or a return. Forecasts are the service&apos;s opinion and are kept apart from its history. Each asset&apos;s submarket is found from its zip code in the service&apos;s own zip table.</p>
     </Shell>
+  );
+}
+
+// 1.2.20: a line where an asset's exit cap rate is below the data service's market cap rate, with its source.
+export function ExitCapNote({ market, inputs, redPts, className = "", testId = "exit-cap-note" }) {
+  const c = useMemo(() => exitCapCheck(market, { submarketId: inputs?.submarketId, zip: inputs?.zip }, inputs?.exitCapRatePct, redPts != null ? { redPts } : undefined), [market, inputs, redPts]);
+  if (!c || c.level === "ok") return null;
+  return (
+    <p className={`rounded-lg px-3 py-2 text-xs ${c.level === "red" ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"} ${className}`} data-testid={testId} data-level={c.level}>
+      {c.text} <span className="block opacity-80" data-testid="exit-cap-note-source">{c.source}</span>
+    </p>
   );
 }

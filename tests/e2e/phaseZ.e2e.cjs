@@ -128,8 +128,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(200);
   const ys = [];
-  for (const id of ["top-bar", "attention", "calendar", "assets-watch"]) ys.push((await p.getByTestId(id).boundingBox())?.y ?? -1);
-  check(ys.every((y, i) => y >= 0 && (i === 0 || y > ys[i - 1])), `order: the bar, Actions Needed, Upcoming Events, Asset Watch List (${ys.map(Math.round).join(", ")})`);
+  for (const id of ["top-bar", "attention", "assets-watch", "calendar"]) ys.push((await p.getByTestId(id).boundingBox())?.y ?? -1);
+  check(ys.every((y, i) => y >= 0 && (i === 0 || y > ys[i - 1])), `order (1.2.20): the bar, Actions Needed, Asset Watch List, Upcoming Events (${ys.map(Math.round).join(", ")})`);
   check((await p.getByTestId("home").getByTestId("setup-maintenance").count()) === 0 && /^Actions Needed/.test(await p.getByTestId("attention").locator("h3").innerText()), "Actions Needed; Setup & Maintenance is not inside the dashboard");
   // 1.2.4: the gear opens Setup as its own page (it used to open a row above the dashboard).
   await FX.openSetup(p);

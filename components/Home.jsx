@@ -221,50 +221,7 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
         )}
       </section>
 
-      {/* 1b. Upcoming Events (was Calendar): critical action and milestone dates, a year back to a year ahead (user, 11/24) */}
-      <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid="calendar">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="mb-0.5 text-sm font-semibold">Upcoming Events {calItems.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-xs text-gray-700">{calItems.length}</span>}</h3>
-          {pastItems.length > 0 && <button type="button" onClick={() => setShowPast(!showPast)} className="text-xs text-blue-700 hover:underline">{showPast ? "Hide the past 12 months" : `Show the past 12 months (${pastItems.length})`}</button>}
-        </div>
-        <InfoNote short="Critical dates in the next three months: the first month open, the others one click away." testId="events-info">Show all: a year ahead; the past 12 months on request. Covers leases (rent roll and abstracts{workspaceId ? "" : ", when signed in"}), debt (maturities, caps, extension notices, covenant tests and lender reporting), appraisals, property management, construction, business plan milestones, purchase and sale contracts, fund dates and legal entities\u2019 annual reports. Status: Past Due, Due now (within {ac.urgentDays} days), Upcoming, or Completed (in gray). Owner: the asset&apos;s asset manager or the fund&apos;s portfolio manager, unless the item names one.</InfoNote>
-        {calItems.length === 0 && !(yearItems.length > calItems.length) ? <p className="text-xs text-gray-500">Nothing scheduled in the next 12 months.</p> : (
-          <div className="space-y-2 text-xs">
-            <div className="overflow-x-auto">
-              <table className="phone-cards w-full text-xs" data-testid="calendar-table">
-                <Head />
-                {Object.entries(calItems.reduce((m, x) => { (m[x.date.slice(0, 7)] ??= []).push(x); return m; }, {})).map(([mo, xs], mi) => {
-                  const closed = isClosed(mo);
-                  return (
-                  <tbody key={mo} data-testid="calendar-month" data-open={closed ? "false" : "true"} data-phone-more={!phoneAllCal && !closed && calIndex.get(xs[0]) >= 5 ? "true" : undefined} className="divide-y divide-gray-100">
-                    <tr><td colSpan={6} className="px-2 pb-0.5 pt-2 text-xs font-semibold text-gray-500">{monthLabel(mo)}{collapsible && mi > 0 && <span className="ml-1 font-normal normal-case tracking-normal">· {xs.length} {xs.length === 1 ? "event" : "events"}</span>}</td></tr>
-                    {collapsible && mi > 0 && <tr><td colSpan={6} className="px-2 pb-1.5"><button type="button" aria-expanded={!closed} onClick={() => toggleMonth(mo)} className="text-xs text-blue-700 hover:underline" data-testid="calendar-month-toggle">{closed ? `Show ${monthLabel(mo)} (${xs.length})` : `Hide ${monthLabel(mo)}`}</button></td></tr>}
-                    {!closed && xs.map((a, i) => {
-                      const cls = a.state === "overdue" ? "font-medium text-gray-900" : a.state === "done" || a.state === "past" ? "text-gray-500" : "text-gray-900";
-                      return (
-                        <tr key={`${a.key}-${i}`} data-testid="calendar-item" data-state={a.state} data-days={a.days} data-phone-more={!phoneAllCal && calIndex.get(a) >= 5 ? "true" : undefined} className="align-top">
-                          <td className={`px-2 py-1.5 font-medium ${a.state === "done" || a.state === "past" ? "text-gray-500" : ""}`} data-testid="cell-asset">{a.asset || "—"}</td>
-                          <td className={`whitespace-nowrap px-2 py-1.5 tabular-nums ${cls}`}>{usDate(a.date)}<span className="block text-xs text-gray-500">{a.days < 0 ? `${-a.days} d ago` : `${a.days} d`}</span></td>
-                          <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={cls}>{shortText(a)}{a.state === "done" && a.done && <span className="ml-1 text-emerald-700">✓ done {usDate(String(a.done.at).slice(0, 10))}{a.done.by ? ` by ${a.done.by}` : ""}</span>}</span></div></td>
-                          <td className="whitespace-nowrap px-2 py-1.5" data-testid="cell-owner"><Owner o={a.owner} /></td>
-                          <td className="px-2 py-1.5"><StatusCell a={a} onMarkDone={onMarkDone} /></td>
-                          <td className="whitespace-nowrap px-2 py-1.5 text-right">
-                            <button type="button" aria-label={`Open ${tabLabels[a.tab] ?? a.tab}: ${a.text}`} onClick={() => open(a)} className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-xs text-blue-700 hover:bg-blue-50">{tabLabels[a.tab] ?? "Open"} →</button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                  );
-                })}
-              </table>
-            </div>
-            {listed.length > 5 && <button type="button" onClick={() => setPhoneAllCal(!phoneAllCal)} className="mr-3 text-xs text-blue-700 hover:underline sm:hidden" data-testid="calendar-phone-more">{phoneAllCal ? "Show fewer" : `Show all ${listed.length}`}</button>}{/* 1.1.31: a phone shows the first 5 */}
-            {(allCal || yearItems.length > calItems.length) && <button type="button" onClick={() => setAllCal(!allCal)} className="text-xs text-blue-700 hover:underline">{allCal ? "Show the next three months only" : `Show all ${yearItems.length}, a year out (${yearItems.length - calItems.length} more)`}</button>}
-          </div>
-        )}
-      </section>
-
+      {/* 1.2.20 (user, 12/1: "on the home page, move the asset watch list section ahead of upcoming events"). */}
       {/* 2. Asset Watch List (user, 11/24): plan performance only. NOI or IRR
           under plan: up to 10% under is Off Plan, more than 10% At Risk. */}
       <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid="assets-watch">
@@ -306,6 +263,50 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
             </div>
             {watch.assets.length > 8 && <button type="button" onClick={() => setAllWatch(!allWatch)} className="mt-1 text-xs text-blue-700 hover:underline">{allWatch ? "Show fewer" : `Show all ${watch.assets.length}`}</button>}
           </>
+        )}
+      </section>
+
+      {/* 1b. Upcoming Events (was Calendar): critical action and milestone dates, a year back to a year ahead (user, 11/24) */}
+      <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid="calendar">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="mb-0.5 text-sm font-semibold">Upcoming Events {calItems.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-xs text-gray-700">{calItems.length}</span>}</h3>
+          {pastItems.length > 0 && <button type="button" onClick={() => setShowPast(!showPast)} className="text-xs text-blue-700 hover:underline">{showPast ? "Hide the past 12 months" : `Show the past 12 months (${pastItems.length})`}</button>}
+        </div>
+        <InfoNote short="Critical dates in the next three months: the first month open, the others one click away." testId="events-info">Show all: a year ahead; the past 12 months on request. Covers leases (rent roll and abstracts{workspaceId ? "" : ", when signed in"}), debt (maturities, caps, extension notices, covenant tests and lender reporting), appraisals, property management, construction, business plan milestones, purchase and sale contracts, fund dates and legal entities\u2019 annual reports. Status: Past Due, Due now (within {ac.urgentDays} days), Upcoming, or Completed (in gray). Owner: the asset&apos;s asset manager or the fund&apos;s portfolio manager, unless the item names one.</InfoNote>
+        {calItems.length === 0 && !(yearItems.length > calItems.length) ? <p className="text-xs text-gray-500">Nothing scheduled in the next 12 months.</p> : (
+          <div className="space-y-2 text-xs">
+            <div className="overflow-x-auto">
+              <table className="phone-cards w-full text-xs" data-testid="calendar-table">
+                <Head />
+                {Object.entries(calItems.reduce((m, x) => { (m[x.date.slice(0, 7)] ??= []).push(x); return m; }, {})).map(([mo, xs], mi) => {
+                  const closed = isClosed(mo);
+                  return (
+                  <tbody key={mo} data-testid="calendar-month" data-open={closed ? "false" : "true"} data-phone-more={!phoneAllCal && !closed && calIndex.get(xs[0]) >= 5 ? "true" : undefined} className="divide-y divide-gray-100">
+                    <tr><td colSpan={6} className="px-2 pb-0.5 pt-2 text-xs font-semibold text-gray-500">{monthLabel(mo)}{collapsible && mi > 0 && <span className="ml-1 font-normal normal-case tracking-normal">· {xs.length} {xs.length === 1 ? "event" : "events"}</span>}</td></tr>
+                    {collapsible && mi > 0 && <tr><td colSpan={6} className="px-2 pb-1.5"><button type="button" aria-expanded={!closed} onClick={() => toggleMonth(mo)} className="text-xs text-blue-700 hover:underline" data-testid="calendar-month-toggle">{closed ? `Show ${monthLabel(mo)} (${xs.length})` : `Hide ${monthLabel(mo)}`}</button></td></tr>}
+                    {!closed && xs.map((a, i) => {
+                      const cls = a.state === "overdue" ? "font-medium text-gray-900" : a.state === "done" || a.state === "past" ? "text-gray-500" : "text-gray-900";
+                      return (
+                        <tr key={`${a.key}-${i}`} data-testid="calendar-item" data-state={a.state} data-days={a.days} data-phone-more={!phoneAllCal && calIndex.get(a) >= 5 ? "true" : undefined} className="align-top">
+                          <td className={`px-2 py-1.5 font-medium ${a.state === "done" || a.state === "past" ? "text-gray-500" : ""}`} data-testid="cell-asset">{a.asset || "—"}</td>
+                          <td className={`whitespace-nowrap px-2 py-1.5 tabular-nums ${cls}`}>{usDate(a.date)}<span className="block text-xs text-gray-500">{a.days < 0 ? `${-a.days} d ago` : `${a.days} d`}</span></td>
+                          <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={cls}>{shortText(a)}{a.state === "done" && a.done && <span className="ml-1 text-emerald-700">✓ done {usDate(String(a.done.at).slice(0, 10))}{a.done.by ? ` by ${a.done.by}` : ""}</span>}</span></div></td>
+                          <td className="whitespace-nowrap px-2 py-1.5" data-testid="cell-owner"><Owner o={a.owner} /></td>
+                          <td className="px-2 py-1.5"><StatusCell a={a} onMarkDone={onMarkDone} /></td>
+                          <td className="whitespace-nowrap px-2 py-1.5 text-right">
+                            <button type="button" aria-label={`Open ${tabLabels[a.tab] ?? a.tab}: ${a.text}`} onClick={() => open(a)} className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-xs text-blue-700 hover:bg-blue-50">{tabLabels[a.tab] ?? "Open"} →</button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  );
+                })}
+              </table>
+            </div>
+            {listed.length > 5 && <button type="button" onClick={() => setPhoneAllCal(!phoneAllCal)} className="mr-3 text-xs text-blue-700 hover:underline sm:hidden" data-testid="calendar-phone-more">{phoneAllCal ? "Show fewer" : `Show all ${listed.length}`}</button>}{/* 1.1.31: a phone shows the first 5 */}
+            {(allCal || yearItems.length > calItems.length) && <button type="button" onClick={() => setAllCal(!allCal)} className="text-xs text-blue-700 hover:underline">{allCal ? "Show the next three months only" : `Show all ${yearItems.length}, a year out (${yearItems.length - calItems.length} more)`}</button>}
+          </div>
         )}
       </section>
 

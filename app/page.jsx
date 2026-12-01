@@ -17,7 +17,7 @@ import SetupPage from "@/components/SetupPage";
 import Manual from "@/components/Manual";
 import { ONE_PORTFOLIO_TABS } from "@/lib/tabs";
 import AcquisitionDocs from "@/components/AcquisitionDocs";
-import { samplePipelineDeals } from "@/lib/samplePipeline";
+import { samplePipelineDeals, withSampleModelZip, withSampleZip } from "@/lib/samplePipeline";
 import { markDone } from "@/lib/home";
 import Dispositions from "@/components/Dispositions";
 import Leasing from "@/components/Leasing";
@@ -28,8 +28,10 @@ import { importConstruction, parseInvoices, parseJobs } from "@/lib/construction
 import { addSamplePlans, samplePlanFor } from "@/lib/samplePlans";
 import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
-import { withSampleService } from "@/lib/sampleDataService";
+import { SAMPLE_SERVICE_FILE, keepSampleServiceWhole, withSampleService } from "@/lib/sampleDataService";
 import LogoMark from "@/components/LogoMark";
+import UnderwriterMarket from "@/components/UnderwriterMarket";
+import LoanSetup from "@/components/LoanSetup";
 import { serviceRentLineFor } from "@/components/ServiceComps";
 import { TAGLINE } from "@/lib/logo";
 import { addSampleCredit, mergeCreditUpdate } from "@/lib/sampleCredit";
@@ -44,7 +46,7 @@ import { withSample1130 } from "@/lib/sampleCapital";
 import { withSampleCapitalJobs } from "@/lib/sampleConstructionLoad";
 import { SAMPLE_CONSTRUCTION_AS_OF, SAMPLE_CONSTRUCTION_INVOICES_CSV, SAMPLE_CONSTRUCTION_JOBS_CSV } from "@/lib/sampleConstruction";
 import { ACTIVE_SALE_STAGES, makeSale } from "@/lib/dispositions";
-import { guardDeals, lockInfo, unlockAsset, relockAsset } from "@/lib/soldLock";
+import { guardDeals, guardValuations, lockInfo, lockedAssetIds, setLockedAssets, unlockAsset, relockAsset } from "@/lib/soldLock";
 import { returnError, withoutReturn } from "@/lib/signIn";
 import ChatPanel, { ChatBox } from "@/components/ChatPanel";
 import ChatSetup from "@/components/ChatSetup";
@@ -522,11 +524,27 @@ export default function Home() {
   const setPipeline = guarded(setPipelineRaw);
   const setGpPartners = guarded(setGpPartnersRaw);
   const setValuations = guarded(setValuationsRaw);
+  // 1.2.20: a sold asset's valuations are locked too. A person's change to the marks passes guardValuations, which
+  // puts a locked asset's marks back; the sample load keeps using setValuations (the sample material is the app's own).
+  const setValuationsByPerson = guarded((u) => setValuationsRaw((prev) => {
+    const asked = typeof u === "function" ? u(prev) : u, kept = guardValuations(prev, asked, dealsNow.current);
+    if (kept !== asked) setTimeout(() => setSoldBlocked(Date.now()), 0);
+    return kept;
+  }));
+  // … and so are its files and lease documents: the functions that add or delete them ask lib/soldLock.js.
+  useEffect(() => { setLockedAssets(lockedAssetIds(deals)); }, [deals]);
   const setBaseCurve = guarded(setBaseCurveRaw);
   const setAnchorToLive = guarded(setAnchorToLiveRaw);
   // View-only until signed in with a database workspace open (changes are
   // saved only there), and for viewers of a database workspace.
   const viewerOnly = !!(session && dbLink?.id && dbLink.role === "viewer");
+  // 1.2.20 (sample data version 31): the made-up data service kept whole, with the sample pipeline deals' markets,
+  // once the firm holds the sample file and the database script has been run. Nothing is asked of the person.
+  const holdsSampleService = !!comps?.market?.services?.files?.some((f) => f.name === SAMPLE_SERVICE_FILE);
+  useEffect(() => {
+    if (!session || !dbLink?.id || viewerOnly || !holdsSampleService) return;
+    keepSampleServiceWhole(dbLink.id, comps.market, { todayISO: todayLocalISO() }).catch(() => {});
+  }, [session, dbLink?.id, viewerOnly, holdsSampleService]); // eslint-disable-line react-hooks/exhaustive-deps
   const noWorkspace = !!session && !dbLink?.id;
   const locked = REQUIRE_SIGN_IN && (!session || viewerOnly || noWorkspace);
   useEffect(() => {
@@ -1140,7 +1158,7 @@ export default function Home() {
     if (!requireEdit()) return false;
     const deal = firmFundDeals.find((d) => d.id === dealId);
     auditSource.current = { label, entries: entries.map((e) => ({ area: "Valuation", item: deal?.inputs?.propertyName || dealId, field: `${quarter} › ${e.field}`, path: ["valuations", dealId, quarter, e.key], from: e.from, to: e.to })) };
-    setValuations((prev) => ({ ...prev, [dealId]: { ...(prev[dealId] ?? {}), [quarter]: { ...((prev[dealId] ?? {})[quarter] ?? {}), ...mark } } }));
+    setValuationsByPerson((prev) => ({ ...prev, [dealId]: { ...(prev[dealId] ?? {}), [quarter]: { ...((prev[dealId] ?? {})[quarter] ?? {}), ...mark } } }));
     return true;
   }
   // Rent Roll → rent delinquency (Yardi) stored with the fund. An import is
@@ -1191,7 +1209,7 @@ export default function Home() {
     const d0 = new Date();
     const close = pl.expectedClose || new Date(Date.UTC(d0.getUTCFullYear(), Math.floor((d0.getUTCMonth() + 3) / 3) * 3 + 3, 0)).toISOString().slice(0, 10);
     const quick = { ...QUICK_DEFAULTS, ...toQuickInputs(pl), acquisitionDate: close };
-    const base = { ...DEFAULT_INPUTS, propertyName: pl.name || "Pipeline deal", address: pl.address, city: pl.city, state: pl.state, ...(pl.sf ? { squareFootage: pl.sf } : {}), fundName: "", units: [] };
+    const base = { ...DEFAULT_INPUTS, propertyName: pl.name || "Pipeline deal", address: pl.address, city: pl.city, state: pl.state, ...(pl.zip ? { zip: String(pl.zip) } : {}), ...(pl.sf ? { squareFootage: pl.sf } : {}), fundName: "", units: [] };
     return { id: `pl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, linked: true, quick, inputs: toMainInputs(quick, base), pipelineId: pl.id };
   }
   function handleScreenPipeline(pl) {
@@ -1737,7 +1755,7 @@ export default function Home() {
     if (!plan.changed) return plan;
     // 1.2.3: the sample deal with a detailed underwriting gets it as its underwriting is made.
     const detailed = (d) => withSampleDetail(d, rows.find((r) => r.id === d.pipelineId), sampleRemodel);
-    if (plan.addDeals.length) setDealsOpen((prev) => [...prev, ...plan.addDeals.filter((d) => !prev.some((x) => x.id === d.id)).map(detailed)]);
+    if (plan.addDeals.length) setDealsOpen((prev) => [...prev, ...plan.addDeals.filter((d) => !prev.some((x) => x.id === d.id)).map(detailed).map(withSampleModelZip)]); // 1.2.20: with the deal's zip code
     setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map(plan.patchRow) }));
     return plan;
   }
@@ -1844,6 +1862,11 @@ export default function Home() {
       // 1.2.14 (version 29): a made-up data service matched to the sample submarkets (Market Data: upload from a data service), only where the firm holds no file of that name.
       // 1.2.17 (version 30): the same made-up service gains sales comps, rent comps, submarket grades and local cap rates; a firm holding the earlier sample file gets it again, whole.
       if (fromVersion < 30) setComps((c) => { const m = withSampleService(c?.market, { todayISO: todayLocalISO() }); return m === c?.market ? c : { ...c, market: m }; });
+      // 1.2.20 (version 31): the sample pipeline deals' zip codes, on the rows and on their sample underwritings, only where there is none.
+      if (fromVersion < 31) {
+        setPipeline((p) => (p?.deals?.some((d) => withSampleZip(d) !== d) ? { ...p, deals: p.deals.map(withSampleZip) } : p));
+        setDealsOpen((prev) => (prev.some((d) => withSampleModelZip(d) !== d) ? prev.map(withSampleModelZip) : prev));
+      }
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -2702,7 +2725,7 @@ export default function Home() {
               />
             )}
             {activeTab === "market" && (
-              <MarketData comps={comps} onChange={setComps} deals={viewDeals.filter((d) => d.inputs.fundName?.trim())} canEdit={!locked} onUpdateDeal={updateDealInputs} email={session?.user?.email ?? ""} />
+              <MarketData workspaceId={session && dbLink?.id ? dbLink.id : null} isOwner={dbLink?.role === "owner"} comps={comps} onChange={setComps} deals={viewDeals.filter((d) => d.inputs.fundName?.trim())} canEdit={!locked} onUpdateDeal={updateDealInputs} email={session?.user?.email ?? ""} />
             )}
             {activeTab === "funddebt" && (
               <FundDebt deals={viewDeals.filter((d) => d.inputs.fundName?.trim()).map((d) => ({ ...d, inputs: { ...d.inputs, fundName: resolveFund(d.inputs.fundName) } }))} funds={viewFunds} marks={valuations} />
@@ -2804,6 +2827,19 @@ export default function Home() {
                     />
                   )}
                   <ScreenerPicker activeDeal={activeDeal} owned={owned} pipelineRow={row ?? null} activeRows={(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage))} onPickRow={(id) => handlePickScreener(`row:${id}`)} onSyncRow={locked || passed || !row ? null : (patch) => { if (!requireEdit()) return; noteAudit(`Updated pipeline row ${row.name} from Underwriter`); setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) })); }} />
+                  {/* 1.2.20: the deal's submarket and zip code, and the data service's market view. */}
+                  {row && st?.model && !owned && (
+                    <UnderwriterMarket
+                      market={comps?.market ?? { submarkets: [], stats: [] }}
+                      setMarket={(fn) => { if (!requireEdit()) return; setComps((c) => ({ ...c, market: fn(c?.market ?? { submarkets: [], stats: [] }) })); }}
+                      deal={activeDeal}
+                      onInputs={(fn) => updateDealInputs(activeDeal.id, fn)}
+                      row={row}
+                      onRowChange={locked || passed ? null : (patch) => setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) }))}
+                      canEdit={!locked && !passed}
+                      workspaceId={session && dbLink?.id ? dbLink.id : null}
+                    />
+                  )}
                   {!owned && (
                     // Passed / lost: decided, so read-only (user, 11/25).
                     <fieldset disabled={passed} className={`min-w-0 space-y-4 ${passed ? "opacity-60" : ""}`} data-testid={passed ? "screener-readonly" : undefined}>
@@ -2826,6 +2862,16 @@ export default function Home() {
             })()}
             {activeTab === "cashflow" && <CashFlowAnalysis inputs={inputs} results={results} />}
             {activeTab === "debt" && liveRatesPanel}
+            {/* 1.2.20 (user, 12/1): where a loan is set up, on the Debt tab, right under the live rates (which stay at the very top). */}
+            {activeTab === "debt" && (
+              <LoanSetup
+                inputs={inputs}
+                debt={debt}
+                canEdit={!lockedHere}
+                onEnterTerms={() => { setPanelOpen(true); setTimeout(() => document.getElementById("loan-inputs")?.scrollIntoView({ block: "start" }), 250); }}
+                onOpenDocuments={() => setActiveTab("documents")}
+              />
+            )}
             {activeTab === "debt" && (
               <DebtSizingPanel
                 debt={debt}
@@ -3097,7 +3143,7 @@ export default function Home() {
                 funds={viewFunds}
                 market={comps?.market ?? null}
                 marks={valuations}
-                onMarksChange={setValuations}
+                onMarksChange={setValuationsByPerson}
                 onDealInputs={locked ? null : updateDealInputs}
                 email={session?.user?.email ?? ""}
                 onOpenFundReturn={() => setActiveTab("fund")}
