@@ -102,7 +102,9 @@ const back = (iso, m) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCMonth
       `Active Leasing: the service's rent comps beside the asset's own market rent and assumptions (${usd(rs.medianRentPSF, 2)} against ${usd(Number(inp.rentPerSF), 2)})`);
     await tab(p, "Rent Roll");
     const line = SC.rentLine(Number(inp.rentPerSF), rs);
-    check(line.length > 20 && (await text(p, "service-rent-line")) === line, `Rent Roll: one line, the function's own words (${line})`);
+    // 1.2.20: the line ends with its source, the service and the date of its file.
+    const shown = await text(p, "service-rent-line");
+    check(line.length > 20 && shown === `${line} · ${SC.serviceSource(market)}` && /, as of \d+\/\d+\/\d{4}$/.test(shown), `Rent Roll: one line, the function's own words, with its source (${shown})`);
 
     // The market view on Asset Summary.
     await tab(p, "Asset Summary");

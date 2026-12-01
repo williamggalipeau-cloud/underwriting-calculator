@@ -57,6 +57,8 @@ const open = async (b, { viewport = { width: 1280, height: 900 }, noServiceTable
 };
 const tab = async (p, name) => { if (!(await p.getByTestId("function-area").first().isVisible())) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(200); } await FX.openTab(p, name); await p.waitForTimeout(1200); };
 const sd = (ws) => saved?.new_data ?? saved?.data ?? ws.data;
+// Save what is unsaved. The button can go between being seen and being pressed when the app has just saved by itself.
+const save = async (p) => { await p.waitForTimeout(400); await p.getByTestId("save-button").click({ timeout: 2500 }).catch(() => {}); await p.waitForTimeout(1000); };
 const text = async (loc) => (await loc.innerText()).replace(/\s+/g, " ").trim();
 const noSideScroll = async (p) => (await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1;
 
@@ -97,7 +99,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     // Remove the service's data (an owner).
     await tab(p, "Market Data");
     await card.getByTestId("service-remove-button").first().click(); await p.waitForTimeout(1200);
-    await FX.saveLoadUpgrade(p); await p.waitForTimeout(800);
+    await save(p);
     const after = sd(ws).comps.market;
     check(!after.services && after.submarkets.length === nSubs && DB.service.rows.length === 0 && DB.service.removed.length === 1 && (await card.getByTestId("service-held").count()) === 0, "Remove takes every file, figure and match of the service out, in the firm's data and in the files held; your submarkets stay");
     await p.context().close();
@@ -131,7 +133,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     await box.getByTestId("uw-suggest-yes").click(); await p.waitForTimeout(1200);
     check(/Matched to Boise in /.test(await text(box.getByTestId("uw-matched"))) && /brought in from the 1 file held/.test(await text(box.getByTestId("uw-market-msg"))), "after a yes, Boise's figures are brought in from the file held, with no upload");
     const view = p.getByTestId("service-view");
-    await FX.saveLoadUpgrade(p); await p.waitForTimeout(800);
+    await save(p);
     const d = sd(ws), m = d.comps.market, sm = m.submarkets.find((x) => x.name === "Boise Airport"), deal = d.deals.find((x) => x.id === "sample-uw-sample-pl-2");
     const v = sm ? SC.marketView(m, { submarketId: sm.id, zip: deal.inputs.zip }, { exitCapPct: deal.inputs.exitCapRatePct, rentGrowthPct: deal.inputs.annualRentEscalationPct }) : null;
     check(!!sm && sm.metro === "Boise, ID" && DS.servicesOf(m).mapping[sm.id] === "Boise" && deal.inputs.submarketId === sm.id && deal.inputs.zip === "83705" && Object.keys(DS.servicesOf(m).series.capRate).includes("Boise"), "what is saved: the new submarket on Market Data, matched to Boise, on the deal, with Boise's history in the firm's data");
