@@ -1,6 +1,6 @@
 "use client";
 // 1.2.20 (user, 12/1: "we need to add a link or something to make it easy for
-// the user to know how to setup the loan"): a card at the top of the Debt tab
+// the user to know how to setup the loan"): a card near the top of the Debt tab
 // that says where a loan is set up and takes the person there. The loan terms
 // are typed in the asset's inputs (Financing), or read from a loan term sheet
 // or loan agreement uploaded on Documents. A fuller Loan setup, with a

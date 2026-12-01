@@ -2861,7 +2861,8 @@ export default function Home() {
               );
             })()}
             {activeTab === "cashflow" && <CashFlowAnalysis inputs={inputs} results={results} />}
-            {/* 1.2.20 (user, 12/1): where a loan is set up, at the top of the Debt tab. */}
+            {activeTab === "debt" && liveRatesPanel}
+            {/* 1.2.20 (user, 12/1): where a loan is set up, on the Debt tab, right under the live rates (which stay at the very top). */}
             {activeTab === "debt" && (
               <LoanSetup
                 inputs={inputs}
@@ -2871,7 +2872,6 @@ export default function Home() {
                 onOpenDocuments={() => setActiveTab("documents")}
               />
             )}
-            {activeTab === "debt" && liveRatesPanel}
             {activeTab === "debt" && (
               <DebtSizingPanel
                 debt={debt}
