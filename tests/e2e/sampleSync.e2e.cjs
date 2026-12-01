@@ -12,6 +12,10 @@ const today122 = new Date().toISOString().slice(0, 10);
 data.pipeline = { mappings: {}, deals: [{ id: "sample-pl-1", name: "Example Crossroads Logistics", address: "1200 Example Crossroads Blvd", stage: "psa", askingPrice: 9600000, sf: 48000, psaDate: CC122.addDays(today122, -20), depositDue: CC122.addDays(today122, -17), ddStart: CC122.addDays(today122, -20), ddDeadline: CC122.addDays(today122, 10), hardDate: CC122.addDays(today122, 10), loanClosing: CC122.addDays(today122, 40), expectedClose: CC122.addDays(today122, 45), appraisalDue: "2027-01-02" }, { id: "my-own-deal", name: "My Own Deal", stage: "psa", psaDate: CC122.addDays(today122, -5), ddDeadline: CC122.addDays(today122, 20), expectedClose: CC122.addDays(today122, 60) }] };
 // 1.2.6 (version 25): the sample purchase that has a detailed underwriting, as a firm held it before 1.2.6: no loan quotes and no IC memo.
 { const { loanQuotes, icMemos, ...old126 } = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/samplePipeline.js").samplePipelineDeals(today122).find((r) => r.id === "sample-pl-2"); data.pipeline.deals.push(old126); }
+// 1.2.14 (version 29): the sample submarkets and their quarters, tagged to the sample assets, as a firm held them before 1.2.14: no data service file.
+{ const mk1214 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/sampleMarket.js").sampleMarket(data.deals, { todayISO: today122 });
+  data.comps = { ...data.comps, market: { submarkets: mk1214.submarkets, stats: mk1214.stats, mapping: null } };
+  data.deals = data.deals.map((d) => (mk1214.tags[d.id] ? { ...d, inputs: { ...d.inputs, submarketId: mk1214.tags[d.id] } } : d)); }
 const now = Math.floor(Date.now() / 1000);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
@@ -93,12 +97,15 @@ const removed = [], removedLeases = [];
   const saleDocs = mfDocs.filter((d) => /^\[sale:/.test(d.title ?? ""));
   const facts = mfDocs.filter((d) => /^\[(fact:[a-z0-9_]+|snda:[^\]]*)\] /.test(d.title ?? ""));
   const pmDocs = mfDocs.filter((d) => /^\[pm:[a-z]+\] /.test(d.title ?? "")), rsDocs = mfDocs.filter((d) => /^\[research:[^\]]+\] /.test(d.title ?? ""));
-  // 1.1.23: research files are filed only on a research item the asset holds (this firm has no market data or rent comps, so no market report or rent survey).
+  // 1.1.23: research files are filed only on a research item the asset holds (since 1.2.14 this firm holds the sample market, so its market reports are filed; it has no rent comps, so no rent survey).
   const RS_IDS = ["srs-1-appraisal", "srs-1-environmental", "srs-1-pca", "srs-1-credit", "srs-1-zoning", "srs-3-bov"];
   const heldItems = (saved?.new_data ?? saved?.data)?.deals?.flatMap((d) => (d.inputs?.research ?? []).map((r) => r.id)) ?? [];
   const rsOn = rsDocs.map((d) => /^\[research:([^\]]+)\]/.exec(d.title)[1]).sort();
   check(pmDocs.length === 13 && pmDocs.every((d) => d.abstract), `1.1.21 and 1.1.23: 13 Property Management documents, each with its abstract (${pmDocs.length})`);
-  check(rsOn.length > 0 && rsOn.every((id) => RS_IDS.includes(id)) && rsOn.join() === RS_IDS.filter((id) => heldItems.includes(id)).sort().join(), `1.1.23: a research file on each research item the load added, and no other (${rsOn.join(", ")}; items saved: ${RS_IDS.filter((id) => heldItems.includes(id)).join(", ")})`);
+  // 1.2.14: this firm now holds the sample market, so the market research items that name a market report are saved too, each with its file.
+  const mktFiled = (saved?.new_data ?? saved?.data)?.deals?.flatMap((d) => (d.inputs?.research ?? []).filter((r) => /^srs-\d+-market$/.test(r.id) && r.fileName).map((r) => r.id)) ?? [];
+  const rsWant = [...RS_IDS.filter((id) => heldItems.includes(id)), ...mktFiled].sort();
+  check(rsOn.length > 0 && mktFiled.length > 0 && rsOn.join() === rsWant.join(), `1.1.23: a research file on each research item the load added, and no other (${rsOn.join(", ")}; items saved: ${rsWant.join(", ")})`);
   const acqDocs = mfDocs.filter((d) => /^\[acq\] /.test(d.title ?? "")), lsgDocs = mfDocs.filter((d) => /^\[leasing:(sample-dlp-[^\]]+|comps)\] /.test(d.title ?? "")), billDocs = mfDocs.filter((d) => d.doc_type === "billing");
   const dlp = (saved?.new_data ?? saved?.data)?.deals?.find((d) => d.id === "sample-deal-1")?.inputs?.leasing?.prospects?.filter((x) => x.id === "sample-dlp-airport-flex-park-1") ?? [];
   check(acqDocs.length === 9 && acqDocs.every((d) => d.abstract && d.deal_id === "sample-deal-1") && billDocs.length === 1 && billDocs[0].abstract?.charges?.length === 2, `1.1.23: 9 acquisition documents and the tenant billing on Airport Flex Park, each with its abstract (${acqDocs.length}, ${billDocs.length})`);
@@ -315,7 +322,7 @@ const removed = [], removedLeases = [];
     const steps = sa.filter((d) => (d.inputs.units ?? []).filter((u) => (u.rentSteps ?? []).length > 0).length === 1).length;
     check(sa.length === 9 && pmOk === 9, `1.1.21: every sample asset is saved with its Property Management rows (${pmOk} of ${sa.length})`);
     const canHave = sa.filter((d) => (d.inputs.leasing?.comps ?? []).length > 0 || (sd?.comps?.market?.stats ?? []).some((x) => x.submarketId === d.inputs.submarketId)).length;
-    check(rsOk === canHave, `1.1.21: third-party research is saved on every asset the firm holds rent comps or market data for (${rsOk} of ${canHave}; this firm has neither)`);
+    check(rsOk === canHave, `1.1.21: third-party research is saved on every asset the firm holds rent comps or market data for (${rsOk} of ${canHave})`);
     check(steps === 9, `1.1.21: every sample asset is saved with its sample lease's rent steps on one unit (${steps} of ${sa.length})`);
     const rsFiles = sa.flatMap((d) => (d.inputs.research ?? []).filter((r) => r.fileName).map((r) => `[research:${r.id}] ${r.fileName}`));
     check(rsFiles.length === rsDocs.length && rsFiles.every((t) => rsDocs.some((d) => d.title === t)), "1.1.21: a market report is filed only under a research item that names it");
