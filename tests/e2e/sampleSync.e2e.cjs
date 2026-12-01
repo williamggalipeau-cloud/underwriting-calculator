@@ -162,7 +162,7 @@ const removed = [], removedLeases = [];
     const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
     check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 27, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 28, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.2.9 (version 27), on what is saved: two saved Custom Reports and one filed run, made by the Custom Report's own function, beside the issued report the fund already had.
     const rp129 = sd?.funds?.["Model Fund I"]?.reports ?? {}, run129 = (rp129.customRuns ?? [])[0];
@@ -264,6 +264,11 @@ const removed = [], removedLeases = [];
       const SL127 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/soldLock.js");
       const h = sold?.soldLock?.history ?? [], info = SL127.lockInfo(sold ?? {}, new Date().toISOString());
       check(h.length === 2 && h[0].action === "unlock" && !!h[0].reason && h[1].action === "lock" && h[0].at > "2026-06-30" && info.locked && !info.open, `1.2.7 saved: the sold sample asset has its lock history (unlocked once with a reason, locked again) and is locked (${h.map((e) => e.action).join(", ")})`);
+    }
+    // 1.2.11 (version 28): the valuation method on the sample assets, on what is saved: one of each besides the starting method, and no rate of the sample's own.
+    {
+      const vm = (n) => (sd?.deals ?? []).find((d) => d.id === `sample-deal-${n}`)?.inputs?.valueMethod;
+      check(vm(1) === undefined && vm(2)?.method === "term" && vm(3)?.method === "initial" && vm(4)?.method === "hardcore" && [2, 3, 4].every((n) => Object.keys(vm(n)).join() === "method"), `1.2.11 saved: the sample assets carry a valuation method and no rates of their own (${[1, 2, 3, 4].map((n) => vm(n)?.method ?? "starting").join(", ")})`);
     }
     const behind = by("sample-jv-3");
     const lastMark = Object.entries(sd?.valuations?.["sample-jv-3"] ?? {}).sort().at(-1)?.[1]?.value;

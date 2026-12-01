@@ -56,6 +56,7 @@ import { memoFiles } from "@/lib/icMemoFiles";
 import { reportFiles } from "@/lib/reportFiles";
 import ReportFiles from "@/components/ReportFiles";
 import { withSampleLockHistory } from "@/lib/sampleSoldLock";
+import { withSampleValueMethod } from "@/lib/sampleValueMethod";
 import Leases from "@/components/Leases";
 import Documents from "@/components/Documents";
 import SellHold from "@/components/SellHold";
@@ -1834,6 +1835,8 @@ export default function Home() {
       }
       // 1.2.7 (version 26): the sold sample asset's lock history (one unlock for a correction, locked again), only where it has none.
       if (fromVersion < 26) setDealsOpen((prev) => prev.map(withSampleLockHistory));
+      // 1.2.11 (version 28): a valuation method on the sample assets (Value by method), only where the asset has none.
+      if (fromVersion < 28) setDealsOpen((prev) => prev.map(withSampleValueMethod));
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -3085,6 +3088,8 @@ export default function Home() {
                 market={comps?.market ?? null}
                 marks={valuations}
                 onMarksChange={setValuations}
+                onDealInputs={locked ? null : updateDealInputs}
+                email={session?.user?.email ?? ""}
                 onOpenFundReturn={() => setActiveTab("fund")}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}
                 onOpenDoc={session && dbLink?.id ? async (docId, page) => {

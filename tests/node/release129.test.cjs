@@ -146,7 +146,7 @@ check(CR.periodQuarters(Q, 4).join() === "2025-12-31,2026-03-31,2026-06-30,2026-
 // ── Sample data (version 27), made by the Custom Report's own functions ──
 {
   const rp = terms.reports;
-  check(SP.SAMPLE_DATA_VERSION === 27 && rp.custom.length === 2 && rp.custom.map((x) => x.name).join("|") === SFD.SAMPLE_CUSTOM_REPORTS.join("|") && rp.customRuns.length === 1 && rp.issued.length >= 1, "sample data version 27: two saved custom reports and one filed run, beside the issued report the fund had");
+  check(SP.SAMPLE_DATA_VERSION >= 27 && rp.custom.length === 2 && rp.custom.map((x) => x.name).join("|") === SFD.SAMPLE_CUSTOM_REPORTS.join("|") && rp.customRuns.length === 1 && rp.issued.length >= 1, "sample data version 27: two saved custom reports and one filed run, beside the issued report the fund had");
   const run = rp.customRuns[0], again = CR.buildCustomReport(deals, terms, f.valuations, rp.custom[0], { to: run.result.to, todayISO: T });
   check(run.by === SFD.SAMPLE_FUND_DATA_BY && JSON.stringify(run.result.rows) === JSON.stringify(JSON.parse(JSON.stringify(again.rows))) && near(run.result.total.value, again.total.value), "the sample run is what the Custom Report gives for the fund as it is; no figure of its own");
   const twice = SFD.sampleFundData(f.deals, terms, { todayISO: T, valuations: f.valuations });

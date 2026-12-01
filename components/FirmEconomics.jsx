@@ -72,7 +72,7 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
         </div>
         <div className="flex gap-2"><button type="button" onClick={exportXlsx} className={btn}>Export Excel</button><button type="button" onClick={exportPdf} className={btn}>Export PDF</button></div>
       </div>
-      <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Internal: not for distribution.</p>
+      {/* 1.2.11 (user, 12/1): the "Internal: not for distribution" note is gone. */}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="firm-cards">
         <Card testId="fe-equity" label="Firm equity" value={fmtM(t.equity)} sub="its share of the GP capital commitment" />
