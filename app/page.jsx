@@ -45,7 +45,7 @@ import { withSample1130 } from "@/lib/sampleCapital";
 import { withSampleCapitalJobs } from "@/lib/sampleConstructionLoad";
 import { SAMPLE_CONSTRUCTION_AS_OF, SAMPLE_CONSTRUCTION_INVOICES_CSV, SAMPLE_CONSTRUCTION_JOBS_CSV } from "@/lib/sampleConstruction";
 import { ACTIVE_SALE_STAGES, makeSale } from "@/lib/dispositions";
-import { guardDeals, lockInfo, unlockAsset, relockAsset } from "@/lib/soldLock";
+import { guardDeals, guardValuations, lockInfo, lockedAssetIds, setLockedAssets, unlockAsset, relockAsset } from "@/lib/soldLock";
 import { returnError, withoutReturn } from "@/lib/signIn";
 import ChatPanel, { ChatBox } from "@/components/ChatPanel";
 import ChatSetup from "@/components/ChatSetup";
@@ -523,6 +523,15 @@ export default function Home() {
   const setPipeline = guarded(setPipelineRaw);
   const setGpPartners = guarded(setGpPartnersRaw);
   const setValuations = guarded(setValuationsRaw);
+  // 1.2.20: a sold asset's valuations are locked too. A person's change to the marks passes guardValuations, which
+  // puts a locked asset's marks back; the sample load keeps using setValuations (the sample material is the app's own).
+  const setValuationsByPerson = guarded((u) => setValuationsRaw((prev) => {
+    const asked = typeof u === "function" ? u(prev) : u, kept = guardValuations(prev, asked, dealsNow.current);
+    if (kept !== asked) setTimeout(() => setSoldBlocked(Date.now()), 0);
+    return kept;
+  }));
+  // … and so are its files and lease documents: the functions that add or delete them ask lib/soldLock.js.
+  useEffect(() => { setLockedAssets(lockedAssetIds(deals)); }, [deals]);
   const setBaseCurve = guarded(setBaseCurveRaw);
   const setAnchorToLive = guarded(setAnchorToLiveRaw);
   // View-only until signed in with a database workspace open (changes are
@@ -1141,7 +1150,7 @@ export default function Home() {
     if (!requireEdit()) return false;
     const deal = firmFundDeals.find((d) => d.id === dealId);
     auditSource.current = { label, entries: entries.map((e) => ({ area: "Valuation", item: deal?.inputs?.propertyName || dealId, field: `${quarter} › ${e.field}`, path: ["valuations", dealId, quarter, e.key], from: e.from, to: e.to })) };
-    setValuations((prev) => ({ ...prev, [dealId]: { ...(prev[dealId] ?? {}), [quarter]: { ...((prev[dealId] ?? {})[quarter] ?? {}), ...mark } } }));
+    setValuationsByPerson((prev) => ({ ...prev, [dealId]: { ...(prev[dealId] ?? {}), [quarter]: { ...((prev[dealId] ?? {})[quarter] ?? {}), ...mark } } }));
     return true;
   }
   // Rent Roll → rent delinquency (Yardi) stored with the fund. An import is
@@ -3111,7 +3120,7 @@ export default function Home() {
                 funds={viewFunds}
                 market={comps?.market ?? null}
                 marks={valuations}
-                onMarksChange={setValuations}
+                onMarksChange={setValuationsByPerson}
                 onDealInputs={locked ? null : updateDealInputs}
                 email={session?.user?.email ?? ""}
                 onOpenFundReturn={() => setActiveTab("fund")}
