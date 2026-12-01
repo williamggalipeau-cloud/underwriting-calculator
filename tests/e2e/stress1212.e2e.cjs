@@ -125,7 +125,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     // Reset: one button at the top of the factors (user, 12/1: "Just name it Reset"), always there.
     const reset = p.getByTestId("stress-reset");
     const box = await reset.boundingBox(), first = await row(p, "vacancyDelta").boundingBox();
-    check((await reset.innerText()).trim() === "Reset" && (await reset.isEnabled()) && box.y < first.y && (await p.getByRole("button", { name: /^Reset/ }).count()) === 1, "a Reset button sits at the top of the factors, above the first one");
+    check((await reset.innerText()).trim() === "Reset" && (await reset.isEnabled()) && box.y < first.y && (await p.getByRole("button", { name: /^Reset$/ }).count()) === 1 && (await p.getByRole("button", { name: /^Reset all$/ }).count()) === 1, "a Reset button sits at the top of the factors, above the first one (1.2.20: with Reset all beside it, as the user asked)");
     await reset.click();
     await p.waitForTimeout(400);
     const boxes = await p.locator("div.flex.items-center.gap-4 input[type=number]").evaluateAll((els) => els.map((e) => e.value));

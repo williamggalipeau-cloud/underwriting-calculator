@@ -1755,7 +1755,7 @@ export default function Home() {
     if (!plan.changed) return plan;
     // 1.2.3: the sample deal with a detailed underwriting gets it as its underwriting is made.
     const detailed = (d) => withSampleDetail(d, rows.find((r) => r.id === d.pipelineId), sampleRemodel);
-    if (plan.addDeals.length) setDealsOpen((prev) => [...prev, ...plan.addDeals.filter((d) => !prev.some((x) => x.id === d.id)).map(detailed)]);
+    if (plan.addDeals.length) setDealsOpen((prev) => [...prev, ...plan.addDeals.filter((d) => !prev.some((x) => x.id === d.id)).map(detailed).map(withSampleModelZip)]); // 1.2.20: with the deal's zip code
     setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map(plan.patchRow) }));
     return plan;
   }

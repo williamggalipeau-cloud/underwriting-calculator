@@ -68,6 +68,8 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
   check(Object.values(nv.mapping).filter(Boolean).sort().join() === "Houston,Las Vegas" && !nv.mapping[kent.id], "a submarket the real file has no market for is left not matched (it no longer points at the sample's market)");
   check(SD.withSampleService(next, { todayISO: T }) === next, "the sample service does not come back beside a real one");
   check(SD.sampleGivesWay(market, SD.sampleServiceParsed(market, { todayISO: T })) === market && SD.sampleGivesWay(next, real) === next, "the sample's own file, and a firm with no sample file, are left as they are");
+  const mine = { ...market, services: { ...DS.servicesOf(market), files: DS.servicesOf(market).files.map((x) => ({ ...x, by: "t@example.com" })) } };
+  check(SD.sampleGivesWay(mine, real) === mine && SD.SAMPLE_BY === "Sample (fictional)" && DS.servicesOf(market).files[0].by === SD.SAMPLE_BY, "only the sample the app loaded by itself gives way: a file a person uploaded under that name stays");
   // A match to a market nothing holds any more is dropped.
   const gone = DS.pruneMapping(DS.removeServiceFile(next, "real-cap-rates.xlsx"));
   check(Object.values(DS.servicesOf(gone).mapping).filter(Boolean).length === 0 && DS.pruneMapping(next) === next, "after a file is removed, a match to a market nothing holds is dropped; the others stay");

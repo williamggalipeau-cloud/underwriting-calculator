@@ -842,11 +842,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
 - **1.2.20** — built in the same session. New in the record since the
-  entry below: Supabase `execute_sql` once more (a second read, after the
-  user opened the app on 1.2.17: the sample data version was 30 and the
-  made-up sample service was held), `unsubscribe_pr_activity` and
+  entry below: Supabase `execute_sql` twice (a read after the user opened
+  the app on 1.2.17: the sample data version was 30 and the made-up
+  sample service was held; and a read of the counts after the user's own
+  upload of the 14 files, which showed four of nine submarkets on Green
+  Street and led to the fix above), `unsubscribe_pr_activity` and
   `send_later` once each (after the merge of 1.2.18). No skill and no
-  agent. The live database was read once and not changed: the Green
+  agent. The live database was read twice and not changed: the Green
   Street figures were not written through the connector (it takes data
   only as typed text, which is not a safe way to carry licensed figures);
   the user uploads the files through Market Data instead.
@@ -6496,6 +6498,8 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Sample data (version 31).** The sample pipeline deals gain zip codes, and the made-up data service is kept whole by itself once the script has been run, with three extra made-up markets (Boise, Reno, Tacoma) for those deals, so the new-market flow can be tried without uploading anything.
 
+**The sample service gives way.** The made-up sample service that the app loads by itself is there so the screens can be tried. When a real service's file is brought in, it is taken out first, with its figures and its matches, so no made-up figure sits beside a real one for the same market; a submarket the real file has no market for is then shown as not matched. It does not come back while a real service's file is held. A file a person uploaded themselves is never removed this way. (Before 1.2.20 a real upload left submarkets matched to the sample's markets: found on the firm's own upload of 12/1.)
+
 **Licensed data.** As in 1.2.14: a service's figures are saved in your firm's data only. None is in the app or the repository; the tests, the sample data and the pictures use made-up figures.
 
 ### 7.90 Risk-adjusted return for an asset (`lib/riskAdjusted.js`, version 1.2.19)
@@ -8015,12 +8019,13 @@ From the picture of 12/1 (`docs/mockups/dataservice_1220_*`), your "yes to all y
 - **An exit cap rate below the market's is flagged** on Asset Summary, on Valuation and in a new section of the Risk Report: amber below the market, red more than 0.50 points below. You can change the 0.50.
 - **A sold asset's valuations, files and lease documents are locked,** like its model since 1.2.7, with the same unlock for a correction.
 - **Every borrowed figure shows its source:** the service and the date of its file, on screens, in the Risk Report and in the exports.
+- **The made-up sample service gives way to a real one.** When you bring in a real service's file, the sample service the app loaded by itself is taken out first, with its figures and its matches, and it does not come back. Found on your own upload of 12/1: five submarkets had stayed matched to the sample's made-up markets.
 - **Reset all** on Stress Testing, beside Reset: the factors, the standard deviations you typed, and the risk-free rate and target.
 - **Loan setup,** a card near the top of the Debt tab: the asset's loan in one line, a button to its terms, and a button to upload a term sheet or loan agreement. A fuller loan setup, with a refinance as a new loan, is planned as 1.2.21.
 - **Home:** the Asset Watch List now sits ahead of Upcoming Events.
 - **Sample data** loads by itself (version 31): zip codes on the sample pipeline deals, and the made-up data service kept whole with three extra markets, once the script has been run.
 - **Licensed data stays with your firm,** as before. The tests, sample data and pictures use made-up figures.
-- Tests: 56 new Node checks and 20 in the browser (the script run and not run, the Underwriter, a phone).
+- Tests: 64 new Node checks and 20 in the browser (the script run and not run, the Underwriter, a phone).
 
 ### What's in 1.2.19
 
