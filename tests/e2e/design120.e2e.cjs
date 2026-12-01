@@ -89,7 +89,7 @@ const open = async (b, viewport) => {
   // ── B · the menu: groups, Market Data ──
   await FX.openArea(p, "Asset Summary");
   const grp = p.getByRole("group", { name: "Asset Management" });
-  check((await grp.getByTestId("tab-subgroup").allInnerTexts()).join(" | ") === "Overview | Leasing | Financials", "Asset Management's tabs are under Overview, Leasing and Financials");
+  check((await grp.getByTestId("tab-subgroup").allTextContents()).join(" | ") === "Overview | Leasing | Financials", "Asset Management's tabs are under Overview, Leasing and Financials");
   check((await bar.getByRole("group", { name: "Asset Management" }).count()) === 1, "an area's tabs are a row of the bar");
   await FX.openArea(p, "Market Data");
   check((await p.getByRole("group", { name: "Library" }).getByRole("button", { name: "Market Data" }).count()) === 1 && (await p.getByRole("group", { name: "Acquisitions" }).count()) === 0, "Market Data is in the Library (1.2.14)");
