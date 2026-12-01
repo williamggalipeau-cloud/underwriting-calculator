@@ -17,7 +17,7 @@ import SetupPage from "@/components/SetupPage";
 import Manual from "@/components/Manual";
 import { ONE_PORTFOLIO_TABS } from "@/lib/tabs";
 import AcquisitionDocs from "@/components/AcquisitionDocs";
-import { samplePipelineDeals } from "@/lib/samplePipeline";
+import { samplePipelineDeals, withSampleModelZip, withSampleZip } from "@/lib/samplePipeline";
 import { markDone } from "@/lib/home";
 import Dispositions from "@/components/Dispositions";
 import Leasing from "@/components/Leasing";
@@ -28,7 +28,7 @@ import { importConstruction, parseInvoices, parseJobs } from "@/lib/construction
 import { addSamplePlans, samplePlanFor } from "@/lib/samplePlans";
 import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
-import { withSampleService } from "@/lib/sampleDataService";
+import { SAMPLE_SERVICE_FILE, keepSampleServiceWhole, withSampleService } from "@/lib/sampleDataService";
 import LogoMark from "@/components/LogoMark";
 import UnderwriterMarket from "@/components/UnderwriterMarket";
 import { serviceRentLineFor } from "@/components/ServiceComps";
@@ -537,6 +537,13 @@ export default function Home() {
   // View-only until signed in with a database workspace open (changes are
   // saved only there), and for viewers of a database workspace.
   const viewerOnly = !!(session && dbLink?.id && dbLink.role === "viewer");
+  // 1.2.20 (sample data version 31): the made-up data service kept whole, with the sample pipeline deals' markets,
+  // once the firm holds the sample file and the database script has been run. Nothing is asked of the person.
+  const holdsSampleService = !!comps?.market?.services?.files?.some((f) => f.name === SAMPLE_SERVICE_FILE);
+  useEffect(() => {
+    if (!session || !dbLink?.id || viewerOnly || !holdsSampleService) return;
+    keepSampleServiceWhole(dbLink.id, comps.market, { todayISO: todayLocalISO() }).catch(() => {});
+  }, [session, dbLink?.id, viewerOnly, holdsSampleService]); // eslint-disable-line react-hooks/exhaustive-deps
   const noWorkspace = !!session && !dbLink?.id;
   const locked = REQUIRE_SIGN_IN && (!session || viewerOnly || noWorkspace);
   useEffect(() => {
@@ -1854,6 +1861,11 @@ export default function Home() {
       // 1.2.14 (version 29): a made-up data service matched to the sample submarkets (Market Data: upload from a data service), only where the firm holds no file of that name.
       // 1.2.17 (version 30): the same made-up service gains sales comps, rent comps, submarket grades and local cap rates; a firm holding the earlier sample file gets it again, whole.
       if (fromVersion < 30) setComps((c) => { const m = withSampleService(c?.market, { todayISO: todayLocalISO() }); return m === c?.market ? c : { ...c, market: m }; });
+      // 1.2.20 (version 31): the sample pipeline deals' zip codes, on the rows and on their sample underwritings, only where there is none.
+      if (fromVersion < 31) {
+        setPipeline((p) => (p?.deals?.some((d) => withSampleZip(d) !== d) ? { ...p, deals: p.deals.map(withSampleZip) } : p));
+        setDealsOpen((prev) => (prev.some((d) => withSampleModelZip(d) !== d) ? prev.map(withSampleModelZip) : prev));
+      }
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);

@@ -223,6 +223,9 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
   const target0 = useMemo(() => defaultTarget(selectedInputs, selectedBaseResults?.returns?.irr), [selectedInputs, selectedBaseResults]);
   const rfPct = riskEdits[selectedId]?.rf ?? rf0.pct, targetPct = riskEdits[selectedId]?.target ?? target0.pct;
   const ra = useMemo(() => (distNow?.outcomes ? riskAdjusted(distNow.outcomes, { riskFreePct: rfPct, targetPct }) : null), [distNow, rfPct, targetPct]);
+  // 1.2.20: "Reset all": the factors, the standard deviations typed in the table, and the two rates of the risk-adjusted card.
+  const nothingChanged = isBaseCase && Object.keys(volEdits).length === 0 && Object.keys(riskEdits[selectedId] ?? {}).length === 0;
+  const resetAll = () => { resetCurrentFactors(); setVolEdits({}); setRiskEdits((prev) => ({ ...prev, [selectedId]: {} })); setSim(null); };
   const setRisk = (k, v) => setRiskEdits((prev) => { const cur = { ...(prev[selectedId] ?? {}) }; if (v === "" || !Number.isFinite(Number(v))) delete cur[k]; else cur[k] = Number(v); return { ...prev, [selectedId]: cur }; });
 
   // ── Stress selected asset ─────────────────────────────────────────────────
@@ -342,9 +345,11 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
       {/* ── Risk Factor Controls ─────────────────────────────────────────────── */}
       <div className="bg-gray-50 rounded-2xl border border-gray-200 p-5 space-y-5">
         {/* 1.2.12 (user, 12/1): "add a button on the top of the adjust factors to reset everything to their default levels of 0"; "Just name it Reset". It replaces the small Reset that sat beside the asset picker and showed only once a factor had been moved. */}
-        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-gray-700">Risk Factor Adjustments</h3>
+        <div className="mb-1 flex flex-wrap items-center gap-2">
+          <h3 className="mr-auto text-sm font-semibold text-gray-700">Risk Factor Adjustments</h3>
           <button type="button" onClick={resetCurrentFactors} disabled={isBaseCase} data-testid="stress-reset" title={isBaseCase ? "Every factor is at 0" : "Put every factor back to 0 for this asset"} className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40">Reset</button>
+          {/* 1.2.20 (user, 12/1: "can you add a button to the stress test to reset all values?"): everything on the tab back to where it started for this asset. */}
+          <button type="button" onClick={resetAll} disabled={nothingChanged} data-testid="stress-reset-all" title={nothingChanged ? "Nothing on this tab has been changed" : "Every factor back to 0, your typed standard deviations back to the measured ones, and the risk-free rate and target back to where they started"} className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40">Reset all</button>
         </div>
 
         <FactorRow

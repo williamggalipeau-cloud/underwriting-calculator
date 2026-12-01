@@ -83,7 +83,7 @@ for (const d of f.deals) {
   // A firm holding the 1.2.14 sample file (grades only) gets the file again, whole; a firm with sales comps of its own keeps them.
   const old = { ...market, services: { ...sv, tables: { marketGrades: sv.tables.marketGrades } } };
   const up = SD.withSampleService(old, { todayISO: T });
-  check(same(SC.heldFor(up), SC.heldFor(market)) && DS.servicesOf(up).files.length === 1 && SD.withSampleService(up, { todayISO: T }) === up && SP.SAMPLE_DATA_VERSION === 30, "sample data version 30: a firm holding the earlier sample file gets the comps and local cap rates, once");
+  check(same(SC.heldFor(up), SC.heldFor(market)) && DS.servicesOf(up).files.length === 1 && SD.withSampleService(up, { todayISO: T }) === up && SP.SAMPLE_DATA_VERSION >= 30, "sample data version 30: a firm holding the earlier sample file gets the comps and local cap rates, once");
   const mine = { ...market, services: { ...sv, tables: { ...sv.tables, sales: { ...sv.tables.sales, file: "my-own.xlsx" } } } };
   check(SD.withSampleService(mine, { todayISO: T }) === mine, "a firm that has brought in sales comps of its own keeps them");
   check(/if \(fromVersion < 30\) setComps\(\(c\) => \{ const m = withSampleService\(/.test(read("app/page.jsx")), "the load step runs for a firm below version 30");

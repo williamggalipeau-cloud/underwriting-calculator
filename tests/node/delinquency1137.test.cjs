@@ -159,7 +159,7 @@ function PASTDUE(t) { return D.PAST_DUE.reduce((s, k) => s + t.buckets[k], 0); }
   const terms = { delinquency: f.credit.delinquency };
   const next = SDQ.withSampleDelinquencyWork(SAMPLE_FUND_NAME, terms, deals, { todayISO: T });
   const t = RD.delinquencyTab(SAMPLE_FUND_NAME, next.delinquency, deals);
-  check(SAMPLE_DATA_VERSION === 30, "sample data version 30 (1.2.17 raised it)");
+  check(SAMPLE_DATA_VERSION === 31, "sample data version 31 (1.2.20 raised it)");
   check(t.tenants.length >= 3 && t.tenants.every((x) => x.work.status && /^\d{4}-\d{2}-\d{2}$/.test(x.work.nextBy) && x.work.nextBy > T && x.work.history.length >= 1 && x.work.history.every((e) => e.by === SDQ.SAMPLE_DELINQUENCY_BY && e.at.slice(0, 10) <= T)), "every tenant past due gets a status, a next step ahead of today and dated notes marked sample");
   check(t.tenants.every((x) => x.work.status === SDQ.sampleStatusFor(x)) && new Set(t.tenants.map((x) => x.work.status)).size >= 2, "the status follows how old the balance is");
   check(t.tenants.every((x) => x.work.history.some((e) => e.text.includes(`$${Math.round(x.delinquent).toLocaleString("en-US")}`) || e.text.includes(`$${Math.round(x.netOfDeposit).toLocaleString("en-US")}`))), "a sample note's amount is the tenant's own past due (no figure of its own)");
