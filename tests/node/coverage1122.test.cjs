@@ -126,6 +126,8 @@ const DATA = [
   // 1.2.11: Value by method: each of the three methods besides the starting one is chosen on a sample asset (the starting one on the rest).
   ["valuations", "a valuation method on the sample assets, one of each", ["term", "initial", "hardcore"].every((m) => deals.some((d) => d.inputs.valueMethod?.method === m)) && deals.some((d) => !d.inputs.valueMethod)],
   ["debt", "loans", any((a) => Number(a.ltvPct) > 0)],
+  // 1.2.21: a planned refinance on one sample asset (Loan setup), worked out from the asset as it is.
+  ["debt", "a refinance as a new loan, in the loan history", (() => { const SRF = j(R + "/lib/sampleRefinance.js"), C = j(R + "/lib/calculations.js"); const d = deals.find((x) => x.id === SRF.SAMPLE_REFI_DEAL); return !!d?.inputs.refinance && !!C.underwrite(d.inputs).debt.refinance && deals.filter((x) => x.inputs.refinance).length === 1; })()],
   // 1.2.5: recourse and guarantees on every sample loan (two from their loan agreement, the rest by hand), one partial recourse, one crossed pair.
   ["debt", "recourse and guarantees", (() => { const LR = j(R + "/lib/loanRecourse.js"); return deals.every((d) => LR.recourseOf(d).entered) && deals.some((d) => LR.fieldSource(d.inputs.loanTerms, "recourse") === "document") && deals.some((d) => LR.fieldSource(d.inputs.loanTerms, "recourse") === "hand") && deals.some((d) => d.inputs.loanTerms.recourse === "partial"); })()],
   ["funddebt", "crossed loans", (() => { const LR = j(R + "/lib/loanRecourse.js"); return deals.filter((d) => LR.crossedWith(d, deals).length > 0).length === 2; })()],
