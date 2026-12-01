@@ -127,7 +127,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {deal && onStartSale && (saleInProgress
-            ? <button type="button" onClick={() => onStartSale(deal.id)} className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 font-medium text-emerald-800">Sale in progress → Assets for Sale</button>
+            ? <button type="button" onClick={() => onStartSale(deal.id)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-900">Sale in progress → Assets for Sale</button>
             : canEdit && <button type="button" onClick={() => onStartSale(deal.id)} className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-700" title="Start a sale of this asset in Dispositions → Assets for Sale">Start sale</button>)}
           <label className="flex items-center gap-1.5 text-gray-600">
             Decision date

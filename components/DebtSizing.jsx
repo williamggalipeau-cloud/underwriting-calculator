@@ -298,8 +298,9 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
       <div>
       <div className="flex items-center justify-between mb-5">
         <div className="min-w-0">
-          <p className="truncate text-lg font-bold text-gray-900" title={inputs.propertyName || "Unnamed deal"}>{inputs.propertyName || "Unnamed deal"}</p>
-          <h2 className="text-sm font-semibold text-gray-500">Debt</h2>
+          {/* 1.2.25, design step 1: the page's own name is the title; the asset is in the line under it (the page template). */}
+          <h2 className="text-[22px] font-semibold leading-7 text-gray-900">Debt</h2>
+          <p className="text-sm text-gray-700" title={inputs.propertyName || "Unnamed deal"}><span className="font-semibold text-gray-900">{inputs.propertyName || "Unnamed deal"}</span>: its loan, the tests that size it, and its rate protection.</p>
         </div>
         <span className={`text-xs font-semibold px-3 py-1 rounded-full border ${bindingColor}`}>
           Sized by {binding}

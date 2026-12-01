@@ -12,7 +12,7 @@ export const StatusChip = ({ r }) => <span className={`whitespace-nowrap rounded
 export default function MarketCheck({ check, title = "Market check", valueLabel = "This valuation", testId = "market-check" }) {
   if (!check) return null;
   if (!check.submarket) {
-    return <p className="rounded-lg border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500" data-testid={testId}>{title}: tag this asset to a submarket (Research → Market Data) to compare it with the market.</p>;
+    return <p className="rounded-lg border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500" data-testid={testId}>{title}: tag this asset to a submarket (Library → Market Data) to compare it with the market.</p>;
   }
   return (
     <div className="space-y-1.5 rounded-xl border border-gray-200 bg-white p-3 text-xs" data-testid={testId}>

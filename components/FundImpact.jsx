@@ -141,7 +141,7 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
                   <table className="tabular-nums" data-testid="impact-sens"><thead><tr><th className="pr-2 text-left font-medium text-gray-500">Exit cap ↓ / price →</th>{e.sens.prices.map((p) => <th key={p} className="px-2 text-right font-medium text-gray-500">{fmt(p, "$")}</th>)}</tr></thead>
                     <tbody>{e.sens.grid.map((row, i) => <tr key={i}><td className="pr-2 text-gray-500">{e.sens.caps[i].toFixed(2)}%</td>{row.map((v, k) => <td key={k} className="px-2 text-right">{fmt(v, "%")}</td>)}</tr>)}</tbody></table>
                 )}
-                {canEdit && <button type="button" onClick={() => window.confirm(`Add ${c.inputs.propertyName} to ${fund}? It becomes an asset of the fund (closing ${usDate(c.inputs.acquisitionDate)}), logged. This is the only step here that changes the fund.`) && onAddToFund?.(c.id, fund)} className={`${btn} ml-auto border-emerald-300 bg-white text-emerald-700`}>Add to fund</button>}
+                {canEdit && <button type="button" onClick={() => window.confirm(`Add ${c.inputs.propertyName} to ${fund}? It becomes an asset of the fund (closing ${usDate(c.inputs.acquisitionDate)}), logged. This is the only step here that changes the fund.`) && onAddToFund?.(c.id, fund)} className={`${btn} ml-auto border-gray-300 bg-white text-gray-900`}>Add to fund</button>}
               </div>
             );
           })}

@@ -125,7 +125,7 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
         </div>
       </div>
 
-      {withData.length === 0 && <p className="rounded-xl border border-gray-200 bg-white p-4 text-gray-600" data-testid="dq-empty">No aged receivables report yet{one ? ` for ${one}` : ""}. Upload one below; sample reports for Yardi, MRI and AppFolio are in the repository under docs/sample-yardi, docs/sample-mri and docs/sample-appfolio.</p>}
+      {withData.length === 0 && <p className="rounded-xl border border-gray-200 bg-white p-4 text-gray-600" data-testid="dq-empty">No aged receivables report yet{one ? ` for ${one}` : ""}. Upload one below. Reports from Yardi, MRI and AppFolio are read as they come.</p>}
 
       {withData.length > 0 && (
         <>

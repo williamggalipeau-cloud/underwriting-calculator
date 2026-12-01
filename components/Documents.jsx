@@ -147,7 +147,7 @@ function AppraisalApply({ doc, inputs, marks, onApplyMark, onDone, onError, emai
           <tbody>{a.vsUw.map((r) => <tr key={r.label} className="border-t border-gray-100"><td className="px-2 py-1">{r.label}</td><td className="px-2 py-1">{show(r.kind, r.appraisal)}</td><td className="px-2 py-1">{show(r.kind, r.underwriting)}</td><td className={`px-2 py-1 ${Math.abs(r.diffPct ?? (r.diffBp ?? 0) / 10) > 5 ? "font-medium text-amber-800" : ""}`}>{r.diffPct != null ? `${r.diffPct >= 0 ? "+" : ""}${r.diffPct.toFixed(1)}%` : `${r.diffBp >= 0 ? "+" : ""}${Math.round(r.diffBp)} bp`}</td></tr>)}</tbody>
         </table>
       )}
-      <button type="button" disabled={busy || !differs.length} onClick={apply} className={`${btn} border-emerald-600 bg-emerald-600 text-white`}>{differs.length ? `Apply to the ${a.quarterLabel} mark` : "Already applied"}</button>
+      <button type="button" disabled={busy || !differs.length} onClick={apply} className={`${btn} border-blue-700 bg-blue-700 text-white`}>{differs.length ? `Apply to the ${a.quarterLabel} mark` : "Already applied"}</button>
     </div>
   );
 }
@@ -228,7 +228,7 @@ function ApplyPanelInner({ doc, inputs, terms, units, leaseAbs, onApplyDeal, onA
             const r = applyRentRoll(doc.abstract, units ?? [], inputs, make, mode);
             if (!onApplyDeal(doc.deal_id, (inp) => ({ ...inp, units: r.units }), r.entries, label)) throw new Error("Couldn't change the rent roll: open this asset and try again.");
             await mark(["units"]);
-          })} className={`${btn} border-emerald-600 bg-emerald-600 text-white`}>Apply rent roll</button>
+          })} className={`${btn} border-blue-700 bg-blue-700 text-white`}>Apply rent roll</button>
         </div>
       </div>
     );
@@ -267,7 +267,7 @@ function ApplyPanelInner({ doc, inputs, terms, units, leaseAbs, onApplyDeal, onA
               const ok = fund ? onApplyFund(doc.fund_name, res.terms, res.entries, label) : onApplyDeal(doc.deal_id, () => res.inputs, res.entries, label);
               if (!ok) throw new Error(fund ? "Couldn't change the fund terms." : "Couldn't change the deal: open this asset (or unlock the workspace) and try again.");
               await mark(keys);
-            })} className={`${btn} border-emerald-600 bg-emerald-600 text-white`}>Apply {[...ticked].filter((k) => rows.find((r) => r.key === k)?.differs).length} field(s)</button>
+            })} className={`${btn} border-blue-700 bg-blue-700 text-white`}>Apply {[...ticked].filter((k) => rows.find((r) => r.key === k)?.differs).length} field(s)</button>
             {type === "om" && onNewDeal && (
               <button type="button" disabled={busy} onClick={() => run(async () => {
                 const res = applyDoc(doc, rows.map((r) => r.key), { inputs: {}, terms: {} });
@@ -383,8 +383,8 @@ function DocCard({ doc, assetName, inputs, terms, units, leaseAbs, leases, marks
       {panel === "review" && canEdit && <ReviewPanel doc={doc} assetName={assetName} userId={userId} email={email} onError={onError} onSaved={async () => { setPanel("view"); await onChanged(); }} />}
       {panel === "apply" && canEdit && doc.abstract && <ApplyPanel doc={doc} inputs={inputs} terms={terms} units={units} leaseAbs={leaseAbs} leases={leases} marks={marks} onApplyMark={onApplyMark} onApplyDeal={onApplyDeal} onApplyFund={onApplyFund} onNewDeal={onNewDeal} onAddPipeline={onAddPipeline} email={email} onError={onError} onDone={async () => { setPanel(null); await onChanged(); }} />}
       <div className="mt-2 flex flex-wrap gap-2">
-        {doc.abstract && <button type="button" onClick={() => setPanel(panel === "view" ? null : "view")} className={`${btn} border-emerald-200 bg-emerald-50 text-emerald-800`}>{panel === "view" ? "Hide abstract" : "View abstract"}</button>}
-        {canEdit && doc.abstract && doc.doc_type !== "other" && <button type="button" onClick={() => setPanel(panel === "apply" ? null : "apply")} className={`${btn} border-emerald-300 bg-white text-emerald-800`}>{panel === "apply" ? "Close" : doc.doc_type === "insurance_cert" ? "Check coverage" : ["estoppel", "cam", "billing"].includes(doc.doc_type) ? "Check" : "Apply"}</button>}
+        {doc.abstract && <button type="button" onClick={() => setPanel(panel === "view" ? null : "view")} className={`${btn} border-gray-300 bg-white text-gray-900`}>{panel === "view" ? "Hide abstract" : "View abstract"}</button>}
+        {canEdit && doc.abstract && doc.doc_type !== "other" && <button type="button" onClick={() => setPanel(panel === "apply" ? null : "apply")} className={`${btn} border-gray-300 bg-white text-gray-900`}>{panel === "apply" ? "Close" : doc.doc_type === "insurance_cert" ? "Check coverage" : ["estoppel", "cam", "billing"].includes(doc.doc_type) ? "Check" : "Apply"}</button>}
         {canEdit && <button type="button" onClick={() => setPanel(panel === "review" ? null : "review")} className={`${btn} border-blue-200 bg-blue-50 text-blue-700`}>{doc.abstract ? "Re-review with Claude" : "Review with Claude"}</button>}
         {canEdit && <button type="button" disabled={busy} onClick={async () => { if (!window.confirm(`Delete this ${t.label.toLowerCase()} and its files?`)) return; setBusy(true); try { await deleteDealDoc(doc); await onChanged(); } catch (e) { onError(e.message || String(e)); } finally { setBusy(false); } }} className={`${btn} ml-auto border-transparent text-gray-500 hover:text-red-600`}>Delete</button>}
       </div>
@@ -627,7 +627,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
             </div>
           )}
           {docs === null ? <p className="text-xs text-gray-500">Loading documents…</p> : shown.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">{rows.length ? "No documents match these filters." : "No documents yet. Sample documents for Airport Flex Park and Model Fund I are in the repository under docs/sample-deal-docs."}</div>
+            <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">{rows.length ? "No documents match these filters." : "No documents yet. Upload the first one above, or on the page it belongs to."}</div>
           ) : (
             <><div className="flex justify-end sm:hidden"><CardSwitch cards={cardView} onChange={setCardView} /></div>
             <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">

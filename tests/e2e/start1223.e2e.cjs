@@ -196,7 +196,7 @@ const dealOf = (ws, id = ASSET) => sd(ws).deals.find((d) => d.id === id);
     const chat = await p.getByTestId("chat-placeholder").boundingBox(), pick = await p.getByTestId("picker-row").boundingBox(), top = await p.locator("header").first().boundingBox();
     check(chat && pick && chat.y >= top.y + top.height - 1 && chat.y + chat.height <= pick.y + 1, "Chat is first under the top bar, above the portfolio bar, on this tab too");
     await tab(p, "Treasury");
-    const groups = (await p.getByRole("group", { name: "Finance" }).getByTestId("tab-subgroup").allInnerTexts()).map((x) => x.trim());
+    const groups = (await p.getByRole("group", { name: "Finance" }).getByTestId("tab-subgroup").allTextContents()).map((x) => x.trim());
     check(groups.join("|") === "Profitability|Treasury" && (await p.getByTestId("treasury-placeholder").isVisible()) && /not built yet/.test(await text(p.getByTestId("treasury"))), "Finance has two groups, and Treasury opens its placeholder page");
     check(errs.length === 0, `no page errors (${errs.join("; ")})`);
     await p.context().close();

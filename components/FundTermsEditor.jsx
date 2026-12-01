@@ -222,7 +222,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
         ) : (<>
         <div className="flex gap-1.5 overflow-x-auto border-b border-gray-200 px-6 py-2.5" data-testid="setup-steps">
           {steps.map((x, i) => (
-            <button key={x.id} type="button" data-testid={`step-${x.id}`} aria-current={x.id === step ? "step" : undefined} onClick={() => setStep(x.id)} className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${x.id === step ? "border-gray-900 bg-gray-900 text-white" : i < stepIx ? "border-emerald-200 bg-white text-emerald-700" : "border-gray-200 bg-white text-gray-600"}`}>
+            <button key={x.id} type="button" data-testid={`step-${x.id}`} aria-current={x.id === step ? "step" : undefined} onClick={() => setStep(x.id)} className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${x.id === step ? "border-gray-900 bg-gray-900 text-white" : i < stepIx ? "border-gray-300 bg-white text-gray-900" : "border-gray-200 bg-white text-gray-600"}`}>
               {x.n ? `${x.n} ` : ""}{x.label}
             </button>
           ))}
@@ -386,7 +386,7 @@ export default function FundTermsEditor({ mode = "new", initial, existingNames =
           {/* Market check flag levels (1.1, user 11/25): per portfolio. */}
           {step === "restrictions" && <section className="space-y-2" data-testid="market-flags">
             <h3 className="text-sm font-semibold text-gray-900">Market check flag levels</h3>
-            <p className="text-xs text-gray-500">When an asset&apos;s valuation or business plan assumption differs from its submarket (Research → Market Data) by more than these, it&apos;s flagged amber; past the multiple, red. Shown on the Valuation tab and the Asset Business Plan.</p>
+            <p className="text-xs text-gray-500">When an asset&apos;s valuation or business plan assumption differs from its submarket (Library → Market Data) by more than these, it&apos;s flagged amber; past the multiple, red. Shown on the Valuation tab and the Asset Business Plan.</p>
             <div className="grid grid-cols-5 gap-3">
               {MARKET_FLAG_FIELDS.map(([k, label, unit]) => (
                 <Num key={k} label={label} suffix={unit} step={k === "redMultiple" ? 0.25 : k === "capBp" ? 5 : 0.5} value={flagsOf(t)[k]} onChange={(v) => setT((p) => ({ ...p, marketFlags: { ...flagsOf(p), [k]: v === "" ? null : Number(v) } }))} />

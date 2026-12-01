@@ -49,7 +49,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const eq0 = await money(p.getByTestId("fe-equity"));
   const tabs = await p.getByRole("group", { name: "Finance" }).getByRole("button").allInnerTexts();
   check(tabs.map((x) => x.trim()).join("|") === "GP Economics|GP Partners|Operator Economics|Total Economics|Treasury", `Finance tabs: ${tabs.join(", ")}`);
-  const groups = await p.getByRole("group", { name: "Finance" }).getByTestId("tab-subgroup").allInnerTexts();
+  const groups = await p.getByRole("group", { name: "Finance" }).getByTestId("tab-subgroup").allTextContents();
   check(groups.map((x) => x.trim()).join("|") === "Profitability|Treasury", `1.2.23: Finance in two groups (${groups.join(", ")})`);
 
   // ── GP Partners: empty, then a partner, then Claude's reading of its agreement ──

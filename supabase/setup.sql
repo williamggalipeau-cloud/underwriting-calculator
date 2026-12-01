@@ -293,7 +293,8 @@ grant select on public.workspaces to authenticated;
 revoke delete on public.workspaces from authenticated; -- 1.1.31
 grant select on public.workspace_members, public.workspace_invites, public.workspace_versions, public.audit_log to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
-grant execute on function public.create_workspace(text, jsonb) to authenticated;
+-- 1.2.25: a new firm is created by Baywise, from the SQL editor, not by any signed-in account (supabase/release_1_2_25.sql).
+-- grant execute on function public.create_workspace(text, jsonb) to authenticated;
 grant execute on function public.save_workspace(uuid, integer, jsonb, jsonb, text) to authenticated;
 grant execute on function public.log_note(uuid, text) to authenticated;
 grant execute on function public.add_member(uuid, text, text) to authenticated;

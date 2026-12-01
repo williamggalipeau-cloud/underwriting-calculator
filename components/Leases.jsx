@@ -491,7 +491,7 @@ function ApplyPanel({ lease, units, inputs, email, onApply, onDone, onError }) {
         Rent steps drive the cash flow while this lease runs (abated months at $0); renewal options are exercised when the option rent is at or below market. Each change is logged in the Change log as from this abstract.
       </p>
       <div className="flex gap-2">
-        <button type="button" disabled={busy || !preview || (target !== "new" && !preview.entries.length)} onClick={apply} className={`${btn} border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700`}>
+        <button type="button" disabled={busy || !preview || (target !== "new" && !preview.entries.length)} onClick={apply} className={`${btn} border-blue-700 bg-blue-700 text-white hover:bg-emerald-700`}>
           {busy ? "Applying…" : target === "new" ? `Add unit ${unitName || ""}` : `Apply ${preview?.entries.length ?? 0} field${preview?.entries.length === 1 ? "" : "s"}`}
         </button>
         <button type="button" disabled={busy} onClick={onDone} className={`${btn} border-gray-200 bg-white text-gray-600`}>Cancel</button>
@@ -663,10 +663,10 @@ function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, emai
         )}
         {canEdit && !editing && <button type="button" onClick={() => setEditing(true)} className={`${btn} border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>Edit tenant / units</button>}
         {lease.abstract && (
-          <button type="button" onClick={() => setPanel(panel === "view" ? null : "view")} className={`${btn} ${panel === "view" ? "border-blue-600 bg-blue-600 text-white" : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"}`}>{panel === "view" ? "Hide abstract" : "View abstract"}</button>
+          <button type="button" onClick={() => setPanel(panel === "view" ? null : "view")} className={`${btn} ${panel === "view" ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-gray-900 hover:bg-emerald-100"}`}>{panel === "view" ? "Hide abstract" : "View abstract"}</button>
         )}
         {canEdit && lease.abstract && inputs && (
-          <button type="button" onClick={() => setPanel(panel === "apply" ? null : "apply")} className={`${btn} ${panel === "apply" ? "border-emerald-600 bg-emerald-600 text-white" : "border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50"}`}>{panel === "apply" ? "Close apply" : lease.status === "applied" ? "Review against rent roll" : "Apply to rent roll"}</button>
+          <button type="button" onClick={() => setPanel(panel === "apply" ? null : "apply")} className={`${btn} ${panel === "apply" ? "border-blue-700 bg-blue-700 text-white" : "border-gray-300 bg-white text-gray-900 hover:bg-white"}`}>{panel === "apply" ? "Close apply" : lease.status === "applied" ? "Review against rent roll" : "Apply to rent roll"}</button>
         )}
         {canEdit && (
           <button type="button" onClick={() => setPanel(panel === "credit" ? null : "credit")} className={`${btn} ${panel === "credit" ? "border-violet-600 bg-violet-600 text-white" : "border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100"}`} title="Credit reports and financial statements (owners and editors only)">Tenant credit{credit?.length ? ` (${credit.length})` : ""}</button>
@@ -864,7 +864,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
           ) : shown.length === 0 ? (
             <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">
               {scope === "asset" ? `No leases for ${deal?.inputs?.propertyName || "this asset"} yet.` : "No leases in this fund yet."}
-              {" "}Sample leases for every Model Fund I asset are in the repository under docs/sample-leases.
+              {" "}Upload the first lease above.
             </div>
           ) : (
             <div className="space-y-4">

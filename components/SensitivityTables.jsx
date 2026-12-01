@@ -104,7 +104,7 @@ export default function SensitivityTables({ inputs, baseIRR, baseEM }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-base font-semibold text-gray-900 mr-2">Sensitivity</h2>
+        <h2 className="text-base font-semibold text-gray-900 mr-2">Return Sensitivity</h2>
 
         {/* Metric selector */}
         <div className="flex bg-gray-100 rounded-lg p-0.5 gap-0.5">

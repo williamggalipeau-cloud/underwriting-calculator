@@ -312,7 +312,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
                   {p.status === "paid" ? (
                     <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800">Paid {usDate(p.paidDate)}</span>
                   ) : canEdit ? (
-                    <button type="button" onClick={() => recordPaid(p)} className="rounded border border-emerald-300 bg-white px-2 py-0.5 font-medium text-emerald-700 hover:bg-emerald-50">Record as paid</button>
+                    <button type="button" onClick={() => recordPaid(p)} className="rounded border border-gray-300 bg-white px-2 py-0.5 font-medium text-gray-900 hover:bg-white">Record as paid</button>
                   ) : (
                     <span className="text-gray-500">Proposed</span>
                   )}

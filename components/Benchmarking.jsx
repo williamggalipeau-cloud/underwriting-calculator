@@ -70,7 +70,7 @@ function Upload({ b, onSave, email }) {
         </div>
       )}
       {msg && <p className={msg.ok ? "text-emerald-700" : "text-red-700"} data-testid="bm-msg">{msg.text}</p>}
-      <p className="text-gray-500">Returns can be % (2.1) or decimals (0.021). Uploading the same benchmark again replaces it. Sample files: docs/sample-benchmarks (fictional).</p>
+      <p className="text-gray-500">Returns can be % (2.1) or decimals (0.021). Uploading the same benchmark again replaces it.</p>
     </div>
   );
 }
