@@ -353,14 +353,15 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           </div>
         </div>
         <p className="text-xs text-gray-500" data-testid="odds-note">Odds are for one year and for the direction that hurts. <span className="font-medium text-gray-700">Read them as a guide:</span> property markets have bad years more often than a bell curve says, so &quot;highly unlikely&quot; does not mean &quot;cannot happen&quot;.</p>
-        <p className="text-xs text-gray-500">Each shock is a one-year move measured against that factor&apos;s volatility (one standard deviation of a year&apos;s move). Vacancy, rent growth and cap rates come from the asset&apos;s submarket on Market Data when it has at least three years of history; the rest are defaults you can edit.</p>
+        <p className="text-xs text-gray-500">Each shock is a one-year move measured against that factor&apos;s volatility (one standard deviation of a year&apos;s move). Each comes from the best history there is: the asset&apos;s submarket on Market Data, then its metro, then a national public series, then a default, blended by years of data. You can edit any of them.</p>
         <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
-          <thead className="text-gray-500"><tr><th className="text-left font-medium">Factor</th><th className="text-left font-medium">1σ (one year)</th><th className="text-left font-medium">Source</th><th className="text-left font-medium">This stress</th></tr></thead>
+          <thead className="text-gray-500"><tr><th className="text-left font-medium">Factor</th><th className="text-left font-medium">1σ (one year)</th><th className="hidden text-left font-medium sm:table-cell">Source</th><th className="text-left font-medium">This stress</th></tr></thead>
           <tbody>{FACTORS.map((k) => (
             <tr key={k} className="border-t border-gray-100" data-testid="vol-row">
-              <td className="py-1">{FACTOR_LABELS[k]}</td>
+              {/* 1.2.13: on a phone the source sits under the factor's name, in full, instead of in a column cut off at the edge. */}
+              <td className="py-1">{FACTOR_LABELS[k]}<div className="max-w-[11rem] whitespace-normal text-gray-500 sm:hidden" data-testid="vol-source-phone">{volEdits[k] != null ? "edited" : volInfo.source[k]}</div></td>
               <td className="py-1"><input aria-label={`${FACTOR_LABELS[k]} volatility`} type="number" step="any" value={Math.round(vol[k] * 100) / 100} onChange={(e) => { const v = Number(e.target.value); if (v > 0) setVolEdits({ ...volEdits, [k]: v }); setSim(null); }} className="w-20 rounded border border-gray-200 px-1.5 py-0.5" /> <span className="text-gray-500">{k === "rateDelta" ? "bp" : "%"}</span></td>
-              <td className="py-1 text-gray-500">{volEdits[k] != null ? "edited" : volInfo.source[k]}</td>
+              <td className="hidden py-1 text-gray-500 sm:table-cell">{volEdits[k] != null ? "edited" : volInfo.source[k]}</td>
               <td className="py-1">{sig[k] ? `${sig[k] >= 0 ? "+" : ""}${sig[k].toFixed(1)}σ` : "—"}</td>
             </tr>
           ))}</tbody>

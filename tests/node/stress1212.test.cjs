@@ -76,15 +76,16 @@ check(mild.probWorse > sim.probWorse && S.bandOfProb(mild.probWorse).label === "
   const flatV = f.deals.map((d) => S.volatility(f.market, d.inputs.submarketId));
   check(f.deals.length === 9 && flatV.every((v) => S.FACTORS.every((k) => v.vol[k] >= S.DEFAULT_VOL[k] * S.MIN_MEASURED_SHARE)),
     "no sample asset has a standard deviation near zero: each is measured, or the default");
-  check(flatV.every((v) => v.vol.vacancyDelta === S.DEFAULT_VOL.vacancyDelta && v.vol.rentEscDelta === S.DEFAULT_VOL.rentEscDelta && v.source.vacancyDelta === S.TOO_FLAT && v.source.rentEscDelta === S.TOO_FLAT),
-    "the sample submarkets' vacancy and rent history is too flat: the defaults are used, and the source says why");
-  const v0 = flatV[0], o = S.factorOdds({ ...zero, vacancyDelta: 3, rentEscDelta: 2 }, v0.vol);
-  check(near(o.vacancyDelta.sigma, 2, 1e-9) && o.vacancyDelta.band.label === "Unlikely" && near(o.rentEscDelta.sigma, 1, 1e-9) && o.rentEscDelta.band.label === "Plausible",
-    "on the first sample asset +3 points of vacancy is 2.0 standard deviations and a 2 point rent cut is 1.0, as in the mockup");
+  // 1.2.13: rent growth has a national public series below the firm's own history, so only vacancy is certain to fall to the default.
+  check(flatV.every((v) => v.vol.vacancyDelta === S.DEFAULT_VOL.vacancyDelta && v.source.vacancyDelta === S.TOO_FLAT && (v.source.rentEscDelta === S.TOO_FLAT ? v.vol.rentEscDelta === S.DEFAULT_VOL.rentEscDelta : /Bureau of Labor Statistics/.test(v.source.rentEscDelta))),
+    "the sample submarkets' vacancy and rent history is too flat: it is set aside, and the source says why");
+  const v0 = flatV[0], o = S.factorOdds({ ...zero, vacancyDelta: 3 }, v0.vol);
+  check(near(o.vacancyDelta.sigma, 2, 1e-9) && o.vacancyDelta.band.label === "Unlikely",
+    "on the first sample asset +3 points of vacancy is 2.0 standard deviations, as in the mockup");
   const sm = { id: "sm-x", name: "X", metro: "X", propertyType: "Industrial" };
   const mk = (vac) => ({ submarkets: [sm], stats: vac.map((x, i) => ({ id: `q${i}`, submarketId: sm.id, quarter: `${2023 + Math.floor(i / 4)}-Q${(i % 4) + 1}`, vacancyPct: x })), mapping: null });
   const moving = S.volatility(mk([5, 5.4, 6.1, 5.2, 4.1, 6.9, 7.5, 5.0, 4.4, 6.2]), sm.id), still = S.volatility(mk([5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9]), sm.id);
-  check(/Market Data vacancy \(6 yearly changes\)/.test(moving.source.vacancyDelta) && moving.vol.vacancyDelta > 0.15 && still.vol.vacancyDelta === 1.5 && still.source.vacancyDelta === S.TOO_FLAT,
+  check(moving.source.vacancyDelta === "Your submarket, 2.5 years (25%) + default (75%)" && moving.vol.vacancyDelta !== 1.5 && moving.vol.vacancyDelta > 0.15 && still.vol.vacancyDelta === 1.5 && still.source.vacancyDelta === S.TOO_FLAT,
     "a history that moves is still measured from; one that climbs in a straight line is not");
 }
 
@@ -128,7 +129,7 @@ check(/useEffect\(\(\) => \{\s*if \(isBaseCase \|\| sim\?\.key === simKey\) retu
 check(/does not mean &quot;cannot happen&quot;/.test(ui) && /direction that hurts/.test(ui) && /= \{sigma\.toFixed\(1\)\}σ/.test(ui) && /All shocks together: \$\{combined\.toFixed\(1\)\}σ from the base case/.test(ui), "the caution is on the screen, and what the tab showed before is still there");
 check(/data-testid="stress-reset"[^>]*>Reset<\/button>/.test(ui.replace(/\s+/g, " ")) && /onClick=\{resetCurrentFactors\} disabled=\{isBaseCase\} data-testid="stress-reset"/.test(ui) && (ui.match(/onClick=\{resetCurrentFactors\}/g) ?? []).length === 1, "one Reset button, at the top of the factors, resting when nothing is moved (user, 12/1)");
 const ver = j(R + "/lib/version.js");
-check(ver.APP_VERSION === "1.2.12" && JSON.parse(read("package.json")).version === "1.2.12", "the version is 1.2.12");
+{ const [maj, min, pat] = ver.APP_VERSION.split(".").map(Number); check(maj === 1 && min === 2 && pat >= 12 && JSON.parse(read("package.json")).version === ver.APP_VERSION, `the version is 1.2.12 or a later patch (${ver.APP_VERSION})`); }
 void SP;
 
 console.log(`stress1212: ${pass} passed, ${fail} failed`);

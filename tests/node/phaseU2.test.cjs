@@ -11,7 +11,11 @@ const close = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 
 // ── Volatility ──
 const none = Z.volatility(null, null);
-ok(JSON.stringify(none.vol) === JSON.stringify(Z.DEFAULT_VOL) && /SOFR history not loaded/.test(none.source.rateDelta), "no market history: editable defaults (SOFR noted)");
+// 1.2.13: the ladder. With no Market Data a factor takes its national public series where one exists, else the default.
+const PH = j(R + "/lib/publicHistory.js");
+const nat = (k) => PH.nationalFigure(null, k);
+ok(none.vol.vacancyDelta === Z.DEFAULT_VOL.vacancyDelta && none.vol.exitCapDelta === Z.DEFAULT_VOL.exitCapDelta && none.source.vacancyDelta === "default" && none.vol.rateDelta === nat("rateDelta").sd && /New York Fed/.test(none.source.rateDelta),
+  "no market history: vacancy and cap rates keep editable defaults; rates are measured from the New York Fed's history");
 let mk = M.EMPTY_MARKET;
 const sm = M.makeSubmarket({ name: "Example Submarket" });
 const vac = [4, 4.2, 4.5, 4.4, 5.0, 5.6, 5.9, 6.2, 5.8, 6.4];
@@ -22,9 +26,11 @@ mk = { ...mk, submarkets: [sm], stats: qs.map((q, i) => M.makeStat({ submarketId
 const v = Z.volatility(mk, sm.id);
 const yoy = (a) => a.slice(4).map((x, i) => x - a[i]);
 const sd = (xs) => { const m = xs.reduce((s, x) => s + x, 0) / xs.length; return Math.sqrt(xs.reduce((s, x) => s + (x - m) ** 2, 0) / (xs.length - 1)); };
-ok(close(v.vol.vacancyDelta, sd(yoy(vac))) && /Market Data vacancy \(6 yearly changes\)/.test(v.source.vacancyDelta), "vacancy volatility from the submarket's yearly changes");
-ok(close(v.vol.exitCapDelta, sd(yoy(cap))) && close(v.vol.rentEscDelta, sd(rent.slice(4).map((x, i) => (x / rent[i] - 1) * 100))), "cap rate and rent-growth volatility from Market Data");
-ok(v.vol.rateDelta === Z.DEFAULT_VOL.rateDelta, "rates keep the default");
+// Ten quarters are 2.5 years of history: a quarter of the weight, the rest going down the ladder.
+const blend = (own, rest) => 0.25 * own + 0.75 * rest;
+ok(close(v.vol.vacancyDelta, blend(sd(yoy(vac)), Z.DEFAULT_VOL.vacancyDelta)) && v.source.vacancyDelta === "Your submarket, 2.5 years (25%) + default (75%)", "vacancy volatility from the submarket's yearly changes, blended with the default by years of history");
+ok(close(v.vol.exitCapDelta, blend(sd(yoy(cap)), Z.DEFAULT_VOL.exitCapDelta)) && close(v.vol.rentEscDelta, blend(sd(rent.slice(4).map((x, i) => (x / rent[i] - 1) * 100)), nat("rentEscDelta")?.sd ?? Z.DEFAULT_VOL.rentEscDelta)), "cap rate and rent-growth volatility from Market Data, blended the same way");
+ok(v.vol.rateDelta === nat("rateDelta").sd && v.vol.rateDelta > 100 && v.vol.rateDelta < 200, "rates are measured from the public history, whatever the submarket");
 const short = Z.volatility({ ...mk, stats: mk.stats.slice(0, 6) }, sm.id);
 ok(short.vol.vacancyDelta === Z.DEFAULT_VOL.vacancyDelta, "fewer than three yearly changes: the default");
 

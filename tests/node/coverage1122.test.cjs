@@ -169,6 +169,9 @@ const DATA = [
   ["firmecon", "fee terms", Number(terms.mgmtFeePct) > 0],
   ["gppartners", "GP partner agreements", manifest.gpAgreements.length > 0],
   ["market", "submarket statistics", n(f.market?.stats) > 0],
+  // 1.2.13: History for stress testing on Market Data. The public history ships with the app (real public figures, not sample data);
+  // the firm's side of the card is the sample submarkets' quarters above.
+  ["market", "public history for stress testing, with a measured interest rate figure (1.2.13)", (() => { const PH = j(R + "/lib/publicHistory.js"); return PH.publicSeries(f.market).length >= 2 && PH.nationalFigure(f.market, "rateDelta")?.sd > 0 && PH.historySummary(f.market).own.length > 0; })()],
   ["documents", "library documents", manifest.deals.length > 0],
   ["reports", "issued reports", n(terms.reports?.issued) > 0],
   ["reports", "saved custom reports (1.2.9)", n(terms.reports?.custom) >= 2],
