@@ -36,10 +36,10 @@ ok(r.debt.loan > 0 && r.debt.ltv > 0 && r.kind === "internal" && r.internal, "de
 const ri = A.buildAssetReport(deals, terms, marks, { assetId: "sample-deal-2", qEnd, todayISO: "2026-11-24", kind: "internal" });
 ok(ri.internal && Array.isArray(ri.internal.budget) && ri.internal.budget.some((x) => /Net operating income|rent/i.test(x.line)), `internal: budget variances (${ri.internal.budget.length})`);
 ok(A.buildAssetReport(deals, terms, marks, { assetId: "nope", qEnd }) === null, "an unknown asset: no report");
-const L = A.draftAssetLetter(r);
-ok(/Route 9 Small Bay/.test(L) && /valued at \$14\.0 million \(appraisal/.test(L) && /year to date, -10\.0% against plan/.test(L), "the draft letter uses the asset's figures");
+ok(A.draftAssetLetter === undefined, "1.2.10: no letter is drafted for an asset's report (every report is internal)");
 const xs = A.assetReportXlsx(ri, { letter: "Hello", notes: "Note" });
-ok(xs[0][0].includes("Route 9 Small Bay") && xs.some((x) => x[0] === "Equity IRR (%)") && xs.some((x) => x[0] === "Budget variances") && xs.some((x) => x[0] === "Internal notes"), "Excel rows");
+ok(!xs.some((x) => x[0] === "Letter" || x[0] === "Hello"), "Excel: no letter");
+ok(xs[0][0].includes("Route 9 Small Bay") && xs.some((x) => x[0] === "Equity IRR (%)") && xs.some((x) => x[0] === "Budget variances") && xs.some((x) => x[0] === "Notes"), "Excel rows");
 // Issued separately from the fund report, versioned per asset
 let st = Q.issueReport({}, r, { by: "a@example.com" });
 st = Q.issueReport(st, r, { by: "a@example.com" });

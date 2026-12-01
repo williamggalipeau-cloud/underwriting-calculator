@@ -1,11 +1,11 @@
 "use client";
 
 // Reports → Quarterly report → Report on: one asset (user, 11/24). The asset's
-// quarterly performance report for investors: shareable or internal, an
-// editable letter, PDF and Excel, issued versions frozen (kept with the fund's
+// Performance Report, for the firm's own use like every report (1.2.10: no
+// letter). PDF and Excel, issued versions frozen (kept with the fund's
 // reports, tagged with the asset).
 import { useState } from "react";
-import { assetReportXlsx, draftAssetLetter } from "@/lib/assetReport";
+import { assetReportXlsx } from "@/lib/assetReport";
 import { issueReport } from "@/lib/quarterlyReport";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
@@ -37,10 +37,9 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
   const k = r.kind;
   const dk = `${r.quarter}:${r.assetId}`;
   const draft = store.drafts?.[dk] ?? {};
-  const letter = draft.letter ?? draftAssetLetter(r);
   const notes = draft.notes ?? "";
   const omit = draft.omit ?? [];
-  const saveDraft = (patch) => canEdit && onFundTermsChange(fundName, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [dk]: { letter, notes, omit, ...patch } } } });
+  const saveDraft = (patch) => canEdit && onFundTermsChange(fundName, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [dk]: { ...draft, notes, omit, ...patch } } } });
   // Every issued report, for viewers too (1.1.8: Internal only; earlier shareable copies are kept, marked retired).
   const issued = (store.issued ?? []).filter((x) => x.quarter === r.quarter && x.assetId === r.assetId);
   const base = `${safeFileName(r.asset.name)}-${r.quarter}-${k}-asset-report`;
@@ -57,8 +56,8 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
   };
   const issue = () => {
     if (!canEdit) return;
-    if (!window.confirm(`Issue the ${r.quarterLabel} Performance Report for ${r.asset.name}? Its figures are frozen as they are now (with you and today's date). Nothing is sent: download it and upload it to the investor portal.`)) return;
-    onFundTermsChange(fundName, { reports: issueReport(store, r, { letter, notes, by: email ?? "" }) });
+    if (!window.confirm(`Issue the ${r.quarterLabel} Performance Report for ${r.asset.name}? Its figures are frozen as they are now (with you and today's date). Nothing is sent.`)) return;
+    onFundTermsChange(fundName, { reports: issueReport(store, r, { notes, by: email ?? "" }) });
     setMsg({ ok: true, text: `Issued the ${r.quarterLabel} Performance Report for ${r.asset.name}.` });
   };
   const v = r.value, o = r.operations;
@@ -70,13 +69,12 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
           <p className="text-xs text-gray-500">{[r.asset.address, r.asset.city].filter(Boolean).join(", ")} · {Math.round(r.asset.sf).toLocaleString("en-US")} SF · acquired {usDate(r.asset.acq)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(r, { letter, notes }, `${base}-draft.pdf`)}>{busy ? "Making PDF…" : "PDF (draft)"}</button>
-          <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(assetReportXlsx(r, { letter, notes }), { sheetName: "Asset report", title: `Baywise · ${r.asset.name} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Export Excel</button>
+          <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(r, { notes }, `${base}-draft.pdf`)}>{busy ? "Making PDF…" : "PDF (draft)"}</button>
+          <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(assetReportXlsx(r, { notes }), { sheetName: "Asset report", title: `Baywise · ${r.asset.name} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Export Excel</button>
           {canEdit && <button type="button" onClick={issue} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Issue report</button>}
         </div>
       </div>
       {msg && <p className={`rounded-lg border px-3 py-2 text-xs ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800"}`} data-testid="report-msg">{msg.text}</p>}
-      {k === "internal" && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Internal version: adds underwritten vs. actual, budget variances and internal notes. Not for distribution.</p>}
 
       <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6" data-testid="asset-report-stats">
         <Stat label="Value" value={fmtM(v.end)} sub={`${v.basis}${v.impliedCap != null ? ` · ${pct(v.impliedCap)} cap` : ""}`} />
@@ -90,15 +88,10 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="text-xs">
-          <div className="flex items-center justify-between font-semibold text-gray-700">
-            <span>Letter</span>
-            {canEdit && <button type="button" onClick={() => window.confirm("Replace the letter with a fresh draft from the figures?") && saveDraft({ letter: draftAssetLetter(r) })} className="font-normal text-blue-700 hover:underline">Redraft from the figures</button>}
-          </div>
-          <textarea aria-label="Letter" disabled={!canEdit} value={letter} onChange={(e) => saveDraft({ letter: e.target.value })} rows={14} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-xs leading-relaxed" />
           {k === "internal" && (
-            <label className="mt-2 block">
-              <span className="font-semibold text-gray-700">Internal notes (internal version only)</span>
-              <textarea aria-label="Internal notes" disabled={!canEdit} value={notes} onChange={(e) => saveDraft({ notes: e.target.value })} rows={4} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-xs" />
+            <label className="block">
+              <span className="font-semibold text-gray-700">Notes</span>
+              <textarea aria-label="Notes" disabled={!canEdit} value={notes} onChange={(e) => saveDraft({ notes: e.target.value })} rows={4} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-xs" />
             </label>
           )}
         </div>
@@ -133,7 +126,7 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
           <ul className="space-y-1.5">{issued.map((x) => (
             <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="issued-report">
               <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Performance Report"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · value {fmtM(x.report.value.end)}</span></span>
-              <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { letter: x.letter, notes: x.notes, issued: x }, `${safeFileName(x.assetName || r.asset.name)}-${x.quarter}-${x.kind}-asset-report-v${x.v}.pdf`)}>Export PDF</button>
+              <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { notes: x.notes, issued: x }, `${safeFileName(x.assetName || r.asset.name)}-${x.quarter}-${x.kind}-asset-report-v${x.v}.pdf`)}>Export PDF</button>
             </li>
           ))}</ul>
         )}

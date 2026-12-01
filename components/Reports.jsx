@@ -1,8 +1,8 @@
 "use client";
 
 // Phase L: Reports tab (Library). The Performance Report (the quarterly
-// report until 1.2.9), for use inside the firm since 1.1.8, with an editable
-// letter; issued versions keep their figures frozen. PDF and Excel.
+// report until 1.2.9), for use inside the firm since 1.1.8 (1.2.10: no letter,
+// every report is internal); issued versions keep their figures frozen. PDF and Excel.
 // 1.2.9 (user, 12/1): one screen with no inner tabs. Choose the report
 // (Performance Report, Risk Report, Custom Report), the portfolio or one
 // asset, and the quarter; what is saved and issued is listed underneath.
@@ -14,7 +14,7 @@ import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms"
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
 import { lastCompletedQuarterEnd, quarterLabel } from "@/lib/valuations";
 import { writeXlsx } from "@/lib/xlsx";
-import { buildQuarterlyReport, draftLetter, issueReport, quarterSummary, reportXlsx, summaryChange, summaryValue } from "@/lib/quarterlyReport";
+import { buildQuarterlyReport, issueReport, quarterSummary, reportXlsx, summaryChange, summaryValue } from "@/lib/quarterlyReport";
 import { riskReport } from "@/lib/riskReport";
 import { benchmarksOf, fundBenchmarkBase, reportBenchmarks } from "@/lib/benchmarks";
 import { buildAssetReport } from "@/lib/assetReport";
@@ -168,10 +168,9 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   const store = terms.reports ?? {};
   const dk = report.quarter;
   const draft = store.drafts?.[dk] ?? {};
-  const letter = draft.letter ?? draftLetter(report);
   const notes = draft.notes ?? "";
   const omit = draft.omit ?? [];
-  const saveDraft = (patch) => canEdit && onFundTermsChange(fundName, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [dk]: { letter, notes, omit, ...patch } } } });
+  const saveDraft = (patch) => canEdit && onFundTermsChange(fundName, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [dk]: { ...draft, notes, omit, ...patch } } } });
   const r = full;
   // Every issued report, for viewers too; shareable copies issued before 1.1.8 stay as history, marked retired.
   const issued = (store.issued ?? []).filter((x) => x.quarter === dk && !x.assetId);
@@ -193,8 +192,8 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   }
   const issue = () => {
     if (!canEdit) return;
-    if (!window.confirm(`Issue the ${report.quarterLabel} Performance Report? Its figures are frozen as they are now (with you and today's date); later changes don't alter it. Nothing is sent: download it and upload it to the investor portal.`)) return;
-    onFundTermsChange(fundName, { reports: issueReport(store, r, { letter, notes, by: email ?? "", summary }) });
+    if (!window.confirm(`Issue the ${report.quarterLabel} Performance Report? Its figures are frozen as they are now (with you and today's date); later changes don't alter it. Nothing is sent.`)) return;
+    onFundTermsChange(fundName, { reports: issueReport(store, r, { notes, by: email ?? "", summary }) });
     setMsg({ ok: true, text: `Issued the ${report.quarterLabel} Performance Report.` });
   };
 
@@ -232,8 +231,8 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           <select aria-label="Quarter" value={qEnd} onChange={(e) => setQPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
             {qs.map((q) => <option key={q} value={q}>{quarterLabel(q)}</option>)}
           </select>
-          {view === "performance" && !assetId && <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(r, { letter, notes, summary }, `${base}-draft.pdf`)}>{busy ? "Making PDF…" : "PDF (draft)"}</button>}
-          {view === "performance" && !assetId && <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(reportXlsx(r, { letter, notes, summary }), { sheetName: "Performance Report", title: `Baywise · ${fundName} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Export Excel</button>}
+          {view === "performance" && !assetId && <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(r, { notes, summary }, `${base}-draft.pdf`)}>{busy ? "Making PDF…" : "PDF (draft)"}</button>}
+          {view === "performance" && !assetId && <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(reportXlsx(r, { notes, summary }), { sheetName: "Performance Report", title: `Baywise · ${fundName} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Export Excel</button>}
           {canEdit && view === "performance" && !assetId && <button type="button" onClick={issue} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Issue report</button>}
         </div>
       </div>
@@ -263,7 +262,6 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
       ) : (
       <>
       {msg && <p className={`rounded-lg border px-3 py-2 text-xs ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800"}`} data-testid="report-msg">{msg.text}</p>}
-      {k === "internal" && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="internal-banner">For use inside the firm: with underwritten vs. actual, budget variances and internal notes. Not for distribution.</p>}
 
       {/* Summary on top (user, 11/24): watch list, change vs. last quarter, issued reports. */}
       <div className="grid gap-2 sm:grid-cols-3" data-testid="report-summary">
@@ -311,14 +309,8 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
 
       <BenchmarkSection bm={bench} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="text-xs">
-          <div className="flex items-center justify-between font-semibold text-gray-700">
-            <span>Letter</span>
-            {canEdit && <button type="button" onClick={() => window.confirm("Replace the letter with a fresh draft from the figures?") && saveDraft({ letter: draftLetter(r) })} className="font-normal text-blue-700 hover:underline">Redraft from the figures</button>}
-          </div>
-          <textarea aria-label="Letter" disabled={!canEdit} value={letter} onChange={(e) => saveDraft({ letter: e.target.value })} rows={14} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-xs leading-relaxed" />
-        </div>
+      {/* 1.2.10 (user, 12/1): no letter. Every report is internal, so the portfolio table and the notes take the full width. */}
+      <div>
         <div className="space-y-3">
           <div className="overflow-x-auto rounded-xl border border-gray-200" data-testid="report-portfolio">
             <table className="w-full text-xs tabular-nums">
@@ -332,8 +324,8 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           </div>
           {k === "internal" && (
             <label className="block text-xs">
-              <span className="font-semibold text-gray-700">Internal notes (internal version only)</span>
-              <textarea aria-label="Internal notes" disabled={!canEdit} value={notes} onChange={(e) => saveDraft({ notes: e.target.value })} rows={4} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-xs" />
+              <span className="font-semibold text-gray-700">Notes</span>
+              <textarea aria-label="Notes" disabled={!canEdit} value={notes} onChange={(e) => saveDraft({ notes: e.target.value })} rows={4} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-xs" />
             </label>
           )}
           {k === "internal" && r.internal && (
@@ -366,7 +358,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
             {issued.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="issued-report">
                 <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Performance Report"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · NAV {fmtM(x.report.nav.end)}</span></span>
-                <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { letter: x.letter, notes: x.notes, issued: x, summary: x.summary ?? null }, `${safeFileName(fundName)}-${x.quarter}-${x.kind}-report-v${x.v}.pdf`)}>Export PDF</button>
+                <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { notes: x.notes, issued: x, summary: x.summary ?? null }, `${safeFileName(fundName)}-${x.quarter}-${x.kind}-report-v${x.v}.pdf`)}>Export PDF</button>
               </li>
             ))}
           </ul>

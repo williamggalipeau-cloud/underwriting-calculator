@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.10 mockup: Chat</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .ask { display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line-strong); border-radius:999px; padding:8px 12px; color:var(--t3); }
+  .ask b { margin-left:auto; background:var(--primary); color:#fff; border-radius:999px; padding:2px 10px; font-weight:600; }
+  .me { background:var(--primary); color:#fff; border-radius:14px 14px 4px 14px; padding:8px 12px; margin:8px 0 8px 40px; }
+  .ai { background:#fff; border:1px solid var(--line); border-radius:14px 14px 14px 4px; padding:10px 12px; margin:8px 24px 4px 0; }
+  .src { font-size:12px; color:var(--t3); margin:0 24px 8px 2px; }
+  .src a { color:var(--primary); font-weight:600; text-decoration:none; }
+  .chip { display:block; border:1px solid var(--line-strong); border-radius:10px; padding:8px 10px; margin-top:6px; background:#fff; }
+  .mini { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
+  .mini td, .mini th { padding:3px 4px; border-top:1px solid var(--line); text-align:left; }
+  .mini th { color:var(--t3); font-weight:500; border-top:0; }
+  .q8 { border-left:3px solid var(--line-strong); padding:4px 8px; margin:6px 0; color:var(--t2); font-style:italic; }
+  .bar { height:8px; background:var(--subtle); border-radius:999px; overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:8px; background:var(--primary); }
+  .fld { background:#fff; border:1px solid var(--line-strong); border-radius:6px; padding:7px 10px; display:flex; justify-content:space-between; margin-top:6px; }
+  .tagk { display:inline-block; font-size:11px; border-radius:999px; padding:0 7px; background:var(--subtle); color:var(--t2); margin-right:4px; }
+</style></head><body><main class="doc">
+<h1 class="doc">Baywise 1.2.10 · Chat · mockup for your mark-up</h1>
+<p class="docsub">Layout only: the names, figures and quotes are examples. Nothing is built until you have marked this up.</p>
+<section class="screen" id="A"><span class="tag">A · Ask</span><h2>The box, with questions to try</h2><p class="why">Where the box is today, on every tab.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="body"><div class="ask">What can I help you with today?<b>Ask</b></div><p class="muted" style="margin:10px 0 2px">Try one of these</p><span class="chip">Which leases expire in the next 12 months?</span><span class="chip">Which assets are behind their underwriting, and why?</span><span class="chip">What rent is past due, and who owes it?</span><span class="chip">What does the Harbor Light loan say about recourse?</span><span class="chip">Draft the letter for the Q3 Performance Report</span><p class="muted">The box is where it is today, at the top of every tab. Tapping it opens Chat over the screen you are on. It answers about the portfolio chosen at the top.</p></div></div></section>
+<section class="screen" id="B"><span class="tag">B · An answer</span><h2>Figures from the app, with the screen named</h2><p class="why">General knowledge is labelled as such.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="body"><div class="me">Which leases expire in the next 12 months?</div><div class="ai"><b>7 leases</b> in Model Fund I expire by 11/30/2027, 15,750 SF in all.<table class="mini"><tr><th>Asset</th><th>Unit</th><th>Tenant</th><th>Ends</th></tr><tr><td>Harbor Light</td><td>001</td><td>Northstar Woodworks</td><td>10/30/2026</td></tr><tr><td>Harbor Light</td><td>002</td><td>Summit Equipment</td><td>12/30/2026</td></tr><tr><td colspan="4" style="color:var(--t3)">5 more…</td></tr></table></div><div class="src">From <a>Leases</a> and <a>Lease Expirations</a> · Model Fund I · today's rent roll</div><div class="me">Is that a lot?</div><div class="ai">It is 6.8% of the fund's leased square feet, against 9.1% a year ago.<br><span class="tagk">General knowledge</span> Small-bay industrial leases are usually 3 to 5 years, so 20% to 33% rolling in a year is common. That part is not from your data.</div><div class="src">From <a>Risk Report</a> · leasing · Model Fund I</div><div class="ask">What can I help you with today?<b>Ask</b></div></div></div></section>
+<section class="screen" id="C"><span class="tag">C · From a document</span><h2>A quote, with the document and page</h2><p class="why">It says so when Baywise does not hold the answer.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="body"><div class="me">What does the Harbor Light loan say about recourse?</div><div class="ai">The loan is <b>non-recourse</b>, with the standard bad boy carve-outs. The guarantee is given by the GP and the GP Principal.<div class="q8">"Borrower's obligations shall be without recourse to Borrower or any Guarantor, except as set forth in Section 9.2…"</div>The Debt tab holds the same terms.</div><div class="src">From the document <a>Loan Agreement, Harbor Light Industrial</a>, page 41 · and <a>Debt</a></div><div class="me">Can the lender call the loan if we sell Ridgeway?</div><div class="ai">The Harbor Light loan agreement does not mention Ridgeway, and the app shows the two loans are not crossed. I can't tell you more than that from what is in Baywise. Your counsel should confirm.</div><div class="src">From <a>Portfolio Debt</a> · crossed loans</div><div class="ask">What can I help you with today?<b>Ask</b></div></div></div></section>
+<section class="screen" id="D"><span class="tag">D · A draft</span><h2>Wording for a letter or a memo</h2><p class="why">Chat never changes anything by itself.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="body"><div class="me">Draft the letter for the Q3 Performance Report</div><div class="ai"><b>Draft</b>, from the report's own figures:<br><br>Dear Investors,<br>At quarter end the fund owned 9 assets totalling 301,000 square feet, 89.9% occupied. Three purchases closed in the quarter…<br><span style="color:var(--t3)">(4 more paragraphs)</span><div style="margin-top:8px"><span class="btn" style="height:32px">Copy</span> <span class="btn p" style="height:32px">Put it in the letter</span></div></div><div class="src">Figures from <a>Reports</a> · Performance Report · Q3 2026 · Model Fund I</div><p class="muted">Chat changes nothing by itself. "Put it in the letter" is your tap, and the letter stays yours to edit. The same for the written parts of an IC memo.</p><div class="ask">What can I help you with today?<b>Ask</b></div></div></div></section>
+<section class="screen" id="E"><span class="tag">E · What it will not do</span><h2>No guessing, no off-subject, no changes</h2><p class="why">And what you see at the monthly limit.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="body"><div class="me">What will SOFR be next June?</div><div class="ai">I can't forecast rates. The forward curve loaded in Baywise shows 3.62% for June 2027; that is the market's pricing on the day it was loaded, not a prediction.</div><div class="src">From <a>Market Data</a> · forward curve · loaded 11/28/2026</div><div class="me">Write me a poem about my dog</div><div class="ai">I'm here for questions about your portfolios in Baywise. I can't help with that one.</div><div class="me">Change the exit cap on Route 9 to 6%</div><div class="ai">I can't change anything in Baywise. You can change it on <a style="color:var(--primary);font-weight:600">Underwriter</a>; I can tell you what the return would be at 6% if that helps.</div><div class="card" style="padding:10px 12px;margin-top:10px"><b>This month's limit has been reached.</b><br><span class="muted">Chat is back on January 1. Everything else in Baywise works as usual.</span></div></div></div></section>
+<section class="screen" id="F"><span class="tag">F · Past chats</span><h2>Yours only</h2><p class="why">Kept until you delete them.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="body"><div class="crumb">Chat</div><h3 class="title">Past chats</h3><p class="lede">Only you can see yours.</p><div class="card" style="padding:0"><div class="ms"><span><b>Leases expiring in 12 months</b><br><span class="ex">Model Fund I · today · 4 messages</span></span><span>›</span></div><div class="ms"><span><b>Harbor Light loan: recourse</b><br><span class="ex">Model Fund I · yesterday · 4 messages</span></span><span>›</span></div><div class="ms"><span><b>Q3 letter draft</b><br><span class="ex">Model Fund I · 11/28 · 2 messages</span></span><span>›</span></div><div class="ms"><span><b>Past due rent by tenant</b><br><span class="ex">All portfolios · 11/27 · 6 messages</span></span><span>›</span></div></div><p class="muted">Kept until you delete them. A chat can be continued, or deleted with a swipe.</p></div></div></section>
+<section class="screen" id="G"><span class="tag">G · Setup</span><h2>Who may use Chat, and the cost so far</h2><p class="why">For administrators.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="body"><div class="crumb">Setup · Administrators only</div><h3 class="title">Chat</h3><p class="lede">Who may use it, and what it has cost.</p><div class="card" style="padding:10px 12px"><b>This month</b><div class="bar"><i style="width:34%"></i></div><p class="muted" style="margin:6px 0 0">About $6.80 of the $20 limit · 212 questions. The limit itself is set in your Anthropic account.</p></div><div class="card" style="padding:10px 12px"><b>Who may use Chat</b><div class="fld"><span>you@yourfirm.com</span><span class="pill sell">On</span></div><div class="fld"><span>Add a person…</span><span>＋</span></div><p class="muted" style="margin:6px 0 0">Everyone else sees no chat box.</p></div><div class="card" style="padding:10px 12px"><b>Model</b><div class="fld"><span>Claude Sonnet</span><span>▾</span></div><p class="muted" style="margin:6px 0 0">Can be changed here without a new release.</p></div><div class="card" style="padding:10px 12px"><b>What Chat may use</b><p class="muted" style="margin:4px 0 0">Your firm's data in Baywise and its uploaded documents, limited to what the person asking can see. No web search. No outside connectors.</p></div></div></div></section>
+<section class="screen" id="Q"><span class="tag">Q · Questions for you</span><h2>Eight choices</h2><p class="why">"Yes to all" works, or name the ones to change.</p><ol class="q">
+<li><b>Chat opens over the screen you are on</b> when you tap the box, rather than being its own tab. <span class="rec">Recommended.</span></li>
+<li><b>Suggested questions</b> under the box (picture A), written for the sample portfolios so a demo needs no typing. <span class="rec">Recommended.</span></li>
+<li><b>Every answer names its screen</b>, as a link you can tap (picture B). <span class="rec">Recommended.</span></li>
+<li><b>From a document:</b> the document's name and page, with a short quote (picture C). <span class="rec">Recommended.</span></li>
+<li><b>Drafts:</b> Copy, and "Put it in the letter" (or the memo) as your own tap (picture D). Or Copy only?</li>
+<li><b>Past chats</b> kept until you delete them, private to each person (picture F). <span class="rec">Recommended.</span></li>
+<li><b>The month's cost shown to administrators</b> on the Setup page (picture G). <span class="rec">Recommended.</span></li>
+<li><b>Where the key lives:</b> in your Vercel project, never in the app or the repository. You create the key at Anthropic with the $20 limit and paste it into Vercel; I give the steps. <span class="rec">Recommended.</span></li>
+</ol></section>
+</main></body></html>

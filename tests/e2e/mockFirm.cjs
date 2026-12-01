@@ -22,7 +22,14 @@ const R = path.resolve(__dirname, "..", "..");
 const j = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } });
 const Q = j(R + "/lib/records.js");
 
-function mockFirm(ws, { onSave = null, email = "t@example.com" } = {}) {
+// 1.2.10, Chat: the firm's Chat tables and the Chat function are stood in for too.
+//   chat.gate    what chat_gate answers (an object, or a function returning one). By default the person may use Chat.
+//   chat.reply   (body, n) => what the Chat function answers to its n-th request: { message, usage } or { status, body }.
+//                With no reply the function is "not added yet" (404).
+//   DB.chat      { posts: every request body sent to the function, threads, people, settings, usage }
+function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {} } = {}) {
+  const chatDb = { posts: [], threads: [], people: chat.people ?? [{ email, added_by: email, added_at: new Date().toISOString() }], settings: chat.settings ?? null, usage: chat.usage ?? null, seq: 0 };
+  const chatGateNow = () => (typeof chat.gate === "function" ? chat.gate(chatDb) : chat.gate ?? { allowed: true, reason: null, role: "owner", email, model: "claude-sonnet-5-5", limit: 20, spent: 0, month: `${new Date().toISOString().slice(0, 7)}-01`, questions: 0 });
   const stamp = () => new Date().toISOString();
   const rows = Q.recordsFromData(ws.data).map((r) => ({ ...r, deleted: false, version: 1, updated_at: ws.updated_at ?? stamp(), updated_by_email: ws.updated_by_email ?? email }));
   const firm = { id: ws.id, name: ws.name, version: ws.version ?? 1, storage: "records", archived: false, records_from_version: ws.version ?? 1, updated_at: ws.updated_at ?? stamp() };
@@ -34,6 +41,34 @@ function mockFirm(ws, { onSave = null, email = "t@example.com" } = {}) {
   function handle(req) {
     const u = decodeURIComponent(req.url());
     const single = (req.headers()["accept"] || "").includes("vnd.pgrst.object");
+    // ── Chat ──
+    if (u.includes("/functions/v1/chat")) {
+      if (req.method() === "OPTIONS") return { status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" }, body: "" };
+      const body = JSON.parse(req.postData() || "{}");
+      chatDb.posts.push(body);
+      const r = chat.reply ? chat.reply(body, chatDb.posts.length, chatDb) : null;
+      if (!r) return json({ message: "Function not found" }, 404);
+      return r.status ? json(r.body ?? {}, r.status) : json(r);
+    }
+    if (u.includes("/rpc/chat_gate")) return json(chatGateNow());
+    if (u.includes("/rest/v1/chat_threads")) {
+      const id = u.match(/[?&]id=eq\.([^&]+)/)?.[1];
+      if (req.method() === "GET") return json([...chatDb.threads].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)));
+      if (req.method() === "POST") { const row = { id: `00000000-0000-4000-8000-${String(++chatDb.seq).padStart(12, "0")}`, ...JSON.parse(req.postData()), updated_at: new Date(Date.now() + chatDb.seq).toISOString() }; chatDb.threads.push(row); return json(single ? { id: row.id } : [{ id: row.id }], 201); }
+      if (req.method() === "PATCH") { const row = chatDb.threads.find((t) => t.id === id); if (row) Object.assign(row, JSON.parse(req.postData()), { updated_at: new Date(Date.now() + ++chatDb.seq).toISOString() }); return json([]); }
+      if (req.method() === "DELETE") { chatDb.threads = chatDb.threads.filter((t) => t.id !== id); return json([]); }
+    }
+    if (u.includes("/rest/v1/chat_settings")) {
+      if (req.method() === "GET") return json(chatDb.settings ? [chatDb.settings] : []);
+      chatDb.settings = { ...(chatDb.settings ?? {}), ...JSON.parse(req.postData()), updated_by: email };
+      return json([], 201);
+    }
+    if (u.includes("/rest/v1/chat_access")) {
+      if (req.method() === "GET") return json(chatDb.people);
+      if (req.method() === "POST") { const b = JSON.parse(req.postData()); if (!chatDb.people.some((p) => p.email === b.email)) chatDb.people.push({ email: b.email, added_by: email, added_at: new Date().toISOString() }); return json([], 201); }
+      if (req.method() === "DELETE") { const em = u.match(/[?&]email=eq\.([^&]+)/)?.[1]; chatDb.people = chatDb.people.filter((p) => p.email !== em); return json([]); }
+    }
+    if (u.includes("/rest/v1/chat_usage")) return json(chatDb.usage ? [chatDb.usage] : []);
     if (u.includes("/rpc/save_records")) {
       const p = JSON.parse(req.postData());
       const blind = (p.items ?? []).find((i) => i.expected_version == null && find(i.kind, i.key) && !find(i.kind, i.key).deleted);
@@ -71,7 +106,7 @@ function mockFirm(ws, { onSave = null, email = "t@example.com" } = {}) {
     }
     return null;
   }
-  return { handle, rows, firm, saves, find, sync };
+  return { handle, rows, firm, saves, find, sync, chat: chatDb };
 }
 
 module.exports = { mockFirm };
