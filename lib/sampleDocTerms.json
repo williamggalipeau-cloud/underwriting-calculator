@@ -650,6 +650,20 @@
         "financingContingency": false,
         "notes": "",
         "selected": true,
+        "keyTerms": [
+         {
+          "term": "Right to extend due diligence",
+          "quote": "Buyer may extend the due diligence period once, by 15 days, by delivering an additional deposit of $125,000."
+         },
+         {
+          "term": "Tenant estoppels as a closing condition",
+          "quote": "As a condition to closing, Seller shall deliver estoppel certificates from tenants occupying at least 75% of the leased area."
+         },
+         {
+          "term": "Assignment to an affiliate",
+          "quote": "Buyer may assign its rights under this letter to an affiliate without Seller's consent."
+         }
+        ],
         "docId": null,
         "history": []
        }
@@ -723,6 +737,24 @@
         "financingContingency": true,
         "notes": "",
         "selected": false,
+        "keyTerms": [
+         {
+          "term": "Right to extend due diligence",
+          "quote": "Buyer may extend the due diligence period once, by 15 days, by delivering an additional deposit of $100,000."
+         },
+         {
+          "term": "Tenant estoppels as a closing condition",
+          "quote": "As a condition to closing, Seller shall deliver estoppel certificates from tenants occupying at least 75% of the leased area."
+         },
+         {
+          "term": "Assignment to an affiliate",
+          "quote": "Buyer may assign its rights under this letter to an affiliate without Seller's consent."
+         },
+         {
+          "term": "Financing contingency",
+          "quote": "Buyer's obligations are contingent on Buyer obtaining acquisition financing."
+         }
+        ],
         "docId": null,
         "history": []
        }
@@ -796,6 +828,20 @@
         "financingContingency": false,
         "notes": "",
         "selected": false,
+        "keyTerms": [
+         {
+          "term": "Right to extend due diligence",
+          "quote": "Buyer may extend the due diligence period once, by 15 days, by delivering an additional deposit of $150,000."
+         },
+         {
+          "term": "Tenant estoppels as a closing condition",
+          "quote": "As a condition to closing, Seller shall deliver estoppel certificates from tenants occupying at least 75% of the leased area."
+         },
+         {
+          "term": "Assignment to an affiliate",
+          "quote": "Buyer may assign its rights under this letter to an affiliate without Seller's consent."
+         }
+        ],
         "docId": null,
         "history": []
        }

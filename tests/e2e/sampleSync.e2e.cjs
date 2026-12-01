@@ -10,6 +10,8 @@ const data = FX.workspaceData();
 const CC122 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/closingCalendar.js");
 const today122 = new Date().toISOString().slice(0, 10);
 data.pipeline = { mappings: {}, deals: [{ id: "sample-pl-1", name: "Example Crossroads Logistics", address: "1200 Example Crossroads Blvd", stage: "psa", askingPrice: 9600000, sf: 48000, psaDate: CC122.addDays(today122, -20), depositDue: CC122.addDays(today122, -17), ddStart: CC122.addDays(today122, -20), ddDeadline: CC122.addDays(today122, 10), hardDate: CC122.addDays(today122, 10), loanClosing: CC122.addDays(today122, 40), expectedClose: CC122.addDays(today122, 45), appraisalDue: "2027-01-02" }, { id: "my-own-deal", name: "My Own Deal", stage: "psa", psaDate: CC122.addDays(today122, -5), ddDeadline: CC122.addDays(today122, 20), expectedClose: CC122.addDays(today122, 60) }] };
+// 1.2.6 (version 25): the sample purchase that has a detailed underwriting, as a firm held it before 1.2.6: no loan quotes and no IC memo.
+{ const { loanQuotes, icMemos, ...old126 } = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/samplePipeline.js").samplePipelineDeals(today122).find((r) => r.id === "sample-pl-2"); data.pipeline.deals.push(old126); }
 const now = Math.floor(Date.now() / 1000);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;

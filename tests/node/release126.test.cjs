@@ -155,6 +155,35 @@ const check = (ok, msg) => { if (ok) pass++; else { fail++; console.log("FAIL", 
     const np = D.netProceeds(deal.inputs, sale, lead.price, sale.contract?.closingDate || sale.targetClose || T);
     check(pr.rows[3][1] === M.usd(np.net) && pr.rows[1][1] === M.usd(-np.costs) && pr.rows[2][1] === M.usd(-np.payoff), `${x.asset}: price less costs less the loan payoff is the net proceeds`);
   }
+  // Key terms of an offer letter (user, 11/30): read from the letter with its own words, onto the offer, into the memo.
+  {
+    const fs = require("fs"), DP = j(R + "/lib/dispositionApply.js"), ST = j(R + "/lib/sampleDocTerms.js"), { BLOCKS } = j(R + "/lib/dealDocTypes.js");
+    check(BLOCKS.offer_letter.key === "key_terms", "an offer letter's abstract carries its key terms to call out");
+    for (const [slug, id] of [["route9", "sample-deal-2"], ["harbor-light", "sample-deal-3"], ["mill-creek", "sample-deal-6"]]) {
+      const abs = JSON.parse(fs.readFileSync(`${R}/docs/sample-deal-docs/dispositions/abstracts/${slug}-loi.json`, "utf8"));
+      const html = fs.readFileSync(`${R}/docs/sample-deal-docs/dispositions/html/${slug}-loi.html`, "utf8");
+      const kt = DP.keyTermsOf(abs);
+      const offer = ST.sampleSale(id).offers[0];
+      check(kt.length >= 3 && kt.every((k) => html.includes(k.quote)), `${slug}: the sample offer letter states ${kt.length} key terms, each in the letter's own words`);
+      check(JSON.stringify(offer.keyTerms) === JSON.stringify(kt), `${slug}: the sample offer carries the letter's key terms (read by the app's own apply)`);
+      const dep = Number(String(abs.fields.find((f) => f.key === "deposit").value).replace(/[^0-9]/g, ""));
+      check(kt[0].quote.includes(`$${Math.floor(dep / 2).toLocaleString("en-US")}`) && offer.deposit === dep, `${slug}: the extension deposit in the letter is half the offer's own deposit`);
+      const old = { ...ST.sampleSale(id), offers: ST.sampleSale(id).offers.map(({ keyTerms, ...o }) => o) };
+      const up = SM.withSampleKeyTerms(old, id);
+      check(JSON.stringify(up.offers[0].keyTerms) === JSON.stringify(kt) && SM.withSampleKeyTerms(up, id) === up && SM.withSampleKeyTerms({ ...old, startedFrom: "" }, id).offers[0].keyTerms === undefined, `${slug}: a sample sale made before 1.2.6 gets the key terms once; a sale of the firm's own never`);
+      const deal = fund.deals.find((d) => d.id === id);
+      const bm = MS.buildDispositionMemo({ type: "prelim_disp", deal: { ...deal, inputs: { ...deal.inputs, dispositions: [ST.sampleSale(id)] } }, sale: ST.sampleSale(id), fundDeals: fund.deals, today: T });
+      const tb = bm.sections.find((s) => s.key === "offer").blocks.find((b) => b.kind === "table" && b.head[0] === "Key terms to call out");
+      check(!!tb && tb.rows.length === kt.length && tb.rows.every((r, i) => r[0] === kt[i].term && r[1] === kt[i].quote), `${slug}: the sale memo lists the offer's key terms with the letter's words`);
+    }
+    // Reading a letter into an offer: the row is offered, and applying it stores the list.
+    const abs = JSON.parse(fs.readFileSync(`${R}/docs/sample-deal-docs/dispositions/abstracts/route9-loi.json`, "utf8"));
+    const inputs0 = { dispositions: [{ ...D.makeSale({}), id: "s1", offers: [] }] };
+    const rows = DP.dispositionRows(inputs0, { type: "offer_letter", saleId: "s1" }, abs).rows;
+    const applied = DP.applyDisposition(inputs0, { type: "offer_letter", saleId: "s1" }, abs, rows.map((r) => r.key), { todayISO: T }).inputs;
+    check(rows.some((r) => r.key === "keyTerms" && r.checked) && applied.dispositions[0].offers[0].keyTerms.length === DP.keyTermsOf(abs).length && !DP.dispositionRows(applied, { type: "offer_letter", saleId: "s1" }, abs).rows.find((r) => r.key === "keyTerms").differs, "reading an offer letter offers its key terms; applied, they are on the offer and no longer differ");
+    check(DP.dispositionRows(inputs0, { type: "offer_letter", saleId: "s1" }, { ...abs, key_terms: undefined }).rows.every((r) => r.key !== "keyTerms"), "a letter with no key terms adds no row");
+  }
   const fd = MS.buildDispositionMemo({ type: "final_disp", deal: null, sale: null, today: T });
   check(fd.heading === "Final Disposition IC Memo" && fd.sections.length === M.DISP_SECTIONS.length, "Final Disposition IC Memo builds with nothing entered");
 }

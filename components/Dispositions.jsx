@@ -388,6 +388,16 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                 </tr>
               )); })()}</tbody>
             </table></div>
+            {/* 1.2.6 (user, 11/30): the key terms of each offer letter that should be called out, with the letter's own words. */}
+            {(x.sale.offers ?? []).some((o) => (o.keyTerms ?? []).length) && (
+              <div className="mt-2 rounded-lg border border-gray-200 bg-white p-2" data-testid="offer-key-terms">
+                <p className="text-xs font-semibold text-gray-700">Key terms to call out <span className="font-normal text-gray-500">(from each offer letter)</span></p>
+                {(x.sale.offers ?? []).filter((o) => (o.keyTerms ?? []).length).map((o) => (
+                  <div key={o.id} className="mt-1"><p className="text-xs font-medium">{o.buyer || "Buyer"}</p>
+                    <ul className="list-disc pl-4 text-xs text-gray-700">{o.keyTerms.map((k) => <li key={k.term}><b>{k.term}.</b> <span className="text-gray-600">&ldquo;{k.quote}&rdquo;</span></li>)}</ul></div>
+                ))}
+              </div>
+            )}
             {(() => {
               // 1.2.2 (user, 11/30): the offers side by side, summarized: the best one's return against the underwriting.
               const u = underwrittenReturns(x.inputs); const at = x.sale.contract?.closingDate || x.sale.targetClose || todayISO;

@@ -13,7 +13,8 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const U = j(R + "/lib/underwriterDetail.js"), SU = j(R + "/lib/sampleUnderwriterDetail.js"), Q = j(R + "/lib/quickUnderwrite.js"), PL = j(R + "/lib/pipeline.js"), M = j(R + "/lib/icMemo.js"), MS = j(R + "/lib/icMemoSale.js"), D = j(R + "/lib/dispositions.js");
 const { DEFAULT_INPUTS } = j(R + "/lib/defaultInputs.js");
 // The app's sample pipeline, and the sample deal with a detailed underwriting, made the way the app makes it.
-const rows = j(R + "/lib/samplePipeline.js").samplePipelineDeals(TODAY);
+// The sample deal comes with sample loan quotes and a sample draft memo (lib/sampleMemos.js); this suite starts from a deal with neither.
+const rows = j(R + "/lib/samplePipeline.js").samplePipelineDeals(TODAY).map(({ loanQuotes, icMemos, ...r }) => r);
 const row2 = rows.find((r) => r.id === SU.SAMPLE_DETAIL_ROW);
 const quick0 = { ...Q.QUICK_DEFAULTS, ...PL.toQuickInputs(row2), acquisitionDate: row2.expectedClose, exitCapPct: 5 };
 const base = { id: "sample-uw-sample-pl-2", linked: true, pipelineId: row2.id, quick: quick0, inputs: Q.toMainInputs(quick0, { ...DEFAULT_INPUTS, propertyName: row2.name, address: row2.address, city: row2.city, state: row2.state, squareFootage: row2.sf, fundName: "", units: [] }) };

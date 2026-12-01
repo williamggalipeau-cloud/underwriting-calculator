@@ -142,11 +142,21 @@ for a in ASSETS:
         "cl": f"Closing will occur {a['cl']} days after the end of the due diligence period.",
         "fin": fin,
     }
+    # 1.2.6 (user, 11/30): "create mock up offer letters for all offers received", each "with key terms to call out".
+    # Each term is a sentence of the letter; the extension deposit is half the offer's own deposit.
+    kt = [
+        ("Right to extend due diligence", f"Buyer may extend the due diligence period once, by 15 days, by delivering an additional deposit of {m(a['dep'] // 2)}."),
+        ("Tenant estoppels as a closing condition", "As a condition to closing, Seller shall deliver estoppel certificates from tenants occupying at least 75% of the leased area."),
+        ("Assignment to an affiliate", "Buyer may assign its rights under this letter to an affiliate without Seller's consent."),
+    ]
+    if a["fin"]:
+        kt.append(("Financing contingency", fin))
     build(f"{slug}-loi", f"{n} – Letter of Intent to Purchase", [
         ("Parties", [q["date"], q["buyer"], q["seller"], f"The Property is {n} at {a['addr']}."]),
         ("Price and deposit", [q["price"], q["dep"]]),
         ("Timing and conditions", [q["dd"], q["cl"], q["fin"], "This letter is not binding except for confidentiality."]),
-    ], {"doc_type": "offer_letter", "title": f"{n} LOI from {a['buyer']}", "summary": f"{a['buyer']} offers {m(a['loi'])} for {n} with a {m(a['dep'])} deposit and {a['dd']}-day due diligence.",
+        ("Other terms", [t[1] for t in kt if t[1] != fin]),
+    ], {"doc_type": "offer_letter", "key_terms": [{"term": t[0], "quote": t[1]} for t in kt], "title": f"{n} LOI from {a['buyer']}", "summary": f"{a['buyer']} offers {m(a['loi'])} for {n} with a {m(a['dep'])} deposit and {a['dd']}-day due diligence.",
         "fields": [F("loi_date", a["loi_date"][0], q["date"]), F("buyer", a["buyer"], q["buyer"]), F("seller", a["seller"], q["seller"]),
                    F("purchase_price", m(a["loi"]), q["price"]), F("deposit", m(a["dep"]), q["dep"]), F("dd_days", f"{a['dd']} days", q["dd"]),
                    F("closing_days", f"{a['cl']} days", q["cl"]), F("financing_contingency", fin, q["fin"])],
