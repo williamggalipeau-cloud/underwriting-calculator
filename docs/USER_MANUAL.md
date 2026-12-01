@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.8** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.9** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -116,16 +116,16 @@ and a yellow **View only** banner appears at the top. Restoring from a
 backup and the **Sample data (test)** actions are also blocked until you
 sign in.
 
-**First time: create an account**
+**First time: your administrator gives you an account**
+
+New sign-ups are switched off (§12.2), so nobody can create an account from
+the sign-in form; since 1.2.9 the form no longer offers it and says **Need
+an account? Ask your firm's administrator.** An administrator creates your
+account in Supabase (**Authentication → Users → Add user**) and adds your
+email under **People with access**. Then:
 1. Click **☁ Sign in** on the yellow View only banner, above the tabs.
-   (Once you're signed in, an administrator opens the Database panel from
-   **⚙ Setup → Firm data and people → Database and people…**.)
-2. Click **Create an account**.
-3. Enter your email and a password (at least 8 characters), type the
-   password again, and click **Create account**.
-4. Open the confirmation email from Supabase and click its link. This is
-   needed only once, to prove the email is yours.
-5. Back in the app, sign in with your email and password.
+2. Use **Continue with Google** or **Continue with Apple** with that email,
+   or click **Forgot password?** to choose a password for it.
 
 **Every time after that: sign in**
 1. Click **☁ Sign in**.
@@ -209,7 +209,7 @@ entered.
 | What you see | What to do |
 |---|---|
 | "Wrong email or password" | Check both. If you've never set a password (for example, you only used email links before), use **Forgot password?** to set one. |
-| "Confirm your email first" | Open the confirmation email from when you created the account. If it's lost, create the account again or ask an admin to resend it. |
+| "Confirm your email first" | Open the confirmation email sent when your account was made. If it's lost, ask an administrator to resend it. |
 | "There's already an account for this email" | Sign in instead, or use **Forgot password?**. |
 | No confirmation or reset email | Check spam and wait a minute. The email sender allows only a few emails per hour, so don't request many in a row. |
 | The reset link says it is invalid or expired | It was already used or is over an hour old. Request a new one. |
@@ -433,6 +433,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.7.** **A sold asset is locked.** From the day its sale closes, a sold asset can be read on every screen, report and export, and cannot be changed. A bar on each of its tabs says so, with the sale date, the buyer and the price. An administrator can **Unlock** it for 24 hours for a correction, with a reason that is kept; it locks again by itself, or sooner with **Lock now**. A partial sale locks only the units sold. In the asset list, sold assets are last, under **Sold**, with a lock. One database script holds the same rule in the database (`supabase/release_1_2_7.sql`, §12.2). **Active Leasing opens on every unit able to lease now**, across the portfolios, longest vacant first, and the asset list has an **All** choice. **IC memos have their own tab in Acquisitions and in Dispositions** (**IC Memos**, just before each area's documents tab), and are also listed in the Document Library, Acquisition Documents and Disposition Documents. See §7.78 to §7.80. The chat box at the top of every screen now reads **"What can I help you with today?"** (Chat itself is still to come, in 1.2.9).
 
 **New in 1.2.8.** **Sign in with Google or Apple.** The sign-in form has two new buttons, **Continue with Google** and **Continue with Apple**, above the email and password boxes, which stay as they are. Someone with a password account who uses Google or Apple under the same email lands in the same account, with the same firm and the same rights. Signing in this way never opens a firm's data by itself: an email no administrator has added sees who to ask, and can **Sign in with a different account**. With Apple, choose **Share My Email**; the app says so when Apple's Hide My Email was used. The Database panel lists the ways you sign in under **How you sign in**. See "Signing in" in §1 and §7.81. No database change; no change to the sample data.
+
+**New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
 **New in 1.2.6.** **IC memos, made by the app.** On a Pipeline deal, **IC memo** opens the deal's memo page; on an asset for sale, **IC memo** on the sale does the same. There are four memos, each with its name as the heading at the top: **Preliminary Acquisition IC Memo**, **Final Acquisition IC Memo**, **Preliminary Disposition IC Memo** and **Final Disposition IC Memo**. A Preliminary and a Final have the same sections; any section that is **not finalized** is listed in a box at the top and marked on its own heading, with the reason. Every figure is the app's own (the Underwriter, the Pipeline deal, the Offers tab); the app writes the draft sentences and you edit them. **Loan quotes** for a purchase are kept on the same page: the Preliminary Acquisition memo runs each through the Underwriter and suggests which to pursue. A memo downloads as a **PDF** and an editable **Word** file; **Issue** freezes it, and the committee's decision is recorded on it. **Key terms to call out** of each offer letter show on the Offers tab and in the sale memo. **Closing Calendar** is now a tab of Dispositions as well as Acquisitions. **How this works** is on nine more tabs. See §7.75 to §7.77.
 
@@ -677,7 +679,7 @@ request.
 |---|---|
 | `ololand-dd:real-estate-diligence` | Real-estate underwriting conventions for the deal set-up. |
 | `creparser-leases:lease-abstraction` | Lease abstraction workflow (start of the project). |
-| `dataviz` | Chart design for the Cash Flow tab (colors, marks). |
+| `dataviz` | Chart design for the Cash Flow tab (colors, marks); on 12/1, for the Custom Report's chart of one measure by asset (1.2.9). |
 | `ui-design-review:review` and `ui-design-review:ui-review` | The ease-of-use review of the screens behind the 1.1.11 polish patch. |
 | `claude-api` | Reading Anthropic's current list prices on 12/1, for the cost estimate of Chat sent to you that day (scoping only; nothing in the app calls Claude). |
 
@@ -686,6 +688,8 @@ session record on 11/27 and again on 12/1 (1.2.8).
 
 ### Agents
 
+- **Explore** — on 12/1 (1.2.9), read-only, to list which existing
+  functions hold each figure the new report tables read.
 - **web-fetch** — used to read the Pensford pages while working out how to
   get the forward curve and cap prices.
 - **1.2.0** — no agent, skill or new connector. The session record shows five
@@ -746,6 +750,14 @@ session record on 11/27 and again on 12/1 (1.2.8).
   web request and the publishable key (which providers are on, and that new
   sign-ups are off); that page holds no firm data. The live database was
   not read or changed, and the release has no database script.
+- **1.2.9** — one skill and one agent, no new connector. The session
+  record shows the `dataviz` skill (the Custom Report's chart) and one
+  **Explore** agent (read-only: it listed which existing functions hold
+  each figure the new report tables read, so none is worked out twice),
+  and one connector call, a cloud-session tool already in the table:
+  `subscribe_pr_activity` (watching this release's pull request). The pull
+  request was opened with the `gh` command line, a built-in tool. The live
+  database was not read or changed, and the release has no database script.
 - **1.2.6** — no agent, skill or new connector. The session record shows
   two connector calls, both cloud-session tools already in the table:
   `subscribe_pr_activity` (watching this release's pull request) and
@@ -965,8 +977,11 @@ underwriting-calculator/
 │   ├── GpPartners.jsx        GP Partners tab
 │   ├── MarketData.jsx        Market Data tab
 │   ├── Documents.jsx         Documents tab (Document Library, review, apply, IC conditions)
-│   ├── Reports.jsx           Reports tab (quarterly performance report)
-│   ├── AssetReportPanel.jsx  Reports: the quarterly report for one asset
+│   ├── Reports.jsx           Reports screen: the report chooser, the Performance Report, the list of issued reports (1.2.9)
+│   ├── ReportPartsView.jsx   The Operations, Debt and risk, and Activity parts of a report, as tables (1.2.9)
+│   ├── CustomReport.jsx      Reports: the Custom Report builder, its chart, saved reports and filed runs (1.2.9)
+│   ├── ReportFiles.jsx       Issued reports and custom runs listed in the Document Library (1.2.9)
+│   ├── AssetReportPanel.jsx  Reports: the Performance Report for one asset
 │   ├── FundLimits.jsx        Reports: portfolio limits, actual vs. limit
 │   ├── RiskReport.jsx        Reports: the internal risk report
 │   └── StateTileMap.jsx      Assets by state on a drawn grid (risk report)
@@ -1060,6 +1075,10 @@ underwriting-calculator/
 │   ├── soldLock.js           A sold asset's lock: when it applies, unlocking, the history, the guard (1.2.7)
 │   ├── sampleSoldLock.js     The sold sample asset's lock history (1.2.7)
 │   ├── icMemoFiles.js        The IC memos as a list for the document screens (1.2.7)
+│   ├── reportParts.js        The Operations, Debt and risk, and Activity parts of a report, for screen, PDF and Excel (1.2.9)
+│   ├── customReport.js       The Custom Report: measures, rows and totals, saving and filing (1.2.9)
+│   ├── customReportPdf.js    The Custom Report as a PDF (1.2.9)
+│   ├── reportFiles.js        Issued reports and custom runs as one list (1.2.9)
 │   ├── signIn.js             Sign in with Google or Apple: the providers, the ways a person signs in, what a failed sign-in says (1.2.8)
 │   ├── sampleLoans.js        Sample recourse terms for the sample loans with no loan agreement (1.2.5)
 │   ├── roles.js              The on-screen names of the roles (owner reads Administrator) (1.2.4)
@@ -3181,6 +3200,8 @@ always. A PDF upload as the floor plan prints as the schematic.
 
 ### 7.32b Reports: the quarterly performance report (phase L)
 
+**Since 1.2.9 this report is the Performance Report**, chosen from one chooser on the Reports screen, with three added parts. §7.82 describes the screen, the parts and the Custom Report; what follows describes the Performance part, which is unchanged.
+
 The **Reports** tab (Library) builds each quarter's performance report from
 the app's own figures. Choose the fund and the quarter (default: the last
 completed one). Since 1.1.8 the report is **Internal only** (user, 11/25:
@@ -3274,7 +3295,7 @@ The internal quarterly report includes the limits table.
 
 ### 7.32d Risk report (internal, phase L)
 
-On the Reports tab, **Risk report (internal)** (owners and editors) shows,
+On the Reports tab, choose **Risk Report** in the **Report** chooser (1.2.9; it was the inner tab "Risk report (internal)"). Owners and editors see it. It shows,
 as of the quarter end, grouped by similar risks (user, 11/24). Since 1.1.8
 it is **risks first** (user, 11/26): each group opens with only what needs
 attention, worst first (red, then amber), and the full tables are collapsed
@@ -4294,7 +4315,7 @@ weight of the four REITs each month. Listed REITs carry less leverage (about
 **Excel** and **PDF** (internal, licensed data) export every table with its
 sources.
 
-**In the quarterly report (11/24).** Reports → Quarterly report has a
+**In the Performance Report (11/24; the quarterly report until 1.2.9).** Reports → Performance Report has a
 **Benchmarks** section as of the report's quarter end, from whatever is
 loaded here (`reportBenchmarks`):
 - the fund's time-weighted return against each NCREIF index loaded, since
@@ -5840,6 +5861,82 @@ You said on 12/1: "I want to allow users to sign into the app with their Apple o
 
 **Checked in** `tests/node/release128.test.cjs` (the two providers; the hidden Apple address; the list of ways; each message; the tidied address; no secret in the app) and `tests/e2e/signin128.e2e.cjs` (on a phone: the two buttons above email and password; each leaves for the provider and asks to come back to the app's address; a sign-in sent back says why; the list of ways when signed in; an email in no firm, with and without the Apple note; signing in with a different account). The providers are stood in for in the tests. **Not checked by a test:** a real Google or Apple sign-in on the live site, which only you can do; see "What's in 1.2.8".
 
+### 7.82 Reports: one screen, four parts, the Custom Report (`lib/reportParts.js`, `lib/customReport.js`, `lib/reportFiles.js`, `components/Reports.jsx`, version 1.2.9)
+
+Scoped with you on 12/1 from the mockup `docs/mockups/reports_129_*` and what you decided after it. Finding told to you that day: both quarterly reports already existed (§7.32b, and the asset report), so 1.2.9 adds what they lacked and the Custom Report.
+
+**The screen.** Library → Reports has no inner tabs ("Do we still need separate tabs for the reports?"). At the top:
+- **Report:** Performance Report, Risk Report (owners and editors) or Custom Report.
+- **Portfolio**, then for a Performance Report **Report on:** the whole portfolio or one asset.
+- **Quarter:** the last six completed quarters.
+- Underneath, **Issued reports and custom report runs** for the portfolio. **Open** shows one.
+
+**The names** (you, 12/1): "Let's call the Quarterly report the Performance Report, and keep the Risk Report name as is." No report has "(internal)" in its name. PDFs still carry "INTERNAL - not for distribution" in the footer, as every Baywise PDF does: the reports are for use inside the firm.
+
+**The four parts of a Performance Report.** Each added part is a set of tables; a table with nothing to show says so in words.
+
+| Part | Portfolio | One asset |
+|---|---|---|
+| **Performance** | What the report held before 1.2.9 (§7.32b): returns, NAV movement, capital, the portfolio table, plan vs. actual, benchmarks, underwritten vs. actual, budget variances, the letter | The asset report's value, returns, operations and plan |
+| **Operations** | Leases starting in the quarter (renewals and new); units able to lease at the quarter end, longest vacant first; leasing prospects in process by stage; rent past due by age; capital projects with budget, spent and status | The same for the asset, with rent past due by tenant and **the rent roll at the quarter end** |
+| **Debt and risk** | Loans and maturities, earliest first, with the portfolio's loan to value; the Risk Report's watch list (owners and editors) | The loan's recourse, guarantees and any loan it is crossed with; tenant credit rated weak or on watch |
+| **Activity** | Purchases closed in the quarter; Pipeline deals with an LOI or under contract; sales closed in the quarter with their realized IRR; sales in process; IC memos made in the quarter with the decision; the Closing Calendar's dates in the 90 days after the quarter end | Sales, IC memos and calendar dates of the asset |
+
+**Where each figure comes from.** No figure is worked out a second time for the report:
+
+| Table | The function its own screen uses |
+|---|---|
+| Leases starting in the quarter | `lib/leaseHistory.js` `laterLeasesOf` (a renewal or new lease whose start date is in the quarter) |
+| Able to lease at the quarter end | `lib/home.js` `availableUnits` at the quarter end (Active Leasing, §7.79) |
+| Prospects in process | `lib/leasing.js` `allProspects`, `pipelineTotals`, as recorded when the report is made |
+| Rent past due | `lib/rentDelinquency.js` `delinquencyTab`, on the latest aged receivables report dated on or before the quarter end |
+| Capital projects | `lib/capitalProjects.js` `capitalRows` (spent is to date, from the invoices) |
+| Loans and maturities | The report's own portfolio rows (§7.32b) |
+| Watch list | `lib/riskReport.js` `riskReport().watch` |
+| Recourse and guarantees | `lib/loanRecourse.js` `recourseOf` (§7.74) |
+| Tenant credit to watch | `lib/creditReview.js` `creditRows` |
+| Purchases closed | `lib/fundTimeline.js` `acquisitionDate` in the quarter, at the purchase price |
+| Purchases in process | The Pipeline's deals at LOI or under contract, for this portfolio or for none yet |
+| Sales closed, sales in process | `lib/dispositions.js` `trackRecord`, `allSales` |
+| IC memos | `lib/icMemoFiles.js` `memoFiles` |
+| Coming in the next 90 days | `lib/closingCalendar.js` `calendarDeals`, `calendarEvents` |
+
+**Leaving a part out.** Under the report, **Parts of this report** has a tick for Operations, Debt and risk, and Activity. Untick one and it leaves the screen, the PDF and the Excel file. The choice is kept with the quarter's draft. Performance is the report itself and always stays.
+
+**The overlap with the Risk Report** (agreed 12/1). The Performance Report carries the short view: loans, maturities and the watch list. The Risk Report carries the detail: recourse and crossed loans, the stress test, tenant credit and rent past due by tenant. Each says where the other is. The Risk Report's stress test is the fixed set of shocks it always applied (§7.32d); the Stress Testing tab does not save cases, so there are none to report.
+
+**Draft, then issue.** As before: **Issue report** freezes the figures with who and when. An issued report now keeps its parts as they stood. A report issued before 1.2.9 has no added parts and prints exactly as it did; nothing already issued is changed or removed ("then leave reports that already exist in the test data").
+
+**The Custom Report.** For a question the two reports do not answer.
+1. **What it covers:** the portfolio chosen above; all its assets or the ones you tick; a period of 1 to 12 quarters ending at the quarter chosen above.
+2. **Measures:** tap to switch on or off. Each is the figure its own screen shows:
+
+   | Measure | What it is | Total row |
+   |---|---|---|
+   | Value | At the end of the period (`fundValuation`) | Added up |
+   | IRR, Multiple | The asset's equity IRR and multiple to date, at the valuation | None |
+   | Capital called, Distributions | What moved during the period | Added up |
+   | NOI (annualized) | From the months of actuals loaded (`kpiActuals`) | Added up |
+   | Occupancy | On the leases in effect at the end of the period | Weighted by square feet |
+   | Loan, Loan to value | Balance at the end of the period; loan over value | Added up; total loans over total value |
+   | Rent past due | From the latest aged receivables report by the end of the period | Added up |
+   | Capital spent | On capital projects, to date | Added up |
+   | IRR vs. underwriting | Actual and projected IRR less the underwritten IRR (`fundRows`) | None |
+
+   A return has no total: returns are not added up.
+3. **Result:** one row per asset ("5. Group by asset"), a total row, and **one chart** of the measure you pick (a bar per asset). **PDF** and **Excel**.
+4. **Save it:** name it and **Save**. A saved report keeps its assets, the length of its period, its measures and its chart, and can be run for any quarter. **Save, run and file** (or **Run and file for** a quarter, on a saved report) keeps the result as it stands today, with who ran it. A filed run never changes; a second run for the same quarter is version 2. Removing a saved report keeps its filed runs.
+
+Not in this release: uploaded Excel and PowerPoint templates (they come with Chat); grouping by anything but asset; a report across every portfolio ("8. no"); leasing spreads and cash flow as measures, which have no single figure on a screen today to read them from.
+
+**In the Document Library.** **Documents** ends with a **Reports** list: every issued Performance Report (portfolio or asset) and Risk Report, and every filed run of a Custom Report, newest first, for the portfolio chosen at the top or for all. **Open** goes to it on the Reports screen. A report is kept on its portfolio; the list shows it and makes no copy.
+
+**Who can do what.** Everyone with access reads the Performance Report and builds a Custom Report on screen. Owners and editors see the Risk Report and the watch list, leave parts out, issue, save and file.
+
+**Sample data** (version 27, loads by itself). Model Fund I gets two saved Custom Reports ("Returns by asset, last four quarters" and "Leasing, rent and capital, the quarter") and one filed run of the first, made by the Custom Report's own function from the fund as it is. A portfolio that already has a saved custom report is left alone.
+
+**Checked in** `tests/node/release129.test.cjs` (60 checks: every table against its own screen's function; the Custom Report's rows and totals against the Performance Report; saving, filing and removing; the Library's list; the sample data) and `tests/e2e/reports129.e2e.cjs` (33 checks: the chooser; the parts on screen and their totals; leaving a part out, on what is saved and in the PDF; issuing; one asset; the Risk Report; building, saving, filing and reopening a Custom Report, on what is saved and in its PDF; the Library; a phone; a viewer), with the load checked on what is saved in `tests/e2e/sampleSync.e2e.cjs`.
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -6854,7 +6951,7 @@ and nothing is saved; nothing is ever saved in the browser.
 
 | Action in the app | What happens in the database |
 |---|---|
-| **☁ Sign in** (View only banner) | Email + password sign-in through Supabase Auth. **Create an account** sends a one-time confirmation email; **Forgot password?** sends a reset link that reopens the app to choose a new password. The session is kept in this browser. After sign-in the app calls `claim_invites()`. |
+| **☁ Sign in** (View only banner) | Sign-in through Supabase Auth: Google, Apple (1.2.8), or email and password. New accounts are made by an administrator (the "Create an account" link was removed in 1.2.9; new sign-ups are off). The session is kept in this browser. After sign-in the app calls `claim_invites()`. |
 | Opening the firm (right after sign-in) | Reads your membership (`workspace_members`), finds the firm (the `workspaces` row that isn't archived) and reads every row of `firm_records` for it. There is nothing to choose and nothing is created. With no membership the app says "You don't have access to the firm's data yet". If opening applies updates (new default fields, new sample material for an owner), they are saved as usual, with the changes in the change log. |
 | Editing, then a save (automatically 2 minutes after the first unsaved change, on **Save changes** or **Save now**, or when you hide or close the tab) | `save_records(firm, items, changes)`. Only the records that changed are sent, each with the version it started from. In one transaction the database: (1) checks your role and that the firm isn't archived; (2) checks each record is still at that version; (3) stores each record with version + 1 (the trigger copies the version it replaces into `firm_record_versions`); (4) writes one `audit_log` row per changed field. |
 | Someone else saved the same record first | The whole save is refused (`conflict: kind/key is at version n`). The app reads their version of that record, merges it with yours field by field (yours is kept where you both changed the same field), saves again and shows a notice. Nothing is overwritten. |
@@ -7215,13 +7312,14 @@ Every future release is checked against these:
 | **1.2.6** | **IC memos made by the app.** Four memos, each with its name as the heading: Preliminary and Final, for an acquisition and for a disposition, with the same sections and every section that is not finalized called out. Built from the Underwriter, the Pipeline deal and the Offers tab; the wording is drafted by the app and edited by you; PDF and Word; issuing freezes a memo and the committee's decision is recorded. **Loan quotes** on a purchase, each run through the Underwriter, with a suggestion. **Key terms to call out** of each offer letter, on the Offers tab and in the sale memo; the sample offer letters state them. A **SIC code** beside each tenant in the Underwriter. **Closing Calendar** in Dispositions as well as Acquisitions. **How this works** on nine more tabs. The sample underwritings' exit cap is 5.00%. Sample data version 25. No database change. | Live |
 | **1.2.7** | **A sold asset is locked; Active Leasing across the portfolios; IC memos with the documents.** A sold asset is locked from its closing date: read everything, change nothing; an administrator unlocks for 24 hours with a reason, kept in the asset's lock history; a partial sale locks the units sold; the same rule in the database (one script for you to run). Active Leasing opens on every unit able to lease now, longest vacant first, with All in the asset list; sold assets are last in the list, under Sold. IC memos have their own tab in Acquisitions and in Dispositions and are listed in the Library and both document tabs (§7.78 to §7.80) | Live |
 | **1.2.8** | **Sign in with Google or Apple** (you, 12/1; mockup `signin_128_*`, "yes to all four"). Two buttons on the sign-in form, above email and password, which stay. The same email opens the same account. An email no administrator has added opens no firm's data and is told who to ask. A note for Apple's Hide My Email. The Database panel lists the ways you sign in (§7.81). No database change; no change to the sample data | In review |
+| **1.2.9** | **Reports.** One Reports screen with no inner tabs: choose Performance Report (the quarterly report, renamed), Risk Report or Custom Report, then the portfolio or one asset, and the quarter. A Performance Report has four parts, any of the added three of which can be left out: Performance, Operations, Debt and risk, Activity. The new Custom Report: a row per asset, a total and one chart; PDF and Excel; saved to run again; each run filed. Issued reports and filed runs are listed in the Document Library. No "Create an account" link on the sign-in form (§7.82). No database change. Sample data version 27 | In review |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
-| **1.4** | Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Planned |
+| **1.4** | *Moved to 2.0 (you, 12/1: "Let's move v1.4 to a future release in v2.0 as I won't have Yardi access setup this week"; the demo firm too: "Move it to v2.0").* Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Moved to 2.0 |
 | **1.5** | Construction Management: capital project budgets, costs to date and changes; schedules and milestones; contractor bids and contracts; draw requests and lien waivers; the status of each project underway. Imported from Yardi Construction Manager or entered and updated by hand. A new **Construction Management** button in Functions opens on a list of every project underway, tied to its asset and unit (building on the construction jobs and invoices the app tracks today) | Planned (added 11/25) |
 | **1.6** | Treasury Management (fund and asset bank accounts): cash position, unrestricted vs. restricted; bank concentration (flag above 25% at one bank); cash above FDIC limits (per entity, per bank); the interest rate cash earns and its cash drag against the fund's target and actual IRR; accounts a loan requires at the lender; **Lender Cash Sweep** (accounts swept after a covenant failure, and how much); a quarterly forecast for a rolling year against minimum cash of one quarter of planned expenses. Imports from manual entry, CSV, BAI2, CAMT.053 / MT940 and Yardi, built so treasury systems such as Kyriba can connect later. New **Treasury**, **Bank Accounts** and **Cash Forecast** tabs at the front of **Finance**; Distribution Analysis reads its balances from Treasury; the Dashboard alerts on Lender Cash Sweeps | Planned (added 11/25) |
-| **1.x** | **Side letters and REIT tests** (user, 11/27; release number set at scoping): side letter terms and obligations by investor; REIT income and asset tests where a fund uses that structure. **Placeholder for a later patch:** how side letters change the waterfall and fees, including most-favoured-nation (MFN) clauses that pass one investor's terms to others | Planned, to scope |
-| **2.0** | **Access control and client onboarding** (ideas for scoping, user 11/27; nothing coded): once Baywise serves more than one firm, tools to set up a new client firm and load its existing data (guided imports, name and account matching, a tie-out report before go-live); sign-in through SSO (Microsoft, Google, Okta or another method the firm chooses) and roles for what each person may see and do (by fund, function or asset). First, because every later step depends on who may see what | Idea, to scope |
+| **1.x** | **Side letters and REIT tests, the last release of v1** (you, 12/1: "We then can add 1.x as the last release of v1.0"; first listed 11/27; release number set at scoping): side letter terms and obligations by investor; REIT income and asset tests where a fund uses that structure. **Placeholder for a later patch:** how side letters change the waterfall and fees, including most-favoured-nation (MFN) clauses that pass one investor's terms to others | Planned, to scope |
+| **2.0** | **Access control and client onboarding** (ideas for scoping, user 11/27; nothing coded; you, 12/1: "We will need to scope and define new client setup and onboarding in a future release, at which time we can decide how to make the app multi company capable." Also here since 12/1, from 1.4: the demo firm and the Yardi API connection): once Baywise serves more than one firm, tools to set up a new client firm and load its existing data (guided imports, name and account matching, a tie-out report before go-live); sign-in through SSO (Microsoft, Google, Okta or another method the firm chooses) and roles for what each person may see and do (by fund, function or asset). First, because every later step depends on who may see what | Idea, to scope |
 | **2.1** | **Data sources**: fund administrator integration (import the quarterly NAV package, capital accounts and capital activity and tie them out against Baywise: NAV, called capital, distributions, fees, accrued promote; each fund marked self-administered or administered) and further back-end sources, one adapter each. Candidates by kind (user, 11/27; which come first is decided at scoping): **property accounting and management** Yardi (1.4), MRI, RealPage, Entrata, AppFolio, Sage 300 Construction and Real Estate; **valuation and cash flow** Argus Enterprise; **general ledger and finance** PeopleSoft, Microsoft Dynamics 365, NetSuite, SAP, Oracle, Workday; **treasury and banking** Kyriba (first source for 1.6 Treasury, user 11/27); **direct bank connections** for a sponsor with no treasury platform (user, 11/27): balances and transactions straight from the banks, through a bank data aggregator (for example Plaid or Finicity), the banks' own corporate APIs, or scheduled bank files (BAI2, CAMT.053); read-only, never payments; **investment management and investor relations (read-only; scoped at version 2, user 11/27)** Juniper Square, DealCloud, Dynamo, Salesforce, Allvue, Investran; **lease administration** VTS, Visual Lease, CoStar Real Estate Manager; **debt** Chatham (hedging and debt valuation), loan servicer reports; **construction** Procore; **market data** CoStar, MSCI Real Capital Analytics, Green Street, Moody's CRE; **budgeting** Anaplan, Adaptive; **document repositories** (link to and import documents: SharePoint / OneDrive, Box, Dropbox, Google Drive, Egnyte, deal data rooms; user 11/27: uploads are by hand until then) | Idea, to scope |
 | **2.2** | **Saved results and outside analytics**: Baywise saves its calculated results (IRR, NAV, waterfalls) to the database so Power BI, Tableau and similar tools read the same figures the screens show, never their own math | Idea, to scope |
 | **2.3** | **Baywise on the firm's own data warehouse** (was 3.0): where a firm has one, Baywise reads from it instead of keeping its own copies; firms without one keep using the Baywise database | Idea, to scope |
@@ -7233,6 +7331,28 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.9
+
+From the mockup of 12/1 and what you decided after it. No database change. Sample data version 27 (it loads by itself).
+
+- **One Reports screen, no inner tabs.** Choose the report (Performance Report, Risk Report, Custom Report), the portfolio or one asset, and the quarter.
+- **New names.** The quarterly report is the **Performance Report**. The **Risk Report** keeps its name. Neither says "(internal)".
+- **Four parts in a Performance Report,** for a portfolio and for one asset: Performance, Operations, Debt and risk, Activity.
+  - **Operations:** leases starting in the quarter, units able to lease, prospects, rent past due, capital projects. One asset also gets its rent roll at the quarter end.
+  - **Debt and risk:** loans and maturities and the watch list. One asset gets its loan's recourse and its tenants to watch.
+  - **Activity:** purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days.
+- **Leave a part out** with a tick. It leaves the screen, the PDF and the Excel file.
+- **The Performance Report and the Risk Report point to each other.** The short view of debt and risk is in the first, the detail in the second.
+- **Custom Report:** pick the assets, the period and the measures. One row per asset, a total row, one chart. PDF and Excel. Save it to run again; file a run to keep the figures as they stand.
+- **In the Document Library:** every issued report and every filed custom run, with Open.
+- **Reports already issued are untouched.** They print as they did.
+- **Sign-in form:** "Create an account" is gone (new sign-ups are off, so it could not work). It says to ask your firm's administrator.
+- **Sample data:** two saved Custom Reports and one filed run on Model Fund I.
+- **Told to you, different from the mockup:**
+  - The Risk Report's stress test is its fixed set of shocks. The Stress Testing tab does not save cases, so there are no "saved stress cases" to report.
+  - Two measures on the mockup are not in the Custom Report: leasing spreads and cash flow. No screen holds a single figure for either today, and a report may not work one out by itself.
+- **The roadmap (you, 12/1):** the demo firm and the Yardi connection (1.4) move to 2.0; side letters and REIT tests become the last release of v1; locking a sold asset's valuation marks, files and lease documents waits for 1.3. Next: Chat (1.2.10), the last release of v1.2, then the end-to-end review.
 
 ### What's in 1.2.8
 
