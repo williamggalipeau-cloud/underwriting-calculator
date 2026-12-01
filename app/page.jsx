@@ -2150,7 +2150,7 @@ export default function Home() {
       ) : liveStatus === "loading" ? (
         <span className="text-gray-500">Loading…</span>
       ) : (
-        <span className="text-red-600">Couldn&apos;t reach the NY Fed API; using the curve as published.</span>
+        <span className="text-gray-700">Live rates could not be reached just now; using the curve as published.</span>
       )}
       <span className="text-gray-300">|</span>
       <span>
@@ -2331,7 +2331,7 @@ export default function Home() {
   const shownArea = openArea ?? areaOf(activeTab);
   const isAdmin = !session || dbLink?.role === "owner"; // 1.2.4: the site administrator (the "owner" role in the database); signed out there is no firm, only this browser
   // 1.2.0: the bar's buttons. On a computer a row in the dark bar; on a phone full-width rows of the ☰ menu.
-  const NAV_BTN = "flex items-center justify-between gap-1.5 whitespace-nowrap text-[13px] font-medium transition-colors sm:h-8 sm:rounded-md sm:px-2 2xl:px-2.5 max-sm:h-11 max-sm:w-full max-sm:border-t max-sm:border-gray-200 max-sm:px-4";
+  const NAV_BTN = "flex items-center justify-between gap-1.5 whitespace-nowrap text-[13px] font-medium max-sm:text-[15px] max-sm:font-semibold transition-colors sm:h-8 sm:rounded-md sm:px-2 2xl:px-2.5 max-sm:h-11 max-sm:w-full max-sm:border-t max-sm:border-gray-200 max-sm:px-4";
   const NAV_ON = "sm:bg-white/15 sm:text-white max-sm:bg-primary-soft max-sm:text-primary";
   const NAV_OFF = "sm:text-slate-300 sm:hover:bg-white/10 sm:hover:text-white max-sm:bg-white max-sm:text-gray-900";
   const TAB_ROW = "bg-white text-gray-900 max-sm:w-full max-sm:border-t max-sm:border-gray-200 max-sm:bg-gray-50 max-sm:px-3 max-sm:pb-2 sm:order-2 sm:basis-full sm:border-b sm:border-gray-200 sm:px-6 sm:py-1.5";
@@ -2405,17 +2405,17 @@ export default function Home() {
                       <div className="flex flex-wrap items-center gap-1 max-sm:flex-col max-sm:items-stretch max-sm:gap-0">
                         {g.tabs.filter((tab) => tab.id !== "firmecon" || firmBoth).map((tab, i, list) => (
                           <Fragment key={tab.id}>
-                            {tab.group && tab.group !== list[i - 1]?.group && <span data-testid="tab-subgroup" className={`text-xs font-medium text-gray-500 max-sm:mt-2 max-sm:px-2 ${i ? "sm:ml-3 sm:border-l sm:border-gray-200 sm:pl-3" : ""}`}>{tab.group}</span>}
+                            {tab.group && tab.group !== list[i - 1]?.group && <span data-testid="tab-subgroup" className={`text-[11px] font-bold uppercase tracking-wider text-gray-900 max-sm:mt-2.5 max-sm:mb-0.5 max-sm:rounded max-sm:bg-gray-200/70 max-sm:px-2 max-sm:py-1 ${i ? "sm:ml-3 sm:border-l sm:border-gray-300 sm:pl-3" : ""}`}>{tab.group}</span>}
                             <button
                               type="button"
                               onClick={() => goTab(tab.id)}
-                              className={`flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors max-sm:h-10 max-sm:justify-between ${activeTab === tab.id ? "bg-primary text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`}
+                              className={`flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] transition-colors max-sm:h-10 max-sm:justify-between max-sm:rounded-none max-sm:border-l-[3px] max-sm:pl-4 max-sm:text-sm ${activeTab === tab.id ? "bg-primary font-semibold text-white max-sm:border-primary max-sm:bg-primary-soft max-sm:text-primary" : "font-normal text-gray-700 hover:bg-gray-100 hover:text-gray-900 max-sm:border-transparent"}`}
                             >
                               {tab.label}
                               {/* A number beside a tab says what it counts (1.2.0, D17). */}
-                              {tab.id === "units" && inputs.units.length > 0 && <span className={`${TAB_BADGE} ${activeTab === "units" ? "bg-white/20 text-white" : "bg-gray-100 text-gray-700"}`} title="Units on this asset's rent roll">{inputs.units.length}<span aria-hidden="true"> units</span></span>}
-                              {tabCounts[tab.id] > 0 && <span data-testid={`tab-count-${tab.id}`} title={TAB_COUNT_TITLES[tab.id]} className={`${TAB_BADGE} ${activeTab === tab.id ? "bg-white/20 text-white" : "bg-gray-100 text-gray-700"}`}>{tabCounts[tab.id]}<span aria-hidden="true"> {TAB_COUNT_WORDS[tab.id]}</span></span>}
-                              {tab.id === "fund" && fundDeals.length > 0 && <span className={`${TAB_BADGE} ${activeTab === "fund" ? "bg-white/20 text-white" : "bg-gray-100 text-gray-700"}`} title="Assets in this portfolio">{fundDeals.length}<span aria-hidden="true"> assets</span></span>}
+                              {tab.id === "units" && inputs.units.length > 0 && <span className={`${TAB_BADGE} ${activeTab === "units" ? "bg-white/20 text-white max-sm:bg-primary" : "bg-gray-100 text-gray-700"}`} title="Units on this asset's rent roll">{inputs.units.length}<span aria-hidden="true"> units</span></span>}
+                              {tabCounts[tab.id] > 0 && <span data-testid={`tab-count-${tab.id}`} title={TAB_COUNT_TITLES[tab.id]} className={`${TAB_BADGE} ${activeTab === tab.id ? "bg-white/20 text-white max-sm:bg-primary" : "bg-gray-100 text-gray-700"}`}>{tabCounts[tab.id]}<span aria-hidden="true"> {TAB_COUNT_WORDS[tab.id]}</span></span>}
+                              {tab.id === "fund" && fundDeals.length > 0 && <span className={`${TAB_BADGE} ${activeTab === "fund" ? "bg-white/20 text-white max-sm:bg-primary" : "bg-gray-100 text-gray-700"}`} title="Assets in this portfolio">{fundDeals.length}<span aria-hidden="true"> assets</span></span>}
                             </button>
                           </Fragment>
                         ))}

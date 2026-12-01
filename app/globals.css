@@ -24,6 +24,13 @@
   --color-warn: #B54708;
   --color-warn-soft: #FFF4E5;
   --color-page: #F6F7F9;
+  /* 1.2.25, design step 1 (user, 12/1: "I find text color and headings hard to follow. Particularly the grey font"):
+     the two palest text greys are darkened for the whole app, so nothing a person reads is lighter than the label
+     grey of the page template (#475467). Small text grows from 12px to 13px. */
+  --color-gray-400: #667085;
+  --color-gray-500: #475467;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
 }
 
 /* The app is designed for a light background (white panels and tables), so
@@ -131,3 +138,10 @@ body {
   table.card-list tr[data-card-row="plain"] { display: block; }
   table.card-list tr[data-card-row="plain"] > td { display: block; position: static; padding: 0; white-space: normal; background: transparent; box-shadow: none; }
 }
+
+/* 1.2.25, design step 1: one heading scale inside a page, whatever size a screen asked for (the template of 12/1:
+   page title 22px, card heading 16px, a smaller heading 14px, all in the darkest text colour). Written outside
+   Tailwind's layers so it wins over a screen's own size classes; a screen opts out with data-own-heading. */
+main h2:not([data-own-heading]) { font-size: 1.375rem; line-height: 1.75rem; font-weight: 600; color: #101828; }
+main h3:not([data-own-heading]) { font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: #101828; }
+main h4:not([data-own-heading]) { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; color: #101828; }
