@@ -11,6 +11,7 @@ import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { assetFileLinks, imageDataUrl, isSamplePath } from "@/lib/assetPhotos";
 import { moneyShort } from "@/lib/format";
+import ReportPartsView from "@/components/ReportPartsView";
 
 import { usDate as usDateOf } from "@/lib/format";
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40";
@@ -38,7 +39,8 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
   const draft = store.drafts?.[dk] ?? {};
   const letter = draft.letter ?? draftAssetLetter(r);
   const notes = draft.notes ?? "";
-  const saveDraft = (patch) => canEdit && onFundTermsChange(fundName, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [dk]: { letter, notes, ...patch } } } });
+  const omit = draft.omit ?? [];
+  const saveDraft = (patch) => canEdit && onFundTermsChange(fundName, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [dk]: { letter, notes, omit, ...patch } } } });
   // Every issued report, for viewers too (1.1.8: Internal only; earlier shareable copies are kept, marked retired).
   const issued = (store.issued ?? []).filter((x) => x.quarter === r.quarter && x.assetId === r.assetId);
   const base = `${safeFileName(r.asset.name)}-${r.quarter}-${k}-asset-report`;
@@ -55,9 +57,9 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
   };
   const issue = () => {
     if (!canEdit) return;
-    if (!window.confirm(`Issue the ${k} ${r.quarterLabel} report for ${r.asset.name}? Its figures are frozen as they are now (with you and today's date). Nothing is sent: download it and upload it to the investor portal.`)) return;
+    if (!window.confirm(`Issue the ${r.quarterLabel} Performance Report for ${r.asset.name}? Its figures are frozen as they are now (with you and today's date). Nothing is sent: download it and upload it to the investor portal.`)) return;
     onFundTermsChange(fundName, { reports: issueReport(store, r, { letter, notes, by: email ?? "" }) });
-    setMsg({ ok: true, text: `Issued the ${k} ${r.quarterLabel} report for ${r.asset.name}.` });
+    setMsg({ ok: true, text: `Issued the ${r.quarterLabel} Performance Report for ${r.asset.name}.` });
   };
   const v = r.value, o = r.operations;
   return (
@@ -123,12 +125,14 @@ export default function AssetReportPanel({ r, fundName, store, canEdit, email, o
         </div>
       </div>
 
+      <ReportPartsView parts={r.parts ?? []} omit={omit} onOmit={canEdit ? (list) => saveDraft({ omit: list }) : null} />
+
       <div className="rounded-xl border border-gray-200 p-3 text-xs" data-testid="report-issued">
         <h3 className="mb-2 text-sm font-semibold text-gray-800">Issued · {r.asset.name} · {r.quarterLabel}</h3>
         {issued.length === 0 ? <p className="text-gray-500">Nothing issued for this asset and quarter yet.</p> : (
           <ul className="space-y-1.5">{issued.map((x) => (
             <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="issued-report">
-              <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Internal"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · value {fmtM(x.report.value.end)}</span></span>
+              <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Performance Report"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · value {fmtM(x.report.value.end)}</span></span>
               <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { letter: x.letter, notes: x.notes, issued: x }, `${safeFileName(x.assetName || r.asset.name)}-${x.quarter}-${x.kind}-asset-report-v${x.v}.pdf`)}>Export PDF</button>
             </li>
           ))}</ul>

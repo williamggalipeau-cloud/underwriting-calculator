@@ -47,6 +47,8 @@ import SoldLockBar from "@/components/SoldLockBar";
 import MemoFiles from "@/components/MemoFiles";
 import IcMemosTab from "@/components/IcMemosTab";
 import { memoFiles } from "@/lib/icMemoFiles";
+import { reportFiles } from "@/lib/reportFiles";
+import ReportFiles from "@/components/ReportFiles";
 import { withSampleLockHistory } from "@/lib/sampleSoldLock";
 import Leases from "@/components/Leases";
 import Documents from "@/components/Documents";
@@ -2187,6 +2189,13 @@ export default function Home() {
   const [calStartAll, setCalStartAll] = useState(false);
   // 1.2.6: the deal whose IC memos are open ({ side: "acq", rowId } or { side: "disp", dealId, saleId }).
   const [memoFor, setMemoFor] = useState(null);
+  // 1.2.9: a report listed in the Library opens on the Reports screen, on its portfolio, report and quarter.
+  const [reportTarget, setReportTarget] = useState(null);
+  const openReport = (target) => {
+    if (target?.fund && workingOptions.some((o) => o.value === target.fund)) setWorkingOn(target.fund);
+    setReportTarget({ ...target, nonce: `${Date.now()}` });
+    setActiveTab("reports");
+  };
   const openMemo = (target) => { setMemoFor({ ...target, from: activeTab }); setActiveTab("icmemo"); }; // 1.2.7: Back returns to the tab it was opened from
   async function goTab(id, opts) {
     setNavOpen(false); // 1.2.0: the phone menu closes once a tab is picked
@@ -2869,6 +2878,9 @@ export default function Home() {
             )}
             {activeTab === "reports" && (
               <Reports
+                key={reportTarget?.nonce ?? "reports"}
+                initial={reportTarget}
+                pipelineRows={pipeline?.deals ?? []}
                 pipeline={unassignedDeals}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 onApplyDeal={applyToDeal}
@@ -3188,6 +3200,7 @@ export default function Home() {
                 onOpen={openMemo}
               />
             )}
+            {activeTab === "documents" && <ReportFiles rows={reportFiles(viewFunds)} onOpen={openReport} />}
             {activeTab === "research" && (
               <Research
                 deal={activeDeal}

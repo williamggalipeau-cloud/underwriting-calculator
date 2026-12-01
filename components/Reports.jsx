@@ -1,9 +1,13 @@
 "use client";
 
-// Phase L: Reports tab (Library). The quarterly performance report, Internal
-// only since 1.1.8 (Baywise is used inside the firm and doesn't produce
-// official client documents), with an editable letter; issued versions keep
-// their figures frozen. PDF and Excel.
+// Phase L: Reports tab (Library). The Performance Report (the quarterly
+// report until 1.2.9), for use inside the firm since 1.1.8, with an editable
+// letter; issued versions keep their figures frozen. PDF and Excel.
+// 1.2.9 (user, 12/1): one screen with no inner tabs. Choose the report
+// (Performance Report, Risk Report, Custom Report), the portfolio or one
+// asset, and the quarter; what is saved and issued is listed underneath.
+// A report has four parts: Performance, Operations, Debt and risk, Activity
+// (lib/reportParts.js); a part can be left out.
 import { moneyShort } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
@@ -20,6 +24,10 @@ import FundTypeBadge from "@/components/FundTypeBadge";
 import FundLimits from "@/components/FundLimits";
 import RiskReport from "@/components/RiskReport";
 import { todayLocalISO } from "@/lib/today";
+import { withParts } from "@/lib/reportParts";
+import { reportFiles } from "@/lib/reportFiles";
+import ReportPartsView from "@/components/ReportPartsView";
+import CustomReport from "@/components/CustomReport";
 
 import { usDate as usDateOf } from "@/lib/format";
 const fmtM = (v) => moneyShort(v);
@@ -93,17 +101,18 @@ function Stat({ label, value }) {
   );
 }
 
-export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit, email, onFundTermsChange, onApplyDeal, pipeline = [], workspaceId = null, comps = null }) {
-  const [view, setView] = useState("quarterly");
+// pipelineRows: the firm's Pipeline deals, for the Activity part. initial: where a listed report opens ({ fund, kind, qEnd, assetId, runId }).
+export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit, email, onFundTermsChange, onApplyDeal, pipeline = [], pipelineRows = [], workspaceId = null, comps = null, initial = null }) {
+  const [view, setView] = useState(["risk", "custom"].includes(initial?.kind) ? initial.kind : "performance");
   const fundNames = useMemo(() => [...new Set(deals.map((d) => d.inputs.fundName?.trim()).filter(Boolean))], [deals]);
-  const [fundPick, setFundPick] = useState(null);
+  const [fundPick, setFundPick] = useState(initial?.fund ?? null);
   const fundName = fundNames.includes(fundPick) ? fundPick : fundNames[0];
   const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fundName), [deals, fundName]);
   const terms = useMemo(() => ({ ...DEFAULT_FUND_TERMS, ...(funds[fundName] ?? {}), name: fundName }), [funds, fundName]);
   const t0 = todayLocalISO();
   const lastQ = lastCompletedQuarterEnd(t0);
   const qs = useMemo(() => { const o = []; let q = lastQ; for (let i = 0; i < 6; i++) { o.push(q); q = prevQ(q); } return o; }, [lastQ]);
-  const [qPick, setQPick] = useState(null);
+  const [qPick, setQPick] = useState(initial?.qEnd ?? null);
   const qEnd = qs.includes(qPick) ? qPick : lastQ;
   // Internal only (user, 11/25, 1.1.8): Baywise is used inside the firm and
   // doesn't produce official client documents, so the "Shareable" version is
@@ -126,7 +135,8 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   const benchIn = !!bench;
   const report = useMemo(() => (baseReport && benchIn ? { ...baseReport, benchmarks: bench } : baseReport), [baseReport, bench, benchIn]);
   // Report on the portfolio (the fund) or one asset in it (user, 11/24).
-  const [assetPick, setAssetPick] = useState("");
+  const [assetPick, setAssetPick] = useState(initial?.assetId ?? "");
+  const [runPick, setRunPick] = useState(initial?.runId ?? "");
   const assetId = baseReport?.portfolio.some((x) => x.id === assetPick) ? assetPick : "";
   const assetReport = useMemo(() => {
     if (!assetId) return null;
@@ -145,6 +155,13 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   }, [canEdit, report, fundDeals, terms, curve]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
+  // 1.2.9: the Operations, Debt and risk, and Activity parts, less any left out.
+  const drafts = terms.reports?.drafts ?? {};
+  const omitKey = (drafts[baseReport?.quarter ?? ""]?.omit ?? []).join();
+  const assetOmitKey = (drafts[`${baseReport?.quarter ?? ""}:${assetId}`]?.omit ?? []).join();
+  const full = useMemo(() => withParts(report, fundDeals, terms, { pipeline: pipelineRows, valuations: marks, watch: canEdit ? watch ?? [] : null, omit: omitKey ? omitKey.split(",") : [] }), [report, fundDeals, terms, pipelineRows, marks, watch, canEdit, omitKey]);
+  const assetFull = useMemo(() => withParts(assetReport, fundDeals, terms, { pipeline: pipelineRows, valuations: marks, omit: assetOmitKey ? assetOmitKey.split(",") : [] }), [assetReport, fundDeals, terms, pipelineRows, marks, assetOmitKey]);
+  const shelf = useMemo(() => reportFiles({ [fundName]: terms }), [fundName, terms]);
 
   if (!fundName || !report) return <p className="text-sm text-gray-500">Put deals in a fund (Fund field) to report on it here.</p>;
 
@@ -153,7 +170,9 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   const draft = store.drafts?.[dk] ?? {};
   const letter = draft.letter ?? draftLetter(report);
   const notes = draft.notes ?? "";
-  const saveDraft = (patch) => canEdit && onFundTermsChange(fundName, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [dk]: { letter, notes, ...patch } } } });
+  const omit = draft.omit ?? [];
+  const saveDraft = (patch) => canEdit && onFundTermsChange(fundName, { reports: { ...store, drafts: { ...(store.drafts ?? {}), [dk]: { letter, notes, omit, ...patch } } } });
+  const r = full;
   // Every issued report, for viewers too; shareable copies issued before 1.1.8 stay as history, marked retired.
   const issued = (store.issued ?? []).filter((x) => x.quarter === dk && !x.assetId);
   const base = `${safeFileName(fundName)}-${dk}-${k}-report`;
@@ -174,12 +193,11 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   }
   const issue = () => {
     if (!canEdit) return;
-    if (!window.confirm(`Issue the ${k} ${report.quarterLabel} report? Its figures are frozen as they are now (with you and today's date); later changes don't alter it. Nothing is sent: download it and upload it to the investor portal.`)) return;
-    onFundTermsChange(fundName, { reports: issueReport(store, report, { letter, notes, by: email ?? "", summary }) });
-    setMsg({ ok: true, text: `Issued the ${k} ${report.quarterLabel} report.` });
+    if (!window.confirm(`Issue the ${report.quarterLabel} Performance Report? Its figures are frozen as they are now (with you and today's date); later changes don't alter it. Nothing is sent: download it and upload it to the investor portal.`)) return;
+    onFundTermsChange(fundName, { reports: issueReport(store, r, { letter, notes, by: email ?? "", summary }) });
+    setMsg({ ok: true, text: `Issued the ${report.quarterLabel} Performance Report.` });
   };
 
-  const r = report;
   return (
     <section className="space-y-4" data-testid="reports">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -188,9 +206,16 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
             Reports <span className="text-sm font-normal text-gray-500">· {fundName}</span>
             <FundTypeBadge type={funds[fundName]?.type} />
           </h2>
-          <p className="text-xs text-gray-500">Quarterly performance report from the app&apos;s figures. Issue it to freeze the figures; the app never sends anything.</p>
+          <p className="text-xs text-gray-500">Choose the report, the portfolio or one asset, and the quarter. Every figure is the app&apos;s own. Issue a report to freeze its figures; the app never sends anything.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
+          <label className="flex items-center gap-1 text-gray-600">Report
+            <select aria-label="Report" data-testid="report-kind" value={view === "risk" && !canEdit ? "performance" : view} onChange={(e) => { setView(e.target.value); setRunPick(""); }} className="rounded-lg border border-gray-300 px-2 py-1.5 font-medium text-gray-900">
+              <option value="performance">Performance Report</option>
+              {canEdit && <option value="risk">Risk Report</option>}
+              <option value="custom">Custom Report</option>
+            </select>
+          </label>
           {/* Portfolio (user, 11/24): the fund, joint venture or separate account reported on. */}
           <label className="flex items-center gap-1 text-gray-600">Portfolio
             <select aria-label="Portfolio" value={fundName} onChange={(e) => { setFundPick(e.target.value); setAssetPick(""); }} className="rounded-lg border border-gray-300 px-2 py-1.5 text-gray-900">
@@ -200,26 +225,19 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
               })}
             </select>
           </label>
-          <select aria-label="Report on" value={assetId} onChange={(e) => setAssetPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5" title="The portfolio (the whole fund) or one asset in it">
+          {view === "performance" && <select aria-label="Report on" value={assetId} onChange={(e) => setAssetPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5" title="The portfolio (the whole fund) or one asset in it">
             <option value="">Whole portfolio</option>
             <optgroup label="Asset">{report.portfolio.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
-          </select>
+          </select>}
           <select aria-label="Quarter" value={qEnd} onChange={(e) => setQPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
             {qs.map((q) => <option key={q} value={q}>{quarterLabel(q)}</option>)}
           </select>
-          {!assetId && <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(r, { letter, notes, summary }, `${base}-draft.pdf`)}>{busy ? "Making PDF…" : "PDF (draft)"}</button>}
-          {!assetId && <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(reportXlsx(r, { letter, notes, summary }), { sheetName: "Quarterly report", title: `Baywise · ${fundName} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Export Excel</button>}
-          {canEdit && !assetId && <button type="button" onClick={issue} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Issue report</button>}
+          {view === "performance" && !assetId && <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(r, { letter, notes, summary }, `${base}-draft.pdf`)}>{busy ? "Making PDF…" : "PDF (draft)"}</button>}
+          {view === "performance" && !assetId && <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => downloadBlob(writeXlsx(reportXlsx(r, { letter, notes, summary }), { sheetName: "Quarterly report", title: `Baywise · ${fundName} ${r.quarterLabel} report` }), `${base}.xlsx`)}>Export Excel</button>}
+          {canEdit && view === "performance" && !assetId && <button type="button" onClick={issue} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Issue report</button>}
         </div>
       </div>
 
-      {canEdit && (
-        <div className="flex gap-1 rounded-lg border border-gray-200 bg-gray-50 p-0.5 text-xs w-fit" role="tablist">
-          {[["quarterly", "Quarterly report"], ["risk", "Risk report (internal)"]].map(([v, l]) => (
-            <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-md px-3 py-1 font-medium ${view === v ? "bg-white text-blue-700 shadow-sm" : "text-gray-500"}`}>{l}</button>
-          ))}
-        </div>
-      )}
       {view === "risk" && canEdit ? (
         <RiskReport
           fundName={fundName}
@@ -237,13 +255,15 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           workspaceId={workspaceId}
           prev={prevReport && prevReport.qEnd === prevQEnd ? { asOf: prevQEnd, deals: fundDeals.filter((d) => prevReport.portfolio.some((x) => x.id === d.id)), values: Object.fromEntries(prevReport.portfolio.map((x) => [x.id, x.value])), lineBalance: prevReport.nav.lineBalance } : null}
         />
+      ) : view === "custom" ? (
+        <CustomReport fundName={fundName} terms={terms} deals={fundDeals} marks={marks} curve={curve} qEnd={qEnd} canEdit={canEdit} email={email} onFundTermsChange={onFundTermsChange} key={runPick || "builder"} openRunId={runPick} />
       ) : assetId ? (
-        assetReport ? <AssetReportPanel r={assetReport} fundName={fundName} store={store} canEdit={canEdit} email={email} onFundTermsChange={onFundTermsChange} />
+        assetFull ? <AssetReportPanel r={assetFull} fundName={fundName} store={store} canEdit={canEdit} email={email} onFundTermsChange={onFundTermsChange} />
           : <p className="text-xs text-gray-500">No figures for this asset at the {report.quarterLabel} quarter end (acquired later).</p>
       ) : (
       <>
       {msg && <p className={`rounded-lg border px-3 py-2 text-xs ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800"}`} data-testid="report-msg">{msg.text}</p>}
-      {k === "internal" && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="internal-banner">Internal version: adds underwritten vs. actual, budget variances and internal notes. Not for distribution.</p>}
+      {k === "internal" && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="internal-banner">For use inside the firm: with underwritten vs. actual, budget variances and internal notes. Not for distribution.</p>}
 
       {/* Summary on top (user, 11/24): watch list, change vs. last quarter, issued reports. */}
       <div className="grid gap-2 sm:grid-cols-3" data-testid="report-summary">
@@ -322,6 +342,8 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
         </div>
       </div>
 
+      <ReportPartsView parts={r.parts ?? []} omit={omit} onOmit={canEdit ? (list) => saveDraft({ omit: list }) : null} />
+
       {canEdit && (
         <FundLimits
           fundName={fundName}
@@ -343,7 +365,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           <ul className="space-y-1.5">
             {issued.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="issued-report">
-                <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Internal"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · NAV {fmtM(x.report.nav.end)}</span></span>
+                <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Performance Report"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · NAV {fmtM(x.report.nav.end)}</span></span>
                 <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { letter: x.letter, notes: x.notes, issued: x, summary: x.summary ?? null }, `${safeFileName(fundName)}-${x.quarter}-${x.kind}-report-v${x.v}.pdf`)}>Export PDF</button>
               </li>
             ))}
@@ -352,6 +374,21 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
       </div>
       </>
       )}
+
+      {/* 1.2.9: everything issued for this portfolio, and every run of a saved custom report. */}
+      <div className="rounded-xl border border-gray-200 p-3 text-xs" data-testid="report-shelf">
+        <h3 className="mb-2 text-sm font-semibold text-gray-800">Issued reports and custom report runs · {fundName}</h3>
+        {shelf.length === 0 ? <p className="text-gray-500">Nothing issued yet. These are also listed in the Document Library.</p> : (
+          <ul className="space-y-1.5">
+            {shelf.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="shelf-row" data-kind={x.kind}>
+                <span><span className="font-semibold">{x.title}</span> · {x.name} · {x.period} <span className="text-gray-500">· v{x.v} · {usDate(x.date)}{x.by ? ` by ${x.by}` : ""}</span></span>
+                <button type="button" className={`${btn} border-gray-300 bg-white text-gray-700`} data-testid="shelf-open" onClick={() => { setView(x.target.kind === "risk" && !canEdit ? "performance" : x.target.kind); if (x.target.qEnd) setQPick(x.target.qEnd); setAssetPick(x.target.assetId || ""); setRunPick(x.target.runId || ""); window.scrollTo?.({ top: 0 }); }}>Open</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

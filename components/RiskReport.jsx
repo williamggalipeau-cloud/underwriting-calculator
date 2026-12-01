@@ -114,7 +114,7 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
     } finally { setBusy(false); }
   }
   const issue = () => {
-    if (!window.confirm(`Issue the risk report as of ${usDate(asOf)}? Its figures are frozen with you and today's date.`)) return;
+    if (!window.confirm(`Issue the Risk Report as of ${usDate(asOf)}? Its figures are frozen with you and today's date.`)) return;
     const same = (store.riskIssued ?? []).filter((x) => x.asOf === asOf).length;
     onFundTermsChange(fundName, { reports: { ...store, riskIssued: [...(store.riskIssued ?? []), JSON.parse(JSON.stringify({ id: `risk-${asOf}-${same + 1}`, v: same + 1, asOf, by: email ?? "", at: new Date().toISOString(), report: r }))] } });
   };
@@ -122,11 +122,11 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
   return (
     <div className="space-y-3" data-testid="risk-report">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-        <span><span className="font-semibold">Internal — not for distribution.</span> Risk report as of {usDate(asOf)} (the quarter end).</span>
+        <span><span className="font-semibold">Internal — not for distribution.</span> Risk Report as of {usDate(asOf)} (the quarter end). <span data-testid="risk-pointer">The quarter&apos;s performance, operations and activity are in the Performance Report.</span></span>
         <span className="flex gap-2">
           <button type="button" disabled={busy} onClick={() => pdf(r, null)} className="rounded-lg border border-red-200 bg-white px-3 py-1 font-medium text-red-800">{busy ? "Making PDF…" : "Export PDF"}</button>
-          <button type="button" onClick={() => downloadBlob(writeXlsx(riskXlsx(fundName, r), { sheetName: "Risk report", title: `Baywise · ${fundName} risk report (internal)` }), `${base}.xlsx`)} className="rounded-lg border border-red-200 bg-white px-3 py-1 font-medium text-red-800">Export Excel</button>
-          {canEdit && <button type="button" onClick={issue} className="rounded-lg bg-red-700 px-3 py-1 font-medium text-white">Issue risk report</button>}
+          <button type="button" onClick={() => downloadBlob(writeXlsx(riskXlsx(fundName, r), { sheetName: "Risk report", title: `Baywise · ${fundName} Risk Report` }), `${base}.xlsx`)} className="rounded-lg border border-red-200 bg-white px-3 py-1 font-medium text-red-800">Export Excel</button>
+          {canEdit && <button type="button" onClick={issue} className="rounded-lg bg-red-700 px-3 py-1 font-medium text-white">Issue Risk Report</button>}
         </span>
       </div>
 
