@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.18** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.19** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -459,6 +459,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.19.** **Risk-adjusted return for each asset.** Stress Testing has a new card for the asset chosen: its **expected IRR** and the **spread of outcomes** from the 2,000 simulated outcomes the tab already draws, a **Sharpe ratio** (return over the risk-free rate, per point of risk) and a **Sortino ratio** (the same, counting only the shortfall below the target), a small chart of the outcomes, and the downside: the **chance of missing the target**, the **chance of losing money**, and the **IRR in the worst 5%** of outcomes. The risk-free rate starts at the average of the forward curve over the hold and the target at the business plan's IRR target; both can be typed. Asset level only, as you asked. See §7.90.
+
 **New in 1.2.18.** **The bell curve against what happened, a replay of a real year, and how much rides on the sale.** On **Stress Testing**: each factor you move now has a second line of odds, **counted from history** ("4 of 101 yearly changes since 2001") beside the bell curve's; a table, **Has the bell curve held up?**, shows how often moves beyond 1 and 2 standard deviations really came; and **Replay a real year** sets every factor to what happened in 2005, 2008, 2009, 2020 or any of the five years before this one (they roll forward each January), with "Other" for any year with history and a "How this works" line saying why those years. On **Valuation**: "% of the value is the sale" is in **bold** in both DCF workings, and a new box shows **where the profit comes from**: income after loan payments, the sale above what was paid, and the loan paid down (also on Asset Summary). In the **Risk Report**: a new section, **Value at sale**, lists every asset by portfolio with the share of its DCF (10yr) value that is the sale; an asset is marked at 75% or more and a portfolio's value-weighted figure is in red at 85% or more, and you can change both lines. The **"internal" notes are gone** from every report, export and title, the risk report's watermark included. The titles read **CRE Intelligence and Analysis**, and §1 of this manual is rewritten. See §7.89.
 
 **New in 1.2.17.** **Comps, grades and local cap rates from your data service.** What you uploaded in 1.2.14 now shows beside your own figures, read-only: the service's **sales comps** on the Comps tab for the asset's market, with one tap to copy a sale into the deal's own comps; its **rent comps** on Active Leasing, with one comparison line on the Rent Roll; and a **Market view** on Asset Summary for each asset: the market and submarket grades, cap rates for the market, submarket and zip code beside your exit cap rate, and the service's forecast beside your plan's rent growth. Each asset's submarket is found from its zip code. Nothing here changes an assumption, a value or a return (§7.88).
@@ -837,6 +839,9 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.19** — built in the same session. New in the record since the
+  entry below: nothing. No connector, no skill and no agent was called
+  for it. The live database was not read or changed.
 - **1.2.18** — built in the same session. New in the record since the
   entry below: `subscribe_pr_activity` for the pull requests of 1.2.17
   and of this release, `unsubscribe_pr_activity` twice (after the merges
@@ -1316,6 +1321,7 @@ underwriting-calculator/
 │   ├── sampleFund.js         Model Fund I, built in one place (the app and the tests use it)
 │   ├── samplePortfolio.js    The nine sample assets, deal snapshots, SAMPLE_DATA_VERSION
 │   ├── backtest.js           Each stress factor's history of yearly moves: odds counted from history, the held-up table, the replay of a real year (1.2.18)
+│   ├── riskAdjusted.js       One asset's return for the risk taken: Sharpe, Sortino, the chance of missing the target, the worst 5% (1.2.19)
 │   ├── saleShare.js          The share of each asset's DCF (10yr) value that is the sale, by portfolio; where the profit comes from (1.2.18)
 │   ├── serviceComps.js       A data service's sales comps, rent comps, grades and local cap rates for one asset, read-only (1.2.17)
 │   ├── sampleRentRolls.js    Model Fund I rent rolls with a 20–40% mark to market
@@ -6446,6 +6452,27 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.90 Risk-adjusted return for an asset (`lib/riskAdjusted.js`, version 1.2.19)
+
+**What it is (you, 12/1).** "do you know of a way to calculate a sharpe ration on a real estate asset? If not, is there any other measure of risk adjusted return?", then on the picture (`docs/mockups/riskadj_*`): "I only want to do this for each asset. The first of the four slides", and "Yes on 1-6". So it is a card on **Stress Testing** for the asset chosen there; there is no portfolio table and no information ratio.
+
+**Where the outcomes come from.** The simulation the tab already runs (§ Stress Testing in standard deviations): 2,000 draws of a year's moves in the six factors, moving together as the correlations say, each run through the asset's own model to an IRR. The card uses those IRRs with **no factor moved**, so it describes the asset as planned and does not change as you move the sliders. It is forward-looking: it uses the asset's leases, debt and market history, not appraised values, which move too slowly to measure risk from.
+
+**The figures.**
+- **Expected IRR:** the average of the simulated IRRs. The plan's IRR is shown under it.
+- **Spread of outcomes:** their standard deviation, in points of IRR.
+- **Sharpe ratio:** (expected IRR less the risk-free rate) divided by the spread.
+- **Sortino ratio:** the same top line divided by the downside deviation: the root of the average squared shortfall below the target, where an outcome at or over the target counts as no shortfall. It is the fairer one for property, whose upside is capped by leases while its downside is not.
+- **Chance of missing the target** and **chance of losing money:** the share of outcomes below the target, and below zero.
+- **IRR in the worst 5% of outcomes:** the IRR that 95% of the outcomes beat.
+- **The chart:** fourteen bars from the lowest outcome to the highest; red is a loss, amber is below the target.
+
+**The two rates.** The **risk-free rate** starts at the average of the forward curve the app already holds (1-month Term SOFR) over the asset's hold; the app holds no Treasury yield, so type one in the box if you prefer it. The **target** starts at the business plan's IRR target, and where the plan has none, at the plan's own IRR (the card says which). What you type is for that visit and is not saved.
+
+**How to read it.** These are estimates from history and a bell curve. They rank assets better than they measure them: an asset with a higher expected IRR can have the lower ratio, because more of its return depends on things going right.
+
+**Tie-outs (`tests/node/riskadj1219.test.cjs`).** The expected IRR and the worst 5% are the simulation's own figures; Sharpe and Sortino are worked again from the outcomes; the counts behind the two chances are recounted; the chart's bars hold every outcome; the outcomes are the same whatever stress is set.
+
 ### 7.89 The back-test, the replay of a real year, and value at sale (`lib/backtest.js`, `lib/saleShare.js`, version 1.2.18)
 
 **What it is (you, 12/1).** The third part of the history work begun in 1.2.13, from pictures C and D of that mockup and the picture of 12/1 (`docs/mockups/backtest_1218_*`): "yes to all six, but in 2. have replay years include the previous 5 years (roll the years so it's always) so we capture an entire recent market cycle", and "add a brief how this works line to the replay years noting why they were chosen". With it, what you asked for on the sale: "Bold that number", "add a section to the risk report highlighting all assets where 75% or greater of the value is at sale", "group the assets by portfolio and total the % of the portfolio's value is at sale. Any portfolio over 85% should be in red text", and "75% on asset and 85% on portfolio should be the default, with an option for the user to modify".
@@ -7906,6 +7933,8 @@ Every future release is checked against these:
 | **1.2.16** | **A new logo, the subtitle and one header on every report (you, 12/1).** Logo B of the 12/1 sketches (the letter B, its two openings drawn as roll-up doors) in the top bar, on the browser tab and on the sign-in screen, with "CRE Intelligence and Analysis" under the Baywise name. The same logo in the header of every IC memo and report Baywise makes, with the date the document was created and its version. A picture of the header first, which also settles what "version" means on each kind of document | Built, waiting behind 1.2.15 |
 | **1.2.17** | **Comps, grades and local cap rates from the data service (bundled 12/1 when you asked whether these could go together).** The sales comps you uploaded appear in Comps for pricing a deal, and the rent comps (effective rent, term, tenant improvements, free rent) beside Active Leasing and the rent roll (you, 12/1: "should also help with leasing comps"). Market and submarket grades, and cap rates by submarket and zip code, shown beside each asset; the service's forecasts beside your own rent growth and exit cap assumptions. | Built, waiting behind 1.2.16 |
 | **1.2.18** | **Back-test, replays and value at sale.** Beside the bell-curve odds, the odds counted from history; how the bell curve has held up; one tap sets the factors to a real year (the named years and the last five, rolling). The sale share in bold, a Value at sale section in the Risk Report by portfolio with two lines you can change, where the profit comes from, the "internal" notes removed, and the new titles and §1. | Built, in review |
+| **1.2.19** | **Risk-adjusted return for each asset (you, 12/1).** A card on Stress Testing: expected IRR, spread, Sharpe and Sortino ratios, the chance of missing the target or losing money, and the worst 5% of outcomes. Asset level only. | Built, in review |
+| **1.2.20** | **The data service, finished (was planned as 1.2.19; renumbered 12/1 because the card above was built first).** An upload keeps every market of the service's files, and a new submarket picks up its market by itself; the market view on the Underwriter; a button to remove a data service's data; the sold-asset lock for valuation marks, files and lease documents; a flag where an exit cap rate is below the service's market cap rate; the source and date on every borrowed figure. The last release before the end-to-end review. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
@@ -7925,6 +7954,24 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.19
+
+From the picture of 12/1 (`docs/mockups/riskadj_*`, picture A) and your "Yes on 1-6", for each asset only. **No database script to run.** Built on top of 1.2.18.
+
+- **Risk-adjusted return, a new card on Stress Testing** for the asset chosen.
+- **Expected IRR and the spread of outcomes,** from the 2,000 simulated outcomes the tab already draws.
+- **Sharpe ratio:** the return over the risk-free rate, per point of risk.
+- **Sortino ratio:** the same, counting only the shortfall below the target. It is the fairer one for property.
+- **The downside:** the chance of missing the target, the chance of losing money, and the IRR in the worst 5% of outcomes, with a small chart.
+- **The card describes the asset as planned:** it does not move when you move a stress factor.
+- **The risk-free rate** starts at the forward curve's average over the hold (1-month Term SOFR). **The app holds no Treasury yield,** so the picture's "10-year Treasury" is a box you type in.
+- **The target** starts at the business plan's IRR target; where the plan has none, the plan's own IRR is used and the card says so.
+- **What you type is not saved:** it is for that visit.
+- **Asset level only,** as you asked: no portfolio table and no information ratio.
+- **No new sample data** was needed.
+- **Renumbered:** this took 1.2.19 because it was built first. The data service work that was planned as 1.2.19 is now 1.2.20, the last release before the end-to-end review.
+- Tests: 24 new Node checks, including the tie-outs to the simulation, and 11 in the browser (a desk and a phone).
 
 ### What's in 1.2.18
 
