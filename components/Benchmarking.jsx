@@ -133,11 +133,11 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {names.length > 1 && <select aria-label="Fund" value={fundName} onChange={(e) => setPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{n}</option>)}</select>}
           {canEdit && <button type="button" onClick={() => setShowUpload(!showUpload)} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Upload benchmark</button>}
-          <button type="button" onClick={async () => downloadBlob(await writeXlsx(benchmarkXlsx(r, b), { sheetName: "Benchmarking", title: `Baywise · ${fundName} benchmarking (internal)` }), `benchmarking-${todayISO}.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
+          <button type="button" onClick={async () => downloadBlob(await writeXlsx(benchmarkXlsx(r, b), { sheetName: "Benchmarking", title: `Baywise · ${fundName} benchmarking` }), `benchmarking-${todayISO}.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
           <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export PDF</button>
         </div>
       </div>
-      <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="bm-license">Licensed data: benchmark figures come from the firm&apos;s own subscriptions and are internal by default. Check each license before using them in LP reports.</p>
+      <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="bm-license">Licensed data: benchmark figures come from the firm&apos;s own subscriptions and are for the firm&apos;s own use by default. Check each license before using them in LP reports.</p>
       {showUpload && canEdit && <Upload b={b} onSave={save} email={email} />}
       <p className="text-xs text-gray-500" data-testid="bm-sources">{loaded.length ? <>Loaded: {loaded.map(([k, l]) => `${l}${srcOf(k).source ? ` (${srcOf(k).source})` : ""}, ${String(srcOf(k).at).slice(0, 10)}`).join(" · ")}</> : "No benchmarks uploaded yet: the fund's own returns are shown. Upload NCREIF, Preqin / Cambridge and monthly REIT returns to compare."}</p>
 

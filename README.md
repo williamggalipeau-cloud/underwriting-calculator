@@ -1,6 +1,6 @@
 # Baywise
 
-*Industrial Real Estate Management* — an internal app for underwriting, asset management and fund reporting. (The repository keeps its original name, `underwriting-calculator`.)
+*CRE Intelligence and Analysis* — a workbench for commercial real estate investment managers that follows a property through its whole life, from the first look at a deal to the sale and the track record. (The repository keeps its original name, `underwriting-calculator`.)
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel)
 

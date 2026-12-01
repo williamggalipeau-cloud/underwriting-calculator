@@ -45,7 +45,7 @@ ok(close(t.total, t.fees + t.promote + t.coinvest) && close(t.feesShare + t.prom
 ok(t.feesPv === undefined && t.discountPct === undefined, "no discount rate or fee present value (removed, user 11/24)");
 ok(firm.assets.length === deals.length + 2 && firm.funds[1].type === "Separate Account", "assets of every fund, with types");
 const x = W.gpEconomicsXlsx("All funds", firm);
-ok(/GP economics \(internal\)/.test(x[0][0]) && x[3][0] === "Life of portfolios" && x.some((r) => /^Total GP economics/.test(r[0])) && x.some((r) => r[0] === "Asset" && r[1] === "Fund"), "Excel: life of portfolios, years, funds, assets");
+ok(/GP economics$/.test(x[0][0]) && x[3][0] === "Life of portfolios" && x.some((r) => /^Total GP economics/.test(r[0])) && x.some((r) => r[0] === "Asset" && r[1] === "Fund"), "Excel: life of portfolios, years, funds, assets");
 ok(W.firmGpEconomics([], { todayISO: TODAY }).totals.total === 0, "no funds: zeros");
 
 // ── Revenue Yield (user, 11/24): GP fees ÷ committed capital ──

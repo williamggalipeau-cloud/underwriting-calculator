@@ -60,7 +60,7 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
   if (!fe.shown) return <p className="text-sm text-gray-500" data-testid="firm-economics-none">Put deals in a portfolio to see the firm&apos;s economics here.</p>;
   const tab = (k, l) => <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-md px-3 py-1 text-xs font-medium ${view === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}>{l}</button>;
   const exportPdf = async () => { const { firmPdf } = await import("@/lib/gpEconomicsPdf"); downloadBlob(await firmPdf(fe, { title, todayISO }), `firm-economics-${todayISO}.pdf`); };
-  const exportXlsx = async () => downloadBlob(await writeXlsx(firmXlsx(fe, { title }), { sheetName: "Total Economics", title: `Baywise · ${title} Total Economics (internal)` }), `firm-economics-${todayISO}.xlsx`);
+  const exportXlsx = async () => downloadBlob(await writeXlsx(firmXlsx(fe, { title }), { sheetName: "Total Economics", title: `Baywise · ${title} Total Economics` }), `firm-economics-${todayISO}.xlsx`);
   const bar = [[t.feesShare, "bg-blue-400"], [t.promoteShare, "bg-blue-700"], [t.coinvestShare, "bg-blue-300"]];
 
   return (

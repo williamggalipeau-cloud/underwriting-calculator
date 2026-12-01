@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { listDealDocs } from "@/lib/dealDocs";
 import { listLeases } from "@/lib/leaseDocs";
 import { listCreditDocs } from "@/lib/creditDocs";
+import { saleShare } from "@/lib/saleShare";
 import { DEFAULT_RISK_LIMITS, DEFAULT_RISK_THRESHOLDS, RISK_THRESHOLD_LABELS, concentrationChange, riskReport, riskXlsx } from "@/lib/riskReport";
 import { DEFAULT_CREDIT_THRESHOLDS, SCORE_TYPES, STATUS_LABEL } from "@/lib/creditReview";
 import { BUCKETS } from "@/lib/delinquency";
@@ -75,7 +76,7 @@ function Group({ id, title, desc, children }) {
   );
 }
 
-export default function RiskReport({ fundName, terms, deals, values, asOf, curve, planGap, lineBalance = 0, email, canEdit, onFundTermsChange, onApplyDeal, workspaceId = null, prev = null }) {
+export default function RiskReport({ fundName, terms, deals, values, asOf, curve, planGap, lineBalance = 0, email, canEdit, onFundTermsChange, onApplyDeal, workspaceId = null, prev = null, portfolios = null, marks = null }) {
   const [docs, setDocs] = useState(null);
   const [docsErr, setDocsErr] = useState("");
   const [withActions, setWithActions] = useState(false);
@@ -97,6 +98,9 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
   const prevR = useMemo(() => (prev && prev.deals.length ? riskReport(prev.deals, terms, { asOf: prev.asOf, values: prev.values, curve, lineBalance: prev.lineBalance }) : null), [prev, terms, curve]);
   const change = useMemo(() => concentrationChange(r, prevR), [r, prevR]);
   r.change = change;
+  // 1.2.18: value that depends on the sale, every portfolio, on the lines of the portfolio this report is open on.
+  const saleSh = useMemo(() => saleShare(portfolios?.length ? portfolios : [{ name: fundName, deals, terms }], marks ?? {}, { asOf, todayISO: today, curve, assetPct: r.thresholds.saleShareAssetPct, portfolioPct: r.thresholds.saleSharePortfolioPct }), [portfolios, fundName, deals, terms, marks, asOf, today, curve, r.thresholds.saleShareAssetPct, r.thresholds.saleSharePortfolioPct]);
+  r.saleShare = saleSh;
   const lim = r.limits;
   const store = terms.reports ?? {};
   const issued = (store.riskIssued ?? []).filter((x) => x.asOf === asOf);
@@ -283,6 +287,29 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
         <T head={["", "Base", ...r.stress.shocks.map((x) => x.label)]} right={[1, 2, 3, 4, 5, 6]}
           rows={[["Fund (equity-weighted)", pct(r.stress.fund.baseIrr), ...r.stress.fund.byShock.map((x) => `${pct(x.irr)}${x.breaches ? ` · ${x.breaches} breach${x.breaches > 1 ? "es" : ""}` : ""}`)],
             ...r.stress.assets.map((a) => [a.name, pct(a.baseIrr), ...a.results.map((x) => <span key={x.key} className={x.breach ? "font-semibold text-red-700" : ""} title={x.minDscr != null ? `Lowest DSCR ${x.minDscr.toFixed(2)}x (test ${a.test.toFixed(2)}x)` : undefined}>{pct(x.irr)}</span>)])]} />
+      </Sec>
+      {/* 1.2.18 (user, 12/1): "add a section to the risk report highlighting all assets where 75% or greater of the value is at sale"; "group the assets by portfolio and total the % of the portfolio's value is at sale. Any portfolio over 85% should be in red text"; both lines can be changed. */}
+      <Sec title={<>Value at sale{saleSh.flagged + saleSh.red > 0 && <span className="ml-2 rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{saleSh.flagged + saleSh.red}</span>}</>} testId="risk-sale-share" right={<span className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+        <label className="flex items-center gap-1">Mark an asset at <input aria-label="Value at sale, asset line" type="number" step="any" disabled={!canEdit} value={r.thresholds.saleShareAssetPct} onChange={(e) => setThreshold("saleShareAssetPct", e.target.value)} className="w-14 rounded border border-gray-300 px-1 py-0.5 text-right" />%</label>
+        <label className="flex items-center gap-1">Portfolio in red at <input aria-label="Value at sale, portfolio line" type="number" step="any" disabled={!canEdit} value={r.thresholds.saleSharePortfolioPct} onChange={(e) => setThreshold("saleSharePortfolioPct", e.target.value)} className="w-14 rounded border border-gray-300 px-1 py-0.5 text-right" />%</label>
+      </span>}>
+        <p className="text-xs text-gray-500">The share of each asset&apos;s DCF (10yr) value that is the sale at the end of year 10, the same figure as on the Valuations tab. A portfolio&apos;s figure weights each asset by its value. Every portfolio is shown, on the two lines of this portfolio.</p>
+        {saleSh.portfolios.length === 0 ? <p className="text-xs text-gray-500">No asset has a DCF (10yr) value yet.</p> : saleSh.portfolios.map((p) => (
+          <div key={p.name} className="mt-2" data-testid="sale-share-portfolio">
+            <div className="flex items-baseline justify-between gap-2 border-b border-gray-200 pb-1">
+              <span className="text-sm font-semibold text-gray-800">{p.name}</span>
+              <span className={`text-sm font-semibold tabular-nums ${p.red ? "text-red-700" : "text-gray-800"}`} data-testid="sale-share-total" data-red={p.red ? "1" : undefined}>Portfolio {isFinite(p.pct) ? `${p.pct.toFixed(0)}%` : "-"}</span>
+            </div>
+            <table className="w-full text-xs tabular-nums"><tbody>
+              {p.assets.map((a) => (
+                <tr key={a.id} className="border-b border-gray-100" data-testid="sale-share-asset" data-flagged={a.flagged ? "1" : undefined}>
+                  <td className="py-1 pr-2">{a.name}</td>
+                  <td className="py-1 text-right">{!a.available ? <span className="text-gray-500">no DCF (10yr) value</span> : a.flagged ? <><b className="font-semibold text-gray-900">{a.pct.toFixed(0)}%</b> <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-amber-800">{saleSh.assetPct}% or more</span></> : `${a.pct.toFixed(0)}%`}</td>
+                </tr>
+              ))}
+            </tbody></table>
+          </div>
+        ))}
       </Sec>
       <Sec title={<>Valuation Risks<Count rows={r.valuationRisks} /></>} testId="risk-valuation-risks">
         <RiskRows rows={r.valuationRisks} empty={`No asset marked more than ${r.thresholds.markBelowCostPct}% below cost.`} />

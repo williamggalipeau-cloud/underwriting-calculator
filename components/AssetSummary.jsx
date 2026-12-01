@@ -16,6 +16,7 @@ import { IcVarianceTable } from "@/components/Documents";
 import { todayLocalISO } from "@/lib/today";
 import { moneyShort } from "@/lib/format";
 import CardSwitch from "@/components/CardSwitch";
+import ProfitSplit from "@/components/ProfitSplit";
 
 const fmt = (v, d = 0) => (v == null || !isFinite(v) ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const fmtM = (v) => moneyShort(v);
@@ -222,6 +223,9 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
 
       {/* 1.1.30: the office and industrial mix of the rent roll today */}
       {(() => { const line = mixLine(mixToday(inp, todayLocalISO())); return line ? <p className="text-xs" data-testid="as-mix"><span className="font-medium text-gray-500">Mix:</span> {line}</p> : null; })()}
+
+      {/* 1.2.18: where the profit comes from */}
+      <ProfitSplit inputs={inp} testId="as-profit-split" className="max-w-md" />
 
       {/* Terms */}
       <div className="grid gap-x-6 gap-y-3 text-xs md:grid-cols-2 xl:grid-cols-4">

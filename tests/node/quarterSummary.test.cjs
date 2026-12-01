@@ -37,7 +37,7 @@ ok(Q.summaryValue(9.5, "%") === "9.5%" && Q.summaryValue(1.2, "x") === "1.20x" &
 
 // Excel: the summary first
 const x = Q.reportXlsx({ ...now, kind: "internal", internal: { uw: [], budget: [] } }, { summary: si });
-ok(x[2][0] === "Summary" && x[3][0] === "Watch list (internal)" && x[4][0] === "Issued reports", "Excel opens with the summary");
+ok(x[2][0] === "Summary" && x[3][0] === "Watch list" && x[4][0] === "Issued reports", "Excel opens with the summary");
 ok(x.some((row) => row[0] === "Change vs. last quarter (Q2 2026)") && x.some((row) => row[0] === "Watch list" && row[1] === "Score"), "with the change table and the watch list");
 ok(Q.reportXlsx(now)[2][0] === "Returns since inception", "no summary passed: the report as before");
 

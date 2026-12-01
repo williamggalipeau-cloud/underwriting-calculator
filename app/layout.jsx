@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "Baywise · CRE Intelligence and Analysis",
-  description: "Baywise: industrial fund and asset management (internal)",
+  description: "Baywise: CRE Intelligence and Analysis",
   applicationName: "Baywise",
 };
 

@@ -1,8 +1,8 @@
-# Baywise · Industrial Real Estate Management — User Manual
+# Baywise · CRE Intelligence and Analysis — User Manual
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.17** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.18** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -29,10 +29,33 @@ This manual covers:
 
 ## 1. What the app is
 
-A browser-based underwriting model for light-industrial real estate. It
-underwrites a single asset, stress-tests it, and rolls a set of assets up
-into a closed-end fund with a dated LP/GP waterfall, a subscription line and
-a dry-powder calculation. It also has a sales comps tool.
+Baywise is a workbench for commercial real estate investment managers. It
+follows a property through its whole life, from the first look at a deal to
+the sale and the track record, in one place and on one set of figures.
+
+- **Acquisitions:** the deal pipeline, underwriting, comps, what a purchase
+  does to the portfolio, investment committee memos, deal documents and the
+  closing calendar.
+- **Asset management:** the business plan, rent roll and leases, tenant
+  credit, leasing in progress, valuation by several methods, debt, cash
+  flow, returns and sensitivities.
+- **Property management:** rent delinquency, property taxes, insurance,
+  property condition and service contracts.
+- **Portfolio management:** fund returns with a dated LP/GP waterfall, the
+  credit line and portfolio debt, distributions, stress tests built on
+  market history, and benchmarking.
+- **Dispositions:** sale candidates, sell or hold analysis, assets for sale,
+  offers, sale memos and the track record.
+- **Finance:** the economics of the GP, its partners, the operator and the
+  firm in total.
+- **Library:** the firm's documents, its reports (quarterly performance,
+  risk and asset reports), and market data, including uploads from a paid
+  data service.
+- **Chat:** ask questions of your firm's figures and documents in plain
+  English.
+
+Every figure ties out: asset to fund to firm, and screen to report to
+export. (Wording agreed 12/1: you, "i like it".)
 
 **What Baywise is, and isn't (user, 11/25).** Baywise is one place that
 brings everything a CRE investment manager needs into one workbench:
@@ -436,6 +459,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.18.** **The bell curve against what happened, a replay of a real year, and how much rides on the sale.** On **Stress Testing**: each factor you move now has a second line of odds, **counted from history** ("4 of 101 yearly changes since 2001") beside the bell curve's; a table, **Has the bell curve held up?**, shows how often moves beyond 1 and 2 standard deviations really came; and **Replay a real year** sets every factor to what happened in 2005, 2008, 2009, 2020 or any of the five years before this one (they roll forward each January), with "Other" for any year with history and a "How this works" line saying why those years. On **Valuation**: "% of the value is the sale" is in **bold** in both DCF workings, and a new box shows **where the profit comes from**: income after loan payments, the sale above what was paid, and the loan paid down (also on Asset Summary). In the **Risk Report**: a new section, **Value at sale**, lists every asset by portfolio with the share of its DCF (10yr) value that is the sale; an asset is marked at 75% or more and a portfolio's value-weighted figure is in red at 85% or more, and you can change both lines. The **"internal" notes are gone** from every report, export and title, the risk report's watermark included. The titles read **CRE Intelligence and Analysis**, and §1 of this manual is rewritten. See §7.89.
+
 **New in 1.2.17.** **Comps, grades and local cap rates from your data service.** What you uploaded in 1.2.14 now shows beside your own figures, read-only: the service's **sales comps** on the Comps tab for the asset's market, with one tap to copy a sale into the deal's own comps; its **rent comps** on Active Leasing, with one comparison line on the Rent Roll; and a **Market view** on Asset Summary for each asset: the market and submarket grades, cap rates for the market, submarket and zip code beside your exit cap rate, and the service's forecast beside your plan's rent growth. Each asset's submarket is found from its zip code. Nothing here changes an assumption, a value or a return (§7.88).
 
 **New in 1.2.16.** **A new logo, a subtitle, and one header on every report.** The top bar has the new Baywise logo (the letter B, its two openings drawn as roll-up bay doors) and, under the name, **CRE Intelligence and Analysis**. The browser tab and a phone's home screen carry the same logo. Every PDF Baywise makes, the IC memos and all the reports, now has the same header in the top right corner of every page: the logo and name, the date the document was created, and its version (§7.87).
@@ -508,7 +533,7 @@ in the top bar, next to User manual.
 | **Plan vs. actual** (on Portfolio Summary; the Fund Plan tab until 11/24) | The fund's frozen plan (and re-forecasts) against actuals to date and today's forecast: capital called, deployment, distributions, DPI, NAV, projected returns vs. targets, GP promote, a cumulative chart, attribution by asset and cause; Excel and PDF report (§7.33). |
 | **Portfolio Return** | **Four sub-tabs since 1.2.1: NAV · Returns · Capital · Cash flows** (see "Sub-tabs" above). **Fund terms** (final close, investment period, term, extensions) at the top of each fund card, under its name (1.1.6). Funds: cost of capital against the fund's hurdle rate (default: its pref; §7.22), fund expenses and fund cash (§7.20), projected cash-on-cash yield (§7.21), fund terms (upload or edit), the asset roster and timeline, gross / net fund / net LP IRR and multiple, quarterly income distributions, the dated waterfall, the subscription line, and capital called / dry powder. At the top: **Fund NAV and interim returns** (fund NAV, gross and net LP interim IRR / TVPI / DPI for the As of quarter, and the fund's quarter-by-quarter totals; moved from Valuation on 11/23), with a link to the Valuation tab for the marks and the valuation PDF. Then **Underwritten vs. actual + projected**: each asset with a frozen baseline ranked by IRR gap (§7.32). |
 | **Distribution Analysis** | Each quarter's distributable cash: asset cash (Yardi upload or entered; projected where none is entered, labelled), less reserves, committed TI / capex and 3 months of asset expenses; fund cash less 6 months of fund expenses; less any sub line repayment. Choose the distribution (% or amount), LP / GP split per the waterfall, yield on LP contributed capital and NAV, last 4 quarters; save a proposal and record it as paid; Excel and PDF (§7.34). |
-| **Stress Testing** | Sliders for vacancy, rent growth, interest rate, exit cap, opex and construction overruns. Shows base vs. stressed results for the deal and the effect on the portfolio IRR. |
+| **Stress Testing** | Sliders for vacancy, rent growth, interest rate, exit cap, opex and construction overruns. Shows base vs. stressed results for the deal and the effect on the portfolio IRR. Each factor moved shows its odds from the bell curve and, with 15 years of history, counted from history; **Replay a real year** sets the factors to what happened (1.2.18, §7.89). |
 
 **Library**
 
@@ -812,6 +837,15 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.18** — built in the same session. New in the record since the
+  entry below: `subscribe_pr_activity` for the pull requests of 1.2.17
+  and of this release, `unsubscribe_pr_activity` twice (after the merges
+  of 1.2.14 and 1.2.15), `send_later` three times (a wake-up after each
+  of those two release messages, and a check on the test runs of 1.2.16
+  and 1.2.17), and Supabase `execute_sql` once: a read of the firm's nine
+  submarket names, to prepare the list of matches to Green Street's
+  markets for the user's OK. No skill and no agent. The live database was
+  read once and not changed.
 - **1.2.17** — built in the same session. New in the record since the
   entry below: `subscribe_pr_activity` for 1.2.16's pull request. The
   Green Street comps, grades and cap rate files were read with Claude's
@@ -1018,6 +1052,7 @@ underwriting-calculator/
 │   ├── MemoFiles.jsx         IC memos listed with the documents (1.2.7)
 │   ├── IcMemosTab.jsx        The IC Memos tab of Acquisitions and of Dispositions (1.2.7)
 │   ├── UnderwriterDetail.jsx Underwriter: Quick | Detailed, and Detailed's sub-tabs (five in 1.2.3; Capital, Debt and Exit in 1.2.4)
+│   ├── ProfitSplit.jsx       Where an asset's profit comes from: income, sale, loan paid down (1.2.18)
 │   ├── ServiceComps.jsx      The data service's sales comps, rent comps and market view, beside the firm's own (1.2.17)
 │   ├── SetupPage.jsx         Setup as its own page: assets and portfolios, uploads and records, firm data and people (administrators) (1.2.4)
 │   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
@@ -1280,6 +1315,8 @@ underwriting-calculator/
 │   │  Sample data (all fictional)
 │   ├── sampleFund.js         Model Fund I, built in one place (the app and the tests use it)
 │   ├── samplePortfolio.js    The nine sample assets, deal snapshots, SAMPLE_DATA_VERSION
+│   ├── backtest.js           Each stress factor's history of yearly moves: odds counted from history, the held-up table, the replay of a real year (1.2.18)
+│   ├── saleShare.js          The share of each asset's DCF (10yr) value that is the sale, by portfolio; where the profit comes from (1.2.18)
 │   ├── serviceComps.js       A data service's sales comps, rent comps, grades and local cap rates for one asset, read-only (1.2.17)
 │   ├── sampleRentRolls.js    Model Fund I rent rolls with a 20–40% mark to market
 │   ├── sampleLeaseSteps.js / .json  The rent steps each sample lease states
@@ -6409,6 +6446,26 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.89 The back-test, the replay of a real year, and value at sale (`lib/backtest.js`, `lib/saleShare.js`, version 1.2.18)
+
+**What it is (you, 12/1).** The third part of the history work begun in 1.2.13, from pictures C and D of that mockup and the picture of 12/1 (`docs/mockups/backtest_1218_*`): "yes to all six, but in 2. have replay years include the previous 5 years (roll the years so it's always) so we capture an entire recent market cycle", and "add a brief how this works line to the replay years noting why they were chosen". With it, what you asked for on the sale: "Bold that number", "add a section to the risk report highlighting all assets where 75% or greater of the value is at sale", "group the assets by portfolio and total the % of the portfolio's value is at sale. Any portfolio over 85% should be in red text", and "75% on asset and 85% on portfolio should be the default, with an option for the user to modify".
+
+**A factor's history of yearly moves.** Each Stress Testing factor has one history: the longest of the asset's own submarket on Market Data, its market from your data service, and the national public series. A move is in the factor's own unit and in the direction that hurts. A **level** (interest rate, vacancy, cap rate) moves by its change over the year. A **growth figure** (construction cost, operating costs, rents) moves by the year's growth against the average growth: an overrun, or a cut in rent growth. So a construction year of +20.9% against a 4.3% average is an overrun of 16.6%.
+
+**History odds.** Under a factor you have moved, beside the bell curve's odds: how many of those yearly moves were at least as large as yours, and the odds that makes. It is counted, not assumed. It shows once the factor has **15 years** of history; with less, only the bell curve's line shows.
+
+**Has the bell curve held up?** One row per factor: the share of its yearly moves beyond 1 and beyond 2 standard deviations, in the direction that hurts, beside what a bell curve expects (16% and 2.3%). A factor with less than 15 years says how much it has. Read it as the check on the word "highly unlikely": where the second column is well above 2.3%, large moves have come more often than the bell curve says.
+
+**Replay a real year.** A card above the factors. The buttons are 2005 (a boom year with rates rising), 2008 and 2009 (the financial crisis), 2020 (the pandemic), and the **five calendar years before this one**, which roll forward each January so a whole recent market cycle is always there; "Other" lists every year with history. A tap sets every factor to its move in that year (the fourth quarter against the fourth quarter before), including a move that helped, and a table shows each move and where it comes from. A factor with no history for that year is left at 0 and named in a note: a replay is only as complete as the history behind it. Moving a factor by hand ends the replay; Reset clears it.
+
+**How much of the value is the sale.** The line under both DCF workings on Valuation is in bold. The Risk Report's **Value at sale** section (Financial group) takes that same figure for DCF (10yr) for every asset of every portfolio. A portfolio's figure is the sale's share of the total value: each asset weighted by its value. An asset at or over the asset line (75%) is marked; a portfolio at or over the portfolio line (85%) is in red. The two lines are typed in the section's heading and are saved with the risk thresholds of the portfolio the report is open on; every portfolio is tested on those two lines. The section is in the report's Excel file and PDF. On the sample assets the share runs from about 56% to 62%, so nothing is marked until a line is lowered.
+
+**Where the profit comes from.** For an asset, over its business plan: **income** is the cash flow after loan payments; **sale** is the net sale price less the total cost of the asset; **loan paid down** is what the loan balance fell by, which comes back at the sale. The three add to the asset's total profit, the profit behind its equity multiple. Shown under the working on Valuation and on Asset Summary. On an interest-only loan the third part is zero.
+
+**The "internal" notes.** You, 12/1: "Remove all \"internal\" notes from the entire app." Gone: "INTERNAL - not for distribution" in report headers and page footers, the risk report's watermark, "(internal)" after titles and in Excel exports, "Internal:" in two section names, and the browser tab's description. Kept, because they mean something else: a valuation's source "Appraisal / Internal", an "internal limit" as against the LPA, the "Internal spreadsheet" kind of pipeline file, and the "Licensed data" notice on benchmarking.
+
+**Tie-outs (`tests/node/backtest1218.test.cjs`).** Every move is re-worked from the public figures as received; the standard deviation of the moves is the one the Stress Testing table shows; the history odds and the held-up shares are counted again from the same moves; a replay's factors are the year's moves; each asset's share is the Valuation tab's own figure, and the portfolio's is re-added from its assets; the three parts of profit add to the profit behind the equity multiple.
+
 ### 7.88 Comps, grades and local cap rates from a data service (`lib/serviceComps.js`, `components/ServiceComps.jsx`, version 1.2.17)
 
 **What it is (you, 12/1).** "this data should help with our stress testing and underwriting", "should also help with leasing comps", and on the picture (`docs/mockups/comps_1217_*`), "yes to all 6". The upload in 1.2.14 (§7.86) already keeps the service's sales comps, rent comps, grades and local cap rates for your matched markets. This release shows them beside your own figures. **Everything here is read-only:** no comp, assumption, value or return changes. The one thing you can do is copy a sale into a deal's own comps.
@@ -7848,7 +7905,7 @@ Every future release is checked against these:
 | **1.2.15** | **Two discounted cash flows on Value by method (you, 12/1: "Clearly label that DCF (10yr) and the existing one DCF (Remaining Hold)").** The existing method is relabelled DCF (Remaining Hold). A second, DCF (10yr), discounts ten years from the valuation date whatever the business plan's sale date, as an appraiser's would, with the projection carried past the plan's sale. A choice per asset beside the others, never a replacement. | Built, waiting behind 1.2.14 |
 | **1.2.16** | **A new logo, the subtitle and one header on every report (you, 12/1).** Logo B of the 12/1 sketches (the letter B, its two openings drawn as roll-up doors) in the top bar, on the browser tab and on the sign-in screen, with "CRE Intelligence and Analysis" under the Baywise name. The same logo in the header of every IC memo and report Baywise makes, with the date the document was created and its version. A picture of the header first, which also settles what "version" means on each kind of document | Built, waiting behind 1.2.15 |
 | **1.2.17** | **Comps, grades and local cap rates from the data service (bundled 12/1 when you asked whether these could go together).** The sales comps you uploaded appear in Comps for pricing a deal, and the rent comps (effective rent, term, tenant improvements, free rent) beside Active Leasing and the rent roll (you, 12/1: "should also help with leasing comps"). Market and submarket grades, and cap rates by submarket and zip code, shown beside each asset; the service's forecasts beside your own rent growth and exit cap assumptions. | Built, waiting behind 1.2.16 |
-| **1.2.18** | **Back-test and replays (pictures C and D of the 12/1 history mockup).** Beside the bell-curve odds, the odds counted from history; how the bell curve has held up; one tap sets the factors to a real year, now with cap rate history by market behind it. | Planned |
+| **1.2.18** | **Back-test, replays and value at sale.** Beside the bell-curve odds, the odds counted from history; how the bell curve has held up; one tap sets the factors to a real year (the named years and the last five, rolling). The sale share in bold, a Value at sale section in the Risk Report by portfolio with two lines you can change, where the profit comes from, the "internal" notes removed, and the new titles and §1. | Built, in review |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
@@ -7868,6 +7925,25 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.18
+
+From the picture of 12/1 (`docs/mockups/backtest_1218_*`) and your "yes to all six", with the replay years as you changed them. **No database script to run.** Built on top of 1.2.17.
+
+- **History odds on Stress Testing:** under each factor you move, a second line counted from history ("4 of 101 yearly changes since 2001"), beside the bell curve's odds. It shows once a factor has 15 years of history.
+- **Has the bell curve held up?** A table of how often moves beyond 1 and 2 standard deviations really came, beside what the bell curve expects.
+- **Replay a real year:** one tap sets every factor to what happened. The buttons are 2005, 2008, 2009 and 2020, and the five years before this one, which roll forward each January. "Other" has every year with history.
+- **A "How this works" line** on the replay card says why those years were chosen.
+- **A replay says what it is missing:** a factor with no history for that year is left at 0 and named.
+- **"% of the value is the sale" is in bold** in both DCF workings on Valuation.
+- **Value at sale, a new section of the Risk Report:** every asset by portfolio, with the share of its DCF (10yr) value that is the sale. An asset is marked at 75% or more. A portfolio's value-weighted figure is in red at 85% or more.
+- **You can change both lines** in the section's heading. They are saved with the portfolio's other risk thresholds, and every portfolio is tested on them. (The picture said "your firm's settings"; they sit with the portfolio the report is open on.)
+- **Where the profit comes from,** on Valuation and Asset Summary: income after loan payments, the sale above what was paid, and the loan paid down. The three add to the asset's total profit.
+- **The "internal" notes are gone** from every report, export and title, the risk report's watermark included. Four other uses of the word stay: a valuation's source, an internal limit, the internal spreadsheet, and "licensed data" on benchmarking.
+- **Titles:** the README, this manual and the browser tab read "CRE Intelligence and Analysis", and §1 "What the app is" is rewritten.
+- **On the sample assets** the sale share runs from about 56% to 62%, so nothing is marked until a line is lowered.
+- **No new sample data** was needed: the public history already ships with the app.
+- Tests: 43 new Node checks, including the tie-outs, and 28 in the browser (a desk and a phone).
 
 ### What's in 1.2.17
 
