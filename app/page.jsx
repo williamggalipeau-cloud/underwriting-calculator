@@ -63,6 +63,7 @@ import { reportFiles } from "@/lib/reportFiles";
 import ReportFiles from "@/components/ReportFiles";
 import { withSampleLockHistory } from "@/lib/sampleSoldLock";
 import { withSampleValueMethod } from "@/lib/sampleValueMethod";
+import { withSampleRefinance } from "@/lib/sampleRefinance";
 import Leases from "@/components/Leases";
 import Documents from "@/components/Documents";
 import SellHold from "@/components/SellHold";
@@ -1867,6 +1868,8 @@ export default function Home() {
         setPipeline((p) => (p?.deals?.some((d) => withSampleZip(d) !== d) ? { ...p, deals: p.deals.map(withSampleZip) } : p));
         setDealsOpen((prev) => (prev.some((d) => withSampleModelZip(d) !== d) ? prev.map(withSampleModelZip) : prev));
       }
+      // 1.2.21 (version 32): a planned refinance on one sample asset (Loan setup on the Debt tab), only where it has none.
+      if (fromVersion < 32) setDealsOpen((prev) => (prev.some((d) => withSampleRefinance(d) !== d) ? prev.map(withSampleRefinance) : prev));
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);

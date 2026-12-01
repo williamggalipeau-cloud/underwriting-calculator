@@ -175,7 +175,7 @@ const removed = [], removedLeases = [];
     const own = pl.filter((d) => Z[d.id]);
     check(own.length >= 2 && own.every((d) => d.zip === Z[d.id]) && !mine?.zip && (sd?.deals ?? []).filter((d) => Z[d.pipelineId]).every((d) => d.inputs?.zip === Z[d.pipelineId]), `1.2.20 saved: each sample pipeline deal and its sample underwriting has its zip code (${own.map((d) => d.zip).join(", ")}); the firm's own deal has none`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 31, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 32, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.2.14 (version 29), on what is saved: the made-up data service, brought in by the upload's own function and matched to the nine sample submarkets.
     const sv1214 = sd?.comps?.market?.services ?? {};
