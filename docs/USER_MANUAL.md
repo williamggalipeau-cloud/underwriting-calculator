@@ -840,8 +840,11 @@ skill, agent or connector beyond the two Supabase tools noted above).
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
 - **1.2.19** — built in the same session. New in the record since the
-  entry below: nothing. No connector, no skill and no agent was called
-  for it. The live database was not read or changed.
+  entry below: `unsubscribe_pr_activity` twice (after the merges of
+  1.2.16 and 1.2.17), `send_later` twice (a wake-up after each of those
+  two release messages) and `subscribe_pr_activity` for this release's
+  pull request. No other connector, no skill and no agent. The live
+  database was not read or changed.
 - **1.2.18** — built in the same session. New in the record since the
   entry below: `subscribe_pr_activity` for the pull requests of 1.2.17
   and of this release, `unsubscribe_pr_activity` twice (after the merges
