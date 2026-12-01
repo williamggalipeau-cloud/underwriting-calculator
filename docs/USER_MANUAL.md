@@ -812,6 +812,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.17** — built in the same session. New in the record since the
+  entry below: `subscribe_pr_activity` for 1.2.16's pull request. The
+  Green Street comps, grades and cap rate files were read with Claude's
+  built-in tools on its own machine, outside the repository, to check the
+  readers; no connector saw them and no figure from them is in the
+  repository. No connector, no skill and no agent. The live database was
+  not read or changed.
 - **1.2.16** — built in the same session. New in the record since the
   entry below: `subscribe_pr_activity` for 1.2.15's pull request. No
   connector, no skill and no agent. The live database was not read or
