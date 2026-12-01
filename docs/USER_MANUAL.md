@@ -847,8 +847,9 @@ skill, agent or connector beyond the two Supabase tools noted above).
   sample service was held; and a read of the counts after the user's own
   upload of the 14 files, which showed four of nine submarkets on Green
   Street and led to the fix above), `unsubscribe_pr_activity` and
-  `send_later` once each (after the merge of 1.2.18). No skill and no
-  agent. The live database was read twice and not changed: the Green
+  `send_later` twice each (after the merges of 1.2.18 and 1.2.19), and
+  `subscribe_pr_activity` for this release's pull request. No skill and
+  no agent. The live database was read twice and not changed: the Green
   Street figures were not written through the connector (it takes data
   only as typed text, which is not a safe way to carry licensed figures);
   the user uploads the files through Market Data instead.
