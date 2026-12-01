@@ -51,6 +51,28 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
   check(SS.withoutServices(m2).services === undefined && SS.withoutServices(m2).submarkets.length === m2.submarkets.length && SS.withoutServices({ submarkets: [] }).submarkets.length === 0, "removing a service's data takes its figures and matches out and leaves the firm's own submarkets and history");
 }
 
+// ── B2. The made-up sample service gives way to a real one ──
+{
+  // A real service's file: two of the firm's markets, under the same names the sample uses for them.
+  const mk = (rows) => ({ "Las Vegas": rows, Houston: rows });
+  const real = { service: "Example Real Service", kind: "history", fileName: "real-cap-rates.xlsx", asOf: "2026-11-30", asOfAssumed: false, markets: ["Las Vegas", "Houston"], other: [],
+    series: [{ key: "capRate", title: "Cap rates", sheet: "S", freq: "Q", markets: mk([["2025-Q4", 0.051], ["2026-Q1", 0.052], ["2026-Q2", 0.053], ["2026-Q3", 0.054]]) }], tables: [] };
+  const sampleNames = Object.keys(DS.servicesOf(market).series.rentGrowth);
+  check(sampleNames.includes("Houston") && DS.servicesOf(market).files.length === 1, "before: the firm holds only the sample service, with made-up rent growth for Houston");
+  const base = SD.sampleGivesWay(market, real), sv = DS.servicesOf(base);
+  check(sv.files.length === 0 && Object.keys(sv.series).length === 0 && Object.keys(sv.tables).length === 0 && Object.values(sv.mapping).filter(Boolean).length === 0, "as a real service's file is brought in, the sample file, its figures and its matches are taken out first");
+  const subs = market.submarkets, matches = DS.suggestMatches(subs, real.markets, sv.mapping);
+  const next = DS.importServiceFile(base, real, matches, { by: "t@example.com", at: T }), nv = DS.servicesOf(next);
+  check(nv.files.length === 1 && nv.files[0].name === "real-cap-rates.xlsx" && Object.values(nv.series).every((m) => Object.values(m).every((e) => e.file === "real-cap-rates.xlsx")) && !nv.series.rentGrowth, "afterwards every figure held is the real service's: no made-up figure sits beside a real one");
+  const kent = subs.find((x) => /Kent/.test(x.name));
+  check(Object.values(nv.mapping).filter(Boolean).sort().join() === "Houston,Las Vegas" && !nv.mapping[kent.id], "a submarket the real file has no market for is left not matched (it no longer points at the sample's market)");
+  check(SD.withSampleService(next, { todayISO: T }) === next, "the sample service does not come back beside a real one");
+  check(SD.sampleGivesWay(market, SD.sampleServiceParsed(market, { todayISO: T })) === market && SD.sampleGivesWay(next, real) === next, "the sample's own file, and a firm with no sample file, are left as they are");
+  // A match to a market nothing holds any more is dropped.
+  const gone = DS.pruneMapping(DS.removeServiceFile(next, "real-cap-rates.xlsx"));
+  check(Object.values(DS.servicesOf(gone).mapping).filter(Boolean).length === 0 && DS.pruneMapping(next) === next, "after a file is removed, a match to a market nothing holds is dropped; the others stay");
+}
+
 // ── C. The database script ──
 {
   const sql = read("supabase/release_1_2_20.sql");

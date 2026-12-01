@@ -9,7 +9,8 @@
 import { useEffect, useState } from "react";
 import HowThisWorks from "@/components/HowThisWorks";
 import { usDate } from "@/lib/format";
-import { describeFile, importServiceFile, readServiceFile, removeServiceFile, serviceSummary, suggestMatches } from "@/lib/dataService";
+import { describeFile, importServiceFile, pruneMapping, readServiceFile, removeServiceFile, serviceSummary, suggestMatches } from "@/lib/dataService";
+import { sampleGivesWay } from "@/lib/sampleDataService";
 import { NOT_SET_UP, extendServices, listServiceFiles, loadServiceFiles, removeServiceFiles, saveServiceFile, withoutServices } from "@/lib/serviceStore";
 import { todayLocalISO } from "@/lib/today";
 
@@ -51,7 +52,7 @@ export default function DataServiceUpload({ market, setMarket, canEdit = false, 
     if (!window.confirm(`Remove everything from ${service}? ${names.length} file${names.length === 1 ? "" : "s"}, every figure brought in from ${names.length === 1 ? "it" : "them"} and the matches to its markets will go. Your own history and comps are not touched.`)) return;
     setWholeBusy(true);
     try {
-      setMarket((m) => { let next = m; for (const n of files) next = removeServiceFile(next, n); return serviceSummary(next).files.length ? next : withoutServices(next); });
+      setMarket((m) => { let next = m; for (const n of files) next = removeServiceFile(next, n); return serviceSummary(next).files.length ? pruneMapping(next) : withoutServices(next); });
       if (workspaceId && whole?.setUp) { const r = await removeServiceFiles(workspaceId, names); if (!r.ok) setMsg(`The figures were taken out of your firm's data, but the files held could not be removed: ${r.reason}`); else setMsg(`Removed everything from ${service}.`); }
       else setMsg(`Removed everything from ${service}.`);
       await refreshWhole();
@@ -74,7 +75,9 @@ export default function DataServiceUpload({ market, setMarket, canEdit = false, 
   }
   function bringIn() {
     const { parsed, ticked, matches } = cur;
-    const next = importServiceFile(market, parsed, matches, { by: email, at: todayLocalISO(), pick: ticked });
+    // 1.2.20: the made-up sample service gives way to a real one, so no made-up figure sits beside a real one.
+    const base = sampleGivesWay(market, parsed);
+    const next = importServiceFile(base, parsed, matches, { by: email, at: todayLocalISO(), pick: ticked });
     setMarket(() => next);
     const held = next.services.files.find((f) => f.name === parsed.fileName)?.held ?? {};
     setMsg(Object.keys(held).length ? `Brought in ${parsed.fileName}: ${Object.keys(held).length} kinds of figure for your matched markets.` : `Nothing in ${parsed.fileName} is for a market you have matched. Match a submarket to one of its markets and upload it again.`);
