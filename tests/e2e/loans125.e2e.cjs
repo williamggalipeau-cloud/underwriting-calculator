@@ -132,8 +132,8 @@ const phoneTab = async (p, name) => {
   await FX.openTab(p, "Reports");
   await p.waitForTimeout(1500);
   const rr = main.getByTestId("risk-recourse");
-  if (!(await shown(rr))) { await main.getByTestId("report-kind").selectOption("risk").catch(() => {}); await p.waitForTimeout(1200); }
-  if (await shown(rr)) check(/on 2 of 9 loans/.test(await rr.getByTestId("risk-recourse-line").innerText()) && /Canal Street Workshops with Ridgeway Trade Center/.test(await rr.getByTestId("risk-crossed-line").innerText()), "the risk report: one line on recourse (2 of 9 loans) and one on the crossed pair");
+  if (!(await shown(rr))) { await main.getByTestId("report-kind").selectOption("risk").catch(() => {}); await p.waitForTimeout(1200); await main.getByTestId("risk-report").evaluate((el) => { for (const d of el.querySelectorAll("details")) d.open = true; }).catch(() => {}); await p.waitForTimeout(300); } // 1.2.9: the Report chooser (the old inner tab was never a button, so this used to pass without opening the report)
+  if (await shown(rr)) check(/on 2 of 9 loans/.test(await rr.getByTestId("risk-recourse-line").innerText()) && /Canal Street Workshops with Ridgeway Trade Center/.test(await rr.getByTestId("risk-crossed-line").innerText()), `the risk report: one line on recourse (2 of 9 loans) and one on the crossed pair (${(await rr.innerText()).replace(/\s+/g, " ").slice(0, 400)})`);
   else check((await main.getByTestId("risk-report").count()) === 0, "the risk report is not open on this screen (its lines are checked in the Node test)");
 
   // ── Closing Calendar ──
