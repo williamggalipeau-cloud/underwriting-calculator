@@ -326,6 +326,10 @@ export function makeHandler(deps: Deps) {
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...corsHeaders(origin, deps.extraOrigins) } });
   return async function handle(req: Request): Promise<Response> {
     const origin = req.headers.get("origin");
+    // The project's public key, as the app itself sent it (the same one it uses for everything else); else the
+    // one Supabase hands the function. It is not a secret and gives no access by itself: the person's sign-in does.
+    const sent = req.headers.get("apikey") ?? "";
+    const use: Deps = { ...deps, anonKey: /^[A-Za-z0-9._-]{20,600}$/.test(sent) ? sent : deps.anonKey };
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin, deps.extraOrigins) });
     try {
       if (req.method !== "POST") throw new ChatError("bad_request", 405, "POST only");
@@ -340,13 +344,13 @@ export function makeHandler(deps: Deps) {
       const messages = checkMessages(body?.messages);
 
       // 1. May this person ask? The database answers, as them.
-      const gate = await rpc("chat_gate", { ws }, auth, deps);
+      const gate = await rpc("chat_gate", { ws }, auth, use);
       if (!gate?.allowed) throw new ChatError(ERRORS[gate?.reason] ? gate.reason : "not_on_list", gate?.reason === "limit_reached" ? 429 : 403);
       if (!deps.callModel) throw new ChatError("not_set_up", 503, "ANTHROPIC_API_KEY is not set");
 
       // 2. Ask Claude.
       const appOrigin = allowedOrigin(origin, deps.extraOrigins) || deps.appOrigin || DEFAULT_ORIGINS[0];
-      const params = buildParams(gate.model, await attachDocuments(messages, auth, appOrigin, deps));
+      const params = buildParams(gate.model, await attachDocuments(messages, auth, appOrigin, use));
       let message: any;
       try { message = await deps.callModel(params); } catch (e) { throw deps.errorOf ? deps.errorOf(e) : e; }
 
@@ -359,7 +363,7 @@ export function makeHandler(deps: Deps) {
           input_tokens: u.input_tokens ?? 0, output_tokens: u.output_tokens ?? 0,
           cache_write_tokens: u.cache_creation_input_tokens ?? 0, cache_read_tokens: u.cache_read_input_tokens ?? 0,
           new_question: isNewQuestion(messages),
-        }, auth, deps);
+        }, auth, use);
       } catch { used = null; } // the answer is not held back because the meter could not be written
 
       return json({

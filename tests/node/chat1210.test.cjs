@@ -49,8 +49,8 @@ function world({ gate = GATE, reply = { content: [{ type: "text", text: "Hello."
   };
   const caller = key ? C.makeCaller(Anthropic, key, { fetch: apiFetch, maxRetries: 0 }) : null;
   const handle = C.makeHandler({ fetch: dbFetch, supabaseUrl: SB, anonKey: "anon-key", callModel: caller?.callModel ?? null, errorOf: caller?.errorOf, extraOrigins: ["https://extra.example.com"] });
-  const post = async (body, { auth = AUTH, origin = SITE, method = "POST" } = {}) => {
-    const res = await handle(new Request(`${SB}/functions/v1/chat`, { method, headers: { "content-type": "application/json", ...(auth ? { authorization: auth } : {}), ...(origin ? { origin } : {}) }, ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) }));
+  const post = async (body, { auth = AUTH, origin = SITE, method = "POST", apikey = "" } = {}) => {
+    const res = await handle(new Request(`${SB}/functions/v1/chat`, { method, headers: { "content-type": "application/json", ...(auth ? { authorization: auth } : {}), ...(origin ? { origin } : {}), ...(apikey ? { apikey } : {}) }, ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) }));
     let json = null; try { json = await res.clone().json(); } catch { json = null; }
     return { status: res.status, json, headers: Object.fromEntries(res.headers.entries()) };
   };
@@ -159,6 +159,8 @@ const fig = (topic, extra = {}, c = ctx) => CT.getFigures({ topic, portfolio: nu
     check(same(r.json.message.content, [{ type: "thinking", thinking: "", signature: "sig-A" }, { type: "text", text: "Three leases." }, { type: "tool_use", id: "toolu_1", name: "get_figures", input: { topic: "leases_expiring", portfolio: null, asset: null, months: 12 } }]) && r.json.message.stop_reason === "tool_use" && r.json.message.role === "assistant", "the app gets Claude's turn exactly as it came");
     check(u.url === `${SB}/rest/v1/rpc/chat_add_usage` && same(u.body, { ws: WS, model: "claude-haiku-5-5", input_tokens: 1200, output_tokens: 80, cache_write_tokens: 300, cache_read_tokens: 900, new_question: true }) && u.headers.authorization === AUTH && !("cost" in u.body), "what the question used is recorded as the person; the function hands in tokens, never a cost");
     check(same(r.json.usage, { cost: 0.0123, spent: 1.5123, limit: 20 }) && r.headers["access-control-allow-origin"] === SITE, "the answer carries the month's total so far and its limit");
+    const wk = world(); await wk.post({ workspace_id: WS, messages: Q1 }, { apikey: "sb_publishable_AbCdEfGhIjKlMnOpQrStUv_12345678" }); const wb = world(); await wb.post({ workspace_id: WS, messages: Q1 }, { apikey: "bad key\twith spaces" });
+    check(wk.db.every((x) => x.headers.apikey === "sb_publishable_AbCdEfGhIjKlMnOpQrStUv_12345678") && wb.db.every((x) => x.headers.apikey === "anon-key") && !wk.api.some((x) => JSON.stringify(x).includes("sb_publishable")), "the project's public key is the one the app sent, else the one Supabase gives the function; it never goes to Anthropic");
     check(![...w.db, ...w.api].some((x) => /service_role/i.test(JSON.stringify(x))) && !w.db.some((x) => x.headers.authorization !== AUTH), "every call to the database carries the person's own sign-in; no service key exists in the function");
   }
   {
@@ -220,7 +222,7 @@ const fig = (topic, extra = {}, c = ctx) => CT.getFigures({ topic, portfolio: nu
   }
   {
     const idx = read("supabase/functions/chat/index.ts"), core = read("supabase/functions/chat/core.ts");
-    check(idx.includes('import Anthropic from "npm:@anthropic-ai/sdk@1.15.0";') && require(R + "/node_modules/@anthropic-ai/sdk/package.json").version === "1.15.0" && idx.includes('Deno.env.get("ANTHROPIC_API_KEY")') && idx.includes('Deno.env.get("SUPABASE_ANON_KEY")') && !/SERVICE_ROLE/i.test(idx + core.replace(/No service_role key is used/, "")) && !/from "npm:|from "https:|Deno\./.test(core),
+    check(idx.includes('import Anthropic from "npm:@anthropic-ai/sdk@1.15.0";') && require(R + "/node_modules/@anthropic-ai/sdk/package.json").version === "1.15.0" && idx.includes('Deno.env.get("ANTHROPIC_API_KEY")') && idx.includes('Deno.env.get("SUPABASE_ANON_KEY")') && idx.includes('Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")') && !/SECRET_KEYS/.test(idx + core) && !/SERVICE_ROLE/i.test(idx + core.replace(/No service_role key is used/, "")) && !/from "npm:|from "https:|Deno\./.test(core),
       "the function's entry point reads the key from the project's secrets, uses the SDK version these tests run, and no service key; the core has no import of its own");
     check(!/sk-ant-|x-api-key/i.test(idx + core), "no key is written anywhere in the function");
   }

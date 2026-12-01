@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.9** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.10** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -436,6 +436,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.10.** **Chat.** The box at the top of every tab, "What can I help you with today?", now opens Chat over the screen you are on. Ask about your portfolios in plain words: which leases expire, what rent is past due, what a loan agreement says about recourse. Chat answers from **your firm's data in Baywise and its uploaded documents**, limited to what you can see yourself. Every figure names the screen it is from, as a link; a document answer gives the document's name, the page and a short quote; anything that is general knowledge is tagged **General knowledge**. Chat has **no web search and no outside connectors, and it cannot change anything**: a draft it writes is shown in full with **Copy**. Past chats are kept until you delete them and are private to each person. Only people an administrator has added on **Setup → Chat** see the box; the same card shows the month's cost against the monthly limit, and the model. At the limit Chat stops until next month and says so. Chat needs a one-time setup by an administrator: database script 17, the Chat function and an Anthropic key kept in your Supabase project (§12.2, step 3). See §7.83. **Also in 1.2.10 (you, 12/1): all reports are internal only.** The Performance Report has no letter (portfolio or asset; screen, PDF and Excel), and the red "Internal, not for distribution" box is gone from the Risk Report, as is the matching amber line on the Performance Report. Sample data version stays 27.
+
 **New in 1.2.6.** **IC memos, made by the app.** On a Pipeline deal, **IC memo** opens the deal's memo page; on an asset for sale, **IC memo** on the sale does the same. There are four memos, each with its name as the heading at the top: **Preliminary Acquisition IC Memo**, **Final Acquisition IC Memo**, **Preliminary Disposition IC Memo** and **Final Disposition IC Memo**. A Preliminary and a Final have the same sections; any section that is **not finalized** is listed in a box at the top and marked on its own heading, with the reason. Every figure is the app's own (the Underwriter, the Pipeline deal, the Offers tab); the app writes the draft sentences and you edit them. **Loan quotes** for a purchase are kept on the same page: the Preliminary Acquisition memo runs each through the Underwriter and suggests which to pursue. A memo downloads as a **PDF** and an editable **Word** file; **Issue** freezes it, and the committee's decision is recorded on it. **Key terms to call out** of each offer letter show on the Offers tab and in the sale memo. **Closing Calendar** is now a tab of Dispositions as well as Acquisitions. **How this works** is on nine more tabs. See §7.75 to §7.77.
 
 **Comps** (11/24; named Research until later on 11/24) holds two sections: the asset's **Acquisition Comps** (the Sales Comps tool, moved here from Asset
@@ -649,7 +651,7 @@ Claude Code) built and maintains it, using the tools below.
 |---|---|---|
 | **GitHub** | Opening, updating and merging pull requests; checking the test runs and their logs; checking that a release was published. | `create_pull_request`, `update_pull_request`, `merge_pull_request`, `pull_request_read`, `list_pull_requests`, `actions_list`, `actions_run_trigger`, `get_job_logs`, `get_latest_release`, `get_release_by_tag`, `list_tags`, `add_reply_to_pull_request_comment` |
 | **Claude Code Remote** (cloud session tools) | Creating the cloud environment that allows `pensford.com` and `markets.newyorkfed.org`, watching pull requests, and scheduling check-ins. | `create_environment`, `get_environment`, `update_environment`, `create_session`, `create_trigger`, `get_trigger`, `list_triggers`, `update_trigger`, `delete_trigger`, `send_later`, `subscribe_pr_activity`, `unsubscribe_pr_activity`, `read_documentation`, `list_computer_folders` |
-| **Supabase** | Checking the database against `supabase/setup.sql`, running Supabase's security advisor (§12.5), and creating the first database workspace, "Model Fund I" (§12.9). Since 11/25 (user's choice; all data is test data): **reading** the live firm data to check features against it, and **writing** sample data only when the user asks, each write stamped "Claude (sample data, on request)", version-checked and logged in the audit log. New tables, types and policies stay in `supabase/*.sql` for the user to run. One exception, at the user's request (11/27, "shut the restriction off"): Claude put the two document read rules back as `deal_documents.sql` has them and removed two helper functions, after a draft of the 1.1.15 script had restricted them (§12.5). | `list_projects`, `list_tables`, `execute_sql`, `apply_migration`, `get_advisors` |
+| **Supabase** | Checking the database against `supabase/setup.sql`, running Supabase's security advisor (§12.5), and creating the first database workspace, "Model Fund I" (§12.9). Since 11/25 (user's choice; all data is test data): **reading** the live firm data to check features against it, and **writing** sample data only when the user asks, each write stamped "Claude (sample data, on request)", version-checked and logged in the audit log. New tables, types and policies stay in `supabase/*.sql` for the user to run. One exception, at the user's request (11/27, "shut the restriction off"): Claude put the two document read rules back as `deal_documents.sql` has them and removed two helper functions, after a draft of the 1.1.15 script had restricted them (§12.5). | `list_projects`, `list_tables`, `execute_sql`, `apply_migration`, `get_advisors`, `search_docs` (1.2.10: Supabase's own documentation, for how a function gets the project's public key and how its secrets are added; nothing in the project was read or changed) |
 | **Vercel** | Setting up hosting in 1.1.7: getting access to the team, checking the project's environment variable names (never their values) and checking that deployments were Ready. On 11/27, when a browser still showed 1.1.20 after 1.1.22 went out: checking that the 1.1.21 and 1.1.22 production builds were Ready and that `baywise.baysidecre.com` pointed at the 1.1.22 build (it did; the browser was showing a cached page). Read-only. | `authorize_team_access`, `filter_project_envs`, `list_deployments`, `list_aliases`, `search_vercel_documentation`, `get_project` (1.1.25: how to turn on Web Analytics; reading the project's settings) |
 | **OloLand** | Early in the project: listing deals and running a CRE debt-sizing check on the deal, to cross-check the loan sizing. | `list_deals`, `run_cre_debt_sizing` |
 | **CREparser Lease Abstraction** | Reading the fictional sample leases and validating their abstracts (§7.24); saving the "Light industrial (Model Fund I)" export template. Not used in the app's calculations. | `lease_prepare_upload`, `lease_open_upload`, `lease_read_pdf`, `lease_read_pages`, `lease_search_text`, `lease_combine_pdfs`, `lease_validate_abstract`, `lease_show_abstract`, `lease_save_template` |
@@ -681,7 +683,7 @@ request.
 | `creparser-leases:lease-abstraction` | Lease abstraction workflow (start of the project). |
 | `dataviz` | Chart design for the Cash Flow tab (colors, marks); on 12/1, for the Custom Report's chart of one measure by asset (1.2.9). |
 | `ui-design-review:review` and `ui-design-review:ui-review` | The ease-of-use review of the screens behind the 1.1.11 polish patch. |
-| `claude-api` | Reading Anthropic's current list prices on 12/1, for the cost estimate of Chat sent to you that day (scoping only; nothing in the app calls Claude). |
+| `claude-api` | Reading Anthropic's current list prices on 12/1, for the cost estimate of Chat sent to you that day. For 1.2.10, read again before the Chat function was written: the model names, the request's shape, how a conversation must be continued, documents and page quotes, and the errors to tell apart. |
 
 This is every skill called in the build sessions, checked against the
 session record on 11/27 and again on 12/1 (1.2.8).
@@ -691,7 +693,8 @@ session record on 11/27 and again on 12/1 (1.2.8).
 - **Explore** — on 12/1 (1.2.9), read-only, to list which existing
   functions hold each figure the new report tables read.
 - **web-fetch** — used to read the Pensford pages while working out how to
-  get the forward curve and cap prices.
+  get the forward curve and cap prices. On 12/1 (1.2.10), once, to re-read
+  Anthropic's public pricing page; the prices in `release_1_2_10.sql` match it.
 - **1.2.0** — no agent, skill or new connector. The session record shows five
   connector calls, all for the pull request: GitHub `create_pull_request`,
   `pull_request_read` and `update_pull_request`, and the cloud session's
@@ -760,6 +763,25 @@ session record on 11/27 and again on 12/1 (1.2.8).
   `subscribe_pr_activity` (watching this release's pull request). The pull
   request was opened with the `gh` command line, a built-in tool. The live
   database was not read or changed, and the release has no database script.
+  After the merge the record shows one more call, `unsubscribe_pr_activity`
+  (ending the watch on this pull request).
+- **1.2.10** — one skill, one agent and two connectors already in the
+  tables, with one tool new to each table's list. The session record shows:
+  the `claude-api` skill (read before the Chat function was written); one
+  **web-fetch** agent (Anthropic's public pricing page, to re-check the
+  prices the database script charges); Vercel `search_vercel_documentation`
+  once (whether Vercel could run the Chat function beside a site of plain
+  pages; the answer led to Supabase instead); Supabase `search_docs` once
+  (documentation only); and the cloud-session tools `send_later` and
+  `delete_trigger` (a check-in after 1.2.9's merge, removed a minute later
+  because the work carried on by itself) and `subscribe_pr_activity`
+  (watching this release's pull request). Anthropic's documentation pages
+  were also read with the built-in web tools. The pull request was opened
+  with the `gh` command line. **The live database was not read or changed,
+  and nothing was deployed to the Supabase project:** the release has one
+  database script, `supabase/release_1_2_10.sql`, for you to run, which
+  Claude tried on a throwaway Postgres on its own machine. Claude never saw
+  an Anthropic key; none exists in the repository.
 - **1.2.6** — no agent, skill or new connector. The session record shows
   two connector calls, both cloud-session tools already in the table:
   `subscribe_pr_activity` (watching this release's pull request) and
@@ -983,6 +1005,8 @@ underwriting-calculator/
 │   ├── ReportPartsView.jsx   The Operations, Debt and risk, and Activity parts of a report, as tables (1.2.9)
 │   ├── CustomReport.jsx      Reports: the Custom Report builder, its chart, saved reports and filed runs (1.2.9)
 │   ├── ReportFiles.jsx       Issued reports and custom runs listed in the Document Library (1.2.9)
+│   ├── ChatPanel.jsx         Chat: the box at the top of every tab and the panel it opens (1.2.10)
+│   ├── ChatSetup.jsx         Setup → Chat: the month's cost and limit, who may use it, the model (1.2.10)
 │   ├── AssetReportPanel.jsx  Reports: the Performance Report for one asset
 │   ├── FundLimits.jsx        Reports: portfolio limits, actual vs. limit
 │   ├── RiskReport.jsx        Reports: the internal risk report
@@ -1081,6 +1105,9 @@ underwriting-calculator/
 │   ├── customReport.js       The Custom Report: measures, rows and totals, saving and filing (1.2.9)
 │   ├── customReportPdf.js    The Custom Report as a PDF (1.2.9)
 │   ├── reportFiles.js        Issued reports and custom runs as one list (1.2.9)
+│   ├── chatTools.js          Chat's four tools, answered in the browser by each screen's own function (1.2.10)
+│   ├── chatTalk.js           A Chat conversation: it only grows; what the person sees of it (1.2.10)
+│   ├── chatClient.js         Chat's calls to the firm's Supabase project: the function, past chats, settings (1.2.10)
 │   ├── signIn.js             Sign in with Google or Apple: the providers, the ways a person signs in, what a failed sign-in says (1.2.8)
 │   ├── sampleLoans.js        Sample recourse terms for the sample loans with no loan agreement (1.2.5)
 │   ├── roles.js              The on-screen names of the roles (owner reads Administrator) (1.2.4)
@@ -1186,7 +1213,9 @@ underwriting-calculator/
 │   ├── release_1_1_31.sql    1.1.31: confirmed-email invites; a firm can't be deleted; old save refused
 │   ├── model_fund_capital_activity.sql  One-off (11/29): clears hand-typed capital activity on Model Fund I
 │   ├── release_1_1_34.sql    1.1.34: the database's own change-log line per save; a changed credit row re-checked
-│   └── release_1_2_7.sql     1.2.7: a sold asset is locked in the database too
+│   ├── release_1_2_7.sql     1.2.7: a sold asset is locked in the database too
+│   ├── release_1_2_10.sql    1.2.10: Chat's settings, its list of people, the month's usage and each person's past chats
+│   └── functions/chat/       1.2.10: the Chat function (index.ts, core.ts). It is deployed to Supabase, not run by hand; the only place the Anthropic key is read
 ├── scripts/                  Generators for the fictional sample material (run by hand; not part of the site); `copy-manual.cjs` copies this manual into the site before each build (1.2.0)
 │   ├── sample-deal-docs/     export_fund.cjs (Model Fund I as the app builds it → fund.json), deal_docs.py,
 │   │                         disposition_docs.py, more_docs.cjs, asset_facts.cjs, pm_docs.cjs, research_docs.cjs,
@@ -3202,7 +3231,9 @@ always. A PDF upload as the floor plan prints as the schematic.
 
 ### 7.32b Reports: the quarterly performance report (phase L)
 
-**Since 1.2.9 this report is the Performance Report**, chosen from one chooser on the Reports screen, with three added parts. §7.82 describes the screen, the parts and the Custom Report; what follows describes the Performance part, which is unchanged.
+**Since 1.2.9 this report is the Performance Report**, chosen from one chooser on the Reports screen, with three added parts. §7.82 describes the screen, the parts and the Custom Report; what follows describes the Performance part.
+
+**Since 1.2.10 the report has no letter** (you, 12/1: "remove the letter section from the quarterly performance report. this is internal only. … As of this release all reports are internal only."). The letter box, **Redraft from the figures** and the letter's page in the PDF and rows in Excel are gone, for the portfolio and for one asset. The amber line that said the report was for use inside the firm is gone too: every report is. The **Notes** box stays (it was "Internal notes"). A report issued before 1.2.10 keeps the letter it was saved with in your firm's data, but no screen, PDF or Excel file shows a letter any more. PDFs and Excel files keep their small "INTERNAL - not for distribution" marking, since those leave the app.
 
 The **Reports** tab (Library) builds each quarter's performance report from
 the app's own figures. Choose the fund and the quarter (default: the last
@@ -3211,7 +3242,7 @@ Baywise is used inside the firm and doesn't produce official client
 documents; reports issued as "shareable" before 1.1.8 stay in the issued
 list, marked **Shareable (retired)**). Everyone with access, viewers too,
 sees the Internal version and its issued copies. It contains:
-- the letter; fund
+- fund
   summary (net LP IRR, TVPI, DPI, RVPI, gross IRR and TVPI since
   inception); the quarter's LP NAV movement (start, contributions,
   distributions, change in value, end) and gross asset value; capital
@@ -3220,22 +3251,20 @@ sees the Internal version and its issued copies. It contains:
   (§7.33); and a half page per asset with its cover photo, value, occupancy,
   NOI (actual and plan), business plan status and loan;
 - underwritten vs. actual by asset (§7.32), flagged budget variances with their comments
-  (§7.30) and **internal notes**; every page is marked "INTERNAL - not for
+  (§7.30) and **notes**; every page of the PDF is marked "INTERNAL - not for
   distribution".
 
-The **letter** starts as a draft written from the figures (with a
-placeholder for the quarter's highlights); edit it in place, or **Redraft
-from the figures**. Drafts are saved per quarter. **PDF (draft)** and
+Notes and the parts left out are saved per quarter. **PDF (draft)** and
 **Excel** download the report. **Issue report** freezes the
-figures, letter and notes as an issued version (v1, v2…) with who and when;
+figures and notes as an issued version (v1, v2…) with who and when;
 later changes never alter it, and its PDF can be downloaded again from the
 issued list. Before LPs have funded capital, net returns show as not yet
-meaningful and the letter describes gross asset value. The app never sends
-anything: download the PDF and upload it to the investor portal.
+meaningful. The app never sends anything. (Until 1.2.9 the report opened
+with a letter to investors drafted from the figures; removed in 1.2.10.)
 
 **Summary on top** (11/24, like the risk report, §7.32d). Three cards open
-the report, and the same summary is on the first page of the PDF (above the
-letter) and at the top of the Excel:
+the report, and the same summary is on the first page of the PDF and at the
+top of the Excel:
 - **Watch list**: the risk report's flagged assets and their scores, on
   screen and in the PDF and Excel.
 - **Change vs. last quarter**: LP NAV, net LP IRR, TVPI, DPI, LP capital
@@ -3262,9 +3291,8 @@ in the fund (`lib/assetReport.js`). An asset report, as of the quarter end:
   and LTV; **benchmark:** the asset's time-weighted return against NCREIF
   NPI Industrial since it was bought (when benchmarks are loaded and allowed
   in that version).
-- **Internal version** adds underwritten vs. actual IRR and the asset's
-  budget variances, with internal notes.
-It has its own editable letter (drafted from its figures), PDF and Excel,
+- Underwritten vs. actual IRR and the asset's budget variances, with notes.
+It has its own PDF and Excel (no letter since 1.2.10),
 and is issued and versioned on its own (kept with the fund's issued reports,
 tagged with the asset); the portfolio report's issued list shows only the
 fund's own versions.
@@ -3296,6 +3324,8 @@ its status with the deal added, flagging any **new breach**. Excel export.
 The internal quarterly report includes the limits table.
 
 ### 7.32d Risk report (internal, phase L)
+
+Since 1.2.10 the Risk Report opens with one plain line (its date and where the Performance Report is); the red "Internal — not for distribution" box is gone (you, 12/1), because every report is internal. Its PDF and Excel keep their marking.
 
 On the Reports tab, choose **Risk Report** in the **Report** chooser (1.2.9; it was the inner tab "Risk report (internal)"). Owners and editors see it. It shows,
 as of the quarter end, grouped by similar risks (user, 11/24). Since 1.1.8
@@ -5879,7 +5909,7 @@ Scoped with you on 12/1 from the mockup `docs/mockups/reports_129_*` and what yo
 
 | Part | Portfolio | One asset |
 |---|---|---|
-| **Performance** | What the report held before 1.2.9 (§7.32b): returns, NAV movement, capital, the portfolio table, plan vs. actual, benchmarks, underwritten vs. actual, budget variances, the letter | The asset report's value, returns, operations and plan |
+| **Performance** | What the report held before 1.2.9 (§7.32b): returns, NAV movement, capital, the portfolio table, plan vs. actual, benchmarks, underwritten vs. actual, budget variances (and, until 1.2.10, the letter) | The asset report's value, returns, operations and plan |
 | **Operations** | Leases starting in the quarter (renewals and new); units able to lease at the quarter end, longest vacant first; leasing prospects in process by stage; rent past due by age; capital projects with budget, spent and status | The same for the asset, with rent past due by tenant and **the rent roll at the quarter end** |
 | **Debt and risk** | Loans and maturities, earliest first, with the portfolio's loan to value; the Risk Report's watch list (owners and editors) | The loan's recourse, guarantees and any loan it is crossed with; tenant credit rated weak or on watch |
 | **Activity** | Purchases closed in the quarter; Pipeline deals with an LOI or under contract; sales closed in the quarter with their realized IRR; sales in process; IC memos made in the quarter with the decision; the Closing Calendar's dates in the 90 days after the quarter end | Sales, IC memos and calendar dates of the asset |
@@ -5938,6 +5968,95 @@ Not in this release: uploaded Excel and PowerPoint templates (they come with Cha
 **Sample data** (version 27, loads by itself). Model Fund I gets two saved Custom Reports ("Returns by asset, last four quarters" and "Leasing, rent and capital, the quarter") and one filed run of the first, made by the Custom Report's own function from the fund as it is. A portfolio that already has a saved custom report is left alone.
 
 **Checked in** `tests/node/release129.test.cjs` (60 checks: every table against its own screen's function; the Custom Report's rows and totals against the Performance Report; saving, filing and removing; the Library's list; the sample data) and `tests/e2e/reports129.e2e.cjs` (33 checks: the chooser; the parts on screen and their totals; leaving a part out, on what is saved and in the PDF; issuing; one asset; the Risk Report; building, saving, filing and reopening a Custom Report, on what is saved and in its PDF; the Library; a phone; a viewer), with the load checked on what is saved in `tests/e2e/sampleSync.e2e.cjs`.
+
+### 7.83 Chat (`components/ChatPanel.jsx`, `lib/chatTools.js`, `lib/chatTalk.js`, `lib/chatClient.js`, `supabase/functions/chat`, `supabase/release_1_2_10.sql`, version 1.2.10)
+
+Scoped with you on 12/1 and built from the mockup `docs/mockups/chat_1210_*` ("yes to all" on its eight choices). What you decided, in your words where they were given:
+- **What it may use:** "will the chat box be limited to data within the app? … I dont want it randomly searching the internet." Chat reads your firm's data in Baywise through the app's own functions. No web search. No connectors, plugins or skills. Any outside source later is its own decision, one at a time, off by default.
+- **What it sees:** "What the asker can see", and "Read the documents too".
+- **The model and who:** "Go with Sonnet then"; "I should be the only person who can use it for now. We will add others as we build out the app."
+- **The limit:** $20 a month "for now"; at the limit Chat stops until next month with a plain message.
+- **Why now:** "Im still developing the app - no one is acutally using it yet nor will be for a while. I just want the functionality to work so I can show it to prospective customers." So Chat is built to show well on the sample portfolios.
+- **Where the key lives:** "Supabase is ok, but I'll need your help configuring it."
+
+**Using it.**
+1. Tap the box at the top of any tab. Chat opens over the screen; the screen is still there behind it.
+2. Type a question, or tap one of the five **questions to try** (they name a sample asset when the sample portfolios are loaded).
+3. While it works, a line shows each thing it looked at ("Looked at Leases", "Read Loan agreement, Airport Flex Park").
+4. Read the answer. A blue tag such as **Leases** is the screen the figures are from: tap it to go there. Chat closes; open the box again and the chat is still there.
+5. **New chat** starts over. **Past chats** lists your earlier ones; tap one to open it, or **Delete**. Only you can see yours, administrators included. They are kept until you delete them.
+
+**What an answer looks like.**
+- **Figures from the app** are followed by their screen's name, as a link.
+- **General knowledge** (how a clause usually works, a market convention) is tagged with those words, so it is never mistaken for your data.
+- **From a document:** a short quote in a box, with the document's name and page. Chat reads PDFs only; a Word or Excel file in the Library is not listed to it.
+- **If Baywise does not hold it,** Chat says so and does not guess.
+- **A draft** (wording for an IC memo, a summary of the quarter) appears in full in its own box with **Copy**. Chat changes nothing by itself. A memo draft also has **Open IC Memos**.
+- **A request outside its subject** (or one Claude declines) gets one plain line.
+
+**What Chat can read.** Sixteen kinds of figures. Each is worked out by the function its own screen uses; nothing is worked out a second time for Chat.
+
+| Ask about | Screen named | The function |
+|---|---|---|
+| The portfolio: returns, NAV, capital, debt | Reports | `lib/quarterlyReport.js` `buildQuarterlyReport`, at the last completed quarter end |
+| Each asset: value, occupancy, NOI, loan | Reports | The same report's portfolio rows |
+| Leases expiring (12 months, or the number asked) | Leases | `lib/leaseHistory.js` `unitsToday`, on the lease in effect today |
+| One asset's rent roll | Rent Roll | `unitsToday`, `occupancyAt` |
+| Units able to lease | Active Leasing | `lib/home.js` `availableUnits` |
+| Leasing prospects in process | Active Leasing | `lib/leasing.js` `allProspects` |
+| Rent past due, by tenant and age | Rent Delinquency | `lib/rentDelinquency.js` `delinquencyTab` |
+| Capital projects | Asset Business Plan | `lib/reportParts.js` `operationsPart` (its capital table) |
+| Loans: lender, balance, maturity, recourse, guarantees, crossed loans | Portfolio Debt | The report's rows and `lib/loanRecourse.js` `recourseOf` |
+| The watch list (administrators and editors) | Reports | `lib/riskReport.js` `riskReport().watch` |
+| Underwriting against actual | Asset Summary | `lib/uwActual.js` `fundRows` |
+| The acquisition pipeline | Pipeline | The Pipeline's active deals |
+| Sales in process and closed | Assets for Sale (closed: Track Record) | `lib/dispositions.js` `allSales`, `trackRecord` |
+| IC memos and decisions | IC Memos | `lib/icMemoFiles.js` `memoFiles` |
+| The next 90 days of closing dates | Closing Calendar | `lib/closingCalendar.js` `calendarEvents` |
+| The latest Performance Report in full | Reports | The report with its Operations, Debt and risk, and Activity parts (§7.82) |
+
+It can also **list the Document Library** (the rows you can open, narrowed by asset or by words) and **read a document** from it.
+
+**Which portfolio.** The one chosen at the top of the screen when the chat starts, unless you name another. With "All portfolios" chosen, each portfolio is answered separately. If you change the portfolio at the top during a chat, Chat is told so with your next question.
+
+**What Chat cannot do.**
+- Change, enter, delete, approve or send anything. It has no way to: the app hands it nothing that writes.
+- Search the internet or reach email or any other system.
+- See more than you can. A viewer, who does not have the Risk Report, is not given its watch list by Chat either. Documents come from the document store under your own sign-in, so the store's own access rules decide.
+- Forecast interest rates, prices or values.
+
+**How it works** (for whoever maintains it).
+- **The app never calls Anthropic and holds no key.** It sends the conversation, with your sign-in, to a small function in your own Supabase project (`supabase/functions/chat`; `index.ts` is the entry point, `core.ts` is all of its logic).
+- **The function decides what a browser cannot change:** the instructions Claude works under, the model (the firm's setting), and the four tools. It uses Anthropic's own software library (`@anthropic-ai/sdk` 1.15.0). No service key is used anywhere: every database call is made as the person asking.
+- **Before each call** the database is asked whether this person may use Chat (`chat_gate`): a member of the firm, on the Chat list, and the month's cost under the limit.
+- **The four tools are answered in your browser,** by `lib/chatTools.js`, from the data you already have on screen: `get_figures`, `list_documents`, `read_document`, `propose_draft`.
+- **A document is sent by reference.** The app says where the PDF is kept; the function fetches it as you and hands it to Claude. A saved chat holds no document.
+- **The conversation only grows.** Each message is kept exactly as it was and sent back unchanged, Claude's own turns included. This is what Anthropic's service requires of a conversation that is continued.
+- **After each call** the database records the tokens used and works out the cost itself from Anthropic's list prices (`chat_add_usage`). Nobody can write the month's usage directly.
+- **If Claude declines a request** the function lets Anthropic retry it on the model's default fallback; if that also declines, Chat says "I can't help with that one."
+
+**What leaves your firm.** A question sends Anthropic the question, the figures the tools returned for it, and any document Chat read to answer it. Nothing else in Baywise is sent. How Anthropic handles that data is set by your agreement with Anthropic; read it before putting real client data through Chat.
+
+**Setup → Chat** (administrators).
+- **This month:** the cost so far against the monthly limit, and the number of questions. The limit can be changed.
+- **Who may use Chat:** a list of emails. **Turn Chat on for me** adds you; add or remove others. Only people on the list see the box.
+- **The model:** Claude Sonnet (the default), Claude Haiku (faster, costs less) or Claude Opus (costs more).
+- **What Chat may use:** stated in words; it is not a setting.
+- Until database script 17 has been run, the card says what to run.
+
+**Two limits; set both.** Baywise's monthly limit is its own count at list prices, and it is where "This month's limit has been reached" comes from. The limit that actually stops spending is the one set on the key in your Anthropic account. If that one is reached first, Chat says the same thing.
+
+**What it costs** (estimates, at Anthropic's list prices on 12/1 for Claude Sonnet: $2 per million tokens read, $10 per million written; checked against Anthropic's pricing page that day).
+- A question answered from figures: about 1 to 4 cents (the full Performance Report is the largest).
+- A question that reads a document: Anthropic counts roughly 3,000 to 4,500 tokens a PDF page. A 30-page lease is about 20 to 27 cents on first read; an 80-page loan agreement about 50 to 70 cents. A follow-up within a few minutes costs about a tenth of that. Told to you on 12/1 as higher than the first estimate.
+- The sample documents are 1 to 3 pages, so showing Chat on the sample portfolios costs cents.
+
+**Different from the mockup, told to you on 12/1.**
+- The key is kept in Supabase, not Vercel: the site is a set of plain pages with no server part, and changing how it is hosted was a risk not worth taking.
+- **Put it in the letter** was built and then removed the same day, when you removed the letter from the Performance Report. **Put it in the memo** is not built: a memo draft has Copy and Open IC Memos. You agreed ("Ok to all") that putting a draft straight into a memo section comes in a later release.
+- Filling uploaded Excel and PowerPoint templates is not part of Chat; proposed as its own release, and you agreed.
+
+**Checked in** `tests/node/chat1210.test.cjs` (118 checks: the function run through Anthropic's own library against a stand-in for the API, so no request leaves the machine: who may ask, what Claude is sent, what is recorded, every error; the database script's rules as written; all sixteen kinds of figures against each screen's own function on the sample portfolio; documents; the conversation only growing; the app's code, the function and the library working together) and `tests/e2e/chat1210.e2e.cjs` (46 checks in a browser, with the function and Claude stood in for: the box on every tab; the figures Chat is given against the app's own; links to screens; a document quoted with its page; a draft with Copy and nothing saved; past chats; Try again; the limit; a viewer; someone not on the list; the Setup card; a phone). The database script was also tried on a throwaway Postgres on Claude's machine: an outsider, a viewer, an editor and an administrator each get exactly what the rules say, and the cost adds up to the cent.
 
 ## 8. Worked example: the default deal
 
@@ -6893,7 +7012,8 @@ and nothing is saved; nothing is ever saved in the browser.
    script shows rows). Run them in this order. Every one is safe to run
    again. Scripts 1 to 14 have been run on the firm's project (you ran 14
    on 11/29); you ran script 15, for 1.1.34, the same day, and script 16,
-   for 1.2.7, on 12/1.
+   for 1.2.7, on 12/1. Script 17, for Chat (1.2.10), is to be run when you
+   set Chat up (step 3).
    - "Syntax error at end of input, LINE 0" means the editor was empty or
      only highlighted text was run. Paste again with nothing selected.
 
@@ -6915,6 +7035,7 @@ and nothing is saved; nothing is ever saved in the browser.
    | 14 | `model_fund_capital_activity.sql` | Clears the capital activity typed by hand on the sample portfolio Model Fund I, so the sample's own rows take their place. It touches nothing else. Close Baywise in every tab before running it | One-off for 1.1.33 (11/29) |
    | 15 | `release_1_1_34.sql` | The database writes its own change-log line for every saved record (§7.17); changing a tenant credit file's row re-checks that its lease belongs to the same firm. `tenant_credit.sql` now holds the same credit rule. No data is read, changed or removed | One-off for 1.1.34 (run 11/29) |
    | 16 | `release_1_2_7.sql` | A sold asset is locked in the database too (§7.78): a change to an asset whose whole sale has closed is turned away, with a line in the change log, unless an administrator has unlocked it. It reads out and changes no data when run | One-off for 1.2.7 (after 7 and 15) |
+   | 17 | `release_1_2_10.sql` | Chat (§7.83): its settings (model, monthly limit), the list of people who may use it, the month's usage (which nobody can write directly) and each person's past chats (private to them), with the two functions the Chat function calls, `chat_gate` and `chat_add_usage`. It reads and changes no firm data | One-off for 1.2.10 (after 1) |
 
    Also check, under **Authentication → Sign In / Providers**, that
    **Confirm email** is on and **Allow new users to sign up** is off.
@@ -6924,7 +7045,31 @@ and nothing is saved; nothing is ever saved in the browser.
    same addresses, so nothing new is needed there. Google and Apple
    themselves are turned on under **Authentication → Sign In / Providers**,
    each with its own keys from Google's and Apple's developer pages.
-3. **Optional hardening** (Authentication settings):
+3. **Chat (1.2.10), once.** Everything else in Baywise works without it;
+   until it is done the Chat box does not show. Claude walks you through
+   each step, and never asks for the key in chat.
+   1. **Run script 17** (`release_1_2_10.sql`), as in step 1.
+   2. **Make an Anthropic key** in your Anthropic account, and set a
+      monthly spending limit there ($20, as you chose on 12/1). Copy the
+      key once; do not paste it into chat, email or the repository.
+   3. **Give the key to Supabase:** in the Supabase project, **Edge
+      Functions → Secrets**, add a secret named `ANTHROPIC_API_KEY` with
+      the key as its value, and save. Nothing else holds the key.
+   4. **Add the Chat function**, named `chat`, from the repository's
+      `supabase/functions/chat` folder (two files, `index.ts` and
+      `core.ts`). Either Claude deploys it with the Supabase connector on
+      your go-ahead, or you add it under **Edge Functions → Deploy a new
+      function**. Leave **Verify JWT** on: only a signed-in person's
+      request reaches the function.
+   5. **In Baywise:** **Setup → Chat → Turn Chat on for me**. The box
+      appears at the top of every tab.
+   - Optional: a secret named `CHAT_ORIGINS` adds web addresses the app
+     may call the function from, separated by commas. The live site, this
+     project's preview sites and a local copy are allowed without it.
+   - To change the model or the limit later: **Setup → Chat**. To stop
+     Chat for everyone at once: remove the secret, or delete the key at
+     Anthropic.
+4. **Optional hardening** (Authentication settings):
    - turn off new sign-ups and invite people only;
    - require multi-factor authentication;
    - use a custom SMTP sender so confirmation and reset emails come from
@@ -7066,7 +7211,7 @@ them on its own.
   each checks the caller's role before doing anything. `ws_role` and
   `ws_can` only tell a caller their own role.
 - *"Leaked password protection disabled."* Turn it on (Authentication →
-  Passwords) now that the app signs in with passwords (§12.2 step 3).
+  Passwords) now that the app signs in with passwords (§12.2 step 4).
 
 Re-run the advisor after any change to the scripts in `supabase/`. A new warning about a
 table without row-level security, or a missing policy, does need fixing.
@@ -7314,7 +7459,9 @@ Every future release is checked against these:
 | **1.2.6** | **IC memos made by the app.** Four memos, each with its name as the heading: Preliminary and Final, for an acquisition and for a disposition, with the same sections and every section that is not finalized called out. Built from the Underwriter, the Pipeline deal and the Offers tab; the wording is drafted by the app and edited by you; PDF and Word; issuing freezes a memo and the committee's decision is recorded. **Loan quotes** on a purchase, each run through the Underwriter, with a suggestion. **Key terms to call out** of each offer letter, on the Offers tab and in the sale memo; the sample offer letters state them. A **SIC code** beside each tenant in the Underwriter. **Closing Calendar** in Dispositions as well as Acquisitions. **How this works** on nine more tabs. The sample underwritings' exit cap is 5.00%. Sample data version 25. No database change. | Live |
 | **1.2.7** | **A sold asset is locked; Active Leasing across the portfolios; IC memos with the documents.** A sold asset is locked from its closing date: read everything, change nothing; an administrator unlocks for 24 hours with a reason, kept in the asset's lock history; a partial sale locks the units sold; the same rule in the database (one script for you to run). Active Leasing opens on every unit able to lease now, longest vacant first, with All in the asset list; sold assets are last in the list, under Sold. IC memos have their own tab in Acquisitions and in Dispositions and are listed in the Library and both document tabs (§7.78 to §7.80) | Live |
 | **1.2.8** | **Sign in with Google or Apple** (you, 12/1; mockup `signin_128_*`, "yes to all four"). Two buttons on the sign-in form, above email and password, which stay. The same email opens the same account. An email no administrator has added opens no firm's data and is told who to ask. A note for Apple's Hide My Email. The Database panel lists the ways you sign in (§7.81). No database change; no change to the sample data | Live |
-| **1.2.9** | **Reports.** One Reports screen with no inner tabs: choose Performance Report (the quarterly report, renamed), Risk Report or Custom Report, then the portfolio or one asset, and the quarter. A Performance Report has four parts, any of the added three of which can be left out: Performance, Operations, Debt and risk, Activity. The new Custom Report: a row per asset, a total and one chart; PDF and Excel; saved to run again; each run filed. Issued reports and filed runs are listed in the Document Library. No "Create an account" link on the sign-in form (§7.82). No database change. Sample data version 27 | In review |
+| **1.2.9** | **Reports.** One Reports screen with no inner tabs: choose Performance Report (the quarterly report, renamed), Risk Report or Custom Report, then the portfolio or one asset, and the quarter. A Performance Report has four parts, any of the added three of which can be left out: Performance, Operations, Debt and risk, Activity. The new Custom Report: a row per asset, a total and one chart; PDF and Excel; saved to run again; each run filed. Issued reports and filed runs are listed in the Document Library. No "Create an account" link on the sign-in form (§7.82). No database change. Sample data version 27 | Live |
+| **1.2.10** | **Chat, and all reports internal only.** The box at the top of every tab opens Chat: questions about your portfolios answered from your firm's data and its uploaded documents, limited to what the asker can see; each figure names its screen, a document answer gives its page and a quote; no web search, no connectors, nothing changed; drafts with Copy; past chats private to each person; a monthly limit; who may use it, the model and the month's cost on Setup (§7.83). Needs a one-time setup: script 17, the Chat function and an Anthropic key in Supabase (§12.2). Also: no letter in the Performance Report, no internal warning box on the Risk Report (you, 12/1). The last planned release of v1.2 | In review |
+| **1.2.11** | **Proposed (12/1), awaiting your yes: a value worked out by the app, by a method you choose.** Today the Cash Flow tab does not set a value: an asset is held at cost for six months, then carries its appraisal (Q2 and Q4) rolled forward (Q1 and Q3). You asked whether you could choose between a discounted cash flow and the traditional capitalisation methods (initial yield, term and reversion, hardcore). Claude's suggestion: an indicative value beside the appraisal, with the method and yields kept per asset, usable as the Q1 or Q3 value; a mockup first; before the end-to-end review, so the review covers it | Proposed |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | *Moved to 2.0 (you, 12/1: "Let's move v1.4 to a future release in v2.0 as I won't have Yardi access setup this week"; the demo firm too: "Move it to v2.0").* Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Moved to 2.0 |
@@ -7333,6 +7480,28 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.10
+
+From the mockup of 12/1 ("yes to all") and what you decided that day. **One database script for you to run, a function to add and a key to enter, all in Supabase (manual §12.2, step 3); Claude walks you through it.** Everything else works before that is done; the Chat box shows once it is. Sample data version stays 27.
+
+- **Chat.** The box at the top of every tab opens Chat over the screen you are on.
+- **It answers from your firm's data in Baywise and its uploaded documents,** limited to what the person asking can see. No web search. No outside connectors. It cannot change anything.
+- **Every figure names its screen,** as a link. General knowledge is tagged as such. If Baywise does not hold something, Chat says so.
+- **Documents:** Chat can read a PDF from the Document Library and quote it, with the document's name and page.
+- **Drafts** (IC memo wording, a summary of the quarter) are shown in full with Copy.
+- **Past chats** are kept until you delete them, and are private to each person.
+- **Who can use it:** only people an administrator adds on Setup → Chat. That card also shows the month's cost against the monthly limit, and the model (Claude Sonnet to start).
+- **At the monthly limit** ($20 to start) Chat stops until next month and says so.
+- **How it is built:** the Anthropic key lives only in your Supabase project, in a small function that checks who is asking, sets what Claude may do, and records what each question used. The app itself never calls Anthropic.
+- **All reports are internal only (you, 12/1):**
+  - The Performance Report has no letter: portfolio and asset, on screen, in the PDF and in Excel.
+  - The red "Internal, not for distribution" box is gone from the Risk Report, and the matching amber line from the Performance Report. PDFs and Excel files keep their small "INTERNAL" marking.
+- **Told to you, different from the mockup:**
+  - The key is in Supabase, not Vercel.
+  - A draft has Copy only. "Put it in the letter" went with the letter; "Put it in the memo" comes in a later release.
+  - Filling uploaded Excel and PowerPoint templates is not part of Chat; it becomes its own release.
+  - Reading a long document costs more than first estimated: about 20 to 27 cents for a 30-page lease on first read.
 
 ### What's in 1.2.9
 

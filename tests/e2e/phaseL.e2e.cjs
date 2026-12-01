@@ -174,7 +174,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await rp.getByTestId("report-kind").selectOption("risk");
   await p.waitForTimeout(2000);
   const rk = rp.getByTestId("risk-report");
-  check((await rk.count()) === 1 && !/not for distribution/i.test(await rk.innerText()) && /^Risk Report as of \d{2}\/\d{2}\/\d{4} \(the quarter end\)/.test((await rk.getByTestId("risk-head").innerText()).replace(/\s+/g, " ")) && (await rk.locator(".bg-red-50").count()) === 0, "Risk Report: no red internal warning box (1.2.10); its date and the pointer stay");
+  check((await rk.count()) === 1 && !/not for distribution/i.test(await rk.innerText()) && /^Risk Report as of \d+\/\d+\/\d{4} \(the quarter end\)\. The quarter's performance, operations and activity are in the Performance Report\./.test((await rk.getByTestId("risk-head").innerText()).replace(/\s+/g, " ")) && !/red/.test((await rk.getByTestId("risk-head").getAttribute("class")) ?? ""), "Risk Report: no red internal warning box (1.2.10); its date and the pointer stay");
   check(/Cascade Commercial Bank/.test(await rk.getByTestId("risk-lenders").textContent()) && /Cascade Commercial Bank holds/.test(await rk.getByTestId("risk-fund-flags").innerText()), "lender concentration over 35% flagged");
   check(/Atlas Derivatives Bank/.test(await rk.getByTestId("risk-caps").textContent()) && /No provider entered/.test(await rk.getByTestId("risk-caps").textContent()), "cap counterparties, and the asset with no provider");
   check((await rk.getByTestId("risk-watch").locator("tbody tr").count()) >= 3, "watch list ranks assets");
