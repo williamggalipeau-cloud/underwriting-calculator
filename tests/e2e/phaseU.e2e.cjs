@@ -93,7 +93,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.openTab(p, "Stress Testing");
   await p.waitForTimeout(1000);
   const sig = p.getByTestId("stress-sigma");
-  check((await sig.getByTestId("vol-row").count()) === 6 && /SOFR history not loaded/.test(await sig.innerText()), "a volatility per factor, with its source");
+  check((await sig.getByTestId("vol-row").count()) === 6 && /New York Fed, fed funds, \d+ years/.test(await sig.innerText()), "a volatility per factor, with its source (1.2.13: rates are measured from the public history)");
+  await sig.getByLabel("Interest rate volatility").fill("120");
+  await p.waitForTimeout(300);
   const rateRow = p.locator("div.flex.items-center.gap-4", { hasText: "Interest Rate Rise" }).first();
   await rateRow.locator("input[type=number]").fill("120");
   await p.waitForTimeout(400);

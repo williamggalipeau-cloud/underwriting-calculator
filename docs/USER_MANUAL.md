@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.12** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.13** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -436,6 +436,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.13.** **History for stress testing.** Market Data has a new card at the bottom: the public history that now ships with Baywise (overnight interest rates from the New York Fed, 26 years of them), your own history from your uploads, and the **source data** with one Excel file to check the app's figures against. The Stress Testing tab now measures a typical one-year move in interest rates from that history (150 bp, where the default was 120) and says where every standard deviation comes from. Details in §7.85.
+
 **New in 1.2.12.** **Odds on the Stress Testing tab.** Each factor you move now shows the odds of a move that large or larger in one year ("about 1 year in 44"), next to the standard deviations it showed before, with a word for it: **Plausible** (up to 1 standard deviation), **Unlikely** (over 1 and up to 2) or **Highly unlikely** (over 2). The whole stress gets two answers, because they are different questions: the odds of **a return this bad or worse, by any mix of moves** (from the 2,000-year simulation, which now runs by itself a moment after you move a factor), and the odds of **these moves all together**. Odds are for the direction that hurts, and the screen says plainly that they are a guide: bad years come more often than a bell curve suggests. The section has its own **How this works** link, and a **Reset** button at the top of the factors puts them all back to 0. **A fix (your decision, 12/1):** on an asset with a rent roll the vacancy slider had no effect on the return; it now takes its points as extra vacancy on gross rent each year, and the Risk Report's vacancy stress follows (§7.18). Also: on a phone the tab's heading no longer pushes the page wider than the screen. See §7.47. No database change, no new sample data.
 
 **New in 1.2.11.** **Value by method.** The Valuation screen has a new card under the asset list: a value worked out by the app, by a method you choose for each asset, shown beside the value the asset carries. Four methods: **discounted cash flow** (the Cash Flow tab's own cash flows, discounted), **initial yield** (one year of NOI ÷ a yield, on the plan's NOI and on actual NOI), **term and reversion** and **hardcore** (both read the rent roll lease by lease). You set the rates; each starts from the asset's last appraisal and its business plan. All four show side by side, with the working one tap away, a table of how far the value moves if the rates move, a Worked value column in the asset list, an Excel export, a page in the valuation PDF, and Chat can answer from it. **It is an addition, not a change:** nothing on the rent roll or in an appraisal is touched, and the value carried, NAV and returns stay exactly as they were unless you press **Use for Q1** or **Use for Q3** on an asset, which enters the worked value as that quarter's internal value and can be taken off again. Q2 and Q4 stay the independent appraisal. See §7.84. **Also:** the "Internal: not for distribution" notes are gone from GP Economics, Operator Economics and Total Economics (every screen and report is for the firm's own use). No database change.
@@ -802,6 +804,15 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.13** — built in the same session. New in the record since the
+  entry below: the Context.dev `web-scrape` tool, called by Claude itself
+  (five reads of one Bureau of Labor Statistics series, for the mockup's
+  construction cost figure); `get_environment` and `update_environment`
+  (at Claude's request and with your approval, `api.bls.gov` was added to
+  the hosts this cloud environment may reach; nothing else changed);
+  `subscribe_pr_activity`, `unsubscribe_pr_activity`, `send_later` and
+  `delete_trigger` for the pull requests of 1.2.11 and 1.2.12. No new
+  skill and no agent. The live database was not read or changed.
 - **1.2.11 and 1.2.12** — built in the same session as 1.2.10. New in the
   record since 1.2.10's entry: the Supabase tools `list_projects`,
   `execute_sql` (three read-only queries: the Chat tables and functions
@@ -995,6 +1006,7 @@ underwriting-calculator/
 │   ├── UwVsActual.jsx        Underwritten vs. actual (asset Details, Portfolio Return ranking)
 │   ├── BusinessPlan.jsx      Asset Business Plan tab (plan revisions, budget vs actual) and the portfolio NOI card
 │   ├── MarketCheck.jsx       Market check on the Asset Business Plan and Valuation
+│   ├── MarketHistory.jsx     Market Data: history for stress testing, and the source data export (1.2.13)
 │   ├── AssetMedia.jsx        Photos, location map, floor plan, demise / combine
 │   ├── UnitRoll.jsx          Rent Roll tab: rent roll editor and CSV / Excel import
 │   ├── LeaseHistory.jsx      Rent Roll: leases in effect today, a unit's lease history, move-outs
@@ -1191,6 +1203,8 @@ underwriting-calculator/
 │   ├── enterprise.js         The firm figures on Home (AUM, SF, assets, tenants, occupancy)
 │   ├── home.js               Home page: actions, upcoming events, asset watch list
 │   ├── market.js             Market Data: submarket statistics by quarter, trends
+│   ├── publicHistory.js      Public history for the stress odds: yearly changes, standard deviations, the rate refresh, the source data (1.2.13)
+│   ├── publicHistoryData.js  Generated: the public figures as received (scripts/build-public-history.cjs) (1.2.13)
 │   ├── marketPdf.js          Market Data PDF
 │   ├── quarterlyReport.js    Quarterly performance report (portfolio)
 │   ├── quarterlyReportPdf.js Quarterly performance report PDF
@@ -4132,15 +4146,19 @@ firm.
   shock is labelled in σ, its size divided by that factor's volatility (one
   standard deviation of a one-year move). For example, +120 bp on rates is
   1.0σ at the default 120 bp.
-  - Vacancy, rent growth and cap rates take their volatility from the
-    asset's submarket when it has at least three years of history. Since
-    1.2.12 a history that barely moves is not measured from: if its
-    standard deviation comes out under a tenth of the default, the default
-    is used and the table says "the Market Data history is too flat to
-    measure from". (The sample submarkets climb in a straight line, which
-    gave a standard deviation of almost nothing and absurd odds.)
-  - The rest use editable defaults: rates 120 bp (the app reads only
-    today's SOFR, not its history), opex 5% and construction 8%.
+  - Since 1.2.13 each volatility comes from the best history there is
+    (§7.85): the asset's submarket, then its metro, then a national public
+    series, then a default, blended by years of data. Interest rates are
+    measured from the New York Fed's history (150 bp on the 12/1/2026
+    snapshot; the default was 120 bp). Vacancy and cap rates have no
+    public series, so they rest on your uploads and the defaults (1.5
+    points and 0.50 points); opex and construction keep their defaults (5%
+    and 8%) until their cost indexes are loaded.
+  - A history that barely moves is not measured from (1.2.12): if its
+    standard deviation comes out under a tenth of the default it is set
+    aside, and the table says "the Market Data history is too flat to
+    measure from". The sample submarkets climb in a straight line, which
+    gave a standard deviation of almost nothing and absurd odds.
   - The table shows each volatility and its source; an edited value says
     "edited".
   - **All shocks together** gives the whole stress as one σ figure, taking
@@ -5800,7 +5818,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - A return this bad or worse: 2,000 years are simulated with the factors moving together as they tend to, the asset's model is run for each, and the odds are the share of those years whose IRR is as bad as the stressed case or worse. It is worked out again by itself when you move a factor.
 - These moves all together: the share of 100,000 simulated years in which every factor you moved is at least as far out as you set it. One move alone shows its own odds.
 - The two answers often differ by a lot: the exact stress can be rare while many other mixes of moves do the same damage to the return.
-- A standard deviation comes from your Market Data history where the asset's submarket has at least three years of it and the figures move enough to measure from; otherwise it is a default, which you can change in the table.
+- A standard deviation comes from the best history there is: the asset's submarket in your Market Data, then its metro, then a national public series, then a default, blended by years of data (Market Data, History for stress testing). You can change any of them in the table.
 - The odds assume moves follow a bell curve. Property markets have bad years more often than that, so read them as a guide.
 
 **Sell/Hold Analysis** (the full rules are in §7.23). Sell now, hold, or refinance and hold, compared on the same footing.
@@ -6206,6 +6224,50 @@ With one yield used throughout, term and reversion and hardcore give the same va
 
 **Checked in** `tests/node/value1211.test.cjs` (156 checks: each method against the figures it reads, on every sample asset: the discounted years are the Cash Flow tab's own line, the sale is its sale, and on the purchase date at its unlevered IRR the cash flows are worth what was paid; initial yield at the implied cap rate gives the value carried; the rent-roll methods read every unit of the Rent Roll and are re-added by hand; nothing moves until Use is pressed, with every valuation, NAV and return compared; using and taking off; the same worked value in the table, the Excel file and Chat) and `tests/e2e/value1211.e2e.cjs` (26 checks in the browser: every figure on the card against the app's own function on the saved data, choosing a method, typing a rate, Use and back, an earlier quarter, the Excel file and the PDF, a person who can only read, and a phone).
 
+### 7.85 History for stress testing (`lib/publicHistory.js`, `lib/publicHistoryData.js`, `components/MarketHistory.jsx`, `scripts/build-public-history.cjs`, version 1.2.13)
+
+**What it is (user, 12/1).** You asked whether market data could be sourced to back-test the stress odds: "Let's grab whatever free and public data we can", with "a default proxy we could use if market data is limited", and then "Can we save a snapshot of whatever data we ... bring into the stress test so we can reconcile the app calculations to the source data?" ... "Make it simple." From the mockup (`docs/mockups/history_1213_*`, "yes to 1-6"). This release is the first of three: the history, the measured figures and the source data. Uploads from each paid data service, and the back-test and replays, follow.
+
+**Where:** Market Data, the card **History for stress testing** at the bottom of the tab; and the table of standard deviations on Stress Testing.
+
+**How this works** (the link on the card; the same words):
+
+*Where the Stress Testing odds get their history, and how to check it.*
+
+- Public history ships with Baywise: the last published figure of each finished quarter, as received from its source. Overnight interest rates come from the New York Fed; construction cost, operating cost and industrial rent indexes come from the Bureau of Labor Statistics, and the card shows which are loaded. These are real public figures, the same for every firm.
+- The overnight rates refresh by themselves once a quarter has finished and someone who can edit opens Market Data. What a refresh brings in is kept with your firm's data and never replaces a figure already held.
+- Every figure is measured the same way: the yearly change at each quarter end, and one standard deviation of those changes.
+- The Stress Testing tab takes each factor's standard deviation from the best history there is: the asset's submarket, then its metro (all your submarkets there), then a national public series, then a stated default.
+- It is blended by years of data: each year of history takes a tenth of the weight still unassigned, so ten years stand alone and two years count for a fifth. A history that barely moves is set aside.
+- No free public source has vacancy or cap rates by market, so those rest on your uploads and the defaults.
+- Export to Excel gives one file: every figure as received with its source and date, and the working down to each standard deviation as live formulas.
+
+**Public history (free).** Four groups, each with a chip:
+
+| Group | Source | Measures | On the 12/1/2026 snapshot |
+|---|---|---|---|
+| Overnight interest rate | Federal Reserve Bank of New York, Markets Data API: the effective federal funds rate (from Q3 2000) and SOFR (from Q2 2018) | Interest rate (from fed funds, the longer series) | **Loaded.** 105 quarter ends; one standard deviation **150 bp** from 101 yearly changes |
+| Warehouse construction cost | Bureau of Labor Statistics, producer price index for new warehouse building construction | Construction overrun | Not loaded yet |
+| Operating costs | Bureau of Labor Statistics: commercial property insurance, cleaning, property management, commercial electric power, consumer prices (their plain average) | Opex overrun | Not loaded yet |
+| Industrial rents, national | Bureau of Labor Statistics, leasing of manufacturing and industrial buildings (a rough series: "Last resort") | Rent growth, only below your own history | Not loaded yet |
+
+- **Why three are not loaded yet.** The Bureau's free data service allows a small number of requests a day from one address, and that allowance was used up on the day this release was built. The app does not make up a figure: those factors keep their defaults, and the card says so. Their series load in a later release (the script that builds the snapshot already reads them); see the note on outside services in the plan.
+- **What is kept:** for each series, the last published figure of each finished calendar quarter, exactly as received (a rate: its last business day; an index: March, June, September, December), with the source's name and address.
+- **These are real public figures,** the same for every firm. They are not sample data and hold nothing of any firm's. They are generated into `lib/publicHistoryData.js` by `scripts/build-public-history.cjs` from the sources' own answers; the file is never edited by hand.
+
+**Rates refresh by themselves.** When a quarter has finished since the newest rate held and someone who can edit opens Market Data, the app asks the New York Fed for that quarter and keeps its last published rate. What comes in is saved with your firm's Market Data (`comps.market.publicHistory.refreshes`: the day, the source and the rows), so everyone at the firm sees the same figures. A refresh adds; it never replaces a figure already held. With no connection nothing changes. A person who can only read never triggers one.
+
+**Your history (uploads).** The card counts your submarkets with quarterly figures and the longest run in years. No free public source has vacancy or cap rates by market.
+
+**The ladder** (`volatility()` in `lib/stressSigma.js`). For each factor, in order: the asset's submarket; its metro (your submarkets with the same metro, their yearly changes pooled; counted by the longest of them); a national public series, where one exists; a stated default. Each rung takes `min(1, years ÷ 10)` of the weight still unassigned, and the figure is the weighted sum. Ten quarters are 2.5 years: a quarter of the weight. A rung needs three yearly changes, and a history under a tenth of the default is set aside (§7.47). The table on Stress Testing says the result in words, for example "Your submarket, 2.5 years (25%) + default (75%)" or "New York Fed, fed funds, 26 years". A figure you type still wins and is marked "edited".
+
+**Source data.** **See the source data** opens a short panel: the snapshot's date, the number of public series and of your submarkets, and **Export to Excel**. The file (`stress-history-source-data-<date>.xlsx`, one sheet) has:
+- a summary: each measured factor's standard deviation as a live `STDEV` over its yearly changes, with the count and the quarters covered;
+- each public series: what it is, its source and address, then every figure as received with the day it was brought in, and its yearly change as a live formula;
+- each of your submarkets: its quarterly vacancy, asking rents and cap rate as they stand in Market Data, with their source, their yearly changes and a standard deviation each.
+
+**Checked in** `tests/node/history1213.test.cjs` (53 checks: every formula in the Excel file is worked again from the figures as received and gives the app's value; each standard deviation is the same in the file, in its saved value and on the Stress Testing tab; the ladder's weights add to 1; a refresh adds and never replaces) and `tests/e2e/history1213.e2e.cjs` (27 in the browser: the card, the file read back, the Stress Testing table, a refresh with the New York Fed stood in for, a read-only person, a phone).
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -6460,7 +6522,7 @@ named in §11.0.
 | `baseCurve` | `baseCurve` | Forward curve (§11.11) | Imported Pensford curve (before live anchoring) |
 | `anchorToLive` | `anchorToLive` | yes / no | Shift the curve to today's NY Fed 30-day average SOFR |
 | `activeDealId` | `activeDealId` | text | The asset on screen. In backup files only: it is kept per browser, not saved with the firm's data |
-| `comps` | `comps` | Sales comps (§11.10) | Comps and their settings. Also holds `comps.market` (Market Data: `submarkets`, `stats`, `mapping`; §7.47), `comps.benchmarks` (Benchmarking uploads: `index`, `monthly`, `vintage`; §7.50) and `comps.actionsDone` (Home: the actions marked Completed, by whom and when; §7.42) |
+| `comps` | `comps` | Sales comps (§11.10) | Comps and their settings. Also holds `comps.market` (Market Data: `submarkets`, `stats`, `mapping`; §7.47; since 1.2.13 `publicHistory.refreshes`, each `{ takenAt, source, rows: { effr: [[date, rate]], sofr: [...] } }`: the overnight rates a refresh brought in, §7.85), `comps.benchmarks` (Benchmarking uploads: `index`, `monthly`, `vintage`; §7.50) and `comps.actionsDone` (Home: the actions marked Completed, by whom and when; §7.42) |
 | `pipeline` | `pipeline` | `{ deals: [...], mappings: { [source]: column mapping } }` | Acquisitions → Pipeline (§7.35). Each deal: `id`, `name`, `address`, `city`, `state`, `market`, `sf`, `askingPrice`, `noi`, `capRatePct`, `seller`, `source`, `stage` (`watching`, `screening`, `loi`, `psa`, `closed`, `passed`), `stageDate`, `probabilityPct`, `underwritings` (1.1.35: one `{ fund, dealId, at }` per portfolio the deal is underwritten in; §7.69), `targetFund` (since 1.1.35 only a mirror of the underwriting last opened, kept so an earlier release still reads the row; nothing filters on it), `owner`, `nextStep`, `nextDate`, `expectedClose`, `dateAdded`, `passReason`, `notes`, the contract dates (`psaDate`, `depositDue`, `hardDate`, `ddStart`, `ddDeadline`, `loanClosing`), `omDocId` (the offering memo it came from) and `dealId` (the deal record of the underwriting last opened; each underwriting's own record is in `underwritings`, and that record carries `uwAt`, the day the underwriting was last changed) |
 | `auditLog` | `auditLog` | list of Change (§7.17) | The working change log: `id`, `at`, `user`, `area`, `item`, `field`, `path`, `from`, `to`, `note`. In backup files; in the database only as the `local_log` record (§7.17). The verified log is the `audit_log` table (§11.13). |
 | `valuations` | `valuations` | map: deal id → quarter end → Mark (§11.9) | Fair value marks (one `valuation` record per asset) |
@@ -7620,7 +7682,10 @@ Every future release is checked against these:
 | **1.2.10** | **Chat, and all reports internal only.** The box at the top of every tab opens Chat: questions about your portfolios answered from your firm's data and its uploaded documents, limited to what the asker can see; each figure names its screen, a document answer gives its page and a quote; no web search, no connectors, nothing changed; drafts with Copy; past chats private to each person; a monthly limit; who may use it, the model and the month's cost on Setup (§7.83). Needs a one-time setup: script 17, the Chat function and an Anthropic key in Supabase (§12.2). Also: no letter in the Performance Report, no internal warning box on the Risk Report (you, 12/1). The last planned release of v1.2 | Live |
 | **1.2.11** | **Value by method (your yes, and "yes to all 8" on the mockup, 12/1).** On the Valuation screen, a value worked out by the app by a method you choose for each asset, beside the value the asset carries: discounted cash flow (the Cash Flow tab's own cash flows), initial yield (on the plan's NOI and on actual NOI), term and reversion, hardcore. Your rates, starting from the last appraisal and the business plan; all four side by side with the working, a range if the rates move, a Worked value column, Excel, a PDF page and Chat. An addition: the rent roll, the appraisals and the valuation rules are untouched, and nothing moves unless you press Use for Q1 or Q3. Also: the internal notes off GP Economics, Operator Economics and Total Economics. No database change. The last feature release of v1.2; the end-to-end review of v1.2 follows, with its fixes as 1.2.12 onward | Live |
 | **1.2.12** | **Odds on the Stress Testing tab (your "yes to all" on the mockup, 12/1).** Each factor shows the odds of a move that large or larger in a year, with your word for it (Plausible up to 1 standard deviation, Unlikely up to 2, Highly unlikely beyond). The whole stress gets two answers: a return this bad or worse by any mix of moves (the simulation, which now runs by itself), and these moves all together. Also: the vacancy stress now reaches the return of an asset with a rent roll (it did nothing before), and the section has a How this works link. No database change | In review |
-| **Market history and back-testing** (number to be set) | **Agreed 12/1 as its own release after 1.2.12, to be scoped with a mockup.** Load free public history by itself (interest rates from the New York Fed; construction and operating cost indexes and an industrial rent index from the Bureau of Labor Statistics; Treasury yields), so the stress tab's standard deviations and correlations are measured instead of defaults; use the paid history you upload on Market Data for vacancy, rents and cap rates, with a proxy ladder where a submarket's history is thin (submarket, then market, then a national figure, then the stated default, blended by years of data); odds counted from history; replays of 2008 to 2010, 2020 and 2022. The source check of 12/1 found no free national series for industrial vacancy or cap rates | Planned |
+| **1.2.13** | **History for stress testing (your "yes to 1-6" on the mockup, 12/1).** Public history ships with the app: overnight interest rates from the New York Fed, measured at 150 bp for a typical year (the default was 120). Rates refresh by themselves each quarter. Every standard deviation comes from a ladder (your submarket, its metro, a national public series, a default) blended by years of data. A card on Market Data shows what is loaded, and one Excel file gives every figure as received with the working as live formulas. The Bureau of Labor Statistics' cost and rent indexes are designed in and load later (its free service was over its daily allowance). | In review |
+| **1.2.14** | **Market data from each paid service (you, 12/1: "the app is going to be licensed to different firms that may use different paid data sources, we should be able to pull from all the sources you listed").** The Market Data upload reads the export layouts of CoStar, CBRE, Green Street, MSCI and NCREIF, with a step to match any column it does not recognise. Fictional sample files for each. | Planned |
+| **1.2.15** | **Back-test and replays (pictures C and D of the mockup).** Beside the bell-curve odds, the odds counted from history ("4 of 102 yearly changes"); a table of how the bell curve has held up; one tap sets the factors to a real year, such as 2022. | Planned |
+| **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | *Moved to 2.0 (you, 12/1: "Let's move v1.4 to a future release in v2.0 as I won't have Yardi access setup this week"; the demo firm too: "Move it to v2.0").* Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Moved to 2.0 |
@@ -7639,6 +7704,19 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.13
+
+From the mockup of 12/1 ("yes to 1-6"; the source data kept simple, as you asked). **No database script to run.** Built on top of 1.2.12. First of three parts; uploads from each paid data service and the back-test follow.
+
+- **History for stress testing,** a new card at the bottom of Market Data: the public history that ships with Baywise, your own history from your uploads, and the source data.
+- **Interest rates are now measured.** The New York Fed's overnight rates since 2000 give a typical one-year move of 150 bp; the default was 120. So a rise of 150 bp reads as about 1 year in 6, where it read as 1 in 9.
+- **Rates refresh by themselves** once a quarter has finished and someone who can edit opens Market Data. What comes in is kept with your firm's data and never replaces a figure already held.
+- **A ladder for every standard deviation:** the asset's submarket, then its metro, then a national public series, then a default, blended by years of data (each year of history takes a tenth of the weight). The Stress Testing table says where each figure comes from. A figure you type still wins.
+- **Source data, kept simple:** one snapshot, and one Excel file with every figure as received, its source and date, and the working down to each standard deviation as live formulas.
+- **Not loaded yet, and the card says so:** the Bureau of Labor Statistics' construction cost, operating cost and industrial rent indexes. Its free service was over its daily allowance when this was built, so those factors keep their defaults. Nothing is made up.
+- **These are real public figures,** not sample data and not your firm's.
+- Tests: 53 new Node checks and 27 in the browser, including the tie-outs (every formula in the Excel file worked again from the figures as received; the same standard deviation in the file and on the Stress Testing tab).
 
 ### What's in 1.2.12
 
