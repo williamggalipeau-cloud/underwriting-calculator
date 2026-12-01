@@ -18,9 +18,9 @@ const walk = (d) => fs.readdirSync(path.join(R, d), { withFileTypes: true }).fla
 
 // ── A. One drawing ──
 check(L.TAGLINE === "CRE Intelligence and Analysis", "the subtitle is the user's words");
-check(LD.LOGO_FOR === L.logoSignature() && /^data:image\/png;base64,/.test(LD.LOGO_PNG_INK) && /^data:image\/png;base64,/.test(LD.LOGO_PNG_WHITE) && LD.LOGO_PNG_INK !== LD.LOGO_PNG_WHITE, "the PDFs' two pictures of the logo were written from the drawing as it is now");
+check(LD.LOGO_FOR === L.logoSignature() && /^data:image\/png;base64,/.test(LD.LOGO_PNG_INK) && Object.keys(LD).filter((k) => /^LOGO_PNG/.test(k)).length === 1, "the PDFs' picture of the logo was written from the drawing as it is now, and there is only the one (no white version)");
 const icon = read("app/icon.svg");
-check(icon.trim() === L.logoSvg({ ink: "#FFFFFF", accent: "#7FB0FF", tile: L.LOGO_INK, size: 64 }) && fs.existsSync(path.join(R, "app/apple-icon.png")), "the browser-tab icon is the same drawing, white on the app's dark blue, and a phone has its own icon");
+check(icon.trim() === L.logoSvg({ tile: "#FFFFFF", size: 64 }) && icon.includes(`stroke="${L.LOGO_INK}"`) && icon.includes(`stroke="${L.LOGO_BLUE}"`) && fs.existsSync(path.join(R, "app/apple-icon.png")), "the browser-tab icon is the same icon in the same two colours on a white tile, and a phone has its own copy");
 const mark = read("components/LogoMark.jsx"), page = read("app/page.jsx");
 check(/LOGO_B_PATH/.test(mark) && /LOGO_SLATS\.map/.test(mark) && /<LogoMark /.test(page) && !/M19 21V5a2 2 0 00-2-2H7/.test(page), "the top bar draws that logo; the old building icon is gone");
 check(/data-testid="app-tagline">\{TAGLINE\}<\/p>/.test(page) && !/sr-only">Industrial Real Estate Management/.test(page) && /title: "Baywise · CRE Intelligence and Analysis"/.test(read("app/layout.jsx")), "the subtitle shows under the name and in the browser tab's title");
@@ -37,12 +37,14 @@ check(H.headerLine({ created: "2026-12-01" }) === "Created 12/1/2026" && H.heade
   let color = null; const images = [];
   doc.setTextColor = (...a) => { color = a; return color0(...a); };
   doc.text = (s, x, y, o) => { texts.push({ page: doc.internal.getCurrentPageInfo().pageNumber, s, x, y, align: o?.align, color }); return text0(s, x, y, o); };
-  doc.addImage = (d, f, x, y, w, h, alias, c) => { images.push({ page: doc.internal.getCurrentPageInfo().pageNumber, white: d === LD.LOGO_PNG_WHITE, x, y, w, h }); return img0(d, f, x, y, w, h, alias, c); };
+  const tiles = []; const rr0 = doc.roundedRect.bind(doc);
+  doc.roundedRect = (x, y, w, h, a, b2, st) => { tiles.push({ page: doc.internal.getCurrentPageInfo().pageNumber, x, y, w, h }); return rr0(x, y, w, h, a, b2, st); };
+  doc.addImage = (d, f, x, y, w, h, alias, c) => { images.push({ page: doc.internal.getCurrentPageInfo().pageNumber, same: d === LD.LOGO_PNG_INK, x, y, w, h }); return img0(d, f, x, y, w, h, alias, c); };
   H.stampPdf(doc, { created: "2026-12-01", version: "Draft", band: 56 });
   const W = doc.internal.pageSize.getWidth();
   const byPage = (n) => texts.filter((t) => t.page === n);
   check([1, 2, 3].every((n) => byPage(n).length === 2 && byPage(n)[0].s === "Baywise" && byPage(n)[1].s === "Created 12/1/2026 · Draft" && byPage(n).every((t) => t.align === "right" && t.x === W - 36 && t.y < 40)), "every page: Baywise and, under it, the date created and the version, in the top right corner");
-  check(images.length === 3 && images[0].white && !images[1].white && !images[2].white && images.every((i) => i.w === 16 && i.h === 16 && i.y === 12 && i.x < W - 36), "the logo beside the name on every page: white on the first page's dark band, dark on the white pages");
+  check(images.length === 3 && images.every((i) => i.same && i.w === 16 && i.h === 16 && i.y === 12 && i.x < W - 36) && tiles.length === 1 && tiles[0].page === 1 && tiles[0].x === images[0].x - 2 && tiles[0].w === 20, "the same icon beside the name on every page; on the first page's dark band it sits on a white tile");
   check(String(byPage(1)[0].color) === "255,255,255" && String(byPage(2)[0].color) === "15,42,67", "the name is white on the band and the app's dark blue elsewhere");
   const bytes = Buffer.from(doc.output("arraybuffer"));
   check(bytes.length > 2000 && bytes.slice(0, 5).toString() === "%PDF-", "the stamped document is still a PDF");
