@@ -133,6 +133,10 @@ const txt = async (l) => (await l.innerText()).replace(/\s+/g, " ").trim();
     await c4.scrollIntoViewIfNeeded();
     check(r4.asked.length === 0 && /Snapshot 12\/1\/2026\./.test(await txt(c4.getByTestId("history-snapshot"))), "a person who can only read sees the card with the figures held; no refresh is asked for");
     check((await r4.p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "on a phone the page does not scroll sideways");
+    await tab(r4.p, "Stress Testing");
+    const phoneSrc = (await r4.p.getByTestId("vol-source-phone").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    check(phoneSrc.length === 6 && phoneSrc[2] === `New York Fed, fed funds, ${rate.years} years` && phoneSrc[0] === S.TOO_FLAT && (await r4.p.evaluate(() => document.documentElement.scrollWidth)) <= 390,
+      "on a phone each factor's source is written out in full under its name, and the page still does not scroll sideways");
     await r4.p.context().close();
   } catch (e) { check(false, `suite error: ${e.stack || e.message}`); }
   await b.close();
