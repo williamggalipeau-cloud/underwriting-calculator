@@ -117,19 +117,19 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
             <tbody>
               {(showAll || sorted.length <= 12 ? sorted : sorted.slice(-10)).map((a) =>
                 a.auto ? (
-                  <tr key={a.id} className="border-b border-gray-100 bg-sky-50/40 text-gray-700">
+                  <tr key={a.id} className="border-b border-gray-100 bg-gray-100/40 text-gray-700">
                     <td className="px-1.5 py-1 whitespace-nowrap">{a.date}</td>
                     <td className="px-1.5 py-1 whitespace-nowrap">{ACTIVITY_TYPES.find((t) => t.value === a.type)?.label ?? a.type}</td>
                     <td className="px-1.5 py-1 text-right">{Math.round(a.amount).toLocaleString()}</td>
                     <td className="px-1.5 py-1">{PURPOSES.find((p) => p.value === a.purpose)?.label ?? a.purpose}</td>
                     <td className="px-1.5 py-1 whitespace-nowrap">
-                      <span className="cursor-help rounded bg-sky-100 px-1.5 py-0.5 text-xs font-semibold text-sky-800" title={a.notes}>Automatic</span>
+                      <span className="cursor-help rounded bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-700" title={a.notes}>Automatic</span>
                     </td>
                     <td className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{fmtM(a.run.called)}</td>
                     {runCell(a.run.line, a.run.line < 0)}
                     {commitments > 0 && runCell(a.run.dryPowder, a.run.dryPowder < 0)}
                     <td className="px-1.5 py-1 text-right">
-                      <button type="button" onClick={() => keepQuarter(quarterOf(a.date))} className="text-xs font-medium text-sky-700 hover:underline" title="Turn this quarter's automatic entries into manual entries you can edit">Keep</button>
+                      <button type="button" onClick={() => keepQuarter(quarterOf(a.date))} className="text-xs font-medium text-blue-700 hover:underline" title="Turn this quarter's automatic entries into manual entries you can edit">Keep</button>
                     </td>
                   </tr>
                 ) : (
@@ -182,7 +182,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                   </td>
                   <td className="px-1.5 py-1">
                     <span
-                      className={`rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${a.source === "kept" ? "bg-indigo-50 text-indigo-800" : a.source === "import" ? "bg-gray-100 text-gray-700" : "bg-emerald-50 text-emerald-800"}`}
+                      className={`rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${a.source === "kept" ? "bg-gray-100 text-gray-700" : a.source === "import" ? "bg-gray-100 text-gray-700" : "bg-emerald-50 text-emerald-800"}`}
                       title={a.notes || undefined}
                     >
                       {a.source === "kept" ? "Automatic, kept" : a.source === "import" ? "User imported" : "User added"}
@@ -215,8 +215,8 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
           </table>
           <p className="mt-1 text-xs text-gray-500">
             The Source column shows how each entry was created: <span className="font-medium text-emerald-800">User added</span> (typed
-            in), <span className="font-medium">User imported</span> (from a file), <span className="font-medium text-sky-800">Automatic</span> or{" "}
-            <span className="font-medium text-indigo-800">Automatic, kept</span>; hover over it for details. Automatic rows are the fund&apos;s expenses to date: the quarterly management fee,
+            in), <span className="font-medium">User imported</span> (from a file), <span className="font-medium text-gray-700">Automatic</span> or{" "}
+            <span className="font-medium text-gray-700">Automatic, kept</span>; hover over it for details. Automatic rows are the fund&apos;s expenses to date: the quarterly management fee,
             monthly sub line interest and unused fees, the line draws that paid them once fund cash ran out, and their repayment from
             income or sale proceeds. Capital calls are never automatic: enter them yourself, no more than quarterly, once fund cash and the
             line are exhausted. They update with the model; <span className="font-medium">Keep</span> turns a quarter&apos;s automatic entries into

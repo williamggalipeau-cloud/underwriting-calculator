@@ -3,7 +3,7 @@ import { fundType } from "@/lib/fundTypes";
 
 const TONE = {
   Fund: "bg-blue-50 text-blue-700 border-blue-200",
-  "Separate Account": "bg-violet-50 text-violet-700 border-violet-200",
+  "Separate Account": "bg-gray-100 text-gray-700 border-gray-300",
   "Joint Venture": "bg-amber-50 text-amber-800 border-amber-200",
 };
 

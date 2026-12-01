@@ -48,7 +48,7 @@ export default function MarketHistory({ market, setMarket, canEdit = false }) {
               {g.rough && g.loaded && <p className="text-xs text-gray-500">A rough series: used only when your own history is thin.</p>}
             </div>
           ))}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-xl bg-blue-50 px-3 py-2 text-xs text-blue-900" data-testid="history-snapshot">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-xl bg-gray-50 px-3 py-2 text-xs text-gray-900" data-testid="history-snapshot">
             <span>Snapshot {usDate(h.snapshot.takenAt)}. Rates refresh by themselves.</span>
             <button type="button" className="font-semibold underline" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="history-see">{open ? "Hide the source data" : "See the source data"}</button>
           </div>

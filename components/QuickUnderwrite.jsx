@@ -362,7 +362,7 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
             />
           </div>
           {hasPlan
-            ? <div className="col-span-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900" data-testid="uw-capex-from-detail">Capital plan <b>{usd(r.capex)}</b>, of which the loan funds <b>{usd(r.capexHoldback)}</b>: from the projects on the Detailed card&apos;s Capital sub-tab.</div>
+            ? <div className="col-span-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900" data-testid="uw-capex-from-detail">Capital plan <b>{usd(r.capex)}</b>, of which the loan funds <b>{usd(r.capexHoldback)}</b>: from the projects on the Detailed card&apos;s Capital sub-tab.</div>
             : <NumField label="Capex" prefix="$" step={10000} value={inputs.capex} onChange={set("capex")} />}
           <div className={`flex flex-col gap-1 ${hasPlan ? "hidden" : ""}`}>
             <label className="text-xs font-medium text-gray-500">Capex funded by</label>
@@ -379,7 +379,7 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
 
         <Group title="Operations & exit">
           {detailed ? (
-            <div className="col-span-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900" data-testid="uw-noi-from-detail">Yr 1 NOI <b>{usd(inputs.noiYear1)}</b>, then by year from the Detailed build-up above (about {pct(inputs.noiGrowthPct, 1)} a year). Switch to Quick to type one NOI and a growth rate.</div>
+            <div className="col-span-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900" data-testid="uw-noi-from-detail">Yr 1 NOI <b>{usd(inputs.noiYear1)}</b>, then by year from the Detailed build-up above (about {pct(inputs.noiGrowthPct, 1)} a year). Switch to Quick to type one NOI and a growth rate.</div>
           ) : (<>
             <NumField label="Yr 1 NOI (fwd 12m)" prefix="$" step={10000} value={inputs.noiYear1} onChange={set("noiYear1")} />
             <NumField label="NOI growth yr 2+" suffix="%" step={1} value={inputs.noiGrowthPct} onChange={set("noiGrowthPct")} />

@@ -68,7 +68,7 @@ function FactDocuments({ inputs, onChange, docCtx }) {
   return (
     <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs" data-testid="fact-docs">
       <p className="mb-1 font-semibold text-gray-800">Source documents ({mine.length})</p>
-      {msg && <p className="mb-1 rounded bg-blue-50 px-2 py-1 text-blue-900" role="status">{msg}</p>}
+      {msg && <p className="mb-1 rounded bg-gray-50 px-2 py-1 text-gray-900" role="status">{msg}</p>}
       {mine.length === 0 && <p className="text-gray-500">None yet. Upload a property condition report, an environmental report, a survey or a roof warranty.</p>}
       <ul className="space-y-1">
         {mine.map((d) => {
@@ -141,7 +141,7 @@ export default function AssetFacts({ inputs, onChange, SectionHeader, docCtx = n
           <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" data-testid="facts-file" onChange={onFile} />
           <span className="text-gray-500">One row per asset; the first column is the asset&apos;s name ({FACT_COLUMNS.length - 1} columns). Blank cells change nothing.</span>
         </div>
-        {msg && <p className="mb-2 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-900" role="status" data-testid="facts-msg">{msg}</p>}
+        {msg && <p className="mb-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-900" role="status" data-testid="facts-msg">{msg}</p>}
         {flags.length > 0 && <ul className="mb-3 space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="facts-flags">{flags.map((t) => <li key={t}>{t}</li>)}</ul>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {BUILDING_FIELDS.map((def) => <FactField key={def[0]} section="building" def={def} value={b[def[0]]} onSet={onSet} />)}

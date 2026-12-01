@@ -54,7 +54,7 @@ function WaterfallSection({ wf }) {
       <h3 className="text-sm font-semibold text-gray-700">LP / GP Waterfall</h3>
 
       {/* Active tier callout */}
-      <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-800">
+      <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-900">
         <span className="font-semibold">{wf.tierMethod === "cliff" ? "Active promote tier: " : "Highest promote tier reached: "}</span>
         Project IRR {fmtPct(wf.projectIRR)} →{" "}
         LP {wf.activeTier?.lpSplit ?? "—"}% / GP {wf.activeTier?.gpSplit ?? "—"}%

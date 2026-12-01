@@ -31,7 +31,7 @@ function Box({ title, testId, children, right }) {
 }
 
 function OrgNode({ e, depth = 0 }) {
-  const cls = { fund: "border-blue-400 bg-blue-50", gp: "border-emerald-400 bg-emerald-50", manager: "border-violet-400 bg-violet-50", asset: "border-gray-300 bg-white", other: "border-gray-300 bg-gray-50" }[e.role] ?? "border-gray-300";
+  const cls = { fund: "border-blue-400 bg-blue-50", gp: "border-emerald-400 bg-emerald-50", manager: "border-gray-300 bg-gray-100", asset: "border-gray-300 bg-white", other: "border-gray-300 bg-gray-50" }[e.role] ?? "border-gray-300";
   return (
     <div className={depth ? "ml-6 border-l border-gray-300 pl-3" : ""}>
       <div className={`my-1 inline-block rounded-lg border px-2.5 py-1 text-xs ${cls}`} data-testid="org-node">

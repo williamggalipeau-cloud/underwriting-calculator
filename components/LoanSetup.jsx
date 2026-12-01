@@ -198,7 +198,7 @@ export default function LoanSetup({ variant = "asset", inputs, results = null, q
         {asset && <button type="button" className={mode === "hand" ? primary : plain} disabled={locked} onClick={() => { setMode(mode === "hand" ? null : "hand"); setReading(null); setError(""); setDone(""); }} data-testid="loan-setup-enter">Type the terms</button>}
         {asset && <button type="button" className={mode === "refi" ? primary : plain} disabled={locked && !saved} onClick={() => (mode === "refi" ? setMode(null) : openRefi())} data-testid="loan-setup-refi">{saved ? "The refinance" : "Refinance: a new loan"}</button>}
       </div>
-      {busy && <p className="mt-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs text-blue-800" role="status" data-testid="loan-setup-busy">{busy}</p>}
+      {busy && <p className="mt-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900" role="status" data-testid="loan-setup-busy">{busy}</p>}
       {error && <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800" role="alert" data-testid="loan-setup-error">{error}</p>}
       {done && <p className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800" data-testid="loan-setup-done">{done}</p>}
 

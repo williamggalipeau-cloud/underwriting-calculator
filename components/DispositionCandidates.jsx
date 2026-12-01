@@ -46,7 +46,7 @@ export default function DispositionCandidates({ deals = [], funds = {}, valuatio
                   <td className="px-2 py-1.5 text-right tabular-nums" data-testid="cell-break-even" title={r.breakEven ? `Occupancy ${r.breakEven.occupancyPct.toFixed(1)}%, cushion ${r.breakEven.cushionPts.toFixed(1)} points (hold year ${r.breakEven.year})` : ""}>{r.breakEven ? <>{r.breakEven.breakEvenPct.toFixed(1)}%{r.breakEven.status !== "ok" && <span className={`ml-1 rounded px-1 text-xs font-semibold ${r.breakEven.status === "red" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"}`}>{r.breakEven.label}</span>}</> : "—"}</td>
                   <td className="px-2 py-1.5">{r.recommendation || <span className="text-gray-500">—</span>}</td>
                   <td className="px-2 py-1.5" data-testid="cell-decision">
-                    {r.heldLonger ? <span className="font-medium text-blue-800">Held past plan: {r.decision.text}</span>
+                    {r.heldLonger ? <span className="font-medium text-gray-900">Held past plan: {r.decision.text}</span>
                       : r.past ? <span className="font-medium text-red-700">Past plan exit, no Sell/Hold decision</span>
                       : r.decision ? r.decision.text : <span className="text-gray-500">—</span>}
                   </td>

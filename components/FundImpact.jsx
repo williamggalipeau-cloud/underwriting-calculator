@@ -64,7 +64,7 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
     <section className="space-y-3" data-testid="fund-impact-tab">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">Portfolio Impact <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-medium text-indigo-800">Scenario — not actual</span></h2>
+          <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">Portfolio Impact <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">Scenario — not actual</span></h2>
           <p className="text-xs text-gray-500">Model pipeline deals into a fund before buying them. Nothing changes the fund until you press Add to fund.</p>
           <HowThisWorks tab="impact" />
         </div>
@@ -81,7 +81,7 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
         {pipeline.length === 0 ? <p className="text-xs text-gray-500">No pipeline deals. Screen one on the Pipeline tab first.</p> : (
           <div className="flex flex-wrap gap-2 text-xs">
             {pipeline.map((d) => (
-              <label key={d.id} className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 ${sel.has(d.id) ? "border-indigo-400 bg-indigo-50" : "border-gray-200"}`}>
+              <label key={d.id} className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 ${sel.has(d.id) ? "border-blue-600 bg-blue-50" : "border-gray-200"}`}>
                 <input type="checkbox" aria-label={`Candidate ${d.inputs.propertyName}`} checked={sel.has(d.id)} onChange={() => { toggle(d.id); setView(null); }} />
                 {d.inputs.propertyName || "Unnamed"} <span className="text-gray-500">${((d.inputs.purchasePrice ?? 0) / 1e6).toFixed(1)}M · close {usDate(d.inputs.acquisitionDate)}</span>
               </label>
@@ -90,7 +90,7 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
         )}
       </div>
 
-      {shown && <p className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-900" data-testid="impact-viewing">Viewing saved version v{shown.v} of “{scenarios.find((s) => s.id === view.sid)?.name}”, saved {usDate(shown.at.slice(0, 10))}{shown.by ? ` by ${shown.by}` : ""}: frozen results ({shown.candidates.map((c) => c.name).join(", ")}). <button type="button" onClick={() => setView(null)} className="font-medium underline">Back to live</button></p>}
+      {shown && <p className="rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-xs text-gray-900" data-testid="impact-viewing">Viewing saved version v{shown.v} of “{scenarios.find((s) => s.id === view.sid)?.name}”, saved {usDate(shown.at.slice(0, 10))}{shown.by ? ` by ${shown.by}` : ""}: frozen results ({shown.candidates.map((c) => c.name).join(", ")}). <button type="button" onClick={() => setView(null)} className="font-medium underline">Back to live</button></p>}
 
       {res && (
         <div className="grid gap-3 lg:grid-cols-2">
@@ -154,7 +154,7 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
           <div className="flex flex-wrap items-center gap-2">
             <input aria-label="Scenario name" value={scName} onChange={(e) => setScName(e.target.value)} placeholder="Name, e.g. Q1 2027: Reno + Boise" className="w-64 rounded border border-gray-300 px-2 py-1" />
             <input aria-label="Version note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" className="w-48 rounded border border-gray-300 px-2 py-1" />
-            <button type="button" onClick={() => save(null)} className={`${btn} border-indigo-600 bg-indigo-600 text-white`}>Save as new scenario</button>
+            <button type="button" onClick={() => save(null)} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Save as new scenario</button>
           </div>
         )}
         {scenarios.length === 0 ? <p className="text-gray-500">None saved. A saved version is frozen: later changes save a new version.</p> : (
@@ -163,8 +163,8 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
               <li key={s.id} className="rounded border border-gray-100 px-2 py-1.5" data-testid="impact-scenario">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{s.name}</span>
-                  {s.versions.map((v) => <button key={v.v} type="button" onClick={() => setView({ sid: s.id, v: v.v })} className={`rounded px-1.5 py-0.5 ${view?.sid === s.id && view?.v === v.v ? "bg-indigo-600 text-white" : "bg-gray-100 text-gray-700"}`} title={`${usDate(v.at.slice(0, 10))}${v.by ? ` · ${v.by}` : ""}${v.note ? ` · ${v.note}` : ""}`}>v{v.v}</button>)}
-                  {canEdit && r && !shown && <button type="button" onClick={() => save(s.id)} className="text-indigo-700 hover:underline">Save current as v{s.versions.length + 1}</button>}
+                  {s.versions.map((v) => <button key={v.v} type="button" onClick={() => setView({ sid: s.id, v: v.v })} className={`rounded px-1.5 py-0.5 ${view?.sid === s.id && view?.v === v.v ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700"}`} title={`${usDate(v.at.slice(0, 10))}${v.by ? ` · ${v.by}` : ""}${v.note ? ` · ${v.note}` : ""}`}>v{v.v}</button>)}
+                  {canEdit && r && !shown && <button type="button" onClick={() => save(s.id)} className="text-blue-700 hover:underline">Save current as v{s.versions.length + 1}</button>}
                   {canEdit && <button type="button" onClick={() => { const last = s.versions.at(-1); setSel(new Set(last.candidates.map((c) => c.id).filter((id) => deals.some((d) => d.id === id)))); setBase(last.base); setView(null); }} className="text-gray-600 hover:underline">Load candidates</button>}
                 </div>
               </li>

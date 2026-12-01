@@ -94,7 +94,7 @@ function QuarterlySchedule({ wf, terms, lineBalanceAt }) {
                   <td className="px-2.5 py-1.5 text-right">{cell(r.splitLp)}</td>
                   <td className="px-2.5 py-1.5 text-right">{cell(r.promoteGp)}</td>
                   <td className="px-2.5 py-1.5 text-right font-medium">{cell(r.lp, "text-blue-700")}</td>
-                  <td className="px-2.5 py-1.5 text-right font-medium">{cell(r.gp, "text-purple-700")}</td>
+                  <td className="px-2.5 py-1.5 text-right font-medium">{cell(r.gp, "text-gray-700")}</td>
                   <td className="px-2.5 py-1.5 text-right text-gray-600">{isFinite(yieldPct) ? fmtPct(yieldPct) : <span className="text-gray-300">—</span>}</td>
                   <td className={`px-2.5 py-1.5 text-right ${r.lpCumul < 0 ? "text-red-500" : "text-blue-600"}`}>{fmtM(r.lpCumul)}</td>
                   {lineBalanceAt && <td className="px-2.5 py-1.5 text-right text-gray-600">{cell(lineBalanceAt(quarterEndISO(r.quarter)))}</td>}
@@ -201,9 +201,9 @@ function FundWaterfall({ wf, yearTotals, terms, lineBalanceAt }) {
                   <td className="px-3 py-2 font-medium text-gray-700">{year}</td>
                   <td className={`px-3 py-2 text-right tabular-nums ${total < 0 ? "text-red-600" : "text-gray-600"}`}>{fmtM(total)}</td>
                   <td className={`px-3 py-2 text-right tabular-nums font-medium ${lp < 0 ? "text-red-600" : "text-blue-700"}`}>{fmtM(lp)}</td>
-                  <td className={`px-3 py-2 text-right tabular-nums font-medium ${gp < 0 ? "text-red-600" : "text-purple-700"}`}>{fmtM(gp)}</td>
+                  <td className={`px-3 py-2 text-right tabular-nums font-medium ${gp < 0 ? "text-red-600" : "text-gray-700"}`}>{fmtM(gp)}</td>
                   <td className={`px-3 py-2 text-right tabular-nums ${lpCumul < 0 ? "text-red-500" : "text-blue-600"}`}>{fmtM(lpCumul)}</td>
-                  <td className={`px-3 py-2 text-right tabular-nums ${gpCumul < 0 ? "text-red-500" : "text-purple-600"}`}>{fmtM(gpCumul)}</td>
+                  <td className={`px-3 py-2 text-right tabular-nums ${gpCumul < 0 ? "text-red-500" : "text-gray-700"}`}>{fmtM(gpCumul)}</td>
                 </tr>
               );
             })}
@@ -212,8 +212,8 @@ function FundWaterfall({ wf, yearTotals, terms, lineBalanceAt }) {
             <tr className="bg-gray-50 border-t-2 border-gray-200">
               <td className="px-3 py-2 font-semibold text-gray-700 text-xs">Net</td>
               <td className="px-3 py-2 text-right tabular-nums font-semibold text-gray-900 text-xs">{fmtM(totalAll)}</td>
-              <td className="px-3 py-2 text-right tabular-nums font-bold text-blue-700 text-xs">{fmtM(wf.lpTotalDistributions - wf.lpEquity)}</td>
-              <td className="px-3 py-2 text-right tabular-nums font-bold text-purple-700 text-xs">{fmtM(wf.gpTotalDistributions - wf.gpEquity)}</td>
+              <td className="px-3 py-2 text-right tabular-nums font-bold text-gray-900 text-xs">{fmtM(wf.lpTotalDistributions - wf.lpEquity)}</td>
+              <td className="px-3 py-2 text-right tabular-nums font-bold text-gray-700 text-xs">{fmtM(wf.gpTotalDistributions - wf.gpEquity)}</td>
               <td colSpan={2} />
             </tr>
           </tfoot>
@@ -369,7 +369,7 @@ function PerformanceAttribution({ deals, fundIRR, totalEquity, totalDistribution
                       <span className="tabular-nums text-gray-600 w-10 text-right">{fmtPct(distWt * 100, 1)}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-blue-700">
+                  <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-gray-900">
                     {isFinite(wtdContrib) ? `${fmtPct(wtdContrib, 2)} pts` : "—"}
                   </td>
                 </tr>
@@ -386,7 +386,7 @@ function PerformanceAttribution({ deals, fundIRR, totalEquity, totalDistribution
               <td className="px-3 py-2" />
               <td className="px-3 py-2 text-right tabular-nums font-semibold text-gray-900">{fmtM(totalDistributions)}</td>
               <td className="px-3 py-2 text-right tabular-nums text-gray-500">100%</td>
-              <td className="px-3 py-2 text-right tabular-nums font-bold text-blue-700">
+              <td className="px-3 py-2 text-right tabular-nums font-bold text-gray-900">
                 {fmtPct(rows.reduce((s, r) => s + (isFinite(r.wtdContrib) ? r.wtdContrib : 0), 0), 2)} pts
               </td>
             </tr>

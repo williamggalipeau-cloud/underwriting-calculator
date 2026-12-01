@@ -18,7 +18,7 @@ import { writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 
 const fmtM = (v) => moneyShort(v, { wholeM: true });
-const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(d)}%`);
+const pct = (v, d = 1) => (v == null || !isFinite(v) ? "—" : `${v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}%`);
 const mult = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 // Committed capital, with * when no commitments are entered (total equity used).
@@ -26,7 +26,7 @@ const fmtC = (ry) => (ry ? `${fmtM(ry.committed)}${ry.fromCommitments === false 
 const payee = { sponsor: "Operator", gp: "GP", third: "Third party" };
 
 function Card({ label, value, sub, testId, tone = "" }) {
-  const c = tone === "accent" ? "border-blue-300 bg-blue-50/60" : tone === "gain" ? "border-violet-200 bg-violet-50/50" : "border-gray-200 bg-white";
+  const c = tone === "accent" ? "border-blue-300 bg-blue-50/60" : tone === "gain" ? "border-gray-300 bg-gray-100/50" : "border-gray-200 bg-white";
   return (
     <div className={`rounded-xl border px-4 py-3 ${c}`} data-testid={testId}>
       <p className="text-xs text-gray-500">{label}</p>

@@ -280,7 +280,7 @@ function ApplyPanelInner({ doc, inputs, terms, units, leaseAbs, onApplyDeal, onA
               <button type="button" disabled={busy} onClick={() => run(async () => {
                 const res = applyDoc(doc, rows.map((r) => r.key), { inputs: {}, terms: {} });
                 if (!onAddPipeline(res.inputs, doc)) throw new Error("Couldn't add it to the pipeline.");
-              })} className={`${btn} border-indigo-300 bg-white text-indigo-700`}>Add to pipeline</button>
+              })} className={`${btn} border-blue-600 bg-white text-blue-700`}>Add to pipeline</button>
             )}
           </div>
           <p className="text-xs text-gray-500">Fields you don&apos;t tick keep a mismatch badge on this document. {type === "ic_memo" ? "The as-approved baseline is a reference: it doesn't change the model." : ""}</p>
@@ -393,7 +393,7 @@ function DocCard({ doc, assetName, inputs, terms, units, leaseAbs, leases, marks
 }
 
 const GROUPS = [["portfolio", "Portfolio"], ["asset", "Asset"], ["workflow", "Workflow"], ["none", "None (newest first)"]];
-const LEVEL_BADGE = { portfolio: ["Portfolio", "border-violet-200 bg-violet-50 text-violet-700"], asset: ["Asset", "border-cyan-200 bg-cyan-50 text-cyan-700"] };
+const LEVEL_BADGE = { portfolio: ["Portfolio", "border-gray-300 bg-gray-100 text-gray-700"], asset: ["Asset", "border-gray-300 bg-gray-100 text-gray-700"] };
 const sel = "rounded-md border border-gray-300 bg-white px-2 py-1.5";
 
 // A lease from Asset Management → Leases: its files, and a link there to abstract it.

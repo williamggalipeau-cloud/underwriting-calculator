@@ -180,7 +180,7 @@ export default function RateCapSchedule({ cap, inputs, loanAmount, onChange, rea
                 <td className="py-1.5 pl-2">
                   {executed.has(r.year) ? (
                     <span data-testid="executed-cap-row">
-                      <span className="mr-1 rounded bg-violet-100 px-1 text-xs font-medium uppercase text-violet-800">executed</span>
+                      <span className="mr-1 rounded bg-gray-100 px-1 text-xs font-medium uppercase text-gray-700">executed</span>
                       {executed.get(r.year).provider}
                     </span>
                   ) : r.bought && hasCap ? (

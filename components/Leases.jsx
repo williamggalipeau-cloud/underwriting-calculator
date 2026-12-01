@@ -143,7 +143,7 @@ function AbstractViewer({ lease, onOpen }) {
                     <div>
                       <span className="text-gray-900">{f.value}</span>
                       <span className={`ml-1.5 rounded px-1 py-px text-xs ${FIELD_STATUS_STYLE[f.status] ?? ""}`}>{STATUS_TEXT[f.status] ?? f.status}</span>
-                      {f.governed_by && <span className="ml-1.5 rounded bg-violet-50 px-1 py-px text-xs text-violet-700">Amended by {documentTitle(abs, f.governed_by)}</span>}
+                      {f.governed_by && <span className="ml-1.5 rounded bg-gray-100 px-1 py-px text-xs text-gray-700">Amended by {documentTitle(abs, f.governed_by)}</span>}
                       {f.detail && <p className="text-xs text-gray-600">{f.detail}</p>}
                       {f.calculation && <p className="text-xs text-blue-700">= {f.calculation}</p>}
                       <Evidence items={f.evidence} abs={abs} files={files} onOpen={onOpen} />
@@ -180,7 +180,7 @@ function AbstractViewer({ lease, onOpen }) {
                     <td className="px-2.5 py-1.5">
                       <span className={`rounded px-1 py-px text-xs ${FIELD_STATUS_STYLE[r.status] ?? ""}`} title={r.calculation || ""}>{STATUS_TEXT[r.status] ?? r.status}</span>
                       {r.clause && <span className="ml-1 text-xs text-gray-500">§ {r.clause}</span>}
-                      {r.governed_by && <span className="ml-1 text-xs text-violet-700">{documentTitle(abs, r.governed_by)}</span>}
+                      {r.governed_by && <span className="ml-1 text-xs text-gray-700">{documentTitle(abs, r.governed_by)}</span>}
                     </td>
                   </tr>
                 ))}
@@ -669,7 +669,7 @@ function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, emai
           <button type="button" onClick={() => setPanel(panel === "apply" ? null : "apply")} className={`${btn} ${panel === "apply" ? "border-blue-700 bg-blue-700 text-white" : "border-gray-300 bg-white text-gray-900 hover:bg-white"}`}>{panel === "apply" ? "Close apply" : lease.status === "applied" ? "Review against rent roll" : "Apply to rent roll"}</button>
         )}
         {canEdit && (
-          <button type="button" onClick={() => setPanel(panel === "credit" ? null : "credit")} className={`${btn} ${panel === "credit" ? "border-violet-600 bg-violet-600 text-white" : "border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100"}`} title="Credit reports and financial statements (owners and editors only)">Tenant credit{credit?.length ? ` (${credit.length})` : ""}</button>
+          <button type="button" onClick={() => setPanel(panel === "credit" ? null : "credit")} className={`${btn} ${panel === "credit" ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`} title="Credit reports and financial statements (owners and editors only)">Tenant credit{credit?.length ? ` (${credit.length})` : ""}</button>
         )}
         {canEdit && (
           <button type="button" onClick={() => setPanel(panel === "abstract" ? null : "abstract")} className={`${btn} ${panel === "abstract" ? "border-blue-600 bg-blue-600 text-white" : "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"}`}>{lease.abstract ? "Re-abstract with Claude" : "Abstract with Claude"}</button>

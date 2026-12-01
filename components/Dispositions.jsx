@@ -32,7 +32,7 @@ const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:bg-transparent disabled:border-transparent";
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 const num = (v) => (v === "" || v == null ? null : Number(v));
-const STAGE_CLS = { preparing: "bg-gray-100 text-gray-700", marketing: "bg-sky-50 text-sky-800", offers: "bg-indigo-50 text-indigo-800", contract: "bg-amber-50 text-amber-800", closed: "bg-emerald-50 text-emerald-800", withdrawn: "bg-red-50 text-red-700" };
+const STAGE_CLS = { preparing: "bg-gray-100 text-gray-700", marketing: "bg-gray-100 text-gray-700", offers: "bg-gray-100 text-gray-700", contract: "bg-amber-50 text-amber-800", closed: "bg-emerald-50 text-emerald-800", withdrawn: "bg-red-50 text-red-700" };
 
 function Field({ label, children }) {
   return <label className="flex flex-col gap-0.5"><span className="text-xs text-gray-500">{label}</span>{children}</label>;
@@ -194,7 +194,7 @@ function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [
             <thead className="text-gray-500"><tr><th className="text-left font-medium">Buyer</th><th className="text-left font-medium">Round</th><th className="text-right font-medium">Price</th><th className="text-right font-medium">$/SF</th><th className="text-right font-medium">Cap</th><th className="text-right font-medium">Costs</th><th className="text-right font-medium">Loan payoff</th><th className="text-right font-medium">Net proceeds</th><th /></tr></thead>
             <tbody>{offers.map((o) => (
               <tr key={o.id} className={`border-t border-gray-100 ${o.selected ? "bg-emerald-50 font-medium" : ""}`}>
-                <td>{o.buyer || "—"}{o.earlier.length > 0 && <span className="ml-1 rounded bg-violet-50 px-1 text-xs text-violet-700" title={o.earlier.map((e) => `${e.asset}: ${money(e.price)} (${usDate(e.date)})`).join("; ")}>{o.earlier.length} earlier</span>}</td>
+                <td>{o.buyer || "—"}{o.earlier.length > 0 && <span className="ml-1 rounded bg-gray-100 px-1 text-xs text-gray-700" title={o.earlier.map((e) => `${e.asset}: ${money(e.price)} (${usDate(e.date)})`).join("; ")}>{o.earlier.length} earlier</span>}</td>
                 <td>{ROUNDS.find(([k]) => k === o.round)?.[1]}</td>
                 <td className="text-right">{money(o.price)}</td><td className="text-right">{o.psf ? `$${o.psf.toFixed(0)}` : "—"}</td><td className="text-right">{pct(o.capPct, 2)}</td>
                 <td className="text-right">{money(o.costs)}</td><td className="text-right">{money(o.payoff)}</td><td className="text-right font-semibold">{money(o.net)}</td>
@@ -383,7 +383,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
               <thead className="text-gray-500"><tr>{["Buyer", "Type", "Broker", "Date", "Round", "Price", "Deposit", "DD days", "Close days", "Financing", "Notes", "Offer document", "Net proceeds", "IRR if it closes", "Multiple", ""].map((h) => <th key={h} className="px-1 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody>{(() => { const list = offersCompared(x.inputs, x.sale, { allSales: sales, todayISO, sort: false }); const best = Math.max(...list.filter((z) => z.price).map((z) => z.net)); return list.map((o) => (
                 <tr key={o.id} className={`border-t border-gray-100 ${o.selected ? "bg-emerald-50" : ""}`}>
-                  <td data-card="Buyer" className="px-1"><input aria-label="Buyer" value={o.buyer} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { buyer: e.target.value })} className={`${inp} w-32`} />{o.earlier.length > 0 && <div className="text-xs text-violet-700">Earlier: {o.earlier.map((e) => `${e.asset} ${money(e.price)}`).join("; ")}</div>}
+                  <td data-card="Buyer" className="px-1"><input aria-label="Buyer" value={o.buyer} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { buyer: e.target.value })} className={`${inp} w-32`} />{o.earlier.length > 0 && <div className="text-xs text-gray-700">Earlier: {o.earlier.map((e) => `${e.asset} ${money(e.price)}`).join("; ")}</div>}
                     {(o.history ?? []).length > 0 && <details className="text-xs text-gray-500" data-testid="offer-history"><summary className="cursor-pointer">History ({o.history.length})</summary>{[...o.history].reverse().map((h, i) => <div key={i}>{usDate(h.at)}: {money(h.terms.price)}{h.terms.deposit != null ? `, ${money(h.terms.deposit)} deposit` : ""}{h.terms.ddDays != null ? `, ${h.terms.ddDays}-day DD` : ""}{h.terms.financingContingency ? ", financing contingency" : ""}</div>)}</details>}</td>
                   <td data-card="Type" className="px-1"><select aria-label="Buyer type" value={o.buyerType} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { buyerType: e.target.value })} className={inp}>{BUYER_TYPES.map((t) => <option key={t}>{t}</option>)}</select></td>
                   <td data-card="Broker" className="px-1"><input aria-label="Offer broker" value={o.broker} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { broker: e.target.value })} className={`${inp} w-24`} /></td>

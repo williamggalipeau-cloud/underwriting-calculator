@@ -77,7 +77,7 @@ function Block({ b, memo, sectionKey, canEdit, onText, photos, signedIn }) {
         {editable
           ? <textarea aria-label={`Wording: ${sectionKey}`} value={b.text} onChange={(e) => onText(sectionKey, e.target.value)} rows={Math.min(12, Math.max(3, Math.ceil(b.text.length / 70) + b.text.split("\n").length - 1))} className="block w-full resize-y rounded border border-blue-200 bg-white px-2 py-1.5 text-sm leading-relaxed" />
           : <p className="whitespace-pre-line text-sm leading-relaxed">{b.text}</p>}
-        {memo.status !== "issued" && <p className="mt-1 text-[11px] text-blue-900">{b.edited ? "Your wording." : "Drafted by the app from the deal's figures. Edit it as you like."}{b.edited && editable && <button type="button" className="ml-2 font-medium underline" onClick={() => onText(sectionKey, null)}>Back to the app&apos;s draft</button>}</p>}
+        {memo.status !== "issued" && <p className="mt-1 text-[11px] text-gray-900">{b.edited ? "Your wording." : "Drafted by the app from the deal's figures. Edit it as you like."}{b.edited && editable && <button type="button" className="ml-2 font-medium underline" onClick={() => onText(sectionKey, null)}>Back to the app&apos;s draft</button>}</p>}
       </div>
     );
   }
@@ -283,7 +283,7 @@ export default function IcMemoPage({ target, pipeline = [], deals = [], funds = 
               {canEdit && memo.status !== "issued" && <button type="button" className="text-xs text-red-700 hover:underline" onClick={() => { save((h) => removeMemo(h, memo.id)); setOpenId(null); }} data-testid="memo-delete">Delete draft</button>}
               {canEdit && mediaDeal && memo.status !== "issued" && <label className={`upload-btn ${btn} cursor-pointer`}>{busy === "photos" ? "Adding…" : "Upload pictures"}<input type="file" accept="image/*" multiple className="sr-only" aria-label="Add pictures" onChange={(e) => { addPictures([...e.target.files]); e.target.value = ""; }} /></label>}
             </div>
-            {note && <p className="mt-2 rounded bg-primary-soft px-2 py-1.5 text-xs text-blue-900" data-testid="memo-note">{note}</p>}
+            {note && <p className="mt-2 rounded bg-gray-50 px-2 py-1.5 text-xs text-gray-900" data-testid="memo-note">{note}</p>}
           </>
         )}
       </section>

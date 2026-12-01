@@ -20,7 +20,7 @@ const pts = (v) => (v == null || !isFinite(v) ? "—" : `${v >= 0 ? "+" : ""}${v
 const x2 = (v) => (v == null || !isFinite(v) ? "—" : `${v.toFixed(2)}x`);
 const metricFmt = (m, v) => (m === "irr" ? pct(v) : x2(v));
 const qLabel = (q) => (q ? `${q.slice(5)} ${q.slice(0, 4)}` : "—");
-const Q_CLS = { 1: "bg-emerald-50 text-emerald-800", 2: "bg-sky-50 text-sky-800", 3: "bg-amber-50 text-amber-800", 4: "bg-red-50 text-red-700" };
+const Q_CLS = { 1: "bg-emerald-50 text-emerald-800", 2: "bg-gray-100 text-gray-700", 3: "bg-amber-50 text-amber-800", 4: "bg-red-50 text-red-700" };
 
 function Upload({ b, onSave, email }) {
   const ref = useRef(null);

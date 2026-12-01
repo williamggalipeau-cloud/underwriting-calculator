@@ -20,27 +20,27 @@ const KIND = {
   rent: ["Rent", "bg-red-50 text-red-700"],
   lease: ["Lease", "bg-amber-50 text-amber-800"],
   leaseended: ["Lease ended", "bg-amber-100 text-amber-900"], // 1.1.24: ended with no newer lease recorded
-  leasing: ["Leasing", "bg-indigo-50 text-indigo-800"],
+  leasing: ["Leasing", "bg-gray-100 text-gray-700"],
   covenant: ["Covenant", "bg-red-50 text-red-700"],
   tax: ["Property tax", "bg-orange-50 text-orange-800"],
-  insurance: ["Insurance", "bg-teal-50 text-teal-800"],
-  tenantins: ["Tenant insurance", "bg-teal-50 text-teal-800"], // 1.1.29
+  insurance: ["Insurance", "bg-gray-100 text-gray-700"],
+  tenantins: ["Tenant insurance", "bg-gray-100 text-gray-700"], // 1.1.29
   capital: ["Capital plan", "bg-amber-50 text-amber-800"], // 1.1.30
   contract: ["Contract", "bg-gray-100 text-gray-700"],
   condition: ["Repair", "bg-red-50 text-red-700"],
   extension: ["Extension", "bg-amber-50 text-amber-800"],
-  loan: ["Loan", "bg-violet-50 text-violet-800"],
-  cap: ["Rate cap", "bg-sky-50 text-sky-800"],
+  loan: ["Loan", "bg-gray-100 text-gray-700"],
+  cap: ["Rate cap", "bg-gray-100 text-gray-700"],
   appraisal: ["Appraisal", "bg-gray-100 text-gray-700"],
   budget: ["Budget", "bg-red-50 text-red-700"],
-  milestone: ["Milestone", "bg-violet-50 text-violet-800"],
-  acquisition: ["Purchase", "bg-sky-50 text-sky-800"],
+  milestone: ["Milestone", "bg-gray-100 text-gray-700"],
+  acquisition: ["Purchase", "bg-gray-100 text-gray-700"],
   leasedate: ["Lease date", "bg-amber-50 text-amber-800"],
-  covenanttest: ["Covenant test", "bg-violet-50 text-violet-800"],
+  covenanttest: ["Covenant test", "bg-gray-100 text-gray-700"],
   construction: ["Construction", "bg-orange-50 text-orange-800"],
   sale: ["Sale", "bg-emerald-50 text-emerald-800"],
   fund: ["Fund", "bg-blue-50 text-blue-700"],
-  lenderreport: ["Lender report", "bg-violet-50 text-violet-800"],
+  lenderreport: ["Lender report", "bg-gray-100 text-gray-700"],
   entity: ["Legal entity", "bg-blue-50 text-blue-700"],
 };
 // The asset has its own column: drop "(Asset)" / ", Asset)" from the text.

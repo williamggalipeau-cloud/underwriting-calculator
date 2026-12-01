@@ -55,9 +55,9 @@ export function ScreenerPicker({ activeDeal, owned, pipelineRow = null, onSyncRo
         ) : <p className="text-xs text-gray-600" data-testid="screener-pick-empty">No active deals on the Pipeline. Add one in Acquisitions → Pipeline, then screen it here.</p>
       )}
       {!owned && diffs.length > 0 && onSyncRow && (
-        <p className="flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs text-sky-900" data-testid="screener-sync">
+        <p className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-300 bg-gray-100 px-3 py-1.5 text-xs text-gray-900" data-testid="screener-sync">
           The screener&apos;s {diffs.map(([, l]) => l).join(", ")} differ from the Pipeline row.
-          <button type="button" onClick={() => onSyncRow(Object.fromEntries(diffs.map(([k, , v]) => [k, v])))} className="rounded border border-sky-300 bg-white px-2 py-0.5 font-medium">Update pipeline row</button>
+          <button type="button" onClick={() => onSyncRow(Object.fromEntries(diffs.map(([k, , v]) => [k, v])))} className="rounded border border-gray-300 bg-white px-2 py-0.5 font-medium">Update pipeline row</button>
         </p>
       )}
     </div>
@@ -114,7 +114,7 @@ export function ScreenerRowCard({ row, state, justScreened = false, canEdit = fa
   }
   if (kind === "new") {
     return (
-      <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900" data-testid="screener-new">
+      <div className="rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-xs text-gray-900" data-testid="screener-new">
         <span className="font-semibold">{row.name}</span> · not screened yet. {canEdit ? "Pick it again to build its model from these Pipeline figures." : "An editor's pick builds its model from these Pipeline figures."}
         <RowFigures row={row} />
       </div>
@@ -124,7 +124,7 @@ export function ScreenerRowCard({ row, state, justScreened = false, canEdit = fa
   return (
     <div className="space-y-2">
       {justScreened && (
-        <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900" data-testid="screener-just-screened">
+        <div className="rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-xs text-gray-900" data-testid="screener-just-screened">
           <span className="font-semibold">{row.name}</span> was screened from its Pipeline row just now (logged). Built from:
           <RowFigures row={row} />
         </div>
@@ -160,9 +160,9 @@ export default function ScreenerFundImpact({ activeDeal, deals, funds, todayISO,
   if (requireFund && !names.includes(defaultFund)) return <section className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="screener-impact-none">Choose a portfolio under <b>Model in</b> to see what this deal does to it.</section>;
   const irr = IMPACT_ROWS.find(([k]) => k === "netLpIrr") ?? IMPACT_ROWS[0];
   return (
-    <section className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs text-gray-800" data-testid="screener-impact">
+    <section className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-gray-300 bg-gray-100/40 px-3 py-2 text-xs text-gray-800" data-testid="screener-impact">
       <span className="font-semibold text-gray-900">In {fundOptionLabel(fund, funds)}</span>
-      <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-medium text-indigo-800">Scenario — not actual</span>
+      <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">Scenario — not actual</span>
       {!r ? <span className="text-gray-500">Couldn&apos;t run the fund with this deal.</span> : (
         <>
           <span data-testid="impact-line-irr">{irr[1]} <span className="tabular-nums">{fmt(r.without.returns[irr[0]], irr[2])} → <b>{fmt(r.with.returns[irr[0]], irr[2])}</b></span> <span className={`tabular-nums ${tone(r.change[irr[0]])}`}>({fmtD(r.change[irr[0]], irr[2])})</span></span>

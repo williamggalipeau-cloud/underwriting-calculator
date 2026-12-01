@@ -172,7 +172,7 @@ export function ServiceMarketView({ market, rows = [] }) {
                 <Row k={`Cap rate${v.forecast.capThrough ? ` at ${monthOf(v.forecast.capThrough)}` : ""}`} a={pct(v.forecast.capPct, 2)} b={pct(v.own.exitCapPct, 2)} />
               </tbody>
             </table></div></div>
-            {v.note && <p className="bg-blue-50 px-3 py-1.5 text-xs text-blue-800" data-testid="sv-note">{v.note}</p>}
+            {v.note && <p className="bg-gray-50 px-3 py-1.5 text-xs text-gray-900" data-testid="sv-note">{v.note}</p>}
           </div>
         ))}
       </div>

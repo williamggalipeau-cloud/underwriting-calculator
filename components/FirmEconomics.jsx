@@ -21,11 +21,11 @@ const btn = "rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font
 const PAID = { sponsor: "Operator (this firm)", third: "Third party (not counted)" };
 
 function Card({ label, value, sub, testId, tone = "" }) {
-  const c = tone === "total" ? "border-blue-300 bg-blue-50/60" : "border-gray-200 bg-white";
+  const c = tone === "total" ? "border-gray-400 bg-gray-50" : "border-gray-200 bg-white";
   return (
     <div className={`rounded-xl border px-4 py-3 ${c}`} data-testid={testId}>
       <p className="text-xs text-gray-500">{label}</p>
-      <p className={`text-xl font-bold tabular-nums ${tone === "total" ? "text-blue-700" : "text-gray-900"}`}>{value}</p>
+      <p className={`text-xl font-bold tabular-nums text-gray-900`}>{value}</p>
       {sub && <div className="mt-0.5 text-xs text-gray-500">{sub}</div>}
     </div>
   );
