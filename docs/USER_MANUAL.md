@@ -802,6 +802,20 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.11 and 1.2.12** — built in the same session as 1.2.10. New in the
+  record since 1.2.10's entry: the Supabase tools `list_projects`,
+  `execute_sql` (three read-only queries: the Chat tables and functions
+  after you ran script 17; the month's Chat usage count after your first
+  question; how many Library documents of four kinds have a PDF),
+  `list_edge_functions` and `deploy_edge_function` (the Chat function, at
+  your request; the note under the connector table); the `update-config`
+  skill and the change to `.claude/settings.json` (your request); one
+  **general-purpose** agent (free public data sources), which used the
+  Context.dev `web-scrape` tool; `read_documentation` once (how approvals
+  work in a cloud session); and `subscribe_pr_activity`,
+  `unsubscribe_pr_activity`, `send_later` and `delete_trigger` for the pull
+  requests. No row of your firm's data was changed; the one change to the
+  live project was adding the Chat function.
 - **1.2.6** — no agent, skill or new connector. The session record shows
   two connector calls, both cloud-session tools already in the table:
   `subscribe_pr_activity` (watching this release's pull request) and
@@ -842,20 +856,6 @@ skill, agent or connector beyond the two Supabase tools noted above).
 - **Explore** — a read-only search agent, used once for 1.1.21 to list every
   tab, the data each one shows and every document type, and which of them
   Model Fund I has sample material for. It changed nothing.
-- **1.2.11 and 1.2.12** — built in the same session as 1.2.10. New in the
-  record since 1.2.10's entry: the Supabase tools `list_projects`,
-  `execute_sql` (three read-only queries: the Chat tables and functions
-  after you ran script 17; the month's Chat usage count after your first
-  question; how many Library documents of four kinds have a PDF),
-  `list_edge_functions` and `deploy_edge_function` (the Chat function, at
-  your request; the note under the connector table); the `update-config`
-  skill and the change to `.claude/settings.json` (your request); one
-  **general-purpose** agent (free public data sources), which used the
-  Context.dev `web-scrape` tool; `read_documentation` once (how approvals
-  work in a cloud session); and `subscribe_pr_activity`,
-  `unsubscribe_pr_activity`, `send_later` and `delete_trigger` for the pull
-  requests. No row of your firm's data was changed; the one change to the
-  live project was adding the Chat function.
 
 **Custom agents.** There are none. The four above are standard Claude Code
 agent types. The repository defines no agents, skills or commands of its own
