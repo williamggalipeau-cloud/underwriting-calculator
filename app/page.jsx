@@ -41,6 +41,8 @@ import { withSampleCapitalJobs } from "@/lib/sampleConstructionLoad";
 import { SAMPLE_CONSTRUCTION_AS_OF, SAMPLE_CONSTRUCTION_INVOICES_CSV, SAMPLE_CONSTRUCTION_JOBS_CSV } from "@/lib/sampleConstruction";
 import { ACTIVE_SALE_STAGES, makeSale } from "@/lib/dispositions";
 import { guardDeals, lockInfo, unlockAsset, relockAsset } from "@/lib/soldLock";
+import { returnError, withoutReturn } from "@/lib/signIn";
+const SIGN_IN_AGAIN = "baywise-sign-in-again";
 import SoldLockBar from "@/components/SoldLockBar";
 import MemoFiles from "@/components/MemoFiles";
 import IcMemosTab from "@/components/IcMemosTab";
@@ -403,6 +405,7 @@ export default function Home() {
   const [cloudOpen, setCloudOpen] = useState(false);
   // True after a "Forgot password?" link is opened: the panel asks for a new password.
   const [pwRecovery, setPwRecovery] = useState(false);
+  const [signInProblem, setSignInProblem] = useState("");
   const [dbLog, setDbLog] = useState(null);
   const [deletedRows, setDeletedRows] = useState([]); // firm_records marked deleted (Recently deleted)
   const [ready, setReady] = useState(false); // first load finished
@@ -618,6 +621,15 @@ export default function Home() {
         });
         const sess = await getSession();
         if (!stop) setSession(sess);
+        // 1.2.8: Google or Apple sent the person back with a problem: say why on the sign-in form, and tidy the address.
+        const why = returnError(window.location.href);
+        let again = false;
+        try { again = sessionStorage.getItem(SIGN_IN_AGAIN) === "1"; sessionStorage.removeItem(SIGN_IN_AGAIN); } catch { /* no storage */ }
+        if (again && !sess && !stop) setCloudOpen(true);
+        if (why && !stop) {
+          if (!sess) { setSignInProblem(why); setCloudOpen(true); }
+          window.history.replaceState(null, "", withoutReturn(window.location.href));
+        }
       })
       .catch(() => {});
     return () => {
@@ -2198,7 +2210,8 @@ export default function Home() {
     noteAudit(note);
   }
   // 1.2.4: Sign out, from the bar (everyone) and from the database panel.
-  async function handleSignOut() {
+  // 1.2.8: thenSignIn opens the sign-in form again afterwards ("Sign in with a different account").
+  async function handleSignOut(thenSignIn = false) {
     // 1.1.31: sign out only once everything is saved. A save already
     // running is waited for; a failed save asks before going on.
     try {
@@ -2210,6 +2223,7 @@ export default function Home() {
       if (!window.confirm("Your latest changes could not be saved. Sign out anyway and lose them?\n\nOK signs out. Cancel stays signed in so you can try Save changes again.")) return;
     }
     await signOut();
+    try { if (thenSignIn === true) sessionStorage.setItem(SIGN_IN_AGAIN, "1"); } catch { /* no storage: the person taps Sign in */ }
     // Clear the workspace from the screen: nothing stays in the browser.
     window.location.reload();
   }
@@ -2423,13 +2437,15 @@ export default function Home() {
       )}
         {cloudOpen && (
           <CloudPanel
+            startMsg={signInProblem}
             session={session}
             link={dbLink?.id ? dbLink : null}
             recovery={pwRecovery}
             onRecoveryDone={() => setPwRecovery(false)}
-            onClose={() => setCloudOpen(false)}
+            onClose={() => { setCloudOpen(false); setSignInProblem(""); }}
             onSaveNow={() => saveToDbNow(true)}
-            onSignOut={handleSignOut}
+            onSignOut={() => handleSignOut()}
+            onSwitchAccount={() => handleSignOut(true)}
           />
         )}
       {/* Asset inputs slide-over (phase O): opens only from New asset / Edit asset. */}

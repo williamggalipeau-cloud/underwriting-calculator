@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.9 mockup: reports</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .opt { padding:9px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .opt:first-child { border-top:0; }
+  .part { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--t3); background:#F9FAFB; padding:5px 14px; border-top:1px solid var(--line); }
+  .tk { display:inline-block; border:1px solid var(--line-strong); border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; font-size:12px; background:#fff; }
+  .tk.on { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:600; }
+  .fld { background:#fff; border:1px solid var(--line-strong); border-radius:6px; padding:7px 10px; display:flex; justify-content:space-between; margin-top:6px; }
+</style></head><body><main class="doc">
+<h1 class="doc">Baywise 1.2.9 · mockup for your mark-up</h1>
+<p class="docsub">The quarterly portfolio and asset reports, and custom reports, for use inside the firm. Layout only: names and dates are examples, and no figures are shown. Nothing is built until you have marked this up.</p>
+<section class="screen" id="A"><span class="tag">A · Reports</span><h2>Three kinds of report</h2><p class="why">Two are in the app today; the custom report is new.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Library</div><h3 class="title">Reports</h3><p class="lede">Three kinds of report. For use inside the firm.</p><div class="card" style="padding:0"><div class="ms"><span><b>Quarterly portfolio report</b><br><span class="ex">Q3 2026 · draft · last issued Q2 2026</span></span><span><span class="pill g">Today</span></span></div><div class="ms"><span><b>Quarterly asset report</b><br><span class="ex">One asset of the portfolio, same quarter</span></span><span><span class="pill g">Today</span></span></div><div class="ms"><span><b>Custom report</b> <span class="new">new</span><br><span class="ex">Pick the portfolio, assets, period and measures</span></span><span><span class="pill buy">New</span></span></div></div><div class="sub3">Saved custom reports <span class="new">new</span></div><div class="card" style="padding:0"><div class="ms"><span>Returns by vintage year<br><span class="ex">Last run for Q2 2026</span></span><span><span class="btn" style="height:32px">Run for Q3</span></span></div><div class="ms"><span>Leasing spreads, last 4 quarters<br><span class="ex">Last run for Q2 2026</span></span><span><span class="btn" style="height:32px">Run for Q3</span></span></div></div><p class="muted">The two quarterly reports are in the app today. 1.2.9 adds the parts they lack (next picture) and the custom report.</p></div></div></section>
+<section class="screen" id="B"><span class="tag">B · Portfolio report</span><h2>What 1.2.9 adds</h2><p class="why">"Today" is in the report now. "New" is what 1.2.9 adds.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Library · Reports</div><h3 class="title">Quarterly portfolio report</h3><p class="lede">Q3 2026 · Model Fund I. The four parts you chose.</p><div class="card" style="padding:0"><div class="part" style="border-top:0">1 · Performance</div><div class="ms"><span>Returns, value, capital called and distributed<br><span class="ex">Net and gross; the quarter's change in value</span></span><span><span class="pill g">Today</span></span></div><div class="ms"><span>Against the underwriting and benchmarks<br><span class="ex">By asset; indexes, vintage quartiles</span></span><span><span class="pill g">Today</span></span></div><div class="part">2 · Operations</div><div class="ms"><span>Occupancy and plan vs. actual<br><span class="ex">With budget variances and comments</span></span><span><span class="pill g">Today</span></span></div><div class="ms"><span>Leasing in the quarter <span class="new">new</span><br><span class="ex">Leases signed, renewals, units able to lease now, prospects in process</span></span><span><span class="pill buy">New</span></span></div><div class="ms"><span>Rent delinquency <span class="new">new</span><br><span class="ex">Past due by age and by tenant, with status</span></span><span><span class="pill buy">New</span></span></div><div class="ms"><span>Capital projects <span class="new">new</span><br><span class="ex">Budget, spent and timing across the portfolio</span></span><span><span class="pill buy">New</span></span></div><div class="part">3 · Debt and risk</div><div class="ms"><span>Loans, maturities and fund limits<br><span class="ex">Rate, LTV, the watch list</span></span><span><span class="pill g">Today</span></span></div><div class="ms"><span>Recourse and crossed loans <span class="new">new</span><br><span class="ex">Who guarantees what; loans tied together</span></span><span><span class="pill buy">New</span></span></div><div class="ms"><span>Stress test <span class="new">new</span><br><span class="ex">The saved stress cases and what they do to returns</span></span><span><span class="pill buy">New</span></span></div><div class="part">4 · Activity</div><div class="ms"><span>Purchases and sales in the quarter <span class="new">new</span><br><span class="ex">Closed, under contract, on the Pipeline; sold assets and results</span></span><span><span class="pill buy">New</span></span></div><div class="ms"><span>IC decisions <span class="new">new</span><br><span class="ex">Memos issued and what the committee decided</span></span><span><span class="pill buy">New</span></span></div><div class="ms"><span>Coming next <span class="new">new</span><br><span class="ex">The Closing Calendar's next 90 days</span></span><span><span class="pill buy">New</span></span></div></div><p class="muted">Each part can be left out of a report, as in an IC memo. Every figure is the app's own.</p></div></div></section>
+<section class="screen" id="C"><span class="tag">C · Asset report</span><h2>The same four parts for one asset</h2><p class="why">"Today" is in the report now. "New" is what 1.2.9 adds.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Library · Reports</div><h3 class="title">Quarterly asset report</h3><p class="lede">Q3 2026 · Airport Flex Park. The same four parts, for one asset.</p><div class="card" style="padding:0"><div class="part" style="border-top:0">1 · Performance</div><div class="ms"><span>Value, returns to date, against the underwriting<br><span class="ex"></span></span><span><span class="pill g">Today</span></span></div><div class="part">2 · Operations</div><div class="ms"><span>Occupancy, leasing, NOI vs. plan, milestones, capital projects<br><span class="ex"></span></span><span><span class="pill g">Today</span></span></div><div class="ms"><span>Rent delinquency <span class="new">new</span><br><span class="ex">This asset's tenants past due</span></span><span><span class="pill buy">New</span></span></div><div class="ms"><span>The rent roll at quarter end <span class="new">new</span><br><span class="ex">Each unit, tenant, rent and lease end</span></span><span><span class="pill buy">New</span></span></div><div class="part">3 · Debt and risk</div><div class="ms"><span>The loan<br><span class="ex">Lender, rate, maturity, LTV</span></span><span><span class="pill g">Today</span></span></div><div class="ms"><span>Recourse and guarantees <span class="new">new</span><br><span class="ex">And any loan it is crossed with</span></span><span><span class="pill buy">New</span></span></div><div class="ms"><span>Tenant credit <span class="new">new</span><br><span class="ex">Tenants to watch</span></span><span><span class="pill buy">New</span></span></div><div class="part">4 · Activity</div><div class="ms"><span>This asset in the quarter <span class="new">new</span><br><span class="ex">Sale in process or closed; its IC memos; its calendar dates</span></span><span><span class="pill buy">New</span></span></div></div><p class="muted">A sold asset's last report is the quarter it sold in, with its realized result.</p></div></div></section>
+<section class="screen" id="D"><span class="tag">D · Custom report</span><h2>Pick, measure, save</h2><p class="why">For a question the standard reports do not answer.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Library · Reports</div><h3 class="title">Custom report</h3><p class="lede">Build it once; run it any quarter.</p><div class="card"><b>1 · What it covers</b><div class="fld"><span>Portfolio</span><span>Model Fund I ▾</span></div><div class="fld"><span>Assets</span><span>All 9 ▾</span></div><div class="fld"><span>Period</span><span>Q4 2025 to Q3 2026 ▾</span></div><div class="fld"><span>Group by</span><span>Asset ▾</span></div></div><div class="card"><b>2 · Measures</b><div style="margin-top:4px"><span class="tk on">IRR</span><span class="tk on">Multiple</span><span class="tk on">Value</span><span class="tk on">Distributions</span><span class="tk on">NOI</span><span class="tk on">Occupancy</span><span class="tk">Capital called</span><span class="tk">Cash flow</span><span class="tk">Debt and LTV</span><span class="tk">Leasing spreads</span><span class="tk">Past due rent</span><span class="tk">Capital spent</span><span class="tk">vs. underwriting</span></div><p class="muted" style="margin:8px 0 0">Group by asset, vintage year, property type, city, or quarter.</p></div><div class="card"><b>3 · Result</b><p class="muted" style="margin:4px 0 8px">A table on screen, one row per asset, a total row, and a chart for one measure you pick.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn" style="height:34px">PDF</span><span class="btn" style="height:34px">Excel</span><span class="btn p" style="height:34px">Save report</span></div></div><p class="muted">Every measure is one the app already works out, so a custom report always agrees with the screens. Nothing is formatted for an investor.</p></div></div></section>
+<section class="screen" id="E"><span class="tag">E · Issue and file</span><h2>Frozen for the quarter, kept in the Library</h2><p class="why">You chose draft, then issue.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Library · Reports</div><h3 class="title">Draft, then issue</h3><p class="lede">As with IC memos.</p><div class="card" style="padding:0"><div class="ms"><span><b>Q3 2026 · Quarterly portfolio report</b><br><span class="ex">Draft · figures as of today</span></span><span><span class="pill w">Draft</span></span></div><div class="ms"><span>The quarter's letter<br><span class="ex">Drafted by the app from the figures; yours to edit</span></span><span><span class="btn" style="height:32px">Edit</span></span></div><div style="display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap"><span class="btn" style="height:34px">PDF</span><span class="btn" style="height:34px">Excel</span><span class="btn p" style="height:34px">Issue for Q3 2026</span></div></div><div class="sub3">In the Document Library <span class="new">new</span></div><div class="card" style="padding:0"><div class="ms"><span>Quarterly portfolio report · Q2 2026<br><span class="ex">Model Fund I · issued 07/20/2026 · frozen</span></span><span><span class="pill g">Issued</span></span></div><div class="ms"><span>Quarterly asset report · Q2 2026<br><span class="ex">Airport Flex Park · issued 07/20/2026 · frozen</span></span><span><span class="pill g">Issued</span></span></div><div class="ms"><span>Returns by vintage year · Q2 2026<br><span class="ex">Custom report · run 07/21/2026</span></span><span><span class="pill">Run</span></span></div></div><p class="muted">An issued report keeps the figures it was issued with, whatever changes later. Each run of a saved custom report is filed the same way.</p></div></div></section>
+<section class="screen" id="Q"><span class="tag">Q · Questions for you</span><h2>Eight choices</h2><p class="why">Most have my recommendation. "Yes to all" works, or name the ones to change.</p><ol class="q">
+<li><b>Add to the two reports the app has</b>, rather than replace them. Nothing you issue today changes. <span class="rec">Recommended.</span></li>
+<li><b>The new parts</b> in pictures B and C. Anything to add or drop?</li>
+<li><b>Leave a part out</b> of a given report, as in an IC memo. <span class="rec">Recommended.</span></li>
+<li><b>Custom report measures</b> in picture D. Anything missing that you get asked for?</li>
+<li><b>Group by</b> asset, vintage year, property type, city or quarter. Others?</li>
+<li><b>Custom report output:</b> a table with totals and one chart; PDF and Excel. <span class="rec">Recommended.</span></li>
+<li><b>Filing in the Library:</b> issued quarterly reports and each run of a saved custom report are listed there, like the IC memos. <span class="rec">Recommended.</span></li>
+<li><b>All portfolios in one report?</b> Today a quarterly report is for one portfolio. Add a firm-wide version across every portfolio? <span class="rec">I'd leave it for later.</span></li>
+</ol></section>
+</main></body></html>

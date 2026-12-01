@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.7** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.8** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -89,8 +89,26 @@ performance inquiries**, prepared by the firm's team and marked unofficial
 
 ### Signing in
 
-You sign in with your **email and a password**. Email is only used twice:
-once to confirm a new account, and if you ever click **Forgot password?**.
+You sign in with **Google**, with **Apple**, or with your **email and a
+password** (Google and Apple since 1.2.8; §7.81). All three open the same
+account when they carry the same email. Email is only used twice: once to
+confirm a new account, and if you ever click **Forgot password?**.
+
+**Sign in with Google or Apple**
+1. Click **☁ Sign in**, then **Continue with Google** or **Continue with
+   Apple**.
+2. Google's or Apple's own page opens. Sign in there; Baywise never sees
+   that password.
+3. You come back to the app, signed in. Your firm's data opens if an
+   administrator has added your email, exactly as with a password.
+
+- **It never opens a firm's data by itself.** An email nobody has added
+  gets a message saying who to ask, and nothing else.
+- **With Apple, choose Share My Email.** Apple offers **Hide My Email**,
+  which gives Baywise a made-up address that matches nobody. The app tells
+  you when that has happened.
+- **Which ways are on for you** is listed under **How you sign in** in the
+  Database panel.
 
 **What works without signing in.** You can open every tab, look at the
 sample deals, sort tables and read results. Anything you type is not kept,
@@ -196,6 +214,9 @@ entered.
 | No confirmation or reset email | Check spam and wait a minute. The email sender allows only a few emails per hour, so don't request many in a row. |
 | The reset link says it is invalid or expired | It was already used or is over an hour old. Request a new one. |
 | A link opens a page that isn't the app | The project's sign-in address isn't set. An admin fixes it (§12.2 step 2). |
+| "There is no Baywise account for that email yet" (after Google or Apple) | New accounts are made by an administrator, not by signing in. Ask your administrator to add you. With Apple, also check you chose **Share My Email**. |
+| "The sign-in was cancelled" | You closed Google's or Apple's page before finishing. Nothing was changed; try again. |
+| "This email is not part of a firm yet" | You are signed in, but no administrator has added that email. Ask them to add it, or click **Sign in with a different account**. If the email shown ends in `privaterelay.appleid.com`, you chose Apple's Hide My Email: sign in with Apple again and choose **Share My Email**. |
 | Signed in, but still View only | You are a viewer. Ask an administrator for editor access. |
 | Signed in, but "You don't have access to the firm's data yet" | The administrator may have used a different email. Ask them to check **People with access** (⚙ Setup → Firm data and people → Database and people…), then reload the page. |
 | Signed in on one computer but not another | Each browser needs its own sign-in. |
@@ -410,6 +431,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.5.** **Loans.** The **Debt** tab has a new section, **Recourse and guarantees**: whether the loan is non-recourse (with the standard bad boy carve-outs), partial recourse (a percent of the loan or a dollar amount) or full recourse; who gives the bad boy guarantee (the GP entity, the GP Principal, or both, each by name); the completion, payment / carry and environmental guarantees; the guarantor's minimum net worth and liquidity; and the other loans of the portfolio it is crossed with. Claude reads each from the term sheet or loan agreement and shows the document's own words; with no document you type them, and each line says **From the loan agreement** or **Entered by hand**. **Portfolio Debt** has a card with every loan's recourse, the tightest covenant the guarantor must meet, and the crossed loans; a sale of an asset whose loan is crossed is flagged; the internal risk report has two new lines. **Closing Calendar** is now the last tab of Acquisitions, has **Add event** (an event must belong to a purchase or a sale), and a **Done** tick on each date: a date that has passed is past due only while it is still open, on the calendar and on Home alike. §7.74 and §7.71.
 
 **New in 1.2.7.** **A sold asset is locked.** From the day its sale closes, a sold asset can be read on every screen, report and export, and cannot be changed. A bar on each of its tabs says so, with the sale date, the buyer and the price. An administrator can **Unlock** it for 24 hours for a correction, with a reason that is kept; it locks again by itself, or sooner with **Lock now**. A partial sale locks only the units sold. In the asset list, sold assets are last, under **Sold**, with a lock. One database script holds the same rule in the database (`supabase/release_1_2_7.sql`, §12.2). **Active Leasing opens on every unit able to lease now**, across the portfolios, longest vacant first, and the asset list has an **All** choice. **IC memos have their own tab in Acquisitions and in Dispositions** (**IC Memos**, just before each area's documents tab), and are also listed in the Document Library, Acquisition Documents and Disposition Documents. See §7.78 to §7.80. The chat box at the top of every screen now reads **"What can I help you with today?"** (Chat itself is still to come, in 1.2.9).
+
+**New in 1.2.8.** **Sign in with Google or Apple.** The sign-in form has two new buttons, **Continue with Google** and **Continue with Apple**, above the email and password boxes, which stay as they are. Someone with a password account who uses Google or Apple under the same email lands in the same account, with the same firm and the same rights. Signing in this way never opens a firm's data by itself: an email no administrator has added sees who to ask, and can **Sign in with a different account**. With Apple, choose **Share My Email**; the app says so when Apple's Hide My Email was used. The Database panel lists the ways you sign in under **How you sign in**. See "Signing in" in §1 and §7.81. No database change; no change to the sample data.
 
 **New in 1.2.6.** **IC memos, made by the app.** On a Pipeline deal, **IC memo** opens the deal's memo page; on an asset for sale, **IC memo** on the sale does the same. There are four memos, each with its name as the heading at the top: **Preliminary Acquisition IC Memo**, **Final Acquisition IC Memo**, **Preliminary Disposition IC Memo** and **Final Disposition IC Memo**. A Preliminary and a Final have the same sections; any section that is **not finalized** is listed in a box at the top and marked on its own heading, with the reason. Every figure is the app's own (the Underwriter, the Pipeline deal, the Offers tab); the app writes the draft sentences and you edit them. **Loan quotes** for a purchase are kept on the same page: the Preliminary Acquisition memo runs each through the Underwriter and suggests which to pursue. A memo downloads as a **PDF** and an editable **Word** file; **Issue** freezes it, and the committee's decision is recorded on it. **Key terms to call out** of each offer letter show on the Offers tab and in the sale memo. **Closing Calendar** is now a tab of Dispositions as well as Acquisitions. **How this works** is on nine more tabs. See §7.75 to §7.77.
 
@@ -656,9 +679,10 @@ request.
 | `creparser-leases:lease-abstraction` | Lease abstraction workflow (start of the project). |
 | `dataviz` | Chart design for the Cash Flow tab (colors, marks). |
 | `ui-design-review:review` and `ui-design-review:ui-review` | The ease-of-use review of the screens behind the 1.1.11 polish patch. |
+| `claude-api` | Reading Anthropic's current list prices on 12/1, for the cost estimate of Chat sent to you that day (scoping only; nothing in the app calls Claude). |
 
 This is every skill called in the build sessions, checked against the
-session record on 11/27.
+session record on 11/27 and again on 12/1 (1.2.8).
 
 ### Agents
 
@@ -702,14 +726,26 @@ session record on 11/27.
   request was opened and its test runs read with the `gh` command line, a
   built-in tool. The live database was not read or changed, and the release
   has no database script.
-- **1.2.7** — no agent, skill or new connector. The session record shows
+- **1.2.7** — no agent or new connector; one skill, `claude-api` (now in
+  the skills table), called on 12/1 to read Anthropic's list prices for the
+  Chat cost estimate. The session record shows three connector calls, both
+  tools cloud-session tools already in the table: `subscribe_pr_activity`
+  (watching this release's pull request) and `unsubscribe_pr_activity`
+  twice (ending the watch on 1.2.6's pull request and, after the merge, on
+  this one). Corrected in 1.2.8 against the record: the entry first listed
+  only the first call. The pull request was opened with the `gh` command
+  line, a built-in tool. The live database was not read or changed. The
+  release has one database script, `supabase/release_1_2_7.sql`, which you
+  ran on 12/1; Claude tried it on a throwaway Postgres on its own machine,
+  with the earlier scripts, not on the firm's database.
+- **1.2.8** — no agent, skill or new connector. The session record shows
   one connector call, a cloud-session tool already in the table:
   `subscribe_pr_activity` (watching this release's pull request). The pull
-  request was opened with the `gh` command line, a built-in tool. The live
-  database was not read or changed. The release has one database script,
-  `supabase/release_1_2_7.sql`, for you to run; Claude tried it on a throwaway
-  Postgres on its own machine, with the earlier scripts, not on the firm's
-  database.
+  request was opened with the `gh` command line, a built-in tool. Claude
+  read the Supabase project's public sign-in settings once, with a plain
+  web request and the publishable key (which providers are on, and that new
+  sign-ups are off); that page holds no firm data. The live database was
+  not read or changed, and the release has no database script.
 - **1.2.6** — no agent, skill or new connector. The session record shows
   two connector calls, both cloud-session tools already in the table:
   `subscribe_pr_activity` (watching this release's pull request) and
@@ -1024,6 +1060,7 @@ underwriting-calculator/
 │   ├── soldLock.js           A sold asset's lock: when it applies, unlocking, the history, the guard (1.2.7)
 │   ├── sampleSoldLock.js     The sold sample asset's lock history (1.2.7)
 │   ├── icMemoFiles.js        The IC memos as a list for the document screens (1.2.7)
+│   ├── signIn.js             Sign in with Google or Apple: the providers, the ways a person signs in, what a failed sign-in says (1.2.8)
 │   ├── sampleLoans.js        Sample recourse terms for the sample loans with no loan agreement (1.2.5)
 │   ├── roles.js              The on-screen names of the roles (owner reads Administrator) (1.2.4)
 │   ├── closingCalendar.js    The closing calendar: milestones of a purchase and a sale, deals in process, month grid (1.2.2)
@@ -5779,6 +5816,30 @@ You said on 12/1: "all documents should be stored in the library." And, the same
 
 **Checked in** `tests/node/release127.test.cjs` and `tests/e2e/lock127.e2e.cjs`.
 
+### 7.81 Sign in with Google or Apple (`lib/signIn.js`, `lib/cloud.js` `signInWithProvider`, `components/CloudPanel.jsx`, version 1.2.8)
+
+You said on 12/1: "I want to allow users to sign into the app with their Apple or Google account. I already setup it up in Supabase." The mockup is `docs/mockups/signin_128_*`; you answered its four choices "yes to all four".
+
+**What happens.**
+- **Continue with Google** or **Continue with Apple** sends the browser to Supabase, which sends it on to Google's or Apple's own sign-in page. Baywise holds no Google or Apple secret and never sees that password.
+- The provider sends the person back to the address they left (the app's own address). Supabase signs them in, and the app carries on exactly as after a password sign-in: it claims any invite waiting for that email and opens the firm.
+- **Same email, same account.** Supabase joins a Google or Apple sign-in to the account that already has that email, when the provider confirms the email is the person's own. The person keeps their firm and their rights (administrator, editor, viewer).
+
+**Who gets in.** Nothing about access changes.
+- A firm's data opens only for an email in **People with access**. Signing in with Google or Apple does not add anyone.
+- New sign-ups are off in your Supabase project (§12.2). So a Google or Apple sign-in with an email that has no Baywise account is sent back, and the sign-in form opens by itself with: "There is no Baywise account for that email yet. Ask your firm's administrator to add you."
+- Someone who has an account but is in no firm sees **This email is not part of a firm yet**, with the email, and **Sign in with a different account** (which signs out and opens the sign-in form again).
+
+**Apple's Hide My Email.** Apple lets a person hide their email and hands Baywise an address ending in `privaterelay.appleid.com`. It matches nobody an administrator added. The app recognises the address and asks the person to sign in with Apple again and choose **Share My Email**.
+
+**How you sign in.** The Database panel lists **Email and password**, **Google** and **Apple**, each marked **On** or **Not used yet**, read from the person's own account.
+
+**Other reasons a sign-in comes back.** A sign-in the person cancelled says so. Any other reason is shown in words with what the provider said. The address bar is tidied afterwards.
+
+**What the app does not do.** It does not let anyone create an account or join a firm by signing in. It does not offer any other provider. It does not remove a way of signing in from an account (that is done in Supabase).
+
+**Checked in** `tests/node/release128.test.cjs` (the two providers; the hidden Apple address; the list of ways; each message; the tidied address; no secret in the app) and `tests/e2e/signin128.e2e.cjs` (on a phone: the two buttons above email and password; each leaves for the provider and asks to come back to the app's address; a sign-in sent back says why; the list of ways when signed in; an email in no firm, with and without the Apple note; signing in with a different account). The providers are stood in for in the tests. **Not checked by a test:** a real Google or Apple sign-in on the live site, which only you can do; see "What's in 1.2.8".
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -6722,7 +6783,7 @@ and nothing is saved; nothing is ever saved in the browser.
 | Secret / `service_role` key | Never in the app, the repository or chat. It bypasses all security. Use it only in the Supabase dashboard. |
 | Setup scripts | The files in [`supabase/`](../supabase), listed in §12.2 |
 | Client library | `@supabase/supabase-js` 2.x |
-| Sign-in method | Email + password (Authentication → Sign In / Providers → Email). Email is used to confirm new accounts and for password resets. |
+| Sign-in method | Email + password (Authentication → Sign In / Providers → Email), and Google and Apple (the same page; you set both up on 12/1; §7.81). Email is used to confirm new accounts and for password resets. Google's and Apple's own keys are kept in Supabase, never in the app or the repository. |
 | Site / Redirect URL | Site URL `https://baywise.baysidecre.com/` since 11/26 (Authentication → URL Configuration); it was the retired GitHub Pages address, now removed. Redirect URLs: `https://baywise.baysidecre.com/**`, `https://underwriting-calculator-nine.vercel.app/**` and the preview pattern `https://*-williamggalipeau-clouds-projects.vercel.app/**` (§10, Hosting). |
 
 ### 12.2 One-time setup
@@ -6732,8 +6793,8 @@ and nothing is saved; nothing is ever saved in the browser.
    and click **Run**. You should see "Success. No rows returned" (the last
    script shows rows). Run them in this order. Every one is safe to run
    again. Scripts 1 to 14 have been run on the firm's project (you ran 14
-   on 11/29); you ran script 15, for 1.1.34, the same day. Script 16, for
-   1.2.7, is new and waits for you.
+   on 11/29); you ran script 15, for 1.1.34, the same day, and script 16,
+   for 1.2.7, on 12/1.
    - "Syntax error at end of input, LINE 0" means the editor was empty or
      only highlighted text was run. Paste again with nothing selected.
 
@@ -6760,7 +6821,10 @@ and nothing is saved; nothing is ever saved in the browser.
    **Confirm email** is on and **Allow new users to sign up** is off.
 2. **Set the sign-in address.** Under **Authentication → URL
    Configuration**, set **Site URL** to the address above and add it under
-   **Redirect URLs**.
+   **Redirect URLs**. Google and Apple sign-in (1.2.8) come back to the
+   same addresses, so nothing new is needed there. Google and Apple
+   themselves are turned on under **Authentication → Sign In / Providers**,
+   each with its own keys from Google's and Apple's developer pages.
 3. **Optional hardening** (Authentication settings):
    - turn off new sign-ups and invite people only;
    - require multi-factor authentication;
@@ -7149,7 +7213,8 @@ Every future release is checked against these:
 | **1.2.4** | **The detailed Underwriter, part 2 (capital, debt, exit), and Setup as its own page.** Detailed gets Capital (projects by year, paid by the loan or by equity, and a reserve), Debt (floating or fixed, interest-only then amortization, an origination fee, the loan sized to the smallest of three tests) and Exit (the sale on next year's NOI or the final year's, and two break-evens). One table of **Returns by exit cap rate** (4.0% to 7.0%, the base case highlighted) replaces the grid of growth against exit cap. At closing a detailed deal's rent roll becomes the asset's Rent Roll. **Setup** is a page with three sections; **Firm data and people** (Database and people, Download backup, Restore from backup, Sample data) is for administrators only; the ⋯ button is gone; Sign out has its own button; "owner" reads Administrator. Sample data version 23. No database change. | Live |
 | **1.2.5** | **Loans, and the Closing Calendar's own events** (from your six answers and the mockup you approved on 11/30: "yes to all"). On each loan: recourse (non-recourse, partial, full), who gives the bad boy guarantee (GP entity, GP Principal or both, by name), the completion, payment and environmental guarantees, the guarantor's net worth and liquidity covenants, and crossed loans. Read from the term sheet or loan agreement with the document's words, or typed by hand. Shown on the Debt tab, Portfolio Debt (with the tightest covenant), a sale (a Crossed flag) and the risk report. The Closing Calendar is the last tab of Acquisitions, has Add event (an event must belong to a purchase or a sale) and a Done tick shared with Home. Sample data version 24. No database change. | Live |
 | **1.2.6** | **IC memos made by the app.** Four memos, each with its name as the heading: Preliminary and Final, for an acquisition and for a disposition, with the same sections and every section that is not finalized called out. Built from the Underwriter, the Pipeline deal and the Offers tab; the wording is drafted by the app and edited by you; PDF and Word; issuing freezes a memo and the committee's decision is recorded. **Loan quotes** on a purchase, each run through the Underwriter, with a suggestion. **Key terms to call out** of each offer letter, on the Offers tab and in the sale memo; the sample offer letters state them. A **SIC code** beside each tenant in the Underwriter. **Closing Calendar** in Dispositions as well as Acquisitions. **How this works** on nine more tabs. The sample underwritings' exit cap is 5.00%. Sample data version 25. No database change. | Live |
-| **1.2.7** | **A sold asset is locked; Active Leasing across the portfolios; IC memos with the documents.** A sold asset is locked from its closing date: read everything, change nothing; an administrator unlocks for 24 hours with a reason, kept in the asset's lock history; a partial sale locks the units sold; the same rule in the database (one script for you to run). Active Leasing opens on every unit able to lease now, longest vacant first, with All in the asset list; sold assets are last in the list, under Sold. IC memos have their own tab in Acquisitions and in Dispositions and are listed in the Library and both document tabs (§7.78 to §7.80) | In review |
+| **1.2.7** | **A sold asset is locked; Active Leasing across the portfolios; IC memos with the documents.** A sold asset is locked from its closing date: read everything, change nothing; an administrator unlocks for 24 hours with a reason, kept in the asset's lock history; a partial sale locks the units sold; the same rule in the database (one script for you to run). Active Leasing opens on every unit able to lease now, longest vacant first, with All in the asset list; sold assets are last in the list, under Sold. IC memos have their own tab in Acquisitions and in Dispositions and are listed in the Library and both document tabs (§7.78 to §7.80) | Live |
+| **1.2.8** | **Sign in with Google or Apple** (you, 12/1; mockup `signin_128_*`, "yes to all four"). Two buttons on the sign-in form, above email and password, which stay. The same email opens the same account. An email no administrator has added opens no firm's data and is told who to ask. A note for Apple's Hide My Email. The Database panel lists the ways you sign in (§7.81). No database change; no change to the sample data | In review |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Planned |
@@ -7169,6 +7234,19 @@ Every future release is checked against these:
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
 
+### What's in 1.2.8
+
+From your request of 12/1 and the mockup you approved that day ("yes to all four"). No database change. No change to the sample data.
+
+- **Continue with Google** and **Continue with Apple** on the sign-in form, above the email and password boxes. Email and password stay as they are.
+- **The same email opens the same account.** Someone with a password account who uses Google or Apple lands in it, with the same firm and the same rights.
+- **It never opens a firm's data by itself.** An email no administrator has added is told who to ask, and can sign in with a different account.
+- **No new accounts by signing in.** New sign-ups are off in your Supabase project, so a Google or Apple email with no Baywise account is sent back with a plain message.
+- **Apple's Hide My Email:** the app says when it was used and asks the person to choose Share My Email.
+- **How you sign in:** the Database panel lists email and password, Google and Apple, each On or Not used yet.
+- **Checked by tests with Google and Apple stood in for.** A real sign-in on the live site is yours to try after the release: sign out, then Continue with Google, and Continue with Apple, with the email you sign in with today.
+- **The order of the rest of v1.2 (you, 12/1):** reports are now 1.2.9 and Chat 1.2.10.
+
 ### What's in 1.2.7
 
 From the mockup of 12/1 and your answers that day. One database script for you to run (`supabase/release_1_2_7.sql`); the app works before it is run, and the lock holds in the app either way. Sample data version 26 (it loads by itself).
@@ -7181,7 +7259,7 @@ From the mockup of 12/1 and your answers that day. One database script for you t
 - **Active Leasing** opens on every unit able to lease now across the portfolios, longest vacant first. The asset list has an All choice. A unit with a signed lease that has not started is left out and counted in a note.
 - **IC memos in each area.** Acquisitions and Dispositions each have an IC Memos tab: every memo of that kind, and a way to open or start a deal's memos. The Document Library, Acquisition Documents and Disposition Documents also list them; Open goes to the memo on its deal.
 - **Sample data:** the sold sample asset carries a lock history (unlocked once for a correction, locked again).
-- **The chat box** reads "What can I help you with today?" (Chat itself comes in 1.2.9).
+- **The chat box** reads "What can I help you with today?" (Chat itself comes in a later release; 1.2.10 as numbered on 12/1).
 
 ### What's in 1.2.6
 

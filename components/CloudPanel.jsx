@@ -2,7 +2,8 @@
 
 import { roleWord } from "@/lib/roles";
 import { useEffect, useState } from "react";
-import { addMember, listMembers, removeMember, sendPasswordReset, signInWithPassword, signUpWithPassword, updatePassword } from "@/lib/cloud";
+import { addMember, listMembers, removeMember, sendPasswordReset, signInWithPassword, signInWithProvider, signUpWithPassword, updatePassword } from "@/lib/cloud";
+import { PROVIDERS, isHiddenAppleEmail, signInWays } from "@/lib/signIn";
 
 const MIN_PASSWORD = 8;
 
@@ -75,6 +76,24 @@ function PasswordForm({ busy, run, clearMsg, onPasswordSet, recovery = false, st
         }
       }}
     >
+      {mode !== "forgot" && (
+        <div className="flex w-64 flex-col gap-2" data-testid="signin-providers">
+          {PROVIDERS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              disabled={busy}
+              data-testid={`signin-${p.id}`}
+              onClick={() => run(() => signInWithProvider(p.id))}
+              className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-40 ${p.id === "apple" ? "border-black bg-black text-white hover:bg-gray-800" : "border-gray-300 bg-white text-gray-900 hover:bg-gray-50"}`}
+            >
+              {p.id === "google" && <span aria-hidden="true" className="font-bold text-blue-600">G</span>}
+              Continue with {p.name}
+            </button>
+          ))}
+          <p className="flex items-center gap-2 text-gray-500"><span className="h-px flex-1 bg-gray-200" />or with your email<span className="h-px flex-1 bg-gray-200" /></p>
+        </div>
+      )}
       <p className="text-gray-600">
         {mode === "signin" && "Sign in with your email and password."}
         {mode === "signup" && "Create an account. You'll confirm your email once; after that you just sign in with your password."}
@@ -118,10 +137,11 @@ function PasswordForm({ busy, run, clearMsg, onPasswordSet, recovery = false, st
 
 // Database panel: sign in, save the workspace to the database, open a saved
 // workspace, and (owners) manage who can open it.
-export default function CloudPanel({ session, link, recovery, onRecoveryDone, onClose, onSaveNow, onSignOut }) {
+export default function CloudPanel({ session, link, recovery, onRecoveryDone, onClose, onSaveNow, onSignOut, onSwitchAccount, startMsg = "" }) {
   const [changingPassword, setChangingPassword] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null);
+  // startMsg: why Google or Apple sent the person back without signing them in.
+  const [msg, setMsg] = useState(startMsg ? { ok: false, text: startMsg } : null);
   const [members, setMembers] = useState(null);
   const [newMember, setNewMember] = useState({ email: "", role: "editor" });
   const signedIn = !!session;
@@ -165,9 +185,11 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
       <div className="mt-16 w-full max-w-2xl rounded-2xl bg-white p-5 text-gray-900 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-[22px] leading-7 font-semibold">Database</h2>
+            <h2 className="text-[22px] leading-7 font-semibold" data-testid="cloud-title">{signedIn ? "Database" : "Sign in"}</h2>
             <p className="text-xs text-gray-500">
-              The firm&apos;s data is saved here, in the database, and nowhere else: every change within about two minutes (or at once with Save now), with a verified change log. Everyone sees the same data.
+              {signedIn
+                ? "The firm's data is saved here, in the database, and nowhere else: every change within about two minutes (or at once with Save now), with a verified change log. Everyone sees the same data."
+                : "Sign in to open your firm's data."}
             </p>
           </div>
           <button type="button" onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700" aria-label="Close">✕</button>
@@ -195,6 +217,18 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
                 <PasswordForm busy={busy} run={run} clearMsg={() => setMsg(null)} start="reset" onPasswordSet={() => setChangingPassword(false)} />
               </div>
             )}
+            <div data-testid="signin-ways">
+              <h3 className="mb-1 font-semibold text-gray-700">How you sign in</h3>
+              <ul className="space-y-1">
+                {signInWays(session.user).map((w) => (
+                  <li key={w.id} data-testid={`signin-way-${w.id}`} data-on={w.on ? "yes" : "no"} className="flex items-center justify-between rounded bg-gray-50 px-2 py-1">
+                    <span>{w.name}</span>
+                    <span className={w.on ? "font-medium text-emerald-700" : "text-gray-500"}>{w.on ? "On" : "Not used yet"}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-gray-500">Google or Apple under this same email signs you into this same account. Sign out, then choose it on the sign-in form.</p>
+            </div>
 
             {link ? (
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2" data-testid="firm-status">
@@ -210,7 +244,13 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
                 </div>
               </div>
             ) : (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">You don&apos;t have access to the firm&apos;s data yet. Ask an administrator to add you with the email you signed in with.</p>
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900" data-testid="no-firm">
+                <p><span className="font-semibold">This email is not part of a firm yet.</span> Ask your firm&apos;s administrator to add {session.user.email}, then sign in again.</p>
+                {isHiddenAppleEmail(session.user.email) && (
+                  <p className="mt-1" data-testid="hidden-email-note">You signed in with Apple and chose Hide My Email, so Apple gave Baywise a made-up address, not your own. Sign out, sign in with Apple again and choose Share My Email.</p>
+                )}
+                <button type="button" onClick={onSwitchAccount ?? onSignOut} data-testid="signin-different" className="mt-2 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-medium text-amber-900">Sign in with a different account</button>
+              </div>
             )}
 
             {link && members && (
