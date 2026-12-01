@@ -142,5 +142,15 @@ const letter = { doc_type: "offer_letter", title: "Letter of intent", summary: "
   check(/i % parts === part - 1/.test(run) && parts.flat().length === files.length && new Set(parts.flat()).size === files.length && Math.max(...parts.map((x) => x.length)) - Math.min(...parts.map((x) => x.length)) <= 1, `the four parts together are every suite, once (${parts.map((x) => x.length).join(" + ")} = ${files.length})`);
 }
 
+// ── H. The library says where each document came from ──
+{
+  const L = j(R + "/lib/docLibrary.js"), DD = j(R + "/lib/dispositionDocs.js");
+  const title = DD.dispTitle({ saleId: "sale-1", type: "offer_letter", name: "Calder LOI.pdf" });
+  const a = L.classifyDoc({ deal_id: "d1", doc_type: "offer_letter", title }), b = L.classifyDoc({ deal_id: "d1", doc_type: "other", title }), c = L.classifyDoc({ deal_id: "d1", doc_type: "psa", title: DD.dispTitle({ saleId: "sale-1", type: "psa", name: "PSA.pdf" }) });
+  check(a.tab === "offers" && b.tab === "offers" && c.tab === "dispdocs" && L.WORKFLOWS.offers === "Dispositions → Offers" && a.name === "Calder LOI.pdf", "an offer letter is filed from Dispositions → Offers (also on a database that files it as \"other\"); a sale's other documents stay under Disposition Documents");
+  const docs = read("components/Documents.jsx");
+  check(/>Filed from<\/th>/.test(docs) && !/Workflow tab/.test(docs) && /data-testid="doc-workflow"/.test(docs) && /> Upload loan document\n/.test(read("components/LoanSetup.jsx")), "the library's column is named Filed from and opens that page; Loan setup's button says Upload loan document");
+}
+
 console.log(`start1223: ${pass} passed${fail ? `, ${fail} failed` : ""}`);
 process.exit(fail ? 1 : 0);
