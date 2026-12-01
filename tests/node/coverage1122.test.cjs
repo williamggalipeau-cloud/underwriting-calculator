@@ -95,6 +95,8 @@ const DATA = [
   ["dispdocs", "disposition documents", manifest.dispositions.length > 0],
   // 1.2.7: the sold sample asset is locked and has a lock history; Active Leasing has units able to lease now.
   ["assets", "a sold asset with its lock history (one unlock, locked again)", venAssets.some((a) => a.realizedSaleDate && (a.soldLock?.history ?? []).length === 2 && j(R + "/lib/soldLock.js").lockInfo(a, `${T}T12:00:00.000Z`).locked)],
+  ["acqmemos", "a purchase IC memo on a sample Pipeline deal", pipeline.some((r) => n(r.icMemos) > 0) && j(R + "/lib/icMemoFiles.js").memoFiles(pipeline, [], { side: "acq" }).length > 0],
+  ["dispmemos", "a sale IC memo on a sample asset for sale, as the load leaves it", (() => { const SM = j(R + "/lib/sampleMemos.js"); const ds = deals.map((d) => ({ ...d, inputs: { ...d.inputs, dispositions: (d.inputs.dispositions ?? []).map((x) => SM.withSampleSaleMemo(x, T)) } })); return j(R + "/lib/icMemoFiles.js").memoFiles([], ds, { side: "disp" }).length > 0; })()],
   ["leasing", "units able to lease now across the portfolios", j(R + "/lib/home.js").availableUnits(deals, { todayISO: T }).rows.length > 0],
   ["assets", "owned assets", deals.length === 9],
   ["plan", "business plans", all((a) => n(a.businessPlan?.revisions) > 0)],

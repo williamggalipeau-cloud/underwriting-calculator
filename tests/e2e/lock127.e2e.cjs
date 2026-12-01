@@ -159,6 +159,35 @@ const pick = async (p, value) => { await p.locator("#asset-picker").selectOption
   await FX.openTab(p, "Disposition Documents");
   await p.waitForTimeout(600);
   check((await main.getByTestId("memo-file").count()) === wantDisp.length && (wantDisp.length > 0 || /No IC memos yet/.test(await main.getByTestId("memo-files").innerText())), `Disposition Documents lists the sale memos (${wantDisp.length})`);
+  // ── The IC Memos tab of Acquisitions and of Dispositions (user, 12/1: "viewable in the related functional areas") ──
+  await FX.openTab(p, "IC Memos"); // the first area that has it: Acquisitions
+  await p.waitForTimeout(600);
+  const tab = main.getByTestId("ic-memos-tab");
+  check((await tab.getAttribute("data-side")) === "acq" && (await tab.locator("h2").innerText()) === "IC Memos" && (await tab.getByTestId("memo-file").count()) === wantAcq.length, `Acquisitions has an IC Memos tab listing the purchase memos (${wantAcq.length})`);
+  const aTabs = (await p.getByRole("group", { name: "Acquisitions" }).getByRole("button").allInnerTexts()).map((t) => t.trim());
+  check(aTabs.indexOf("IC Memos") === aTabs.indexOf("Acquisition Documents") - 1 && aTabs.indexOf("IC Memos") > 0, `IC Memos sits before Acquisition Documents (${aTabs.join(", ")})`);
+  check(await tab.getByTestId("ic-memos-go").isDisabled(), "a deal is chosen before its memos are opened");
+  const noMemo = (sd()?.pipeline?.deals ?? []).find((r) => r.stage !== "passed" && !(r.icMemos ?? []).length);
+  await tab.getByLabel("Memo deal").selectOption(noMemo.id);
+  await tab.getByTestId("ic-memos-go").click();
+  await p.waitForTimeout(700);
+  check(await main.getByTestId("ic-memo-page").isVisible() && (await main.getByTestId("ic-memo-page").innerText()).includes(noMemo.name), "a deal with no memo yet opens its memo page, to start one");
+  await main.getByTestId("memo-back").click();
+  await p.waitForTimeout(500);
+  check(await main.getByTestId("ic-memos-tab").isVisible(), "Back returns to the IC Memos tab it was opened from");
+  await tab.getByTestId("memo-file-open").first().click();
+  await p.waitForTimeout(700);
+  check((await main.getByTestId("memo-heading").innerText()).includes(wantAcq[0].title), "Open on a listed memo shows the memo");
+  {
+    const dispArea = p.getByTestId("function-area").filter({ hasText: /^Dispositions/ }).first();
+    if ((await dispArea.getAttribute("aria-expanded")) !== "true") { await dispArea.click(); await p.waitForTimeout(200); }
+    const dTabs = (await p.getByRole("group", { name: "Dispositions" }).getByRole("button").allInnerTexts()).map((t) => t.trim());
+    check(dTabs.indexOf("IC Memos") === dTabs.indexOf("Disposition Documents") - 1 && dTabs.indexOf("IC Memos") > 0, `Dispositions has IC Memos before Disposition Documents (${dTabs.join(", ")})`);
+    await p.getByRole("group", { name: "Dispositions" }).getByRole("button", { name: /^IC Memos/ }).click();
+    await p.waitForTimeout(600);
+    const dt = main.getByTestId("ic-memos-tab");
+    check((await dt.getAttribute("data-side")) === "disp" && (await dt.getByTestId("memo-file").count()) === wantDisp.length && (await dt.getByLabel("Memo sale").locator("option").count()) >= 2, `the Dispositions tab lists the sale memos (${wantDisp.length}) and offers the assets for sale`);
+  }
   check(errs.length === 0, `no page errors (${errs.join("; ")})`);
   await ctx.close();
 

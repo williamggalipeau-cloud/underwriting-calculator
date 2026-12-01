@@ -43,6 +43,7 @@ import { ACTIVE_SALE_STAGES, makeSale } from "@/lib/dispositions";
 import { guardDeals, lockInfo, unlockAsset, relockAsset } from "@/lib/soldLock";
 import SoldLockBar from "@/components/SoldLockBar";
 import MemoFiles from "@/components/MemoFiles";
+import IcMemosTab from "@/components/IcMemosTab";
 import { memoFiles } from "@/lib/icMemoFiles";
 import { withSampleLockHistory } from "@/lib/sampleSoldLock";
 import Leases from "@/components/Leases";
@@ -2174,7 +2175,7 @@ export default function Home() {
   const [calStartAll, setCalStartAll] = useState(false);
   // 1.2.6: the deal whose IC memos are open ({ side: "acq", rowId } or { side: "disp", dealId, saleId }).
   const [memoFor, setMemoFor] = useState(null);
-  const openMemo = (target) => { setMemoFor(target); setActiveTab("icmemo"); };
+  const openMemo = (target) => { setMemoFor({ ...target, from: activeTab }); setActiveTab("icmemo"); }; // 1.2.7: Back returns to the tab it was opened from
   async function goTab(id, opts) {
     setNavOpen(false); // 1.2.0: the phone menu closes once a tab is picked
     if (id === activeTab) return;
@@ -2809,7 +2810,7 @@ export default function Home() {
                 onRow={(rowId, fn) => { if (!requireEdit()) return; setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map((r) => (r.id === rowId ? fn(r) : r)) })); }}
                 onSale={(dealId, saleId, fn) => updateDealInputs(dealId, (inp) => ({ ...inp, dispositions: (inp.dispositions ?? []).map((s) => (s.id === saleId ? fn(s) : s)) }))}
                 onDealInputs={updateDealInputs}
-                onBack={() => setActiveTab(memoFor?.side === "disp" ? "forsale" : "pipeline")} />
+                onBack={() => setActiveTab(memoFor?.from && memoFor.from !== "icmemo" ? memoFor.from : memoFor?.side === "disp" ? "forsale" : "pipeline")} />
             )}
             {(activeTab === "calendar" || activeTab === "dispcalendar") && (
               <ClosingCalendar key={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
@@ -3153,6 +3154,16 @@ export default function Home() {
                 scopeName={scope ? scopeLabel(scope, funds) : ""}
                 onOpenLibrary={() => setActiveTab("documents")}
               />
+            )}
+            {activeTab === "acqmemos" && (
+              <IcMemosTab side="acq" scopeName={scope ? scopeLabel(scope, funds) : ""} onOpen={openMemo}
+                rows={memoFiles(pipeline?.deals ?? [], [], { side: "acq" })}
+                choices={(pipeline?.deals ?? []).filter((r) => r.stage !== "passed").map((r) => ({ key: r.id, label: r.name || "Pipeline deal", count: (r.icMemos ?? []).length, target: { side: "acq", rowId: r.id } }))} />
+            )}
+            {activeTab === "dispmemos" && (
+              <IcMemosTab side="disp" scopeName={scope ? scopeLabel(scope, funds) : ""} onOpen={openMemo}
+                rows={memoFiles([], viewDeals, { side: "disp" })}
+                choices={viewDeals.flatMap((d) => (d.inputs?.dispositions ?? []).map((s) => ({ key: `${d.id}/${s.id}`, label: `${d.inputs.propertyName || "Asset"}${s.scope === "partial" ? " (part)" : ""}`, count: (s.icMemos ?? []).length, target: { side: "disp", dealId: d.id, saleId: s.id } })))} />
             )}
             {["documents", "acqdocs", "dispdocs"].includes(activeTab) && (
               <MemoFiles
