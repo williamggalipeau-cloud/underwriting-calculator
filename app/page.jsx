@@ -30,6 +30,7 @@ import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { SAMPLE_SERVICE_FILE, keepSampleServiceWhole, withSampleService } from "@/lib/sampleDataService";
 import LogoMark from "@/components/LogoMark";
+import SignInGate from "@/components/SignInGate";
 import UnderwriterMarket from "@/components/UnderwriterMarket";
 import LoanSetup from "@/components/LoanSetup";
 import { serviceRentLineFor } from "@/components/ServiceComps";
@@ -381,7 +382,6 @@ export default function Home() {
   const [pipeline, setPipelineRaw] = useState(EMPTY_PIPELINE);
   const [gpPartners, setGpPartnersRaw] = useState(EMPTY_GP_PARTNERS); // 1.1.10: Finance → GP Partners
   const mainRef = useRef(null);
-  useEffect(() => watchTableHints(mainRef.current), []); // 1.2.1: "N more columns" on a table wider than its box
   const notesThrough = useRef(null); // 1.1.36: the newest change-log note already sent with a save
   const firstUnsavedAt = useRef(null); // 1.1.12: when the oldest unsaved edit was made
   const [navOpen, setNavOpen] = useState(false); // 1.1.11: the phone Menu
@@ -418,6 +418,7 @@ export default function Home() {
   // Database (Supabase): signed-in session and the open workspace. The
   // database is the only place the workspace is saved.
   const [session, setSession] = useState(null);
+  const [authReady, setAuthReady] = useState(false); // 1.2.24: the first look at who is signed in has finished (the sign-in screen waits for it)
   const [dbLink, setDbLink] = useState(null); // { id, name, version, role, savedAt, dirty, error, conflict }
   const [cloudOpen, setCloudOpen] = useState(false);
   // True after a "Forgot password?" link is opened: the panel asks for a new password.
@@ -643,7 +644,7 @@ export default function Home() {
     let unsub = () => {};
     Promise.resolve()
       .then(async () => {
-        if (!supabase()) return;
+        if (!supabase()) { if (!stop) setAuthReady(true); return; }
         unsub = onAuthChange((sess, event) => {
           if (stop) return;
           setSession(sess);
@@ -653,7 +654,7 @@ export default function Home() {
           }
         });
         const sess = await getSession();
-        if (!stop) setSession(sess);
+        if (!stop) { setSession(sess); setAuthReady(true); }
         // 1.2.8: Google or Apple sent the person back with a problem: say why on the sign-in form, and tidy the address.
         const why = returnError(window.location.href);
         let again = false;
@@ -664,7 +665,7 @@ export default function Home() {
           window.history.replaceState(null, "", withoutReturn(window.location.href));
         }
       })
-      .catch(() => {});
+      .catch(() => { if (!stop) setAuthReady(true); });
     return () => {
       stop = true;
       unsub();
@@ -2337,6 +2338,16 @@ export default function Home() {
   const TAB_BADGE = "rounded-full px-1.5 py-0.5 text-xs font-semibold";
   const TAB_COUNT_WORDS = { pipeline: "active", forsale: "in progress", offers: "offers" };
   const savedClock = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
+
+  // 1.2.1: "N more columns" on a table wider than its box. 1.2.24: started when the page is first drawn (it now waits
+  // for the sign-in) and again when Reset view draws it afresh (1.2.22), so the hint follows the page that is on screen.
+  const appShown = !REQUIRE_SIGN_IN || (authReady && !!session && !!dbLink?.id);
+  useEffect(() => (appShown ? watchTableHints(mainRef.current) : undefined), [appShown, viewKey]);
+
+  // 1.2.24 (user, 12/1: "Should we layer a login screen in front of it?"): nothing of the app is drawn until a person
+  // has signed in and their firm's data has opened. Signed in without a firm is "no access", not the sample portfolio.
+  const gate = appShown ? null : !authReady ? "loading" : !session ? "signin" : dbLink?.error ? "noaccess" : "loading";
+  if (gate) return <SignInGate state={gate} session={session} error={dbLink?.error ?? ""} startMsg={signInProblem} recovery={pwRecovery} onRecoveryDone={() => setPwRecovery(false)} onSignOut={() => handleSignOut()} onSwitchAccount={() => handleSignOut(true)} />;
 
   return (
     <div className="min-h-screen bg-gray-50">

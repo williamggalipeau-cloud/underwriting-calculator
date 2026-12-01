@@ -136,7 +136,7 @@ function PasswordForm({ busy, run, clearMsg, onPasswordSet, recovery = false, st
 
 // Database panel: sign in, save the workspace to the database, open a saved
 // workspace, and (owners) manage who can open it.
-export default function CloudPanel({ session, link, recovery, onRecoveryDone, onClose, onSaveNow, onSignOut, onSwitchAccount, startMsg = "" }) {
+export default function CloudPanel({ session, link, recovery, onRecoveryDone, onClose, onSaveNow, onSignOut, onSwitchAccount, startMsg = "", page = false }) {
   const [changingPassword, setChangingPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   // startMsg: why Google or Apple sent the person back without signing them in.
@@ -163,7 +163,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
   const refreshMembers = () => link && run(async () => setMembers(await listMembers(link.id)));
 
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
+    const onKey = (e) => e.key === "Escape" && !page && onClose(); // 1.2.24: on the sign-in screen there is nothing behind it to go back to
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -180,18 +180,20 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
 
   const btn = "rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-40";
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4" onClick={onClose}>
-      <div className="mt-16 w-full max-w-2xl rounded-2xl bg-white p-5 text-gray-900 shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div className={page ? "" : "fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4"} onClick={page ? undefined : onClose} data-testid={page ? "signin-page" : "cloud-panel"}>
+      <div className={page ? "w-full text-gray-900" : "mt-16 w-full max-w-2xl rounded-2xl bg-white p-5 text-gray-900 shadow-xl"} onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-[22px] leading-7 font-semibold" data-testid="cloud-title">{signedIn ? "Database" : "Sign in"}</h2>
+            <h2 className="text-[22px] leading-7 font-semibold" data-testid="cloud-title">{signedIn ? (page && !link ? "No access yet" : "Database") : "Sign in"}</h2>
             <p className="text-xs text-gray-500">
-              {signedIn
+              {signedIn && page && !link
+                ? "You are signed in, but this account cannot open a firm's data on Baywise."
+                : signedIn
                 ? "The firm's data is saved here, in the database, and nowhere else: every change within about two minutes (or at once with Save now), with a verified change log. Everyone sees the same data."
                 : "Sign in to open your firm's data."}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700" aria-label="Close">✕</button>
+          {!page && <button type="button" onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700" aria-label="Close">✕</button>}
         </div>
 
         {msg && <p className={`mb-3 rounded-lg px-3 py-2 text-xs ${msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
