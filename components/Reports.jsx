@@ -246,6 +246,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           deals={fundDeals.filter((d) => report.portfolio.some((x) => x.id === d.id))}
           portfolios={allPortfolios}
           marks={marks}
+          market={comps?.market ?? null}
           values={Object.fromEntries(report.portfolio.map((x) => [x.id, x.value]))}
           asOf={report.qEnd}
           lineBalance={report.nav.lineBalance}

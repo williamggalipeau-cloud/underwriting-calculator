@@ -7,7 +7,7 @@
 // Underwriter, and one comparison line on the Rent Roll. The only thing a
 // person can do here is copy a sale into the deal's own comps.
 import { useMemo, useState } from "react";
-import { heldFor, marketView, rentComps, rentLine, rentSummary, salesComps, salesSummary, serviceLocation } from "@/lib/serviceComps";
+import { exitCapCheck, heldFor, marketView, rentComps, rentLine, rentSummary, salesComps, salesSummary, serviceLocation } from "@/lib/serviceComps";
 import { servicesOf } from "@/lib/dataService";
 import { writeXlsx } from "@/lib/xlsx";
 import { downloadBlob } from "@/lib/fundTerms";
@@ -175,5 +175,16 @@ export function ServiceMarketView({ market, rows = [] }) {
       </div>
       <p className="border-t border-gray-100 px-4 py-2 text-xs text-gray-500">Shown beside your figures. Nothing here changes an assumption, a value or a return. Forecasts are the service&apos;s opinion and are kept apart from its history. Each asset&apos;s submarket is found from its zip code in the service&apos;s own zip table.</p>
     </Shell>
+  );
+}
+
+// 1.2.20: a line where an asset's exit cap rate is below the data service's market cap rate, with its source.
+export function ExitCapNote({ market, inputs, redPts, className = "", testId = "exit-cap-note" }) {
+  const c = useMemo(() => exitCapCheck(market, { submarketId: inputs?.submarketId, zip: inputs?.zip }, inputs?.exitCapRatePct, redPts != null ? { redPts } : undefined), [market, inputs, redPts]);
+  if (!c || c.level === "ok") return null;
+  return (
+    <p className={`rounded-lg px-3 py-2 text-xs ${c.level === "red" ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"} ${className}`} data-testid={testId} data-level={c.level}>
+      {c.text} <span className="block opacity-80" data-testid="exit-cap-note-source">{c.source}</span>
+    </p>
   );
 }

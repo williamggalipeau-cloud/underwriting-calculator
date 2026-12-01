@@ -1,6 +1,6 @@
 "use client";
 
-import { ServiceMarketView } from "@/components/ServiceComps";
+import { ExitCapNote, ServiceMarketView } from "@/components/ServiceComps";
 import { hasProjects } from "@/lib/capitalProjects";
 import { mixLine, mixToday } from "@/lib/unitMix";
 import UwVsActual from "@/components/UwVsActual";
@@ -128,7 +128,7 @@ function Fact({ label, value, sub }) {
 
 // Everything about one asset: terms, year-by-year cash flow, returns,
 // valuation history and tagged capital activity.
-function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, onApplyDeal }) {
+function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, onApplyDeal, market = null }) {
   const { inputs: inp, cashFlows: cfs, debt, returns, closingCosts, sellingCosts, irrFlows, valuationRows, activity } = row.detail;
   const hold = cfs.length;
   const direct = !!inp.noiOverrideEnabled;
@@ -226,6 +226,8 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
 
       {/* 1.2.18: where the profit comes from */}
       <ProfitSplit inputs={inp} testId="as-profit-split" className="max-w-md" />
+      {/* 1.2.20: the exit cap rate against the data service's market cap rate */}
+      <ExitCapNote market={market} inputs={inp} testId="as-exit-cap" className="max-w-md" />
 
       {/* Terms */}
       <div className="grid gap-x-6 gap-y-3 text-xs md:grid-cols-2 xl:grid-cols-4">
@@ -583,7 +585,7 @@ export default function AssetSummary({ market = null, deals, funds = {}, marks =
       </div>
 
       {detailId && summary.rows.some((r) => r.id === detailId) && (
-        <AssetDetail row={rows.find((r) => r.id === detailId)} onOpenDeal={onOpenDeal} onOpenLeases={onOpenLeases} onClose={() => setDetailId(null)} canEdit={canEdit} email={email} onApplyDeal={onApplyDeal} />
+        <AssetDetail row={rows.find((r) => r.id === detailId)} onOpenDeal={onOpenDeal} onOpenLeases={onOpenLeases} onClose={() => setDetailId(null)} canEdit={canEdit} email={email} onApplyDeal={onApplyDeal} market={market} />
       )}
 
       {/* 1.2.17: what the firm's data service says about each asset's market, beside the asset's own cap rate and rent growth. */}

@@ -472,7 +472,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
           </div>
 
           {/* 1.2.11 (user, 12/1): a value worked out by a chosen method, beside the value carried. */}
-          <ValueByMethod deals={fundDeals} assets={heldAssets} asOf={asOf} marks={marks} onAssetMarks={setAssetMarks} onDealInputs={onDealInputs} pick={methodPick ?? open} onPick={setMethodPick} email={email}
+          <ValueByMethod market={market} deals={fundDeals} assets={heldAssets} asOf={asOf} marks={marks} onAssetMarks={setAssetMarks} onDealInputs={onDealInputs} pick={methodPick ?? open} onPick={setMethodPick} email={email}
             onExport={async (id) => downloadBlob(await workedXlsx(workedRows, { working: id }), `${safeFileName(fundName)}-value-by-method-${asOf}.xlsx`)} />
 
           {/* Market check (1.1, user 11/25): each asset's latest mark and model assumptions vs. its submarket. */}
