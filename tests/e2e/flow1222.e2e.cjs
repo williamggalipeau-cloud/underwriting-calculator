@@ -104,7 +104,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     check((await sofr.count()) === 1 && (await y(sofr)) < (await y(picker)) && (await y(picker)) < (await y(heading)) && (await y(heading)) < (await y(setup)) && (await y(setup)) < (await y(dscr)), "the Debt tab reads: live rates, the asset picker, the heading, Loan setup, then the figures");
     await setup.getByTestId("loan-setup-doc").click();
     const up = setup.getByTestId("loan-doc-upload");
-    check((await up.isVisible()) && /Upload the PDF to read/.test(await text(up)) && (await up.boundingBox()).height >= 44 && ((await setup.getByTestId("loan-doc-file").boundingBox())?.width ?? 0) <= 1, "the upload is a button that says so; the browser's bare file box is not shown");
+    check((await up.isVisible()) && /Upload loan document/.test(await text(up)) && (await up.boundingBox()).height >= 44 && ((await setup.getByTestId("loan-doc-file").boundingBox())?.width ?? 0) <= 1, "the upload is a button that says so; the browser's bare file box is not shown");
 
     // ── Reset view asks to save unsaved work ──
     await setup.getByTestId("loan-setup-refi").click();

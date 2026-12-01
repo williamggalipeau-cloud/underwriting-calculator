@@ -633,7 +633,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
             <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
               <table className={`w-full text-xs ${cardView ? "card-list card-1col" : ""}`} data-testid="doc-library">
                 <thead><tr className="border-b border-gray-200 bg-gray-50 text-left text-xs text-gray-500">
-                  <th className="px-2 py-1.5">Document</th><th className="px-2 py-1.5">Type</th><th className="px-2 py-1.5">Attached to</th><th className="px-2 py-1.5">Uploaded</th><th className="px-2 py-1.5">Status</th><th className="px-2 py-1.5"></th><th className="px-2 py-1.5">Workflow tab</th>
+                  <th className="px-2 py-1.5">Document</th><th className="px-2 py-1.5">Type</th><th className="px-2 py-1.5">Attached to</th><th className="px-2 py-1.5">Uploaded</th><th className="px-2 py-1.5">Status</th><th className="px-2 py-1.5"></th><th className="px-2 py-1.5">Filed from</th>
                 </tr></thead>
                 {groups.map((g) => (
                   <tbody key={g.key || "_none"}>
@@ -647,7 +647,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
                           <td data-card="Uploaded" className="whitespace-nowrap px-2 py-1.5">{fmtWhen(r.uploadedAt)}{r.by && <div className="text-xs text-gray-500">{r.by}</div>}</td>
                           <td data-card="chip" className="px-2 py-1.5"><span className={`rounded border px-1.5 py-0.5 text-xs font-medium ${STATUS[r.status]?.[1] ?? STATUS.uploaded[1]}`}>{r.kind === "lease" ? LEASE_STATUS[r.status] ?? "Uploaded" : LIB_STATUS[r.status] ?? "Uploaded"}</span></td>
                           <td data-card="actions" className="px-2 py-1.5"><button type="button" onClick={() => toggle(r.key)} className="font-medium text-blue-700 hover:underline max-sm:rounded-lg max-sm:border max-sm:border-gray-300 max-sm:px-3 max-sm:py-1.5" aria-label={`Open ${r.name}`} data-testid="doc-open">{openKeys.has(r.key) ? "Close" : "Open"}</button></td>
-                          <td data-card="Workflow tab" className="px-2 py-1.5">{r.workflow && <button type="button" onClick={() => onOpenTab(r.tab, r.dealId)} className="text-left text-blue-700 hover:underline" data-testid="doc-workflow">{r.workflow}</button>}</td>
+                          <td data-card="Filed from" className="px-2 py-1.5">{r.workflow && <button type="button" onClick={() => onOpenTab(r.tab, r.dealId)} className="text-left text-blue-700 hover:underline" data-testid="doc-workflow">{r.workflow}</button>}</td>
                         </tr>
                         {openKeys.has(r.key) && <tr data-card-row="plain"><td colSpan={7} className="bg-gray-50 p-2">{r.kind === "lease" ? <LeaseFiles lease={r.lease} onOpenTab={onOpenTab} onError={setError} /> : card(r.doc)}</td></tr>}
                       </Fragment>

@@ -41,7 +41,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   check(areas.indexOf("Finance") === areas.indexOf("Dispositions") + 1 && areas.indexOf("Dispositions") === areas.indexOf("Portfolio Management") + 1, `a Finance area after Portfolio Management and Dispositions: ${areas.join(", ")}`);
   await FX.openArea(p, "GP Economics");
   const tabs = await p.getByRole("group", { name: "Finance" }).getByRole("button").allInnerTexts();
-  check(tabs.length === 4 && /^GP Economics/.test(tabs[0]) && /^GP Partners/.test(tabs[1]) && /^Operator Economics/.test(tabs[2]) && /^Total Economics/.test(tabs[3]), "Finance: GP Economics, GP Partners, Operator Economics, Total Economics (1.2.2)");
+  check(tabs.length === 5 && /^GP Economics/.test(tabs[0]) && /^GP Partners/.test(tabs[1]) && /^Operator Economics/.test(tabs[2]) && /^Total Economics/.test(tabs[3]) && /^Treasury/.test(tabs[4]), "Finance: GP Economics, GP Partners, Operator Economics, Total Economics (1.2.2), then Treasury (1.2.23)");
   await FX.openArea(p, "Portfolio Debt");
   check(!(await p.getByRole("group", { name: "Portfolio Management" }).innerText()).includes("GP Economics"), "and not under Portfolio Management");
   const money = async (id) => Number((await p.getByTestId(id).locator("p").nth(1).innerText()).replace(/[$M,]/g, ""));

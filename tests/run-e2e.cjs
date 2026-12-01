@@ -2,6 +2,7 @@
 // Playwright test in tests/e2e (npm run test:e2e). Supabase is mocked inside
 // each test, so no secrets or network are needed. Exits 1 if any fails.
 // Usage: node tests/run-e2e.cjs [name filter…]   (build first: npm run build)
+// E2E_SHARD=2/4 runs the second of four parts of the list (GitHub's four machines).
 // Each suite runs with "today" fixed at E2E_TODAY (default 2026-11-27, the
 // date of the sample data): tests/e2e/clock.cjs.
 const http = require("http");
@@ -42,7 +43,13 @@ const run = (file, env = {}) => new Promise((resolve) => {
 server.listen(PORT, async () => {
   const dir = path.join(__dirname, "e2e");
   const only = process.argv.slice(2);
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".e2e.cjs") && (!only.length || only.some((o) => f.includes(o)))).sort();
+  const all = fs.readdirSync(dir).filter((f) => f.endsWith(".e2e.cjs") && (!only.length || only.some((o) => f.includes(o)))).sort();
+  // E2E_SHARD="2/4": the second of four equal parts of the list (every fourth suite, so long and short suites are spread).
+  // GitHub runs the four parts side by side on four machines (.github/workflows/tests.yml); together they are every suite, once.
+  const [part, parts] = String(process.env.E2E_SHARD || "1/1").split("/").map(Number);
+  if (!(parts >= 1 && part >= 1 && part <= parts)) { console.error(`E2E_SHARD must be like 2/4, not "${process.env.E2E_SHARD}"`); process.exit(1); }
+  const files = all.filter((_, i) => i % parts === part - 1);
+  if (parts > 1) console.log(`Part ${part} of ${parts}: ${files.length} of ${all.length} suites`);
   // Phase D also runs as a viewer (owners-only tenant credit must be hidden).
   const jobs = files.flatMap((f) => (f.startsWith("phaseD") ? [[f, {}], [f, { ROLE: "viewer" }]] : [[f, {}]]));
   const failed = [];

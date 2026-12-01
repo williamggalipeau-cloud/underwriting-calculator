@@ -442,7 +442,7 @@ const fig = (topic, extra = {}, c = ctx) => CT.getFigures({ topic, portfolio: nu
     check(setup.includes('data-testid="setup-chat-usage"') && setup.includes('data-testid="setup-chat-people"') && setup.includes('data-testid="setup-chat-model-pick"') && /chat=\{/.test(page) && read("components/SetupPage.jsx").includes("chat"), "Setup has Chat's card for administrators: this month's cost, who may use it, the model");
     check(TK.NOTES.refusal === "I can't help with that one." && Object.keys(C.ERRORS).length === 11, "the words for each thing that can go wrong are in one place each");
     const v = j(R + "/lib/version.js").APP_VERSION;
-    check(v === pkg.version && v.localeCompare("1.2.10", undefined, { numeric: true }) >= 0 && C.VERSION === "1.2.21", "version 1.2.10 or later, the same in lib/version.js and package.json");
+    check(v === pkg.version && v.localeCompare("1.2.10", undefined, { numeric: true }) >= 0 && C.VERSION === "1.2.23", "version 1.2.10 or later, the same in lib/version.js and package.json");
   }
 
   console.log(`chat1210: ${pass} passed, ${fail} failed`);

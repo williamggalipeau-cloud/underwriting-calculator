@@ -116,7 +116,7 @@ function LoanQuotes({ quotes, cmp, canEdit, onChange }) {
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-3" data-testid="loan-quotes">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div><h3 className="text-base font-semibold">Loan quotes</h3><p className="text-xs text-gray-600">The quotes received for this purchase. The Preliminary memo runs each through the Underwriter and suggests one.</p></div>
+        <div><h3 className="text-base font-semibold">Enter loan quotes <span className={`ml-1 rounded-full px-2 py-px text-xs font-medium ${quotes.length ? "bg-gray-100 text-gray-800" : "bg-warn-soft text-warn"}`} data-testid="quotes-state">{quotes.length ? `${quotes.length} entered${quotes.some((q) => q.selected) ? ", 1 chosen" : ", none chosen"}` : "None entered"}</span></h3><p className="text-sm text-gray-700">Add each quote you receive for this purchase here. The memo runs each through the Underwriter, suggests one, and prints the comparison in its financing section.</p></div>
         {canEdit && !draft && <button type="button" className={primary} data-testid="quote-add" onClick={() => setDraft(makeQuote())}>Add quote</button>}
       </div>
       {cmp.rows.length > 0 && (
@@ -171,7 +171,8 @@ export default function IcMemoPage({ target, pipeline = [], deals = [], funds = 
   const [busy, setBusy] = useState("");
   const [note, setNote] = useState("");
   const memos = memosOf(holder);
-  const memo = memos.find((m) => m.id === openId) ?? null;
+  // 1.2.23 (user, 12/1: "Let's just jump into the memo"): the page opens on a memo, the newest draft, else the newest one. No list to click first.
+  const memo = memos.find((m) => m.id === openId) ?? [...memos].reverse().find((m) => m.status !== "issued") ?? memos.at(-1) ?? null;
 
   const impact = useMemo(() => (acq && uw ? impactRows(uw, fundName, funds, fundDeals, { todayISO, curve }) : null), [acq, uw, fundName, funds, fundDeals, todayISO, curve]);
   const comps = useMemo(() => (row ? compsNear(row, firmComps) : []), [row, firmComps]);
@@ -237,17 +238,54 @@ export default function IcMemoPage({ target, pipeline = [], deals = [], funds = 
         {canEdit && <div className="flex flex-wrap gap-2">{memoTypesFor(acq ? "acq" : "disp").map((t) => <button key={t} type="button" className={primary} data-testid={`memo-new-${t}`} onClick={() => create(t)}>New {memoTitle(t).replace(" IC Memo", "")} memo</button>)}</div>}
       </div>
       {acq && !uw && <p className="rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn" data-testid="memo-no-uw">This deal has not been underwritten yet. Underwrite it first (Pipeline, Underwrite): the memo&apos;s figures come from the Underwriter.</p>}
-      {acq && uw && <LoanQuotes quotes={quotesOf(row)} cmp={cmp} canEdit={canEdit} onChange={(list) => onRow(row.id, (h) => ({ ...h, loanQuotes: list }))} />}
-
-      <section className="rounded-xl border border-gray-200 bg-white" data-testid="memo-list">
-        <h3 className="border-b border-gray-200 px-3 py-2 text-base font-semibold">Memos <span className="text-xs font-normal text-gray-500">{memos.length}</span></h3>
-        {!memos.length && <p className="px-3 py-4 text-sm text-gray-600">None yet. {canEdit ? "Choose New Preliminary or New Final above." : ""}</p>}
-        {memos.map((m) => (
-          <button key={m.id} type="button" data-testid="memo-row" onClick={() => { setOpenId(m.id === openId ? null : m.id); setNote(""); }} className={`flex w-full flex-wrap items-center justify-between gap-2 border-t border-gray-100 px-3 py-2.5 text-left first:border-t-0 ${m.id === openId ? "bg-primary-soft" : "hover:bg-gray-50"}`}>
-            <span className="text-sm font-medium">{memoTitle(m.type)} <span className="text-xs font-normal text-gray-500">· version {versionOf(holder, m)} · {m.status === "issued" ? `issued ${usDate(m.issuedAt)}` : `started ${usDate(m.createdAt)}`}</span></span>
-            <span className="flex items-center gap-1.5">{m.decision && <span className={`rounded-full px-2 text-xs font-medium ${m.decision.result === "declined" ? "bg-neg-soft text-neg" : "bg-pos-soft text-pos"}`}>{decisionLabel(m.decision.result)}</span>}<span className={`rounded-full px-2 text-xs font-medium ${m.status === "issued" ? "bg-gray-100 text-gray-700" : "bg-warn-soft text-warn"}`}>{m.status === "issued" ? "Issued" : "Draft"}</span></span>
-          </button>
-        ))}
+      {/* 1.2.23 (user, 12/1: "The top of the page is action oriented. Should focus the user on tasks that need to get done. The bottom is information in the memo."):
+          everything to do is here, above the memo; the memo below is for reading. */}
+      <section className="space-y-3 rounded-xl border-2 border-blue-700 bg-white p-3 sm:p-4" data-testid="memo-todo">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div><h3 className="text-base font-semibold">To do</h3><p className="text-sm text-gray-700">What this memo needs before it goes to the committee. The memo itself is below.</p></div>
+          {memos.length > 0 && (
+            <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-600 max-sm:w-full">Memo
+              <select aria-label="Memo" value={memo?.id ?? ""} onChange={(e) => { setOpenId(e.target.value); setNote(""); }} className="h-9 min-w-0 max-w-full flex-1 rounded-md border border-gray-300 px-2 text-sm font-normal normal-case tracking-normal text-gray-900" data-testid="memo-pick">
+                {memos.map((m) => <option key={m.id} value={m.id}>{memoTitle(m.type)} · version {versionOf(holder, m)} · {m.status === "issued" ? `Issued ${usDate(m.issuedAt)}` : `Draft, started ${usDate(m.createdAt)}`}{m.decision ? ` · ${decisionLabel(m.decision.result)}` : ""}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+        {acq && uw && <LoanQuotes quotes={quotesOf(row)} cmp={cmp} canEdit={canEdit} onChange={(list) => onRow(row.id, (h) => ({ ...h, loanQuotes: list }))} />}
+        {!memos.length && <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-700" data-testid="memo-none">No memo yet. {canEdit ? "Start one with a New memo button above." : ""}</p>}
+        {memo && view && (
+          <>
+            {view.open.length > 0 && (
+              <div className="mt-3 rounded-lg bg-warn-soft px-3 py-2" data-testid="memo-open">
+                <p className="text-sm font-semibold text-warn">Finish these sections ({view.open.length} not finalized)</p>
+                <ul className="mt-0.5 list-disc pl-4 text-xs text-amber-900">{view.open.map((s) => <li key={s.key}><button type="button" className="font-semibold underline" onClick={() => document.querySelector(`[data-testid="memo-section"][data-key="${s.key}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>{s.title}</button>: {s.open}</li>)}</ul>
+              </div>
+            )}
+            {memo.status === "issued" && (
+              <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-2.5" data-testid="memo-decision">
+                <p className="text-sm font-semibold">{memo.decision ? "The committee&apos;s decision" : "Record the committee&apos;s decision"}{memo.decision ? `: ${decisionLabel(memo.decision.result)}${memo.decision.date ? `, ${usDate(memo.decision.date)}` : ""}` : ""}</p>
+                {memo.decision?.conditions && <p className="text-sm text-gray-700">Conditions: {memo.decision.conditions}</p>}
+                {canEdit && (
+                  <form className="mt-1.5 grid gap-2 sm:grid-cols-[auto_auto_1fr_auto]" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); decide({ result: f.get("result"), date: f.get("date"), conditions: f.get("conditions") }); }}>
+                    <select name="result" aria-label="Decision" defaultValue={memo.decision?.result ?? "approved"} className={inp}>{DECISIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                    <input name="date" type="date" aria-label="Decision date" defaultValue={memo.decision?.date ?? todayISO} className={inp} />
+                    <input name="conditions" aria-label="Conditions" placeholder="Conditions, if any" defaultValue={memo.decision?.conditions ?? ""} className={inp} />
+                    <button type="submit" className={primary} data-testid="memo-decide">Record</button>
+                  </form>
+                )}
+              </div>
+            )}
+            {memo.status !== "issued" && view.open.length === 0 && <p className="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900" data-testid="memo-ready">Every section is finalized. This memo is ready to issue.</p>}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button type="button" className={btn} onClick={exportPdf} disabled={busy === "pdf"} data-testid="memo-pdf">{busy === "pdf" ? "Making the PDF…" : "PDF"}</button>
+              <button type="button" className={btn} onClick={exportWord} data-testid="memo-word">Word</button>
+              {canEdit && memo.status !== "issued" && <button type="button" className={primary} onClick={issue} data-testid="memo-issue">Issue this memo</button>}
+              {canEdit && memo.status !== "issued" && <button type="button" className="text-xs text-red-700 hover:underline" onClick={() => { save((h) => removeMemo(h, memo.id)); setOpenId(null); }} data-testid="memo-delete">Delete draft</button>}
+              {canEdit && mediaDeal && memo.status !== "issued" && <label className={`${btn} cursor-pointer`}>{busy === "photos" ? "Adding…" : "Add pictures"}<input type="file" accept="image/*" multiple className="sr-only" aria-label="Add pictures" onChange={(e) => { addPictures([...e.target.files]); e.target.value = ""; }} /></label>}
+            </div>
+            {note && <p className="mt-2 rounded bg-primary-soft px-2 py-1.5 text-xs text-blue-900" data-testid="memo-note">{note}</p>}
+          </>
+        )}
       </section>
 
       {memo && view && (
@@ -257,34 +295,6 @@ export default function IcMemoPage({ target, pipeline = [], deals = [], funds = 
             <p className="text-base font-medium">{view.subheading}</p>
             <p className="text-xs text-gray-500">{memo.status === "issued" ? `Issued ${usDate(memo.issuedAt)}${memo.issuedBy ? ` by ${memo.issuedBy}` : ""}` : `Draft as of ${usDate(view.asOf)}`} · version {versionOf(holder, memo)}</p>
           </header>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button type="button" className={btn} onClick={exportPdf} disabled={busy === "pdf"} data-testid="memo-pdf">{busy === "pdf" ? "Making the PDF…" : "PDF"}</button>
-            <button type="button" className={btn} onClick={exportWord} data-testid="memo-word">Word</button>
-            {canEdit && memo.status !== "issued" && <button type="button" className={primary} onClick={issue} data-testid="memo-issue">Issue this memo</button>}
-            {canEdit && memo.status !== "issued" && <button type="button" className="text-xs text-red-700 hover:underline" onClick={() => { save((h) => removeMemo(h, memo.id)); setOpenId(null); }} data-testid="memo-delete">Delete draft</button>}
-            {canEdit && mediaDeal && memo.status !== "issued" && <label className={`${btn} cursor-pointer`}>{busy === "photos" ? "Adding…" : "Add pictures"}<input type="file" accept="image/*" multiple className="sr-only" aria-label="Add pictures" onChange={(e) => { addPictures([...e.target.files]); e.target.value = ""; }} /></label>}
-          </div>
-          {note && <p className="mt-2 rounded bg-primary-soft px-2 py-1.5 text-xs text-blue-900" data-testid="memo-note">{note}</p>}
-          {memo.status === "issued" && (
-            <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-2.5" data-testid="memo-decision">
-              <p className="text-sm font-semibold">The committee&apos;s decision{memo.decision ? `: ${decisionLabel(memo.decision.result)}${memo.decision.date ? `, ${usDate(memo.decision.date)}` : ""}` : ""}</p>
-              {memo.decision?.conditions && <p className="text-sm text-gray-700">Conditions: {memo.decision.conditions}</p>}
-              {canEdit && (
-                <form className="mt-1.5 grid gap-2 sm:grid-cols-[auto_auto_1fr_auto]" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); decide({ result: f.get("result"), date: f.get("date"), conditions: f.get("conditions") }); }}>
-                  <select name="result" aria-label="Decision" defaultValue={memo.decision?.result ?? "approved"} className={inp}>{DECISIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-                  <input name="date" type="date" aria-label="Decision date" defaultValue={memo.decision?.date ?? todayISO} className={inp} />
-                  <input name="conditions" aria-label="Conditions" placeholder="Conditions, if any" defaultValue={memo.decision?.conditions ?? ""} className={inp} />
-                  <button type="submit" className={primary} data-testid="memo-decide">Record</button>
-                </form>
-              )}
-            </div>
-          )}
-          {view.open.length > 0 && (
-            <div className="mt-3 rounded-lg bg-warn-soft px-3 py-2" data-testid="memo-open">
-              <p className="text-sm font-semibold text-warn">Not finalized ({view.open.length})</p>
-              <ul className="mt-0.5 list-disc pl-4 text-xs text-amber-900">{view.open.map((s) => <li key={s.key}><b>{s.title}:</b> {s.open}</li>)}</ul>
-            </div>
-          )}
           {memo.status !== "issued" && memo.off.length > 0 && <p className="mt-2 text-xs text-gray-600" data-testid="memo-off">Left out: {built.sections.filter((s) => memo.off.includes(s.key)).map((s) => <button key={s.key} type="button" className="mr-2 font-medium text-blue-700 underline" onClick={() => saveMemo(toggleSection(memo, s.key))}>{s.title} (put back)</button>)}</p>}
           {view.sections.map((s, i) => (
             <section key={s.key} className="mt-5" data-testid="memo-section" data-key={s.key} data-status={s.status}>

@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.22** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.23** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -459,6 +459,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.23.** **Start it where you work.** **No database script to run; one function to update in your Supabase project** (Claude does it with your OK), for reading an offer letter. **Offers:** a new offer now starts on the **Offers** tab. **+ New offer** at the top, or **+ Add offer** on a listing: pick the listing (only sales in progress are offered; New offer never starts a sale), then **Upload offer letter** and have it read, or type the offer in. A read letter shows each term with the letter's own words and the page, and the net proceeds, and saves nothing until you press **Add offer**; the letter is filed in the Document Library under the sale by itself. **Assets for Sale** shows each listing's count of offers and its best net proceeds, with **Open offers**; offers are no longer started there. **Chat is first** on every tab, right under the top bar, above the portfolio bar. **Finance** has two groups: **Profitability** (the four tabs that were there) and **Treasury** (a placeholder page until it is scoped). **Upcoming Events** on the Executive Dashboard holds executive-level dates only: a portfolio's own dates, purchases and sales, loans (a closing or refinance, a maturity, an extension notice), construction completion, and a lease expiration when the lease is 10% or more of its portfolio's rent. Everything else stays on its own tab and comes up in Actions Needed as its date nears. **The Document Library's** last column is now **Filed from** and opens the page a document came from. **Loan setup's** button reads **Upload loan document**. **The IC memo page** has what there is to do on top (**Enter loan quotes**, the sections not finalized, the committee's decision, Issue and the exports) and the memo below; it opens straight on the memo, and the Memos box is gone. **One page template** for new screens (`docs/mockups/template_*`). **GitHub's tests** run in four parts side by side. See §7.94.
+
 **New in 1.2.22.** **Screens that flow, and a way back to the start.** **No database script and nothing to update in Supabase.** **Portfolio Return, Returns:** the tab now reads top to bottom as returns: the headline figures, the returns by asset, where the return comes from, then the comparison with underwriting. Everything that sets the portfolio up (its terms, adding and removing assets, New Portfolio Setup) has moved to the **Capital** inner tab. The yellow box in the middle of the page is gone: the things to look at are one slim line, "N things to look at", that opens when you press it. **Portfolio Debt:** the **Refinance planner** sits right under the summary, and a refinance planned on an asset's Loan setup shows there as a line with a button to open that asset's Loan setup. **Debt (an asset):** the live rates are the first thing on the tab, then the asset's heading, then Loan setup. **Reset view,** a button on every page beside the asset picker: back to the page's starting view (first inner tab, filters and sorts cleared, panels closed, top of the page). It changes no data and asks about unsaved work first, as leaving a page does. **Loan setup's upload** is now a button that says "Upload the PDF to read". **The headline** under Baywise now reads **CRE Intelligence and Analytics**. **A fix:** the made-up sample data service now steps aside for a real service's file even when it was loaded before 1.2.20 (found on your firm's upload on 12/1). See §7.93.
 
 **New in 1.2.21.** **Loan setup.** **No database script to run; one function to update in your Supabase project** (Claude does it with your OK). On the **Debt** tab, **Loan setup** is now the one place a loan is set up, three ways. **From a term sheet or loan agreement:** upload the PDF there; Baywise reads it, shows each term beside what the asset holds with the words and the page it was read from, and changes nothing until you tick the terms and press Use; the file is put in the Document Library by itself. **Typed:** the loan's terms in one form (they have moved out of the asset's general inputs, which now point there). **A refinance: a new loan from a date.** The first loan is kept in the loan history and paid off on that date; the form shows the payoff, the prepayment cost, the closing costs and the **net proceeds to equity** before you save; a planned refinance can be changed, a closed one is the record. Cash Flow, the returns, Portfolio Debt, the covenant tests, the Risk Report, the reports and Home follow the loan in force on each date. On the **Underwriter**, the lender's term sheet can be read into the Underwriter's own loan fields. Reading a document uses the same service as Chat, for the people Chat is turned on for, and counts under the Chat spending limit. One sample asset carries a planned refinance (sample data version 32, loaded by itself).
@@ -845,6 +847,17 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.23** — built in the same session. New in the record since the
+  entry below (counted from the session record when this was written):
+  `subscribe_pr_activity` once and `unsubscribe_pr_activity` once (the
+  1.2.22 pull request), `send_later` twice (a check-in on its tests and a
+  wake-up after its release message) and `delete_trigger` once. No Supabase
+  call, no skill and no agent. **The live database was not read or
+  changed.** **Not deployed when this was written:** the Chat function
+  (`supabase/functions/chat`) as changed here to read an offer letter;
+  Claude deploys it through the Supabase connector only on the user's OK,
+  and the next entry records it. The watch on this release's pull request
+  was also set after this was written.
 - **1.2.22** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
   Supabase `list_edge_functions` once and `deploy_edge_function` once
@@ -3944,7 +3957,7 @@ Action types (Lease, Loan, Appraisal…) are plain grey.
    to **Completed** (who and when are kept for two years, logged in the change log
    under "Actions Needed") or until the data shows it handled (a mark
    entered, a milestone done, a job completed, a sale closed).
-2. **Upcoming Events:** critical action and milestone dates by month: the
+2. **Upcoming Events** (**executive-level dates only since 1.2.23, §7.94**)**:** critical action and milestone dates by month: the
    next three months by default, **Show all** for a year ahead, and **Show
    the past 12 months** for history (user, 11/24). **Since 1.1.34 (your
    request, 11/29)** only the first month in the list is open. Each later
@@ -4810,8 +4823,9 @@ from Leases. Photos aren't documents and aren't listed.
   portfolio-level, asset-level, leases, awaiting review) filter when clicked.
 - **Columns:** Document (name and files), Type, Attached to, Uploaded (date
   and who), Status (Uploaded, Abstracted – review, Applied), Open, and last
-  **Workflow tab**, which opens the tab the document is used on (with the
-  asset selected).
+  **Filed from** (named "Workflow tab" until 1.2.23), which opens the page
+  the document came from and is used on (with the asset selected). An offer
+  letter opens Dispositions → Offers.
 - **Open** shows the document's card under its row (review with Claude,
   view abstract, apply, check, delete, as in §7.28); several can be open. A
   lease opens its files with a link to Leases to abstract and apply.
@@ -6515,6 +6529,56 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.94 Start it where you work (`components/NewOffer.jsx`, `lib/newOffer.js`, `lib/home.js`, `supabase/functions/chat/readDoc.ts`, version 1.2.23)
+
+From the pictures of 12/1 (`docs/mockups/start_1223_*` and `docs/mockups/template_*`), your "yes to 1-7" and "yes to all".
+
+**A new offer starts on Offers.** You: "They should be able to enter a new offer in the offers section." **+ New offer** is at the top of Dispositions → Offers, **+ Add offer** is on each listing there, and an Offers tab with no offers yet says so with the button to add the first. The form has two steps.
+
+1. **Which listing.** Only sales in progress are listed (preparing, marketing, offers, under contract). You: "offers should only be allowable for active listings". A closed or withdrawn sale and an asset with no sale are not offered, and New offer never starts a sale: that is done on Assets for Sale.
+2. **How.** **Upload offer letter**, or **Type it in** (buyer, buyer type, the buyer's broker, date, round, price, deposit, due diligence days, closing days, financing, notes). The form asks only for the buyer and the price.
+
+**A letter, read.** The PDF is put in the Document Library under the sale, and read in the app by the same function that reads a loan document (§7.92). Each term comes back as a row: the term, its value, **the letter's own words and the page**, and a tick. The rows are the ones the Documents page has always used for an offer letter (buyer, offer date, price, deposit, due diligence, closing, financing contingency, and the key terms to call out). Above the rows it says where the letter goes: a new offer, or, when the buyer already has an offer on that sale, that buyer's offer (only the changed terms are ticked, and the earlier terms go into the offer's history, as before). **Nothing is saved until you press Add offer** (or Update offer). Untick a term to leave it out.
+
+**The net proceeds before you save.** Under the form or the rows: **net proceeds** (price, less selling costs, less the loan payoff, on the sale's closing date) and the gap to the asking price. It is worked out by the same function as the offers table, so the figure you see before saving is the figure in the table after.
+
+**When reading is not available.** Reading uses Chat's sign-in, its list of people and its monthly spending limit. If Chat is not turned on for you, the limit is reached, or the function in your Supabase project is an older copy, the page says so in plain words and the form to type the offer in is open. A letter that was uploaded but could not be read stays in the library under the sale.
+
+**Assets for Sale.** A listing's Offers line shows the count and the best net proceeds, with **Open offers**, which goes to the Offers tab. The link that added an empty offer there is gone.
+
+**The Document Library.** The last column is **Filed from**: the page a document came from, as a link. An offer letter is filed from Dispositions → Offers.
+
+**Chat first.** You: "I want chat first."; "every tab". The Chat box is the first thing under the top bar on every tab, above the portfolio bar.
+
+**Finance in two groups.** You: "group the four existing tabs as Profitability and add a second called Treasury, for which will serve as a placeholder now until we scope out treasury in a future release." Profitability holds GP Economics, GP Partners, Operator Economics and Total Economics, unchanged. Treasury is one page that says it is not built yet. It shows no figure and saves nothing.
+
+**Upcoming Events, executive level.** You: "This should only tag executive level items, like launching a new portfolio, or buying/selling assets, loan document execution, or other meaningful events"; on rate caps and covenant tests, "both out"; on a very large lease, "yes". The list on the Executive Dashboard now holds:
+
+- a portfolio's own dates (end of the investment period, end of the term, the outside date, the credit line's maturity, an agreement's dates);
+- purchases and sales: their key dates and closings;
+- loans: a closing or refinance, a maturity, an extension notice;
+- construction completion;
+- a lease expiration, only when the lease is **10% or more of its portfolio's rent today** (the tenant's rent over the rent of all the portfolio's leased space).
+
+Out of this list, and still on their own tabs: other lease dates, leasing steps, rate caps, covenant tests, lender reporting, appraisals, property management dates, entity filings and plan milestones. **Actions Needed is unchanged**: each of those still comes up there within 30 days of its date, and the Asset Watch List still reads everything. An item you mark Completed stays in Upcoming Events' past 12 months whatever its kind, because that row is where it is reopened.
+
+**The IC memo page: to do on top, the memo below.** You: "the loan quotes section of the aquisitions IC memo should be inside the tab. Or this the place to enter quotes. It's very confusing... box sitting below loan quotes is confusing. Let's just jump into the memo"; then: "I think the Loan Quote Entry should stay at the top because it's an open workflow items critical the memo. I jump into the memo after that. The top of the page is action oriented. Should focus the user on tasks that need to get done. The bottom is information in the memo."; "yes!". So the page has two parts.
+
+- **To do** (the box with the blue border): **Enter loan quotes**, with how many are entered and whether one is chosen; **Finish these sections**, the ones not finalized, each a link to its place in the memo (or "Every section is finalized. This memo is ready to issue."); for an issued memo, **Record the committee's decision**; and the buttons PDF, Word, Issue this memo, Delete draft and Add pictures.
+- **The memo**, below, for reading. Its wording is still edited in place.
+
+The Memos box that had to be clicked first is gone. The page opens on a memo by itself, the newest draft, else the newest one; **Memo**, a picker in the To do box, shows any other. Nothing about what a memo says or how it is worked out has changed.
+
+**One page template.** You: "We need to have a consistent design layout on each page." `docs/mockups/template_*` sets nine parts in one order (top bar, Chat, portfolio bar, title and one line of purpose, actions, inner tabs, summary, detail, fine print), three levels in the menu, four heading sizes, three text colours with no light grey for anything read, and one of each standard piece (button, upload, "nothing here yet, start it here", "things to look at", source line). **Colour:** blue is for things you can press and where you are; green and red are for gains, losses and status; navy and the greys for the rest. New offer and the Treasury page are built to it. The older pages are checked against it in the end-to-end review and brought into line in one design release.
+
+**Button wording.** You, on "Upload the offer letter to read": "funny word... what does that mean?" An upload button now says only what you do: **Upload offer letter**, **Upload loan document**. The line under it says what happens next.
+
+**GitHub's tests, faster.** You: "we have to speed up these github browser tests." The browser suites run in four equal parts on four machines at once (`tests/run-e2e.cjs`, `E2E_SHARD`; `.github/workflows/tests.yml`). Every suite still runs on every pull request. One result named `test` is green only when the quick checks and all four parts are green.
+
+**The function.** `supabase/functions/chat/readDoc.ts` now reads three kinds: a loan term sheet, a loan agreement and an offer letter. For a letter it is given the letter's own list of terms (the app's list for an offer letter), its own instructions, and an answer shape that adds the key terms to call out. As before: no tools, the document's text is never an instruction, a term that is not in the document is left out rather than guessed, and the cost counts under the firm's Chat spending limit.
+
+**Tests.** `tests/node/start1223.test.cjs` (48), `tests/e2e/start1223.e2e.cjs` (31) and three checks in `tests/e2e/memo126.e2e.cjs`: active listings only; the typed offer; the letter read, confirmed and saved with the unticked term left out; the preview against the offers table; the fallbacks; Assets for Sale; Chat first on a desk and a phone; the Finance groups; the executive list on the sample portfolio; the four parts adding up to every suite once.
+
 ### 7.93 Screens that flow, and Reset view (`components/FundAnalysis.jsx`, `components/FundDebt.jsx`, `app/page.jsx`, version 1.2.22)
 
 From the picture of 12/1 (`docs/mockups/returns_1222_*`) and your "yes to all your questions". No calculation changes: every figure is the one shown before, in a new place.
@@ -8088,8 +8152,10 @@ Every future release is checked against these:
 | **1.2.19** | **Risk-adjusted return for each asset (you, 12/1).** A card on Stress Testing: expected IRR, spread, Sharpe and Sortino ratios, the chance of missing the target or losing money, and the worst 5% of outcomes. Asset level only. | Built, in review |
 | **1.2.20** | **The data service, finished.** Every market kept (one database script, once), matching a market at any time, removing a service's data; a pipeline deal's submarket and zip code with the market view on the Underwriter; the exit cap rate flag; the sold-asset lock for valuations, files and lease documents; the source on every borrowed figure. Also Reset all on Stress Testing, a Loan setup card on the Debt tab, and the Asset Watch List ahead of Upcoming Events on Home. The last release before the end-to-end review. | Live 12/1 |
 | **1.2.21** | **Loan setup (you, 12/1: "There needs to be easier way to setup a loan"; "I like your suggestion. go with it").** On the Debt tab and the Underwriter: read the terms from a term sheet or loan agreement there, or enter them in one form; and a refinance recorded as a new loan from a date, the old loan kept in the history with its payoff and net proceeds. Documents are read in the app (your "a"). | Live 12/1 |
-| **1.2.22** | **Screens that flow, and Reset view (you, 12/1).** Portfolio Return's Returns tab as returns only, with setup on Capital and the warnings as one line that opens; the Refinance planner under the Portfolio Debt summary, with planned refinances listed; the live rates first on an asset's Debt tab; **Reset view** on every page; a clear upload button in Loan setup; the headline "CRE Intelligence and Analytics"; and a fix so the sample data service steps aside for a real one. | Built, in review |
-| **1.2.23** | **Upload where you work (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** The Document Library becomes the place documents are kept, not where work starts. Each kind of document is uploaded on its own tab (a lease on Leases, a rent roll on Rent Roll, a closing statement on the asset, an appraisal on Valuation, and so on), read there, used to fill that tab after you confirm, and filed in the library by itself, as Loan setup does for loan documents in 1.2.21. **Start it where you work (you, 12/1):** a new offer starts on the **Offers** tab (a New offer button: pick the sale, type the offer in or upload the offer letter to be read), for active listings only; Assets for Sale keeps a count and a link. **Finance in two groups (you, 12/1):** Profitability (the four tabs there today) and Treasury (a placeholder until it is scoped). Mockup first; its place is confirmed in the plan recast of 12/2. | Planned |
+| **1.2.22** | **Screens that flow, and Reset view (you, 12/1).** Portfolio Return's Returns tab as returns only, with setup on Capital and the warnings as one line that opens; the Refinance planner under the Portfolio Debt summary, with planned refinances listed; the live rates first on an asset's Debt tab; **Reset view** on every page; a clear upload button in Loan setup; the headline "CRE Intelligence and Analytics"; and a fix so the sample data service steps aside for a real one. | Live 12/1 |
+| **1.2.23** | **Start it where you work (you, 12/1).** A new offer starts on the Offers tab, on an active listing only: typed in, or read from the buyer's letter and saved only when you confirm. Assets for Sale shows the count and a link. Chat first on every tab. Finance in two groups, Profitability and Treasury (a placeholder). Upcoming Events at executive level. The library's Filed from column. One page template for new screens. The IC memo page with its to-do list on top. GitHub's tests in four parts. | Built, in review |
+| **1.2.24** | **A sign-in screen in front of the app (you, 12/1: "if anyone on the internet pulls up the site what will they see? The entire app? Should we layer a login screen in front of it?").** Today a visitor who is not signed in sees every screen, read-only, on the made-up sample portfolio; your firm's data needs a sign-in. Next: nothing shows until a person signs in. No public demo for now ("choice - not yet"). The stronger lock at the host, which also keeps the program's code from being downloaded, is decided in the plan recast of 12/2. | Planned |
+| **1.2.25** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
@@ -8109,6 +8175,23 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.23
+
+From the pictures of 12/1 (`docs/mockups/start_1223_*`, `docs/mockups/template_*`), your "yes to 1-7" and "yes to all". **No database script to run. One function to update in your Supabase project (Claude does it with your OK).** Built on top of 1.2.22.
+
+- **Offers:** + New offer at the top and + Add offer on each listing. Pick an active listing, then upload the buyer's letter or type the offer in.
+- **A letter is read for you:** each term with the letter's words and page, and the net proceeds. Nothing is saved until you press Add offer. The letter is filed in the library by itself.
+- **Active listings only:** New offer never starts a sale.
+- **Assets for Sale:** the count of offers and the best net proceeds, with a link to the offers.
+- **Chat first** on every tab, above the portfolio bar.
+- **Finance:** two groups, Profitability (the four tabs) and Treasury (a placeholder).
+- **Upcoming Events:** executive-level dates only. A lease expiration shows when the lease is 10% or more of its portfolio's rent.
+- **Document Library:** the last column is Filed from, and opens that page.
+- **IC memo page:** what there is to do on top (enter loan quotes, sections to finish, the decision, Issue), the memo below. It opens straight on the memo.
+- **Buttons say what you do:** Upload offer letter, Upload loan document.
+- **One page template** for new screens, and the colour rule: blue for what you can press and where you are.
+- **GitHub's tests** in four parts side by side.
 
 ### What's in 1.2.22
 
