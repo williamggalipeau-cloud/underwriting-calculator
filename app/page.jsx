@@ -31,6 +31,7 @@ import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { SAMPLE_SERVICE_FILE, keepSampleServiceWhole, withSampleService } from "@/lib/sampleDataService";
 import LogoMark from "@/components/LogoMark";
 import UnderwriterMarket from "@/components/UnderwriterMarket";
+import LoanSetup from "@/components/LoanSetup";
 import { serviceRentLineFor } from "@/components/ServiceComps";
 import { TAGLINE } from "@/lib/logo";
 import { addSampleCredit, mergeCreditUpdate } from "@/lib/sampleCredit";
@@ -2860,6 +2861,16 @@ export default function Home() {
               );
             })()}
             {activeTab === "cashflow" && <CashFlowAnalysis inputs={inputs} results={results} />}
+            {/* 1.2.20 (user, 12/1): where a loan is set up, at the top of the Debt tab. */}
+            {activeTab === "debt" && (
+              <LoanSetup
+                inputs={inputs}
+                debt={debt}
+                canEdit={!lockedHere}
+                onEnterTerms={() => { setPanelOpen(true); setTimeout(() => document.getElementById("loan-inputs")?.scrollIntoView({ block: "start" }), 250); }}
+                onOpenDocuments={() => setActiveTab("documents")}
+              />
+            )}
             {activeTab === "debt" && liveRatesPanel}
             {activeTab === "debt" && (
               <DebtSizingPanel
