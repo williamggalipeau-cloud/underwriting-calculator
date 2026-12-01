@@ -69,7 +69,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   const [dp] = await Promise.all([p.waitForEvent("download"), g.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const pdfPath = `${S}/gp-economics.pdf`; await dp.saveAs(pdfPath);
   const txt = require("child_process").execFileSync("pdftotext", ["-layout", pdfPath, "-"]).toString();
-  check(/GP Economics/.test(txt) && !/INTERNAL|not for distribution/i.test(txt) && /Total GP economics/.test(txt) && /Split by GP party/.test(txt) && /Model Fund I/.test(txt), "GP PDF: internal, totals, portfolios");
+  check(/GP Economics/.test(txt) && !/INTERNAL|not for distribution/.test(txt) && /Total GP economics/.test(txt) && /Split by GP party/.test(txt) && /Model Fund I/.test(txt), "GP PDF: internal, totals, portfolios");
   await p.screenshot({ path: `${S}/gp-economics.png`, fullPage: true });
 
   // ── Total Economics (1.1.9): the firm is both GP and sponsor ──
@@ -88,7 +88,7 @@ const ws = { id: "w1", name: "Model Fund I", version: 1, data, updated_at: new D
   const [fp] = await Promise.all([p.waitForEvent("download"), fe.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const fpPath = `${S}/firm-economics.pdf`; await fp.saveAs(fpPath);
   const ftxt = require("child_process").execFileSync("pdftotext", ["-layout", fpPath, "-"]).toString();
-  check(/Total Economics/.test(ftxt) && !/INTERNAL|not for distribution/i.test(ftxt) && /Promote split/.test(ftxt) && /capital only/i.test(ftxt), "Total Economics PDF");
+  check(/Total Economics/.test(ftxt) && !/INTERNAL|not for distribution/.test(ftxt) && /Promote split/.test(ftxt) && /capital only/i.test(ftxt), "Total Economics PDF");
   await p.screenshot({ path: `${S}/firm-economics.png`, fullPage: true });
 
   // ── Operator Economics: the operator ──

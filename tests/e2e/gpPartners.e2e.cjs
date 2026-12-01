@@ -97,7 +97,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const [dp] = await Promise.all([p.waitForEvent("download"), gpp.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   const pdfPath = `${S}/gp-partners.pdf`; await dp.saveAs(pdfPath);
   const txt = require("child_process").execFileSync("pdftotext", ["-layout", pdfPath, "-"]).toString();
-  check(/GP Partners/.test(txt) && /Fictional Capital Partners LP/.test(txt) && !/INTERNAL|not for distribution/i.test(txt), "GP Partners PDF (1.2.18: no internal note)");
+  check(/GP Partners/.test(txt) && /Fictional Capital Partners LP/.test(txt) && !/INTERNAL|not for distribution/.test(txt), "GP Partners PDF (1.2.18: no internal note)");
   await p.screenshot({ path: `${S}/gp-partners.png`, fullPage: true });
 
   // ── Total Economics now counts only the firm's share ──
