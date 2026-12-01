@@ -843,8 +843,11 @@ skill, agent or connector beyond the two Supabase tools noted above).
   entry below: `unsubscribe_pr_activity` twice (after the merges of
   1.2.16 and 1.2.17), `send_later` twice (a wake-up after each of those
   two release messages) and `subscribe_pr_activity` for this release's
-  pull request. No other connector, no skill and no agent. The live
-  database was not read or changed.
+  pull request, and Supabase `execute_sql` once: a read of the sample
+  data version and whether a data service is held, before the Green
+  Street upload the user asked for (it showed version 28, so nothing was
+  written: the made-up sample service has to load first). No skill and no
+  agent. The live database was read once and not changed.
 - **1.2.18** — built in the same session. New in the record since the
   entry below: `subscribe_pr_activity` for the pull requests of 1.2.17
   and of this release, `unsubscribe_pr_activity` twice (after the merges
