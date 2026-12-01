@@ -61,6 +61,8 @@ const CSV = [
   check(tabs.indexOf("Tenant Credit") === tabs.indexOf("Leases") + 1 && tabs.indexOf("Active Leasing") === tabs.indexOf("Leases") + 2, "Leases, then Tenant Credit (1.1.8), then Active Leasing");
   await FX.openTab(p, "Active Leasing");
   await p.waitForTimeout(800);
+  await p.getByTestId("leasing-scope-asset").click(); // 1.2.7: the tab opens on All; this asset's own view has Add prospect
+  await p.waitForTimeout(300);
   const lp = p.getByTestId("leasing-pipeline");
 
   // ── A prospect for the vacant unit ──

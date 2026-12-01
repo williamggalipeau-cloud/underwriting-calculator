@@ -100,7 +100,7 @@ check(read("components/Pipeline.jsx").includes("PURCHASE_DATE_FIELDS") && /estop
 
 // ── The menu ──
 const acq = TAB_GROUPS.find((g) => g.label === "Acquisitions").tabs.map((t) => t.label);
-check(acq[0] === "Pipeline" && acq.at(-1) === "Closing Calendar" && TABS.length === 42, "Closing Calendar is the last tab of Acquisitions (1.2.5; it was right after Pipeline) (42 tabs)");
+check(acq[0] === "Pipeline" && acq.at(-1) === "Closing Calendar" && TABS.length === 44, "Closing Calendar is the last tab of Acquisitions (1.2.5; it was right after Pipeline) (42 tabs)");
 // 1.2.6 (user, 11/30): "yes, show in both places": the same calendar is also the last tab of Dispositions.
 const disp = TAB_GROUPS.find((g) => g.label === "Dispositions").tabs;
 check(disp.at(-1).label === "Closing Calendar" && disp.at(-1).id === "dispcalendar" && TABS.filter((t) => t.label === "Closing Calendar").length === 2, "Closing Calendar is also the last tab of Dispositions (1.2.6)");

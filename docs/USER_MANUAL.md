@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.6** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.7** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -385,11 +385,11 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 | Area | Tabs (left to right) |
 |---|---|
-| **Acquisitions** | Pipeline · Closing Calendar (1.2.2; §7.71) · Underwriter · Portfolio Impact · Comps · Market Data (moved here in 1.2.0; the Research area is gone) · Acquisition Documents |
+| **Acquisitions** | Pipeline · Underwriter · Portfolio Impact · Comps · Market Data (moved here in 1.2.0; the Research area is gone) · IC Memos (1.2.7; §7.80) · Acquisition Documents · Closing Calendar (1.2.2, last since 1.2.5; §7.71) |
 | **Asset Management** | *Overview:* Asset Summary · Asset Business Plan. *Leasing:* Rent Roll · Leases · Tenant Credit · Active Leasing. *Financials:* Valuation · Debt · Cash Flow · Asset Return · Return Sensitivity |
 | **Property Management** | Rent Delinquency · Property Taxes · Insurance · Property Condition · Service Contracts |
 | **Portfolio Management** | Portfolio Summary (with Plan vs. actual) · Portfolio Return · Portfolio Debt · Distribution Analysis · Stress Testing · Benchmarking |
-| **Dispositions** | Disposition Candidates (1.1.5) · Sell/Hold Analysis · Assets for Sale · Offers · Track Record · Disposition Documents |
+| **Dispositions** | Disposition Candidates (1.1.5) · Sell/Hold Analysis · Assets for Sale · Offers · Track Record · IC Memos (1.2.7; §7.80) · Disposition Documents · Closing Calendar (the same calendar, 1.2.6; §7.71) |
 | **Finance** | GP Economics · GP Partners (1.1.10; §7.64) · Operator Economics (11/24; §7.55; named Sponsor Economics until 1.2.2) · Total Economics (1.1.9; §7.63; named Firm Economics until 1.2.2). This order since 1.2.2. |
 | **Library** | Documents · Reports |
 
@@ -408,6 +408,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.4.** The Underwriter's **Detailed** mode has three more sub-tabs. **Capital**: the capital projects, each with its year, its budget and whether the loan or equity pays for it, and a capital reserve per square foot. **Debt**: a floating or a fixed rate, years of interest-only before the amortization, an origination fee, and the loan sized to the smallest of three tests (loan to value, a minimum debt service coverage, a minimum debt yield), with the test that sets the loan marked. **Exit**: the hold, the exit cap rate applied to the NOI of the year after the sale (or the final year, your choice), the sale price, and two break-evens (the occupancy that covers expenses and debt service, and the exit cap at which the IRR is your target). Under the card, in both Quick and Detailed, the grid of NOI growth against exit cap is replaced by **Returns by exit cap rate**: one row for each cap rate from 4.0% to 7.0% in steps of 0.5, with the deal's own exit cap highlighted as the **Base case**. When a detailed deal closes, its rent roll becomes the asset's **Rent Roll**. **Setup** is now a page of its own with three sections, the last (**Firm data and people**) for administrators only; the **⋯** button is gone; **Sign out** is beside the saved time; and the "owner" role reads **Administrator**. §7.72 (part 2) and §7.73.
 
 **New in 1.2.5.** **Loans.** The **Debt** tab has a new section, **Recourse and guarantees**: whether the loan is non-recourse (with the standard bad boy carve-outs), partial recourse (a percent of the loan or a dollar amount) or full recourse; who gives the bad boy guarantee (the GP entity, the GP Principal, or both, each by name); the completion, payment / carry and environmental guarantees; the guarantor's minimum net worth and liquidity; and the other loans of the portfolio it is crossed with. Claude reads each from the term sheet or loan agreement and shows the document's own words; with no document you type them, and each line says **From the loan agreement** or **Entered by hand**. **Portfolio Debt** has a card with every loan's recourse, the tightest covenant the guarantor must meet, and the crossed loans; a sale of an asset whose loan is crossed is flagged; the internal risk report has two new lines. **Closing Calendar** is now the last tab of Acquisitions, has **Add event** (an event must belong to a purchase or a sale), and a **Done** tick on each date: a date that has passed is past due only while it is still open, on the calendar and on Home alike. §7.74 and §7.71.
+
+**New in 1.2.7.** **A sold asset is locked.** From the day its sale closes, a sold asset can be read on every screen, report and export, and cannot be changed. A bar on each of its tabs says so, with the sale date, the buyer and the price. An administrator can **Unlock** it for 24 hours for a correction, with a reason that is kept; it locks again by itself, or sooner with **Lock now**. A partial sale locks only the units sold. In the asset list, sold assets are last, under **Sold**, with a lock. One database script holds the same rule in the database (`supabase/release_1_2_7.sql`, §12.2). **Active Leasing opens on every unit able to lease now**, across the portfolios, longest vacant first, and the asset list has an **All** choice. **IC memos have their own tab in Acquisitions and in Dispositions** (**IC Memos**, just before each area's documents tab), and are also listed in the Document Library, Acquisition Documents and Disposition Documents. See §7.78 to §7.80. The chat box at the top of every screen now reads **"What can I help you with today?"** (Chat itself is still to come, in 1.2.9).
 
 **New in 1.2.6.** **IC memos, made by the app.** On a Pipeline deal, **IC memo** opens the deal's memo page; on an asset for sale, **IC memo** on the sale does the same. There are four memos, each with its name as the heading at the top: **Preliminary Acquisition IC Memo**, **Final Acquisition IC Memo**, **Preliminary Disposition IC Memo** and **Final Disposition IC Memo**. A Preliminary and a Final have the same sections; any section that is **not finalized** is listed in a box at the top and marked on its own heading, with the reason. Every figure is the app's own (the Underwriter, the Pipeline deal, the Offers tab); the app writes the draft sentences and you edit them. **Loan quotes** for a purchase are kept on the same page: the Preliminary Acquisition memo runs each through the Underwriter and suggests which to pursue. A memo downloads as a **PDF** and an editable **Word** file; **Issue** freezes it, and the committee's decision is recorded on it. **Key terms to call out** of each offer letter show on the Offers tab and in the sale memo. **Closing Calendar** is now a tab of Dispositions as well as Acquisitions. **How this works** is on nine more tabs. See §7.75 to §7.77.
 
@@ -700,6 +702,14 @@ session record on 11/27.
   request was opened and its test runs read with the `gh` command line, a
   built-in tool. The live database was not read or changed, and the release
   has no database script.
+- **1.2.7** — no agent, skill or new connector. The session record shows
+  one connector call, a cloud-session tool already in the table:
+  `subscribe_pr_activity` (watching this release's pull request). The pull
+  request was opened with the `gh` command line, a built-in tool. The live
+  database was not read or changed. The release has one database script,
+  `supabase/release_1_2_7.sql`, for you to run; Claude tried it on a throwaway
+  Postgres on its own machine, with the earlier scripts, not on the firm's
+  database.
 - **1.2.6** — no agent, skill or new connector. The session record shows
   two connector calls, both cloud-session tools already in the table:
   `subscribe_pr_activity` (watching this release's pull request) and
@@ -839,6 +849,9 @@ underwriting-calculator/
 │   ├── LoanRecourse.jsx      Debt tab: Recourse and guarantees, from the loan document or by hand (1.2.5)
 │   ├── IcMemoPage.jsx        IC memos of a purchase or a sale; the loan quotes of a purchase (1.2.6)
 │   ├── HowThisWorks.jsx      The "How this works" link of a tab (1.2.6)
+│   ├── SoldLockBar.jsx       The bar on a sold asset: locked, unlock, lock history (1.2.7)
+│   ├── MemoFiles.jsx         IC memos listed with the documents (1.2.7)
+│   ├── IcMemosTab.jsx        The IC Memos tab of Acquisitions and of Dispositions (1.2.7)
 │   ├── UnderwriterDetail.jsx Underwriter: Quick | Detailed, and Detailed's sub-tabs (five in 1.2.3; Capital, Debt and Exit in 1.2.4)
 │   ├── SetupPage.jsx         Setup as its own page: assets and portfolios, uploads and records, firm data and people (administrators) (1.2.4)
 │   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
@@ -1008,6 +1021,9 @@ underwriting-calculator/
 │   ├── icMemoDocx.js         An IC memo as an editable Word file (1.2.6)
 │   ├── sampleMemos.js        Sample loan quotes, draft memos, SIC codes and offer key terms (1.2.6)
 │   ├── howItWorks.js         The "How this works" notes of nine tabs (1.2.6)
+│   ├── soldLock.js           A sold asset's lock: when it applies, unlocking, the history, the guard (1.2.7)
+│   ├── sampleSoldLock.js     The sold sample asset's lock history (1.2.7)
+│   ├── icMemoFiles.js        The IC memos as a list for the document screens (1.2.7)
 │   ├── sampleLoans.js        Sample recourse terms for the sample loans with no loan agreement (1.2.5)
 │   ├── roles.js              The on-screen names of the roles (owner reads Administrator) (1.2.4)
 │   ├── closingCalendar.js    The closing calendar: milestones of a purchase and a sale, deals in process, month grid (1.2.2)
@@ -1111,7 +1127,8 @@ underwriting-calculator/
 │   ├── release_1_1_15.sql    1.1.15: every member reads documents; a save can't replace a new record
 │   ├── release_1_1_31.sql    1.1.31: confirmed-email invites; a firm can't be deleted; old save refused
 │   ├── model_fund_capital_activity.sql  One-off (11/29): clears hand-typed capital activity on Model Fund I
-│   └── release_1_1_34.sql    1.1.34: the database's own change-log line per save; a changed credit row re-checked
+│   ├── release_1_1_34.sql    1.1.34: the database's own change-log line per save; a changed credit row re-checked
+│   └── release_1_2_7.sql     1.2.7: a sold asset is locked in the database too
 ├── scripts/                  Generators for the fictional sample material (run by hand; not part of the site); `copy-manual.cjs` copies this manual into the site before each build (1.2.0)
 │   ├── sample-deal-docs/     export_fund.cjs (Model Fund I as the app builds it → fund.json), deal_docs.py,
 │   │                         disposition_docs.py, more_docs.cjs, asset_facts.cjs, pm_docs.cjs, research_docs.cjs,
@@ -5697,6 +5714,71 @@ You asked on 11/30: "Can we display any key terms in the offer letter that shoul
 
 **Checked in** `tests/node/release126.test.cjs` (each letter states its terms in its own words; the sample offer holds exactly those; the extension deposit is half the offer's deposit; reading a letter offers the row and applying it stores the list; the sale memo lists them) and `tests/e2e/sampleSync.e2e.cjs` (saved on each sample offer).
 
+### 7.78 A sold asset is locked (`lib/soldLock.js`, `components/SoldLockBar.jsx`, `supabase/release_1_2_7.sql`, version 1.2.7)
+
+From the mockup of 12/1 (`docs/mockups/v127_*`, pictures C and D) and your answer that day: "yes to all your questions."
+
+**When the lock starts.** By itself, on the closing date, when the sale is closed (Dispositions → Assets for Sale → **Record closing**, or a closing statement applied from Documents). Nothing has to be switched on.
+
+**What you see.** On every tab of a sold asset, under the asset list, a bar: **🔒 Sold 10/15/2026 · locked**, then who it was sold to and for how much (the buyer of the chosen offer and the closing price), and "This asset is kept as it was at closing and cannot be changed. Every screen, report and export still works."
+
+**What still works.** Reading every tab; every report, PDF and Excel; the asset's documents; its realized results; its place in the portfolio's history and returns.
+
+**What is switched off.** Any change to the asset's own record: its inputs, rent roll, leases, prospects, business plan, sales and their memos; applying a document to it; deleting it. If you try, nothing changes and the bar says **"Nothing was changed: this asset is locked."**
+
+**Unlocking, for a correction after closing.**
+- **Administrators only** (the "owner" role). Anyone else sees "Only an administrator can unlock it for a correction."
+- **Unlock** asks for a reason; the button stays grey until one is typed. Then **Unlock for 24 hours**.
+- While it is open the bar is blue: **🔓 Unlocked until** the date and time. Corrections save as usual.
+- It **locks again by itself** when the 24 hours are up, or sooner with **Lock now**.
+- **Lock history** on the bar lists: Locked at closing (the closing date); each Unlocked (when, who, the reason); each Locked again (or "Locked again by itself").
+- Each unlock and lock is also a line in the Change Log.
+
+**A partial sale** (some units sold, the rest kept). Only the units sold are locked, with the closed sale's own record. The rest of the asset stays open, and a new sale of the rest can be started. The bar reads "2 units sold · locked".
+
+**In the asset list.** Assets you hold come first, by portfolio. Sold assets are last, under **Sold**, each with 🔒 and its portfolio.
+
+**How it is enforced.**
+- **In the app:** every change a person makes to the assets passes one function, `guardDeals`. It compares the list before and after and puts back whatever a lock covers. The only change a locked asset accepts is the lock record itself (unlocking). The app's own sample load is outside it, so a release can refresh the sample assets.
+- **In the database:** `supabase/release_1_2_7.sql` (script 16 in §12.2), for you to run once. For an asset whose whole sale has closed and that is not unlocked, the database keeps the record as it was, refuses to delete it, and writes a "Turned away" line in the change log. Only an administrator's unlock is accepted. The save itself never fails, so other records in the same save go through. Two limits: the database rule covers whole-asset sales, not the units of a partial sale (the app covers those); and it leaves the app's sample assets alone.
+- **Not locked by this release:** things kept outside the asset's record: its quarterly valuation marks, its files in the document store, and its lease documents. Those screens show the bar and switch off their edit buttons where they follow the asset's own "can edit" setting, but the guard and the database rule do not cover them.
+
+**Sample data (version 26).** The sold sample asset, Example Gateway Industrial Park (sold 6/30/2026), carries a lock history: unlocked once, 18 days after closing, for "Closing statement correction: the final utility bill credit", and locked again 16 minutes later. It is made by the same functions the bar calls, on the asset's own sale date, and loads by itself.
+
+**Checked in** `tests/node/release127.test.cjs` (the lock from the closing date; the reason; the 24 hours; the history; the guard for a whole sale, a deletion, an unlock, and a partial sale; the sample history; the database script's text), `tests/e2e/lock127.e2e.cjs` (the bar; typing in a locked rent roll changes nothing and nothing is saved; unlock, correct, lock again, on what is saved; an editor cannot unlock; a phone), `tests/e2e/sampleSync.e2e.cjs` (the sample history on what is saved). The database script was run on a local Postgres after the earlier scripts, twice, and its rule exercised: an editor's change, deletion and unlock turned away; an administrator's unlock accepted; a change after the unlock ran out turned away; an asset not sold, one with a sale date still ahead, and a sample asset left alone.
+
+### 7.79 Active Leasing: every unit able to lease now (`lib/home.js` `availableUnits`, version 1.2.7)
+
+You asked on 12/1: "in the Active Leasing the default view should be all available units across every portfolio. In the Asset Selection Drop down there should be an option to display all." Then: "sort by longest vacant first. Available means able to lease now."
+
+- **The tab opens on All.** The asset list at the top has **All** as its first choice (with a portfolio chosen at the top of the screen it reads "All of" that portfolio, and means that portfolio's assets).
+- **Available Units** lists every unit able to lease now, **longest vacant first**, with its asset, days vacant, leasing manager, asking rent, plan target, rent comps and prospects, as before.
+- **"Able to lease now"** is: vacant today on the rent roll, in an asset you still hold. A unit whose next lease is signed and has not started is left out; the note under the heading says how many were. A sold asset has nothing to lease.
+- **Pick an asset** in the list to work that asset's prospects and rent comps; pick **All** to come back. **Open asset** on a row does the same as picking it.
+- Home's vacant-unit count is unchanged: it counts every vacant unit on the rent roll, including one with a signed lease waiting. Available units plus those waiting equals that count; the test checks it.
+- In the sample, Model Fund I has 13 units and 30,450 SF able to lease now; the longest vacant is Airport Flex Park's unit 012 (301 days on the tests' date).
+
+**Checked in** `tests/node/release127.test.cjs` and `tests/e2e/lock127.e2e.cjs` (the count on screen equals the app's own function on what is saved).
+
+### 7.80 IC memos in Acquisitions, Dispositions and the Library (`lib/icMemoFiles.js`, `components/IcMemosTab.jsx`, `components/MemoFiles.jsx`, version 1.2.7)
+
+You said on 12/1: "all documents should be stored in the library." And, the same day: "The IC memos should be viewable in the related functional areas: Acquisitions and Dispositions."
+
+**The IC Memos tab.** Acquisitions and Dispositions each have an **IC Memos** tab, just before the area's documents tab (44 tabs in all).
+- **Acquisitions → IC Memos** lists every purchase memo (Preliminary and Final Acquisition IC Memos). **Dispositions → IC Memos** lists every sale memo.
+- At the top, choose a Pipeline deal (or an asset for sale); the list shows how many memos each has. **Open its memos, or start one** goes to that deal's memo page (§7.76).
+- **Open** on a listed memo shows the memo itself. **← Back** returns to the tab you came from.
+
+**With the documents.**
+
+- **Document Library**, **Acquisition Documents** and **Disposition Documents** each end with an **IC memos** list: the memo's heading (Preliminary Acquisition IC Memo, …), its deal or asset and portfolio, Draft or Issued with the date, newest first.
+- The Library lists every memo; Acquisition Documents the purchase memos; Disposition Documents the sale memos.
+- **Open** goes to the memo itself on its deal (§7.76), where it is read, edited, issued and downloaded as PDF or Word.
+- A memo is still kept on its Pipeline deal or its sale, as in 1.2.6. The list shows it; it is not a second copy, so there is nothing to keep in step.
+- The list does not need the database's document store, so it also shows when you are not signed in.
+
+**Checked in** `tests/node/release127.test.cjs` and `tests/e2e/lock127.e2e.cjs`.
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -6650,7 +6732,8 @@ and nothing is saved; nothing is ever saved in the browser.
    and click **Run**. You should see "Success. No rows returned" (the last
    script shows rows). Run them in this order. Every one is safe to run
    again. Scripts 1 to 14 have been run on the firm's project (you ran 14
-   on 11/29); you ran script 15, for 1.1.34, the same day.
+   on 11/29); you ran script 15, for 1.1.34, the same day. Script 16, for
+   1.2.7, is new and waits for you.
    - "Syntax error at end of input, LINE 0" means the editor was empty or
      only highlighted text was run. Paste again with nothing selected.
 
@@ -6671,6 +6754,7 @@ and nothing is saved; nothing is ever saved in the browser.
    | 13 | `release_1_1_31.sql` | An invite needs a confirmed email; the rule that let an owner delete the whole firm is removed; the old one-file save refuses a firm that is archived or saved record by record. `setup.sql` and `leases.sql` now hold the same final state | One-off for 1.1.31 (run 11/28) |
    | 14 | `model_fund_capital_activity.sql` | Clears the capital activity typed by hand on the sample portfolio Model Fund I, so the sample's own rows take their place. It touches nothing else. Close Baywise in every tab before running it | One-off for 1.1.33 (11/29) |
    | 15 | `release_1_1_34.sql` | The database writes its own change-log line for every saved record (§7.17); changing a tenant credit file's row re-checks that its lease belongs to the same firm. `tenant_credit.sql` now holds the same credit rule. No data is read, changed or removed | One-off for 1.1.34 (run 11/29) |
+   | 16 | `release_1_2_7.sql` | A sold asset is locked in the database too (§7.78): a change to an asset whose whole sale has closed is turned away, with a line in the change log, unless an administrator has unlocked it. It reads out and changes no data when run | One-off for 1.2.7 (after 7 and 15) |
 
    Also check, under **Authentication → Sign In / Providers**, that
    **Confirm email** is on and **Allow new users to sign up** is off.
@@ -7064,7 +7148,8 @@ Every future release is checked against these:
 | **1.2.3** | **The detailed Underwriter, part 1: the NOI** (from the mockup you approved on 11/30: "mock up looks good"). The Underwriter has Quick and Detailed. Detailed builds the NOI from the property: a rent roll, market leasing assumptions (renewal against new tenant), expenses line by line, recoveries (NNN, modified gross, gross, with an optional cap) and property taxes reassessed on your price, in five sub-tabs with a Summary against the seller's NOI. Pipeline has a Details link on each deal for the property's description, which the Underwriter reads. Sample data version 22. No database change. | Live |
 | **1.2.4** | **The detailed Underwriter, part 2 (capital, debt, exit), and Setup as its own page.** Detailed gets Capital (projects by year, paid by the loan or by equity, and a reserve), Debt (floating or fixed, interest-only then amortization, an origination fee, the loan sized to the smallest of three tests) and Exit (the sale on next year's NOI or the final year's, and two break-evens). One table of **Returns by exit cap rate** (4.0% to 7.0%, the base case highlighted) replaces the grid of growth against exit cap. At closing a detailed deal's rent roll becomes the asset's Rent Roll. **Setup** is a page with three sections; **Firm data and people** (Database and people, Download backup, Restore from backup, Sample data) is for administrators only; the ⋯ button is gone; Sign out has its own button; "owner" reads Administrator. Sample data version 23. No database change. | Live |
 | **1.2.5** | **Loans, and the Closing Calendar's own events** (from your six answers and the mockup you approved on 11/30: "yes to all"). On each loan: recourse (non-recourse, partial, full), who gives the bad boy guarantee (GP entity, GP Principal or both, by name), the completion, payment and environmental guarantees, the guarantor's net worth and liquidity covenants, and crossed loans. Read from the term sheet or loan agreement with the document's words, or typed by hand. Shown on the Debt tab, Portfolio Debt (with the tightest covenant), a sale (a Crossed flag) and the risk report. The Closing Calendar is the last tab of Acquisitions, has Add event (an event must belong to a purchase or a sale) and a Done tick shared with Home. Sample data version 24. No database change. | Live |
-| **1.2.6** | **IC memos made by the app.** Four memos, each with its name as the heading: Preliminary and Final, for an acquisition and for a disposition, with the same sections and every section that is not finalized called out. Built from the Underwriter, the Pipeline deal and the Offers tab; the wording is drafted by the app and edited by you; PDF and Word; issuing freezes a memo and the committee's decision is recorded. **Loan quotes** on a purchase, each run through the Underwriter, with a suggestion. **Key terms to call out** of each offer letter, on the Offers tab and in the sale memo; the sample offer letters state them. A **SIC code** beside each tenant in the Underwriter. **Closing Calendar** in Dispositions as well as Acquisitions. **How this works** on nine more tabs. The sample underwritings' exit cap is 5.00%. Sample data version 25. No database change. | In review |
+| **1.2.6** | **IC memos made by the app.** Four memos, each with its name as the heading: Preliminary and Final, for an acquisition and for a disposition, with the same sections and every section that is not finalized called out. Built from the Underwriter, the Pipeline deal and the Offers tab; the wording is drafted by the app and edited by you; PDF and Word; issuing freezes a memo and the committee's decision is recorded. **Loan quotes** on a purchase, each run through the Underwriter, with a suggestion. **Key terms to call out** of each offer letter, on the Offers tab and in the sale memo; the sample offer letters state them. A **SIC code** beside each tenant in the Underwriter. **Closing Calendar** in Dispositions as well as Acquisitions. **How this works** on nine more tabs. The sample underwritings' exit cap is 5.00%. Sample data version 25. No database change. | Live |
+| **1.2.7** | **A sold asset is locked; Active Leasing across the portfolios; IC memos with the documents.** A sold asset is locked from its closing date: read everything, change nothing; an administrator unlocks for 24 hours with a reason, kept in the asset's lock history; a partial sale locks the units sold; the same rule in the database (one script for you to run). Active Leasing opens on every unit able to lease now, longest vacant first, with All in the asset list; sold assets are last in the list, under Sold. IC memos have their own tab in Acquisitions and in Dispositions and are listed in the Library and both document tabs (§7.78 to §7.80) | In review |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
 | **1.3** | **All workflow (rescoped by you, 11/30).** Approvals, reminders and gating (phase V); the Acquisitions and Dispositions workflows you set out; your Leasing workflow of 11/28 (Unit Lease Up, your 15 steps and the added steps you accepted); five Property Management workflows (Tenant Onboarding, Tenant Offboarding, Rent collection and delinquency, Tenant requests needing consent, Repairs and maintenance; steps to be defined at scoping); approval of an unbudgeted capital project; approving an IC memo; and the user access rule (who may do what, including who may change a tenant's delinquency status and notes). **Open decision, to settle at scoping before anything is designed (yours, 11/30): will all workflow be done within Baywise, or through workflow software such as Asana?** Within Baywise: approvals, reminders and gating are screens and rules in the app. Through workflow software: Baywise hands tasks and approvals to that tool and reads their status back, which needs a connection to it (a server piece and the tool's access key), and the workflows are set up there. A mix is possible: gating inside Baywise, task assignment and reminders outside | Planned |
 | **1.4** | Demo firm (sample data kept apart from the real firm); Yardi API connection (automatic pull) | Planned |
@@ -7083,6 +7168,20 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.7
+
+From the mockup of 12/1 and your answers that day. One database script for you to run (`supabase/release_1_2_7.sql`); the app works before it is run, and the lock holds in the app either way. Sample data version 26 (it loads by itself).
+
+- **A sold asset is locked.** From its closing date, by itself. You can read every screen, report and export; nothing can be changed. A bar on each of its tabs says when it was sold, to whom and for how much.
+- **Unlocking.** An administrator can unlock a sold asset for 24 hours for a correction, with a reason. It locks again by itself, or sooner with Lock now. The asset's lock history keeps every unlock and lock, with who and why.
+- **A partial sale** locks only the units sold. The rest of the asset stays open.
+- **The asset list** shows sold assets last, under Sold, with a lock.
+- **In the database too.** One script holds the same rule in the database for whole-asset sales, and writes a line in the change log when a change is turned away.
+- **Active Leasing** opens on every unit able to lease now across the portfolios, longest vacant first. The asset list has an All choice. A unit with a signed lease that has not started is left out and counted in a note.
+- **IC memos in each area.** Acquisitions and Dispositions each have an IC Memos tab: every memo of that kind, and a way to open or start a deal's memos. The Document Library, Acquisition Documents and Disposition Documents also list them; Open goes to the memo on its deal.
+- **Sample data:** the sold sample asset carries a lock history (unlocked once for a correction, locked again).
+- **The chat box** reads "What can I help you with today?" (Chat itself comes in 1.2.9).
 
 ### What's in 1.2.6
 

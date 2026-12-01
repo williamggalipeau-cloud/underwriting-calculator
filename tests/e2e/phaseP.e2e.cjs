@@ -43,7 +43,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(groups.indexOf("Dispositions") === groups.indexOf("Portfolio Management") + 1, "a Dispositions area after Portfolio Management (1.2.0: the order of an asset's life)");
   await FX.openArea(p, "Offers");
   const dg = p.getByRole("group", { name: "Dispositions" });
-  check((await dg.getByRole("button").allInnerTexts()).map((t) => t.replace(/\s*\d+.*$/, "")).join() === "Disposition Candidates,Sell/Hold Analysis,Assets for Sale,Offers,Track Record,Disposition Documents,Closing Calendar", "Dispositions tabs: Disposition Candidates first (1.1.5), then Sell/Hold Analysis, Assets for Sale, Offers, Track Record, Disposition Documents, Closing Calendar (1.2.6)");
+  check((await dg.getByRole("button").allInnerTexts()).map((t) => t.replace(/\s*\d+.*$/, "")).join() === "Disposition Candidates,Sell/Hold Analysis,Assets for Sale,Offers,Track Record,IC Memos,Disposition Documents,Closing Calendar", "Dispositions tabs: Disposition Candidates first (1.1.5), then Sell/Hold Analysis, Assets for Sale, Offers, Track Record, IC Memos (1.2.7), Disposition Documents, Closing Calendar (1.2.6)");
 
   // ── Start a sale ──
   await FX.openTab(p, "Assets for Sale");

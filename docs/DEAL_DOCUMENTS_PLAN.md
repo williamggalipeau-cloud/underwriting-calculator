@@ -118,7 +118,44 @@ on the firm's own data warehouse 2.3.
 
 **Built in 1.1.34: Home's Upcoming Events shorter** (user, 11/29: "the upcoming events section of the home page is too long. Can we display only the upcoming month and have the following two months collapse, with an expandable button under both months?"). The first month in the list is shown open; each of the next two shows its heading and count with a button to expand it. "Show all" (the year ahead) and the past 12 months stay as they are. The design review's finding D17 / E (Home is a very long list) is the same point.
 
-**In review: version 1.2.6, IC memos made by the app** (built 11/30 to 12/1; no database change; `SAMPLE_DATA_VERSION` 25).
+**In review: version 1.2.7, a sold asset is locked; Active Leasing across the portfolios; IC memos with the documents** (built 12/1 on top of 1.2.6, pull request #151; one database script, `supabase/release_1_2_7.sql`, for the user to run; `SAMPLE_DATA_VERSION` 26).
+- **What's live:** 1.2.6 (merged 12/1 as PR #150, `ebf3e36`, on the user's "ok to merge" with GitHub's tests green). 1.2.7 is built on it. **Next:** the quarterly and custom investor reports (1.2.8), Chat (1.2.9).
+- **What the user asked for, in their words (12/1):**
+  - "in the Active Leasing the default view should be all available units across evert portfolio. In the Asset Selection Drop down there should be an option to display all." Then: "sort by longest vacant first. Available means able to lease now. yes to adding it to 1.2.7".
+  - On IC memos in the document tabs and the Library: "yes, all documents should be stored in the library". On a printed map picture (a paid Google key): "leave as is".
+  - On the mockup (`docs/mockups/v127_*`, six pictures) and its seven choices: "yes to all your questions. Ok on 7."
+  - After the first build: "The IC memos should be viewable in the related functional areas: Acquisitions and Dispositions." Built as an **IC Memos** tab in each area (`acqmemos`, `dispmemos` in `lib/tabs.js`, 44 tabs; `components/IcMemosTab.jsx`), just before the area's documents tab: the area's memos, and a deal or sale to pick to open or start its memos. Back on the memo page returns to the tab it was opened from.
+- **The seven choices, as agreed:** (1) the lock starts by itself when the sale is closed with its closing date; (2) administrators only unlock, with a reason, for 24 hours, every unlock kept in the asset's history; (3) a partial sale locks only the units sold; (4) the lock is in the database too, one script for the user to run; (5) sold assets are last in the asset lists, under "Sold", with a lock; (6) Active Leasing's "All" follows the portfolio chosen at the top; (7) "able to lease now" is vacant today in an asset still held, and a unit with a signed lease not yet started is left out.
+- **What was built:**
+  - `lib/soldLock.js`: `lockInfo` (sold, open, locked, the units of a partial sale), `unlockAsset` (reason required, 24 hours), `relockAsset`, `lockHistory`, and `guardDeals`, which every change a person makes to the assets passes in `app/page.jsx` (`setDeals`); the sample load and clearing sample data use `setDealsOpen`. `components/SoldLockBar.jsx` on every asset tab. The asset tabs' edit switches follow the lock (`lockedHere`).
+  - `supabase/release_1_2_7.sql`: a before-update trigger on `firm_records` for a deal whose whole sale has closed and that is not unlocked. It keeps the record as it was (never fails the save), writes a "Turned away" line in `audit_log`, accepts an administrator's unlock, and leaves sample assets and partial sales alone. Run on a local Postgres after `setup.sql`, `firm_records.sql`, `release_1_1_31.sql` and `release_1_1_34.sql`, twice, and exercised.
+  - `lib/home.js` `availableUnits` (vacant, no signed lease waiting, longest vacant first; `signed` counts those left out); `components/VacantUnits.jsx` `available`; Active Leasing's All held by the page (`leasingAll`), with an "All" choice and a "Sold" group in `components/AssetPicker.jsx`.
+  - `lib/icMemoFiles.js` and `components/MemoFiles.jsx`: the IC memos listed under the Document Library, Acquisition Documents and Disposition Documents; Open goes to the memo (`IcMemoPage` takes `target.memoId`).
+  - Sample data version 26: `lib/sampleSoldLock.js` `withSampleLockHistory` on the sold sample asset (in the builder and as a load step), made by `unlockAsset` and `relockAsset`.
+  - Tests: `tests/node/release127.test.cjs` (50), `tests/e2e/lock127.e2e.cjs` (40), the load in `tests/e2e/sampleSync.e2e.cjs`, two lines in `tests/node/coverage1122.test.cjs`.
+- **Known limits, said to the user:** the lock covers the asset's own record. Valuation marks, files in the document store and lease documents are kept elsewhere and are not covered by the guard or the database rule. The database rule covers whole-asset sales only. A memo is listed with the documents, not copied into the document store.
+- **Also in 1.2.7 (user, 12/1):** "Can add the following text in the chat box: 'What can I help you with today?'" The placeholder's words are changed (`chat-prompt`); Chat itself is 1.2.9.
+- **Deferred from 1.2.7 (user, 12/1, question card): "Later release".** Locking a sold asset's valuation marks, uploaded files and lease documents. Claude suggested 1.2.8; the user has not placed it yet.
+- **1.2.8, scoped with the user on 12/1** (mockup `v128_*`, sent 12/1; to be added to `docs/mockups/` on the 1.2.8 branch):
+  - Finding told to the user: both quarterly reports already exist (phase L: `lib/quarterlyReport.js`, `lib/assetReport.js`, Library → Reports, draft then issue, PDF, Excel). 1.2.8 adds the parts they lack and the custom report.
+  - Names (user): "Let's call the Quarterly report the Performance Report, and keep the Risk Report name as is. Since they are all expected to be produced quarterly, there is no need for the naming convention." And: "I agree with dropping 'internal' with your overlap suggestion." So: **Performance Report**, **Risk Report** (no "(internal)"), **Custom Report**.
+  - One Reports screen with no inner tabs: choose the report, a portfolio or one asset, and the quarter; saved and issued reports listed underneath.
+  - The four parts (user, card): Performance, Operations, Debt and risk, Activity; the asset report mirrors the portfolio report. New in Operations: leasing in the quarter, rent delinquency, capital projects. New in Activity: purchases and sales, IC decisions, the Closing Calendar's next 90 days. A part can be left out of a report.
+  - Overlap (agreed): the Performance Report carries a short debt and risk summary (loans, maturities, the watch list); the Risk Report carries the detail, including recourse and crossed loans, the stress test, tenant credit and rent delinquency by tenant. Each points to the other.
+  - For the firm only (user, cards: "Inside the firm only"; custom reports "Internal only too"): nothing is formatted for an investor.
+  - Custom Report: portfolio, assets, period, measures as drawn; **group by asset only** (user: "5. Group by asset"); a table with totals and one chart; PDF and Excel; saved to run again; each run filed in the Library. Uploaded Excel and PowerPoint templates wait for Chat.
+  - Draft, then issue (frozen for the quarter), filed in the Library with each run of a saved custom report.
+  - No firm-wide report across portfolios (user: "8. no").
+  - Existing reports: the user first said the old quarterly report could be removed, issued ones too; after Claude's caution about saved data: "then leave reports that already exist in the test data". So nothing already issued is removed; the expanded layout applies to new reports.
+- **1.2.9 Chat, scoped with the user on 12/1** (the last release of v1.2; mockup to come):
+  - Context (user): "I'm still developing the app - no one is actually using it yet nor will be for a while. I just want the functionality to work so I can show it to prospective customers." So Chat must show well on the sample portfolios: suggested questions under the box, and each answer says where its figures come from.
+  - Read-only; drafts the written parts of IC memos and report commentary; numbers always from the app's own functions (cards: "Yes to both"). Fills uploaded report templates (moved from 1.2.8).
+  - Who: "I should be the only person who can use it for now. We'll add others as we build out the app." A short list of who may use Chat, holding the user's sign-in. Past chats kept, private to each person.
+  - Model: Claude Sonnet 5.5 (user: "Go with Sonnet then", after first choosing Haiku), kept as a setting so it can change without a rebuild.
+  - Cost: the user asked to see the cost first; an estimate was sent on 12/1 from Anthropic's list prices as read that day (to be re-checked before setup). Monthly limit: "$20 for now", then "keep $20". The limit is set by the user in their own Anthropic account when the key is made; Claude gives the steps then.
+  - Still to scope: what Chat may see; whether it reads uploaded documents; what happens at the limit.
+
+**Live: version 1.2.6, IC memos made by the app** (built 11/30 to 12/1; no database change; `SAMPLE_DATA_VERSION` 25).
 - **What's live:** 1.2.5 (merged 11/30 as PR #149, `6f62f11`, on the user's "ok to merge"; the user: "Published"). **Next after 1.2.6:** locking a sold asset (1.2.7), the quarterly and custom investor reports (1.2.8), Chat (1.2.9).
 - **What the user asked for on 11/30 and 12/1, in their words:**
   - The memo's contents (answers to Claude's three questions before the mockup): "1 correct [a purchase memo and a sale memo], 2 yes to all the above, plus the capital pan, pictures, a map, tenant roster with SIC code, and current owner. 3. yes [PDF and an editable Word file]". Then: "also the diagram of all the units"; "In the IC memo, and the expected cash flows"; "oh, we also need to add the planned rent roll to the acquisitions memo."
@@ -282,7 +319,7 @@ on the firm's own data warehouse 2.3.
   | 1.2.4 | The detailed Underwriter, part 2: capital and reserves, debt, exit and sensitivities | Same mockup (E, F, G) |
   | 1.2.5 (was 1.2.3) | Loans: recourse, the bad boy guarantor, other guarantees, guarantor covenants, crossed loans (read from the loan documents, or typed) | Sent 11/30 (`loans_123_*`), waiting for mark-up |
   | 1.2.6 (was 1.2.4) | IC Memos, created by the app (purchase and sale); an offer letter's key terms; sample offer letters | Yes, from a model memo |
-  | 1.2.7 (was 1.2.5) | Locking a sold asset | Small |
+  | 1.2.7 (was 1.2.5) | Locking a sold asset; Active Leasing across the portfolios with "All"; IC memos listed with the documents | Approved 12/1 (`v127_*`) |
   | 1.2.8 (was 1.2.6) | The two quarterly reports and the custom investor reports | Yes |
   | 1.2.9 (was 1.2.7) | Chat (with the server piece for the key) | Yes |
 

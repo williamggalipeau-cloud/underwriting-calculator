@@ -162,7 +162,7 @@ const removed = [], removedLeases = [];
     const sales = (sd?.deals ?? []).flatMap((d) => d.inputs?.dispositions ?? []).filter((x) => CC122.isSampleSale(x) && CC122.CALENDAR_SALE_STAGES.includes(x.stage));
     check(sales.length > 0 && sales.every((x) => x.listing?.listDate && (!x.contract?.ddDeadline || x.contract.estoppelsDue) && (!x.contract?.psaDate || x.contract.icApproval)), `1.2.2 saved: each sample sale in process has its listing date, and estoppels and IC approval dates where it is under contract (${sales.length} sales)`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 25, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 26, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.1.29: what this version adds, as actually saved and stored.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];
@@ -253,6 +253,12 @@ const removed = [], removedLeases = [];
     check(va.every((d) => d.inputs.units.some((u) => (u.laterLeases ?? []).length > 0) && d.inputs.uwBaseline?.inputs?.units?.length === d.inputs.units.length), "saved: each has leases signed since purchase and its closing model kept as the underwriting baseline");
     const sold = by("sample-jv-1");
     check(sold?.acquisitionDate === "2022-06-15" && sold.dispositions?.[0]?.stage === "closed" && sold.dispositions[0].closing?.date === "2026-06-30" && sold.realizedSaleDate === "2026-06-30" && sold.realizedSalePrice === sold.dispositions[0].closing.price, `saved: the asset bought 6/15/2022 was sold 6/30/2026 (${sold?.dispositions?.[0]?.closing?.price})`);
+    // 1.2.7 (version 26): the sold sample asset's lock history, on what is saved: one unlock with its reason, then locked again; the asset is locked today.
+    {
+      const SL127 = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/soldLock.js");
+      const h = sold?.soldLock?.history ?? [], info = SL127.lockInfo(sold ?? {}, new Date().toISOString());
+      check(h.length === 2 && h[0].action === "unlock" && !!h[0].reason && h[1].action === "lock" && h[0].at > "2026-06-30" && info.locked && !info.open, `1.2.7 saved: the sold sample asset has its lock history (unlocked once with a reason, locked again) and is locked (${h.map((e) => e.action).join(", ")})`);
+    }
     const behind = by("sample-jv-3");
     const lastMark = Object.entries(sd?.valuations?.["sample-jv-3"] ?? {}).sort().at(-1)?.[1]?.value;
     check(behind && lastMark > 0 && lastMark < behind.purchasePrice + (behind.capexBudget ?? 0) && behind.units.filter((u) => u.leaseStatus !== "occupied" && !(u.laterLeases ?? []).length).length >= 15, `saved: the asset behind plan is marked below cost and still has vacant units (${lastMark})`);

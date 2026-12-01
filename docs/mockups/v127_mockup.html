@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.7 mockup: sold asset lock, Active Leasing, memos in the Library</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .lockbar { background:var(--warn-soft); border:1px solid var(--line-strong); border-left:4px solid var(--warn); border-radius:6px; padding:9px 12px; margin:0 0 10px; }
+  .lockbar b { display:block; }
+  .ro { background:#F3F4F6; color:var(--t3); border:1px solid var(--line); border-radius:6px; padding:6px 9px; display:flex; justify-content:space-between; margin-top:6px; }
+  .opt { padding:9px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; }
+  .opt:first-child { border-top:0; } .opt.cur { background:var(--primary-soft); font-weight:600; }
+  .opt.gh2 { background:#F9FAFB; color:var(--t3); font-size:12px; text-transform:uppercase; letter-spacing:.04em; padding:5px 14px; }
+</style></head><body><main class="doc">
+<h1 class="doc">Baywise 1.2.7 · mockup for your mark-up</h1>
+<p class="docsub">Locking a sold asset, Active Leasing across every portfolio, and IC memos in the Library. Nothing is built until you have marked this up. Fictional sample data: the vacant units and days are the sample fund's own in the app today; the sold asset, buyer and price are examples for the picture.</p>
+<section class="screen" id="A"><span class="tag">A · Active Leasing</span><h2>Opens on every available unit</h2><p class="why">All portfolios, longest vacant first, as you asked on 12/1.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset Management · Leasing</div><h3 class="title">Active Leasing</h3><div class="pick" style="margin:0 0 10px"><div class="sel">Asset: All <span class="new">new</span></div></div><p class="lede"><b>13 units · 30,450 SF</b> able to lease now, across every portfolio. Longest vacant first.</p><div class="card" style="padding:0"><div class="ms"><span><b>Airport Flex Park</b> · Unit 012<br><span class="ex">Model Fund I · 2,000 SF</span></span><span><b>301 days</b></span></div><div class="ms"><span><b>Route 9 Small Bay</b> · Unit 017<br><span class="ex">Model Fund I · 2,300 SF</span></span><span><b>256 days</b></span></div><div class="ms"><span><b>Route 9 Small Bay</b> · Unit 018<br><span class="ex">Model Fund I · 2,900 SF</span></span><span><b>256 days</b></span></div><div class="ms"><span><b>Harbor Light Industrial</b> · Unit 015<br><span class="ex">Model Fund I · 2,250 SF</span></span><span><b>211 days</b></span></div><div class="ms"><span><b>Harbor Light Industrial</b> · Unit 016<br><span class="ex">Model Fund I · 2,250 SF</span></span><span><b>211 days</b></span></div><div class="ms"><span><b>Ridgeway Trade Center</b> · Unit 014<br><span class="ex">Model Fund I · 2,000 SF</span></span><span><b>165 days</b></span></div><div class="ms"><span class="ex">7 more: Canal Street 009 (135), Mill Creek 021 and 022 (105), Southpoint 015 (58), Granite Ave 012 (43), Lakeshore 017 and 018 (14)</span><span></span></div></div><p class="muted">Tap a unit to open its asset with that unit's prospects. Asking rent, plan target, rent comps and prospects show as they do today. Prospects and rent comps for every asset follow below the list.</p></div></div></section>
+<section class="screen" id="B"><span class="tag">B · The asset list</span><h2>An "All" choice at the top</h2><p class="why">Pick one asset to work its prospects; All to see everything.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset Management · Leasing</div><h3 class="title">Active Leasing</h3><p class="lede">The asset list, opened.</p><div class="card" style="padding:0"><div class="opt cur"><span>All <span class="new">new</span></span><span class="ex">13 vacant</span></div><div class="opt gh2">Model Fund I</div><div class="opt"><span>Airport Flex Park</span><span class="ex">1 vacant</span></div><div class="opt"><span>Route 9 Small Bay</span><span class="ex">2 vacant</span></div><div class="opt"><span>Harbor Light Industrial</span><span class="ex">2 vacant</span></div><div class="opt"><span>Ridgeway Trade Center</span><span class="ex">1 vacant</span></div><div class="opt"><span>Canal Street Workshops</span><span class="ex">1 vacant</span></div><div class="opt"><span class="ex">… the other four assets</span><span></span></div><div class="opt gh2">Sold</div><div class="opt"><span style="color:var(--t3)">🔒 Example sold asset</span><span class="ex">Sold 10/15/2026</span></div></div><p class="muted">"All" is where the tab opens. It follows the portfolio chosen at the top: with one portfolio chosen, All means all of that portfolio. A sold asset has nothing to lease, so it is left out of All.</p></div></div></section>
+<section class="screen" id="C"><span class="tag">C · A sold asset</span><h2>Locked at closing</h2><p class="why">You can read everything; nothing can be changed.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset Management · Example sold asset</div><h3 class="title">Rent Roll</h3><div class="lockbar"><b>🔒 Sold 10/15/2026 · locked</b>Sold to Placeholder Buyer LLC for $9,400,000. This asset is kept as it was at closing and cannot be changed.</div><div class="card"><b>Unit 004</b> · 2,400 SF<div class="ro"><span>Tenant</span><span>Sample Tenant Co.</span></div><div class="ro"><span>Rent / SF</span><span>$14.50</span></div><div class="ro"><span>Lease end</span><span>03/31/2029</span></div></div><div class="card" style="padding:0"><div class="ms"><span><b>Still works</b><br><span class="ex">Every screen, report, PDF and Excel; its documents in the Library; its realized results; its place in the fund's history and returns</span></span><span><span class="pill g">Read</span></span></div><div class="ms"><span><b>Switched off</b><br><span class="ex">Typing in any field, loading a rent roll or actuals, applying a document, new prospects, new business plan revisions, deleting the asset</span></span><span><span class="pill w">Locked</span></span></div></div><p class="muted">Every tab of a sold asset carries the same bar. The lock starts by itself when the sale is marked Closed with its closing date.</p></div></div></section>
+<section class="screen" id="D"><span class="tag">D · Unlocking</span><h2>A correction after closing</h2><p class="why">Rare, on purpose, and on the record.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset Management · Example sold asset</div><h3 class="title">Unlock a sold asset</h3><p class="lede">For a correction after closing, such as a late closing-statement adjustment. Administrators only.</p><div class="card"><b>Unlock Example sold asset?</b><p class="muted" style="margin:6px 0">Changes will move the fund's realized results. Say why; the reason is kept.</p><div class="ro" style="background:#fff;color:var(--ink)"><span>Reason</span><span>Final water bill credit, $1,850</span></div><div style="display:flex;gap:8px;margin-top:10px"><span class="btn">Cancel</span><span class="btn p">Unlock for 24 hours</span></div></div><div class="sub3">The asset's lock history</div><div class="card" style="padding:0"><div class="ms"><span>Locked at closing<br><span class="ex">10/15/2026 · by the sale being marked Closed</span></span><span></span></div><div class="ms"><span>Unlocked<br><span class="ex">11/02/2026 3:10 PM · J. Example · "Final water bill credit, $1,850"</span></span><span></span></div><div class="ms"><span>Locked again<br><span class="ex">11/02/2026 3:26 PM · J. Example</span></span><span></span></div></div><p class="muted">It locks again by itself after 24 hours, or sooner with "Lock now".</p></div></div></section>
+<section class="screen" id="E"><span class="tag">E · IC memos in the Library</span><h2>All documents in one place</h2><p class="why">As you asked on 12/1: "all documents should be stored in the library".</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">All portfolios</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Documents</div><h3 class="title">Library</h3><p class="lede">IC memos are filed like every other document.</p><div class="card" style="padding:0"><div class="ms"><span><b>Preliminary Acquisition IC Memo</b> <span class="new">new</span><br><span class="ex">Example Canyon Flex · Draft · 12/01/2026 · PDF and Word</span></span><span><span class="pill w">Draft</span></span></div><div class="ms"><span><b>Preliminary Disposition IC Memo</b> <span class="new">new</span><br><span class="ex">A sample asset for sale · Draft · 12/01/2026 · PDF and Word</span></span><span><span class="pill w">Draft</span></span></div><div class="ms"><span>Offer letter<br><span class="ex">A sample asset for sale · 11/20/2026</span></span><span><span class="pill g">Applied</span></span></div></div><div class="sub3">Also listed in</div><div class="card" style="padding:0"><div class="ms"><span>Acquisition Documents<br><span class="ex">Purchase memos, with the deal's other documents</span></span><span></span></div><div class="ms"><span>Disposition Documents<br><span class="ex">Sale memos, with the sale's other documents</span></span><span></span></div></div><p class="muted">Opening one takes you to the memo on its deal, where it is still edited and issued. An issued memo is filed as it was issued; a draft shows as a draft.</p></div></div></section>
+<section class="screen" id="Q"><span class="tag">Q · Questions for you</span><h2>Seven choices</h2><p class="why">Each has my recommendation or my reading. "Yes to all" works, or name the ones to change.</p><ol class="q">
+<li><b>When the lock starts.</b> By itself, when the sale is marked Closed with a closing date. <span class="rec">Recommended.</span></li>
+<li><b>Who can unlock.</b> Administrators only, with a reason, for 24 hours; every unlock is kept in the asset's history. <span class="rec">Recommended.</span></li>
+<li><b>A partial sale</b> (some units sold, the rest kept). Lock only the sold units; the rest of the asset stays open. <span class="rec">Recommended.</span></li>
+<li><b>The lock in the database too.</b> So it holds even outside the app. This needs one script for you to run, as before. <span class="rec">Recommended.</span></li>
+<li><b>Sold assets in the asset lists.</b> Shown last under "Sold" with a lock, not mixed in with the assets you hold. <span class="rec">Recommended.</span></li>
+<li><b>Active Leasing "All"</b> follows the portfolio chosen at the top of the screen (All portfolios = every portfolio). OK?</li>
+<li><b>"Able to lease now"</b> I have read as: vacant today on the rent roll, in an asset you still hold. A unit with a signed lease that has not started yet is left out. OK?</li>
+</ol></section>
+</main></body></html>
