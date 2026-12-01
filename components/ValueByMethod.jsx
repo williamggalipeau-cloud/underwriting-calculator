@@ -8,7 +8,7 @@
 import { useMemo, useState } from "react";
 import { moneyShort } from "@/lib/format";
 import { quarterLabel } from "@/lib/valuations";
-import { RATE_FIELDS, SETTING_KEYS, clearUsedMark, markFromWorked, methodLabel, ratesText, usableQuarter, withSetting, workedValues } from "@/lib/valuationMethods";
+import { RATE_FIELDS, SETTING_KEYS, clearUsedMark, markFromWorked, methodWords, ratesText, usableQuarter, withSetting, workedValues } from "@/lib/valuationMethods";
 
 const fmt = (n, d = 0) => (n == null || !isFinite(n) ? "—" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const usd = (n) => (n == null || !isFinite(n) ? "—" : n < 0 ? `($${fmt(-n)})` : `$${fmt(n)}`);
@@ -84,6 +84,26 @@ function Working({ w, m }) {
         </Fit>
         {buyers}
         <p className="px-4 py-2 text-xs text-gray-500">{pct(m.salePct, 0)} of the value is the sale.</p>
+      </>
+    );
+  }
+  if (m.id === "dcf10") {
+    return (
+      <>
+        <p className="px-4 pb-3 text-xs text-gray-500">Ten years of cash flow before debt from {fmtDate(w.asOf)}, then a sale. The years the business plan holds are the Cash Flow tab&apos;s own; the shaded years carry the same underwriting on past the plan&apos;s sale date (leases roll to market rent, rents grow, vacancy and costs as the plan has them, and no capital projects beyond the plan&apos;s). The discount rate is the one DCF (Remaining Hold) uses; the cap rate at year 10 starts at the plan&apos;s exit cap rate.</p>
+        <Fit>
+          <thead><tr><TH left>Plan year</TH><TH className="hidden sm:table-cell">NOI</TH><TH>Cash flow</TH><TH>Discounted</TH></tr></thead>
+          <tbody>
+            {m.rows.map((r) => (
+              <tr key={r.year} data-testid="vm-dcf10-row" data-past={r.inPlan ? undefined : "1"} className={r.inPlan ? "" : "bg-gray-50"}><TD left>{r.year}{r.share < 1 - 1e-9 ? <span className="block text-gray-500">{r.months} months</span> : null}</TD><TD className="hidden sm:table-cell">{usd(r.noi)}</TD><TD>{usd(r.cashFlow)}</TD><TD>{usd(r.pv)}</TD></tr>
+            ))}
+            <tr data-testid="vm-dcf10-sale"><TD left>Sale, end of year 10<span className="block text-gray-500">{usd(m.sale.noi)} ÷ {pct(m.sale.capPct)}, less {pct(b.sellingCostsPct, 1)} costs</span></TD><TD className="hidden sm:table-cell" /><TD>{usd(m.sale.net)}</TD><TD>{usd(m.sale.pv)}</TD></tr>
+            {m.undrawn > 0 && <tr data-testid="vm-dcf10-undrawn"><TD left>Capital budget not yet drawn</TD><TD className="hidden sm:table-cell" /><TD /><TD>{usd(-m.undrawn)}</TD></tr>}
+            <tr data-testid="vm-dcf10-total"><TD left bold>Value</TD><TD className="hidden sm:table-cell" /><TD /><TD bold>{usd(m.gross)}</TD></tr>
+          </tbody>
+        </Fit>
+        {buyers}
+        <p className="px-4 py-2 text-xs text-gray-500" data-testid="vm-dcf10-share">{pct(m.salePct, 0)} of the value is the sale{w.byId.dcf.available ? `, against ${pct(w.byId.dcf.salePct, 0)} for DCF (Remaining Hold)` : ""}. Shaded years are past the business plan&apos;s sale date; the sale is priced on the NOI of the 12 months after year 10.</p>
       </>
     );
   }
@@ -168,7 +188,7 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
   const setMark = (mark) => { const next = { ...assetMarks }; if (mark && Object.keys(mark).length) next[asOf] = mark; else delete next[asOf]; onAssetMarks(asset.id, next); };
   const use = () => {
     if (!chosen.available) return;
-    if (!window.confirm(`Use ${usd(Math.round(chosen.value))} (${chosen.label.toLowerCase()}) as ${asset.name}'s value for ${qLabel}?\n\n${qLabel}'s NAV and returns will follow it. You can take it off again at any time. Appraisals are not changed.`)) return;
+    if (!window.confirm(`Use ${usd(Math.round(chosen.value))} (${methodWords(chosen.id)}) as ${asset.name}'s value for ${qLabel}?\n\n${qLabel}'s NAV and returns will follow it. You can take it off again at any time. Appraisals are not changed.`)) return;
     setMark(markFromWorked(assetMarks[asOf], chosen, { by: email, at: new Date().toISOString(), asOf }));
   };
 
@@ -183,7 +203,7 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
           <select value={asset.id} onChange={(e) => onPick?.(e.target.value)} aria-label="Asset" data-testid="vm-asset" className="h-10 max-w-full rounded-md border border-gray-300 bg-white px-2 text-sm">
             {assets.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
-          {onExport && <button type="button" onClick={() => onExport(asset.id)} data-testid="vm-export" title="Every asset's four values, and this asset's working" className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>}
+          {onExport && <button type="button" onClick={() => onExport(asset.id)} data-testid="vm-export" title="Every asset's value by each method, and this asset's working" className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>}
         </div>
       </div>
 
@@ -191,7 +211,7 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
         <div className="rounded-lg border border-gray-200 px-3 py-2">
           <div className="text-xs text-gray-500">Value carried</div>
           <div className="text-xl font-semibold tabular-nums text-gray-900" data-testid="vm-carried">{moneyShort(row.value)}</div>
-          <div className="text-xs text-gray-500">{row.heldAtCost ? "Cost (first 6 months)" : BASIS_WORD[row.basis]}{row.mark?.method ? `: ${methodLabel(row.mark.method).toLowerCase()}` : ""}</div>
+          <div className="text-xs text-gray-500">{row.heldAtCost ? "Cost (first 6 months)" : BASIS_WORD[row.basis]}{row.mark?.method ? `: ${methodWords(row.mark.method)}` : ""}</div>
         </div>
         <div className="rounded-lg border border-gray-200 px-3 py-2">
           <div className="text-xs text-gray-500">Worked value</div>
@@ -254,8 +274,8 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
           <>
             <p className="mt-1 text-sm text-gray-600">Q1 and Q3 are the firm&apos;s own value: the last value rolled forward, unless one is entered. You can use the worked value instead, one quarter at a time.</p>
             <dl className="mt-2 space-y-1.5">
-              <Fact k={`${qLabel} now (${used ? `${methodLabel(used.method).toLowerCase()}, used ${fmtDate(String(used.methodAt ?? "").slice(0, 10))}${used.methodBy ? ` by ${used.methodBy}` : ""}` : (BASIS_WORD[row.basis] ?? "").toLowerCase()})`} v={<span data-testid="vm-use-now">{usd(row.value)}</span>} />
-              <Fact k={`${qLabel} if used (${chosen.label.toLowerCase()})`} v={<span data-testid="vm-use-then">{chosen.available ? usd(Math.round(chosen.value)) : "—"}</span>} />
+              <Fact k={`${qLabel} now (${used ? `${methodWords(used.method)}, used ${fmtDate(String(used.methodAt ?? "").slice(0, 10))}${used.methodBy ? ` by ${used.methodBy}` : ""}` : (BASIS_WORD[row.basis] ?? "").toLowerCase()})`} v={<span data-testid="vm-use-now">{usd(row.value)}</span>} />
+              <Fact k={`${qLabel} if used (${methodWords(chosen.id)})`} v={<span data-testid="vm-use-then">{chosen.available ? usd(Math.round(chosen.value)) : "—"}</span>} />
             </dl>
             {used && <p className="mt-2 text-xs text-gray-500" data-testid="vm-used-note">Rates used: {ratesText({ id: used.method, rates: used.methodRates })}.</p>}
             <div className="mt-3 flex flex-wrap gap-2">

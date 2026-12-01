@@ -175,18 +175,18 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
   const grid = await X.readXlsxGrid(await VM.workedXlsx(table, { working: table[1].id }).arrayBuffer());
   const hdr = grid.findIndex((r) => r[0] === "Asset"), rows = grid.slice(hdr + 1, hdr + 1 + table.length);
   const numOf = (v) => Number(v);
-  check(hdr === 2 && rows.every((r, i) => r[0] === table[i].asset && r[1] === Q1 && numOf(r[2]) === Math.round(table[i].carried) && r[4] === table[i].methodLabel && numOf(r[5]) === Math.round(table[i].value) && numOf(r[8]) === Math.round(table[i].dcf) && numOf(r[9]) === Math.round(table[i].initial) && numOf(r[11]) === Math.round(table[i].term) && numOf(r[12]) === Math.round(table[i].hardcore) && r[7] === table[i].rates),
-    "Excel: one row per asset with the value carried, the method, its rates and all four values");
+  check(hdr === 2 && rows.every((r, i) => r[0] === table[i].asset && r[1] === Q1 && numOf(r[2]) === Math.round(table[i].carried) && r[4] === table[i].methodLabel && numOf(r[5]) === Math.round(table[i].value) && numOf(r[8]) === Math.round(table[i].dcf) && numOf(r[9]) === Math.round(table[i].dcf10) && numOf(r[10]) === Math.round(table[i].initial) && numOf(r[12]) === Math.round(table[i].term) && numOf(r[13]) === Math.round(table[i].hardcore) && r[7] === table[i].rates),
+    "Excel: one row per asset with the value carried, the method, its rates and every method's value (five since 1.2.15)");
   const t1 = table[1], blocks = grid.filter((r) => String(r[0] ?? "").startsWith(`${t1.asset}: `)).map((r) => r[0]);
   const valueRows = grid.filter((r) => r[0] === "Value ($)").map((r) => numOf(r[1]));
-  check(blocks.length === 4 && same(valueRows, t1.worked.methods.map((m) => Math.round(m.value))) && grid.some((r) => r[0] === "Capital budget not yet drawn") && grid.filter((r) => r[1] === "Tenant").length === 2,
+  check(blocks.length === 5 && same(valueRows, t1.worked.methods.map((m) => Math.round(m.value))) && grid.filter((r) => r[0] === "Capital budget not yet drawn").length === 2 && grid.filter((r) => r[1] === "Tenant").length === 2,
     "Excel: then the chosen asset's working for each method, each ending on that method's value");
   const V2 = j(R + "/lib/valuations.js");
   let threw = false; try { V2.marksFromGrid(grid, deals); } catch { threw = true; }
   check(threw, "the Excel file cannot be read back in as valuations by mistake (the import does not accept it)");
   // PDF rows are the same table (the browser test reads the PDF itself).
   check(/worked: workedTable\(fundDeals, val, asOf\)\.map\(\(t\) => \(\{ \.\.\.t, basisWords: basisWords\(t\) \}\)\)/.test(read("components/Valuations.jsx")) && /worked\.map\(\(t\) => \[t\.asset, money\(t\.carried\), t\.basisWords, t\.methodLabel, money\(t\.value\)/.test(read("lib/valuationPdf.js")), "PDF: its Value by method page is written from the same table");
-  check(VM.basisWords({ basis: "internal", usedMethod: "dcf" }) === "Internal (discounted cash flow, used)" && VM.basisWords({ basis: "appraisal" }) === "Appraisal" && VM.basisWords({ basis: "rollforward" }) === "Roll-forward", "the basis says when a worked value was used");
+  check(VM.basisWords({ basis: "internal", usedMethod: "dcf" }) === "Internal (DCF (Remaining Hold), used)" && VM.basisWords({ basis: "internal", usedMethod: "term" }) === "Internal (term and reversion, used)" && VM.basisWords({ basis: "appraisal" }) === "Appraisal" && VM.basisWords({ basis: "rollforward" }) === "Roll-forward", "the basis says when a worked value was used");
   // Chat
   const CT = j(R + "/lib/chatTools.js");
   const ctx = { todayISO: T, scopeName: "", funds: { [FUND]: terms }, deals, valuations: f.valuations, pipeline: [], canSeeRisk: true, documents: [], email: "t@example.com", roleWord: "administrator" };
@@ -213,7 +213,7 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
   check(!("valueMethod" in inp) && !("valueMethod" in VM.withSetting(d.inputs, "termYieldPct", "", def)), "set back to where it starts, nothing is kept on the asset");
   const junk = VM.methodSettings({ valueMethod: { method: "magic", termYieldPct: -3, discountRatePct: "abc", exitCapPct: 250, costPct: 0 } }, def);
   check(junk.method === def.method && junk.termYieldPct === def.termYieldPct && junk.discountRatePct === def.discountRatePct && junk.exitCapPct === def.exitCapPct && junk.costPct === 0, "a setting that is not a sensible rate or a known method is ignored");
-  check(same(VM.METHOD_IDS, ["dcf", "initial", "term", "hardcore"]) && VM.METHODS.every((m) => m.label && m.note && VM.RATE_FIELDS[m.id].length >= 1) && VM.RATE_FIELDS.dcf.map((x) => x.key).join() === "discountRatePct,exitCapPct", "four methods, each with its rates");
+  check(same(VM.METHOD_IDS, ["dcf10", "dcf", "initial", "term", "hardcore"]) && VM.METHODS.every((m) => m.label && m.note && VM.RATE_FIELDS[m.id].length >= 1) && VM.RATE_FIELDS.dcf.map((x) => x.key).join() === "discountRatePct,exitCapPct", "five methods since 1.2.15 (the two discounted cash flows first), each with its rates");
 
   // Sample data (version 28): one of each method on the sample assets, made by the screen's own function, no rate of its own.
   const fresh = buildSampleFund({ todayISO: T }).deals;
