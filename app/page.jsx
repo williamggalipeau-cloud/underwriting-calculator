@@ -30,6 +30,7 @@ import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { withSampleService } from "@/lib/sampleDataService";
 import LogoMark from "@/components/LogoMark";
+import UnderwriterMarket from "@/components/UnderwriterMarket";
 import { serviceRentLineFor } from "@/components/ServiceComps";
 import { TAGLINE } from "@/lib/logo";
 import { addSampleCredit, mergeCreditUpdate } from "@/lib/sampleCredit";
@@ -1191,7 +1192,7 @@ export default function Home() {
     const d0 = new Date();
     const close = pl.expectedClose || new Date(Date.UTC(d0.getUTCFullYear(), Math.floor((d0.getUTCMonth() + 3) / 3) * 3 + 3, 0)).toISOString().slice(0, 10);
     const quick = { ...QUICK_DEFAULTS, ...toQuickInputs(pl), acquisitionDate: close };
-    const base = { ...DEFAULT_INPUTS, propertyName: pl.name || "Pipeline deal", address: pl.address, city: pl.city, state: pl.state, ...(pl.sf ? { squareFootage: pl.sf } : {}), fundName: "", units: [] };
+    const base = { ...DEFAULT_INPUTS, propertyName: pl.name || "Pipeline deal", address: pl.address, city: pl.city, state: pl.state, ...(pl.zip ? { zip: String(pl.zip) } : {}), ...(pl.sf ? { squareFootage: pl.sf } : {}), fundName: "", units: [] };
     return { id: `pl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, linked: true, quick, inputs: toMainInputs(quick, base), pipelineId: pl.id };
   }
   function handleScreenPipeline(pl) {
@@ -2804,6 +2805,19 @@ export default function Home() {
                     />
                   )}
                   <ScreenerPicker activeDeal={activeDeal} owned={owned} pipelineRow={row ?? null} activeRows={(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage))} onPickRow={(id) => handlePickScreener(`row:${id}`)} onSyncRow={locked || passed || !row ? null : (patch) => { if (!requireEdit()) return; noteAudit(`Updated pipeline row ${row.name} from Underwriter`); setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) })); }} />
+                  {/* 1.2.20: the deal's submarket and zip code, and the data service's market view. */}
+                  {row && st?.model && !owned && (
+                    <UnderwriterMarket
+                      market={comps?.market ?? { submarkets: [], stats: [] }}
+                      setMarket={(fn) => { if (!requireEdit()) return; setComps((c) => ({ ...c, market: fn(c?.market ?? { submarkets: [], stats: [] }) })); }}
+                      deal={activeDeal}
+                      onInputs={(fn) => updateDealInputs(activeDeal.id, fn)}
+                      row={row}
+                      onRowChange={locked || passed ? null : (patch) => setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) }))}
+                      canEdit={!locked && !passed}
+                      workspaceId={session && dbLink?.id ? dbLink.id : null}
+                    />
+                  )}
                   {!owned && (
                     // Passed / lost: decided, so read-only (user, 11/25).
                     <fieldset disabled={passed} className={`min-w-0 space-y-4 ${passed ? "opacity-60" : ""}`} data-testid={passed ? "screener-readonly" : undefined}>
