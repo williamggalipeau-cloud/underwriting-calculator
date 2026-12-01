@@ -126,7 +126,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
               key={k}
               type="button"
               onClick={() => setSource(k)}
-              className={`rounded-lg border px-2.5 py-1 font-medium ${(k === "browser") === (source === "browser") ? "border-blue-300 bg-blue-50 text-blue-800" : "border-gray-200 bg-white text-gray-600"}`}
+              data-on={(k === "browser") === (source === "browser")} className="tog"
             >
               {label}
             </button>

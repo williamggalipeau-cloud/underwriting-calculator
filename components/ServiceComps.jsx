@@ -26,7 +26,7 @@ const Tile = ({ label, value, sub, testid }) => (
   </div>
 );
 const Chip = ({ on, onClick, children, testid }) => (
-  <button type="button" aria-pressed={on} onClick={onClick} data-testid={testid} className={`rounded-full border px-3 py-1 text-xs ${on ? "border-blue-600 bg-blue-50 font-medium text-blue-700" : "border-gray-300 bg-white text-gray-600"}`}>{children}</button>
+  <button type="button" aria-pressed={on} onClick={onClick} data-testid={testid} data-on={on} className="tog">{children}</button>
 );
 const serviceName = (market) => servicesOf(market).files.at(-1)?.service || "your data service";
 // 1.2.20: every card of a data service's figures ends with where they come from and the file's date.

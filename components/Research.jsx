@@ -174,7 +174,7 @@ export default function Research({ deal, deals = [], firmComps, market = null, s
   const [view, setView] = useState("comps");
   if (!deal) return <p className="text-xs text-gray-500">Choose an asset.</p>;
   const { state, own } = compsFor(deal.inputs, firmComps);
-  const tab = (k, l) => <button type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-md px-3 py-1 text-xs font-medium ${view === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}>{l}</button>;
+  const tab = (k, l) => <button type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} data-on={view === k} className="tog">{l}</button>;
   return (
     <div className="space-y-4" data-testid="research">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -182,7 +182,7 @@ export default function Research({ deal, deals = [], firmComps, market = null, s
           <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Comps</h2>
           <p className="text-xs text-gray-500">Comps and third-party research for {deal.inputs.propertyName || "this asset"}. Everything here is saved with the asset. These are the asset&apos;s acquisition comps; a sale&apos;s own comps are in Dispositions → Assets for Sale.</p>
         </div>
-        <div role="tablist" aria-label="Comps sections" className="flex gap-1 rounded-lg bg-gray-100 p-1">{tab("comps", "Acquisition Comps")}{tab("thirdparty", "Third-Party")}</div>
+        <div role="tablist" aria-label="Comps sections" className="tog-group">{tab("comps", "Acquisition Comps")}{tab("thirdparty", "Third-Party")}</div>
       </div>
       {view === "comps" ? (
         <div className="space-y-2">

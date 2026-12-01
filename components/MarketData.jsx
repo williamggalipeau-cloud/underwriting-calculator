@@ -74,7 +74,7 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
       <section className="space-y-2" data-testid="submarkets">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="font-semibold">Submarket</span>
-          {market.submarkets.map((s) => <button key={s.id} type="button" onClick={() => setSel(s.id)} className={`rounded-lg border px-2.5 py-1 ${cur?.id === s.id ? "border-blue-600 bg-blue-50 font-semibold text-blue-800" : "border-gray-200 bg-white"}`}>{s.name || "Unnamed"}</button>)}
+          {market.submarkets.map((s) => <button key={s.id} type="button" onClick={() => setSel(s.id)} data-on={cur?.id === s.id} className="tog">{s.name || "Unnamed"}</button>)}
           {canEdit && <button type="button" onClick={() => { const s = makeSubmarket({ name: `Submarket ${market.submarkets.length + 1}` }); setMarket((m) => ({ ...m, submarkets: [...m.submarkets, s] })); setSel(s.id); }} className="rounded-lg border border-dashed border-gray-300 px-2.5 py-1 text-gray-600">Add submarket</button>}
         </div>
         {cur && (

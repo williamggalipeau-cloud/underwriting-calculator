@@ -221,9 +221,9 @@ function LocationMap({ inputs, geo, canEdit, onSave }) {
       right={
         <div className="flex flex-wrap items-center gap-2">
           {q && (
-            <div className="flex overflow-hidden rounded-lg border border-gray-300 text-xs" role="group" aria-label="Map view">
+            <div className="tog-group" role="group" aria-label="Map view">
               {[["map", "Map"], ["satellite", "Satellite"]].map(([k, l]) => (
-                <button key={k} type="button" onClick={() => setView(k)} aria-pressed={view === k} className={`px-2.5 py-1 font-medium ${view === k ? "bg-gray-800 text-white" : "bg-white text-gray-700"}`}>{l}</button>
+                <button key={k} type="button" onClick={() => setView(k)} aria-pressed={view === k} data-on={view === k} className="tog">{l}</button>
               ))}
             </div>
           )}

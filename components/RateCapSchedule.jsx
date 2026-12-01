@@ -73,14 +73,14 @@ function Toggle({ label, value, options, onChange, readOnly }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs font-medium text-gray-500">{label}</span>
-      <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
+      <div className="tog-group">
         {options.map(([k, l]) => (
           <button
             key={k}
             type="button"
             disabled={readOnly}
             onClick={() => onChange(k)}
-            className={`flex-1 py-1.5 font-medium ${value === k ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"} disabled:cursor-not-allowed`}
+            data-on={value === k} className="tog flex-1 disabled:cursor-not-allowed"
           >
             {l}
           </button>

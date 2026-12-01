@@ -130,7 +130,7 @@ export default function CustomReport({ fundName, terms, deals, marks, curve, qEn
             <div className="mt-2 flex flex-wrap gap-1.5">
               {CUSTOM_MEASURES.map(([k, label, , , note]) => {
                 const on = def.measures.includes(k);
-                return <button key={k} type="button" data-testid={`custom-measure-${k}`} aria-pressed={on} title={note} onClick={() => toggleMeasure(k)} className={`min-h-8 rounded-full border px-3 py-1 font-medium ${on ? "border-primary bg-blue-50 text-primary" : "border-gray-300 bg-white text-gray-700"}`}>{label}</button>;
+                return <button key={k} type="button" data-testid={`custom-measure-${k}`} aria-pressed={on} title={note} onClick={() => toggleMeasure(k)} data-on={on} className="tog min-h-8">{label}</button>;
               })}
             </div>
             <label className="mt-3 flex items-center gap-2 text-gray-700">Chart

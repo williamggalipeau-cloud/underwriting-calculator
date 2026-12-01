@@ -162,7 +162,7 @@ function FundWaterfall({ wf, yearTotals, terms, lineBalanceAt }) {
         ))}
       </div>
 
-      <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs w-fit">
+      <div className="tog-group">
         {[
           ["quarterly", "Quarterly distributions"],
           ["annual", "Annual summary"],
@@ -171,7 +171,7 @@ function FundWaterfall({ wf, yearTotals, terms, lineBalanceAt }) {
             key={k}
             type="button"
             onClick={() => setView(k)}
-            className={`px-3 py-1.5 font-medium ${view === k ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}
+            data-on={view === k} className="tog"
           >
             {l}
           </button>

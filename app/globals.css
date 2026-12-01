@@ -156,3 +156,11 @@ main h4:not([data-own-heading]) { font-size: 0.875rem; line-height: 1.25rem; fon
 .upload-btn::before { content: "\2B06"; font-size: 0.8em; }
 .upload-btn:hover { background-color: #DCE8FF; }
 .upload-btn.upload-sm { min-height: 2rem; padding: 0 0.5rem; font-size: 0.8125rem; }
+
+/* 1.2.26: ONE toggle. A row of choices where one (or some) is on carries the class tog on each choice and tog-group
+   on the row; the choice that is on has data-on="true". On = blue outline on a blue tint (blue is where you are);
+   off = white with a grey outline. It replaces the navy pill, the filled blue pill and the grey segmented switch. */
+.tog-group { display: inline-flex; flex-wrap: wrap; gap: 0.375rem; align-items: center; }
+.tog { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2rem; padding: 0.25rem 0.75rem; border: 1px solid #D0D5DD; border-radius: 0.5rem; background-color: #FFFFFF; color: #344054; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; cursor: pointer; }
+.tog:hover { background-color: #F9FAFB; }
+.tog[data-on="true"] { border-color: #1D4ED8; background-color: #EEF4FF; color: #1D4ED8; font-weight: 600; }

@@ -73,7 +73,7 @@ export default function UnderwriterDetail({ inputs, onChange, result, pipelineRo
   const unitCount = stats.fromRentRoll ? stats.unitCount : facts.unitCount ?? null;
   const occupancy = stats.fromRentRoll ? stats.occupancyPct : facts.occupancyPct ?? null;
 
-  const modeBtn = (k, label) => <button type="button" role="tab" aria-selected={on === (k === "detailed")} disabled={!canEdit} data-testid={`uw-mode-${k}`} onClick={() => onChange((prev) => setDetailEnabled(prev, k === "detailed"))} className={`rounded-md px-3 py-1.5 text-sm font-medium ${on === (k === "detailed") ? "bg-primary text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>{label}</button>;
+  const modeBtn = (k, label) => <button type="button" role="tab" aria-selected={on === (k === "detailed")} disabled={!canEdit} data-testid={`uw-mode-${k}`} onClick={() => onChange((prev) => setDetailEnabled(prev, k === "detailed"))} data-on={on === (k === "detailed")} className="tog">{label}</button>;
   const y1 = sched?.years[0];
   const pm1 = result?.years?.[0]?.pmFee ?? 0;
   const noiNet = y1 ? y1.noi - pm1 : null;
@@ -88,7 +88,7 @@ export default function UnderwriterDetail({ inputs, onChange, result, pipelineRo
       {on && (
         <>
           <div role="tablist" aria-label="Detailed underwriting" className="flex flex-wrap gap-1.5 border-t border-gray-100 px-3 py-2" data-testid="uw-detail-tabs">
-            {DETAIL_TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid="uw-detail-tab" onClick={() => setTab(k)} className={`rounded-md px-3 py-1.5 text-sm font-medium ${tab === k ? "bg-primary text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>{l}</button>)}
+            {DETAIL_TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid="uw-detail-tab" onClick={() => setTab(k)} data-on={tab === k} className="tog">{l}</button>)}
           </div>
 
           {tab === "summary" && (

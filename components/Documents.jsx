@@ -515,7 +515,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
   );
   const chip = (k, n, label, patch) => {
     const on = k === "review" ? filter.status === "abstracted" : filter.status ? false : k === "all" ? !filter.level && !filter.type : k === "portfolio" || k === "asset" ? filter.level === k : k === "leases" ? filter.type === "Lease" : false;
-    return <button key={k} type="button" onClick={() => setFilter((f) => ({ ...f, level: "", type: "", status: "", ...patch }))} className={`rounded-full border px-2.5 py-1 ${on ? "border-blue-300 bg-blue-50 text-blue-700" : "border-gray-200 bg-white text-gray-700"}`} data-testid={`doc-count-${k}`}><b>{n}</b> {label}</button>;
+    return <button key={k} type="button" onClick={() => setFilter((f) => ({ ...f, level: "", type: "", status: "", ...patch }))} data-on={on} className="tog" data-testid={`doc-count-${k}`}><b>{n}</b> {label}</button>;
   };
 
   return (
