@@ -196,7 +196,7 @@ export default function Delinquency({ fundName, deals, dealId, delinq, canEdit, 
         </p>
         <span className="flex gap-3">
           {onOpen && <button type="button" onClick={onOpen} className="text-blue-600 hover:underline" data-testid="delinquency-open">Open Rent Delinquency</button>}
-          {canEdit && <button type="button" onClick={() => setOpen(!open)} className="text-blue-600 hover:underline" data-testid="delinquency-upload-toggle">{open ? "Hide upload" : "Upload a report"}</button>}
+          {canEdit && <button type="button" onClick={() => setOpen(!open)} className="text-blue-600 hover:underline" data-testid="delinquency-upload-toggle">{open ? "Hide upload" : "Upload report"}</button>}
         </span>
       </div>
       {open && <DelinquencyUpload deals={deals} delinq={delinq} canEdit={canEdit} email={email} onChange={onChange} />}

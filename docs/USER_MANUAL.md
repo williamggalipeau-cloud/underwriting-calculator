@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.25** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.26** (2026-12-01). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -457,6 +457,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.8.** **Sign in with Google or Apple.** The sign-in form has two new buttons, **Continue with Google** and **Continue with Apple**, above the email and password boxes, which stay as they are. Someone with a password account who uses Google or Apple under the same email lands in the same account, with the same firm and the same rights. Signing in this way never opens a firm's data by itself: an email no administrator has added sees who to ask, and can **Sign in with a different account**. With Apple, choose **Share My Email**; the app says so when Apple's Hide My Email was used. The Database panel lists the ways you sign in under **How you sign in**. See "Signing in" in §1 and §7.81. No database change; no change to the sample data.
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
+
+**New in 1.2.26.** **One upload button, one toggle, and colour that means one thing: the second half of design step 1.** Nothing to run in Supabase and nothing to update in its functions. **Upload:** every control that opens the file chooser now looks the same (a dashed blue outline, an up arrow) and says "Upload" and what it takes: Upload rent roll, Upload report, Upload offer letter. **Toggles:** a row of choices looks the same on every page: white when off, a blue outline on a blue tint when on. The Closing Calendar had three looks on one page; it has one. **Colour:** blue is only for what you can press and where you are, so notes that were blue are grey with dark text and totals that were blue are dark; purple, indigo, sky and teal decorations are gone; green and red stay for gains, losses and status. A large percentage reads the same on Operator Economics and Total Economics (2,302%). See [§7.97](#797-design-step-1-second-half-one-upload-button-one-toggle-colour-with-one-meaning-appglobalscss-version-1226).
 
 **New in 1.2.25.** **Easier to read, and a menu you can follow: the first step of the design work.** **One database script to run, once** (`supabase/release_1_2_25.sql`); nothing to update in Supabase's functions. From the end-to-end review of v1.2 (`docs/review-1.2/REVIEW.md`) and your "Yes on the 3 step process." **Text:** the two palest greys are darkened on every page, so nothing you read is lighter than a label, and small text is 13 point instead of 12. **Headings:** one scale on every page: the page's title, a card's heading, a smaller heading, always in the darkest text. **The menu** has three levels that look different: an area is bold; a group (Overview, Leasing, Financials) is small capitals on a grey band; a tab sits indented under its group; the tab you are on is bold with a blue bar. **Titles match their tabs:** Asset Return, Return Sensitivity and Cash Flow are named as their tabs are, and on **Debt** the page's name is the title with the asset in the line under it. **A button that cannot be pressed** is grey, not pale blue. **Buttons that were green** are blue: green is for gains and status. **Plain words** where an empty page spoke of "the repository", and Market Data is named where it is (Library). **The database script** stops a signed-in account that is in no firm from making a firm of its own. See §7.96.
 
@@ -6561,6 +6563,29 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.97 Design step 1, second half: one upload button, one toggle, colour with one meaning (`app/globals.css`, version 1.2.26)
+
+The second half of step 1 of the design work you agreed ("Yes on the 3 step process."), from the end-to-end review of v1.2 (`docs/review-1.2/REVIEW.md`). It finishes the rules that apply to every page at once. Nothing in the figures changes.
+
+**One upload button.** The review counted 40 upload controls in several looks, 27 of them worded their own way. You, on one of them: "funny word... what does that mean?" Every control that opens the file chooser now carries one look, set once for the whole app: a dashed blue outline on a blue tint with an up arrow. It says "Upload" and what it takes, nothing more: **Upload rent roll**, **Upload report**, **Upload valuations**, **Upload offer letter**. Twenty-nine controls on 24 screens changed. Not changed yet: the few forms where you first choose a file and then press a second button (Document Library, Leases, Tenant Credit, Leasing, a sale's documents). They are reworked in step 3 with "upload where you work".
+
+**One toggle.** A row of choices where one is on (Month / List / By deal; By portfolio / By year; This asset / All assets; Cards / Table) had at least six looks: a navy pill, a filled blue block, a grey switch with a white thumb, outlined chips. All are now the same: white with a grey outline when off; a blue outline on a blue tint, in bold, when on. Twenty-one toggles on 17 screens. The tabs inside a page (the underlined row under a title) are a different thing and keep their look.
+
+**Colour with one meaning.** The rule you set: blue is what you can press and where you are; green and red are gains, losses and status; everything else is navy and grey.
+
+| What | Before | Now |
+|---|---|---|
+| A note or explanation in a box | Blue text on a blue tint | Dark text on a grey tint |
+| A total you cannot press (Total Economics; LP totals on Distribution Analysis; cost per SF) | Blue | Dark, in bold |
+| Tags and labels (calendar kinds, portfolio type, document level, "Amended by") | Purple, indigo, sky, teal | Grey |
+| Buttons that were purple or indigo (Save as new scenario, Save credit document, Credit) | Purple, indigo | Blue, as every other button |
+
+Kept, because they follow the rule: the green-to-red shading on Return Sensitivity (better or worse than the base case), red on a multiple below 1.00x (less back than paid in), and amber for warnings.
+
+**One number format.** A large percentage showed as "2,302%" on Total Economics and "2302%" on Operator Economics. Both now show the comma.
+
+**Tests.** `tests/node/design1226.test.cjs` (16) and `tests/e2e/design1226.e2e.cjs`, which measures real pages: an upload button's outline and words, a toggle on and off, the Closing Calendar's two rows, a note's colour.
+
 ### 7.96 Design step 1: easier to read, a menu you can follow (`app/globals.css`, `app/page.jsx`, version 1.2.25)
 
 From the end-to-end review of v1.2 (`docs/review-1.2/REVIEW.md`). You: "I want this review to give a lot of thought to UI, user experience, design consistency, etc. we have the data and functionality, but the app still looks and feel a little wonky at times." The review found eight habits behind that feel and a plan in three steps, which you agreed ("Yes on the 3 step process."). This is the first half of step 1, the rules that apply to every page at once. You saw it as before-and-after pictures first: "Yes - looks good. Continue".
@@ -8238,8 +8263,8 @@ Every future release is checked against these:
 | **1.2.22** | **Screens that flow, and Reset view (you, 12/1).** Portfolio Return's Returns tab as returns only, with setup on Capital and the warnings as one line that opens; the Refinance planner under the Portfolio Debt summary, with planned refinances listed; the live rates first on an asset's Debt tab; **Reset view** on every page; a clear upload button in Loan setup; the headline "CRE Intelligence and Analytics"; and a fix so the sample data service steps aside for a real one. | Live 12/1 |
 | **1.2.23** | **Start it where you work (you, 12/1).** A new offer starts on the Offers tab, on an active listing only: typed in, or read from the buyer's letter and saved only when you confirm. Assets for Sale shows the count and a link. Chat first on every tab. Finance in two groups, Profitability and Treasury (a placeholder). Upcoming Events at executive level. The library's Filed from column. One page template for new screens. The IC memo page with its to-do list on top. GitHub's tests in four parts. | Live 12/1 |
 | **1.2.24** | **A sign-in screen in front of the app (you, 12/1: "if anyone on the internet pulls up the site what will they see? The entire app? Should we layer a login screen in front of it?").** A visitor who is not signed in sees the sign-in screen and nothing of the app; an account in no firm sees No access yet. No public demo for now ("choice - not yet"). The stronger lock at the host, which also keeps the site's files from being downloaded, is decided in the plan recast of 12/2. | Live 12/1 |
-| **1.2.25** | **Design step 1, first half: easier to read, a menu you can follow (you, 12/1).** Darker and larger small text; one heading scale; the menu in three levels; titles that match their tabs; a grey look for buttons that cannot be pressed; blue for buttons that were green; plain words. With the end-to-end review of v1.2 (`docs/review-1.2`) and one database script from it. | Built, in review |
-| **1.2.26** | **Design step 1, second half.** One upload button everywhere ("Upload" and the document's name), one toggle style, and the colour clean-up (blue only for what you can press and where you are; red and green only for losses, gains and status). | Planned |
+| **1.2.25** | **Design step 1, first half: easier to read, a menu you can follow (you, 12/1).** Darker and larger small text; one heading scale; the menu in three levels; titles that match their tabs; a grey look for buttons that cannot be pressed; blue for buttons that were green; plain words. With the end-to-end review of v1.2 (`docs/review-1.2`) and one database script from it. | Live 12/1 |
+| **1.2.26** | **Design step 1, second half (you, 12/1).** One upload button everywhere ("Upload" and what it takes), one toggle, and the colour clean-up (blue only for what you can press and where you are; red and green only for losses, gains and status; no purple or indigo decoration). | Built, in review |
 | **Design step 2** | **Phone tables.** Card views for every list, as on Asset Summary, starting with the Rent Roll; summary tiles two across on a phone. | Planned |
 | **Design step 3** | **The answer first.** Debt, Stress Testing, Distribution Analysis, the Underwriter, Leases, the Document Library, Market Data, Valuation and Operator Economics reordered: key figures first, inputs after. One asset picker on a page. A start button on every empty page. Upload here, finish here. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
@@ -8262,6 +8287,15 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.26
+
+The second half of design step 1. Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.25.
+
+- **One upload button:** the same look everywhere, saying "Upload" and what it takes (29 controls).
+- **One toggle:** every row of choices looks the same; the one that is on is outlined in blue (21 toggles).
+- **Colour with one meaning:** blue only for what you can press and where you are; notes and totals in dark text; no purple, indigo or sky decoration.
+- **One number format** for large percentages on Operator Economics and Total Economics.
 
 ### What's in 1.2.25
 

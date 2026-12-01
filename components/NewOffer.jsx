@@ -97,7 +97,7 @@ export default function NewOffer({ sales = [], startSaleId = "", canEdit = false
         <div>
           <p className={lab}>2 · How</p>
           <div className="mt-1.5 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="How to add the offer">
-            {[["upload", "Upload the offer letter", "Baywise reads the letter and fills in the offer for you to check. Nothing is saved until you confirm."], ["type", "Type it in", "Buyer, price, deposit, dates and conditions in one form."]].map(([k, t, d]) => (
+            {[["upload", "Upload offer letter", "Baywise reads the letter and fills in the offer for you to check. Nothing is saved until you confirm."], ["type", "Type it in", "Buyer, price, deposit, dates and conditions in one form."]].map(([k, t, d]) => (
               <button key={k} type="button" role="radio" aria-checked={how === k} disabled={k === "upload" && !canRead} onClick={() => { setHow(k); setError(""); }} data-testid={`offer-how-${k}`}
                 className={`rounded-lg border p-3 text-left disabled:opacity-60 ${how === k ? "border-2 border-blue-700 bg-blue-50" : "border-gray-300 bg-white"}`}>
                 <span className="block text-sm font-semibold">{t}</span><span className="block text-xs text-gray-700">{d}</span>
