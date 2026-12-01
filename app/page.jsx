@@ -2863,6 +2863,7 @@ export default function Home() {
             {activeTab === "stress" && (
               <StressTest
                 market={comps?.market ?? null}
+                curve={effectiveCurve(baseCurve, anchorToLive, live)}
                 inputs={inputs}
                 results={results}
                 savedDeals={fundDeals}

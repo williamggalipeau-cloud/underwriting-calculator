@@ -8,6 +8,7 @@ import { underwrite } from "@/lib/calculations";
 import { assetQuarterlyEvents, xirr } from "@/lib/fundTimeline";
 import { allHistoryOdds, factorHistories, heldUp, moveText, replay, replayYears, yearsWithHistory, HISTORY_MIN_YEARS } from "@/lib/backtest";
 import { todayLocalISO } from "@/lib/today";
+import { defaultRiskFree, defaultTarget, riskAdjusted } from "@/lib/riskAdjusted";
 import { DEFAULT_CORR, FACTORS, FACTOR_LABELS, bandOfProb, combinedSigma, factorOdds, jointOdds, oddsText, oneInText, sigmas, simulate, volatility } from "@/lib/stressSigma";
 
 // ── Formatting helpers ────────────────────────────────────────────────────────
@@ -137,7 +138,7 @@ const DEFAULT_FACTORS = {
   exitCapDelta: 0, opexDelta: 0, constructionDelta: 0,
 };
 
-export default function StressTest({ inputs, results, savedDeals, onStressedDealsChange, market = null }) {
+export default function StressTest({ inputs, results, savedDeals, onStressedDealsChange, market = null, curve = undefined }) {
   const [selectedId, setSelectedId] = useState("active");
   const [factorsById, setFactorsById] = useState({});
 
@@ -204,6 +205,25 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
     }, 500);
     return () => clearTimeout(t);
   }, [simKey, isBaseCase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 1.2.19 (user, 12/1): return for the risk taken, for this asset. The outcomes are the simulation's own draws with
+  // no factor moved (the same draws whatever the stress, so the card does not change as the sliders move).
+  const [dist, setDist] = useState(null);
+  const distKey = `${selectedId}|${volKey}`;
+  useEffect(() => {
+    if (dist?.key === distKey) return undefined;
+    const t = setTimeout(() => {
+      try { setDist({ key: distKey, outcomes: simulate(selectedInputs, DEFAULT_FACTORS, { vol, corr: DEFAULT_CORR, paths: 2000, seed: 7 }).outcomes }); } catch (e) { setDist({ key: distKey, error: e.message }); }
+    }, 700);
+    return () => clearTimeout(t);
+  }, [distKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const distNow = dist?.key === distKey ? dist : null;
+  const [riskEdits, setRiskEdits] = useState({}); // { [asset]: { rf, target } }: typed here, for this visit
+  const rf0 = useMemo(() => defaultRiskFree(selectedInputs, { todayISO: todayLocalISO(), curve }), [selectedInputs, curve]);
+  const target0 = useMemo(() => defaultTarget(selectedInputs, selectedBaseResults?.returns?.irr), [selectedInputs, selectedBaseResults]);
+  const rfPct = riskEdits[selectedId]?.rf ?? rf0.pct, targetPct = riskEdits[selectedId]?.target ?? target0.pct;
+  const ra = useMemo(() => (distNow?.outcomes ? riskAdjusted(distNow.outcomes, { riskFreePct: rfPct, targetPct }) : null), [distNow, rfPct, targetPct]);
+  const setRisk = (k, v) => setRiskEdits((prev) => { const cur = { ...(prev[selectedId] ?? {}) }; if (v === "" || !Number.isFinite(Number(v))) delete cur[k]; else cur[k] = Number(v); return { ...prev, [selectedId]: cur }; });
 
   // ── Stress selected asset ─────────────────────────────────────────────────
   const stressedSelectedInputs = useMemo(
@@ -468,6 +488,50 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
             </div>
             <p className="text-xs text-gray-500">Simulated IRR over {simNow.paths.toLocaleString("en-US")} one-year shock draws (factors moving together as they have historically): 5th percentile {fmtPct(simNow.p5)}, median {fmtPct(simNow.p50)}, 95th {fmtPct(simNow.p95)}; base {fmtPct(simNow.base)}. Red bars are as bad as the stressed case or worse.</p>
           </div>
+        )}
+      </div>
+
+      {/* ── 1.2.19: risk-adjusted return, for this asset (mockup docs/mockups/riskadj_A) ── */}
+      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5" data-testid="stress-risk-adjusted">
+        <div>
+          <h3 className="text-sm font-semibold text-gray-700">Risk-adjusted return</h3>
+          <p className="text-xs text-gray-500">{selectedInputs.propertyName || "This asset"}: the return for the risk taken, from {ra ? ra.n.toLocaleString("en-US") : "2,000"} simulated outcomes with no factor moved.</p>
+        </div>
+        {distNow?.error ? <p className="text-xs text-red-700">{distNow.error}</p> : !ra ? <p className="text-sm text-gray-600" data-testid="ra-working">Working it out…</p> : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                ["ra-mean", "Expected IRR", fmtPct(ra.mean), `plan ${fmtPct(selectedBaseResults?.returns?.irr)}`],
+                ["ra-sd", "Spread of outcomes", `${fmt(ra.sd, 1)} pts`, "one standard deviation"],
+                ["ra-sharpe", "Sharpe ratio", ra.sharpe == null ? "—" : fmt(ra.sharpe, 2), "return over the risk-free rate, per point of risk"],
+                ["ra-sortino", "Sortino ratio", ra.sortino == null ? "—" : fmt(ra.sortino, 2), "the same, counting only the shortfall below the target"],
+              ].map(([id, l, v, sub]) => (
+                <div key={id} className="rounded-xl border border-gray-200 px-3 py-2">
+                  <p className="text-xs text-gray-500">{l}</p>
+                  <p className="text-xl font-semibold tabular-nums text-gray-900" data-testid={id}>{v}</p>
+                  <p className="text-xs text-gray-500">{sub}</p>
+                </div>
+              ))}
+            </div>
+            <div>
+              <div className="flex h-16 items-end gap-0.5" role="img" aria-label="Simulated IRR outcomes" data-testid="ra-histogram">
+                {(() => { const mx = Math.max(...ra.histogram.map((h) => h.count), 1); return ra.histogram.map((h, i) => <div key={i} title={`${h.from.toFixed(1)}% to ${h.to.toFixed(1)}%: ${h.count}`} data-zone={h.zone} className={`flex-1 rounded-t-sm ${h.zone === "loss" ? "bg-red-500" : h.zone === "below" ? "bg-amber-400" : "bg-blue-600"}`} style={{ height: `${Math.max(2, (h.count / mx) * 100)}%` }} />); })()}
+              </div>
+              <div className="mt-1 flex justify-between text-[11px] text-gray-500"><span>{fmtPct(ra.min)}</span><span>red: a loss · amber: below the target</span><span>{fmtPct(ra.max)}</span></div>
+            </div>
+            <table className="w-full text-xs tabular-nums">
+              <tbody>
+                <tr className="border-t border-gray-100"><td className="py-1.5 pr-2">Chance of missing the {fmtPct(ra.targetPct)} target</td><td className="py-1.5 text-right font-semibold text-gray-900" data-testid="ra-miss">{fmt(ra.missPct, 0)}%</td></tr>
+                <tr className="border-t border-gray-100"><td className="py-1.5 pr-2">Chance of losing money</td><td className="py-1.5 text-right" data-testid="ra-loss">{fmt(ra.lossPct, 0)}%</td></tr>
+                <tr className="border-t border-gray-100"><td className="py-1.5 pr-2">IRR in the worst 5% of outcomes</td><td className="py-1.5 text-right font-semibold text-gray-900" data-testid="ra-p5">{fmtPct(ra.p5)}</td></tr>
+              </tbody>
+            </table>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600">
+              <label className="flex items-center gap-1.5">Risk-free rate <input aria-label="Risk-free rate" type="number" step="0.05" value={rfPct} onChange={(e) => setRisk("rf", e.target.value)} className="w-20 rounded border border-gray-300 px-1.5 py-1 text-right" />%</label>
+              <label className="flex items-center gap-1.5">Target IRR <input aria-label="Target IRR" type="number" step="0.5" value={Number.isFinite(targetPct) ? targetPct : ""} onChange={(e) => setRisk("target", e.target.value)} className="w-20 rounded border border-gray-300 px-1.5 py-1 text-right" />%</label>
+            </div>
+            <p className="text-xs text-gray-500" data-testid="ra-how"><span className="font-medium text-gray-700">How this works:</span> Sharpe is (expected IRR less the risk-free rate) divided by the spread of outcomes. Sortino divides by the shortfall below the target only, which is the fairer one for property: the upside is capped by leases and the downside is not. The risk-free rate starts at {rf0.source}{rf0.asOf ? ` (as of ${rf0.asOf})` : ""}; type another, such as a Treasury yield. The target starts at {target0.source}. What you type here is for this visit and is not saved. These are estimates from history and a bell curve: they rank assets better than they measure them.</p>
+          </>
         )}
       </div>
 
