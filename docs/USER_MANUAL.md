@@ -852,6 +852,17 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.26** — built in the same session. New in the record since the
+  entry below was first written (counted from the session record when
+  this was written): `subscribe_pr_activity` and
+  `unsubscribe_pr_activity` once each (the 1.2.25 pull request),
+  `send_later` twice and `delete_trigger` once. The record also holds
+  one Supabase `execute_sql` and one `get_advisors` after that point:
+  they are the two confirming reads the entry below already describes,
+  not new ones. No agent and no skill. **The live database was not
+  changed**, and this release has no database script. Nothing is
+  deployed. The watch on this release's pull request was set after this
+  was written.
 - **1.2.25** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
   **seven agents**, all read-only searches for the end-to-end review of
