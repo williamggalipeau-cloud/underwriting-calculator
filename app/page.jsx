@@ -2702,7 +2702,7 @@ export default function Home() {
               />
             )}
             {activeTab === "market" && (
-              <MarketData comps={comps} onChange={setComps} deals={viewDeals.filter((d) => d.inputs.fundName?.trim())} canEdit={!locked} onUpdateDeal={updateDealInputs} email={session?.user?.email ?? ""} />
+              <MarketData workspaceId={session && dbLink?.id ? dbLink.id : null} isOwner={dbLink?.role === "owner"} comps={comps} onChange={setComps} deals={viewDeals.filter((d) => d.inputs.fundName?.trim())} canEdit={!locked} onUpdateDeal={updateDealInputs} email={session?.user?.email ?? ""} />
             )}
             {activeTab === "funddebt" && (
               <FundDebt deals={viewDeals.filter((d) => d.inputs.fundName?.trim()).map((d) => ({ ...d, inputs: { ...d.inputs, fundName: resolveFund(d.inputs.fundName) } }))} funds={viewFunds} marks={valuations} />
