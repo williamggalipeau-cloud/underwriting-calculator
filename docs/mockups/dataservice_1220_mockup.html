@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.20 mockup: the data service, finished</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .opt { padding:9px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .opt:first-child { border-top:0; }
+  .part { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--t3); background:#F9FAFB; padding:5px 14px; border-top:1px solid var(--line); }
+  .tk { display:inline-block; border:1px solid var(--line-strong); border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; font-size:12px; background:#fff; }
+  .tk.on { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:600; }
+  .fld { background:#fff; border:1px solid var(--line-strong); border-radius:6px; padding:7px 10px; display:flex; justify-content:space-between; margin-top:6px; }
+
+  .odds { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; line-height:16px; color:var(--t2); }
+  .odds b { color:var(--t1); font-weight:600; }
+  .big { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .pad { padding:12px 14px; }
+  table.w { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12px; line-height:16px; }
+  table.w th { text-align:right; font-weight:500; color:var(--t2); background:var(--subtle); padding:6px 8px; vertical-align:bottom; }
+  table.w td { text-align:right; padding:7px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  table.w th:first-child, table.w td:first-child { text-align:left; }
+  table.w td.l, table.w th.l { text-align:left; }
+  .sr { padding:10px 14px; border-top:1px solid var(--line); }
+  .sr:first-child { border-top:0; }
+  .sr .a { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; font-weight:600; }
+  .sr .s { color:var(--t2); font-size:12px; line-height:16px; margin-top:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  .yr { border:1px solid var(--line-strong); border-radius:999px; padding:4px 12px; font-size:13px; background:#fff; }
+  .yr.on { background:var(--primary); border-color:var(--primary); color:#fff; font-weight:600; }
+  ol.lad { margin:0; padding:0 14px 12px 34px; } ol.lad li { margin:6px 0 0; }
+  .was { color:var(--t3); text-decoration:line-through; margin-right:4px; }
+</style><style>.q{border-top:1px solid var(--line);padding:9px 0;color:var(--t2)} .q b{color:var(--t1)} .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px} .hd{display:flex;align-items:center;justify-content:space-between;gap:8px} .setrow{display:flex;justify-content:space-between;align-items:center;padding:5px 0} .inp{border:1px solid var(--line-strong);border-radius:6px;padding:3px 12px;background:#fff} .inp.wide{min-width:170px} .btn{display:inline-block;border:1px solid var(--line-strong);border-radius:8px;padding:6px 12px;font-weight:500;background:#fff} .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff} .btn.danger{border-color:var(--neg);color:var(--neg)} .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .src{color:var(--t3);font-size:12px;line-height:16px;margin:8px 0 0} .warnc{color:var(--warn)} .negc{color:var(--neg)} .warnbg{background:var(--warn-soft)!important;color:#7A3306!important} .lock{background:var(--subtle);border:1px solid var(--line-strong);border-radius:999px;padding:0 9px;font-size:12px;font-weight:500;color:var(--t2)} table.w td:last-child,table.w th:last-child{text-align:right} table.w td:nth-child(2),table.w th:nth-child(2){text-align:right}</style></head><body><main class="doc"><h1 class="doc">1.2.20: the data service, finished</h1><p class="docsub">A mockup for your mark-up. Made-up figures. Nothing is built yet.</p><section class="screen" id="A"><span class="tag">A · Market Data</span><h2>An upload keeps every market</h2><p class="why">Today only the markets matched to your submarkets are kept. Now the whole file is kept, so a new market is there the day you need it.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Library · Market Data</div><h3 class="title">Upload from a data service</h3><p class="lede">Sample data service · 12 files</p>
+<div class="card"><div class="hd"><h3>What is kept</h3><span class="new">Changed</span></div>
+<table class="w"><tr><th>From the files</th><th>Kept today</th><th>Kept now</th></tr><tr><td>Markets with history</td><td>5</td><td><b>40</b></td></tr><tr><td>Sales comps</td><td>120</td><td><b>900</b></td></tr><tr><td>Rent comps</td><td>0</td><td><b>60</b></td></tr><tr><td>Cap rates by zip code</td><td>500</td><td><b>4,000</b></td></tr></table>
+<div class="pad"><p class="muted" style="margin:0">Your nine submarkets stay matched as they are. The other markets wait until a deal or an asset needs them.</p></div></div>
+<div class="card"><div class="hd"><h3>Remove this service's data</h3><span class="new">New</span></div><div class="pad"><p style="margin:0 0 8px">Takes out every file, figure and match from <b>Sample data service</b>. Your own history and comps are not touched.</p><span class="btn danger">Remove Sample data service…</span><p class="muted" style="margin:8px 0 0">Asks you to confirm, and says what will go: 12 files, 40 markets, 900 sales.</p></div></div>
+<div class="note"><b>This needs one database script for you to run,</b> once: the full files are too large to keep with your firm's settings, so they get a table of their own. Each firm sees only its own.</div></div></div></section><section class="screen" id="B"><span class="tag">B · Pipeline and Underwriter</span><h2>A deal in a new market picks up its data</h2><p class="why">A pipeline deal gets a submarket and a zip code. If the submarket is new to you, the service's market is matched by itself and you confirm.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Pipeline</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Acquisitions · Underwriter</div><h3 class="title">Example Desert Sky Logistics</h3><p class="lede">Phoenix, AZ 85043 · 62,000 SF</p>
+<div class="card"><div class="hd"><h3>Market</h3><span class="new">New</span></div><div class="pad"><div class="setrow"><span>Submarket</span><span class="inp wide">Southwest Phoenix</span></div><div class="setrow"><span>Zip code</span><span class="inp">85043</span></div>
+<div class="strip" style="margin-top:8px"><span>New submarket. Matched to <b>Phoenix</b> in Sample data service.</span></div><div class="acts"><span class="btn primary">Yes, use Phoenix</span><span class="btn">Choose another</span></div></div></div>
+<div class="card"><div class="hd"><h3>Market view · Sample data service</h3><span class="new">New here</span></div><div class="pad"><div class="kpis" style="margin:0"><div class="kpi"><div class="l">Market grade</div><div class="v">B+</div><div class="s">Phoenix</div></div><div class="kpi"><div class="l">Submarket grade</div><div class="v">B</div><div class="s">Southwest</div></div></div></div>
+<table class="w"><tr><th>Cap rate</th><th>Service</th><th>Yours</th></tr><tr><td>Market</td><td>5.9%</td><td></td></tr><tr><td>Zip code 85043</td><td>5.7%</td><td></td></tr><tr><td>Your going-in</td><td></td><td>6.4%</td></tr><tr><td>Your exit</td><td></td><td><b class='warnc'>5.5%</b></td></tr></table>
+<div class="pad"><p class="src">Sample data service, as of 9/30/2026</p></div></div>
+<p class="muted">The same Market view that Asset Summary has since 1.2.17, now on the Underwriter. Stress Testing odds for this deal use Phoenix's history from the day you say yes.</p></div></div></section><section class="screen" id="C"><span class="tag">C · Exit cap rate</span><h2>An exit cap rate below the market's</h2><p class="why">A plan that sells at a lower cap rate than the market shows today is betting on prices rising. It is flagged on the asset and listed in the Risk Report.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Reports · Risk Report</div><h3 class="title">Exit cap rate against the market</h3><p class="lede">Assets whose exit cap rate is below the service's market cap rate</p>
+<div class="card"><table class="w"><tr><th>Asset</th><th>Exit</th><th>Market</th></tr><tr><td>Southpoint Flex</td><td><b class='negc'>5.50%</b></td><td>6.10%</td></tr><tr><td>Airport Flex Park</td><td><b class='warnc'>5.75%</b></td><td>5.80%</td></tr><tr><td>Ridgeway Trade Center</td><td>6.75%</td><td>6.10%</td></tr></table>
+<div class="pad"><p class="muted" style="margin:0">Amber when the exit is below the market; red when it is more than 0.50 points below. The line is one of the portfolio's risk thresholds.</p><p class="src">Sample data service, as of 9/30/2026</p></div></div>
+<div class="card"><div class="hd"><h3>On the asset</h3></div><div class="pad"><div class="strip warnbg"><span>Exit cap rate 5.50% is 0.60 points below the market's 6.10% (Dallas / Fort Worth).</span></div><p class="muted" style="margin:8px 0 0">On Asset Summary and beside the exit cap rate on Valuation. Nothing is changed for you.</p></div></div></div></div></section><section class="screen" id="D"><span class="tag">D · Sold assets</span><h2>A sold asset's records are locked</h2><p class="why">Left over from 1.2.7, which locked a sold asset's model. Now its valuations, uploaded files and lease documents are locked too, the same way.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 3:02 PM</div></div><div class="body"><div class="crumb">Asset Management · Valuations</div><h3 class="title">Granite Ave Industrial</h3><p class="lede">Sold 6/30/2026 · locked</p>
+<div class="card"><div class="hd"><h3>Valuations</h3><span class="lock">Locked</span></div>
+<table class="w"><tr><th>Quarter</th><th>Value</th><th></th></tr><tr><td>Q2 2026</td><td>$8,950,000</td><td>sale</td></tr><tr><td>Q1 2026</td><td>$8,700,000</td><td>appraisal</td></tr></table>
+<div class="pad"><p class="muted" style="margin:0 0 8px">Values, files and lease documents of a sold asset cannot be changed, replaced or deleted.</p><span class="btn">Unlock for a correction…</span><p class="muted" style="margin:8px 0 0">Owners only. It asks for a reason, is recorded with your name and the date, and locks again when you finish, as in 1.2.7.</p></div></div></div></div></section><section class="screen" id="E"><span class="tag">E · Source</span><h2>Every borrowed figure says where it is from</h2><p class="why">Wherever a screen, a report or an export uses a figure from a data service, the service and the file's date are beside it.</p>
+<div class="q"><b>On screens</b><br>Under each card or table: <span class="src" style="display:inline">Sample data service, as of 9/30/2026</span></div>
+<div class="q"><b>In PDFs</b><br>A source line under each table that uses the service's figures.</div>
+<div class="q"><b>In Excel exports</b><br>A "Source" and an "As of" column, or a source row above the table.</div>
+<div class="q"><b>In Stress Testing</b><br>Already there: the table says which history each standard deviation comes from. The file's date is added.</div>
+<div class="q"><b>A test keeps it true</b><br>It fails if a figure from a data service is shown anywhere without its source.</div></section><section class="screen" id="Q"><span class="tag">Q · Questions</span><h2>Eight things to confirm</h2><p class="why">My proposal is under each. "Yes to all" works, or tell me which to change.</p><div class="q"><b>1. Keep every market</b><br>As in picture A. It needs one database script, run once by you. The alternative is to keep it as today (matched markets only) and upload again when a new market is needed.</div><div class="q"><b>2. Remove a service's data</b><br>A button on Market Data, owners only, with a confirmation that says what will go.</div><div class="q"><b>3. Submarket and zip code on a pipeline deal</b><br>Two new boxes on the Underwriter (and columns in the pipeline upload).</div><div class="q"><b>4. A new submarket</b><br>Matched to the service's market by itself, shown to you, and used only after you say yes.</div><div class="q"><b>5. Market view on the Underwriter</b><br>The same box Asset Summary has.</div><div class="q"><b>6. Exit cap rate against the market</b><br>Amber below the market, red more than 0.50 points below, on the asset and in the Risk Report. The 0.50 is a risk threshold you can change.</div><div class="q"><b>7. Sold-asset lock</b><br>Valuations, uploaded files and lease documents, with the 1.2.7 unlock for a correction (owners, a reason, recorded).</div><div class="q"><b>8. Source on borrowed figures</b><br>On screens, PDFs and Excel exports, with a test.</div><p class="fict">Every figure and name here is made up. "Sample data service" stands in for Green Street; your Green Street figures stay in your firm's data only.</p></section></main></body></html>
