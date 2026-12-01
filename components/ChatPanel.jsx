@@ -87,7 +87,9 @@ function Draft({ draft, canUse, onUse, onGo }) {
 
 // workspaceId: the firm. ctx: what Chat may read (lib/chatTools.js ctx), as it is now.
 // gate: the database's answer for this person. onGo(tabId): open a tab. onUseDraft(draft): put a letter draft in; returns the words to show.
-export default function ChatPanel({ workspaceId, ctx, gate, canEdit, onGo, onUseDraft, onClose, onGate }) {
+// open: whether it is on screen. The panel stays in place while closed, so a chat is still there when the person
+// comes back from the screen an answer pointed to.
+export default function ChatPanel({ open = true, workspaceId, ctx, gate, canEdit, onGo, onUseDraft, onClose, onGate }) {
   const [messages, setMessages] = useState([]);
   const [threadId, setThreadId] = useState(null);
   const [startScope, setStartScope] = useState(null);
@@ -104,13 +106,14 @@ export default function ChatPanel({ workspaceId, ctx, gate, canEdit, onGo, onUse
   useEffect(() => { ctxRef.current = ctx; }, [ctx]);
   const tries = useMemo(() => suggestedQuestions(ctx), [ctx]);
 
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => { if (open) { inputRef.current?.focus(); endRef.current?.scrollIntoView?.({ block: "end" }); } }, [open]);
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: "end" }); }, [items.length, busy, note, error]);
   useEffect(() => {
+    if (!open) return undefined;
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [open, onClose]);
 
   async function run(list, scopeAtStart) {
     setBusy(true); setError(null); setNote("");
@@ -140,6 +143,7 @@ export default function ChatPanel({ workspaceId, ctx, gate, canEdit, onGo, onUse
   const openPast = async () => { setPast([]); setPast(await listThreads(workspaceId)); };
   const openThread = (t) => { setMessages(Array.isArray(t.messages) ? t.messages : []); setThreadId(t.id); setStartScope(t.scope ?? ""); setNote(""); setError(null); setPast(null); };
 
+  if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose} data-testid="chat-panel">
       <div className="flex h-full w-full flex-col bg-gray-50 text-gray-900 shadow-xl sm:max-w-xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Chat">
@@ -165,7 +169,7 @@ export default function ChatPanel({ workspaceId, ctx, gate, canEdit, onGo, onUse
                   <span className="block truncate text-sm font-medium">{t.title || "Chat"}</span>
                   <span className="text-xs text-gray-500">{t.scope || "All portfolios"} · {usDate(String(t.updated_at ?? "").slice(0, 10))} · {viewOf(t.messages ?? []).filter((x) => x.kind === "me" || x.kind === "ai").length} messages</span>
                 </button>
-                <button type="button" className="text-xs text-gray-500 hover:text-red-600" data-testid="chat-past-delete" onClick={async () => { if (!window.confirm("Delete this chat? It cannot be brought back.")) return; try { await deleteThread(t.id); } catch { /* it stays in the list */ } setPast(await listThreads(workspaceId)); if (t.id === threadId) newChat(); }}>Delete</button>
+                <button type="button" className="text-xs text-gray-500 hover:text-red-600" data-testid="chat-past-delete" onClick={async () => { if (!window.confirm("Delete this chat? It cannot be brought back.")) return; try { await deleteThread(t.id); } catch { /* it stays in the list */ } if (t.id === threadId) { setMessages([]); setThreadId(null); setStartScope(null); setNote(""); setError(null); } setPast(await listThreads(workspaceId)); }}>Delete</button>
               </div>
             ))}
           </div>

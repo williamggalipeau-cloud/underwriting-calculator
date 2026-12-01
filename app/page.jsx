@@ -2445,8 +2445,10 @@ export default function Home() {
 
       {/* Chat (1.2.10). The box has been under the bar and the picker, on every tab, since 1.2.2; now it opens Chat. Only people on the firm's Chat list see it. */}
       {chatShown && <ChatBox onOpen={() => setChatOpen(true)} />}
-      {chatOpen && chatShown && (
+      {chatShown && (
         <ChatPanel
+          key={`${dbLink.id}:${session?.user?.id ?? ""}`}
+          open={chatOpen}
           workspaceId={dbLink.id}
           ctx={chatCtx}
           gate={chatState}

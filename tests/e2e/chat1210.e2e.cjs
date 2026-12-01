@@ -63,7 +63,7 @@ const expected = (topic, extra = {}) => {
 (async () => {
   const b = await chromium.launch();
   {
-    const doc = { id: "d1", workspace_id: "w1", deal_id: "deal-1", doc_type: "loan_agreement", title: "Loan Agreement", status: "uploaded", created_at: "2026-11-01T10:00:00Z", files: [{ path: "w1/deal-1/loan-agreement.pdf", name: "loan-agreement.pdf" }, { path: "w1/deal-1/notes.docx", name: "notes.docx" }] };
+    const doc = { id: "d1", workspace_id: "w1", deal_id: "sample-deal-1", doc_type: "loan", title: "Loan Agreement", status: "uploaded", created_at: "2026-11-01T10:00:00Z", files: [{ path: "w1/sample-deal-1/loan-agreement.pdf", name: "loan-agreement.pdf" }, { path: "w1/sample-deal-1/notes.docx", name: "notes.docx" }] };
     const { p, errs, ctx, DB, script } = await open(b, { docs: [doc] });
     const posts = DB.chat.posts;
 
@@ -100,6 +100,9 @@ const expected = (topic, extra = {}) => {
     // ── A draft: nothing changes until the person taps ──
     await p.getByTestId("chat-open").click();
     await p.waitForTimeout(500);
+    check((await p.getByTestId("chat-answer").count()) === 1 && (await p.getByTestId("chat-question").count()) === 1, "coming back from the screen, the chat is still there");
+    await p.getByTestId("chat-new").click();
+    await p.waitForTimeout(300);
     await p.getByTestId("chat-past").click();
     await p.waitForTimeout(600);
     check((await p.getByTestId("chat-past-row").count()) === 1 && /Only you can see yours/.test(await p.getByTestId("chat-past-list").innerText()), "Past chats lists the chat, private to the person");
@@ -132,13 +135,13 @@ const expected = (topic, extra = {}) => {
     await p.waitForTimeout(500);
     script.push(msg([tool("t4", "list_documents", { asset: null, search: "loan" })], "tool_use"));
     script.push((body) => msg([tool("t5", "read_document", { id: resultsOf(body)[0].rows[0].id })], "tool_use"));
-    script.push(msg([{ type: "text", text: "The loan is non-recourse." }, { type: "text", text: " The agreement says so in its recourse section.", citations: [{ type: "page_location", cited_text: "without recourse to Borrower or any Guarantor", document_index: 0, document_title: "Loan Agreement, Light Industrial (30k SF)", start_page_number: 41, end_page_number: 42 }] }]));
+    script.push(msg([{ type: "text", text: "The loan is non-recourse." }, { type: "text", text: " The agreement says so in its recourse section.", citations: [{ type: "page_location", cited_text: "without recourse to Borrower or any Guarantor", document_index: 0, document_title: "Loan Agreement, Airport Flex Park", start_page_number: 41, end_page_number: 42 }] }]));
     await ask(p, "What does the loan agreement say about recourse?", 3500);
     const list = resultsOf(posts[6])[0], read = posts[7].messages.at(-1).content;
-    check(list.screen === "Documents" && list.documents === 1 && list.rows[0].id === "doc-d1" && list.rows[0].files === 1 && list.rows[0].asset === "Light Industrial (30k SF)", "list_documents: the Library's document, with only its PDF counted");
-    check(read.length === 2 && read[0].type === "tool_result" && JSON.stringify(read[1]) === JSON.stringify({ type: "baywise_document", source: "storage", bucket: "deal-docs", path: "w1/deal-1/loan-agreement.pdf", title: "Loan Agreement, Light Industrial (30k SF)" }), "read_document: the app sends where the PDF is kept, not the PDF; the function fetches it as the person asking");
+    check(list.screen === "Documents" && list.documents === 1 && list.rows[0].id === "doc-d1" && list.rows[0].files === 1 && list.rows[0].asset === "Airport Flex Park", "list_documents: the Library's document, with only its PDF counted");
+    check(read.length === 2 && read[0].type === "tool_result" && JSON.stringify(read[1]) === JSON.stringify({ type: "baywise_document", source: "storage", bucket: "deal-docs", path: "w1/sample-deal-1/loan-agreement.pdf", title: "Loan Agreement, Airport Flex Park" }), "read_document: the app sends where the PDF is kept, not the PDF; the function fetches it as the person asking");
     const q = p.getByTestId("chat-quote");
-    check((await q.count()) === 1 && /without recourse to Borrower or any Guarantor/.test(await q.innerText()) && /From the document Loan Agreement, Light Industrial \(30k SF\), page 41/.test(await q.innerText()) && /Read Loan Agreement/.test((await p.getByTestId("chat-step").allInnerTexts()).join(" ")), "the answer quotes the document, with its name and page");
+    check((await q.count()) === 1 && /without recourse to Borrower or any Guarantor/.test(await q.innerText()) && /From the document Loan Agreement, Airport Flex Park, page 41/.test(await q.innerText()) && /Read Loan Agreement/.test((await p.getByTestId("chat-step").allInnerTexts()).join(" ")), "the answer quotes the document, with its name and page");
 
     // ── A new chat; an error and Try again; a refusal ──
     await p.getByTestId("chat-new").click();
