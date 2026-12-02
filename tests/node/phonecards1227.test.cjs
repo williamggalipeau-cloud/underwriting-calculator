@@ -19,7 +19,7 @@ check((rr.match(/data-card-row="plain"/g) || []).length === 2, "the lease detail
 check(/<span className="card-label hidden"> Lease details<\/span>/.test(rr), "the arrow says \"Lease details\" on a card, and stays a bare arrow in the grid");
 check(/className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-testid="rr-stats"/.test(rr), "summary tiles: two across on a phone, in a row on a computer");
 
-const from = css.indexOf("1.2.1 (the phone pass"), to = css.indexOf("1.2.25, design step 1");
+const from = css.indexOf("1.2.1 (the phone pass, mockup F)"), to = css.indexOf("1.2.25, design step 1: one heading scale");
 const block = css.slice(css.indexOf("@media (max-width: 639px) {", from), to);
 for (const [rule, why] of [
   ['table.card-list td[data-card="actions"] { order: 99; }', "a card's actions sit at its foot"],
