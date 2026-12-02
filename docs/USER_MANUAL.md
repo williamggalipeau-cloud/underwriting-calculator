@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.26** (2026-12-01). The version shows next to the Baywise
+Version: **1.2.27** (2026-12-02). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.27.** **The Rent Roll on a phone is a card per unit: the first part of design step 2.** Nothing to run in Supabase and nothing to update in its functions. From the mockup you confirmed (`docs/mockups/step2_*.png`: "I confirm all of your suggestions."). On a phone each unit is a card: the unit in bold, the tenant under it, Occupied or Vacant at the top right, then SF, rent / SF, lease end and annual rent, and **Lease details** at the foot. Every box on the card can still be typed in. **Cards / Table** above the list brings back the full grid with every column. The summary tiles sit two across. A computer shows the grid as before. See [§7.98](#798-design-step-2-first-part-the-rent-roll-as-cards-on-a-phone-componentsunitrolljsx-version-1227).
+
 **New in 1.2.26.** **One upload button, one toggle, and colour that means one thing: the second half of design step 1.** Nothing to run in Supabase and nothing to update in its functions. **Upload:** every control that opens the file chooser now looks the same (a dashed blue outline, an up arrow) and says "Upload" and what it takes: Upload rent roll, Upload report, Upload offer letter. **Toggles:** a row of choices looks the same on every page: white when off, a blue outline on a blue tint when on. The Closing Calendar had three looks on one page; it has one. **Colour:** blue is only for what you can press and where you are, so notes that were blue are grey with dark text and totals that were blue are dark; purple, indigo, sky and teal decorations are gone; green and red stay for gains, losses and status. A large percentage reads the same on Operator Economics and Total Economics (2,302%). See [§7.97](#797-design-step-1-second-half-one-upload-button-one-toggle-colour-with-one-meaning-appglobalscss-version-1226).
 
 **New in 1.2.25.** **Easier to read, and a menu you can follow: the first step of the design work.** **One database script to run, once** (`supabase/release_1_2_25.sql`); nothing to update in Supabase's functions. From the end-to-end review of v1.2 (`docs/review-1.2/REVIEW.md`) and your "Yes on the 3 step process." **Text:** the two palest greys are darkened on every page, so nothing you read is lighter than a label, and small text is 13 point instead of 12. **Headings:** one scale on every page: the page's title, a card's heading, a smaller heading, always in the darkest text. **The menu** has three levels that look different: an area is bold; a group (Overview, Leasing, Financials) is small capitals on a grey band; a tab sits indented under its group; the tab you are on is bold with a blue bar. **Titles match their tabs:** Asset Return, Return Sensitivity and Cash Flow are named as their tabs are, and on **Debt** the page's name is the title with the asset in the line under it. **A button that cannot be pressed** is grey, not pale blue. **Buttons that were green** are blue: green is for gains and status. **Plain words** where an empty page spoke of "the repository", and Market Data is named where it is (Library). **The database script** stops a signed-in account that is in no firm from making a firm of its own. See §7.96.
@@ -852,6 +854,15 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.27** — built in the same session. New in the record since the
+  entry below (counted from the session record when this was written):
+  `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
+  1.2.26 pull request), `send_later` twice, and `delete_trigger` called
+  once but not carried out (the check-in it was to cancel had already
+  run). No agent and no skill. **The live database was not read or
+  changed**, and this release has no database script. Nothing is
+  deployed. The watch on this release's pull request was set after this
+  was written.
 - **1.2.26** — built in the same session. New in the record since the
   entry below was first written (counted from the session record when
   this was written): `subscribe_pr_activity` and
@@ -6574,6 +6585,34 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.98 Design step 2, first part: the Rent Roll as cards on a phone (`components/UnitRoll.jsx`, version 1.2.27)
+
+Step 2 of the design work is phone tables. The end-to-end review of v1.2 named them as the first cause of the "wonky" feel: a wide grid on a phone is cut after two or three columns, and the figures you came for are off the side. You saw the mockup (`docs/mockups/step2_A-today.png`, `step2_B-cards.png`, `step2_C-tiles.png`, `step2_Q-confirm.png`) and wrote: "I confirm all of your suggestions." This release is the first of the order agreed there: the Rent Roll.
+
+**A card per unit.** On a phone each unit is a card:
+
+| On the card | Where |
+|---|---|
+| The unit | First line, in bold |
+| The tenant | Under it, the full width |
+| Occupied or Vacant | Top right; press it to change it, as in the grid |
+| SF and rent / SF | Side by side |
+| Lease end | Its own line, so the date is never cut |
+| Annual rent | Its own line |
+| **Lease details** | At the foot; opens the unit's lease terms and history under the card |
+
+The flags a unit carries in the grid (a lease that has ended, "vs lease", late rent, an estoppel difference) show under the unit's name on the card. Every box on a card can be typed in, exactly as in the grid.
+
+**Cards / Table.** The switch above the list is the one Asset Summary has. Cards is the default on a phone. Table shows the full grid, every column, scrolling sideways inside its own box. The line beside the switch says how many units there are and that every column is in Table. A computer always shows the grid and has no switch.
+
+**One table, drawn two ways.** The cards are not a second list: they are the same table, with the same boxes, laid out as cards by the phone's style rules. A figure cannot differ between a card and the grid, and an edit on a card is an edit in the grid.
+
+**Tiles two across.** The Rent Roll's nine summary tiles (Units, Leased, Total SF, Occupancy, WALT, In-place rent, Market rent, Mark to market, Rolling 12 mo) sit two across on a phone, the same width. On a computer they stay in a row.
+
+**What comes next in step 2,** in the order you confirmed: Leases, Tenant Credit and Active Leasing; then Portfolio Debt, Capital and Distribution Analysis; then every other list. Tiles two across go onto each page as its list is done.
+
+**Tests.** `tests/node/phonecards1227.test.cjs` (20) and `tests/e2e/phonecards1227.e2e.cjs` (19), which opens the Rent Roll on a phone and on a computer: what a card shows, that nothing runs off the side, that the date shows whole, that Table brings back every column with the same figures.
+
 ### 7.97 Design step 1, second half: one upload button, one toggle, colour with one meaning (`app/globals.css`, version 1.2.26)
 
 The second half of step 1 of the design work you agreed ("Yes on the 3 step process."), from the end-to-end review of v1.2 (`docs/review-1.2/REVIEW.md`). It finishes the rules that apply to every page at once. Nothing in the figures changes.
@@ -8275,8 +8314,9 @@ Every future release is checked against these:
 | **1.2.23** | **Start it where you work (you, 12/1).** A new offer starts on the Offers tab, on an active listing only: typed in, or read from the buyer's letter and saved only when you confirm. Assets for Sale shows the count and a link. Chat first on every tab. Finance in two groups, Profitability and Treasury (a placeholder). Upcoming Events at executive level. The library's Filed from column. One page template for new screens. The IC memo page with its to-do list on top. GitHub's tests in four parts. | Live 12/1 |
 | **1.2.24** | **A sign-in screen in front of the app (you, 12/1: "if anyone on the internet pulls up the site what will they see? The entire app? Should we layer a login screen in front of it?").** A visitor who is not signed in sees the sign-in screen and nothing of the app; an account in no firm sees No access yet. No public demo for now ("choice - not yet"). The stronger lock at the host, which also keeps the site's files from being downloaded, is decided in the plan recast of 12/2. | Live 12/1 |
 | **1.2.25** | **Design step 1, first half: easier to read, a menu you can follow (you, 12/1).** Darker and larger small text; one heading scale; the menu in three levels; titles that match their tabs; a grey look for buttons that cannot be pressed; blue for buttons that were green; plain words. With the end-to-end review of v1.2 (`docs/review-1.2`) and one database script from it. | Live 12/1 |
-| **1.2.26** | **Design step 1, second half (you, 12/1).** One upload button everywhere ("Upload" and what it takes), one toggle, and the colour clean-up (blue only for what you can press and where you are; red and green only for losses, gains and status; no purple or indigo decoration). | Built, in review |
-| **Design step 2** | **Phone tables.** Card views for every list, as on Asset Summary, starting with the Rent Roll; summary tiles two across on a phone. | Planned |
+| **1.2.26** | **Design step 1, second half (you, 12/1).** One upload button everywhere ("Upload" and what it takes), one toggle, and the colour clean-up (blue only for what you can press and where you are; red and green only for losses, gains and status; no purple or indigo decoration). | Live 12/1 |
+| **1.2.27** | **Design step 2, first part: the Rent Roll as cards on a phone (you, 12/2: "I confirm all of your suggestions.").** A card per unit with the unit, tenant, status, SF, rent / SF, lease end and annual rent; Cards / Table for the full grid; summary tiles two across. A computer keeps the grid. | Built, in review |
+| **Design step 2, the rest** | **Phone tables.** Card views for every list, as on Asset Summary, starting with the Rent Roll; summary tiles two across on a phone. | Planned |
 | **Design step 3** | **The answer first.** Debt, Stress Testing, Distribution Analysis, the Underwriter, Leases, the Document Library, Market Data, Valuation and Operator Economics reordered: key figures first, inputs after. One asset picker on a page. A start button on every empty page. Upload here, finish here. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
@@ -8298,6 +8338,16 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.27
+
+The first part of design step 2 (phone tables). Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.26.
+
+- **The Rent Roll on a phone is a card per unit:** the unit, the tenant, Occupied or Vacant, SF, rent / SF, lease end, annual rent, and Lease details at the foot.
+- **Cards / Table** above the list brings back the full grid with every column.
+- **Every box on a card can still be typed in;** the cards and the grid are one table.
+- **Summary tiles two across** on a phone.
+- **A computer** shows the grid as before.
 
 ### What's in 1.2.26
 
