@@ -109,7 +109,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
     <div className="space-y-5 text-gray-900" data-testid="leasing">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-[22px] leading-7 font-semibold">Active Leasing</h2><p className="text-xs text-gray-500">Leasing prospects and renewals by unit against the business plan, and rent comps for {inputs.propertyName}.</p></div>
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
           <div className="tog-group">
             {[["asset", inputs.propertyName || "This asset"], ["fund", scopeName ? `All of ${scopeName}` : "All assets"]].map(([k, l]) => <button key={k} type="button" data-testid={`leasing-scope-${k}`} onClick={() => setScope(k)} data-on={scope === k} className="tog">{l}</button>)}
           </div>
