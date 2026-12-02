@@ -135,6 +135,15 @@ body {
   table.card-list.card-1col tr { grid-template-columns: minmax(0, 1fr); }
   table.card-list td[data-card] input:not([type="checkbox"]), table.card-list td[data-card] select { max-width: 60%; }
   table.card-list td[data-card="sub"] input, table.card-list td[data-card="chip"] select { max-width: 100%; }
+  /* 1.2.27 (design step 2): a card's actions sit at its foot wherever the cell is in the row; a word that only a
+     card shows (the Rent Roll's "Lease details" beside its arrow) carries card-label. */
+  table.card-list td[data-card="actions"] { order: 99; }
+  table.card-list .card-label { display: inline; }
+  table.card-list td[data-card][data-card-wide] { grid-column: 1 / -1; }
+  table.card-list td[data-card="title"] input:not([type="checkbox"]) { font-size: 15px; font-weight: 600; padding-left: 0; width: 100%; max-width: 100%; }
+  table.card-list td[data-card="sub"] input:not([type="checkbox"]) { font-size: 13px; padding-left: 0; width: 100%; max-width: 100%; }
+  table.card-list td[data-card] input[type="date"]:not([type="checkbox"]) { max-width: none; width: auto; font-size: 13px; }
+  table.card-list td[data-card="actions"] button { color: #1D4ED8; font-weight: 600; font-size: 13px; padding: 4px 0; }
   table.card-list tr[data-card-row="plain"] { display: block; }
   table.card-list tr[data-card-row="plain"] > td { display: block; position: static; padding: 0; white-space: normal; background: transparent; box-shadow: none; }
 }

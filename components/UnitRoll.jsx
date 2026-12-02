@@ -1,6 +1,7 @@
 "use client";
 
 import MoneyInput from "@/components/MoneyInput";
+import CardSwitch from "@/components/CardSwitch";
 import { money as fmtMoney } from "@/lib/format";
 import { UnitMixEditor } from "@/components/UnitMix";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
@@ -164,7 +165,7 @@ function SummaryStats({ units, inputs, la }) {
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-testid="rr-stats">
         {stats.map(({ label, value, tip }) => (
           <div key={label} title={tip} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5">
             <p className="text-xs text-gray-500">{label}</p>
@@ -422,6 +423,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
   const la = leaseAnalytics(inputsToday({ ...inputs, units }, todayISO()), todayISO()); // 1.1.24: on the lease in effect today
   const [openId, setOpenId] = useState(null);
   const [showExp, setShowExp] = useState(false); // 1.1.11: expense columns on request
+  const [cards, setCards] = useState(true); // 1.2.27 (design step 2): on a phone, a card per unit (or the full grid)
   const setLeaseField = (u, key, value) => {
     const next = { ...u, [key]: value };
     if (key === "leaseEnd") {
@@ -545,8 +547,14 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
 
       {/* Lease roll table */}
       {units.length > 0 && (
+        <div className="flex items-center justify-between gap-2 sm:hidden" data-testid="rr-card-bar">
+          <span className="text-xs text-gray-600" data-testid="rr-card-count">{units.length} unit{units.length === 1 ? "" : "s"}{cards ? " · every column in Table" : ""}</span>
+          <CardSwitch cards={cards} onChange={setCards} />
+        </div>
+      )}
+      {units.length > 0 && (
         <div className="overflow-x-auto rounded-xl border border-gray-200">
-          <table className="text-xs w-max min-w-full border-collapse" aria-labelledby={headerId}>
+          <table className={`text-xs w-max min-w-full border-collapse ${cards ? "card-list" : ""}`} aria-labelledby={headerId} data-testid="rr-table">
             <caption id={headerId} className="sr-only">Unit lease roll</caption>
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
@@ -569,8 +577,8 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                 const isOpen = openId === u.id;
                 return (
                   <Fragment key={u.id}>
-                  <tr className={`hover:bg-gray-50 transition-colors ${!isOccupied ? "bg-red-50/30" : ""} ${isOpen ? "bg-blue-50/40" : ""}`}>
-                    <td className="sticky left-0 z-10 bg-white px-2 py-1.5">
+                  <tr data-testid="rr-unit" className={`hover:bg-gray-50 transition-colors ${!isOccupied ? "bg-red-50/30" : ""} ${isOpen ? "bg-blue-50/40" : ""}`}>
+                    <td data-card="actions" className="sticky left-0 z-10 bg-white px-2 py-1.5">
                       <button
                         type="button"
                         aria-expanded={isOpen}
@@ -579,10 +587,10 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                         onClick={() => setOpenId(isOpen ? null : u.id)}
                         className="rounded px-1 text-gray-500 hover:bg-blue-100 hover:text-blue-700"
                       >
-                        {isOpen ? "▾" : "▸"}
+                        {isOpen ? "▾" : "▸"}<span className="card-label hidden"> Lease details</span>
                       </button>
                     </td>
-                    <td className="sticky left-6 z-10 bg-white px-2 py-1.5">
+                    <td data-card="title" className="sticky left-6 z-10 bg-white px-2 py-1.5">
                       <TextCell label="Unit name" value={u.name} onChange={(v) => update(u.id, "name", v)} />
                       {(() => {
                         // 1.1.24: the lease in effect today, when it is not the lease at purchase.
@@ -623,10 +631,10 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                         );
                       })()}
                     </td>
-                    <td className="sticky left-[6rem] z-10 border-r border-gray-100 bg-white px-2 py-1.5">
+                    <td data-card="sub" className="sticky left-[6rem] z-10 border-r border-gray-100 bg-white px-2 py-1.5">
                       <TextCell label="Tenant name" value={u.tenantName} placeholder={isOccupied ? "Tenant" : "Vacant"} onChange={(v) => update(u.id, "tenantName", v)} />
                     </td>
-                    <td className="px-2 py-1.5">
+                    <td data-card="SF" className="px-2 py-1.5">
                       <NumCell label="Square feet" value={u.squareFeet} step={100} onChange={(v) => update(u.id, "squareFeet", v)} />
                     </td>
                     <td className="px-2 py-1.5">
@@ -652,7 +660,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                     <td className="px-2 py-1.5">
                       <TextCell label="NAICS code" value={u.naicsCode ?? ""} placeholder="e.g. 332322" onChange={(v) => update(u.id, "naicsCode", v)} />
                     </td>
-                    <td className="px-2 py-1.5">
+                    <td data-card="chip" className="px-2 py-1.5">
                       <button
                         type="button"
                         onClick={() => update(u.id, "leaseStatus", isOccupied ? "vacant" : "occupied")}
@@ -680,7 +688,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                         ))}
                       </div>
                     </td>
-                    <td className={`px-2 py-1.5 ${!isOccupied ? "opacity-30 pointer-events-none" : ""}`}>
+                    <td data-card="Rent / SF" className={`px-2 py-1.5 ${!isOccupied ? "opacity-30 pointer-events-none" : ""}`}>
                       <NumCell label="Rent per SF" value={u.currentRentPSF} step={0.25} prefix="$" onChange={(v) => update(u.id, "currentRentPSF", v)} />
                     </td>
                     <td className="px-2 py-1.5">
@@ -722,7 +730,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                     <td className={`px-2 py-1.5 ${!isOccupied ? "opacity-30 pointer-events-none" : ""}`}>
                       <NumCell label="Months remaining" value={u.monthsRemaining} step={1} suffix="mo" onChange={(v) => onChange(units.map((x) => (x.id === u.id ? { ...x, monthsRemaining: v, leaseEnd: "" } : x)))} />
                     </td>
-                    <td className={`px-2 py-1.5 ${!isOccupied ? "opacity-30 pointer-events-none" : ""}`}>
+                    <td data-card="Lease ends" data-card-wide="" className={`px-2 py-1.5 ${!isOccupied ? "opacity-30 pointer-events-none" : ""}`}>
                       <input
                         type="date"
                         aria-label="Lease end date"
@@ -767,7 +775,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                     <td className="px-2 py-1.5">
                       <NumCell label="TI concession — renewal ($/SF)" value={u.tiConcessionPSFRenewal ?? inputs.tiConcessionPSFRenewal ?? 0} step={0.25} prefix="$" onChange={(v) => update(u.id, "tiConcessionPSFRenewal", v)} />
                     </td>
-                    <td className="px-2 py-1.5 text-right tabular-nums text-gray-500 whitespace-nowrap">
+                    <td data-card="Annual rent" data-card-wide="" className="px-2 py-1.5 text-right tabular-nums text-gray-500 whitespace-nowrap">
                       {isOccupied ? `$${Math.round(annualRevenue / 1000)}k` : "—"}
                     </td>
                     <td className="px-2 py-1.5 text-center">
@@ -782,7 +790,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                     </td>
                   </tr>
                   {isOpen && (
-                    <tr className="bg-blue-50/30">
+                    <tr className="bg-blue-50/30" data-card-row="plain">
                       <td colSpan={COL_HEADERS.length + 3 - (showExp ? 0 : EXPENSE_KEYS.length)}>
                         <LeaseDetails unit={u} inputs={inputs} onField={(k, v) => setLeaseField(u, k, v)} />
                         <UnitLeaseHistory unit={u} inputs={inputs} units={units} onUnits={onChange} email={email} />
@@ -794,7 +802,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
               })}
             </tbody>
             <tfoot>
-              <tr className="bg-gray-50 border-t-2 border-gray-200 font-semibold text-gray-700">
+              <tr data-card-row="plain" className="bg-gray-50 border-t-2 border-gray-200 font-semibold text-gray-700">
                 <td className="px-2 py-2 text-xs" colSpan={3}>{units.length} units</td>
                 <td className="px-2 py-2 text-xs text-right tabular-nums" colSpan={2}>
                   {units.reduce((s, u) => s + u.squareFeet, 0).toLocaleString()} SF total
