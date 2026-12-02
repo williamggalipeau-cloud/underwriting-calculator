@@ -6,6 +6,7 @@
 // renewal.
 import { money } from "@/lib/format";
 import InfoNote from "@/components/InfoNote";
+import CardSwitch from "@/components/CardSwitch";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import CreditForm from "@/components/CreditForm";
 import { listLeases } from "@/lib/leaseDocs";
@@ -27,6 +28,7 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
   const [scope, setScope] = useState("asset");
   const [filter, setFilter] = useState("attention");
   const [open, setOpen] = useState(null); // unit id
+  const [cards, setCards] = useState(true); // 1.2.28 (design step 2): on a phone, a card per tenant (or the full table)
   const [mode, setMode] = useState(null); // "record" | "flag" | { clear: flagId }
   const [flagDraft, setFlagDraft] = useState({ date: todayISO, reason: "" });
   const [clearNote, setClearNote] = useState("");
@@ -72,8 +74,13 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
         ))}
       </div>
       {list.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-5 text-center text-xs text-gray-500" data-testid="credit-empty">{filter === "attention" ? "No tenant needs attention." : filter === "review" ? "No credit review due at renewal in the next 12 months." : "No occupied units with a tenant name."}</p> : (
+        <>
+        <div className="flex items-center justify-between gap-2 sm:hidden" data-testid="credit-card-bar">
+          <span className="text-xs text-gray-600" data-testid="credit-card-count">{list.length} tenant{list.length === 1 ? "" : "s"}{cards ? " · every column in Table" : ""}</span>
+          <CardSwitch cards={cards} onChange={setCards} />
+        </div>
         <div className="overflow-x-auto rounded-xl border border-gray-200">
-          <table className="w-full text-xs tabular-nums">
+          <table className={`w-full text-xs tabular-nums ${cards ? "card-list" : ""}`} data-testid="credit-table">
             <thead className="bg-gray-50 text-gray-500"><tr>{["Tenant", "Asset", "Latest credit record", "Score vs. threshold", "Status", "Flags", "Rent 60+ late", "Annual rent", "Lease ends", "Review due (renewal)", ""].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
             <tbody>{list.map((r) => {
               const isOpen = open === `${r.dealId}:${r.unitId}`;
@@ -81,20 +88,20 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
               return (
                 <Fragment key={`${r.dealId}:${r.unitId}`}>
                   <tr className="border-t border-gray-100 align-top" data-testid="credit-row">
-                    <td className="px-2 py-1.5 font-medium">{r.tenant}<span className="block text-xs font-normal text-gray-500">unit {r.unit || "—"}</span></td>
-                    <td className="px-2 py-1.5">{r.asset}</td>
-                    <td className="px-2 py-1.5">{l ? <>{l.sourceLabel}<span className="block text-xs text-gray-500">{usDate(l.date)}</span></> : <span className="text-amber-700">None on file</span>}</td>
-                    <td className="px-2 py-1.5">{l?.scoreType && l.score != null && l.score !== "" ? <span className={Number(l.score) < r.thresholds[l.scoreType] ? "font-semibold text-red-700" : ""}>{SCORE_TYPE_SHORT[l.scoreType]} {l.score} / {r.thresholds[l.scoreType]}</span> : l?.rating ? l.rating : "—"}</td>
-                    <td className="px-2 py-1.5"><span className={`rounded px-1.5 py-0.5 text-xs font-bold ${STATUS_CLS[r.status]}`} data-testid="credit-status">{STATUS_LABEL[r.status]}</span></td>
-                    <td className="px-2 py-1.5">{r.reasons.length ? <ul className="list-disc pl-4">{r.reasons.map((x, i) => <li key={i} className={x.level === "weak" ? "text-red-800" : "text-amber-800"}>{x.text}</li>)}</ul> : "—"}</td>
-                    <td className={`px-2 py-1.5 text-right ${r.late60 > 0 ? "font-semibold text-red-700" : ""}`}>{r.late60 > 0 ? fmtM(r.late60) : "—"}</td>
-                    <td className="px-2 py-1.5 text-right">{fmtM(r.rent)}</td>
-                    <td className="px-2 py-1.5">{usDate(r.leaseEnd)}</td>
-                    <td className="px-2 py-1.5">{usDate(r.reviewDue)}</td>
-                    <td className="px-2 py-1.5 text-right"><button type="button" onClick={() => { setOpen(isOpen ? null : `${r.dealId}:${r.unitId}`); setMode(null); }} className={`${btn} border-blue-200 text-blue-700`}>{isOpen ? "Close" : r.status === "missing" ? "Add record" : "Open"}</button></td>
+                    <td data-card="title" className="px-2 py-1.5 font-medium">{r.tenant}<span className="block text-xs font-normal text-gray-500">unit {r.unit || "—"}</span></td>
+                    <td data-card={scope === "fund" ? "sub" : undefined} className="px-2 py-1.5">{r.asset}</td>
+                    <td data-card="Credit record" data-card-wide="" className="px-2 py-1.5">{l ? <>{l.sourceLabel}<span className="block text-xs text-gray-500">{usDate(l.date)}</span></> : <span className="text-amber-700">None on file</span>}</td>
+                    <td data-card="Score" className="px-2 py-1.5">{l?.scoreType && l.score != null && l.score !== "" ? <span className={Number(l.score) < r.thresholds[l.scoreType] ? "font-semibold text-red-700" : ""}>{SCORE_TYPE_SHORT[l.scoreType]} {l.score} / {r.thresholds[l.scoreType]}</span> : l?.rating ? l.rating : "—"}</td>
+                    <td data-card="chip" className="px-2 py-1.5"><span className={`rounded px-1.5 py-0.5 text-xs font-bold ${STATUS_CLS[r.status]}`} data-testid="credit-status">{STATUS_LABEL[r.status]}</span></td>
+                    <td data-card={r.reasons.length ? "sub" : undefined} className="px-2 py-1.5">{r.reasons.length ? <ul className="list-disc pl-4">{r.reasons.map((x, i) => <li key={i} className={x.level === "weak" ? "text-red-800" : "text-amber-800"}>{x.text}</li>)}</ul> : "—"}</td>
+                    <td data-card={r.late60 > 0 ? "Rent 60+ late" : undefined} className={`px-2 py-1.5 text-right ${r.late60 > 0 ? "font-semibold text-red-700" : ""}`}>{r.late60 > 0 ? fmtM(r.late60) : "—"}</td>
+                    <td data-card="Annual rent" className="px-2 py-1.5 text-right">{fmtM(r.rent)}</td>
+                    <td data-card="Lease ends" className="px-2 py-1.5">{usDate(r.leaseEnd)}</td>
+                    <td data-card="Review due" className="px-2 py-1.5">{usDate(r.reviewDue)}</td>
+                    <td data-card="actions" className="px-2 py-1.5 text-right"><button type="button" onClick={() => { setOpen(isOpen ? null : `${r.dealId}:${r.unitId}`); setMode(null); }} className={`${btn} border-blue-200 text-blue-700`}>{isOpen ? "Close" : r.status === "missing" ? "Add record" : "Open"}</button></td>
                   </tr>
                   {isOpen && (
-                    <tr data-testid="credit-detail"><td colSpan={11} className="bg-gray-50/60 px-3 py-2">
+                    <tr data-testid="credit-detail" data-card-row="plain"><td colSpan={11} className="bg-gray-50/60 px-3 py-2">
                       <div className="grid gap-3 lg:grid-cols-2">
                         <div className="space-y-1.5 text-xs">
                           <p className="font-semibold text-gray-700">Credit history: {r.tenant}</p>
@@ -152,6 +159,7 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
             })}</tbody>
           </table>
         </div>
+        </>
       )}
 
     </section>

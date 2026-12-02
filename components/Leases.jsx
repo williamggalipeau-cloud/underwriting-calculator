@@ -166,18 +166,18 @@ function AbstractViewer({ lease, onOpen }) {
       {section === "rent" && (
         rent.length ? (
           <div className="mt-2 overflow-x-auto rounded-lg border border-gray-100 bg-white">
-            <table className="w-full tabular-nums">
+            <table className="card-list w-full tabular-nums" data-testid="lease-rent-table">
               <thead className="bg-gray-50 text-gray-500"><tr>{["Period", "From", "To", "$/SF/yr", "Monthly", "Annual", "Source"].map((h) => <th key={h} className={`px-2.5 py-1.5 font-medium ${["Period", "Source"].includes(h) ? "text-left" : "text-right"}`}>{h}</th>)}</tr></thead>
               <tbody>
                 {rent.map((r, i) => (
                   <tr key={i} className="border-t border-gray-100 align-top">
-                    <td className="px-2.5 py-1.5">{r.period}{r.space ? ` · ${r.space}` : ""}</td>
-                    <td className="px-2.5 py-1.5 text-right">{fmtISO(r.start)}</td>
-                    <td className="px-2.5 py-1.5 text-right">{fmtISO(r.end)}</td>
-                    <td className="px-2.5 py-1.5 text-right">{r.rate != null ? money(r.rate, 2) : "—"}</td>
-                    <td className="px-2.5 py-1.5 text-right">{money(r.monthly_rent)}</td>
-                    <td className="px-2.5 py-1.5 text-right">{money(r.annual_rent ?? (r.monthly_rent != null ? r.monthly_rent * 12 : null))}</td>
-                    <td className="px-2.5 py-1.5">
+                    <td data-card="title" className="px-2.5 py-1.5">{r.period}{r.space ? ` · ${r.space}` : ""}</td>
+                    <td data-card="From" className="px-2.5 py-1.5 text-right">{fmtISO(r.start)}</td>
+                    <td data-card="To" className="px-2.5 py-1.5 text-right">{fmtISO(r.end)}</td>
+                    <td data-card="$/SF/yr" className="px-2.5 py-1.5 text-right">{r.rate != null ? money(r.rate, 2) : "—"}</td>
+                    <td data-card="Monthly" className="px-2.5 py-1.5 text-right">{money(r.monthly_rent)}</td>
+                    <td data-card="Annual" data-card-wide="" className="px-2.5 py-1.5 text-right">{money(r.annual_rent ?? (r.monthly_rent != null ? r.monthly_rent * 12 : null))}</td>
+                    <td data-card="sub" className="px-2.5 py-1.5">
                       <span className={`rounded px-1 py-px text-xs ${FIELD_STATUS_STYLE[r.status] ?? ""}`} title={r.calculation || ""}>{STATUS_TEXT[r.status] ?? r.status}</span>
                       {r.clause && <span className="ml-1 text-xs text-gray-500">§ {r.clause}</span>}
                       {r.governed_by && <span className="ml-1 text-xs text-gray-700">{documentTitle(abs, r.governed_by)}</span>}
@@ -194,18 +194,18 @@ function AbstractViewer({ lease, onOpen }) {
       {section === "dates" && (
         dates.length ? (
           <div className="mt-2 overflow-x-auto rounded-lg border border-gray-100 bg-white">
-            <table className="w-full">
+            <table className="card-list card-1col w-full" data-testid="lease-dates-table">
               <thead className="bg-gray-50 text-gray-500"><tr>{["Date", "", "Event", "Notice", "Action", "Clause"].map((h, i) => <th key={i} className="px-2.5 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
               <tbody>
                 {dates.map((d, i) => {
                   const days = daysFrom(d.date);
                   return (
                     <tr key={i} className={`border-t border-gray-100 align-top ${days < 0 ? "text-gray-500" : days <= 90 ? "bg-amber-50/70" : ""}`}>
-                      <td className="whitespace-nowrap px-2.5 py-1.5 tabular-nums">{fmtISO(d.date)}</td>
-                      <td className="whitespace-nowrap px-2.5 py-1.5 text-xs">{days < 0 ? "past" : days === 0 ? "today" : `in ${days} days`}</td>
-                      <td className="px-2.5 py-1.5 font-medium">{d.label}{d.status === "calculated" && <span className="ml-1 text-xs font-normal text-blue-700" title={d.calculation || ""}>calculated</span>}</td>
-                      <td className="px-2.5 py-1.5">{d.notice || "—"}</td>
-                      <td className="px-2.5 py-1.5">{d.action || "—"}</td>
+                      <td data-card="Date" className="whitespace-nowrap px-2.5 py-1.5 tabular-nums">{fmtISO(d.date)}</td>
+                      <td data-card="chip" className="whitespace-nowrap px-2.5 py-1.5 text-xs">{days < 0 ? "past" : days === 0 ? "today" : `in ${days} days`}</td>
+                      <td data-card="title" className="px-2.5 py-1.5 font-medium">{d.label}{d.status === "calculated" && <span className="ml-1 text-xs font-normal text-blue-700" title={d.calculation || ""}>calculated</span>}</td>
+                      <td data-card={d.notice ? "Notice" : undefined} className="px-2.5 py-1.5">{d.notice || "—"}</td>
+                      <td data-card={d.action ? "Action" : undefined} className="px-2.5 py-1.5">{d.action || "—"}</td>
                       <td className="px-2.5 py-1.5 text-xs text-gray-500">{d.clause ? `§ ${d.clause}` : ""}</td>
                     </tr>
                   );

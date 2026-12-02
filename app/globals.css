@@ -138,7 +138,9 @@ body {
   /* 1.2.27 (design step 2): a card's actions sit at its foot wherever the cell is in the row; a word that only a
      card shows (the Rent Roll's "Lease details" beside its arrow) carries card-label. */
   table.card-list td[data-card="actions"] { order: 99; }
+  table.card-list td[data-card="title"] { order: -1; }
   table.card-list .card-label { display: inline; }
+  table.card-list .card-inline { display: inline; margin-left: 6px; white-space: normal; }
   table.card-list td[data-card][data-card-wide] { grid-column: 1 / -1; }
   table.card-list td[data-card="title"] input:not([type="checkbox"]) { font-size: 15px; font-weight: 600; padding-left: 0; width: 100%; max-width: 100%; }
   table.card-list td[data-card="sub"] input:not([type="checkbox"]) { font-size: 13px; padding-left: 0; width: 100%; max-width: 100%; }

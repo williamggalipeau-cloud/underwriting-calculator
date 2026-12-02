@@ -5,6 +5,7 @@
 // Data lives on each asset (inputs.leasing); onUpdate(dealId, fn) edits it.
 import { ServiceRentComps } from "@/components/ServiceComps";
 import { Fragment, useEffect, useRef, useState } from "react";
+import CardSwitch from "@/components/CardSwitch";
 import VacantUnits from "@/components/VacantUnits";
 import {
   ACTIVE_PROSPECT_STAGES, PROSPECT_SOURCES, PROSPECT_STAGES, RENT_COMP_FIELDS, allProspects, detectRentCompMapping, filterRentComps, importRentComps, leasingOf,
@@ -54,6 +55,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
   const scope = all ? "fund" : "asset";
   const setScope = (k) => onAll?.(k === "fund");
   const [showDone, setShowDone] = useState(false);
+  const [cards, setCards] = useState(true); // 1.2.28 (design step 2): on a phone, a card per prospect (or the full table)
   const [f, setF] = useState({ since: "", minSF: "", maxSF: "", submarket: "", leaseType: "" });
   const [msg, setMsg] = useState(null);
   const [pending, setPending] = useState(null); // { grid, det } awaiting column confirmation
@@ -107,9 +109,9 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
     <div className="space-y-5 text-gray-900" data-testid="leasing">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-[22px] leading-7 font-semibold">Active Leasing</h2><p className="text-xs text-gray-500">Leasing prospects and renewals by unit against the business plan, and rent comps for {inputs.propertyName}.</p></div>
-        <div className="flex items-center gap-2 text-xs">
-          <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
-            {[["asset", inputs.propertyName || "This asset"], ["fund", scopeName ? `All of ${scopeName}` : "All assets"]].map(([k, l]) => <button key={k} type="button" data-testid={`leasing-scope-${k}`} onClick={() => setScope(k)} className={`rounded-md px-2 py-1 ${scope === k ? "bg-white font-semibold shadow-sm" : "text-gray-500"}`}>{l}</button>)}
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+          <div className="tog-group">
+            {[["asset", inputs.propertyName || "This asset"], ["fund", scopeName ? `All of ${scopeName}` : "All assets"]].map(([k, l]) => <button key={k} type="button" data-testid={`leasing-scope-${k}`} onClick={() => setScope(k)} data-on={scope === k} className="tog">{l}</button>)}
           </div>
           <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white`}>Export PDF</button>
           <button type="button" onClick={exportX} className={`${btn} border-gray-300 bg-white`}>Export Excel</button>
@@ -139,8 +141,13 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
         </div>
         {creditMsg && <p role="status" data-testid="credit-msg" className={`rounded-lg border px-3 py-1.5 text-xs ${creditMsg.kind === "err" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{creditMsg.text}</p>}
         {shown.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-5 text-center text-xs text-gray-500">No prospects{showDone ? "" : " in progress"}.</p> : (
+          <>
+          <div className="flex items-center justify-between gap-2 sm:hidden" data-testid="prospect-card-bar">
+            <span className="text-xs text-gray-600" data-testid="prospect-card-count">{shown.length} prospect{shown.length === 1 ? "" : "s"}{cards ? " · every column in Table" : ""}</span>
+            <CardSwitch cards={cards} onChange={setCards} />
+          </div>
           <div className="overflow-x-auto rounded-xl border border-gray-200">
-            <table className="w-full text-xs tabular-nums">
+            <table className={`w-full text-xs tabular-nums ${cards ? "card-list" : ""}`} data-testid="prospect-table">
               <thead className="bg-gray-50 text-gray-500"><tr>{[...(scope === "fund" ? ["Asset"] : []), "Unit", "Prospect / tenant", "Kind", "Source / broker", "Stage", "SF", "Asking", "Proposed", "Term (mo)", "Free (mo)", "TI/SF", "Net effective", "Start", "vs. plan rent", "Downtime vs. plan", "Next step", "Credit", ...(workspaceId ? ["Documents"] : [])].map((h) => <th key={h} className="px-1.5 py-1.5 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody>{shown.map((x) => {
                 const p = x.p, ed = canEdit && scope === "asset";
@@ -150,12 +157,12 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
                 return (
                   <Fragment key={p.id}>
                   <tr className="border-t border-gray-100 align-top" data-testid="prospect-row">
-                    {scope === "fund" && <td className="px-1.5 py-1">{x.asset}</td>}
-                    <td className="px-1.5 py-1"><select aria-label="Unit" value={p.unitId} disabled={!ed} onChange={(e) => set({ unitId: e.target.value })} className={inp}><option value="">—</option>{(x.inputs.units ?? []).map((u) => <option key={u.id} value={u.id}>{u.name || u.id}{u.leaseStatus !== "occupied" ? " (vacant)" : ""}</option>)}</select></td>
-                    <td className="px-1.5 py-1"><input aria-label="Prospect" value={p.tenant} disabled={!ed} onChange={(e) => set({ tenant: e.target.value })} className={`${inp} w-32`} /></td>
-                    <td className="px-1.5 py-1">{p.kind === "renewal" ? "Renewal" : "New"}</td>
+                    {scope === "fund" && <td data-card="Asset" data-card-wide="" className="px-1.5 py-1">{x.asset}</td>}
+                    <td data-card="Unit" data-card-wide="" className="px-1.5 py-1"><select aria-label="Unit" value={p.unitId} disabled={!ed} onChange={(e) => set({ unitId: e.target.value })} className={inp}><option value="">—</option>{(x.inputs.units ?? []).map((u) => <option key={u.id} value={u.id}>{u.name || u.id}{u.leaseStatus !== "occupied" ? " (vacant)" : ""}</option>)}</select></td>
+                    <td data-card="title" className="px-1.5 py-1"><input aria-label="Prospect" placeholder="Prospect or tenant" value={p.tenant} disabled={!ed} onChange={(e) => set({ tenant: e.target.value })} className={`${inp} w-32`} /></td>
+                    <td data-card="Kind" className="px-1.5 py-1">{p.kind === "renewal" ? "Renewal" : "New"}</td>
                     <td className="px-1.5 py-1"><select aria-label="Source" value={p.source} disabled={!ed} onChange={(e) => set({ source: e.target.value })} className={inp}>{PROSPECT_SOURCES.map((s) => <option key={s}>{s}</option>)}</select><input aria-label="Broker" placeholder="Broker" value={p.broker} disabled={!ed} onChange={(e) => set({ broker: e.target.value })} className={`${inp} mt-0.5 block w-28`} /></td>
-                    <td className="px-1.5 py-1"><select aria-label="Prospect stage" value={p.stage} disabled={!canEdit} onChange={(e) => {
+                    <td data-card="chip" className="px-1.5 py-1"><select aria-label="Prospect stage" value={p.stage} disabled={!canEdit} onChange={(e) => {
                       // Signed (1.1.8): the credit screening is required, then copied to the unit.
                       if (e.target.value !== "signed") return set({ stage: e.target.value });
                       if (!screeningComplete(p.screening)) { setCreditMsg({ kind: "err", text: `Record the credit screening for ${p.tenant || "this prospect"} before marking it signed (Credit → Add screening).` }); setScreenFor(p.id); return; }
@@ -163,14 +170,14 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
                       onUpdate(x.dealId, (cur) => { const res = signProspect(cur, p.id, { by: email ?? "" }); return res.inputs ?? cur; });
                     }} className={`${inp} ${STAGE_CLS[p.stage]}`}>{PROSPECT_STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>{p.stage === "lost" && <input aria-label="Lost reason" placeholder="Why lost" value={p.lostReason} disabled={!canEdit} onChange={(e) => set({ lostReason: e.target.value })} className={`${inp} mt-0.5 block w-28`} />}</td>
                     {[["sf", "SF", "w-16"], ["askingRentPSF", "Asking rent", "w-16"], ["proposedRentPSF", "Proposed rent", "w-16"], ["termMonths", "Term", "w-12"], ["freeMonths", "Free months", "w-12"], ["tiPSF", "TI per SF", "w-14"]].map(([k, l, w]) => (
-                      <td key={k} className="px-1.5 py-1"><input aria-label={l} type="number" step="any" value={p[k] ?? ""} disabled={!ed} onChange={(e) => set({ [k]: num(e.target.value) })} className={`${inp} ${w}`} /></td>
+                      <td key={k} data-card={{ sf: "SF", proposedRentPSF: "Proposed / SF", termMonths: "Term (mo)" }[k]} className="px-1.5 py-1"><input aria-label={l} type="number" step="any" value={p[k] ?? ""} disabled={!ed} onChange={(e) => set({ [k]: num(e.target.value) })} className={`${inp} ${w}`} /></td>
                     ))}
-                    <td className="px-1.5 py-1 font-semibold" data-testid="prospect-ner">{psf(ner)}</td>
+                    <td data-card="Net effective" className="px-1.5 py-1 font-semibold" data-testid="prospect-ner">{psf(ner)}</td>
                     <td className="px-1.5 py-1"><input aria-label="Expected start" type="date" value={p.expectedStart} disabled={!ed} onChange={(e) => set({ expectedStart: e.target.value })} className={inp} /></td>
-                    <td className="px-1.5 py-1" data-testid="prospect-vs-plan">{v ? <span className={v.rentVsPct != null && v.rentVsPct < 0 ? "text-red-700" : "text-emerald-700"}>{pct(v.rentVsPct)}<span className="block text-xs text-gray-500">plan {psf(v.targetRentPSF)}</span></span> : <span className="text-gray-500">no plan</span>}</td>
+                    <td data-card="vs. plan rent" className="px-1.5 py-1" data-testid="prospect-vs-plan">{v ? <span className={v.rentVsPct != null && v.rentVsPct < 0 ? "text-red-700" : "text-emerald-700"}>{pct(v.rentVsPct)}<span className="block text-xs text-gray-500">plan {psf(v.targetRentPSF)}</span></span> : <span className="text-gray-500">no plan</span>}</td>
                     <td className="px-1.5 py-1">{v?.downtime != null ? <span className={v.downtimeVs > 0 ? "text-red-700" : "text-emerald-700"}>{v.downtime} mo{v.targetDowntime != null ? <span className="block text-xs text-gray-500">plan {v.targetDowntime} mo</span> : null}</span> : "—"}</td>
-                    <td className="px-1.5 py-1"><input aria-label="Next step" value={p.nextStep} disabled={!ed} onChange={(e) => set({ nextStep: e.target.value })} className={`${inp} w-28`} /><input aria-label="Next date" type="date" value={p.nextDate} disabled={!ed} onChange={(e) => set({ nextDate: e.target.value })} className={`${inp} mt-0.5 block`} /></td>
-                    <td className="px-1.5 py-1" data-testid="prospect-credit">
+                    <td data-card="Next step" data-card-wide="" className="px-1.5 py-1"><input aria-label="Next step" value={p.nextStep} disabled={!ed} onChange={(e) => set({ nextStep: e.target.value })} className={`${inp} w-28`} /><input aria-label="Next date" type="date" value={p.nextDate} disabled={!ed} onChange={(e) => set({ nextDate: e.target.value })} className={`${inp} mt-0.5 block`} /></td>
+                    <td data-card="Credit" data-card-wide="" className="px-1.5 py-1" data-testid="prospect-credit">
                       {screeningComplete(p.screening) ? (
                         <button type="button" onClick={() => setScreenFor(screenFor === p.id ? null : p.id)} className="text-left">
                           <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${p.screening.source === "own" ? (p.screening.rating === "weak" ? "bg-red-100 text-red-800" : "bg-emerald-50 text-emerald-800") : p.screening.result === "declined" ? "bg-red-100 text-red-800" : p.screening.result === "conditions" ? "bg-amber-100 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>{p.screening.source === "own" ? `Own: ${OWN_RATINGS.find(([k]) => k === p.screening.rating)?.[1]}` : RESULTS.find(([k]) => k === p.screening.result)?.[1]}</span>
@@ -181,7 +188,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
                     {workspaceId && <td className="px-1.5 py-1"><Docs compact docs={lDocs.filter((d) => d.target === p.id)} types={PROSPECT_DOC_TYPES} ctx={ctxFor(x.dealId, p.id)} /></td>}
                   </tr>
                   {screenFor === p.id && (
-                    <tr data-testid="prospect-screening-row"><td colSpan={30} className="px-1.5 pb-2">
+                    <tr data-testid="prospect-screening-row" data-card-row="plain"><td colSpan={30} className="px-1.5 pb-2">
                       <p className="mb-1 text-xs font-semibold text-gray-700">Credit screening: {p.tenant || "prospect"} <span className="font-normal text-gray-500">(required before Signed; copied to the tenant when the lease is signed)</span></p>
                       <CreditForm value={p.screening ?? null} canEdit={canEdit && p.stage !== "signed"} onCancel={() => setScreenFor(null)} onSave={(sc) => { set({ screening: { ...sc, by: email ?? "", at: new Date().toISOString() } }); setScreenFor(null); setCreditMsg({ kind: "ok", text: `Credit screening saved for ${p.tenant || "the prospect"}.` }); }} />
                     </td></tr>
@@ -191,6 +198,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
               })}</tbody>
             </table>
           </div>
+          </>
         )}
         <p className="text-xs text-gray-500">Net effective rent = rent over the term (with escalations) less free rent and TI, per year. Plan = the latest business plan revision&apos;s leasing row for the unit; downtime runs from the lease end (or today, when vacant) to the expected start.{scope === "fund" ? " Edit prospects on each asset's own view." : ""}</p>
       </section>
