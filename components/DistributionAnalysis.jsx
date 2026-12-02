@@ -5,6 +5,7 @@
 // else the model's projected cash), reserves, the LP / GP split per the LPA,
 // yields, the last 4 quarters, proposals and recording a paid distribution.
 import HowThisWorks from "@/components/HowThisWorks";
+import CardSwitch from "@/components/CardSwitch";
 import { moneyShort } from "@/lib/format";
 import { useMemo, useRef, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
@@ -75,6 +76,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
   const val = useMemo(() => (fundName ? fundValuation(fundDeals, marks, terms, { todayISO: t0, curve }) : null), [fundName, fundDeals, marks, terms, t0, curve]);
   const [choice, setChoice] = useState({ mode: "pct", value: 100 });
   const [msg, setMsg] = useState(null);
+  const [cards, setCards] = useState(true); // 1.2.29 (design step 2): on a phone, a card per asset (or the full table)
   const [paidDate, setPaidDate] = useState(t0);
   const fileRef = useRef(null);
 
@@ -174,8 +176,9 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
 
       {msg && <p className={`rounded-lg border px-3 py-2 text-xs ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800"}`} data-testid="dist-msg">{msg.text}</p>}
 
+      <div className="flex items-center justify-between gap-2 sm:hidden" data-testid="dist-card-bar"><span className="text-xs text-gray-600">{calc.held.length} asset{calc.held.length === 1 ? "" : "s"}{cards ? " · every column in Table" : ""}</span><CardSwitch cards={cards} onChange={setCards} /></div>
       <div className="overflow-x-auto rounded-xl border border-gray-200" data-testid="dist-assets">
-        <table className="w-full text-xs tabular-nums">
+        <table className={`w-full text-xs tabular-nums ${cards ? "card-list" : ""}`} data-testid="dist-assets-table">
           <thead className="bg-gray-50 text-gray-500">
             <tr>{["Asset", "Cash at quarter end", "Source", "Lender reserves", "Committed TI / capex", `Working capital (${WC_MONTHS} mo. opex)`, "Distributable"].map((h, i) => <th key={h} className={`${th} ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
           </thead>
@@ -184,28 +187,28 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
               const e = store.cash?.[qk]?.[a.id] ?? {};
               return (
                 <tr key={a.id} className="border-t border-gray-100" data-testid="dist-asset-row">
-                  <td className={td}>{a.name}</td>
-                  <td className={`${td} text-right`}><MoneyInput label={`Cash ${a.name}`} value={e.balance} placeholder={Math.round(a.projected).toString()} disabled={!canEdit} onChange={(v) => setCash(a.id, "balance", v)} /></td>
-                  <td className={`${td} text-right`}>
+                  <td data-card="title" className={td}>{a.name}</td>
+                  <td data-card="Cash at quarter end" data-card-wide="" className={`${td} text-right`}><MoneyInput label={`Cash ${a.name}`} value={e.balance} placeholder={Math.round(a.projected).toString()} disabled={!canEdit} onChange={(v) => setCash(a.id, "balance", v)} /></td>
+                  <td data-card="Source" data-card-wide="" className={`${td} text-right`}>
                     {a.source === "projected" ? (
                       <span className="rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800" title="The model's operating cash for the quarter">projected, no balance entered</span>
                     ) : (
                       <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-800" title={e.file ? `${e.file}${e.asOf ? `, as of ${e.asOf}` : ""}` : "Entered by hand"}>{a.source === "yardi" ? "Yardi" : "entered"}</span>
                     )}
                   </td>
-                  <td className={`${td} text-right`}><MoneyInput label={`Reserves ${a.name}`} value={e.reserves} placeholder="0" disabled={!canEdit} onChange={(v) => setCash(a.id, "reserves", v)} /></td>
-                  <td className={`${td} text-right`}><MoneyInput label={`Committed ${a.name}`} value={e.committed} placeholder="0" disabled={!canEdit} onChange={(v) => setCash(a.id, "committed", v)} /></td>
-                  <td className={`${td} text-right text-gray-600`}>{fmtM(a.wc)}</td>
-                  <td className={`${td} text-right font-semibold`}>{fmtM(a.distributable)}</td>
+                  <td data-card="Lender reserves" data-card-wide="" className={`${td} text-right`}><MoneyInput label={`Reserves ${a.name}`} value={e.reserves} placeholder="0" disabled={!canEdit} onChange={(v) => setCash(a.id, "reserves", v)} /></td>
+                  <td data-card="Committed TI / capex" data-card-wide="" className={`${td} text-right`}><MoneyInput label={`Committed ${a.name}`} value={e.committed} placeholder="0" disabled={!canEdit} onChange={(v) => setCash(a.id, "committed", v)} /></td>
+                  <td data-card="Working capital" className={`${td} text-right text-gray-600`}>{fmtM(a.wc)}</td>
+                  <td data-card="Distributable" className={`${td} text-right font-semibold`}>{fmtM(a.distributable)}</td>
                 </tr>
               );
             })}
-            <tr className="border-t border-gray-200 font-semibold">
-              <td className={td}>Assets</td>
-              <td className={`${td} text-right`}>{fmtM(calc.split.actualBalance + calc.split.projectedBalance)}</td>
-              <td className={`${td} text-right text-xs font-normal text-gray-500`}>{calc.split.projectedCount ? `${calc.split.projectedCount} projected` : "all actual"}</td>
+            <tr className="border-t border-gray-200 font-semibold" data-testid="dist-asset-total">
+              <td data-card="title" className={td}>Assets</td>
+              <td data-card="Cash at quarter end" data-card-wide="" className={`${td} text-right`}>{fmtM(calc.split.actualBalance + calc.split.projectedBalance)}</td>
+              <td data-card="sub" className={`${td} text-right text-xs font-normal text-gray-500`}>{calc.split.projectedCount ? `${calc.split.projectedCount} projected` : "all actual"}</td>
               <td colSpan={3} />
-              <td className={`${td} text-right`}>{fmtM(calc.assetsTotal)}</td>
+              <td data-card="Distributable" data-card-wide="" className={`${td} text-right`}>{fmtM(calc.assetsTotal)}</td>
             </tr>
           </tbody>
         </table>

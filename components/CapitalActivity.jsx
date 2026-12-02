@@ -1,6 +1,7 @@
 "use client";
 
 import MoneyInput from "@/components/MoneyInput";
+import CardSwitch from "@/components/CardSwitch";
 import { useRef, useState } from "react";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { ACTIVITY_TYPES, PURPOSES, activityFromFile, activityXlsx, newActivityId, withRunningTotals } from "@/lib/capitalActivity";
@@ -18,6 +19,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
   const sortByName = (xs) => [...xs].sort((a, b) => (a.inputs?.propertyName || "").localeCompare(b.inputs?.propertyName || ""));
   const [msg, setMsg] = useState(null);
   const [showAll, setShowAll] = useState(false); // 1.1.11: latest 10 entries unless asked
+  const [cards, setCards] = useState(true); // 1.2.29 (design step 2): on a phone, a card per entry (or the full table)
   const fileRef = useRef(null);
   const today = todayLocalISO();
   // Automatic fund-expense entries (lib/fundExpenses) are shown with the
@@ -30,8 +32,8 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
       ...autoActivity.filter((a) => quarterOf(a.date) === q).map(({ auto, id, ...a }) => ({ ...a, id: newActivityId(), source: "kept" })),
     ]);
   const last = sorted.at(-1)?.run;
-  const runCell = (v, warn = false) => (
-    <td className={`px-1.5 py-1 text-right whitespace-nowrap ${warn ? "text-red-600" : "text-gray-700"}`}>{v == null ? "—" : `${v < 0 ? "−" : ""}${fmtM(v)}`}</td>
+  const runCell = (v, warn = false, label) => (
+    <td data-card={label} className={`px-1.5 py-1 text-right whitespace-nowrap ${warn ? "text-red-600" : "text-gray-700"}`}>{v == null ? "—" : `${v < 0 ? "−" : ""}${fmtM(v)}`}</td>
   );
   const update = (id, patch) => onChange(activity.map((a) => (a.id === id ? { ...a, ...patch } : a)));
   const drop = (id) => onChange(activity.filter((a) => a.id !== id));
@@ -101,8 +103,11 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
         <button type="button" onClick={() => setShowAll((x) => !x)} className="mt-2 text-xs font-medium text-blue-700 hover:underline" data-testid="capital-activity-showall">{showAll ? "Show the latest 10 only" : `Show all ${sorted.length} entries (${sorted.length - 10} earlier hidden)`}</button>
       )}
       {sorted.length > 0 && (
+        <div className="mt-2 flex items-center justify-end sm:hidden" data-testid="capital-card-bar"><CardSwitch cards={cards} onChange={setCards} /></div>
+      )}
+      {sorted.length > 0 && (
         <div className="mt-2 overflow-x-auto">
-          <table className="w-full text-xs tabular-nums">
+          <table className={`w-full text-xs tabular-nums ${cards ? "card-list" : ""}`} data-testid="capital-table">
             <thead className="text-gray-500">
               <tr className="border-b border-gray-200">
                 {["Date", "Type", "Amount ($)", "Purpose", "Source"].map((h) => (
@@ -117,34 +122,34 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
             <tbody>
               {(showAll || sorted.length <= 12 ? sorted : sorted.slice(-10)).map((a) =>
                 a.auto ? (
-                  <tr key={a.id} className="border-b border-gray-100 bg-gray-100/40 text-gray-700">
-                    <td className="px-1.5 py-1 whitespace-nowrap">{a.date}</td>
-                    <td className="px-1.5 py-1 whitespace-nowrap">{ACTIVITY_TYPES.find((t) => t.value === a.type)?.label ?? a.type}</td>
-                    <td className="px-1.5 py-1 text-right">{Math.round(a.amount).toLocaleString()}</td>
-                    <td className="px-1.5 py-1">{PURPOSES.find((p) => p.value === a.purpose)?.label ?? a.purpose}</td>
-                    <td className="px-1.5 py-1 whitespace-nowrap">
+                  <tr key={a.id} data-testid="capital-row" className="border-b border-gray-100 bg-gray-100/40 text-gray-700">
+                    <td data-card="Date" className="px-1.5 py-1 whitespace-nowrap">{a.date}</td>
+                    <td data-card="title" className="px-1.5 py-1 whitespace-nowrap">{ACTIVITY_TYPES.find((t) => t.value === a.type)?.label ?? a.type}</td>
+                    <td data-card="Amount ($)" className="px-1.5 py-1 text-right">{Math.round(a.amount).toLocaleString()}</td>
+                    <td data-card="Purpose" data-card-wide="" className="px-1.5 py-1">{PURPOSES.find((p) => p.value === a.purpose)?.label ?? a.purpose}</td>
+                    <td data-card="chip" className="px-1.5 py-1 whitespace-nowrap">
                       <span className="cursor-help rounded bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-700" title={a.notes}>Automatic</span>
                     </td>
-                    <td className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{fmtM(a.run.called)}</td>
-                    {runCell(a.run.line, a.run.line < 0)}
-                    {commitments > 0 && runCell(a.run.dryPowder, a.run.dryPowder < 0)}
-                    <td className="px-1.5 py-1 text-right">
+                    <td data-card="Called to date" className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{fmtM(a.run.called)}</td>
+                    {runCell(a.run.line, a.run.line < 0, "Line balance")}
+                    {commitments > 0 && runCell(a.run.dryPowder, a.run.dryPowder < 0, "Dry powder")}
+                    <td data-card="actions" className="px-1.5 py-1 text-right">
                       <button type="button" onClick={() => keepQuarter(quarterOf(a.date))} className="text-xs font-medium text-blue-700 hover:underline" title="Turn this quarter's automatic entries into manual entries you can edit">Keep</button>
                     </td>
                   </tr>
                 ) : (
-                <tr key={a.id} className={`border-b border-gray-100 ${a.date > today ? "opacity-60" : ""}`}>
-                  <td className="px-1.5 py-1">
+                <tr key={a.id} data-testid="capital-row" className={`border-b border-gray-100 ${a.date > today ? "opacity-60" : ""}`}>
+                  <td data-card="Date" data-card-wide="" className="px-1.5 py-1">
                     <input type="date" value={a.date} onChange={(e) => e.target.value && update(a.id, { date: e.target.value })} className={sel} aria-label="Date" />
                   </td>
-                  <td className="px-1.5 py-1">
+                  <td data-card="title" className="px-1.5 py-1">
                     <select value={a.type} onChange={(e) => update(a.id, { type: e.target.value })} className={sel} aria-label="Type">
                       {ACTIVITY_TYPES.map((t) => (
                         <option key={t.value} value={t.value}>{t.label}</option>
                       ))}
                     </select>
                   </td>
-                  <td className="px-1.5 py-1">
+                  <td data-card="Amount ($)" data-card-wide="" className="px-1.5 py-1">
                     <MoneyInput
                       type="number"
                       min={0}
@@ -156,7 +161,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                       aria-label="Amount"
                     />
                   </td>
-                  <td className="px-1.5 py-1">
+                  <td data-card="Purpose" data-card-wide="" className="px-1.5 py-1">
                     <select value={a.purpose ?? "other"} onChange={(e) => update(a.id, { purpose: e.target.value })} className={`${sel} max-w-[14rem]`} aria-label="Purpose">
                       <optgroup label={`Acquisition — ${fundName}`}>
                         {sortByName(deals).map((d) => (
@@ -180,7 +185,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                       </optgroup>
                     </select>
                   </td>
-                  <td className="px-1.5 py-1">
+                  <td data-card="chip" className="px-1.5 py-1">
                     <span
                       className={`rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${a.source === "kept" ? "bg-gray-100 text-gray-700" : a.source === "import" ? "bg-gray-100 text-gray-700" : "bg-emerald-50 text-emerald-800"}`}
                       title={a.notes || undefined}
@@ -188,10 +193,10 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                       {a.source === "kept" ? "Automatic, kept" : a.source === "import" ? "User imported" : "User added"}
                     </span>
                   </td>
-                  <td className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{fmtM(a.run.called)}</td>
-                  {runCell(a.run.line, a.run.line < 0)}
-                  {commitments > 0 && runCell(a.run.dryPowder, a.run.dryPowder < 0)}
-                  <td className="px-1.5 py-1 text-right">
+                  <td data-card="Called to date" className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{fmtM(a.run.called)}</td>
+                  {runCell(a.run.line, a.run.line < 0, "Line balance")}
+                  {commitments > 0 && runCell(a.run.dryPowder, a.run.dryPowder < 0, "Dry powder")}
+                  <td data-card="actions" className="px-1.5 py-1 text-right">
                     <button type="button" onClick={() => drop(a.id)} className="text-gray-500 hover:text-red-600" aria-label="Delete entry">✕</button>
                   </td>
                 </tr>
@@ -200,7 +205,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
             </tbody>
             {last && (
               <tfoot>
-                <tr className="border-t-2 border-gray-200 font-semibold text-gray-800">
+                <tr data-card-row="plain" className="border-t-2 border-gray-200 font-semibold text-gray-800">
                   <td className="px-1.5 py-1.5" colSpan={2}>Total ({sorted.length} entr{sorted.length === 1 ? "y" : "ies"})</td>
                   <td className="px-1.5 py-1.5 text-right text-xs font-normal text-gray-500" colSpan={3}>
                     calls {fmtM(total(activity, "call"))} · draws {fmtM(total(activity, "draw"))} · repayments {fmtM(total(activity, "repay"))}

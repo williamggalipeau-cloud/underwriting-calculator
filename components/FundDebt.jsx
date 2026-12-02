@@ -6,6 +6,7 @@
 import { portfolioRecourse } from "@/lib/loanRecourse";
 import { sndaByLoan } from "@/lib/snda";
 import { useMemo, useState } from "react";
+import CardSwitch from "@/components/CardSwitch";
 import { certificates, certificatesXlsx, extensionTest, fundDebtXlsx, fundLoans, fundLtvPct, lenderConcentration, maturityLadder, quarterEnds, rateExposure, refinance } from "@/lib/fundDebt";
 import { downloadBlob } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
@@ -25,6 +26,7 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
   const names = useMemo(() => [...new Set(deals.map((d) => d.inputs?.fundName).filter(Boolean))].sort(), [deals]);
   const [fund, setFund] = useState(names[0] ?? "");
   const [refiId, setRefiId] = useState("");
+  const [cards, setCards] = useState(true); // 1.2.29 (design step 2): on a phone, the page's lists as cards (or the full tables)
   const [refiIn, setRefiIn] = useState({ ratePct: 6.5, maxLtvPct: 65, minDscr: 1.25, amortYears: 30, minDebtYieldPct: "" });
   const qs = quarterEnds(todayISO, 8);
   const [certQ, setCertQ] = useState(qs[0]);
@@ -56,7 +58,7 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
       </div>
       {!loans.length ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No loans on {fund}&apos;s owned assets.</p> : (
         <>
-          <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6" data-testid="debt-summary">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" data-testid="debt-summary">
             {[["Debt", money(total)], ["Loans", String(loans.length)], ["Weighted DSCR", x2(wDscr)], ["LTV (debt ÷ value)", pct(wLtv)], ["Floating (incl. capped)", pct(ex.floatingPct)], ["Maturing in 18 months", `${next18.length} · ${money(next18.reduce((s, l) => s + l.balance, 0))}`]].map(([k, v]) => (
               <div key={k} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"><p className="text-xs text-gray-500">{k}</p><p className="text-sm font-semibold tabular-nums">{v}</p></div>
             ))}
@@ -91,18 +93,19 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
             )}
           </Card>
 
+          <div className="flex items-center justify-between gap-2 sm:hidden" data-testid="debt-card-bar"><span className="text-xs text-gray-600">{loans.length} loan{loans.length === 1 ? "" : "s"}{cards ? " · every column in Table" : ""}</span><CardSwitch cards={cards} onChange={setCards} /></div>
           <Card title="Loans" testid="debt-loans">
-            <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
+            <div className="overflow-x-auto"><table className={`w-full text-xs tabular-nums ${cards ? "card-list" : ""}`} data-testid="debt-loans-table">
               <thead className="text-gray-500"><tr>{["Asset", "Lender", "Balance", "Rate", "Maturity", "Fully extended", "Ext. left", "DSCR", "Break-even occ.", "Debt yield", "LTV", "Next extension test"].map((h) => <th key={h} className="px-1.5 py-1 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody>{loans.map((l) => {
                 const e = extensionTest(l);
                 return (
                   <tr key={l.id} className="border-t border-gray-100" data-testid="debt-loan-row">
-                    <td className="px-1.5 py-1 font-medium">{l.name}</td><td className="px-1.5 py-1">{l.lender || <span className="text-gray-500">not entered</span>}</td><td className="px-1.5 py-1">{money(l.balance)}</td>
-                    <td className="px-1.5 py-1"><span className={`rounded px-1 py-0.5 text-xs font-semibold ${HEDGE[l.hedge][1]}`}>{HEDGE[l.hedge][0]}</span> {l.floating ? `S+${l.spreadPct.toFixed(2)}%` : pct(l.fixedRatePct, 2)}</td>
-                    <td className="px-1.5 py-1">{usDate(l.currentMaturity)}</td><td className="px-1.5 py-1 text-gray-500">{usDate(l.finalMaturity)}</td><td className="px-1.5 py-1">{l.extensionsLeft}</td>
-                    <td className={`px-1.5 py-1 ${l.tests.minDscr && l.dscr < l.tests.minDscr ? "text-red-700 font-semibold" : ""}`}>{x2(l.dscr)}</td><td className="px-1.5 py-1" data-testid="debt-break-even" title={l.breakEven ? `Occupancy ${l.breakEven.occupancyPct.toFixed(1)}%, cushion ${l.breakEven.cushionPts.toFixed(1)} points` : ""}>{l.breakEven ? <>{pct(l.breakEven.breakEvenPct)}{l.breakEven.status !== "ok" && <span className={`ml-1 rounded px-1 text-xs font-semibold ${l.breakEven.status === "red" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"}`}>{l.breakEven.label}</span>}</> : "—"}</td><td className="px-1.5 py-1">{pct(l.debtYieldPct)}</td><td className="px-1.5 py-1">{pct(l.ltvPct)}<span className="block text-xs text-gray-500">{l.valueBasis}</span></td>
-                    <td className="px-1.5 py-1" data-testid="ext-test">{e.status === "pass" ? <span className="text-emerald-700">Passes ({usDate(e.date)})</span> : e.status === "fail" ? <span className="font-semibold text-red-700" title={e.checks.filter((c) => !c.pass).map((c) => `${c.test} ${c.unit === "x" ? x2(c.value) : pct(c.value)} vs ${c.max ? "max" : "min"} ${c.unit === "x" ? x2(c.required) : pct(c.required)}`).join("; ")}>Fails: {e.checks.filter((c) => !c.pass).map((c) => c.test).join(", ")}</span> : <span className="text-gray-500">{e.status}</span>}</td>
+                    <td data-card="title" className="px-1.5 py-1 font-medium">{l.name}</td><td data-card="Lender" data-card-wide="" className="px-1.5 py-1">{l.lender || <span className="text-gray-500">not entered</span>}</td><td data-card="Balance" className="px-1.5 py-1">{money(l.balance)}</td>
+                    <td data-card="Rate" data-card-wide="" className="px-1.5 py-1"><span className={`rounded px-1 py-0.5 text-xs font-semibold ${HEDGE[l.hedge][1]}`}>{HEDGE[l.hedge][0]}</span> {l.floating ? `S+${l.spreadPct.toFixed(2)}%` : pct(l.fixedRatePct, 2)}</td>
+                    <td data-card="Maturity" className="px-1.5 py-1">{usDate(l.currentMaturity)}</td><td className="px-1.5 py-1 text-gray-500">{usDate(l.finalMaturity)}</td><td className="px-1.5 py-1">{l.extensionsLeft}</td>
+                    <td data-card="DSCR" className={`px-1.5 py-1 ${l.tests.minDscr && l.dscr < l.tests.minDscr ? "text-red-700 font-semibold" : ""}`}>{x2(l.dscr)}</td><td data-card="Break-even occ." className="px-1.5 py-1" data-testid="debt-break-even" title={l.breakEven ? `Occupancy ${l.breakEven.occupancyPct.toFixed(1)}%, cushion ${l.breakEven.cushionPts.toFixed(1)} points` : ""}>{l.breakEven ? <>{pct(l.breakEven.breakEvenPct)}{l.breakEven.status !== "ok" && <span className={`ml-1 rounded px-1 text-xs font-semibold ${l.breakEven.status === "red" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"}`}>{l.breakEven.label}</span>}</> : "—"}</td><td className="px-1.5 py-1">{pct(l.debtYieldPct)}</td><td data-card="LTV" data-card-wide="" className="px-1.5 py-1">{pct(l.ltvPct)}<span className="block text-xs text-gray-500">{l.valueBasis}</span></td>
+                    <td data-card="Next extension test" data-card-wide="" className="px-1.5 py-1" data-testid="ext-test">{e.status === "pass" ? <span className="text-emerald-700">Passes ({usDate(e.date)})</span> : e.status === "fail" ? <span className="font-semibold text-red-700" title={e.checks.filter((c) => !c.pass).map((c) => `${c.test} ${c.unit === "x" ? x2(c.value) : pct(c.value)} vs ${c.max ? "max" : "min"} ${c.unit === "x" ? x2(c.required) : pct(c.required)}`).join("; ")}>Fails: {e.checks.filter((c) => !c.pass).map((c) => c.test).join(", ")}</span> : <span className="text-gray-500">{e.status}</span>}</td>
                   </tr>
                 );
               })}</tbody>
@@ -138,17 +141,17 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
                   <div key={k} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"><p className="text-xs text-gray-500">{k}</p><p className="text-sm font-semibold">{v}</p></div>
                 ))}
               </div>
-              <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
+              <div className="overflow-x-auto"><table className={`w-full text-xs tabular-nums ${cards ? "card-list" : ""}`} data-testid="debt-recourse-table">
                 <thead className="text-gray-500"><tr>{["Asset", "Loan", "Recourse", "Guarantor answers for", "Bad boy guarantee", "Other guarantees", "Min. net worth", "Min. liquidity", "Crossed with"].map((h) => <th key={h} className="px-1.5 py-1 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
                 <tbody>{pr.rows.map((r) => (
                   <tr key={r.dealId} className="border-t border-gray-100" data-testid="debt-recourse-row">
-                    <td className="px-1.5 py-1 font-medium">{r.name}</td><td className="px-1.5 py-1">{money(r.loanAmount)}</td>
-                    <td className="px-1.5 py-1">{r.type ? <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${r.type === "non" ? "bg-emerald-100 text-emerald-800" : r.type === "partial" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>{r.label}{r.type === "partial" && r.pct != null && r.amount == null ? ` ${r.pct}%` : ""}</span> : <span className="text-gray-500">not entered</span>}</td>
-                    <td className="px-1.5 py-1">{r.type === "non" ? "Carve-outs only" : r.exposure != null ? money(r.exposure) : "—"}</td>
-                    <td className="px-1.5 py-1">{r.badBoyLabel ? <span title={r.guarantors.join(" · ") || undefined}>{r.badBoyLabel}</span> : <span className="text-gray-500">not entered</span>}</td>
+                    <td data-card="title" className="px-1.5 py-1 font-medium">{r.name}</td><td data-card="Loan" className="px-1.5 py-1">{money(r.loanAmount)}</td>
+                    <td data-card="Recourse" className="px-1.5 py-1">{r.type ? <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${r.type === "non" ? "bg-emerald-100 text-emerald-800" : r.type === "partial" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>{r.label}{r.type === "partial" && r.pct != null && r.amount == null ? ` ${r.pct}%` : ""}</span> : <span className="text-gray-500">not entered</span>}</td>
+                    <td data-card="Guarantor answers for" data-card-wide="" className="px-1.5 py-1">{r.type === "non" ? "Carve-outs only" : r.exposure != null ? money(r.exposure) : "—"}</td>
+                    <td data-card="Bad boy guarantee" data-card-wide="" className="px-1.5 py-1">{r.badBoyLabel ? <span title={r.guarantors.join(" · ") || undefined}>{r.badBoyLabel}</span> : <span className="text-gray-500">not entered</span>}</td>
                     <td className="px-1.5 py-1">{r.guarantees.filter((g) => g.given).map((g) => g.name.replace(/ guarantee| indemnity/, "")).join(", ") || (r.guarantees.every((g) => g.given === false) ? "None" : "—")}</td>
-                    <td className="px-1.5 py-1">{r.minNetWorth != null ? money(r.minNetWorth) : "—"}</td><td className="px-1.5 py-1">{r.minLiquidity != null ? money(r.minLiquidity) : "—"}</td>
-                    <td className="px-1.5 py-1">{r.crossed.length ? <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800" data-testid="debt-crossed">Crossed: {r.crossed.map((c) => c.name).join(", ")}</span> : "—"}</td>
+                    <td data-card="Min. net worth" className="px-1.5 py-1">{r.minNetWorth != null ? money(r.minNetWorth) : "—"}</td><td data-card="Min. liquidity" className="px-1.5 py-1">{r.minLiquidity != null ? money(r.minLiquidity) : "—"}</td>
+                    <td data-card="Crossed with" data-card-wide="" className="px-1.5 py-1">{r.crossed.length ? <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800" data-testid="debt-crossed">Crossed: {r.crossed.map((c) => c.name).join(", ")}</span> : "—"}</td>
                   </tr>
                 ))}</tbody>
               </table></div>
@@ -158,14 +161,14 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
 
           {/* 1.1.17: how much of each loan's rent is under a signed SNDA */}
           <Card title="SNDA coverage by loan" testid="debt-snda">
-            <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
+            <div className="overflow-x-auto"><table className={`w-full text-xs tabular-nums ${cards ? "card-list" : ""}`} data-testid="debt-snda-table">
               <thead className="text-gray-500"><tr>{["Asset", "Lender", "Loan", "Loan requires", "Required", "Signed", "Rent covered", "SF covered", "Status"].map((h) => <th key={h} className="px-1.5 py-1 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody>{sndaByLoan(loans, { todayISO }).map((c) => (
                 <tr key={c.dealId} className="border-t border-gray-100" data-testid="debt-snda-row">
-                  <td className="px-1.5 py-1 font-medium">{c.asset}</td><td className="px-1.5 py-1">{c.lender || <span className="text-gray-500">not entered</span>}</td><td className="px-1.5 py-1">{money(c.loan)}</td>
-                  <td className="px-1.5 py-1">{c.ruleText}</td><td className="px-1.5 py-1">{c.required}</td><td className="px-1.5 py-1">{c.signed}</td>
-                  <td className="px-1.5 py-1">{c.rentCoveredPct == null ? "—" : pct(c.rentCoveredPct)}</td><td className="px-1.5 py-1">{c.sfCoveredPct == null ? "—" : pct(c.sfCoveredPct)}</td>
-                  <td className="px-1.5 py-1"><span title={c.outstandingTenants.join(", ") || undefined} className={`rounded px-1.5 py-0.5 text-xs font-semibold ${c.status === "complete" ? "bg-emerald-100 text-emerald-800" : c.status === "outstanding" ? "bg-amber-100 text-amber-800" : "bg-gray-100 text-gray-700"}`}>{c.label}</span></td>
+                  <td data-card="title" className="px-1.5 py-1 font-medium">{c.asset}</td><td data-card="Lender" className="px-1.5 py-1">{c.lender || <span className="text-gray-500">not entered</span>}</td><td data-card="Loan" className="px-1.5 py-1">{money(c.loan)}</td>
+                  <td data-card="Loan requires" data-card-wide="" className="px-1.5 py-1">{c.ruleText}</td><td data-card="Required" className="px-1.5 py-1">{c.required}</td><td data-card="Signed" className="px-1.5 py-1">{c.signed}</td>
+                  <td data-card="Rent covered" className="px-1.5 py-1">{c.rentCoveredPct == null ? "—" : pct(c.rentCoveredPct)}</td><td data-card="SF covered" className="px-1.5 py-1">{c.sfCoveredPct == null ? "—" : pct(c.sfCoveredPct)}</td>
+                  <td data-card="chip" className="px-1.5 py-1"><span title={c.outstandingTenants.join(", ") || undefined} className={`rounded px-1.5 py-0.5 text-xs font-semibold ${c.status === "complete" ? "bg-emerald-100 text-emerald-800" : c.status === "outstanding" ? "bg-amber-100 text-amber-800" : "bg-gray-100 text-gray-700"}`}>{c.label}</span></td>
                 </tr>
               ))}</tbody>
             </table></div>
