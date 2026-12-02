@@ -10,6 +10,7 @@
 import { moneyShort } from "@/lib/format";
 import InfoNote from "@/components/InfoNote";
 import { useEffect, useMemo, useState } from "react";
+import CardSwitch from "@/components/CardSwitch";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { DEFAULT_FUND_TERMS, downloadBlob } from "@/lib/fundTerms";
 import { fundGpEconomics } from "@/lib/gpEconomics";
@@ -41,6 +42,7 @@ export default function GpPartners({ deals = [], funds = {}, curve, gp: gpRaw, c
   const gp = gpPartnersOf(gpRaw);
   const todayISO = todayLocalISO();
   const [sel, setSel] = useState(null); // selected row key
+  const [cards, setCards] = useState(true); // 1.2.30 (design step 2): on a phone, a card per row (or the full table)
   const [newName, setNewName] = useState("");
   const [msg, setMsg] = useState("");
   const [draft, setDraft] = useState(null); // agreement being entered or checked
@@ -143,23 +145,24 @@ export default function GpPartners({ deals = [], funds = {}, curve, gp: gpRaw, c
             </div>
           )}
         </div>
+        <div className="flex items-center justify-between gap-2 sm:hidden" data-testid="gpp-card-bar"><span className="text-xs text-gray-600">{S.rows.length} partner{S.rows.length === 1 ? "" : "s"}{cards ? " · every column in Table" : ""}</span><CardSwitch cards={cards} onChange={setCards} /></div>
         <div className="overflow-x-auto rounded-xl border border-gray-200" data-testid="gpp-table">
-          <table className="w-full text-xs tabular-nums">
+          <table className={`w-full text-xs tabular-nums ${cards ? "card-list card-1col" : ""}`} data-testid="gpp-partners-table">
             <thead className="bg-gray-50 text-gray-500"><tr>{["Partner", "Portfolios / deals", "Committed", "Share of all GP capital", "Invested to date", "Unfunded", "Promote (projected)", "Realized", "Agreements"].map((h, i) => <th key={h} className={`px-2.5 py-2 font-medium ${i >= 2 && i <= 7 ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
             <tbody>{S.rows.map((r) => (
               <tr key={r.key} onClick={() => !r.firm && setSel(r.key)} className={`border-t border-gray-100 ${!r.firm ? "cursor-pointer hover:bg-gray-50" : ""} ${row?.key === r.key ? "bg-blue-50/60" : ""}`} data-testid="gpp-row">
-                <td className="px-2.5 py-1.5">{r.firm ? <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">This firm (operator)</span> : <><b>{r.name}</b> <span className="rounded bg-orange-100 px-1.5 py-0.5 text-xs font-bold text-orange-800">Outside GP</span></>}</td>
-                <td className="px-2.5 py-1.5">{r.portfolios.length ? r.portfolios.map((p) => `${p.fund}${p.scope && p.scope !== "fund-wide" ? `: ${p.scope}` : r.firm ? "" : " (fund-wide)"}`).join(" · ") : <span className="text-gray-500">No agreement yet</span>}</td>
-                <td className="px-2.5 py-1.5 text-right">{fmtM(r.committed)}</td>
-                <td className="px-2.5 py-1.5 text-right">{pct(r.share)}</td>
-                <td className="px-2.5 py-1.5 text-right">{fmtM(r.invested)}</td>
-                <td className="px-2.5 py-1.5 text-right">{fmtM(r.unfunded)}</td>
-                <td className="px-2.5 py-1.5 text-right">{fmtM(r.promote)}</td>
-                <td className="px-2.5 py-1.5 text-right">{fmtM(r.realized)}</td>
-                <td className="px-2.5 py-1.5">{r.firm ? "—" : <>{r.agreements.checked > 0 && <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">{r.agreements.checked} checked</span>} {toCheck.some((x) => x.draft.partnerId === r.partnerId) && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-800">to check</span>}</>}</td>
+                <td data-card="title" className="px-2.5 py-1.5">{r.firm ? <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">This firm (operator)</span> : <><b>{r.name}</b> <span className="rounded bg-orange-100 px-1.5 py-0.5 text-xs font-bold text-orange-800">Outside GP</span></>}</td>
+                <td data-card="Portfolios / deals" data-card-wide="" className="px-2.5 py-1.5">{r.portfolios.length ? r.portfolios.map((p) => `${p.fund}${p.scope && p.scope !== "fund-wide" ? `: ${p.scope}` : r.firm ? "" : " (fund-wide)"}`).join(" · ") : <span className="text-gray-500">No agreement yet</span>}</td>
+                <td data-card="Committed" className="px-2.5 py-1.5 text-right">{fmtM(r.committed)}</td>
+                <td data-card="Share of GP capital" className="px-2.5 py-1.5 text-right">{pct(r.share)}</td>
+                <td data-card="Invested to date" className="px-2.5 py-1.5 text-right">{fmtM(r.invested)}</td>
+                <td data-card="Unfunded" className="px-2.5 py-1.5 text-right">{fmtM(r.unfunded)}</td>
+                <td data-card="Promote (projected)" className="px-2.5 py-1.5 text-right">{fmtM(r.promote)}</td>
+                <td data-card="Realized" className="px-2.5 py-1.5 text-right">{fmtM(r.realized)}</td>
+                <td data-card="Agreements" data-card-wide="" className="px-2.5 py-1.5">{r.firm ? "—" : <>{r.agreements.checked > 0 && <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">{r.agreements.checked} checked</span>} {toCheck.some((x) => x.draft.partnerId === r.partnerId) && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-800">to check</span>}</>}</td>
               </tr>
             ))}</tbody>
-            <tfoot className="border-t-2 border-gray-200 bg-gray-50 font-semibold"><tr><td className="px-2.5 py-1.5">Total</td><td className="px-2.5 py-1.5">{t.portfolios} portfolio{t.portfolios === 1 ? "" : "s"}</td><td className="px-2.5 py-1.5 text-right">{fmtM(t.committed)}</td><td className="px-2.5 py-1.5 text-right">{t.committed ? "100%" : "—"}</td><td className="px-2.5 py-1.5 text-right">{fmtM(t.invested)}</td><td className="px-2.5 py-1.5 text-right">{fmtM(t.unfunded)}</td><td className="px-2.5 py-1.5 text-right">{fmtM(t.promote)}</td><td className="px-2.5 py-1.5 text-right">{fmtM(t.realized)}</td><td /></tr></tfoot>
+            <tfoot className="border-t-2 border-gray-200 bg-gray-50 font-semibold"><tr data-testid="gpp-total"><td data-card="title" className="px-2.5 py-1.5">Total</td><td data-card="Portfolios / deals" className="px-2.5 py-1.5">{t.portfolios} portfolio{t.portfolios === 1 ? "" : "s"}</td><td data-card="Committed" className="px-2.5 py-1.5 text-right">{fmtM(t.committed)}</td><td className="px-2.5 py-1.5 text-right">{t.committed ? "100%" : "—"}</td><td data-card="Invested to date" className="px-2.5 py-1.5 text-right">{fmtM(t.invested)}</td><td data-card="Unfunded" className="px-2.5 py-1.5 text-right">{fmtM(t.unfunded)}</td><td data-card="Promote (projected)" className="px-2.5 py-1.5 text-right">{fmtM(t.promote)}</td><td data-card="Realized" className="px-2.5 py-1.5 text-right">{fmtM(t.realized)}</td><td /></tr></tfoot>
           </table>
         </div>
         <p className="text-xs text-gray-500">Committed = each portfolio&apos;s GP commitment (its commitments × the GP commitment %) × the partner&apos;s capital share, or for a one-deal agreement that deal&apos;s GP equity × its share. Invested to date = its share of the GP equity in assets acquired by today. Promote from each portfolio&apos;s waterfall at the partner&apos;s share of the GP&apos;s promote; this firm&apos;s row is what&apos;s left, plus the operator side.</p>

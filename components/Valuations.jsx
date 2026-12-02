@@ -7,6 +7,7 @@ import { StatusChip } from "@/components/MarketCheck";
 import { flagsOf, gapLabel, latestMark, marketCheck } from "@/lib/marketCheck";
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
 import { Fragment, useMemo, useRef, useState } from "react";
+import CardSwitch from "@/components/CardSwitch";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { actualNoi, capOnActual } from "@/lib/assetMedia";
@@ -260,6 +261,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
   );
   const [asOfPick, setAsOfPick] = useState(null);
   const [open, setOpen] = useState(null);
+  const [cards, setCards] = useState(true); // 1.2.30 (design step 2): on a phone, a card per row (or the full table)
   const [showImport, setShowImport] = useState(false);
   const [methodPick, setMethodPick] = useState(null); // 1.2.11: the asset shown in Value by method
   // 1.2.11: each asset's worked value on the quarter shown, by its own method (read only; lib/valuationMethods.js).
@@ -399,8 +401,9 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
           </p>
 
           {/* Assets */}
+          <div className="flex items-center justify-between gap-2 sm:hidden" data-testid="val-card-bar"><span className="text-xs text-gray-600">{heldAssets.length} asset{heldAssets.length === 1 ? "" : "s"}{cards ? " · every column in Table" : ""}</span><CardSwitch cards={cards} onChange={setCards} /></div>
           <div className="overflow-x-auto rounded-xl border border-gray-200">
-            <table className="w-full text-xs tabular-nums">
+            <table className={`w-full text-xs tabular-nums ${cards ? "card-list" : ""}`} data-testid="val-assets-table">
               <thead className="bg-gray-50 text-gray-500">
                 <tr>
                   {["Asset", "Fair value", "Basis", "Worked value", "Last appraisal", "Value / SF", "Implied cap", "Unrealized vs cost", "Loan", "Equity NAV", "Interim IRR", "TVPI", "DPI", ""].map((h, i) => (
@@ -414,25 +417,25 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                   const isOpen = open === a.id;
                   return (
                     <Fragment key={a.id}>
-                      <tr className={`border-t border-gray-100 ${isOpen ? "bg-blue-50/40" : "hover:bg-gray-50"}`}>
-                        <td className="px-2.5 py-2 text-left">
+                      <tr data-testid="val-asset-row" className={`border-t border-gray-100 ${isOpen ? "bg-blue-50/40" : "hover:bg-gray-50"}`}>
+                        <td data-card="title" className="px-2.5 py-2 text-left">
                           <div className="font-medium text-gray-800">{a.name}</div>
                           <div className="text-xs text-gray-500">Acquired {fmtDate(a.acq)} · exit {fmtDate(a.exit)}</div>
                         </td>
-                        <td className="px-2.5 py-2 text-right font-semibold text-gray-900">{fmtM(r.value)}</td>
-                        <td className="px-2.5 py-2 text-right whitespace-nowrap"><BasisBadge row={r} /></td>
-                        <td className="px-2.5 py-2 text-right whitespace-nowrap" data-testid="worked-cell">
+                        <td data-card="Fair value" className="px-2.5 py-2 text-right font-semibold text-gray-900">{fmtM(r.value)}</td>
+                        <td data-card="Basis" className="px-2.5 py-2 text-right whitespace-nowrap"><BasisBadge row={r} /></td>
+                        <td data-card="Worked value" data-card-wide="" className="px-2.5 py-2 text-right whitespace-nowrap" data-testid="worked-cell">
                           {(() => {
                             const m = worked.get(a.id);
                             if (!m?.available) return <span className="text-gray-400">—</span>;
                             return <button type="button" onClick={() => { setMethodPick(a.id); document.querySelector('[data-testid="value-by-method"]')?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="text-right hover:underline" title="Open Value by method for this asset"><span className="block font-medium text-gray-900">{fmtM(m.value)}</span><span className="block text-xs text-gray-500">{m.label}</span></button>;
                           })()}
                         </td>
-                        <td className="px-2.5 py-2 text-right text-gray-600">
+                        <td data-card="Last appraisal" data-card-wide="" className="px-2.5 py-2 text-right text-gray-600">
                           {r.lastAppraisal ? `${fmtM(r.lastAppraisal.value)} · ${quarterLabel(r.lastAppraisal.quarterEnd)}` : "—"}
                         </td>
-                        <td className="px-2.5 py-2 text-right">${fmt(r.psf)}</td>
-                        <td className="px-2.5 py-2 text-right">
+                        <td data-card="Value / SF" className="px-2.5 py-2 text-right">${fmt(r.psf)}</td>
+                        <td data-card="Implied cap" className="px-2.5 py-2 text-right">
                           {fmtPct(r.impliedCap, 2)}
                           {(() => {
                             const act = actualNoi(fundDeals.find((d) => d.id === a.id)?.inputs, asOf);
@@ -444,22 +447,22 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                             );
                           })()}
                         </td>
-                        <td className={`px-2.5 py-2 text-right ${r.unrealized < 0 ? "text-red-600" : r.unrealized > 0 ? "text-emerald-700" : ""}`}>
+                        <td data-card="Unrealized vs cost" data-card-wide="" className={`px-2.5 py-2 text-right ${r.unrealized < 0 ? "text-red-600" : r.unrealized > 0 ? "text-emerald-700" : ""}`}>
                           {fmtM(r.unrealized)} <span className="text-gray-500">({fmtPct((r.unrealized / r.cost) * 100)})</span>
                         </td>
-                        <td className="px-2.5 py-2 text-right">{fmtM(r.debt)}</td>
-                        <td className="px-2.5 py-2 text-right font-semibold">{fmtM(r.nav)}</td>
-                        <td className="px-2.5 py-2 text-right">{irrText(r.irr, r.yearsHeld)}</td>
-                        <td className={`px-2.5 py-2 text-right ${r.tvpi < 1 ? "text-red-600" : ""}`}>{fmtX(r.tvpi)}</td>
+                        <td data-card="Loan" className="px-2.5 py-2 text-right">{fmtM(r.debt)}</td>
+                        <td data-card="Equity NAV" className="px-2.5 py-2 text-right font-semibold">{fmtM(r.nav)}</td>
+                        <td data-card="Interim IRR" className="px-2.5 py-2 text-right">{irrText(r.irr, r.yearsHeld)}</td>
+                        <td data-card="TVPI" className={`px-2.5 py-2 text-right ${r.tvpi < 1 ? "text-red-600" : ""}`}>{fmtX(r.tvpi)}</td>
                         <td className="px-2.5 py-2 text-right">{fmtX(r.dpi)}</td>
-                        <td className="px-2.5 py-2 text-right">
+                        <td data-card="actions" className="px-2.5 py-2 text-right">
                           <button type="button" onClick={() => setOpen(isOpen ? null : a.id)} className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50">
                             {isOpen ? "Close" : "Valuations"}
                           </button>
                         </td>
                       </tr>
                       {isOpen && (
-                        <tr className="bg-blue-50/20">
+                        <tr className="bg-blue-50/20" data-card-row="plain">
                           <td colSpan={14} className="px-3 py-3">
                             {(() => {
                               // 1.2.20: a sold asset's valuations are locked, as its model has been since 1.2.7.
