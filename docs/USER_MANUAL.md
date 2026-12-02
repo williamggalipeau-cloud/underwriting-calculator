@@ -6611,7 +6611,7 @@ The flags a unit carries in the grid (a lease that has ended, "vs lease", late r
 
 **What comes next in step 2,** in the order you confirmed: Leases, Tenant Credit and Active Leasing; then Portfolio Debt, Capital and Distribution Analysis; then every other list. Tiles two across go onto each page as its list is done.
 
-**Tests.** `tests/node/phonecards1227.test.cjs` (20) and `tests/e2e/phonecards1227.e2e.cjs` (19), which opens the Rent Roll on a phone and on a computer: what a card shows, that nothing runs off the side, that the date shows whole, that Table brings back every column with the same figures.
+**Tests.** `tests/node/phonecards1227.test.cjs` (21) and `tests/e2e/phonecards1227.e2e.cjs` (19), which opens the Rent Roll on a phone and on a computer: what a card shows, that nothing runs off the side, that the date shows whole, that Table brings back every column with the same figures.
 
 ### 7.97 Design step 1, second half: one upload button, one toggle, colour with one meaning (`app/globals.css`, version 1.2.26)
 
