@@ -106,12 +106,13 @@ on the firm's own data warehouse 2.3.
   - Cash is conserved from asset to fund.
 
 **In review: version 1.2.30, design step 2 (fourth part): Valuation, Dispositions and GP Partners as cards on a phone** (built 12/2 on top of 1.2.29, while 1.2.29 was in GitHub's tests, on its own branch; nothing to run in Supabase; nothing to deploy; `SAMPLE_DATA_VERSION` stays 32).
+- **What's live:** 1.2.29 (merged 12/2 as PR #173, `7f148f4`, on the user's "Ok to merge" with GitHub's tests green on the first run; the user: "Published. Proceed").
 - **Built:** `card-list` and `data-card` on `components/Valuations.jsx` (the assets table; its valuations row a plain block), `components/DispositionCandidates.jsx`, `components/Dispositions.jsx` (closed sales on Track Record, on the page's existing `cardView`), `components/GpPartners.jsx` (`card-1col`; the total row a card).
 - **Decided while building:** "every other list" is 58 wide tables, so it is two releases, not one; the year and quarter grids stay tables with their sideways scroll (a grid cut into cards loses the reading across); GP Partners puts one figure to a line because its labels are long.
 - **Tests:** `tests/node/phonecards1230.test.cjs` (14), `tests/e2e/phonecards1230.e2e.cjs` (18).
 - **Next:** step 2, the last lists (one more release); design step 3; the plan recast; the lease and rent roll release.
 
-**In review: version 1.2.29, design step 2 (third part): the money pages as cards on a phone** (built 12/2 on top of 1.2.28; nothing to run in Supabase; nothing to deploy; `SAMPLE_DATA_VERSION` stays 32).
+**Before it: version 1.2.29, design step 2 (third part): the money pages as cards on a phone** (built 12/2 on top of 1.2.28; nothing to run in Supabase; nothing to deploy; `SAMPLE_DATA_VERSION` stays 32).
 - **What's live:** 1.2.28 (merged 12/2 as PR #172, `4e58045`, on the user's "Merge and continue" with GitHub's tests green on the first run).
 - **Built:** `card-list` and `data-card` on `components/FundDebt.jsx` (loans, recourse, SNDAs; one `CardSwitch` for the page; summary tiles two across), `components/DistributionAnalysis.jsx` (the assets table and its total row) and `components/CapitalActivity.jsx` (automatic and typed entries; `runCell` takes the cell's card label).
 - **Decided while building:** one switch for Portfolio Debt's three lists, not three; the lender, rate and LTV take a full line on a loan's card (the rate carries a tag, the LTV says where its value comes from); the tables that already fit a phone are left alone (rate exposure, lender concentration, distribution history).
@@ -794,7 +795,7 @@ version:
 | 1.2.26 | **Design step 1, second half** (user, 12/1): one upload button (`upload-btn`, 29 controls), one toggle (`tog`, 21 toggles), the colour clean-up (notes and totals out of blue; no purple, indigo, sky or teal), one format for large percentages | Live 12/1, PR #170 |
 | 1.2.27 | **Design step 2, first part** (user, 12/2: "I confirm all of your suggestions."): the Rent Roll as a card per unit on a phone (`table.card-list` on the grid itself), Cards / Table, summary tiles two across | Live 12/2, PR #171 |
 | 1.2.28 | **Design step 2, second part** (user, 12/2: "Published. Proceed"): Tenant Credit, Available Units and the Leasing Pipeline as cards on a phone with Cards / Table; a lease abstract's rent schedule and critical dates as cards | Live 12/2, PR #172 |
-| 1.2.29 | **Design step 2, third part** (user, 12/2: "Merge and continue"): Portfolio Debt (loans, recourse, SNDAs; one switch; tiles two across), Distribution Analysis's assets and the capital activity as cards on a phone | Built, in review |
+| 1.2.29 | **Design step 2, third part** (user, 12/2: "Merge and continue"): Portfolio Debt (loans, recourse, SNDAs; one switch; tiles two across), Distribution Analysis's assets and the capital activity as cards on a phone | Live 12/2, PR #173 |
 | 1.2.30 | **Design step 2, fourth part** (user, 12/2: "Proceed"): Valuation, Disposition Candidates, Track Record and GP Partners as cards on a phone | Built, in review |
 | Design step 2, the rest | **Phone tables:** the remaining lists (Acquisition Documents, Portfolio Summary's entities, third-party reports, Sell/Hold options, TI spend, contracts, Rent Delinquency, SNDAs, underwriting against actual, Change log, a sale's offers); year and quarter grids stay tables; was: every other list; tiles two across on each | Planned |
 | Design step 3 | **The answer first** on Debt, Stress Testing, Distribution Analysis, the Underwriter, Leases, the Document Library, Market Data, Valuation, Operator Economics; one asset picker; a start button on every empty page; upload here, finish here | Planned |

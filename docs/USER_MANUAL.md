@@ -862,7 +862,8 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.2.30** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
-  §3COUNT. No agent and no skill. **The live database was not read or
+  `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
+  1.2.29 pull request). No agent and no skill. **The live database was not read or
   changed**, and this release has no database script. Nothing is
   deployed. The watch on this release's pull request was set after this
   was written.
