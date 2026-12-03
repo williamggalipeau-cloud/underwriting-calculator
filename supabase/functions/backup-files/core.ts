@@ -69,7 +69,7 @@ export async function googleAssertion(key: { client_email: string; private_key: 
 export async function googleToken(key: { client_email: string; private_key: string }, f: typeof fetch, nowMs: number): Promise<string> {
   const res = await f(GOOGLE_TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${await googleAssertion(key, nowMs)}` });
   const body = await res.json().catch(() => null);
-  if (!res.ok || !body?.access_token) throw new Error(`Google did not accept the key (${res.status}${body?.error ? `: ${body.error}` : ""}).`);
+  if (!res.ok || !body?.access_token) throw new Said(`Google did not accept the key (${res.status}). Check the key in the function's secrets.`);
   return String(body.access_token);
 }
 
@@ -85,13 +85,19 @@ export type Deps = {
 };
 type Item = { bucket: string; path: string; size?: number };
 
+// A message written here for the person to read. Only these reach an answer or the run's record; anything else
+// that goes wrong is reported as "an unexpected error", so no internal detail of an exception is ever sent out.
+export class Said extends Error {}
+const UNEXPECTED = "The backup stopped on an unexpected error. Try again; if it repeats, look at the function's log in Supabase.";
+const said = (e: unknown): string => (e instanceof Said ? e.message : UNEXPECTED);
+
 const sbHeaders = (d: Deps, more: Record<string, string> = {}) => ({ apikey: d.serviceKey, Authorization: `Bearer ${d.serviceKey}`, "Content-Type": "application/json", ...more });
 async function rest(d: Deps, path: string, init: RequestInit = {}): Promise<any> {
   const res = await d.fetch(`${d.supabaseUrl}/rest/v1/${path}`, { ...init, headers: sbHeaders(d, (init.headers as Record<string, string>) ?? {}) });
   const text = await res.text();
   let body: any = null;
   try { body = text ? JSON.parse(text) : null; } catch { body = null; }
-  if (!res.ok) throw new Error(`The database answered ${res.status}${body?.message ? `: ${body.message}` : ""}`);
+  if (!res.ok) throw new Said(`The database refused a step of the backup (${res.status}). Has supabase/release_1_3_1_2.sql been run?`);
   return body;
 }
 
@@ -116,7 +122,7 @@ export async function runBackup(d: Deps): Promise<{ copied: number; failed: numb
   try {
     run = (await rest(d, "file_backup_runs", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({}) }))?.[0] ?? null;
     const key = parseGoogleKey(d.googleKey);
-    if (!d.gcsBucket || !key) throw new Error("Google Cloud is not set up yet: the bucket name or the key is missing from the function's secrets.");
+    if (!d.gcsBucket || !key) throw new Said("Google Cloud is not set up yet: the bucket name or the key is missing from the function's secrets.");
     const token = await googleToken(key, d.fetch, d.now());
     let firstError = "";
     for (;;) {
@@ -125,7 +131,7 @@ export async function runBackup(d: Deps): Promise<{ copied: number; failed: numb
       for (const item of pending) {
         if (d.now() - started > RUN_BUDGET_MS) break;
         tried.add(`${item.bucket}/${item.path}`);
-        const r = await copyOne(d, token, item).catch((e) => ({ ok: false, size: 0, error: String(e?.message ?? e) }));
+        const r = await copyOne(d, token, item).catch(() => ({ ok: false, size: 0, error: "could not be copied" }));
         if (r.ok) {
           await rest(d, "file_backups", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify({ bucket: item.bucket, path: item.path, size: r.size }) });
           copied++;
@@ -135,7 +141,7 @@ export async function runBackup(d: Deps): Promise<{ copied: number; failed: numb
     }
     if (failed) error = `${failed} file${failed === 1 ? "" : "s"} could not be copied (${firstError}).`;
     remaining = Number(await rest(d, "rpc/file_backup_remaining", { method: "POST", body: "{}" }));
-  } catch (e) { error = String((e as Error)?.message ?? e); }
+  } catch (e) { error = said(e); }
   if (run?.id != null) await rest(d, `file_backup_runs?id=eq.${run.id}`, { method: "PATCH", body: JSON.stringify({ finished_at: new Date(d.now()).toISOString(), copied, failed, remaining, error }) }).catch(() => {});
   return { copied, failed, remaining, error };
 }

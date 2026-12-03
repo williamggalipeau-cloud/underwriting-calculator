@@ -68,7 +68,8 @@ function world({ files, secret = "s".repeat(64), googleFails = [], admin = true 
   check(w.gcs.get(`deal-docs/${WS}/d1/Sample lease.pdf`).length === 4 && w.backups.length === 3 && w.backups.every((b) => b.size > 0), "the bytes are the file's, and each copy is recorded with its size");
   check(w.runs.length === 1 && w.runs[0].copied === 3 && w.runs[0].finished_at && w.runs[0].error === null, "the run is recorded as finished, with no error");
   // It only ever adds: every upload carries ifGenerationMatch=0, and nothing is deleted or overwritten anywhere.
-  const up = w.calls.filter((x) => x.u.startsWith("https://storage.googleapis.com/"));
+  const host = (u) => new URL(u).hostname;
+  const up = w.calls.filter((x) => host(x.u) === "storage.googleapis.com");
   check(up.length === 3 && up.every((x) => x.method === "POST" && /ifGenerationMatch=0/.test(x.u)), "every write to Google refuses to replace an existing file");
   check(!w.calls.some((x) => x.method === "DELETE") && !/DELETE|\.remove\(/.test(read("supabase/functions/backup-files/core.ts").replace(/\/\/.*$/gm, "")), "nothing is ever deleted, in Supabase or in Google");
   // A second run has nothing to do.
@@ -82,7 +83,7 @@ function world({ files, secret = "s".repeat(64), googleFails = [], admin = true 
   // 3. Keys stay where they belong.
   w = world(); await C.runBackup(w.deps);
   check(w.calls.filter((x) => JSON.stringify(x.h).includes("SERVICE")).every((x) => x.u.startsWith("https://sb.example/")), "Supabase's service key is sent to the project's own address only");
-  check(w.calls.filter((x) => x.u.includes("googleapis.com")).every((x) => !JSON.stringify(x.h).includes("SERVICE")), "Google never receives a Supabase key");
+  check(w.calls.filter((x) => host(x.u).endsWith(".googleapis.com")).every((x) => !JSON.stringify(x.h).includes("SERVICE")), "Google never receives a Supabase key");
   const app = ["app/page.jsx", ...fs.readdirSync(path.join(R, "lib")).map((f) => "lib/" + f), ...fs.readdirSync(path.join(R, "components")).map((f) => "components/" + f)].filter((f) => /\.(js|jsx)$/.test(f)).map(read).join("\n");
   check(!/service_role|SERVICE_ROLE|GCS_BACKUP_KEY|private_key/.test(app), "the app itself names no service key and no Google key");
   const idx = read("supabase/functions/backup-files/index.ts");
@@ -98,6 +99,11 @@ function world({ files, secret = "s".repeat(64), googleFails = [], admin = true 
   w = world(); w.deps.googleKey = "";
   r = await C.runBackup(w.deps);
   check(r.copied === 0 && /not set up yet/.test(r.error) && /not set up yet/.test(w.runs[0].error), "with no Google key the run says the backup is not set up, and records it");
+  // An exception nobody wrote a message for says nothing of its own to the caller or the record.
+  w = world(); const f0 = w.deps.fetch;
+  w.deps.fetch = async (u, i) => { if (String(u).endsWith("/rpc/file_backup_pending")) throw new Error("secret-internal-detail at /srv/x.ts:12"); return f0(u, i); };
+  r = await C.runBackup(w.deps);
+  check(/unexpected error/.test(r.error) && !/secret-internal-detail|x\.ts/.test(JSON.stringify(r) + JSON.stringify(w.runs)), "an unexpected failure is reported without any internal detail");
   w = world({ files: [{ bucket: "other", path: "x", size: 1 }] });
   r = await C.copyOne(w.deps, "tok", { bucket: "other", path: "x" });
   check(r.ok === false, "a folder that is not one of the app's three is never copied");
