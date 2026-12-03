@@ -130,14 +130,14 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
 
       {investorSummary(terms).length > 0 && (
         <Box title={fundType(terms.type) === "Joint Venture" ? "Capital partner and agreement" : "Client and agreement"} testId="fs-investor" right={<span className="text-xs text-gray-500">Setup &amp; Maintenance → Edit Portfolio</span>}>
-          <div className="overflow-x-auto"><table className="w-full text-xs"><tbody>
+          <div className="overflow-auto"><table className="w-full text-xs"><tbody>
             {investorSummary(terms).map(([k, v]) => <tr key={k} className="border-t border-gray-100 first:border-0"><td className="w-48 py-1 align-top text-gray-500">{k}</td><td className="py-1">{v}</td></tr>)}
           </tbody></table></div>
         </Box>
       )}
 
       <Box title="Key terms" testId="fs-terms" right={<span className="text-xs text-gray-500">From the fund&apos;s terms (Setup &amp; Maintenance → Edit Portfolio; its agreement on the Documents tab)</span>}>
-        <div className="overflow-x-auto"><table className="w-full text-xs"><tbody>
+        <div className="overflow-auto"><table className="w-full text-xs"><tbody>
           {keyTerms(terms).filter(([k]) => k !== "Key person" && k !== "GP removal").map(([k, v]) => <tr key={k} className="border-t border-gray-100 first:border-0"><td className="w-48 py-1 align-top text-gray-500">{k}</td><td className="py-1">{v}</td></tr>)}
           {[["keyPerson", "Key person"], ["removal", "GP removal"]].map(([k, l]) => (
             <tr key={k} className="border-t border-gray-100"><td className="py-1 align-top text-gray-500">{l}</td><td className="py-1">{canEdit ? <input aria-label={l} defaultValue={terms[k] ?? ""} placeholder="From the LPA, if it has one" onBlur={(e) => e.target.value !== (terms[k] ?? "") && setT({ [k]: e.target.value })} className="w-full rounded border border-gray-300 px-1.5 py-0.5" /> : terms[k] || "—"}</td></tr>

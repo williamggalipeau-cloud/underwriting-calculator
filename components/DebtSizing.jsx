@@ -421,7 +421,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
       {debt.constraintAmounts && (
         <div>
           <h3 className="text-sm font-semibold text-gray-700 mb-3">Sizing Constraints — Implied Loan</h3>
-          <div className="rounded-xl border border-gray-200 overflow-x-auto">
+          <div className="rounded-xl border border-gray-200 overflow-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">

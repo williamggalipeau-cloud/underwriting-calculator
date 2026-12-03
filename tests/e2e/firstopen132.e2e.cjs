@@ -52,17 +52,29 @@ async function firstOpen(b, name, { width, signedIn = true, role = "owner" }) {
     check((await p.getByTestId("firm-name").innerText()).trim() === "Model Fund I", `${name}: the firm's name is in the bar`);
     // The line that broke: the saved time. On a computer it is in the bar; on a phone it is the first line of the menu.
     if (wide) check(await p.getByTestId("side-menu").isVisible() && (await p.getByTestId("bar-buttons").getByTestId("saved-at").count()) === 1 && (await p.getByTestId("saved-at").count()) === 1, `${name}: the side menu is open and the saved time has its place in the bar`);
-    else {
-      check(!(await p.getByTestId("side-menu").isVisible()) && await p.getByTestId("phone-menu").isVisible(), `${name}: the menu is behind the ☰ button`);
-      await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300);
-      check(await p.getByTestId("side-menu").isVisible() && (await p.getByTestId("menu-top").getByTestId("saved-at").count()) === 1 && (await p.getByTestId("saved-at").count()) === 1 && (await p.getByTestId("menu-top").getByTestId("sign-out-menu").count()) === 1, `${name}: ☰ opens the menu, with the saved time and Sign out on its first line`);
-    }
-    // A save writes the time: the function that was read before its line (savedClock) now runs.
-    const save = p.getByTestId("save-button");
-    if (role !== "viewer" && wide && await save.isVisible().catch(() => false)) {
-      await save.click(); await p.waitForTimeout(1500);
+    else check(!(await p.getByTestId("side-menu").isVisible()) && await p.getByTestId("phone-menu").isVisible(), `${name}: the menu is behind the ☰ button`);
+    if (role !== "viewer") {
+      // One edit (an action marked Completed on Home), so the bar holds "Unsaved changes" and the Save button as well.
+      // On a phone that box once pushed ☰ off the right edge of the screen.
+      await FX.saveLoadUpgrade(p);
+      const att = await FX.openActions(p, "due");
+      await att.getByTestId("status").first().selectOption("Completed");
+      await p.waitForTimeout(500);
+      const dirty = await p.getByTestId("save-bar").isVisible().catch(() => false) && /Unsaved changes/.test(await p.getByTestId("save-bar").innerText());
+      const mb = wide ? null : await p.getByTestId("phone-menu").boundingBox(), over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      check(dirty && over <= 1 && (await p.getByTestId("top-bar").boundingBox()).height <= 52 && await p.locator("header h1").isVisible() && (wide || (mb.x >= 0 && mb.x + mb.width <= width)), `${name}: with unsaved changes in the bar it is still one row, no wider than the screen${wide ? "" : `, and ☰ is on it (☰ ends at ${Math.round(mb.x + mb.width)} of ${width})`}`);
+      // A save writes the time: the function that was read before its line (savedClock) now runs.
+      await p.getByTestId("save-button").click(); await p.waitForTimeout(1500);
+      if (!wide) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300); }
       const at = (await p.getByTestId("saved-at").innerText()).trim();
-      check(/^Saved \d{1,2}:\d{2}\s?(AM|PM)$/.test(at) && errs.length === 0, `${name}: after a save the bar says when (${at || "nothing"})`);
+      check(/^Saved \d{1,2}:\d{2}\s?(AM|PM)$/.test(at) && errs.length === 0, `${name}: after a save the ${wide ? "bar" : "menu's first line"} says when (${at || "nothing"})`);
+    } else if (!wide) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300); }
+    if (!wide) {
+      check(await p.getByTestId("side-menu").isVisible() && (await p.getByTestId("menu-top").getByTestId("saved-at").count()) === 1 && (await p.getByTestId("saved-at").count()) === 1 && (await p.getByTestId("menu-top").getByTestId("sign-out-menu").count()) === 1, `${name}: ☰ opens the menu, with the saved time and Sign out on its first line`);
+      // The ✕ in the bar closes the menu (it was under the grey behind the menu).
+      await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300);
+      check(!(await p.getByTestId("side-menu").isVisible()), `${name}: ✕ in the bar closes the menu`);
+      await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300);
     }
     check((await p.getByTestId("function-area").count()) === 7 && errs.length === 0, `${name}: the seven functions are in the menu, and no page error to the end (${errs.join(" | ").slice(0, 200) || "none"})`);
   }

@@ -32,8 +32,9 @@ export default function SideMenu({
   };
   return (
     <>
-      {/* The grey behind the menu on a phone: a press on it closes the menu. */}
-      {open && <button type="button" aria-label="Close the menu" onClick={onClose} className="fixed inset-0 z-40 bg-gray-900/40 lg:hidden" data-testid="menu-dim" />}
+      {/* The grey behind the menu on a phone: a press on it closes the menu. It starts under the top bar (48px, one
+          row), so the bar's ✕ button is not covered and can be pressed too. */}
+      {open && <button type="button" aria-label="Close the menu" onClick={onClose} className="fixed inset-x-0 bottom-0 top-12 z-40 bg-gray-900/40 lg:hidden" data-testid="menu-dim" />}
       <aside
         data-testid="side-menu" data-open={open ? "true" : "false"} data-hidden={hidden ? "true" : "false"}
         className={`${open ? "max-lg:flex" : "max-lg:hidden"} ${hidden ? "lg:hidden" : "lg:flex"} flex-col border-gray-200 bg-white text-gray-900

@@ -84,7 +84,7 @@ function BenchmarkSection({ bm }) {
         <div className="rounded-lg border border-gray-100 p-2" data-testid="report-bench-pme">
           <p className="mb-1 font-semibold text-gray-700">Public market equivalent · since inception</p>
           {bm.pme.length === 0 ? <p className="text-gray-500">No REIT returns loaded.</p> : (
-            <div className="overflow-x-auto"><table className="w-full tabular-nums"><tbody>{bm.pme.map((x) => <tr key={x.key}><td className="py-0.5 pr-2 text-gray-600">{x.label.replace(" (main)", "")}</td><td className={`py-0.5 text-right font-semibold ${x.ks >= 1 ? "text-emerald-700" : "text-red-700"}`}>{x.ks != null ? `${x.ks.toFixed(2)}x` : "—"}</td><td className="py-0.5 pl-2 text-right text-gray-500">{x.spread != null ? `${x.spread >= 0 ? "+" : ""}${x.spread.toFixed(1)} pts` : ""}</td></tr>)}</tbody></table></div>
+            <div className="overflow-auto"><table className="w-full tabular-nums"><tbody>{bm.pme.map((x) => <tr key={x.key}><td className="py-0.5 pr-2 text-gray-600">{x.label.replace(" (main)", "")}</td><td className={`py-0.5 text-right font-semibold ${x.ks >= 1 ? "text-emerald-700" : "text-red-700"}`}>{x.ks != null ? `${x.ks.toFixed(2)}x` : "—"}</td><td className="py-0.5 pl-2 text-right text-gray-500">{x.spread != null ? `${x.spread >= 0 ? "+" : ""}${x.spread.toFixed(1)} pts` : ""}</td></tr>)}</tbody></table></div>
           )}
         </div>
       </div>
@@ -297,7 +297,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
       {summary.change && (
         <details className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs" data-testid="report-change-table">
           <summary className="cursor-pointer font-medium text-gray-700">Change vs. last quarter: all measures</summary>
-          <div className="overflow-x-auto"><table className="mt-2 w-full tabular-nums">
+          <div className="overflow-auto"><table className="mt-2 w-full tabular-nums">
             <thead className="text-gray-500"><tr><th className="text-left font-medium">Measure</th><th className="text-right font-medium">Now</th><th className="text-right font-medium">Last quarter</th><th className="text-right font-medium">Change</th></tr></thead>
             <tbody>{summary.change.map((c) => <tr key={c.label} className="border-t border-gray-100"><td className="py-1">{c.label}</td><td className="text-right">{summaryValue(c.now, c.unit)}</td><td className="text-right">{summaryValue(c.prev, c.unit)}</td><td className={`text-right ${c.change == null || Math.abs(c.change) < 1e-9 ? "text-gray-500" : ""}`}>{summaryChange(c)}</td></tr>)}</tbody>
           </table></div>

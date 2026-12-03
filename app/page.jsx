@@ -2472,8 +2472,7 @@ export default function Home() {
           computer and fold into the ☰ menu on a phone; the open area's tabs
           are a white row under it. Save status is in the bar, so it never
           covers a button (it used to float over the page). */}
-      {/* 1.3.2: while the phone menu is open the bar sits above the grey behind the menu (and under the menu itself), so its ✕ button can be pressed. */}
-      <header className={`sticky top-0 bg-ink text-white ${navOpen ? "z-30 max-lg:z-[45]" : "z-30"}`} data-testid="top-bar">{/* above a table's fixed first column (1.1.31) */}
+      <header className="sticky top-0 z-30 bg-ink text-white" data-testid="top-bar">{/* above a table's fixed first column (1.1.31) */}
         <div className="flex items-center gap-x-1">
           <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className={`flex h-12 min-w-0 items-center gap-2 pl-4 text-left ${saveBarOn ? "max-sm:min-w-[7rem] sm:shrink-0" : "shrink-0"}`}>{/* 1.2.16: tighter beside the logo, so the subtitle does not push the bar onto a second row */}
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white">

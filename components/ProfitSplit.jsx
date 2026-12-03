@@ -21,7 +21,10 @@ export default function ProfitSplit({ inputs, testId = "profit-split", className
           {p.parts.map((x) => <span key={x.id} style={{ width: `${x.pct}%`, background: COLORS[x.id] }} />)}
         </div>
       )}
-      <div className="overflow-x-auto"><table className="mt-2 w-full text-xs tabular-nums">
+      {/* 1.3.2 (the consistency walk): a small table that is not cards sits in a box that scrolls on its own, so a long
+          name can never push the page wider than a phone. "overflow-auto", not "overflow-x-auto": the latter gives a table a
+          wide minimum on a phone (app/globals.css), which is for big tables. */}
+      <div className="overflow-auto"><table className="mt-2 w-full text-xs tabular-nums">
         <thead className="text-gray-500"><tr><th className="text-left font-medium">Over the hold</th><th className="text-right font-medium">Profit</th><th className="text-right font-medium">Share</th></tr></thead>
         <tbody>
           {p.parts.map((x) => (

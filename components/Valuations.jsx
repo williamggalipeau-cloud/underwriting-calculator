@@ -63,7 +63,7 @@ function ValueTrend({ trend }) {
         <h4 className="text-xs font-semibold text-gray-700">Value change, quarter over quarter</h4>
         <span className="text-xs text-gray-500">Last four quarters to {quarterLabel(trend.quarters.at(-1))} · change from the prior quarter in $ and %</span>
       </div>
-      <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
+      <div className="overflow-auto"><table className="w-full text-xs tabular-nums">
         <thead className="text-gray-500">
           <tr>
             <th className="px-2.5 py-2 text-left font-medium">Asset</th>
