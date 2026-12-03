@@ -67,7 +67,8 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const nb = await name.boundingBox(), tb = await tenant.boundingBox();
     check((await style(name, ["fontWeight"])).fontWeight >= "600" && nb.y < tb.y && tb.width > 250, `the unit is the bold first line, the tenant under it at full width (${Math.round(tb.width)}px)`);
     const dateBox = await first.getByLabel("Lease end date").boundingBox();
-    check(dateBox.width >= 110, `the lease end shows its whole date (${Math.round(dateBox.width)}px)`);
+    // 1.3.3: a phone shows the date as text, without the calendar button, so the box is narrower and the date still whole.
+    check(dateBox.width >= 80, `the lease end shows its whole date (${Math.round(dateBox.width)}px)`);
     const last = await first.locator("td[data-card]").evaluateAll((tds) => tds.filter((t) => getComputedStyle(t).display !== "none").sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top).at(-1).getAttribute("data-card"));
     const det = first.getByRole("button", { name: /^Lease details for unit/ });
     check(last === "actions" && /Lease details/.test(await det.innerText()), `"Lease details" is at the foot of the card (${last})`);
