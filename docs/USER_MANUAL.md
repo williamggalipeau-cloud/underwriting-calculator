@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.38** (2026-12-03). The version shows next to the Baywise
+Version: **1.2.39** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -276,7 +276,7 @@ automatically.
   save label is gone; **Database and people…** is on the **⚙ Setup** page,
   for administrators (1.2.4; it was under ⋯ at the right of the header).
 - **Leaving with unsaved changes:** moving to another tab, Home, or another
-  portfolio in **Select Portfolio** asks first (see the three buttons below). If the save doesn't go through it
+  portfolio in **Portfolio Picker** asks first (see the three buttons below). If the save doesn't go through it
   asks whether to leave anyway. Closing the browser tab also asks.
 - **Unsaved changes when you move (1.1.12):** the box has three buttons:
   **Stay here**, **Discard changes** (reloads the firm's saved data and
@@ -344,7 +344,7 @@ manual** and **Change log**. (The **⋯** button that ended the bar was removed 
 **☰**; tapping ☰ opens the same list as a full-height menu, each area opening
 to its tabs, and the menu closes once you pick a tab.
 
-Under the bar is one row with the **Select Portfolio** picker (one
+Under the bar is one row with the **Portfolio Picker** (one
 portfolio, or **All portfolios**) and, beside it, when your work was last
 saved ("Saved 2:14 PM") and, when you are signed in, **Sign out**. It is the only portfolio picker for the app.
 **Unsaved changes** and the **Save changes** button show in the dark bar
@@ -365,7 +365,7 @@ moves the whole curve so it starts at today's 30-day average SOFR.
 
 **The firm figures are on Home only (1.2.0).** They were chips at the top of
 every screen. They cover every portfolio in your firm, or only the one chosen
-in **Select Portfolio**, and owned assets only (no sold, pipeline,
+in **Portfolio Picker**, and owned assets only (no sold, pipeline,
 Underwriter or unassigned deals). Hover over a figure for its definition;
 click it to open the tab it comes from:
 
@@ -383,7 +383,7 @@ Portfolio Return, Portfolio Debt, Distribution Analysis, Stress Testing,
 Benchmarking and Reports. With **All portfolios** chosen in a firm that has
 more than one portfolio, they show **Choose a portfolio** and a button for
 each portfolio, with no figures; they no longer pick a portfolio quietly.
-Choosing one sets Select Portfolio for the whole app. In a firm with one
+Choosing one sets Portfolio Picker for the whole app. In a firm with one
 portfolio they show that portfolio. Home, Pipeline, Rent Delinquency,
 Documents and the other screens keep working with All portfolios.
 
@@ -418,7 +418,7 @@ the bottom of the phone menu). It is apart from the seven areas because it is
 used now and then, not at a step in an asset's life. Its row
 holds **New asset**, **New Portfolio Setup**, **Edit asset…** and **Edit
 Portfolio…** (each lists the assets or portfolios of the portfolio chosen in
-Select Portfolio), then shortcuts that open the tab where the work is done:
+Portfolio Picker), then shortcuts that open the tab where the work is done:
 **Upload rent roll** (Rent Roll), **Upload Yardi actuals** (Asset Business
 Plan), **Import marks** (Valuation), **Record capital activity** (Portfolio
 Return) and **New report** (Reports). Owners also see **Sample data (test)
@@ -457,6 +457,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.8.** **Sign in with Google or Apple.** The sign-in form has two new buttons, **Continue with Google** and **Continue with Apple**, above the email and password boxes, which stay as they are. Someone with a password account who uses Google or Apple under the same email lands in the same account, with the same firm and the same rights. Signing in this way never opens a firm's data by itself: an email no administrator has added sees who to ask, and can **Sign in with a different account**. With Apple, choose **Share My Email**; the app says so when Apple's Hide My Email was used. The Database panel lists the ways you sign in under **How you sign in**. See "Signing in" in §1 and §7.81. No database change; no change to the sample data.
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
+
+**New in 1.2.39.** **One asset picker, start buttons on empty pages, and your notes of 12/3: the last part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **The asset is chosen once.** On Leases, Tenant Credit, the four Property Management pages, Comps (third-party research) and Sell/Hold Analysis, the asset list at the top now has **All assets** as its first choice, and the second switch under each page's title is gone; a line under the title says what the page is showing. **Empty pages say how to start:** a plain line and the buttons that start the work, on Pipeline, Comps, third-party research, Active Leasing, the Document Library, Leases and Market Data. **The SNDA list is a card per lease on a phone.** **Labels:** the chat box is labelled **Ask Baywise** and the portfolio list **Portfolio Picker** (on a phone too); Home says "All portfolios" when that is chosen. **Your notes:** a valuation starts on **DCF (10yr)**; the Valuation market check names its **source** and date; on Portfolio Summary the office and industrial mix is at the bottom; Portfolio Return no longer lists pipeline deals as "not in any portfolio". See [§7.110](#7110-design-step-3-the-last-part-one-asset-picker-start-buttons-and-the-notes-of-123-version-1239).
 
 **New in 1.2.38.** **Market Data and Operator Economics open on the answer: the seventh part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **Market Data** now starts with how many submarkets your firm holds, the latest quarter of statistics, and how many assets are tagged to a submarket (so they can be compared with it). The submarket buttons and the five figures follow; the quarter-by-quarter table is a fold whose line gives its span ("7 quarters, Q1 2025 to Q3 2026"). **Operator Economics** starts with the operator's fee revenue over the life of the portfolios, its Revenue Yield, and what is outsourced. Four figures follow: asset management, property management, construction management, and acquisition and disposition fees. The fee table and the summary cards are where they were. GP Economics is unchanged: it already opens on its totals. See [§7.109](#7109-design-step-3-seventh-part-market-data-and-operator-economics-open-on-the-answer-componentsmarketdatajsx-componentsgpeconomicsjsx-version-1238).
 
@@ -1495,7 +1497,7 @@ underwriting-calculator/
 │   ├── fundTypes.js          Portfolio type tag (Fund / Separate Account / Joint Venture)
 │   ├── fundNames.js          One spelling per portfolio name
 │   ├── portfolioSetup.js     New Portfolio Setup / Edit Portfolio: steps and what each type records
-│   ├── workingOn.js          The Select Portfolio picker
+│   ├── workingOn.js          The Portfolio Picker (the portfolio list)
 │   ├── fundTimeline.js       Dates, XIRR, quarterly asset events, dated waterfall
 │   ├── subLine.js            Subscription line simulation (monthly interest and unused fees)
 │   ├── fundFlows.js          Portfolio LP cash flows: model or actuals to date + model after
@@ -4001,9 +4003,9 @@ Functions bar:
 - The **Asset** picker above the single-asset tabs still chooses which asset
   those tabs show.
 
-### 7.40 "Select Portfolio" fund picker (`lib/workingOn.js`)
+### 7.40 "Portfolio Picker" (was Select Portfolio) (`lib/workingOn.js`)
 
-The **Select Portfolio** (was Working on) dropdown at the left of the header's figure strip chooses
+The **Portfolio Picker** (was Portfolio Picker, and Working on before that) dropdown at the left of the header's figure strip chooses
 the portfolio you are working on: **All portfolios** (the whole firm), or one
 fund, separate account or joint venture (shown with its type). It is a
 filter only: all the firm's data is already loaded, and choosing a fund
@@ -4073,7 +4075,7 @@ On the **Change log** tab (working log or the database's verified log):
 
 The app opens on **Home**, the landing page (called the Dashboard until
 1.1.11). It shows the
-portfolio chosen in **Select Portfolio** (was Working on) (§7.40) and is computed from data already
+portfolio chosen in **Portfolio Picker** (was Portfolio Picker, and Working on before that) (§7.40) and is computed from data already
 loaded; the only thing it saves is which actions were marked done.
 
 **Getting around (user, 11/24).**
@@ -4167,7 +4169,7 @@ handled, on that asset).
 
 A **Dispositions** group sits right after Acquisitions. Each asset's sales
 are kept on the asset itself, so they save and log like any other edit, and
-they follow the **Select Portfolio** (was Working on) picker.
+they follow the **Portfolio Picker** (was Portfolio Picker, and Working on before that) picker.
 
 - **Disposition Candidates** (1.1.5, the first tab; `lib/dispositionCandidates.js`):
   a screener of the owned assets whose **business plan exit** falls in the
@@ -4682,7 +4684,7 @@ data (§7.47) never copies onto an asset.
 
 The cards above the list count the reports (PDFs and links) and show which
 assumptions have support and which have **no research yet**. **This asset /
-All assets in view** switches to every asset in the "Select Portfolio" scope.
+All assets in view** switches to every asset in the "Portfolio Picker" scope.
 **Edit** and **Remove** are on each row (removing an item leaves its PDF in
 Library → Documents). **Excel** and **PDF** export the list shown.
 
@@ -4691,7 +4693,7 @@ Library → Documents). **Excel** and **PDF** export the list shown.
 > **Since 11/24 (later):** Finance has two tabs, **GP Economics** (the GP side: return on invested capital and promote share, split by GP party) and **Operator Economics** (the operator: fees, promote share, Revenue Yield), driven by each portfolio's **Parties and economics** setup. See §7.55; the figures below (fee income, capital gains, Revenue Yield) are now shown on whichever tab owns them.
 
 **Finance → GP Economics** (its own Finance area since 11/24) shows
-what the firm makes, for the funds in the "Select Portfolio" scope, projected over
+what the firm makes, for the funds in the "Portfolio Picker" scope, projected over
 each fund's life. Where a fund has actual capital activity, the same mix of
 actuals and model as Portfolio Return is used. It is internal: a banner says so,
 and the PDF is marked on every page.
@@ -4855,7 +4857,7 @@ under its real type here.
 A **portfolio** is a fund, a joint venture (**JV**) or a separate account
 (**SMA**); some, mainly separate accounts, hold a single asset. Each is set
 up in Functions → Setup & Maintenance → **New Portfolio Setup**, edited in
-**Edit Portfolio…**, and chosen in **Select Portfolio** (formerly Working on).
+**Edit Portfolio…**, and chosen in **Portfolio Picker** (formerly Portfolio Picker).
 
 **New Portfolio Setup and Edit Portfolio (1.1.29, `lib/portfolioSetup.js`).**
 Until 1.1.29 a joint venture or separate account was set up in the fund's
@@ -4978,7 +4980,7 @@ from Leases. Photos aren't documents and aren't listed.
 - **Grouped by portfolio** by default (A–Z, then not-yet-in-a-portfolio),
   newest first in each group; **Group by** also offers asset, workflow or
   none.
-- **Filters:** Portfolio (starts on the header's Select Portfolio), Asset,
+- **Filters:** Portfolio (starts on the header's Portfolio Picker), Asset,
   Attached to (portfolio or asset only), Workflow, Type and Search (name,
   type, asset, portfolio and file names). The counts (documents,
   portfolio-level, asset-level, leases, awaiting review) filter when clicked.
@@ -5271,7 +5273,7 @@ Pipeline** directly, so every pipeline deal is listed, screened or not
   was set on the Pipeline (or, for a closed deal, its expected close).
 - **Not on the Pipeline:** any other deal not in a portfolio, so none goes
   missing. Owned assets are never listed.
-- **Select Portfolio:** with a portfolio chosen, rows targeting another
+- **Portfolio Picker:** with a portfolio chosen, rows targeting another
   portfolio are left out.
 
 **Picking a deal:**
@@ -5890,7 +5892,7 @@ whatever GL the company uses." And: "make sure the new tab identifies the
 name of the responsible property manager."
 
 **Where it is.** Property Management → Rent Delinquency, the first tab. It
-follows **Select Portfolio**: one portfolio shows that portfolio's report;
+follows **Portfolio Picker**: one portfolio shows that portfolio's report;
 **All portfolios** shows a roll-up table (each portfolio's latest report, a
 total, and a mark on a portfolio whose report is older than the newest) and
 one list of every tenant with its portfolio named.
@@ -6763,6 +6765,46 @@ The fifth page of step 3. Before, the deal's returns sat under the term sheet ca
 **When the input folds are open.** On a deal with no price yet they start open, since typing the inputs is the first thing to do. On a deal that has a price they start closed with their figures on one line. A fold you open stays open while you type.
 
 **The same figures.** The answer is the model's own IRR, the one the eight headline figures showed; all eight are still on the page, each once. A test checks on screen that the answer equals the Base case row of the exit cap table, that half a point on the exit cap moves both to the model's figure, that each fold's line repeats figures inside it, and that the count on the answer is the number of warnings listed.
+
+### 7.110 Design step 3, the last part: one asset picker, start buttons, and the notes of 12/3 (version 1.2.39)
+
+**One asset picker (`components/AssetPicker.jsx`, `components/ShowingLine.jsx`, `lib/tabs.js` `ALL_TABS`).** Some pages had the asset list at the top and a second switch under the title ("This asset / Whole fund", "This asset / All assets", a "Research view" dropdown), and the two could disagree. Now there is one.
+
+| Page | Before | Now |
+|---|---|---|
+| Leases, Sell/Hold Analysis | This asset / Whole fund | **All assets** in the list at the top |
+| Tenant Credit, Property Taxes, Insurance, Property Condition, Service Contracts | This asset / All assets | The same |
+| Comps, third-party research | A "Research view" dropdown | The same |
+| Active Leasing | The list's All choice and a second switch | The list's All assets choice only; it still opens on All |
+
+A line under each title says what the page shows: "Showing **Airport Flex Park**. Choose All assets in the list above for the whole portfolio." or "Showing **all 9 assets**. Choose an asset in the list above to work on one." Choosing an asset in the list leaves All assets. The choice carries from one of these pages to the next.
+
+**Empty pages (`components/EmptyStart.jsx`).** An empty page used to be a grey sentence in a dashed box. It is now a title, a plain line and the buttons that start the work on that page.
+
+| Page | Title | Buttons |
+|---|---|---|
+| Pipeline | No pipeline deals yet | Upload pipeline · Add deal |
+| Comps (sales comps) | No comps yet | Upload sales comps · Add comp |
+| Comps (third-party research) | No third-party research yet | Add research |
+| Active Leasing | No prospects in progress | Add prospect (on one asset) |
+| Document Library | No documents yet | Upload document (opens the upload form) |
+| Leases | No leases for the asset yet | Upload lease (opens Add a lease) |
+| Market Data | No statistics yet | Add quarter |
+
+An upload button keeps the dashed blue look of every upload in the app, and says only "Upload" and the document's name. Someone who can only read sees the title and the line, without buttons. The other empty messages in the app (a filtered list with no match, a list that is empty because nothing is due) are unchanged: they are answers, not places to start.
+
+**The SNDA list on a phone (`components/SndaView.jsx`).** A card per lease: the tenant as the title, the unit under it, then SF, lease end, the SNDA status, lender, requested and signed dates, and the document and its Upload SNDA button at the foot. The sale offers table already had cards (1.2.28).
+
+**Labels.** The chat box at the top of every page is labelled **Ask Baywise**, and its grey hint reads "Ask a question or say what you want to do". The portfolio list is labelled **Portfolio Picker**, on a phone as well; press and hold (or hover) for "Select the portfolio you want to work on". Home's line reads "Executive Dashboard · All portfolios" when that is chosen, the way it names a single portfolio.
+
+**Your notes of 12/3.**
+
+| Note | What changed |
+|---|---|
+| "valuation should default to 10DCF" | An asset with no method chosen starts on **DCF (10yr)** (`lib/valuationMethods.js` `DEFAULT_METHOD`). A method you chose stays. A value already carried from a method keeps the method it used. An asset that was on the old starting method, DCF (Remaining Hold), without anyone choosing it now shows DCF (10yr) as its worked value; all five figures are still shown for every asset |
+| "in Valuation market check, please note the source" | A **Source** column: where the submarket's latest figures came from (the file's name or "Manual") and the date |
+| "office and industrial mix should be moved the bottom" | On Portfolio Summary it now comes after Plan vs. actual, before the links |
+| "Exclude pipeline deals from this page" | Portfolio Return's "properties aren't in any portfolio" line no longer counts a pipeline deal's underwritings, which belong to no portfolio by design. An owned asset with no portfolio still shows there |
 
 ### 7.109 Design step 3, seventh part: Market Data and Operator Economics open on the answer (`components/MarketData.jsx`, `components/GpEconomics.jsx`, version 1.2.38)
 
@@ -8715,6 +8757,7 @@ Every future release is checked against these:
 | **1.2.36** | **Design step 3, fifth part: the Underwriter opens on the answer (you, 12/3: "published").** The IRR with the multiple, the profit and what needs a look; four figures; the inputs in four folds; returns by exit cap in view; three detail folds. | Live 12/3, PR #180 |
 | **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Live 12/3, PR #181 |
 | **1.2.38** | **Design step 3, seventh part: Market Data and Operator Economics open on the answer (you, 12/3: "Ok to build as recommended").** Market Data: the submarkets held, the latest quarter and the assets tagged; the quarterly table in a fold. Operator Economics: the fee revenue, its yield and what is outsourced; the four fees that make it up. | Built, in review |
+| **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Built, in review |
 | **Design step 3, the rest** | **The answer first,** in the order you confirmed: Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
@@ -8736,6 +8779,19 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.39
+
+The last part of design step 3, with your notes of 12/3. Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.38.
+
+- **One asset picker.** On Leases, Tenant Credit, the Property Management pages, third-party research and Sell/Hold Analysis, **All assets** is the first choice of the asset list at the top. The second switch under each title is gone, and a line says what the page is showing.
+- **Empty pages say how to start:** a plain line and start buttons on Pipeline, Comps, third-party research, Active Leasing, the Document Library, Leases and Market Data.
+- **The SNDA list is a card per lease on a phone.**
+- **Ask Baywise** labels the chat box; **Portfolio Picker** labels the portfolio list, on a phone too. Home says "All portfolios" when that is chosen.
+- **Valuation starts on DCF (10yr)** where no method was chosen. A method you chose stays.
+- **The Valuation market check names its source** and date.
+- **Portfolio Summary:** the office and industrial mix is at the bottom.
+- **Portfolio Return** no longer lists pipeline deals as "not in any portfolio".
 
 ### What's in 1.2.38
 
