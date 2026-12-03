@@ -227,7 +227,11 @@ const editButtons = (p) => p.getByTestId("page-panel").evaluate((panel, [re, ok]
   check((await sp.getAttribute("data-phone")) === "yes" && (await shown(sp.getByTestId("phone-only"))) && !(await sp.getByTestId("setup-tabs").count()), "Setup on a phone: the grey box, no tabs");
   const list = sp.getByTestId("problem-reports");
   const texts = await list.getByTestId("problem-report-text").allInnerTexts();
-  check(texts.length === 2 && texts.includes("The rent total looks cut off on my phone.") && texts.some((t) => t === RP.sampleReport({}).body), `the Admin's list has the report just sent and the sample one (${texts.length})`);
+  check(texts.length === 2 && texts.includes("The rent total looks cut off on my phone.") && texts.some((t) => /^Sample report \(fictional\): on Rent Roll for /.test(t)), `the Admin's list has the report just sent and the sample one (${texts.length})`);
+  // The sample report, on what is actually kept: written from the sample fund (one of its assets, by name), marked as the sample.
+  const sample = DB.reports.rows.find((r) => r.context?.[RP.SAMPLE_REPORT_MARK] === true);
+  const sampleAssets = FX.workspaceData().deals.filter((d) => /^sample-deal-/.test(d.id)).map((d) => d.inputs.propertyName);
+  check(!!sample && sampleAssets.includes(sample.context.asset) && sample.body.includes(sample.context.asset) && sample.context.page === "Rent Roll" && sample.context.version === APP_VERSION && DB.reports.rows.filter((r) => r.context?.[RP.SAMPLE_REPORT_MARK]).length === 1, `the sample report is kept once, names an asset of the sample fund and is marked as the sample (${sample?.context?.asset})`);
   await list.getByTestId("problem-report").filter({ hasText: "cut off on my phone" }).getByTestId("problem-report-done").click();
   await p.waitForTimeout(700);
   check(DB.reports.rows.find((r) => r.body.includes("cut off"))?.done_by === "t@example.com" && /1 open/i.test(await list.getByTestId("problem-reports-summary").innerText()), "Mark done on a phone marks it, with who; one is left open");

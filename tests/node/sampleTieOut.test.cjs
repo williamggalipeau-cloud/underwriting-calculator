@@ -533,5 +533,16 @@ for (const l of leaseIndex) {
   ok(off.length === 0, `1.1.30: on all ${all.length} sample assets the capital projects, the plan and the Capex Budget agree; Model Fund I's spent is the construction file's invoices; the units' office SF is the building's; each portfolio's mix is the sum of its assets (${off.slice(0, 4).join("; ")})`);
 }
 
+// 1.3.3: the sample problem report is written from the sample fund: it names one of its assets and that asset's page.
+{
+  const RP = j(R + "/lib/problemReports.js"), { TABS } = j(R + "/lib/tabs.js");
+  const f = buildSampleFund({ todayISO: AS_OF });
+  const page = TABS.find((t) => t.id === "units").label;
+  const r = RP.sampleReport({ deals: f.deals, fundName: SP.SAMPLE_FUND_NAME, pageLabel: page, version: "x" });
+  const names = f.deals.filter((d) => d.inputs.fundName === SP.SAMPLE_FUND_NAME).map((d) => d.inputs.propertyName);
+  ok(!!r && names.includes(r.context.asset) && r.text.includes(r.context.asset) && r.text.includes(page) && r.context.page === page && r.context.portfolio === SP.SAMPLE_FUND_NAME && !/\d{3,}/.test(r.text), `1.3.3: the sample problem report names an asset of ${SP.SAMPLE_FUND_NAME} (${r?.context?.asset}) and its page, and carries no figure of its own`);
+  ok(RP.sampleReport({ deals: [], fundName: SP.SAMPLE_FUND_NAME }) === null, "1.3.3: with no sample fund there is no sample report");
+}
+
 console.log(fail ? `${fail} FAILED` : "ALL PASS");
 process.exit(fail ? 1 : 0);

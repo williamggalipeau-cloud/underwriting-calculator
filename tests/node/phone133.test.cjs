@@ -78,7 +78,7 @@ check(/data-testid="phone-line"/.test(page) && /\{PHONE_SENTENCE\}\./.test(page)
 }
 
 // ── "Working on:" everywhere (the user, 12/3) ──
-check(/data-testid="picker-label">Working on:<\/span>/.test(page) && /<select aria-label="Working on" data-testid="working-on"/.test(page) && /How &quot;Working on:&quot; works\./.test(page), "the list of portfolios is labelled \"Working on:\", and its \"How this works\" says so");
+check(/data-testid="picker-label">Working on:<\/span>/.test(page) && /<select data-view aria-label="Working on" data-testid="working-on"/.test(page) && /How &quot;Working on:&quot; works\./.test(page), "the list of portfolios is labelled \"Working on:\", and its \"How this works\" says so");
 {
   const strip = (s) => s.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/^\s*\/\/.*$/gm, "");
   const left = [];

@@ -1,6 +1,6 @@
 {
   "name": "industrial-uw",
-  "version": "1.3.2.3",
+  "version": "1.3.3",
   "private": true,
   "type": "module",
   "scripts": {
