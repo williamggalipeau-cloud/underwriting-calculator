@@ -1,6 +1,6 @@
 // 1.2.39, the last part of design step 3 and the user's notes of 12/3: one asset picker (All assets in the list at the
 // top, no second switch), a start block on empty pages, the SNDA list as cards on a phone, the labels Ask Baywise and
-// Portfolio Picker, Home naming All portfolios, the market check's source, and the mix at the bottom of Portfolio Summary.
+// "Working on:" (Portfolio Picker until 1.3.3), Home naming All portfolios, the market check's source, and the mix at the bottom of Portfolio Summary.
 // Supabase is mocked; the firm holds the fictional market export in docs/sample-market.
 const { chromium } = require("playwright");
 const FX = require("./fixture.cjs");
@@ -66,7 +66,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
 
     // ── Labels and Home ──
     check((await p.getByTestId("chat-label").innerText()).trim() === "Ask Baywise" && await p.getByTestId("chat-label").isVisible() && (await p.getByTestId("chat-prompt").innerText()).trim() === "Ask a question or say what you want to do", `${name}: the chat box is labelled Ask Baywise, with its hint`);
-    check((await p.getByTestId("picker-label").innerText()).trim() === "Portfolio Picker" && await p.getByTestId("picker-label").isVisible() && (await p.getByLabel("Portfolio Picker").count()) === 1, `${name}: the portfolio list is labelled Portfolio Picker, in view`);
+    check((await p.getByTestId("picker-label").innerText()).trim() === "Working on:" && await p.getByTestId("picker-label").isVisible() && (await p.getByLabel("Working on", { exact: true }).count()) === 1, `${name}: the portfolio list is labelled "Working on:", in view`);
     if (vp === PHONE) check(await noSideScroll(p), "the two labels fit a phone: nothing runs off the side");
     await p.getByTestId("working-on").selectOption(""); await p.waitForTimeout(800);
     const lede = (await p.getByTestId("home-lede").innerText()).trim();
@@ -130,10 +130,12 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     await FX.saveLoadUpgrade(p);
     const main = p.locator("main");
     await phoneTab(p, "Market Data");
-    await main.getByRole("button", { name: "Add submarket" }).click(); await p.waitForTimeout(500);
+    // 1.3.3: starting work is for a computer; a phone shows the empty page without its buttons.
+    await FX.onComputer(p, async () => { await main.getByRole("button", { name: "Add submarket" }).click(); await p.waitForTimeout(500); });
     const me = main.getByTestId("market-empty");
-    check((await me.count()) === 1 && (await main.getByTestId("market-empty-title").innerText()).trim() === "No statistics yet" && (await me.getByRole("button", { name: "Add quarter" }).count()) === 1, "Market Data, a submarket with no quarter: a title, a plain line and Add quarter");
-    await me.getByRole("button", { name: "Add quarter" }).click(); await p.waitForTimeout(500);
+    check((await me.count()) === 1 && (await main.getByTestId("market-empty-title").innerText()).trim() === "No statistics yet" && !(await me.getByRole("button", { name: "Add quarter" }).first().isVisible().catch(() => false)), "Market Data, a submarket with no quarter: a title and a plain line (Add quarter is for a computer, 1.3.3)");
+    check(!(await me.getByRole("button", { name: "Add quarter" }).isVisible()), "on a phone the empty page keeps its title and line; its button is for a computer (1.3.3)");
+    await FX.onComputer(p, async () => { await me.getByRole("button", { name: "Add quarter" }).click(); await p.waitForTimeout(500); });
     check((await main.getByTestId("market-row").count()) === 1 && (await main.getByTestId("market-empty").count()) === 0, "Add quarter starts the work on that page");
     await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/empty1239-phone.png` });
     check(errs.length === 0, `empty pages: no page errors (${errs.join("; ") || "none"})`);

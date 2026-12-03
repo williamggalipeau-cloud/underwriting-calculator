@@ -44,7 +44,7 @@ async function walk(b, W) {
   await p.waitForTimeout(4000);
   await FX.saveLoadUpgrade(p);
   const main = p.locator("main");
-  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [], repeat: [], size: [], footer: [] };
+  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [], repeat: [], size: [], footer: [], picker: [], report: [], phone: [], firm: [] };
   let pages = 0;
   // What every page is measured on.
   const measure = async (name, { home = false } = {}) => {
@@ -77,6 +77,15 @@ async function walk(b, W) {
           return false;
         })(),
         small,
+        // 1.3.3: nothing says "Portfolio Picker" (it is "Working on:"); "Report a problem" is in every page's footer; the
+        // firm's name is in the typeface of its mark; on a phone no field that changes data can be used and nothing
+        // marked as an edit is shown (the phone rule, lib/phoneRule.js), on a computer no page is locked that way.
+        picker: /portfolio picker/i.test(document.body.innerText) || !/Working on:/.test(document.body.innerText),
+        report: document.querySelectorAll('[data-testid="page-footer"] [data-testid="report-problem"]').length,
+        firm: (() => { const n = document.querySelector('[data-testid="firm-name-text"]'); return n ? getComputedStyle(n).fontFamily : ""; })(),
+        phoneView: !!document.querySelector('[data-testid="page-panel"].phone-view'),
+        usable: [...document.querySelectorAll('[data-testid="page-panel"] :is(input, select, textarea)')].filter((e) => vis(e) && !e.disabled && !e.matches("[data-view]") && e.getAttribute("type") !== "search" && getComputedStyle(e).pointerEvents !== "none").length,
+        edits: [...document.querySelectorAll('[data-testid="page-panel"] :is([data-edit], .upload-btn, input[type=file], input[type=range])')].filter(vis).length,
       };
     });
     if (m.over > 1) bad.wide.push(`${name} (+${m.over}px)`);
@@ -87,6 +96,10 @@ async function walk(b, W) {
     if (!home && !m.back) bad.back.push(name);
     if (m.repeat) bad.repeat.push(name);
     if (m.footer) bad.footer.push(`${name} (${m.footer})`);
+    if (m.picker) bad.picker.push(name);
+    if (m.report !== 1) bad.report.push(`${name} (${m.report})`);
+    if (!/^Georgia/.test(m.firm)) bad.firm.push(`${name} (${m.firm})`);
+    if (W < 640 ? (!m.phoneView || m.usable > 0 || m.edits > 0) : m.phoneView) bad.phone.push(`${name} (${m.phoneView ? "" : "not locked, "}${m.usable} usable, ${m.edits} edit buttons)`);
   };
   for (const g of TAB_GROUPS.filter((x) => x.tabs.length)) {
     // The function's home page: its name in the menu.
@@ -136,6 +149,10 @@ async function walk(b, W) {
   check(left("back").length === 0, `${where}: every page of a function has the way back to the function's home (${left("back").join("; ")})`);
   if (W < 640) check(left("cards").length === 0, `${where}: every table is cards, or scrolls inside its own box (${left("cards").join("; ")})`);
   check(left("repeat").length === 0, `${where}: no page says the same line twice under its heading (${left("repeat").join("; ")})`);
+  check(left("picker").length === 0, `${where}: every page says "Working on:" and none says Portfolio Picker (${left("picker").join("; ")})`);
+  check(left("report").length === 0, `${where}: "Report a problem" is in every page's footer, once (${left("report").join("; ")})`);
+  check(left("firm").length === 0, `${where}: the firm's name is in the typeface of its mark (${left("firm").slice(0, 2).join("; ")})`);
+  check(left("phone").length === 0, W < 640 ? `${where}: the phone rule on every page: locked, no field that changes data can be used, no edit button shown (${left("phone").join("; ")})` : `${where}: no page is locked by the phone rule (${left("phone").join("; ")})`);
   check(errs.length === 0, `${where}: no page errors (${errs.join(" | ").slice(0, 300)})`);
   await ctx.close();
 }

@@ -238,12 +238,10 @@ const dealOf = (ws, id = ASSET) => sd(ws).deals.find((d) => d.id === id);
     await tab(p, "Debt");
     const card = p.getByTestId("loan-setup");
     await card.waitFor({ timeout: 15000 });
-    await card.getByTestId("loan-setup-refi").click();
-    await card.getByTestId("refi-amount").fill("5000000");
-    const box = await card.getByTestId("refi-save").boundingBox();
-    check((await noSideScroll(p)) && box && box.height >= 40, "on a phone the refinance form fits the screen and its buttons are finger sized");
-    await card.getByTestId("loan-setup-enter").click();
-    check((await noSideScroll(p)) && (await card.getByTestId("loan-form").isVisible()), "and so does the loan form");
+    // 1.3.3, the phone rule: New Loan Setup is for a computer. A phone shows the loan's history and a grey box that says so.
+    const only = card.getByTestId("phone-only");
+    check((await only.isVisible()) && /Sorry - that task is only allowed on a computer/.test(await only.innerText()) && !(await card.getByTestId("loan-setup-refi").isVisible()) && !(await card.getByTestId("loan-setup-enter").isVisible()) && !(await card.getByTestId("loan-setup-doc").isVisible()), "on a phone Loan setup shows the grey box, and none of the three ways in");
+    check((await noSideScroll(p)) && (await card.getByTestId("loan-history").isVisible()), "the loan's history still shows and fits the screen");
     check(errs.length === 0, `no page errors (${errs.join(" | ")})`);
     await p.context().close();
   }

@@ -10,7 +10,7 @@ export default function PipelineDealPicker({ groups, value = "", onPick, onEdit 
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-gray-100 pb-4">
       <label htmlFor="pipeline-deal-picker" className="text-xs font-medium text-gray-500">Pipeline Deal</label>
-      <select
+      <select data-view
         id="pipeline-deal-picker"
         data-testid="pipeline-deal-picker"
         value={known ? value : ""}

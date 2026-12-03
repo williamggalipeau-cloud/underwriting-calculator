@@ -53,7 +53,7 @@ const at = (s, needle) => { const i = s.indexOf(needle); if (i < 0) throw new Er
   check(/const \[viewKey, setViewKey\] = useState\(0\);/.test(page) && /async function resetView\(\) \{\s*if \(!\(await confirmLeave\("this view"\)\)\) return;\s*setPanelOpen\(false\);\s*setViewKey\(\(k\) => k \+ 1\);/.test(page), "Reset view asks to save unsaved work first, then draws the page afresh");
   check(/<main key=\{viewKey\} ref=\{mainRef\}/.test(page) && /onClick=\{resetView\} data-testid="reset-view" aria-label="Reset view"/.test(page), "the button is in the bar every page shares, and the whole page is redrawn");
   const row = page.slice(at(page, 'data-testid="picker-row"'), at(page, 'data-testid="picker-help"')); // 1.3.2: the saved time moved to the top bar; the row ends at its "How this works" link
-  check(row.includes('data-testid="reset-view"') && /h-9 shrink-0/.test(row) && /max-sm:sr-only">Reset view</.test(row), "it sits beside the portfolio picker; on a phone it is the icon alone, with its name for screen readers");
+  check(row.includes('data-testid="reset-view"') && /h-9 shrink-0/.test(row) && /max-sm:sr-only">Reset view</.test(row), "it sits beside \"Working on:\"; on a phone it is the icon alone, with its name for screen readers");
   check(!/setDeals\(|setFunds\(|setValuations\(/.test(page.slice(at(page, "async function resetView()"), at(page, "async function confirmLeave("))), "it changes no data");
 }
 

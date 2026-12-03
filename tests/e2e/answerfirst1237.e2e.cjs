@@ -68,7 +68,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     await main.getByTestId("leases-answer").scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -120)); await p.waitForTimeout(200);
     await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/leases1237-${vp.width < 600 ? "phone" : "wide"}.png` });
     const la = main.getByTestId("leases-answer"), lt = main.getByTestId("leases-tiles"), tabs = main.getByRole("tablist").last(), add = main.getByTestId("leases-fold-add");
-    check((await y(main.getByRole("heading", { name: "Current Leases", exact: true }))) < (await y(la)) && (await y(la)) < (await y(lt)) && (await y(lt)) < (await y(tabs)) && (await y(tabs)) < (await y(add)), `${name}, Leases: the order is the title, the answer, four figures, the views, then Add a lease`);
+    check((await y(main.getByRole("heading", { name: "Current Leases", exact: true }))) < (await y(la)) && (await y(la)) < (await y(lt)) && (await y(lt)) < (await y(tabs)) && (vp.width < 640 ? !(await add.first().isVisible().catch(() => false)) : (await y(tabs)) < (await y(add))), `${name}, Leases: the order is the title, the answer, four figures, the views, then Add a lease (not shown on a phone, 1.3.3)`);
     const mine = leases.filter((l) => l.deal_id === "sample-deal-1"), abst = mine.filter((l) => l.abstract).length;
     check((await main.getByTestId("leases-answer-count").innerText()).trim() === `${mine.length} lease${mine.length === 1 ? "" : "s"}` && (await main.getByTestId("leases-answer-line").innerText()).trim() === `${abst} abstracted, ${mine.length - abst} waiting for an abstract`, `${name}, Leases: the answer is the asset's leases and how many are abstracted (${mine.length}, ${abst})`);
     const tl = await lt.getByTestId("leases-tile").evaluateAll((ds) => ds.map((d) => d.querySelector("p").textContent)), tv = await lt.getByTestId("leases-tile-value").allInnerTexts();
@@ -80,9 +80,12 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     const chip = main.getByTestId("leases-answer-dates"), st = await chip.getAttribute("data-status"), ct = (await chip.innerText()).trim();
     check(mm && ((Number(mm[2]) > 0 && st === "bad" && ct === `${mm[2]} date${mm[2] === "1" ? "" : "s"} past`) || (Number(mm[2]) === 0 && Number(mm[3]) > 0 && st === "warn" && ct === `${mm[3]} date${mm[3] === "1" ? "" : "s"} within 90 days`) || (Number(mm[2]) === 0 && Number(mm[3]) === 0 && st === "good" && ct === "No dates within 90 days")), `${name}, Leases: the answer says what is past or coming up ("${ct}")`);
     await main.getByRole("tab", { name: /^Leases \(/ }).click(); await p.waitForTimeout(400);
-    check(!(await add.evaluate((d) => d.open)) && (await main.getByTestId("leases-fold-add-summary").innerText()).trim() === "The lease's PDF and the units it covers", `${name}, Leases: Add a lease is a fold, closed when the asset has a lease`);
-    await add.locator("summary").click(); await p.waitForTimeout(300);
-    check(await main.getByRole("button", { name: /^Upload lease/ }).isVisible() && await main.getByPlaceholder("Tenant name").isVisible(), `${name}, Leases: Open shows the upload form, as before`);
+    if (vp.width < 640) check(!(await add.isVisible().catch(() => false)) && !(await main.getByRole("button", { name: /^Upload lease/ }).isVisible().catch(() => false)), `${name}, Leases: adding a lease is for a computer, so its fold is not shown (1.3.3)`);
+    else {
+      check(!(await add.evaluate((d) => d.open)) && (await main.getByTestId("leases-fold-add-summary").innerText()).trim() === "The lease's PDF and the units it covers", `${name}, Leases: Add a lease is a fold, closed when the asset has a lease`);
+      await add.locator("summary").click(); await p.waitForTimeout(300);
+      check(await main.getByRole("button", { name: /^Upload lease/ }).isVisible() && await main.getByPlaceholder("Tenant name").isVisible(), `${name}, Leases: Open shows the upload form, as before`);
+    }
     const ab = await la.boundingBox();
     check(ab.y + ab.height < vp.height, `${name}, Leases: the answer is on the first screen, without scrolling`);
     check(await noSideScroll(), `${name}, Leases: nothing runs off the side`);
@@ -93,14 +96,14 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     await main.getByTestId("docs-answer").scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -120)); await p.waitForTimeout(200);
     await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/docs1237-${vp.width < 600 ? "phone" : "wide"}.png` });
     const da = main.getByTestId("docs-answer"), dc = main.getByTestId("docs-counts"), fu = main.getByTestId("docs-fold-upload"), ff = main.getByTestId("docs-fold-filters"), lib = main.getByTestId("doc-library");
-    check((await y(main.getByRole("heading", { name: "Document Library" }))) < (await y(da)) && (await y(da)) < (await y(dc)) && (await y(dc)) < (await y(fu)) && (await y(fu)) < (await y(ff)) && (await y(ff)) < (await y(lib)), `${name}, Documents: the order is the title, the answer, the counts, Upload, Filter and group, then the list`);
+    check((await y(main.getByRole("heading", { name: "Document Library" }))) < (await y(da)) && (await y(da)) < (await y(dc)) && (vp.width < 640 ? !(await fu.first().isVisible().catch(() => false)) && (await y(dc)) < (await y(ff)) : (await y(dc)) < (await y(fu)) && (await y(fu)) < (await y(ff))) && (await y(ff)) < (await y(lib)), `${name}, Documents: the order is the title, the answer, the counts, Upload, Filter and group, then the list (no Upload on a phone, 1.3.3)`);
     const n = async (k) => Number((await main.getByTestId(`doc-count-${k}`).locator("b").innerText()).trim());
     const all = await n("all"), pf = await n("portfolio"), as = await n("asset"), ls = await n("leases"), rv = await n("review");
     check((await main.getByTestId("docs-answer-count").innerText()).trim() === `${all} documents` && all === docs.length + leases.length, `${name}, Documents: the answer is every document filed, leases included (${all})`);
     check((await main.getByTestId("docs-answer-line").innerText()).trim() === `${pf} at portfolio level, ${as} at asset level, ${ls} lease${ls === 1 ? "" : "s"}` && pf + as === all, `${name}, Documents: under it, where they are filed; the two levels add up to the total (${pf} + ${as} = ${all})`);
     const rc = main.getByTestId("docs-answer-review");
     check((await rc.innerText()).trim() === (rv > 0 ? `${rv} awaiting review` : "Nothing awaiting review") && (await rc.getAttribute("data-status")) === (rv > 0 ? "warn" : "good"), `${name}, Documents: it says what awaits review, the same count as the button under it (${rv})`);
-    check(!(await fu.evaluate((d) => d.open)) && !(await ff.evaluate((d) => d.open)), `${name}, Documents: Upload and Filter and group are folds, closed when the library has documents`);
+    check((vp.width < 640 || !(await fu.evaluate((d) => d.open))) && !(await ff.evaluate((d) => d.open)), `${name}, Documents: Upload and Filter and group are folds, closed when the library has documents`);
     const fs0 = (await main.getByTestId("docs-fold-filters-summary").innerText()).trim();
     check(fs0 === `${all} of ${all} shown · no filter · grouped by portfolio`, `${name}, Documents: the filter fold says what is shown ("${fs0}")`);
     await main.getByTestId("doc-count-review").click(); await p.waitForTimeout(400);
@@ -111,8 +114,11 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     check(await main.getByLabel("Filter asset").isVisible() && await main.getByLabel("Group by").isVisible(), `${name}, Documents: Open shows the filters, as before`);
     await main.getByLabel("Group by").selectOption("asset"); await p.waitForTimeout(300);
     check((await main.getByTestId("docs-fold-filters-summary").innerText()).trim() === `${all} of ${all} shown · no filter · grouped by asset` && await ff.evaluate((d) => d.open), `${name}, Documents: the fold's line follows the grouping, and the fold stays open`);
-    await fu.locator("summary").click(); await p.waitForTimeout(300);
-    check(await main.getByTestId("doc-upload").getByRole("button", { name: "Upload", exact: true }).isVisible(), `${name}, Documents: Open shows the upload form, as before`);
+    if (vp.width < 640) check(!(await main.getByTestId("doc-upload").getByRole("button", { name: "Upload", exact: true }).isVisible().catch(() => false)), `${name}, Documents: uploading is for a computer, so its form is not shown (1.3.3)`);
+    else {
+      await fu.locator("summary").click(); await p.waitForTimeout(300);
+      check(await main.getByTestId("doc-upload").getByRole("button", { name: "Upload", exact: true }).isVisible(), `${name}, Documents: Open shows the upload form, as before`);
+    }
     const db = await da.boundingBox();
     check(db.y + db.height < vp.height, `${name}, Documents: the answer is on the first screen, without scrolling`);
     check(await noSideScroll(), `${name}, Documents: nothing runs off the side`);

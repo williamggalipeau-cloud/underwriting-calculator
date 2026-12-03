@@ -15,6 +15,8 @@ const open = async (b, { viewport = PHONE, user = null, member = true, url = FX.
   const ws = { id: "w1", name: "Model Fund I", version: 1, data: FX.workspaceData(), updated_at: new Date().toISOString(), updated_by_email: "t@example.com" };
   const ctx = await b.newContext({ viewport });
   const seen = { authorize: [], logout: 0 };
+  // 1.3.3: the one-time line a phone shows on a first visit has been dismissed, as it is from the second visit on.
+  await ctx.addInitScript(() => { try { localStorage.setItem("baywise-phone-line", "seen"); } catch { /* a frame of another site */ } });
   if (user) await ctx.addInitScript((v) => { try { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v); sessionStorage.setItem("seeded", "1"); } window.__baywiseLeaveModal = true; } catch { /* a frame of another site */ } }, JSON.stringify(session(user)));
   const DB = require("./mockFirm.cjs").mockFirm(ws);
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {

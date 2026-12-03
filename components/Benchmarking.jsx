@@ -55,8 +55,8 @@ function Upload({ b, onSave, email }) {
   return (
     <div className="space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs" data-testid="bm-upload">
       <div className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-0.5">Kind<select aria-label="Benchmark kind" value={kind} onChange={(e) => { const k = e.target.value; setKind(k); setKey(k === "index" ? "npiInd" : k === "vintage" ? "preqin" : ""); setPending(null); }} className="rounded border border-gray-300 px-1.5 py-1"><option value="index">Quarterly index (NCREIF)</option><option value="vintage">Vintage quartiles (Preqin / Cambridge)</option><option value="monthly">Monthly returns (REITs, for PME)</option></select></label>
-        {keys.length > 0 && <label className="flex flex-col gap-0.5">Benchmark<select aria-label="Benchmark" value={key} onChange={(e) => setKey(e.target.value)} className="rounded border border-gray-300 px-1.5 py-1">{keys.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>}
+        <label className="flex flex-col gap-0.5">Kind<select data-view aria-label="Benchmark kind" value={kind} onChange={(e) => { const k = e.target.value; setKind(k); setKey(k === "index" ? "npiInd" : k === "vintage" ? "preqin" : ""); setPending(null); }} className="rounded border border-gray-300 px-1.5 py-1"><option value="index">Quarterly index (NCREIF)</option><option value="vintage">Vintage quartiles (Preqin / Cambridge)</option><option value="monthly">Monthly returns (REITs, for PME)</option></select></label>
+        {keys.length > 0 && <label className="flex flex-col gap-0.5">Benchmark<select data-view aria-label="Benchmark" value={key} onChange={(e) => setKey(e.target.value)} className="rounded border border-gray-300 px-1.5 py-1">{keys.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>}
         <label className="flex flex-col gap-0.5">Source / license note<input aria-label="Benchmark source" value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. NCREIF subscription, Q3 2026 release" className="w-64 rounded border border-gray-300 px-1.5 py-1" /></label>
         <button type="button" onClick={() => ref.current?.click()} className={`upload-btn ${btn} border-blue-600 bg-blue-600 text-white`}>Upload benchmark</button>
         <input ref={ref} type="file" accept=".csv,.xlsx" className="hidden" data-testid="bm-file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFile(f); }} />
@@ -133,7 +133,7 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
           <HowThisWorks tab="benchmark" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          {names.length > 1 && <select aria-label="Fund" value={fundName} onChange={(e) => setPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{n}</option>)}</select>}
+          {names.length > 1 && <select data-view aria-label="Fund" value={fundName} onChange={(e) => setPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{n}</option>)}</select>}
           {canEdit && <button type="button" onClick={() => setShowUpload(!showUpload)} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Upload benchmark</button>}
           <button type="button" onClick={async () => downloadBlob(await writeXlsx(benchmarkXlsx(r, b), { sheetName: "Benchmarking", title: `Baywise · ${fundName} benchmarking` }), `benchmarking-${todayISO}.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
           <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export PDF</button>
@@ -166,7 +166,7 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
       <div className="space-y-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-gray-800">Net returns vs. vintage {r.vintage ?? "—"} peers</h3>
-          {r.strategies.length > 1 && <select aria-label="Strategy" value={strategy} onChange={(e) => setStrategy(e.target.value)} className="rounded border border-gray-300 px-1.5 py-1 text-xs"><option value="">First listed strategy</option>{r.strategies.map((s) => <option key={s} value={s}>{s}</option>)}</select>}
+          {r.strategies.length > 1 && <select data-view aria-label="Strategy" value={strategy} onChange={(e) => setStrategy(e.target.value)} className="rounded border border-gray-300 px-1.5 py-1 text-xs"><option value="">First listed strategy</option>{r.strategies.map((s) => <option key={s} value={s}>{s}</option>)}</select>}
         </div>
         {r.net?.nm && <p className="text-xs text-amber-800">Net returns not yet meaningful: {r.net.nm}.</p>}
         <div className="grid gap-3 md:grid-cols-2" data-testid="bm-vintage">

@@ -202,7 +202,7 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
           <p className="text-xs text-gray-500">A value worked out by the app, beside the value the asset carries. As of {fmtDate(asOf)} ({qLabel}).</p>
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
-          <select value={asset.id} onChange={(e) => onPick?.(e.target.value)} aria-label="Asset" data-testid="vm-asset" className="h-10 max-w-full rounded-md border border-gray-300 bg-white px-2 text-sm">
+          <select data-view value={asset.id} onChange={(e) => onPick?.(e.target.value)} aria-label="Asset" data-testid="vm-asset" className="h-10 max-w-full rounded-md border border-gray-300 bg-white px-2 text-sm">
             {assets.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           {onExport && <button type="button" onClick={() => onExport(asset.id)} data-testid="vm-export" title="Every asset's value by each method, and this asset's working" className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>}
@@ -285,7 +285,7 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
             </dl>
             {used && <p className="mt-2 text-xs text-gray-500" data-testid="vm-used-note">Rates used: {ratesText({ id: used.method, rates: used.methodRates })}.</p>}
             <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={use} disabled={!chosen.available || (used && Math.round(chosen.value) === used.value && used.method === chosen.id)} data-testid="vm-use-btn" className="h-10 flex-1 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40">{used ? `Update ${qLabel}` : `Use for ${qLabel}`}</button>
+              <button type="button" data-edit onClick={use} disabled={!chosen.available || (used && Math.round(chosen.value) === used.value && used.method === chosen.id)} data-testid="vm-use-btn" className="h-10 flex-1 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40">{used ? `Update ${qLabel}` : `Use for ${qLabel}`}</button>
               {used && <button type="button" onClick={() => setMark(clearUsedMark(assetMarks[asOf]))} data-testid="vm-unuse-btn" className="h-10 rounded-md border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">{used.methodWas?.value > 0 ? `Back to ${usd(used.methodWas.value)}, entered before` : "Back to the roll-forward"}</button>}
             </div>
             {u.entered && <p className="mt-2 text-xs text-amber-700" data-testid="vm-entered-note">A value was entered by hand for {qLabel}. Using the worked value replaces it; you can put it back afterwards.</p>}

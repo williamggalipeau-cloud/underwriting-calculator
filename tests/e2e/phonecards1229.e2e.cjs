@@ -85,7 +85,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     check(al.join(", ") === "title, Cash at quarter end, Source, Lender reserves, Committed TI / capex, Working capital, Distributable" && (await shownPlain(a0)) === 0, `an asset's card: cash, its source, reserves, committed, working capital and what can be distributed (${al.join(", ")})`);
     const before = (await a0.locator('td[data-card="Distributable"]').innerText()).trim();
     const reserves = a0.locator('td[data-card="Lender reserves"] input');
-    await reserves.fill("1000"); await reserves.blur(); await p.waitForTimeout(600);
+    await FX.onComputer(p, async () => { await reserves.fill("1000"); await reserves.blur(); await p.waitForTimeout(600); }); // typed on a computer: a phone views (1.3.3)
     const after = (await a0.locator('td[data-card="Distributable"]').innerText()).trim();
     check(before !== after, `a reserve typed on the card changes what can be distributed, as in the table (${before} to ${after})`);
     const tot = p.getByTestId("dist-asset-total");

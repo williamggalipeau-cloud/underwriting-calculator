@@ -71,7 +71,7 @@ const StatusCell = ({ a, onMarkDone }) => {
   const open = a.date && a.days < 0 ? "Past Due" : a.days != null && a.days > 30 ? "Upcoming" : "Due now";
   const cur = a.done ? "Completed" : a.status;
   return (
-    <select aria-label={`Status: ${a.text}`} data-testid="status" value={cur} onChange={(e) => (e.target.value === "Completed" ? onMarkDone(a) : a.done && onMarkDone(a, true))} className={`rounded border-0 px-1.5 py-0.5 text-xs font-semibold ${STATUS_CLS[cur] ?? ""}`}>
+    <select data-view aria-label={`Status: ${a.text}`} data-testid="status" value={cur} onChange={(e) => (e.target.value === "Completed" ? onMarkDone(a) : a.done && onMarkDone(a, true))} className={`rounded border-0 px-1.5 py-0.5 text-xs font-semibold ${STATUS_CLS[cur] ?? ""}`}>
       <option value={a.done ? open : cur}>{a.done ? open : cur}</option>
       <option value="Completed">Completed</option>
     </select>

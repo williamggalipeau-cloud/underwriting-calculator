@@ -296,7 +296,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           <HowThisWorks tab="stress" />
         </div>
         <div className="flex min-w-0 max-w-full items-center gap-2 sm:shrink-0">
-          <select
+          <select data-view
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
             className="min-w-0 max-w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-700 outline-none focus:ring-2 focus:ring-blue-500"
@@ -399,7 +399,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
             <button key={y} type="button" onClick={() => runReplay(y)} data-testid={`replay-${y}`} aria-pressed={replayed?.year === y} data-on={replayed?.year === y} className="tog h-9">{y}</button>
           ))}
           {otherYears.length > 0 && (
-            <select aria-label="Replay another year" data-testid="replay-other" value={replayed && otherYears.includes(replayed.year) ? replayed.year : ""} onChange={(e) => e.target.value && runReplay(Number(e.target.value))} className="h-9 rounded-full border border-gray-300 bg-white px-3 text-sm text-gray-700">
+            <select data-view aria-label="Replay another year" data-testid="replay-other" value={replayed && otherYears.includes(replayed.year) ? replayed.year : ""} onChange={(e) => e.target.value && runReplay(Number(e.target.value))} className="h-9 rounded-full border border-gray-300 bg-white px-3 text-sm text-gray-700">
               <option value="">Other…</option>
               {otherYears.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>

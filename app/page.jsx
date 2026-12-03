@@ -16,6 +16,10 @@ import IcMemoPage from "@/components/IcMemoPage";
 import SetupPage from "@/components/SetupPage";
 import FileBackupCard from "@/components/FileBackupCard";
 import { backupStatus, backupWarning } from "@/lib/fileBackup";
+import { PHONE_FIRST_LINE, PHONE_LINK, PHONE_QUERY, PHONE_SENTENCE } from "@/lib/phoneRule";
+import PhoneOnly, { PhoneRuleBox } from "@/components/PhoneOnly";
+import { REPORT_LABEL, hasSampleReport, keepSampleReport, listReports, markReport, reportContext, reportWarning, sampleReport } from "@/lib/problemReports";
+import { ProblemReportsCard, ReportProblemBox } from "@/components/ReportProblem";
 import Manual from "@/components/Manual";
 import { PORTFOLIO_FIRST_TABS, ONE_ASSET_TABS } from "@/lib/tabs";
 import AcquisitionDocs from "@/components/AcquisitionDocs";
@@ -32,7 +36,7 @@ import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { SAMPLE_SERVICE_FILE, keepSampleServiceWhole, withSampleService } from "@/lib/sampleDataService";
 import LogoMark from "@/components/LogoMark";
-import FirmMark from "@/components/FirmMark";
+import FirmMark, { FIRM_FONT } from "@/components/FirmMark";
 import SignInGate from "@/components/SignInGate";
 import UnderwriterMarket from "@/components/UnderwriterMarket";
 import LoanSetup from "@/components/LoanSetup";
@@ -56,7 +60,7 @@ import ChatPanel, { ChatBox } from "@/components/ChatPanel";
 import Treasury from "@/components/Treasury";
 import ChatSetup from "@/components/ChatSetup";
 import { chatGate } from "@/lib/chatClient";
-import { adminNames, can, isAdminRole, roleOf, roleWord } from "@/lib/roles";
+import { adminNames, can, isAdminRole, roleOf, roleWord, roleLabel } from "@/lib/roles";
 import { EMPTY_WORKFLOWS, homeItems, runChecks, workflowsOf } from "@/lib/workflows";
 import SetupWorkflows from "@/components/SetupWorkflows";
 import { withSampleWorkflows } from "@/lib/sampleWorkflows";
@@ -413,6 +417,20 @@ export default function Home() {
     mq.addEventListener("change", set);
     return () => mq.removeEventListener("change", set);
   }, []);
+  // 1.3.3, the phone rule (lib/phoneRule.js): a phone is a screen under 640 wide. Known only in the browser.
+  const [onPhone, setOnPhone] = useState(null);
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE_QUERY);
+    const set = () => setOnPhone(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+  const [phoneRuleOpen, setPhoneRuleOpen] = useState(false); // "What you can do on a phone"
+  // The line shown the first time Baywise opens on a phone; Dismiss is remembered in this browser.
+  const [phoneFirst, setPhoneFirst] = useState(false);
+  useEffect(() => { try { setPhoneFirst(onPhone === true && localStorage.getItem("baywise-phone-line") !== "seen"); } catch { setPhoneFirst(onPhone === true); } }, [onPhone]);
+  const dismissPhoneFirst = () => { setPhoneFirst(false); try { localStorage.setItem("baywise-phone-line", "seen"); } catch { /* shown again next time */ } };
   // The person can hide the menu on a computer; Baywise remembers the choice in this browser.
   const [menuHidden, setMenuHidden] = useState(false);
   useEffect(() => { try { setMenuHidden(localStorage.getItem("baywise-menu-hidden") === "1"); } catch { /* storage is off */ } }, []);
@@ -539,9 +557,17 @@ export default function Home() {
   // is view-only. System updates (restoring the saved workspace, anchoring
   // the curve to live SOFR, opening a database workspace) use the raw ones.
   const lockedRef = useRef(true);
+  // 1.3.3: on a phone nothing a person does changes data, except what the phone rule allows (a workflow step, an
+  // approval, marking an action done), which never passes requireEdit. The app's own updates (the sample load) do.
+  const phoneRef = useRef(false);
+  const systemRef = useRef(false);
   const [lockHint, setLockHint] = useState(0);
+  const actRef = useRef(false);
+  // What the phone rule allows a person to change (a workflow step, an approval, an action marked done) runs inside phoneAct.
+  const phoneAct = (fn) => { actRef.current = true; try { return fn(); } finally { actRef.current = false; } };
   const guarded = (raw) => (u) => {
-    if (lockedRef.current) {
+    if (lockedRef.current || (phoneRef.current && !systemRef.current && !actRef.current)) {
+      if (phoneRef.current && typeof window !== "undefined") window.__baywisePhoneRefused = (window.__baywisePhoneRefused ?? 0) + 1; // read by the browser tests
       setLockHint(Date.now());
       return;
     }
@@ -549,7 +575,7 @@ export default function Home() {
   };
   // Returns false (and flashes the view-only banner) when edits aren't allowed.
   const requireEdit = () => {
-    if (!lockedRef.current) return true;
+    if (!lockedRef.current && (!phoneRef.current || systemRef.current)) return true;
     setLockHint(Date.now());
     return false;
   };
@@ -597,9 +623,14 @@ export default function Home() {
     keepSampleServiceWhole(dbLink.id, comps.market, { todayISO: todayLocalISO() }).catch(() => {});
   }, [session, dbLink?.id, viewerOnly, holdsSampleService]); // eslint-disable-line react-hooks/exhaustive-deps
   const noWorkspace = !!session && !dbLink?.id;
-  const locked = REQUIRE_SIGN_IN && (!session || viewerOnly || noWorkspace);
+  const roleLocked = REQUIRE_SIGN_IN && (!session || viewerOnly || noWorkspace);
+  // 1.3.3: THE phone rule. On a phone every page is read, not edited: `locked` turns every page's editing off, as it
+  // does for a Read Only person. What a phone may still do (lib/phoneRule.js) asks `roleLocked`, the person's role.
+  const phoneLock = onPhone === true;
+  const locked = roleLocked || phoneLock;
   useEffect(() => {
-    lockedRef.current = locked;
+    lockedRef.current = roleLocked;
+    phoneRef.current = phoneLock;
   });
   const [lockFlash, setLockFlash] = useState(false);
   useEffect(() => {
@@ -1465,10 +1496,11 @@ export default function Home() {
   const workingOptions = useMemo(() => workingOnOptions(funds, firmFundDeals.map((d) => d.inputs.fundName)), [funds, firmFundDeals]);
   const scope = validWorkingOn(workingOn, workingOptions);
   // 1.3.1: what a person may do on a workflow, and the steps waiting for them on Home.
-  const wfWho = useMemo(() => ({ email: session?.user?.email ?? "", role: appRole, members: firmMembers, todayISO: todayLocalISO(), fund: scope || "" }), [session, appRole, firmMembers, scope]);
+  const wfWho = useMemo(() => ({ email: session?.user?.email ?? "", role: appRole, members: firmMembers, todayISO: todayLocalISO(), fund: scope || "", phone: phoneLock }), [session, appRole, firmMembers, scope, phoneLock]);
   const workflowItems = useMemo(() => homeItems(workflows, wfWho), [workflows, wfWho]);
   const changeWorkflows = (next, note) => { if (next === workflows) return; setWorkflows(next); if (note) noteAudit(note); };
-  const workflowFor = (subject, opts = {}) => <WorkflowCard workflows={workflows} onChange={changeWorkflows} subject={subject} who={wfWho} {...opts} />;
+  // 1.3.3: a step or an approval on a workflow card is what a phone may do; the workflow editor in Setup is not.
+  const workflowFor = (subject, opts = {}) => <WorkflowCard workflows={workflows} onChange={(next, note) => phoneAct(() => changeWorkflows(next, note))} subject={subject} who={wfWho} {...opts} />;
   // The checks Baywise does by itself: a step waiting on an issued IC memo or on the sold lock moves on when the records say so.
   useEffect(() => {
     if (appRole === "viewer" || !workflows.runs.some((r) => r.status === "open")) return;
@@ -1478,7 +1510,7 @@ export default function Home() {
       return { memos: (owner?.inputs?.dispositions ?? []).find((x) => x.id === run.subject.id)?.icMemos ?? [], locked: !!owner && lockInfo(owner.inputs).closedLocked };
     };
     const next = runChecks(workflows, ctxOf, { at: todayLocalISO() });
-    if (next !== workflows) setWorkflows(next);
+    if (next !== workflows) phoneAct(() => setWorkflows(next)); // Baywise's own check, so it moves on a phone too (1.3.3)
   }, [workflows, pipeline, deals, appRole]); // eslint-disable-line react-hooks/exhaustive-deps
   const fundDeals = useMemo(() => scopeDeals(firmFundDeals, scope, resolveFund), [firmFundDeals, scope, resolveFund]);
   const viewFunds = useMemo(() => scopeFunds(funds, scope), [funds, scope]);
@@ -1846,6 +1878,10 @@ export default function Home() {
   async function syncSampleData() {
     const cur = latestData.current, l = dbLinkRef.current;
     if (!cur || !l?.id || l.role !== "owner" || lockedRef.current) return;
+    systemRef.current = true; // the app's own update: it runs on a phone too (1.3.3)
+    try { await syncSampleDataNow(cur, l); } finally { systemRef.current = false; }
+  }
+  async function syncSampleDataNow(cur, l) {
     const terms = cur.funds?.[SAMPLE_FUND_NAME];
     if (!terms || (terms.sampleDataVersion ?? 0) >= SAMPLE_DATA_VERSION || !cur.deals.some((d) => d.id.startsWith("sample-deal-"))) return;
     const todayISO = todayLocalISO();
@@ -2248,7 +2284,7 @@ export default function Home() {
         Shift curve to live rate
       </label>
       <button
-        type="button"
+        type="button" data-edit
         onClick={() => loadLiveRates().then((r) => r && applyCurveToDeals(effectiveCurve(baseCurve, anchorToLive, r)))}
         className="ml-auto text-blue-600 hover:text-blue-700 font-medium"
       >
@@ -2344,8 +2380,8 @@ export default function Home() {
   const chatCurve = useMemo(() => effectiveCurve(baseCurve, anchorToLive, live), [baseCurve, anchorToLive, live]);
   const chatCtx = useMemo(() => ({
     todayISO: todayLocalISO(), scopeName: scope || "", funds, deals: firmFundDeals, valuations, pipeline: pipeline?.deals ?? [], curve: chatCurve,
-    canSeeRisk: !locked, documents: chatDocs, email: session?.user?.email ?? "", roleWord: dbLink?.role ? roleWord(dbLink.role) : "",
-  }), [scope, funds, firmFundDeals, valuations, pipeline, chatCurve, locked, chatDocs, session, dbLink]);
+    canSeeRisk: !roleLocked, phone: phoneLock, documents: chatDocs, email: session?.user?.email ?? "", roleWord: dbLink?.role ? roleWord(dbLink.role) : "",
+  }), [scope, funds, firmFundDeals, valuations, pipeline, chatCurve, roleLocked, phoneLock, chatDocs, session, dbLink]);
   // 1.2.9: a report listed in the Library opens on the Reports screen, on its portfolio, report and quarter.
   const [reportTarget, setReportTarget] = useState(null);
   const openReport = (target) => {
@@ -2355,7 +2391,7 @@ export default function Home() {
   };
   // 1.3.2: an item opened from a list (Home, a function's home page, the Closing Calendar) names its asset, so its page
   // opens on that asset. With "All portfolios" chosen a page that asks for a portfolio first would stop on the question,
-  // and a function's home page lists every portfolio whatever is chosen: in both cases the Portfolio Picker moves to the
+  // and a function's home page lists every portfolio whatever is chosen: in both cases "Working on:" moves to the
   // asset's own portfolio (as a report opened from the Library does, 1.2.9). The person chose the asset; nothing is guessed.
   const openDealPage = (id, tab, go) => {
     const d = deals.find((x) => x.id === id);
@@ -2428,6 +2464,44 @@ export default function Home() {
   const refreshFileBackup = useCallback(async () => { setFileBackup(isAdmin && backupFirm ? await backupStatus(backupFirm) : null); }, [isAdmin, backupFirm]);
   useEffect(() => { let live = true; (async () => { const st = isAdmin && backupFirm ? await backupStatus(backupFirm) : null; if (live) setFileBackup(st); })(); return () => { live = false; }; }, [isAdmin, backupFirm]);
   const fileBackupWarning = backupWarning(fileBackup);
+  // 1.3.3, the phone rule: inside a page on a phone, a box that would change something cannot be used. A box that
+  // only chooses what is shown (data-view, or a search box) works as on a computer. The style sheet draws the locked
+  // ones as plain text; these stop a press, a tick or typing from reaching them (a label's press included).
+  const lockedControl = (el) => {
+    const c = el?.closest?.("input, select, textarea") ?? el?.closest?.("label")?.control ?? null;
+    return !!c && !c.matches('[data-view], [type="search"]');
+  };
+  const phoneViewProps = {
+    onClickCapture: (e) => { if (lockedControl(e.target)) { e.preventDefault(); e.stopPropagation(); setLockHint(Date.now()); } },
+    onFocusCapture: (e) => { if (lockedControl(e.target)) e.target.blur?.(); },
+    onChangeCapture: (e) => { if (lockedControl(e.target)) e.stopPropagation(); },
+    onInputCapture: (e) => { if (lockedControl(e.target)) e.stopPropagation(); },
+  };
+  const canReport = !!(session && dbLink?.id);
+  const phoneEditPage = !(activeTab === "home" || activeTab === "manual" || activeTab === "changes" || activeTab === "setup" || isFunctionHome(activeTab));
+  // 1.3.3, "Report a problem" (lib/problemReports.js): anyone in the firm sends one from the footer of any page; an
+  // Admin sees the list in Setup → Firm and how many are open on Home. null: not set up, or not an Admin.
+  const [problemReports, setProblemReports] = useState(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [setupStart, setSetupStart] = useState("setup");
+  const refreshReports = useCallback(async () => { setProblemReports(isAdmin && backupFirm ? await listReports(backupFirm) : null); }, [isAdmin, backupFirm]);
+  useEffect(() => { let live = true; (async () => { const rows = isAdmin && backupFirm ? await listReports(backupFirm) : null; if (live) setProblemReports(rows); })(); return () => { live = false; }; }, [isAdmin, backupFirm]);
+  const markProblem = async (id, done) => { await markReport(backupFirm, id, done); await refreshReports(); };
+  const problemWarning = reportWarning(problemReports);
+  // The page a report is about, in the words the person sees: the page's name, the portfolio and the asset open.
+  const pageName = activeTab === "home" ? "Home" : activeTab === "setup" ? "Setup" : activeTab === "manual" ? "User manual" : activeTab === "changes" ? "Change log" : isFunctionHome(activeTab) ? `${functionOfHome(activeTab)} home` : TABS.find((t) => t.id === activeTab)?.label ?? activeTab;
+  const problemContext = reportContext({ page: pageName, portfolio: scope, asset: DEAL_TABS.has(activeTab) ? inputs?.propertyName : "", version: APP_VERSION, onPhone: phoneLock, role: roleLabel(appRole) });
+  // The sample firm has one made-up report, added by itself the first time an Admin opens the firm (and never again
+  // once it is there, done or not), so the list and the line on Home can be seen without typing.
+  const sampleReportFor = useRef("");
+  const holdsSampleFund = !!funds?.[SAMPLE_FUND_NAME];
+  useEffect(() => {
+    if (!isAdmin || !backupFirm || !Array.isArray(problemReports) || !holdsSampleFund || sampleReportFor.current === backupFirm || hasSampleReport(problemReports)) return;
+    const sample = sampleReport({ deals, fundName: SAMPLE_FUND_NAME, pageLabel: TABS.find((t) => t.id === "units")?.label, version: APP_VERSION });
+    if (!sample) return;
+    sampleReportFor.current = backupFirm;
+    keepSampleReport(backupFirm, problemReports, sample).then((added) => { if (added) refreshReports(); }).catch(() => {});
+  }, [isAdmin, backupFirm, problemReports, holdsSampleFund, deals, refreshReports]);
   // 1.2.0: the bar's buttons. On a computer a row in the dark bar; on a phone full-width rows of the ☰ menu.
   // 1.3.2: the bar's own buttons on a computer, and the same ones as lines of the menu on a phone.
   const BAR_BTN = "flex h-8 items-center whitespace-nowrap rounded-md px-2.5 text-[13px] font-medium transition-colors";
@@ -2449,7 +2523,7 @@ export default function Home() {
   const setupButton = (where) => {
     const bar = where === "bar";
     const btn = (
-      <button type="button" data-testid="setup-area" aria-expanded={activeTab === "setup"} aria-pressed={activeTab === "setup"} onClick={() => { setNavOpen(false); setActiveTab("setup"); }}
+      <button type="button" data-testid="setup-area" aria-expanded={activeTab === "setup"} aria-pressed={activeTab === "setup"} onClick={() => { setNavOpen(false); setSetupStart("setup"); setActiveTab("setup"); }}
         {...(bar ? { "aria-describedby": "setup-help", "aria-label": "Setup & Maintenance" } : { title: SETUP_TITLE })}
         className={bar ? `flex h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-semibold ${activeTab === "setup" ? "bg-primary-soft text-primary ring-2 ring-white" : "bg-white text-ink shadow hover:bg-primary-soft"}` : utilLine(false, activeTab === "setup")}>
         {/* 1.2.1 (user, 11/30: "make the gear icon bigger as well. It should pop off the page"). */}
@@ -2535,7 +2609,7 @@ export default function Home() {
           )}
           {/* 1.3.2 (the user, 12/3): your firm's name, right of the logo. 1.3.2.3 (the user, 12/3: "move the firm name to the center of the page in bold letters"):
               on a computer it is in bold in the middle of the bar. While the save bar shows on a window under 1280px there is no room in the middle, so it stays in line. */}
-          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 flex min-w-0 max-w-[38vw] items-center gap-2 border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:max-w-sm lg:border-0 lg:pl-0 lg:text-lg lg:font-bold lg:text-white ${saveBarOn ? "max-sm:hidden lg:ml-3 xl:absolute xl:left-1/2 xl:top-1/2 xl:ml-0 xl:-translate-x-1/2 xl:-translate-y-1/2" : "lg:absolute lg:left-1/2 lg:top-1/2 lg:ml-0 lg:-translate-x-1/2 lg:-translate-y-1/2"}`}><span className="truncate">{dbLink.name}</span>{/* 1.3.2.3: the firm's mark, right of its name, on a computer */}<FirmMark name={dbLink.name} className="h-7 w-7 shrink-0 max-lg:hidden" /></span>}
+          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 flex min-w-0 max-w-[38vw] items-center gap-2 border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:max-w-sm lg:border-0 lg:pl-0 lg:text-lg lg:font-bold lg:text-white ${saveBarOn ? "max-sm:hidden lg:ml-3 xl:absolute xl:left-1/2 xl:top-1/2 xl:ml-0 xl:-translate-x-1/2 xl:-translate-y-1/2" : "lg:absolute lg:left-1/2 lg:top-1/2 lg:ml-0 lg:-translate-x-1/2 lg:-translate-y-1/2"}`}>{/* 1.3.3 (the user, 12/3): the name in the typeface of the initials on the mark, so it stands out from the rest of the app. */}<span className="truncate" style={{ fontFamily: FIRM_FONT }} data-testid="firm-name-text">{dbLink.name}</span>{/* 1.3.2.3: the firm's mark, right of its name, on a computer */}<FirmMark name={dbLink.name} className="h-7 w-7 shrink-0 max-lg:hidden" /></span>}
           <span className="flex-1" />
           {/* 1.3.2: the menu is behind this button on a phone and a narrow window; on a computer it shows only when the person has hidden the menu. */}
           <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-label="Menu" className="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xl hover:bg-white/10 lg:hidden" data-testid="phone-menu">{navOpen ? "✕" : "☰"}</button>
@@ -2550,15 +2624,15 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Chat (1.2.10). 1.2.23 (user, 12/1: "I want chat first."; "every tab"): the box is the first thing under the bar, above the portfolio picker, on every tab. Only people on the firm's Chat list see it. */}
+      {/* Chat (1.2.10). 1.2.23 (user, 12/1: "I want chat first."; "every tab"): the box is the first thing under the bar, above "Working on:", on every tab. Only people on the firm's Chat list see it. */}
       {chatShown ? <ChatBox onOpen={() => setChatOpen(true)} /> : viewerOnly && chatFirm ? <ChatBox viewer /> : null}
-      {/* The one portfolio picker, with the firm's data status beside it. */}
+      {/* "Working on:", the one place a portfolio is chosen, with the firm's data status beside it. */}
       <div className="border-b border-gray-200 bg-white" data-testid="picker-row">
         <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
           <label className="flex min-w-0 items-center gap-2 max-sm:flex-1" title="Select the portfolio you want to work on (a fund, joint venture or separate account). Every tab shows only that portfolio; All portfolios shows the whole firm.">
-            {/* 1.2.39 (user, 12/3: "Select Portfolio needs more explanation"; "I like Portfolio Picker"): the label shows on a phone too */}
-            <span className="shrink-0 text-xs font-semibold text-gray-800" data-testid="picker-label">Portfolio Picker</span>
-            <select aria-label="Portfolio Picker" data-testid="working-on" value={scope} onChange={async (e) => { const v = e.target.value; if (await confirmLeave("this portfolio")) setWorkingOn(v); }} className="h-9 min-w-0 rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-900 max-sm:w-full sm:min-w-56">
+            {/* 1.2.39 (user, 12/3): the label shows on a phone too. 1.3.3 (the user, 12/3: "rename Portfolio Picker to 'Working on:' everywhere"). */}
+            <span className="shrink-0 text-xs font-semibold text-gray-800" data-testid="picker-label">Working on:</span>
+            <select data-view aria-label="Working on" data-testid="working-on" value={scope} onChange={async (e) => { const v = e.target.value; if (await confirmLeave("this portfolio")) setWorkingOn(v); }} className="h-9 min-w-0 rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-900 max-sm:w-full sm:min-w-56">
               {workingOptions.map((o) => <option key={o.value || "all"} value={o.value}>{o.label}</option>)}
             </select>
           </label>
@@ -2584,13 +2658,31 @@ export default function Home() {
       {pickerHelp && (
         <div className="border-b border-gray-200 bg-primary-soft px-4 py-2.5 text-[13px] leading-5 text-gray-900 sm:px-6" data-testid="picker-help-text" role="note">
           <div className="mx-auto flex max-w-screen-2xl items-start gap-3">
-            <p className="flex-1"><b>How the Portfolio Picker works.</b> Choose a portfolio (a fund, a joint venture or a separate account) and every page shows that portfolio only. <b>All portfolios</b> shows the whole firm on Home; each function&apos;s home page always shows all portfolios. A page about one portfolio or one asset asks you to choose one first, and never picks one for you.</p>
+            <p className="flex-1"><b>How &quot;Working on:&quot; works.</b> Choose a portfolio (a fund, a joint venture or a separate account) and every page shows that portfolio only. <b>All portfolios</b> shows the whole firm on Home; each function&apos;s home page always shows all portfolios. A page about one portfolio or one asset asks you to choose one first, and never picks one for you.</p>
             <button type="button" onClick={() => setPickerHelp(false)} aria-label="Close" className="text-gray-600">✕</button>
           </div>
         </div>
       )}
       {/* View only: one line (it was a yellow box that pushed every page down). */}
-      {locked && (
+      {/* 1.3.3, the phone rule: the line shown the first time Baywise opens on a phone, with Dismiss. */}
+      {phoneLock && phoneFirst && (
+        <div role="status" data-testid="phone-first" className="border-b border-blue-100 bg-primary-soft px-4 py-2 text-xs text-blue-900">
+          <div className="flex items-start justify-between gap-3">
+            <span>{PHONE_FIRST_LINE} <button type="button" onClick={() => setPhoneRuleOpen(true)} data-testid="phone-first-link" className="font-semibold underline">{PHONE_LINK}</button></span>
+            <button type="button" onClick={dismissPhoneFirst} data-testid="phone-first-dismiss" className="shrink-0 rounded-md border border-blue-300 bg-white px-2 py-0.5 font-semibold">Dismiss</button>
+          </div>
+        </div>
+      )}
+      {/* On a phone the edit controls of a page are not shown, and one grey line says why (Home, the function home
+          pages, the manual and the change log have nothing to edit). A Read Only person sees their own line instead. */}
+      {phoneLock && !roleLocked && phoneEditPage && (
+        <div data-testid="phone-line" className={`border-b px-4 py-1 transition-colors ${lockFlash ? "border-amber-300 bg-amber-100" : "border-gray-200 bg-gray-100"}`}>
+          <p className="flex items-start gap-1 text-[11px] leading-4 tracking-tight text-gray-700"><span aria-hidden="true">🔒</span><span><b className="text-gray-900">Changes:</b> <span data-testid="phone-sentence">{PHONE_SENTENCE}.</span></span></p>
+        </div>
+      )}
+      {phoneRuleOpen && <PhoneRuleBox onClose={() => setPhoneRuleOpen(false)} />}
+      {reportOpen && <ReportProblemBox workspaceId={dbLink?.id ?? null} context={problemContext} onClose={() => setReportOpen(false)} onSent={refreshReports} />}
+      {roleLocked && (
         <div role="status" data-testid="view-only" className={`border-b px-4 py-1.5 text-xs transition-colors sm:px-6 ${lockFlash ? "border-amber-300 bg-amber-100 text-amber-900" : noWorkspace && dbLink?.error ? "border-red-200 bg-neg-soft text-neg" : "border-blue-100 bg-primary-soft text-blue-900"}`}>
           <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-x-3 gap-y-1">
             <span>
@@ -2703,14 +2795,14 @@ export default function Home() {
           open={navOpen} onClose={() => setNavOpen(false)} hidden={menuHidden} onHide={() => setMenuHiddenSaved(true)}
           top={isWide === false ? <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-2" data-testid="menu-top"><span />{session && <button type="button" data-testid="sign-out-menu" onClick={handleSignOut} className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-800">Sign out</button>}</div> : null}
         >
-          {isWide === false && <div className="mt-auto flex flex-col" data-testid="menu-utilities">{utilityButtons("menu")}</div>}
+          {isWide === false && <div className="mt-auto flex flex-col" data-testid="menu-utilities">{utilityButtons("menu")}{phoneLock && <button type="button" onClick={() => { setNavOpen(false); setPhoneRuleOpen(true); }} data-testid="phone-menu-link" className={utilLine(false, false)}>{PHONE_LINK}</button>}</div>}
         </SideMenu>
 
         {/* Right: results */}
         <main key={viewKey} ref={mainRef} className="flex-1 min-w-0 space-y-5">
 
-          {/* Panel */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3">
+          {/* Panel. 1.3.3: on a phone it is read, not edited (the phone rule; app/globals.css .phone-view). */}
+          <div className={`bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3 ${phoneLock ? "phone-view" : ""}`} data-testid="page-panel" {...(phoneLock ? phoneViewProps : {})}>
             {/* 1.3.2 (the user, 12/3): every page of a function has a button back to the function's home page. A blue
                 pill, so it is not taken for Home, which goes to the site's landing page. */}
             {functionOfTab(activeTab) && (
@@ -2720,7 +2812,7 @@ export default function Home() {
             )}
             {activeTab === "manual" && <Manual />}
             {activeTab === "setup" && (
-              <SetupPage actions={setupActions} isAdmin={isAdmin} fileBackup={isAdmin ? <FileBackupCard workspaceId={backupFirm} firmName={dbLink?.name ?? ""} status={fileBackup} onRefresh={refreshFileBackup} /> : null} role={appRole} workspaceId={dbLink?.id ?? null} myEmail={session?.user?.email ?? ""} onMembers={setFirmMembers} workflows={<SetupWorkflows workflows={workflows} onChange={changeWorkflows} members={firmMembers} email={session?.user?.email ?? ""} todayISO={todayLocalISO()} />} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} chat={<ChatSetup workspaceId={dbLink?.id} email={session?.user?.email ?? ""} onChanged={refreshChat} />} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
+              <SetupPage key={setupStart} startTab={setupStart} phone={phoneLock ? <PhoneOnly title="Setup &amp; Maintenance" onList={() => setPhoneRuleOpen(true)} /> : null} reports={isAdmin && dbLink?.id ? <ProblemReportsCard rows={problemReports} onMark={markProblem} onRefresh={refreshReports} /> : null} actions={setupActions} isAdmin={isAdmin} fileBackup={isAdmin ? <FileBackupCard workspaceId={backupFirm} firmName={dbLink?.name ?? ""} status={fileBackup} onRefresh={refreshFileBackup} /> : null} role={appRole} workspaceId={dbLink?.id ?? null} myEmail={session?.user?.email ?? ""} onMembers={setFirmMembers} workflows={<SetupWorkflows workflows={workflows} onChange={changeWorkflows} members={firmMembers} email={session?.user?.email ?? ""} todayISO={todayLocalISO()} />} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} chat={<ChatSetup workspaceId={dbLink?.id} email={session?.user?.email ?? ""} onChanged={refreshChat} />} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
                   {can(appRole, "diagnostics") && (
                     <div className="relative ml-auto" data-testid="sample-data-menu">{/* ml-auto: at the right of its row even when the row wraps, so the menu (which opens leftward) stays on the screen */}
                       <button
@@ -2816,6 +2908,13 @@ export default function Home() {
                 <button type="button" onClick={() => goTab("setup")} className="font-semibold underline">Open Setup</button>
               </p>
             )}
+            {/* 1.3.3: an Admin is told on Home how many reported problems are open. */}
+            {activeTab === "home" && isAdmin && problemWarning && (
+              <p className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800" role="alert" data-testid="reports-warning">
+                <span>{problemWarning}</span>
+                <button type="button" onClick={() => { setSetupStart("firm"); goTab("setup"); }} className="font-semibold underline">Open the list</button>
+              </p>
+            )}
             {isFunctionHome(activeTab) && functionOfHome(activeTab) && (
               <FunctionHome
                 label={functionOfHome(activeTab)}
@@ -2832,7 +2931,7 @@ export default function Home() {
                 pipeline={pipeline?.deals ?? []}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 done={comps?.actionsDone ?? {}}
-                onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
+                onMarkDone={roleLocked ? null : (item, undo) => phoneAct(() => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) })))}
                 deals={fundDeals}
                 funds={viewFunds}
                 valuations={valuations}
@@ -2870,7 +2969,7 @@ export default function Home() {
                 groups={screenerOptions(pipeline.deals ?? [], deals, { scope, isPipelineDeal: (d) => isPipeline(d, todayLocalISO()) && viewDeals.some((v) => v.id === d.id) })}
                 value={screenRow ? `row:${screenRow.id}` : isPipeline(activeDeal, todayLocalISO()) ? `deal:${activeDeal.id}` : ""}
                 onPick={handlePickScreener}
-                onEdit={!screenRow || (screenSt?.model && screenSt.kind !== "passed" && screenSt.kind !== "closed") ? () => setPanelOpen(true) : null}
+                onEdit={!phoneLock && (!screenRow || (screenSt?.model && screenSt.kind !== "passed" && screenSt.kind !== "closed")) ? () => setPanelOpen(true) : null}
                 label={`${(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage)).length} active on the Pipeline`}
               />
             )}
@@ -2885,7 +2984,7 @@ export default function Home() {
                 allOption={activeTab === "leasing" ? { label: `All assets${scope ? ` in ${scopeLabel(scope, funds)}` : ""}`, active: leasingAll, onPick: () => setLeasingAll(true) }
                   : ALL_TABS.has(activeTab) ? { label: `All assets${scope ? ` in ${scopeLabel(scope, funds)}` : ""}`, active: allHere, onPick: () => setAllHere(true) } : null}
                 onOpenSnapshot={handleOpenSnapshot}
-                onEdit={() => setPanelOpen(true)}
+                onEdit={phoneLock ? null : () => setPanelOpen(true)}
                 label={`${viewDeals.length} asset${viewDeals.length === 1 ? "" : "s"}${scope ? ` in ${scope}` : ""}${savedDeals.length ? ` · ${savedDeals.length} saved snapshot${savedDeals.length === 1 ? "" : "s"}` : ""}`}
               />
             )}
@@ -3060,6 +3159,7 @@ export default function Home() {
                   {/* 1.2.21: the loan from the lender's term sheet, read here and filed in Documents. */}
                   {row && st?.model && !owned && !passed && (
                     <LoanSetup
+                      phone={phoneLock ? <PhoneOnly title="New Loan Setup" onList={() => setPhoneRuleOpen(true)} className="mt-3" /> : null}
                       key={`uw-${activeDeal.id}`}
                       variant="underwriter"
                       inputs={activeDeal.inputs}
@@ -3098,6 +3198,7 @@ export default function Home() {
                 /* 1.2.22: Loan setup sits right under the tab's heading (the asset's name), ahead of the figures worked out from the loan. */
                 top={(
               <LoanSetup
+                phone={phoneLock ? <PhoneOnly title="New Loan Setup" onList={() => setPhoneRuleOpen(true)} className="mt-3" /> : null}
                 key={activeDealId}
                 inputs={inputs}
                 results={results}
@@ -3126,7 +3227,7 @@ export default function Home() {
                 deal={activeDeal}
                 results={results}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
-                canEdit={!!(session && dbLink?.id && dbLink.role !== "viewer")}
+                canEdit={!!(session && dbLink?.id && dbLink.role !== "viewer") && !phoneLock}
                 email={session?.user?.email ?? null}
                 fundName={resolveFund(inputs.fundName)}
                 onOpenDocuments={() => setActiveTab("documents")}
@@ -3171,7 +3272,7 @@ export default function Home() {
             )}
             {(activeTab === "calendar" || activeTab === "dispcalendar") && (
               <ClosingCalendar key={activeTab} pageTab={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
-                onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
+                onMarkDone={roleLocked ? null : (item, undo) => phoneAct(() => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) })))}
                 onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
                 onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}
                 onOpenTab={goTab} onOpenDeal={(id, tab) => openDealPage(id, tab, goTab)} />
@@ -3438,7 +3539,7 @@ export default function Home() {
                 signedIn={!!session}
                 email={session?.user?.email ?? null}
                 userId={session?.user?.id ?? null}
-                canEdit={!!(session && dbLink?.id && dbLink.role !== "viewer")}
+                canEdit={!!(session && dbLink?.id && dbLink.role !== "viewer") && !phoneLock}
                 deal={activeDeal}
                 fundDeals={fundDeals.filter((d) => resolveFund(d.inputs.fundName) === resolveFund(inputs.fundName))}
                 fundName={resolveFund(inputs.fundName)}
@@ -3484,7 +3585,7 @@ export default function Home() {
                   key={activeTab + (DEAL_TABS.has(activeTab) ? activeDealId : "")}
                   label={{ funddebt: "Debt documents", valuations: "Appraisals", leases: "Estoppels, CAM and billing", insurance: "Insurance certificates", fundsummary: "Governing documents", assets: "Asset documents" }[activeTab]}
                   workspaceId={dbLink.id}
-                  canEdit={dbLink.role !== "viewer"}
+                  canEdit={dbLink.role !== "viewer" && !phoneLock}
                   email={session?.user?.email ?? null}
                   types={{ funddebt: ["loan", "rate_cap", "loan_term_sheet"], valuations: ["appraisal"], leases: ["estoppel", "cam", "billing"], insurance: ["insurance_cert"], fundsummary: ["lpa", "ppm", "jva", "sma"], assets: null }[activeTab]}
                   uploadTypes={{ funddebt: ["loan", "rate_cap"], valuations: ["appraisal"], leases: ["estoppel", "cam", "billing"], insurance: ["insurance_cert"], fundsummary: ["lpa", "ppm", "jva", "sma"], assets: [] }[activeTab]}
@@ -3501,7 +3602,7 @@ export default function Home() {
                 signedIn={!!session}
                 email={session?.user?.email ?? null}
                 userId={session?.user?.id ?? null}
-                canEdit={!!(session && dbLink?.id && dbLink.role !== "viewer")}
+                canEdit={!!(session && dbLink?.id && dbLink.role !== "viewer") && !phoneLock}
                 deal={activeDeal}
                 allDeals={libraryDeals}
                 resolve={resolveFund}
@@ -3602,7 +3703,7 @@ export default function Home() {
                 currentDealName={inputs.propertyName}
                 onSave={handleFundSave}
                 onClose={() => setFundEditor(null)}
-                workspaceId={session && dbLink?.id && dbLink.role !== "viewer" ? dbLink.id : null}
+                workspaceId={session && dbLink?.id && dbLink.role !== "viewer" && !phoneLock ? dbLink.id : null}
                 email={session?.user?.email ?? null}
                 portfolioAssets={fundEditor.mode === "edit" ? libraryDeals.filter((d) => resolveFund(d.inputs?.fundName) === fundEditor.name).map((d) => ({ id: d.id, name: d.inputs?.propertyName || d.id })) : []}
                 gpPartners={gpPartners}
@@ -3610,10 +3711,12 @@ export default function Home() {
             )}
           </div>
           {/* 1.3.2 (the user, 12/3): the version number, in the footer on Home (it was in the top bar). 1.3.2.3: the footer is on every page and holds the saved time. */}
-          {(activeTab === "home" || savedText) && (
+          {(activeTab === "home" || savedText || canReport) && (
             <footer className="mt-6 border-t border-gray-200 pt-3 text-center text-xs text-gray-500" data-testid="page-footer">
               {activeTab === "home" && <span data-testid="home-footer">Baywise <span data-testid="app-version" title={`Version ${APP_VERSION}, released ${RELEASE_DATE}`}>{versionLabel()}</span> · released {usDate(RELEASE_DATE)}</span>}
               {activeTab === "home" && savedText ? " · " : ""}{savedNote}
+              {/* 1.3.3 (the user, 12/3): "Report a problem", on every page, on a computer and on a phone. */}
+              {canReport && <>{activeTab === "home" || savedText ? " · " : ""}<button type="button" onClick={() => setReportOpen(true)} data-testid="report-problem" className="min-h-6 font-semibold text-primary underline">{REPORT_LABEL}</button></>}
             </footer>
           )}
         </main>

@@ -182,3 +182,19 @@ main h4:not([data-own-heading]) { font-size: 0.875rem; line-height: 1.25rem; fon
 .tog { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2rem; padding: 0.25rem 0.75rem; border: 1px solid #D0D5DD; border-radius: 0.5rem; background-color: #FFFFFF; color: #344054; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; cursor: pointer; }
 .tog:hover { background-color: #F9FAFB; }
 .tog[data-on="true"] { border-color: #1D4ED8; background-color: #EEF4FF; color: #1D4ED8; font-weight: 600; }
+
+/* 1.3.3, the phone rule (lib/phoneRule.js): on a phone a page is read, not edited. Inside the page (.phone-view) every
+   box a person could type in or choose from is drawn as plain text and cannot be touched, unless it only chooses
+   what is shown (a picker, a filter, a search box: data-view). A button that changes data (data-edit, and every
+   upload button) is not shown. A new input is locked on a phone until it is declared a view control. */
+.phone-view :is(input, select, textarea):not([data-view]):not([type="search"]):not([type="checkbox"]):not([type="radio"]) {
+  pointer-events: none; border-color: transparent !important; background: transparent !important; box-shadow: none !important;
+  -webkit-appearance: none; appearance: none; color: inherit; -webkit-text-fill-color: currentColor; opacity: 1; padding-left: 0; padding-right: 0; resize: none;
+}
+.phone-view :is(input, textarea):not([data-view]):not([type="search"])::placeholder { color: transparent; }
+.phone-view input:is([type="checkbox"], [type="radio"]):not([data-view]) { pointer-events: none; opacity: 0.55; }
+.phone-view input:is([type="range"], [type="file"]):not([data-view]),
+.phone-view [data-edit], .phone-view .upload-btn { display: none !important; }
+.phone-view [data-edit-lock] { pointer-events: none; }
+/* A date that cannot be changed does not show the calendar button. */
+.phone-view input:not([data-view])::-webkit-calendar-picker-indicator { display: none; }

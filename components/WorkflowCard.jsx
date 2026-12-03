@@ -20,7 +20,9 @@ export default function WorkflowCard({ workflows, onChange, subject, who = {}, c
   const [pick, setPick] = useState("");
   const [showAll, setShowAll] = useState(false);
   const run = runFor(workflows, subject);
-  const canEdit = who.role && who.role !== "viewer";
+  // 1.3.3, the phone rule (lib/phoneRule.js): on a phone a person completes a step given to them, or approves or
+  // sends back with a short note. Starting, reopening and stopping a workflow are done on a computer.
+  const canEdit = who.role && who.role !== "viewer" && !who.phone;
   const stamp = { by: who.email ?? "", at: who.todayISO ?? "" };
   const wrap = `rounded-lg border border-gray-200 bg-white p-3 text-xs ${compact ? "mt-1 max-w-[22rem]" : ""}`;
 
@@ -71,7 +73,7 @@ export default function WorkflowCard({ workflows, onChange, subject, who = {}, c
                 </p>
                 {cur && (may.approve || may.tick) && (
                   <div className="mt-1.5 space-y-1.5">
-                    <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" aria-label="Note" className="block w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-gray-900" data-testid="workflow-note" />
+                    <input data-view value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" aria-label="Note" maxLength={280} className="block w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-gray-900" data-testid="workflow-note" />
                     <div className="flex flex-wrap gap-2">
                       {may.approve && <button type="button" onClick={() => { onChange(vote(workflows, run.id, { ...stamp, ok: true, note, members: who.members ?? [] }), `Approved: ${s.name} (${subject.name})`); setNote(""); }} className={primary} data-testid="workflow-approve">Approve</button>}
                       {may.approve && <button type="button" onClick={() => { onChange(vote(workflows, run.id, { ...stamp, ok: false, note, members: who.members ?? [] }), `Not approved: ${s.name} (${subject.name})`); setNote(""); }} className={btn} data-testid="workflow-decline">Do not approve</button>}
@@ -88,7 +90,7 @@ export default function WorkflowCard({ workflows, onChange, subject, who = {}, c
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" onClick={() => setShowAll(!showAll)} className={btn} data-testid="workflow-all">{showAll ? "Show fewer steps" : `Show all ${p.of} steps`}</button>
         {canEdit && p.done > 0 && <button type="button" onClick={() => onChange(reopenLast(workflows, run.id, stamp), `Workflow step reopened (${subject.name})`)} className={btn} data-testid="workflow-reopen">Reopen the last step</button>}
-        {(who.role === "owner" || who.role === "developer") && <button type="button" onClick={() => { if (confirm(`Stop the ${run.name} workflow on ${subject.name}?`)) onChange(stopRun(workflows, run.id, { ...stamp, note }), `Workflow stopped (${subject.name})`); }} className={btn} data-testid="workflow-stop">Stop</button>}
+        {(who.role === "owner" || who.role === "developer") && !who.phone && <button type="button" onClick={() => { if (confirm(`Stop the ${run.name} workflow on ${subject.name}?`)) onChange(stopRun(workflows, run.id, { ...stamp, note }), `Workflow stopped (${subject.name})`); }} className={btn} data-testid="workflow-stop">Stop</button>}
       </div>
       <Record workflows={workflows} subject={subject} />
     </div>

@@ -60,8 +60,8 @@ function PipelineReport({ pipeline, deals, funds, curve, canEdit, email, onChang
     <div className="space-y-2 rounded-xl border border-gray-200 p-3 text-xs" data-testid="pipeline-report">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-sm font-semibold text-gray-800">Pipeline report</h3>
-        <select aria-label="Report fund" value={fund} onChange={(e) => { setFund(e.target.value); setRep(null); }} className="rounded border border-gray-300 px-1.5 py-1">{names.map((n) => <option key={n}>{n}</option>)}</select>
-        <select aria-label="Rank top 10 by" value={rankBy} onChange={(e) => { setRankBy(e.target.value); setRep(null); }} className="rounded border border-gray-300 px-1.5 py-1">{RANKS.map(([k, l]) => <option key={k} value={k}>Top 10 by {l.toLowerCase()}</option>)}</select>
+        <select data-view aria-label="Report fund" value={fund} onChange={(e) => { setFund(e.target.value); setRep(null); }} className="rounded border border-gray-300 px-1.5 py-1">{names.map((n) => <option key={n}>{n}</option>)}</select>
+        <select data-view aria-label="Rank top 10 by" value={rankBy} onChange={(e) => { setRankBy(e.target.value); setRep(null); }} className="rounded border border-gray-300 px-1.5 py-1">{RANKS.map(([k, l]) => <option key={k} value={k}>Top 10 by {l.toLowerCase()}</option>)}</select>
         <button type="button" onClick={build} className={`${btn} border-gray-300 bg-white text-gray-700`}>Preview</button>
         <button type="button" onClick={async () => { const r = rep ?? build(); downloadBlob(await pipelineReportPdf(r), `${safeFileName(fund)}-pipeline-report-${today}.pdf`); }} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export PDF</button>
         <button type="button" onClick={() => { const r = rep ?? build(); downloadBlob(writeXlsx(pipelineReportXlsx(r), { sheetName: "Pipeline report", title: `Baywise · ${fund} pipeline report` }), `${safeFileName(fund)}-pipeline-report-${today}.xlsx`); }} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
@@ -169,12 +169,12 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <select aria-label="Filter stage" value={f.stage} onChange={(e) => setF({ ...f, stage: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1">
+        <select data-view aria-label="Filter stage" value={f.stage} onChange={(e) => setF({ ...f, stage: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1">
           <option value="active">Active (watching to PSA)</option><option value="all">All stages</option>{STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
-        <select aria-label="Filter fund" value={f.fund} onChange={(e) => setF({ ...f, fund: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">Underwritten in: any</option>{fundNames.map((n) => <option key={n}>{n}</option>)}</select>
-        <select aria-label="Filter market" value={f.market} onChange={(e) => setF({ ...f, market: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">All markets</option>{markets.map((n) => <option key={n}>{n}</option>)}</select>
-        <select aria-label="Filter lead" value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">All leads</option>{owners.map((n) => <option key={n}>{n}</option>)}</select>
+        <select data-view aria-label="Filter fund" value={f.fund} onChange={(e) => setF({ ...f, fund: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">Underwritten in: any</option>{fundNames.map((n) => <option key={n}>{n}</option>)}</select>
+        <select data-view aria-label="Filter market" value={f.market} onChange={(e) => setF({ ...f, market: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">All markets</option>{markets.map((n) => <option key={n}>{n}</option>)}</select>
+        <select data-view aria-label="Filter lead" value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })} className="rounded border border-gray-300 px-1.5 py-1"><option value="">All leads</option>{owners.map((n) => <option key={n}>{n}</option>)}</select>
         <span className="text-gray-500">{shown.length} of {deals.length} deals</span>
       </div>
 

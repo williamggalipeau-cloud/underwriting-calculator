@@ -52,7 +52,9 @@ const open = async (b, viewport, role, world) => {
 const FILES = [{ bucket: "deal-docs", path: "w1/sample-deal-1/Purchase agreement.pdf", body: "%PDF purchase agreement" }, { bucket: "leases", path: "w1/sample-deal-1/l1/Lease.pdf", body: "%PDF lease" }, { bucket: "asset-photos", path: "w1/sample-deal-1/photos/front.png", body: "PNG front" }];
 // On a phone Setup is a line of the Menu, so the Menu is opened first.
 const openSetup = async (p) => { const b = p.getByTestId("setup-area"); if (!(await b.isVisible().catch(() => false))) { await p.getByRole("button", { name: "Menu", exact: true }).click(); await p.waitForTimeout(200); } await FX.openSetup(p); };
-const toFirm = async (p) => { await openSetup(p); await p.waitForTimeout(300); await FX.setupTab(p, "firm"); await p.waitForTimeout(300); };
+// 1.3.3, the phone rule: Setup is for a computer, so the Firm tab is reached with the window made wide.
+const wide = async (p) => { if ((p.viewportSize()?.width ?? 1280) < 640) { await p.setViewportSize({ width: 1280, height: 844 }); await p.waitForTimeout(300); } };
+const toFirm = async (p) => { await wide(p); await openSetup(p); await p.waitForTimeout(300); await FX.setupTab(p, "firm"); await p.waitForTimeout(300); };
 
 (async () => {
   const b = await chromium.launch();
@@ -67,6 +69,10 @@ const toFirm = async (p) => { await openSetup(p); await p.waitForTimeout(300); a
     await warn.getByRole("button", { name: "Open Setup" }).click();
     await p.waitForTimeout(400);
     check((await p.getByTestId("setup-page").count()) === 1, `${where}: the warning's button opens Setup`);
+    if (width < 640) {
+      check((await p.getByTestId("setup-page").getByTestId("phone-only").isVisible()) && (await p.getByTestId("file-backup").count()) === 0, "phone: Setup says it is for a computer; the backup rows are not shown (1.3.3). The rest is checked with the window made wide");
+      await wide(p);
+    }
     await FX.setupTab(p, "firm");
     await p.waitForTimeout(300);
     const row = p.getByTestId("file-backup");

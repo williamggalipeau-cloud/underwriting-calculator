@@ -135,7 +135,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
           <h3 className="text-sm font-semibold">Leasing Pipeline</h3>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {PROSPECT_STAGES.map(([k, l]) => <span key={k} className={`rounded px-1.5 py-0.5 ${STAGE_CLS[k]}`}>{l} {totals[k].count}</span>)}
-            <label className="text-gray-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show signed and lost</label>
+            <label className="text-gray-600"><input data-view type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Show signed and lost</label>
             {canEdit && scope === "asset" && <button type="button" onClick={() => edit((l) => ({ ...l, prospects: [...l.prospects, makeProspect({ unitId: units.find((u) => u.leaseStatus !== "occupied")?.id ?? units[0]?.id ?? "" })] }))} className={`${btn} border-blue-600 bg-blue-600 text-white`}>Add prospect</button>}
             {canEdit && scope === "asset" && <button type="button" onClick={() => { const u = units.filter((z) => z.leaseStatus === "occupied" && z.leaseEnd).sort((a, b) => (a.leaseEnd < b.leaseEnd ? -1 : 1))[0]; edit((l) => ({ ...l, prospects: [...l.prospects, makeProspect({ kind: "renewal", unitId: u?.id ?? "", tenant: u?.tenantName ?? "", sf: u?.squareFeet ?? null, source: "Existing tenant" })] })); }} className={`${btn} border-gray-300 bg-white`}>Add renewal</button>}
           </div>

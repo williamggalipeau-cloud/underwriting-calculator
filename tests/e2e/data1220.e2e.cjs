@@ -143,9 +143,9 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     await p.context().close();
   }
 
-  // ── Return Stress Testing: Reset all ──
+  // ── Return Stress Testing: Reset all (on a computer since 1.3.3: a phone views, and does not move the factors) ──
   {
-    const { p, errs } = await open(b, { viewport: { width: 390, height: 844 } });
+    const { p, errs } = await open(b);
     await tab(p, "Return Stress Testing");
     await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const all = p.getByTestId("stress-reset-all"), one = p.getByTestId("stress-reset");
@@ -162,7 +162,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     check((await row.locator("input[type=number]").inputValue()) === "0" && (await volBox.inputValue()) === "3.25" && (await ra.getByLabel("Risk-free rate").inputValue()) === "1" && !(await all.isDisabled()), "Reset puts the factors back and leaves the typed standard deviation and rate");
     await all.click(); await p.waitForTimeout(500);
     check((await volBox.inputValue()) === vol0 && (await ra.getByLabel("Risk-free rate").inputValue()) === rf0 && (await all.isDisabled()), "Reset all also puts back the typed standard deviation and the risk-free rate");
-    check(await noSideScroll(p), "on a phone the two buttons fit");
+    check(await noSideScroll(p), "the two buttons fit the page");
     check(errs.length === 0, `no page errors (${errs.join("; ") || "none"})`);
     await p.context().close();
   }

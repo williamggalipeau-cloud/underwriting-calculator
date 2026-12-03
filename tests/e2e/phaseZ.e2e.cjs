@@ -161,7 +161,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const main = await p.locator("main").innerText();
   check((await p.getByTestId("home").count()) === 0 && /Airport Flex Park/.test(main), "an attention item opens its tab on that asset");
   // 1.3.2: the page is one that asks for a portfolio first, and All portfolios was chosen. The item names its asset, so
-  // nothing is asked: the Portfolio Picker moves to the asset's own portfolio.
+  // nothing is asked: "Working on:" moves to the asset's own portfolio.
   check((await p.getByTestId("choose-portfolio").count()) === 0 && (await p.getByTestId("choose-asset").count()) === 0 && (await p.getByTestId("working-on").inputValue()) === "Model Fund I" && (await p.locator("#asset-picker").getAttribute("data-active-id")) === "sample-deal-1", `it opens without asking for a portfolio or an asset: the picker is on the asset's own portfolio (${await p.getByTestId("working-on").inputValue()})`);
 
   // ── Home returns to the dashboard; quick action ──

@@ -8,7 +8,7 @@ export default function EmptyStart({ title, children = null, actions = [], testI
       <p className="text-sm font-semibold text-gray-900" data-testid={`${testId}-title`}>{title}</p>
       {children && <p className="mx-auto mt-1 max-w-md text-[13px] text-gray-600">{children}</p>}
       {shown.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2" data-testid={`${testId}-actions`}>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2" data-edit data-testid={`${testId}-actions`}>
           {shown.map((a) => (
             <button key={a.label} type="button" onClick={a.onClick}
               className={a.upload ? "upload-btn rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700" : a.primary ? "rounded-lg border border-blue-600 bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700" : "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"}>

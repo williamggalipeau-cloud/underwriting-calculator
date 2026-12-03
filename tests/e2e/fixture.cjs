@@ -128,7 +128,9 @@ module.exports.areas = async (p) => (await p.getByTestId("function-area").evalua
 module.exports.saveLoadUpgrade = async (p) => {
   const btn = p.getByTestId("save-button");
   if (await btn.isVisible().catch(() => false)) {
-    await btn.click();
+    // The app can save by itself between the look and the click, and the button then goes (GitHub, 12/3, on main:
+    // setup131 waited 30 seconds for it). A button that has gone means the work is saved.
+    await btn.click({ timeout: 3000 }).catch(() => {});
     await p.waitForTimeout(800);
   }
 };
@@ -221,4 +223,14 @@ module.exports.openActions = async (p, k = "due") => {
 module.exports.openSub = async (p, name) => {
   await p.getByRole("tab", { name, exact: true }).first().click();
   await p.waitForTimeout(250);
+};
+
+// 1.3.3, the phone rule: a phone views and does not edit. A test that needs something entered before it looks at a
+// page at phone width enters it as a person would, on a computer, and comes back to the phone: the window is made
+// wide for `fn` and put back after. (The app follows the window's width live.)
+module.exports.onComputer = async (p, fn) => {
+  const was = p.viewportSize();
+  await p.setViewportSize({ width: 1280, height: was?.height ?? 900 });
+  await p.waitForTimeout(250);
+  try { return await fn(); } finally { await p.setViewportSize(was); await p.waitForTimeout(250); }
 };

@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.2.3** (2026-12-03). The version shows at the foot of Home
+Version: **1.3.3** (2026-12-03). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -276,7 +276,7 @@ automatically.
   save label is gone; **Database and people…** is on the **⚙ Setup** page,
   for administrators (1.2.4; it was under ⋯ at the right of the header).
 - **Leaving with unsaved changes:** moving to another tab, Home, or another
-  portfolio in **Portfolio Picker** asks first (see the three buttons below). If the save doesn't go through it
+  portfolio in **Working on:** asks first (see the three buttons below). If the save doesn't go through it
   asks whether to leave anyway. Closing the browser tab also asks.
 - **Unsaved changes when you move (1.1.12):** the box has three buttons:
   **Stay here**, **Discard changes** (reloads the firm's saved data and
@@ -344,9 +344,9 @@ manual** and **Change log**. (The **⋯** button that ended the bar was removed 
 **☰**; tapping ☰ opens the same list as a full-height menu, each area opening
 to its tabs, and the menu closes once you pick a tab.
 
-Under the bar is one row with the **Portfolio Picker** (one
+Under the bar is one row with **Working on:** (one
 portfolio, or **All portfolios**) and, beside it, when your work was last
-saved ("Saved 2:14 PM") and, when you are signed in, **Sign out**. It is the only portfolio picker for the app.
+saved ("Saved 2:14 PM") and, when you are signed in, **Sign out**. It is the only place a portfolio is chosen for the app.
 **Unsaved changes** and the **Save changes** button show in the dark bar
 itself, so they are always in view and never cover a button (before 1.2.0
 they floated over the bottom right of the page). With viewer
@@ -365,7 +365,7 @@ moves the whole curve so it starts at today's 30-day average SOFR.
 
 **The firm figures are on Home only (1.2.0).** They were chips at the top of
 every screen. They cover every portfolio in your firm, or only the one chosen
-in **Portfolio Picker**, and owned assets only (no sold, pipeline,
+in **Working on:**, and owned assets only (no sold, pipeline,
 Underwriter or unassigned deals). Hover over a figure for its definition;
 click it to open the tab it comes from:
 
@@ -383,7 +383,7 @@ Portfolio Return, Portfolio Debt, Distribution Analysis, Return Stress Testing,
 Benchmarking and Reports. With **All portfolios** chosen in a firm that has
 more than one portfolio, they show **Choose a portfolio** and a button for
 each portfolio, with no figures; they no longer pick a portfolio quietly.
-Choosing one sets Portfolio Picker for the whole app. In a firm with one
+Choosing one sets **Working on:** for the whole app. In a firm with one
 portfolio they show that portfolio. Home, Pipeline, Rent Delinquency,
 Documents and the other screens keep working with All portfolios.
 
@@ -418,7 +418,7 @@ the bottom of the phone menu). It is apart from the seven areas because it is
 used now and then, not at a step in an asset's life. Its row
 holds **New asset**, **New Portfolio Setup**, **Edit asset…** and **Edit
 Portfolio…** (each lists the assets or portfolios of the portfolio chosen in
-Portfolio Picker), then shortcuts that open the tab where the work is done:
+**Working on:**), then shortcuts that open the tab where the work is done:
 **Upload rent roll** (Rent Roll), **Upload Yardi actuals** (Asset Business
 Plan), **Import marks** (Valuation), **Record capital activity** (Portfolio
 Return) and **New report** (Reports). Owners also see **Sample data (test)
@@ -460,6 +460,32 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
 
+**New in 1.3.3.** **On a phone, Baywise is for viewing and for acting on what is urgent.** A phone is a screen under 640 wide; a tablet or a narrow window on a computer is not a phone. On a phone you can:
+
+- Home and each function's home page
+- Open and read every page, export and print
+- Choose a portfolio or an asset, filter and sort
+- Open a document
+- Approve or send back, with a short note
+- Complete a workflow step given to you
+- Mark an action as done
+- Ask Baywise a question
+- Report a problem
+
+Only on a computer:
+
+- Change data on any page
+- Upload or read a document
+- Underwriter inputs, New Loan Setup, plans and scenarios
+- Setup: people, roles, workflows and your firm
+- Save a report or a memo
+
+On a phone the fields of a page read as plain text and the buttons that change something are not shown. One grey line under the top of the page says why: **"Changes: Sorry - that task is only allowed on a computer."** Ask Baywise gives the same answer. The list is in the phone's ☰ menu under **What you can do on a phone**, and a line with a Dismiss button points to it on your first visit. Your role still applies: Read Only stays read only on a computer too. The rule is one list in one file (`lib/phoneRule.js`); the pages, the buttons, Ask Baywise, the list on screen and this manual all read it (§7.116).
+
+**Report a problem.** A link at the foot of every page, on a computer and on a phone, for everyone at the firm including Read Only. You write what went wrong; Baywise adds who you are, the time, the page, the portfolio and asset you had open, the version, and whether you were on a phone or a computer. Your firm's Admins see a red line on Home ("Open the list") and the list in **Setup → Firm → Problems reported**, where each report is marked done. Nothing is emailed. One script to run in Supabase, once: `supabase/release_1_3_3.sql` (§12.11); until it is run, the box says reports are not set up yet.
+
+**"Working on:"** is the list of portfolios at the top of every page (renamed from Portfolio Picker), everywhere. **Your firm's name** in the top bar is now in Georgia, the typeface of the initials on your firm's mark, so it stands apart from the rest of the app.
+
 **New in 1.3.2.3.** **The top bar, tidied.** **Setup** now sits right after the logo, where it catches the eye; your **firm's name** is in larger bold letters in the middle of the bar, with **your firm's mark** to its right: a round green seal with a gold ring and your firm's initials (TCP for Test Capital Partners LLC), made from the name, nothing like the Baywise mark (on a phone the name stays beside the logo, without the mark); User manual, Change log and Sign out stay on the right. Point at Setup (or reach it with the Tab key) and a box opens under it that says how Setup works. The **saved time** has moved out of the bar into the footer at the bottom of every page (on Home it sits after the version number); on a phone it is in the same footer, no longer in the menu. "Unsaved changes" and **Save changes** still show in the bar. Nothing to run in Supabase.
 
 **New in 1.3.2.2.** **Continue with Apple is greyed out for now.** Sign in with Apple is not set up on Apple's side yet, so its button on the sign-in form is grey, says "coming soon" and cannot be pressed. Google and email with password work as before. Nothing to run in Supabase.
@@ -476,7 +502,7 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.40.** **The disposition IC memo has comparable sales.** Nothing to run in Supabase and nothing to update in its functions. A sale's IC memo (Preliminary and Final) has a new section, **Market and comps**, after "Returns: sell now or hold". It lists your firm's comparable sales near the asset (the same list the acquisition memo uses: the same state, and the same city or submarket; the newest six), with **this sale** as the first row. The wording sets the sale's price per SF and cap rate against the comps' average and range. With no comparable sale on file the section says so, points to the Comps tab, and counts as not finalized. See [§7.111](#7111-comparable-sales-in-the-disposition-ic-memo-libicmemosalejs-version-1240).
 
-**New in 1.2.39.** **One asset picker, start buttons on empty pages, and your notes of 12/3: the last part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **The asset is chosen once.** On Leases, Tenant Credit, the four Property Management pages, Comps (third-party research) and Sell/Hold Analysis, the asset list at the top now has **All assets** as its first choice, and the second switch under each page's title is gone; a line under the title says what the page is showing. **Empty pages say how to start:** a plain line and the buttons that start the work, on Pipeline, Comps, third-party research, Active Leasing, the Document Library, Leases and Market Data. **The SNDA list is a card per lease on a phone.** **Labels:** the chat box is labelled **Ask Baywise** and the portfolio list **Portfolio Picker** (on a phone too); Home says "All portfolios" when that is chosen. **Your notes:** a valuation starts on **DCF (10yr)**; the Valuation market check names its **source** and date; on Portfolio Summary the office and industrial mix is at the bottom; Portfolio Return no longer lists pipeline deals as "not in any portfolio"; the quarterly table on Distribution Analysis has a title, **Distributions by quarter**. See [§7.110](#7110-design-step-3-the-last-part-one-asset-picker-start-buttons-and-the-notes-of-123-version-1239).
+**New in 1.2.39.** **One asset picker, start buttons on empty pages, and your notes of 12/3: the last part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **The asset is chosen once.** On Leases, Tenant Credit, the four Property Management pages, Comps (third-party research) and Sell/Hold Analysis, the asset list at the top now has **All assets** as its first choice, and the second switch under each page's title is gone; a line under the title says what the page is showing. **Empty pages say how to start:** a plain line and the buttons that start the work, on Pipeline, Comps, third-party research, Active Leasing, the Document Library, Leases and Market Data. **The SNDA list is a card per lease on a phone.** **Labels:** the chat box is labelled **Ask Baywise** and the portfolio list **Portfolio Picker** (renamed "Working on:" in 1.3.3; on a phone too); Home says "All portfolios" when that is chosen. **Your notes:** a valuation starts on **DCF (10yr)**; the Valuation market check names its **source** and date; on Portfolio Summary the office and industrial mix is at the bottom; Portfolio Return no longer lists pipeline deals as "not in any portfolio"; the quarterly table on Distribution Analysis has a title, **Distributions by quarter**. See [§7.110](#7110-design-step-3-the-last-part-one-asset-picker-start-buttons-and-the-notes-of-123-version-1239).
 
 **New in 1.2.38.** **Market Data and Operator Economics open on the answer: the seventh part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **Market Data** now starts with how many submarkets your firm holds, the latest quarter of statistics, and how many assets are tagged to a submarket (so they can be compared with it). The submarket buttons and the five figures follow; the quarter-by-quarter table is a fold whose line gives its span ("7 quarters, Q1 2025 to Q3 2026"). **Operator Economics** starts with the operator's fee revenue over the life of the portfolios, its Revenue Yield, and what is outsourced. Four figures follow: asset management, property management, construction management, and acquisition and disposition fees. The fee table and the summary cards are where they were. GP Economics is unchanged: it already opens on its totals. See [§7.109](#7109-design-step-3-seventh-part-market-data-and-operator-economics-open-on-the-answer-componentsmarketdatajsx-componentsgpeconomicsjsx-version-1238).
 
@@ -896,6 +922,18 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.3** — a new session (the afternoon of 12/3). The session record
+  shows one connector call, a cloud-session tool already in the table:
+  `subscribe_pr_activity` (watching this release's pull request), counted
+  from the record when this was written. No skill, no agent, no other
+  connector. The pull request and the look at GitHub's failed run on main
+  used the `gh` command line, a built-in tool. **The live database was not
+  read or changed.** The release has one database script,
+  `supabase/release_1_3_3.sql`, for you to run. Claude did not run it in
+  Supabase; it tried it on a throwaway Postgres on its own machine with
+  stand-in firms (run twice; a Read Only person sends and cannot read; an
+  Admin of another firm can neither send nor read; an Admin lists, marks
+  done and reopens; the 51st report in a day is refused).
 - **1.3.2.3** — the same session (late morning of 12/3). Nothing new in
   the record for this patch but the cloud session's
   `subscribe_pr_activity` once more (this patch's pull request) and the
@@ -1646,7 +1684,7 @@ underwriting-calculator/
 │   ├── fundTypes.js          Portfolio type tag (Fund / Separate Account / Joint Venture)
 │   ├── fundNames.js          One spelling per portfolio name
 │   ├── portfolioSetup.js     New Portfolio Setup / Edit Portfolio: steps and what each type records
-│   ├── workingOn.js          The Portfolio Picker (the portfolio list)
+│   ├── workingOn.js          "Working on:" (the portfolio list)
 │   ├── fundTimeline.js       Dates, XIRR, quarterly asset events, dated waterfall
 │   ├── subLine.js            Subscription line simulation (monthly interest and unused fees)
 │   ├── fundFlows.js          Portfolio LP cash flows: model or actuals to date + model after
@@ -4245,9 +4283,9 @@ Functions bar:
 - The **Asset** picker above the single-asset tabs still chooses which asset
   those tabs show.
 
-### 7.40 "Portfolio Picker" (was Select Portfolio) (`lib/workingOn.js`)
+### 7.40 "Working on:" (the portfolio list; renamed from Portfolio Picker in 1.3.3) (`lib/workingOn.js`)
 
-The **Portfolio Picker** (was Portfolio Picker, and Working on before that) dropdown at the left of the header's figure strip chooses
+The **Working on:** dropdown at the left of the header's figure strip chooses
 the portfolio you are working on: **All portfolios** (the whole firm), or one
 fund, separate account or joint venture (shown with its type). It is a
 filter only: all the firm's data is already loaded, and choosing a fund
@@ -4317,7 +4355,7 @@ On the **Change log** tab (working log or the database's verified log):
 
 The app opens on **Home**, the landing page (called the Dashboard until
 1.1.11). It shows the
-portfolio chosen in **Portfolio Picker** (was Portfolio Picker, and Working on before that) (§7.40) and is computed from data already
+portfolio chosen in **Working on:** (§7.40) and is computed from data already
 loaded; the only thing it saves is which actions were marked done.
 
 **Getting around (user, 11/24).**
@@ -4411,7 +4449,7 @@ handled, on that asset).
 
 A **Dispositions** group sits right after Acquisitions. Each asset's sales
 are kept on the asset itself, so they save and log like any other edit, and
-they follow the **Portfolio Picker** (was Portfolio Picker, and Working on before that) picker.
+they follow the **Working on:** list.
 
 - **Disposition Candidates** (1.1.5, the first tab; `lib/dispositionCandidates.js`):
   a screener of the owned assets whose **business plan exit** falls in the
@@ -5008,7 +5046,7 @@ data (§7.47) never copies onto an asset.
 
 The cards above the list count the reports (PDFs and links) and show which
 assumptions have support and which have **no research yet**. **This asset /
-All assets in view** switches to every asset in the "Portfolio Picker" scope.
+All assets in view** switches to every asset in the "Working on:" scope.
 **Edit** and **Remove** are on each row (removing an item leaves its PDF in
 Library → Documents). **Excel** and **PDF** export the list shown.
 
@@ -5025,7 +5063,7 @@ Library → Documents). **Excel** and **PDF** export the list shown.
 > **Since 11/24 (later):** Finance has two tabs, **GP Economics** (the GP side: return on invested capital and promote share, split by GP party) and **Operator Economics** (the operator: fees, promote share, Revenue Yield), driven by each portfolio's **Parties and economics** setup. See §7.55; the figures below (fee income, capital gains, Revenue Yield) are now shown on whichever tab owns them.
 
 **Finance → GP Economics** (its own Finance area since 11/24) shows
-what the firm makes, for the funds in the "Portfolio Picker" scope, projected over
+what the firm makes, for the funds in the "Working on:" scope, projected over
 each fund's life. Where a fund has actual capital activity, the same mix of
 actuals and model as Portfolio Return is used. It is internal: a banner says so,
 and the PDF is marked on every page.
@@ -5203,7 +5241,7 @@ under its real type here.
 A **portfolio** is a fund, a joint venture (**JV**) or a separate account
 (**SMA**); some, mainly separate accounts, hold a single asset. Each is set
 up in Functions → Setup & Maintenance → **New Portfolio Setup**, edited in
-**Edit Portfolio…**, and chosen in **Portfolio Picker** (formerly Portfolio Picker).
+**Edit Portfolio…**, and chosen in **Working on:**.
 
 **New Portfolio Setup and Edit Portfolio (1.1.29, `lib/portfolioSetup.js`).**
 Until 1.1.29 a joint venture or separate account was set up in the fund's
@@ -5326,7 +5364,7 @@ from Leases. Photos aren't documents and aren't listed.
 - **Grouped by portfolio** by default (A–Z, then not-yet-in-a-portfolio),
   newest first in each group; **Group by** also offers asset, workflow or
   none.
-- **Filters:** Portfolio (starts on the header's Portfolio Picker), Asset,
+- **Filters:** Portfolio (starts on the header's **Working on:**), Asset,
   Attached to (portfolio or asset only), Workflow, Type and Search (name,
   type, asset, portfolio and file names). The counts (documents,
   portfolio-level, asset-level, leases, awaiting review) filter when clicked.
@@ -5627,7 +5665,7 @@ Pipeline** directly, so every pipeline deal is listed, screened or not
   was set on the Pipeline (or, for a closed deal, its expected close).
 - **Not on the Pipeline:** any other deal not in a portfolio, so none goes
   missing. Owned assets are never listed.
-- **Portfolio Picker:** with a portfolio chosen, rows targeting another
+- **Working on:** with a portfolio chosen, rows targeting another
   portfolio are left out.
 
 **Picking a deal:**
@@ -6253,7 +6291,7 @@ whatever GL the company uses." And: "make sure the new tab identifies the
 name of the responsible property manager."
 
 **Where it is.** Property Management → Rent Delinquency, the first tab. It
-follows **Portfolio Picker**: one portfolio shows that portfolio's report;
+follows **Working on:**: one portfolio shows that portfolio's report;
 **All portfolios** shows a roll-up table (each portfolio's latest report, a
 total, and a mark on a portfolio whose report is older than the newest) and
 one list of every tenant with its portfolio named.
@@ -7248,7 +7286,7 @@ An upload button keeps the dashed blue look of every upload in the app, and says
 
 **The SNDA list on a phone (`components/SndaView.jsx`).** A card per lease: the tenant as the title, the unit under it, then SF, lease end, the SNDA status, lender, requested and signed dates, and the document and its Upload SNDA button at the foot. The sale offers table already had cards (1.2.28).
 
-**Labels.** The chat box at the top of every page is labelled **Ask Baywise**, and its grey hint reads "Ask a question or say what you want to do". The portfolio list is labelled **Portfolio Picker**, on a phone as well; press and hold (or hover) for "Select the portfolio you want to work on". Home's line reads "Executive Dashboard · All portfolios" when that is chosen, the way it names a single portfolio.
+**Labels.** The chat box at the top of every page is labelled **Ask Baywise**, and its grey hint reads "Ask a question or say what you want to do". The portfolio list was labelled Portfolio Picker in that version (renamed **Working on:** in 1.3.3), on a phone as well; press and hold (or hover) for "Select the portfolio you want to work on". Home's line reads "Executive Dashboard · All portfolios" when that is chosen, the way it names a single portfolio.
 
 **Your notes of 12/3.**
 
@@ -7807,7 +7845,7 @@ Built to the mockups you confirmed on 12/3 (`docs/mockups/sidemenu_132_*`, "yes 
 
 **One menu (`components/SideMenu.jsx`).** Home, then the seven functions, each with its pages and groups. Only the function you are in starts unfolded. Pressing a function's name opens its home page and unfolds its pages; the arrow beside the name folds and unfolds without leaving the page. On a window at least 1,024 wide the menu stays on the left; **«** hides it and **☰ Menu** in the top bar brings it back, and the choice is remembered in the browser. On a narrower window and on a phone it is the same list behind **☰**, sliding in from the left; a press outside closes it. On a phone the first lines of the menu are the saved time and **Sign out**, then Setup, the manual and the change log.
 
-**A home page for each function (`components/FunctionHome.jsx`).** Seven pages, one per function, Finance and Library included. View only: nothing is typed there. Each always shows all portfolios, whatever the Portfolio Picker says. From the top:
+**A home page for each function (`components/FunctionHome.jsx`).** Seven pages, one per function, Finance and Library included. View only: nothing is typed there. Each always shows all portfolios, whatever **Working on:** says. From the top:
 
 - **What do you want to work on?** A button to each page of the function (a page your role cannot open is left out).
 - **Actions needed.** Home's own list (`lib/home.js` `actionsAndCalendar`), kept to the items whose page belongs to this function (`lib/navHome.js` `actionsOfFunction`). Eight rows, then **Show all N**. A row opens the page, on its asset.
@@ -7831,7 +7869,7 @@ No figure is worked out on a home page: each list is the function its own page c
 
 **The consistency walk (`tests/e2e/consistency132.e2e.cjs`; AGENTS.md, Consistency).** You said on 12/3: "in future end-to-end tests, I want you to pick up on these UI inconsistencies. I shouldn't be finding them at this stage." The walk opens every function home page and every page of `lib/tabs.js` on the sample firm, at phone width (390) and on a computer (1,280), and fails, naming the page, when a page is wider than the screen, has no heading, opens empty, lacks the way back, or (on a phone) has a table that is neither cards nor in its own scrolling box, or when the page raises an error.
 
-**An item opens on its asset.** A row of Actions needed (on Home or on a function's home page) and a row of the Closing Calendar name an asset. Pressing one opens its page on that asset. When the page is one that asks for a portfolio first and **All portfolios** is chosen, or when a function's home page lists an asset of a portfolio other than the one chosen, the Portfolio Picker moves to the asset's own portfolio, as it does when a report is opened from the Library. You chose the asset, so nothing is asked and nothing is guessed. In a firm with one portfolio nothing moves: the picker stays on **All portfolios**. An item about several assets ("9 assets without a valuation") names no asset, so its page still asks for a portfolio.
+**An item opens on its asset.** A row of Actions needed (on Home or on a function's home page) and a row of the Closing Calendar name an asset. Pressing one opens its page on that asset. When the page is one that asks for a portfolio first and **All portfolios** is chosen, or when a function's home page lists an asset of a portfolio other than the one chosen, **Working on:** moves to the asset's own portfolio, as it does when a report is opened from the Library. You chose the asset, so nothing is asked and nothing is guessed. In a firm with one portfolio nothing moves: the picker stays on **All portfolios**. An item about several assets ("9 assets without a valuation") names no asset, so its page still asks for a portfolio.
 
 **What the first full test run found, and what was changed (12/3).**
 
@@ -7895,6 +7933,54 @@ A step can also carry who it is given to, the days allowed, when to remind, and 
 **The script (`supabase/release_1_3_1.sql`).** Adds the `developer` column to the list of people, marks each firm's first Admin as Developer where a firm has none, and makes the database refuse a change that would leave a firm without an Admin. It changes no one's role. Claude did not run it.
 
 **Tests.** `tests/node/setup131.test.cjs` and `tests/e2e/setup131.e2e.cjs`; the sample load is checked on what is saved in `tests/e2e/sampleSyncRecords.e2e.cjs`.
+
+### 7.116 The phone rule, and Report a problem (`lib/phoneRule.js`, `components/PhoneOnly.jsx`, `lib/problemReports.js`, `components/ReportProblem.jsx`, `supabase/release_1_3_3.sql`, version 1.3.3)
+
+**Why.** Your "Users are almost always on a computer. The phone should be to view things and address items that need immediate attention only" and "one rule in place" (12/3).
+
+**The rule (`lib/phoneRule.js`).** A phone is a screen under 640 wide. `PHONE_RULE` is the one list of what a phone may do. Anything that is not on the list is not allowed on a phone, so a new action has to be added to the list first.
+
+On a phone ("Yes"):
+
+- Home and each function's home page
+- Open and read every page, export and print
+- Choose a portfolio or an asset, filter and sort
+- Open a document
+- Approve or send back, with a short note
+- Complete a workflow step given to you
+- Mark an action as done
+- Ask Baywise a question
+- Report a problem
+
+Only on a computer ("Computer"):
+
+- Change data on any page
+- Upload or read a document
+- Underwriter inputs, New Loan Setup, plans and scenarios
+- Setup: people, roles, workflows and your firm
+- Save a report or a memo
+
+**How the pages follow it (`app/page.jsx`, `app/globals.css`).** Three layers, so one missed button cannot change your firm's data.
+
+1. On a phone every page is told it cannot edit, exactly as for a Read Only person.
+2. Inside the page, every field that is not marked as a view control (a picker, a filter, a sort, a search box) is drawn as plain text and cannot be tapped, and every button marked as an edit, every upload button and every slider is not shown.
+3. The functions that change your firm's data refuse on a phone. Three things are let through: completing a workflow step or an approval, marking an action done, and Baywise's own automatic steps (the sample data's load, a workflow's own check).
+
+**What you see.** Under the "Working on:" row, one grey line on every page that is edited on a computer: "Changes: Sorry - that task is only allowed on a computer." It flashes if something is tapped that a phone cannot do. Where a whole part of a page is for a computer (New Loan Setup on Debt, Setup itself), a grey box with a lock says so, with the link **What you can do on a phone**. The same link is in the ☰ menu, and in a blue line on your first visit that goes away for good with Dismiss (remembered on that phone).
+
+**Workflows on a phone.** A step given to you has its button; an approval has Approve and Do not approve, each with an optional note of up to 280 letters. Starting a workflow, reopening a step and stopping a workflow are for a computer.
+
+**Setup on a phone.** The grey box only. An Admin also sees the list of problems reported, and can mark them done.
+
+**Ask Baywise on a phone (`lib/chatTools.js`, `lib/chatTalk.js`).** Baywise is told the person is on a phone and is given the same two lists. It answers questions and opens pages. Asked for something that is only for a computer, it answers with the sentence and says what it can show instead. A draft to save is refused by the app itself, whatever the answer says.
+
+**Report a problem (`lib/problemReports.js`).** The link is at the foot of every page for everyone signed in to a firm. A report is the words (up to 2,000 letters) and, added by Baywise: who, when, the page, the portfolio and asset open, the version, phone or computer. A person can send up to 50 a day. Reports are kept in their own table in your firm's database, not in the firm's saved data, so sending one never touches your figures. Only an Admin can read the list or mark a report done; the database enforces this, not just the screen. Home shows an Admin a red line while any report is open. Nothing is emailed and nothing leaves Supabase.
+
+**The sample report.** On the sample firm, one fictional report is added by itself for an Admin, through the same function a person's report goes through, so the list and Home's line can be seen without typing. It is marked as the sample and is added once.
+
+**"Working on:" and the firm's name.** The picker's label, its help text, the manual and How this works say "Working on:". The firm's name in the bar uses `FIRM_FONT` from `components/FirmMark.jsx`, the same typeface as the mark's initials.
+
+**Tests.** `tests/node/phone133.test.cjs`, `tests/node/report133.test.cjs` and `tests/e2e/phone133.e2e.cjs` (every page and sub-tab walked on a phone: nothing that changes data can be used, no edit button is shown, nothing is saved; a step, an approval and a mark-done are saved; a tablet at 700 wide still edits). The consistency test checks the rule on every page.
 
 ## 8. Worked example: the default deal
 
@@ -9277,6 +9363,10 @@ What it is and why: §7.114. Setting it up, once, all in Supabase:
 
 **What the copy does not cover.** Your firm's data (the database): that is Supabase's daily backup, §12.7, and **Download backup** in Setup → Firm.
 
+### 12.11 Problems reported (1.3.3)
+
+What it is: §7.116. Setting it up, once: in Supabase → SQL Editor, run `supabase/release_1_3_3.sql`. It makes the table `problem_reports` and three functions (send, list, mark done). Nobody reads or writes the table directly: everyone at the firm can send, only an Admin can list or mark done. Until the script is run, **Report a problem** says reports are not set up yet and nothing else in the app changes.
+
 ## 13. Roadmap
 
 The detailed plan behind this roadmap, with every decision and what each
@@ -9371,10 +9461,11 @@ Every future release is checked against these:
 | **1.3.2** | **Navigation (your "yes to all your recomendations" and "yes to all of your questios", 12/3).** One menu on the left, behind ☰ on a phone; a view-only home page for each of the seven functions, with What do you want to work on, Actions needed and the function's summaries; a blue way back on every page; Home's Actions needed grouped by asset; Upcoming events opens on Next month; your firm's name, the saved time and Sign out in the top bar, the version in Home's footer; Choose a portfolio, then an asset, by one rule; How this works on every page; Current Leases; New Loan Setup; a consistency walk of every page in the tests. No database change. | Built 12/3 |
 | **1.3.2.1** | **Every page's name the same size (your "change to be consistent", 12/3).** The Underwriter and Portfolio Return headings are 22 points like every other page; a test rule fails on the next page that differs. Nothing to run in Supabase. |
 | **1.3.2.3** | **The top bar, tidied (your "Move the saved button in the footer. Move the Setup Button to the right side of the header", 12/3).** Setup sits right after the logo (your "somewhere where it catches the users eye"), and pointing at it opens a box that says how Setup works; your firm's name is in larger bold letters in the middle of the bar, with a green and gold mark of its initials to its right; the saved time is in the footer of every page. | Built 12/3 |
+| **1.3.3** | **The phone "view and act" (your "The phone should be to view things and address items that need immediate attention only", 12/3), Report a problem, "Working on:" and your firm's name in Georgia.** One rule in one file decides what a phone may do: view everything, approve, complete a workflow step, mark an action done, ask Baywise, report a problem. Edit controls are not shown on a phone and one line says "Sorry - that task is only allowed on a computer". Report a problem is at the foot of every page; Admins get a red line on Home and a list in Setup → Firm (one script, `supabase/release_1_3_3.sql`). | Built 12/3 |
 | **1.3.2.2** | **Continue with Apple greyed out (your "Grey out the Apple Sign-in button for now", 12/3).** The button stays on the sign-in form, grey and marked "coming soon", and cannot be pressed until Apple sign-in is set up. Nothing to run in Supabase. |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
 | **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Live 12/3, PR #184 |
-| **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Live 12/3, PR #183 |
+| **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker (renamed "Working on:" in 1.3.3); Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Live 12/3, PR #183 |
 | **Design step 3, the rest** | **The answer first,** in the order you confirmed: Return Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
@@ -9396,6 +9487,18 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.3
+
+The phone rule, Report a problem, "Working on:", your firm's name in Georgia. **One script to run in Supabase:** `supabase/release_1_3_3.sql`.
+
+- **On a phone:** view everything; approve or send back with a note, complete a workflow step, mark an action done, open documents, export, use the pickers, ask Baywise, report a problem. Nothing else.
+- **Not on a phone:** changing data, uploads, the Underwriter's inputs, New Loan Setup, plans and scenarios, Setup, saving a report or memo. The fields read as text, the edit buttons are not shown, and one grey line says "Sorry - that task is only allowed on a computer".
+- **What you can do on a phone:** the list, in the ☰ menu and on your first visit.
+- **Report a problem:** at the foot of every page. Admins see a red line on Home and the list in Setup → Firm.
+- **"Working on:":** the list of portfolios at the top (renamed from Portfolio Picker).
+- **Your firm's name:** in Georgia, like the initials on your firm's mark.
+- **A test fix:** the tests' save step no longer waits for a Save button the app has already cleared by saving (the one red run on main after 1.3.2.3).
 
 ### What's in 1.3.2.3
 
@@ -9498,7 +9601,7 @@ The last part of design step 3, with your notes of 12/3. Nothing to run in Supab
 - **One asset picker.** On Leases, Tenant Credit, the Property Management pages, third-party research and Sell/Hold Analysis, **All assets** is the first choice of the asset list at the top. The second switch under each title is gone, and a line says what the page is showing.
 - **Empty pages say how to start:** a plain line and start buttons on Pipeline, Comps, third-party research, Active Leasing, the Document Library, Leases and Market Data.
 - **The SNDA list is a card per lease on a phone.**
-- **Ask Baywise** labels the chat box; **Portfolio Picker** labels the portfolio list, on a phone too. Home says "All portfolios" when that is chosen.
+- **Ask Baywise** labels the chat box; **Portfolio Picker** (renamed "Working on:" in 1.3.3) labels the portfolio list, on a phone too. Home says "All portfolios" when that is chosen.
 - **Valuation starts on DCF (10yr)** where no method was chosen. A method you chose stays.
 - **The Valuation market check names its source** and date.
 - **Portfolio Summary:** the office and industrial mix is at the bottom.

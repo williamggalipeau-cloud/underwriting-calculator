@@ -130,7 +130,7 @@ export default function SensitivityTables({ inputs, baseIRR, baseEM }) {
       <div className="flex flex-wrap gap-4 text-sm">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-gray-500">Rows</span>
-          <select
+          <select data-view
             value={rowVar}
             onChange={(e) => {
               const v = e.target.value;
@@ -146,7 +146,7 @@ export default function SensitivityTables({ inputs, baseIRR, baseEM }) {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-gray-500">Columns</span>
-          <select
+          <select data-view
             value={colVar}
             onChange={(e) => {
               const v = e.target.value;

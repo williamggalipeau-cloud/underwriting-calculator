@@ -100,7 +100,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
           <HowThisWorks tab="fundsummary" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          {names.length > 1 && <select aria-label="Fund" value={fund} onChange={(e) => setPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}</select>}
+          {names.length > 1 && <select data-view aria-label="Fund" value={fund} onChange={(e) => setPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}</select>}
           <button type="button" onClick={async () => { const { fundFactSheetPdf } = await import("@/lib/fundSummaryPdf"); downloadBlob(await fundFactSheetPdf(fund, terms, dates, cap, entities), `${safeFileName(fund)}-fact-sheet.pdf`); }} className={`${btn} border-gray-300 bg-white text-gray-700`}>Fact sheet (PDF)</button>
           <button type="button" onClick={() => downloadBlob(writeXlsx(summaryXlsx(fund, terms, dates, cap, entities), { sheetName: "Fund summary", title: `Baywise · ${fund} fund summary` }), `${safeFileName(fund)}-fund-summary.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>
         </div>

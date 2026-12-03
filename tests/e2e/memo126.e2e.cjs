@@ -224,10 +224,13 @@ const savedUw = () => (sd()?.deals ?? []).find((d) => d.id === uwDeal.id);
   ({ p, errs, ctx } = await open(b, { width: 390, height: 844 }));
   const m2 = p.locator("main");
   await phoneTab(p, "Pipeline");
-  await m2.getByTestId("pipeline-memo").first().click();
-  await p.waitForTimeout(600);
-  await m2.getByTestId("memo-new-prelim_acq").click();
-  await p.waitForTimeout(700);
+  // 1.3.3: a memo is started on a computer; the phone then reads it.
+  await FX.onComputer(p, async () => {
+    await m2.getByTestId("pipeline-memo").first().click();
+    await p.waitForTimeout(600);
+    await m2.getByTestId("memo-new-prelim_acq").click();
+    await p.waitForTimeout(700);
+  });
   check((await pageWidth(p)) <= 390 && (await shown(m2.getByTestId("memo-heading"))), `phone: the memo fits the screen (${await pageWidth(p)})`);
   await m2.getByTestId("memo").screenshot({ path: S + "/memo126_phone.png" });
   check(errs.length === 0, `phone: no page errors ${errs.slice(0, 2).join(" | ")}`);

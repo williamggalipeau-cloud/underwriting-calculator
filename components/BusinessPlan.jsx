@@ -160,12 +160,12 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <label className="flex items-center gap-1">Revision
-            <select value={viewN || revs.length} onChange={(e) => { setViewN(Number(e.target.value) === revs.length ? 0 : Number(e.target.value)); setDraft(null); }} className={inp} aria-label="Revision" disabled={editing}>
+            <select data-view value={viewN || revs.length} onChange={(e) => { setViewN(Number(e.target.value) === revs.length ? 0 : Number(e.target.value)); setDraft(null); }} className={inp} aria-label="Revision" disabled={editing}>
               {revs.map((r) => <option key={r.n} value={r.n}>{r.n}{r.n === 1 ? " (closing)" : ""}{r.n === revs.length ? " (current)" : ""}</option>)}
             </select>
           </label>
           {revs.length > 1 && <label className="flex items-center gap-1">Compare with
-            <select value={cmpN} onChange={(e) => setCmpN(Number(e.target.value))} className={inp} aria-label="Compare with">
+            <select data-view value={cmpN} onChange={(e) => setCmpN(Number(e.target.value))} className={inp} aria-label="Compare with">
               <option value={0}>—</option>
               {revs.filter((r) => r.n !== shown.n).map((r) => <option key={r.n} value={r.n}>Revision {r.n}</option>)}
             </select>
@@ -305,8 +305,8 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
       <Section title="Budget vs. plan vs. actual" right={
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {months.length > 0 && <>
-            <select value={period.kind} onChange={(e) => setPeriod((x) => ({ ...x, kind: e.target.value }))} className={inp} aria-label="Period">{PERIODS.map(([kk, l]) => <option key={kk} value={kk}>{l}</option>)}</select>
-            <select value={end} onChange={(e) => setPeriod((x) => ({ ...x, end: e.target.value }))} className={inp} aria-label="Through month">{months.map((m) => <option key={m} value={m}>{m}</option>)}</select>
+            <select data-view value={period.kind} onChange={(e) => setPeriod((x) => ({ ...x, kind: e.target.value }))} className={inp} aria-label="Period">{PERIODS.map(([kk, l]) => <option key={kk} value={kk}>{l}</option>)}</select>
+            <select data-view value={end} onChange={(e) => setPeriod((x) => ({ ...x, end: e.target.value }))} className={inp} aria-label="Through month">{months.map((m) => <option key={m} value={m}>{m}</option>)}</select>
             <label className="flex items-center gap-1">Flag over<input type="number" value={bp.thresholdPct ?? 5} disabled={!canEdit} onChange={(e) => save((b) => ({ ...b, thresholdPct: Number(e.target.value) }), [{ key: "businessPlan.thresholdPct", field: "Variance threshold %", from: bp.thresholdPct ?? 5, to: Number(e.target.value) }], "Variance threshold")} className={`${inp} w-12`} aria-label="Variance threshold" />%</label>
           </>}
           {canEdit && <>

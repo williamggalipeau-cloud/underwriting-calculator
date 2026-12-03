@@ -311,8 +311,8 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
         {!workspaceId ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">Sign in to the firm to see and upload documents.</p> : (
           <>
             <div className="flex flex-wrap gap-2 text-xs">
-              <Field label="Asset"><select aria-label="Filter asset" value={docFilter.asset} onChange={(e) => setDocFilter({ ...docFilter, asset: e.target.value })} className={inp}><option value="">All</option>{assets.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></Field>
-              <Field label="Type"><select aria-label="Filter type" value={docFilter.type} onChange={(e) => setDocFilter({ ...docFilter, type: e.target.value })} className={inp}><option value="">All</option>{DISP_DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+              <Field label="Asset"><select data-view aria-label="Filter asset" value={docFilter.asset} onChange={(e) => setDocFilter({ ...docFilter, asset: e.target.value })} className={inp}><option value="">All</option>{assets.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></Field>
+              <Field label="Type"><select data-view aria-label="Filter type" value={docFilter.type} onChange={(e) => setDocFilter({ ...docFilter, type: e.target.value })} className={inp}><option value="">All</option>{DISP_DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
             </div>
             {rowsD.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No disposition documents yet.</p> : (
               <div className="overflow-x-auto rounded-xl border border-gray-200"><table className="card-list w-full text-xs" data-testid="disp-docs-table"><thead className="bg-gray-50 text-gray-500"><tr>{["Asset", "Sale", "Offer", "Type", "File", "Uploaded by", "Status", ""].map((h, i) => <th key={i} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
@@ -365,7 +365,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
     return (
       <div className="space-y-3 text-gray-900" data-testid="offers-view">
         <div className="flex flex-wrap items-end justify-between gap-2"><div className="min-w-0"><h2 className="text-[22px] leading-7 font-semibold">Offers</h2><p className="text-sm text-gray-700">Every offer on your listings, by sale, with net proceeds after costs and loan payoff. Select one per sale.</p><HowThisWorks tab="offers" ownLine /></div>
-          <label className="text-xs text-gray-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Include closed and withdrawn</label></div>
+          <label className="text-xs text-gray-600"><input data-view type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Include closed and withdrawn</label></div>
         {/* 1.2.23 (user, 12/1): a new offer starts here, on an active listing. */}
         {canEdit && !newOffer && <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setOfferDone(""); setNewOffer({ saleId: "" }); }} className="inline-flex h-10 items-center rounded-md border border-blue-700 bg-blue-700 px-3 text-sm font-medium text-white" data-testid="new-offer">+ New offer</button></div>}
         {offerDone && !newOffer && <p className="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-900" role="status" data-testid="new-offer-done">{offerDone}</p>}
@@ -442,7 +442,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-[22px] leading-7 font-semibold">Assets for Sale</h2><p className="text-xs text-gray-500">{scopeName ? `${scopeName}: ` : ""}every sale in progress: what&apos;s sold, why and the target, stage, broker, marketing, contract and closing.</p><HowThisWorks tab="forsale" /></div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="text-xs text-gray-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Include closed and withdrawn</label>
+          <label className="text-xs text-gray-600"><input data-view type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Include closed and withdrawn</label>
           <button type="button" disabled={!activeSales(deals).length} onClick={() => pdf("sales", activeSales(deals))} className={`${btn} border-gray-300 bg-white disabled:opacity-40`}>Export PDF</button>
           <button type="button" disabled={!activeSales(deals).length} onClick={() => exportX(activeSales(deals), "Assets for sale")} className={`${btn} border-gray-300 bg-white disabled:opacity-40`}>Export Excel</button>
         </div>

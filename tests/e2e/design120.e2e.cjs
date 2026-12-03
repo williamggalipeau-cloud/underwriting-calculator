@@ -59,7 +59,7 @@ const open = async (b, viewport) => {
   check(areas.join(" | ") === "Acquisitions | Asset Management | Property Management | Portfolio Management | Dispositions | Finance | Library", `the areas in the order of an asset's life: ${areas.join(" | ")}`);
   check((await menu.getByTestId("function-area").count()) === 7 && (await bar.getByTestId("function-area").count()) === 0 && (await menu.isVisible()), "the seven areas are in the side menu, open on a computer (1.3.2; Research is gone)");
   check((await bar.getByTestId("firm-figure").count()) === 0 && (await p.getByTestId("picker-row").getByTestId("firm-figure").count()) === 0, "no firm figures at the top of the screen");
-  check((await p.getByTestId("picker-row").getByTestId("working-on").count()) === 1 && (await p.getByTestId("working-on").count()) === 1, "one portfolio picker, under the bar");
+  check((await p.getByTestId("picker-row").getByTestId("working-on").count()) === 1 && (await p.getByTestId("working-on").count()) === 1, "one \"Working on:\" list, under the bar");
   const barBox = await bar.boundingBox();
   check(barBox.height <= 52, `on a computer the bar is one row with no area open (${Math.round(barBox.height)}px)`);
 
@@ -225,7 +225,7 @@ const open = async (b, viewport) => {
   // ── 1.3.2: an item on a function's home page opens on its asset ──
   // A function's home page lists every portfolio whatever is chosen. An item that names an asset opens its page on that
   // asset: under "All portfolios" (where the page would ask for a portfolio) and with another portfolio chosen, the
-  // Portfolio Picker moves to the asset's own portfolio and nothing is asked.
+  // "Working on:" moves to the asset's own portfolio and nothing is asked.
   const fundAssets = data.deals.filter((d) => /^sample-deal-/.test(d.id) && d.inputs.fundName === FUND).map((d) => d.inputs.propertyName).filter(Boolean);
   for (const from of ["", FUND2]) {
     await FX.saveLoadUpgrade(p);
@@ -258,10 +258,11 @@ const open = async (b, viewport) => {
   await p.waitForTimeout(200);
   // 1.3.2: the menu is the side menu, sliding in from the left: the saved time and Sign out on its first line, then
   // Home, the functions (each with an arrow that unfolds its pages), and Setup, the manual and the change log.
+  // 1.3.3: and, on a phone, "What you can do on a phone" as its last line.
   const pmenu = p.getByTestId("side-menu");
   const items = (await pmenu.locator("[data-testid='menu-top'] button, [data-testid='home-button'], [data-testid='function-area'], [data-testid='menu-utilities'] button").allInnerTexts()).map((t) => t.replace(/^⌂\s*/u, "").replace(/[\d\s]+$/u, "").trim()).filter(Boolean);
   const menuBox = await pmenu.boundingBox();
-  check(/^Sign out \| Home \| Acquisitions \| Asset Management \| Property Management \| Portfolio Management \| Dispositions \| Finance \| Library \| ⚙\s*Setup & Maintenance \| User manual \| Change log$/.test(items.join(" | ")) && (await pmenu.getByTestId("menu-top").getByTestId("saved-at").count()) === 0 && (await pmenu.getByTestId("function-fold").count()) === 7 && menuBox.x === 0 && menuBox.width <= 390 * 0.86 + 1, `phone menu, from the left: ${items.join(" | ")}`);
+  check(/^Sign out \| Home \| Acquisitions \| Asset Management \| Property Management \| Portfolio Management \| Dispositions \| Finance \| Library \| ⚙\s*Setup & Maintenance \| User manual \| Change log \| What you can do on a phone$/.test(items.join(" | ")) && (await pmenu.getByTestId("menu-top").getByTestId("saved-at").count()) === 0 && (await pmenu.getByTestId("function-fold").count()) === 7 && menuBox.x === 0 && menuBox.width <= 390 * 0.86 + 1, `phone menu, from the left: ${items.join(" | ")}`);
   await p.getByTestId("function-fold").nth(1).click(); // the arrow unfolds the pages; the name itself opens the function's home page
   await p.waitForTimeout(200);
   const g2 = p.getByRole("group", { name: "Asset Management" });
@@ -291,12 +292,10 @@ const open = async (b, viewport) => {
   await p.getByTestId("phone-menu").click();
   await p.getByTestId("setup-area").click();
   await p.waitForTimeout(300);
-  await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
-  const pm = p.getByTestId("sample-data-menu");
-  await pm.getByRole("button", { name: /Sample data/ }).click();
-  await p.waitForTimeout(300);
-  const pbx = await pm.getByRole("menuitem").first().boundingBox();
-  check(pbx.x >= 0 && pbx.x + pbx.width <= 390, `phone: the Sample data menu opens on the screen (x ${Math.round(pbx.x)}, width ${Math.round(pbx.width)})`);
+  // 1.3.3, the phone rule: Setup is for a computer, so its Sample data menu is not shown on a phone.
+  await p.waitForTimeout(400);
+  const setupOnPhone = [await p.getByTestId("phone-only").first().isVisible().catch(() => false), await p.getByTestId("sample-data-menu").first().isVisible().catch(() => false), await p.evaluate(() => document.documentElement.scrollWidth)];
+  check(setupOnPhone[0] && !setupOnPhone[1] && setupOnPhone[2] <= 390, `phone: Setup says it is for a computer, without the Sample data menu, and fits the screen (${setupOnPhone.join(", ")})`);
   check(errs.length === 0, `no page errors on a phone ${errs.slice(0, 2).join(" | ")}`);
 
   await b.close();

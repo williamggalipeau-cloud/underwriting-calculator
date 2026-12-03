@@ -9,6 +9,7 @@
 // The conversation is lib/chatTalk.js; the figures are lib/chatTools.js; the
 // only thing that talks to Claude is the function in the firm's Supabase
 // project (supabase/functions/chat), reached through lib/chatClient.js.
+import { PHONE_SENTENCE } from "@/lib/phoneRule";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addQuestion, awaitingAnswer, converse, parseAnswer, startMessages, threadTitle, viewOf } from "@/lib/chatTalk";
 import { suggestedQuestions } from "@/lib/chatTools";
@@ -143,7 +144,7 @@ export default function ChatPanel({ open = true, workspaceId, ctx, gate, onGo, o
     // A chat whose last request failed is sent again with the same messages before anything is added.
     if (awaitingAnswer(messages)) { run(messages, startScope); return; }
     const lastScope = [...messages].reverse().flatMap((m) => (m.role === "user" ? m.content : [])).map((b) => /now: (.*)\.\n<\/baywise_context>/.exec(b?.text ?? "")?.[1]).find(Boolean) ?? (startScope || "All portfolios");
-    run(addQuestion(messages, q, { scopeName: ctx.scopeName || "All portfolios", lastScope }), startScope);
+    run(addQuestion(messages, q, { scopeName: ctx.scopeName || "All portfolios", lastScope, phone: !!ctx.phone }), startScope);
   }
   const newChat = () => { setMessages([]); setThreadId(null); setStartScope(null); setNote(""); setError(null); setPast(null); inputRef.current?.focus(); };
   const openPast = async () => { setPast([]); setPast(await listThreads(workspaceId)); };
@@ -218,6 +219,8 @@ export default function ChatPanel({ open = true, workspaceId, ctx, gate, onGo, o
               <button type="submit" data-testid="chat-send" disabled={busy || atLimit || !input.trim()} className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-white disabled:opacity-40">Ask</button>
             </div>
             <p className="mt-1.5 text-center text-xs text-gray-500">Chat reads your firm&apos;s data in Baywise. It cannot change anything, and it does not search the internet.</p>
+            {/* 1.3.3, the phone rule: the same list the pages follow. */}
+            {ctx.phone && <p className="mt-1 text-center text-xs text-gray-500" data-testid="chat-phone-note">On a phone it answers and opens pages. For anything else: {PHONE_SENTENCE}.</p>}
           </form>
         )}
       </div>

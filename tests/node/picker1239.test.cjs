@@ -1,6 +1,6 @@
 // 1.2.39, the rest of design step 3 (user, 12/3: "Ok to build as recommended") and the user's notes of 12/3:
 // one asset picker (All assets in the list at the top; no second switch on a page), a start block on empty pages,
-// the SNDA list as cards on a phone, the labels Ask Baywise and Portfolio Picker, Home naming All portfolios,
+// the SNDA list as cards on a phone, the labels Ask Baywise and "Working on:" (Portfolio Picker until 1.3.3), Home naming All portfolios,
 // valuation starting on DCF (10yr), the market check's source, Portfolio Summary's mix at the bottom, and
 // Portfolio Return leaving out pipeline underwritings. tests/e2e/picker1239.e2e.cjs checks them on screen.
 const path = require("path");
@@ -44,7 +44,7 @@ check(/<table className="card-list w-full tabular-nums" data-testid="snda-table"
 // Labels and Home
 const chat = read("components/ChatPanel.jsx");
 check(/export const CHAT_LABEL = "Ask Baywise";/.test(chat) && /export const CHAT_PROMPT = "Ask a question or say what you want to do";/.test(chat) && /data-testid="chat-label"/.test(chat), "the chat box is labelled Ask Baywise");
-check(/data-testid="picker-label">Portfolio Picker<\/span>/.test(page) && /<select aria-label="Portfolio Picker" data-testid="working-on"/.test(page) && /title="Select the portfolio you want to work on/.test(page) && !/max-sm:sr-only">Select Portfolio/.test(page), "the portfolio list is labelled Portfolio Picker, on a phone too, with its hint");
+check(/data-testid="picker-label">Working on:<\/span>/.test(page) && /<select data-view aria-label="Working on" data-testid="working-on"/.test(page) && !/Portfolio Picker</.test(page) && /title="Select the portfolio you want to work on/.test(page) && !/max-sm:sr-only">Select Portfolio/.test(page), "the portfolio list is labelled \"Working on:\", on a phone too, with its hint");
 check(/data-testid="home-scope"> · \{scopeName \|\| "All portfolios"\}/.test(read("components/Home.jsx")), "Home names All portfolios when that is chosen");
 
 // The notes of 12/3

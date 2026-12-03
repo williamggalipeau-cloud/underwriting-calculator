@@ -136,8 +136,8 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
   }
   {
     const { p, errs, ctx } = await open(b, { width: 390, height: 844 });
-    await setFactor(p, "vacancyDelta", 3);
-    await setFactor(p, "exitCapDelta", 0.5);
+    // 1.3.3, the phone rule: scenarios are set on a computer; a phone shows the result.
+    await FX.onComputer(p, async () => { await setFactor(p, "vacancyDelta", 3); await setFactor(p, "exitCapDelta", 0.5); });
     await p.waitForSelector("[data-testid=odds-return-figure]", { timeout: 20000 });
     const box = await row(p, "vacancyDelta").getByTestId("factor-odds").boundingBox();
     const cards = await p.getByTestId("scenario-odds").locator("> div").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.right), Math.round(r.top)]));

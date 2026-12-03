@@ -187,20 +187,13 @@ const text = async (loc) => (await loc.innerText()).replace(/\s+/g, " ").trim();
   {
     const { p, errs } = await open(b, { viewport: { width: 390, height: 844 } });
     await tab(p, "Rent Roll");
-    await p.getByLabel("Import rent roll (CSV, Excel or PDF)").setInputFiles(PDF);
-    const box = p.getByTestId("rr-read");
-    await box.getByTestId("rr-read-counts").waitFor({ timeout: 15000 });
-    await box.scrollIntoViewIfNeeded();
-    check((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: the rent roll review fits the screen");
-    await box.screenshot({ path: S + "/leaseread1241_rentroll_phone.png" });
+    // 1.3.3, the phone rule: reading a document is for a computer. On a phone neither way in is shown.
+    const vis = (l) => l.first().isVisible().catch(() => false);
+    check(!(await vis(p.locator("main").getByRole("button", { name: /Upload rent roll/ }))) && !(await vis(p.getByTestId("rr-read"))), "phone: the Rent Roll has no upload to read");
+    check((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: the Rent Roll fits the screen");
     await tab(p, "Current Leases");
-    const card = p.locator("main").locator("div.rounded-xl", { hasText: "Example Tenant Co." }).first();
-    await card.getByRole("button", { name: "Read this lease", exact: true }).click();
-    await card.getByTestId("lease-read-go").click();
-    await card.getByTestId("lease-read-review").waitFor({ timeout: 15000 });
-    await card.getByTestId("lease-read").scrollIntoViewIfNeeded();
-    check((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: the lease review fits the screen");
-    await card.getByTestId("lease-read").screenshot({ path: S + "/leaseread1241_lease_phone.png" });
+    check(!(await vis(p.locator("main").getByRole("button", { name: "Read this lease", exact: true }))), "phone: a lease has no Read this lease button");
+    check((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: Current Leases fits the screen");
     await p.getByRole("button", { name: "Home", exact: true }).first().click().catch(() => {});
     check(errs.length === 0, `phone: no page errors ${errs.slice(0, 2).join(" | ")}`);
     await p.context().close();

@@ -21,7 +21,7 @@ export default function IcMemosTab({ side = "acq", rows = [], choices = [], onOp
       </div>
       <div className="flex flex-wrap items-end gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs" data-testid="ic-memos-start">
         <label className="flex flex-col gap-0.5">{acq ? "Pipeline deal" : "Asset for sale"}
-          <select aria-label={acq ? "Memo deal" : "Memo sale"} value={pick} onChange={(e) => setPick(e.target.value)} className="min-w-[14rem] rounded border border-gray-200 bg-white px-1.5 py-1.5 text-xs">
+          <select data-view aria-label={acq ? "Memo deal" : "Memo sale"} value={pick} onChange={(e) => setPick(e.target.value)} className="min-w-[14rem] rounded border border-gray-200 bg-white px-1.5 py-1.5 text-xs">
             <option value="">Choose…</option>
             {choices.map((c) => <option key={c.key} value={c.key}>{c.label}{c.count ? ` (${c.count} memo${c.count === 1 ? "" : "s"})` : ""}</option>)}
           </select>

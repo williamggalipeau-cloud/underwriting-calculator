@@ -99,7 +99,7 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
                     <td data-card="Annual rent" className="px-2 py-1.5 text-right">{fmtM(r.rent)}</td>
                     <td data-card="Lease ends" data-card-wide="" className="px-2 py-1.5">{usDate(r.leaseEnd)}</td>
                     <td data-card="Review due" data-card-wide="" className="px-2 py-1.5">{usDate(r.reviewDue)}</td>
-                    <td data-card="actions" className="px-2 py-1.5 text-right"><button type="button" onClick={() => { setOpen(isOpen ? null : `${r.dealId}:${r.unitId}`); setMode(null); }} className={`${btn} border-blue-200 text-blue-700`}>{isOpen ? "Close" : r.status === "missing" ? "Add record" : "Open"}</button></td>
+                    <td data-card="actions" className="px-2 py-1.5 text-right"><button type="button" onClick={() => { setOpen(isOpen ? null : `${r.dealId}:${r.unitId}`); setMode(null); }} className={`${btn} border-blue-200 text-blue-700`}>{isOpen ? "Close" : r.status === "missing" && canEdit ? "Add record" : "Open"}</button></td>
                   </tr>
                   {isOpen && (
                     <tr data-testid="credit-detail" data-card-row="plain"><td colSpan={11} className="bg-gray-50/60 px-3 py-2">

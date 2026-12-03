@@ -766,14 +766,14 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           {/* 1.2.22 (user, 12/1: the Returns tab "doesn't flow at all"): what changes the portfolio is on the Capital tab only. */}
           <span data-sub="capital" data-testid="fund-setup-links">
           <button
-            type="button"
+            type="button" data-edit
             onClick={() => onRemoveFund(deals.map((d) => d.id))}
             className="mt-1.5 text-xs text-gray-500 hover:text-red-500 transition-colors"
           >
             Remove fund
           </button>
-          <span className="mx-2 text-gray-300">·</span>
-          <button type="button" onClick={onEditTerms} className="mt-1.5 text-xs text-blue-600 hover:text-blue-700 font-medium">
+          <span data-edit className="mx-2 text-gray-300">·</span>
+          <button type="button" data-edit onClick={onEditTerms} className="mt-1.5 text-xs text-blue-600 hover:text-blue-700 font-medium">
             Edit all terms
           </button>
           <span className="mx-2 text-gray-300">·</span>
@@ -1094,7 +1094,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           {deals.map((deal) => (
             <li key={deal.id} className="flex items-center justify-between gap-3 py-1.5 text-xs">
               <span className="text-gray-900">{deal.inputs.propertyName}</span>
-              <button type="button" onClick={() => onRemove(deal.id)} className="rounded px-2 py-1 text-gray-500 hover:bg-red-50 hover:text-red-500" data-testid="fund-asset-remove">Remove</button>
+              <button type="button" onClick={() => onRemove(deal.id)} className="rounded px-2 py-1 text-gray-500 hover:bg-red-50 hover:text-red-500" data-edit data-testid="fund-asset-remove">Remove</button>
             </li>
           ))}
         </ul>
@@ -1179,7 +1179,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
         </div>
         <div className="flex items-center gap-2">
         {allFundNames.length > 1 && (
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Filter funds by type" className="rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-700">
+          <select data-view value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Filter funds by type" className="rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-700">
             <option value="All">All types</option>
             {FUND_TYPES.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
@@ -1190,7 +1190,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
             onClick={onNewFund}
             disabled={!!newFundReason}
             title={newFundReason ?? undefined}
-            data-sub="capital"
+            data-sub="capital" data-edit
             data-testid="new-portfolio"
             className="text-sm font-medium text-blue-600 border border-blue-200 hover:border-blue-300 bg-white px-4 py-2 rounded-lg disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
           >
@@ -1201,7 +1201,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
         <button
           type="button"
           onClick={onSave}
-          data-sub="capital"
+          data-sub="capital" data-edit
           className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors shadow-sm"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

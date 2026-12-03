@@ -151,7 +151,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
         </label>
         <label className="flex flex-col gap-0.5">
           <span className="text-gray-500">Area</span>
-          <select value={area} onChange={(e) => setArea(e.target.value)} className={input}>
+          <select data-view value={area} onChange={(e) => setArea(e.target.value)} className={input}>
             <option value="">All</option>
             {areas.map((a) => <option key={a}>{a}</option>)}
           </select>
@@ -164,7 +164,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
         )}
         <label className="flex flex-col gap-0.5">
           <span className="text-gray-500">Who</span>
-          <select value={who} onChange={(e) => setWho(e.target.value)} className={input}>
+          <select data-view value={who} onChange={(e) => setWho(e.target.value)} className={input}>
             <option value="">Everyone</option>
             {users.map((u) => <option key={u}>{u}</option>)}
           </select>

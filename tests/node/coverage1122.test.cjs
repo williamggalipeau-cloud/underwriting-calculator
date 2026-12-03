@@ -230,5 +230,12 @@ for (const [list, ids] of Object.entries(LISTS)) {
   for (const id of Object.keys(PENDING_DOCS[list])) check(ids.includes(id), `PENDING_DOCS ${list} "${id}" is not a document type`);
 }
 
+// ── Setup → Firm: problems reported (1.3.3). Setup is not a tab of lib/tabs.js, so it has its own line here. ──
+{
+  const RP = j(R + "/lib/problemReports.js");
+  const sample = RP.sampleReport({ deals, fundName: SAMPLE_FUND_NAME, pageLabel: TABS.find((t) => t.id === "units").label, version: "x" });
+  check(!!sample && sample.context[RP.SAMPLE_REPORT_MARK] === true && RP.cleanReport(sample.text) === sample.text, "Setup → Firm, problems reported: the sample firm has a sample report (1.3.3)");
+}
+
 console.log(`coverage1122: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

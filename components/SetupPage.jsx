@@ -33,7 +33,7 @@ function Action({ a }) {
 // 1.3.1 (docs/mockups/setup_131_mockup.html, confirmed by the user 12/3): the page in tabs. Setup (assets,
 // portfolios and where each upload is made) and Roles are for everyone; People, Workflows, Chat and Firm are
 // for Admins. `workflows` is the Workflows tab (components/SetupWorkflows.jsx), passed in by the page.
-export default function SetupPage({ actions = [], isAdmin = false, signedIn = false, hasFirm = false, onDatabase, onBackup, onRestore, children = null, chat = null, fileBackup = null, role = "viewer", workspaceId = null, myEmail = "", onMembers, workflows = null, startTab = "setup" }) {
+export default function SetupPage({ actions = [], isAdmin = false, signedIn = false, hasFirm = false, onDatabase, onBackup, onRestore, children = null, chat = null, fileBackup = null, reports = null, phone = null, role = "viewer", workspaceId = null, myEmail = "", onMembers, workflows = null, startTab = "setup" }) {
   const first = actions.filter((a) => a.section !== "records");
   const records = actions.filter((a) => a.section === "records");
   const tabs = [
@@ -46,6 +46,17 @@ export default function SetupPage({ actions = [], isAdmin = false, signedIn = fa
   ];
   const [picked, setPicked] = useState(startTab);
   const tab = tabs.some((t) => t.id === picked) ? picked : "setup";
+  // 1.3.3, the phone rule (lib/phoneRule.js): Setup is done on a computer. On a phone the page says so; an Admin
+  // still has the list of problems reported, which is read and marked done like any urgent item.
+  if (phone) {
+    return (
+      <div className="space-y-4" data-testid="setup-page" data-phone="yes">
+        <h2 className="text-base font-semibold text-gray-900">Setup</h2>
+        {phone}
+        {isAdmin && reports && <section className={card} data-testid="setup-firm">{reports}</section>}
+      </div>
+    );
+  }
   return (
     <div className="space-y-5" data-testid="setup-page">
       <div>
@@ -99,6 +110,8 @@ export default function SetupPage({ actions = [], isAdmin = false, signedIn = fa
             </div>
             {/* 1.3.1.2: the backup of uploaded files and Download all files (components/FileBackupCard.jsx). */}
             {hasFirm && fileBackup}
+            {/* 1.3.3: the problems colleagues have reported (components/ReportProblem.jsx). */}
+            {hasFirm && reports}
             {children ? <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"><p className="min-w-0 flex-1 text-sm text-gray-700">Sample data <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">Developers only</span><span className="block text-xs text-gray-500">The fictional sample portfolios and test deals, for demos and testing.</span></p>{children}</div> : null}
           </div>
         </section>
