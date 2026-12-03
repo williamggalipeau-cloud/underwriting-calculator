@@ -109,7 +109,7 @@ on the firm's own data warehouse 2.3.
 - **What's live:** 1.2.33 (merged 12/3 as PR #177, `0134f51`, on the user's "Ok to merge then proceed" with GitHub's tests green on the first run; the user: "Published").
 - **Built:** `components/DistributionAnalysis.jsx` reordered: the answer card (the page's total, the proposed split, whether balances are projected), four tiles (the total's three parts and the LP yield), the proposal box (renamed "Propose a distribution"), history and proposals, then the asset cash table in a `Fold` (open while a balance is projected) and the fund cash and sub line in a `Fold` (closed). The distribution history is cards on a phone.
 - **Decided while building:** the proposal box sits right under the answer, since it is the page's action; the asset fold opens by itself while a balance is projected (the user's rule of 12/1: open tasks in view); the box no longer repeats the total as a heading.
-- **Tests:** `tests/node/answerfirst1234.test.cjs` (13), `tests/e2e/answerfirst1234.e2e.cjs` (29, with the arithmetic on screen). `phaseX.e2e` reads the total from the answer.
+- **Tests:** `tests/node/answerfirst1234.test.cjs` (13), `tests/e2e/answerfirst1234.e2e.cjs` (29, with the arithmetic on screen). `phaseX.e2e` reads the total from the answer and opens the fund fold.
 - **Next:** step 3 in the confirmed order (Stress Testing next); the plan recast; the lease and rent roll release.
 
 **Before it: version 1.2.33, design step 3 (second part): Valuation opens on the answer** (built 12/3 on top of 1.2.32; nothing to run in Supabase; nothing to deploy; `SAMPLE_DATA_VERSION` stays 32).

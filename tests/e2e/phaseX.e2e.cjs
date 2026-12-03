@@ -74,6 +74,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // Sub line clean-down, then back to none
   const tot = async () => num(await da.getByTestId("dist-answer-total").innerText()); // 1.2.34: the total is the page's answer, at the top
+  await da.getByTestId("dist-fold-fund").locator("summary").click(); await p.waitForTimeout(300); // 1.2.34: the fund cash and sub line boxes are in a fold that starts closed
   const t0 = await tot();
   await da.getByLabel("Sub line rule").selectOption("clean-down");
   await p.waitForTimeout(800);
