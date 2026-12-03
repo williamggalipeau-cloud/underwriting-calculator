@@ -63,7 +63,7 @@ const open = async (b, viewport) => {
 
   // ── C · Home ──
   const home = p.getByTestId("home");
-  check((await home.getByTestId("home-lede").innerText()).trim() === "Executive Dashboard", `Home's line reads "Executive Dashboard" (${await home.getByTestId("home-lede").innerText()})`);
+  check(/^Executive Dashboard · /.test((await home.getByTestId("home-lede").innerText()).trim()), `Home's line reads "Executive Dashboard" and what is chosen (${await home.getByTestId("home-lede").innerText()})`);
   check(!/what needs doing now, what's coming up/.test(await home.innerText()), "the old line is gone");
   const figs = home.getByTestId("firm-figure");
   const strip = (await figs.allInnerTexts()).join(" | ").replace(/\s+/g, " ");

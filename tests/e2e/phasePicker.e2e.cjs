@@ -57,7 +57,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await pick.inputValue()) === "", "opens on All funds");
   const firmAssets = await assetsFig();
   check(/across 2 portfolios/.test(firmAssets), `firm strip (All funds): ${firmAssets}`);
-  check((await p.getByTestId("home-lede").innerText()).trim() === "Executive Dashboard", "no portfolio named on Home under All portfolios");
+  check((await p.getByTestId("home-lede").innerText()).trim() === "Executive Dashboard · All portfolios", "Home says All portfolios when that is chosen (1.2.39; user, 12/3)");
   const savesBefore = saves;
 
   // ── Choose the JV ──

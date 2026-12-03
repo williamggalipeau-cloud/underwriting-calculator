@@ -2455,7 +2455,7 @@ export default function Home() {
           <label className="flex min-w-0 items-center gap-2 max-sm:flex-1" title="Select the portfolio you want to work on (a fund, joint venture or separate account). Every tab shows only that portfolio; All portfolios shows the whole firm.">
             {/* 1.2.39 (user, 12/3: "Select Portfolio needs more explanation"; "I like Portfolio Picker"): the label shows on a phone too */}
             <span className="shrink-0 text-xs font-semibold text-gray-800" data-testid="picker-label">Portfolio Picker</span>
-            <select aria-label="Portfolio Picker" data-testid="working-on" data-testid="working-on" value={scope} onChange={async (e) => { const v = e.target.value; if (await confirmLeave("this portfolio")) setWorkingOn(v); }} className="h-9 min-w-0 rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-900 max-sm:w-full sm:min-w-56">
+            <select aria-label="Portfolio Picker" data-testid="working-on" value={scope} onChange={async (e) => { const v = e.target.value; if (await confirmLeave("this portfolio")) setWorkingOn(v); }} className="h-9 min-w-0 rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-900 max-sm:w-full sm:min-w-56">
               {workingOptions.map((o) => <option key={o.value || "all"} value={o.value}>{o.label}</option>)}
             </select>
           </label>
