@@ -893,7 +893,9 @@ skill, agent or connector beyond the two Supabase tools noted above).
   written): Supabase `get_project` once and `get_organization` once, at
   your request ("is it a quick review? if yes let's do it now"), to read
   the project's plan (Pro), region (US East) and status; no firm data was
-  read. One **agent** (`Agent`, general-purpose) was used earlier that
+  read. The cloud session's `subscribe_pr_activity` once more (this
+  release's pull request, #190) and `send_later` once more (a check-in
+  on its tests). One **agent** (`Agent`, general-purpose) was used earlier that
   night for 1.3.2's "How this works" notes, which are not in this
   release. No skill. **The live database was not read and not changed,
   and nothing was deployed to the Supabase project by Claude:** the
@@ -7478,6 +7480,8 @@ You asked on the night of 12/3 where an uploaded file is stored, and then: "can 
 
 **What it records.** `file_backups` (one row per copied file) and `file_backup_runs` (one row per run: when, copied, failed, left, the error if any). Nobody signed in can read or write them directly; an Admin sees the status through `file_backup_status`.
 
+**Not finished on the night of 12/3.** In Google Cloud the bucket (`baywise-file-backup-wgg`), the service account and its add-only permission are done. Google then refused to make the key file: new Google organisations block service account keys by a policy (`iam.disableServiceAccountKeyCreation`), which has to be switched off for the project first (§12.10). Until the setup is finished the row in Setup → Firm reads "Not set up yet" and nothing is copied.
+
 **Checked in** `tests/node/backup1312.test.cjs` (the function's own code against a made-up Supabase and Google: the signed request, every file copied once under its folder, add-only, where each key is sent, failures, who may start a run, the script's rules, the wording of the status and the warning). The database script was tried on a throwaway Postgres on Claude's machine. **Not yet checked: a real run against your Google bucket**; that is the first thing to do once the steps of §12.10 are done.
 
 ### 7.113 Setup: people, roles and workflows (version 1.3.1)
@@ -8898,7 +8902,9 @@ What it is and why: §7.114. Setting it up, once:
 1. Cloud Storage → Buckets → **Create**. A name of your own (for example `baywise-file-backup-` and a few letters), location **Multi-region, US**, "Enforce public access prevention" left **on**.
 2. IAM & Admin → Service Accounts → **Create service account**, named `baywise-backup`. No project roles.
 3. The bucket → Permissions → **Grant access**: the service account's email, role **Storage Object Creator**.
-4. The service account → Keys → Add key → Create new key → **JSON**. Keep the file that downloads. Do not send it to anyone, Claude included.
+4. The service account → Keys → Add key → Create new key → **JSON**. Keep the file that downloads. Do not send it to anyone, Claude included. If Google answers "Service account key creation is disabled": give yourself the role **Organization Policy Administrator** on the organisation (Manage resources → tick the organisation → Add principal), then open Organization Policies for the project, **Disable service account key creation** → Manage policy → Override parent's policy → Add a rule → Enforcement **Off** → Set policy, and try again.
+
+**Two dates in Google Cloud (seen 12/3).** The account is on a free trial that ends **February 21, 2027**: press **Upgrade** before then or Google stops the bucket. Google also asks for 2-step verification on the account by a date in December 2026, or the console can no longer be opened.
 
 **In Supabase**
 5. Edge Functions → Secrets: add `GCS_BACKUP_BUCKET` (the bucket's name) and `GCS_BACKUP_KEY` (the whole text of the JSON file).
