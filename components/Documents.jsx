@@ -544,6 +544,11 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
               </span>}
             </p>
           </div>
+          {/* 1.3.1.1 (the short v1.2 test, 12/3): the upload was only inside a closed fold and easy to miss. One plain
+              button at the top opens the fold and brings it into view. */}
+          {canEdit && (allDeals.length > 0 || fundList.length > 0) && rows.length > 0 && (
+            <div><button type="button" className="upload-btn" data-testid="docs-upload-top" onClick={() => { const d = document.querySelector('[data-testid="docs-fold-upload"]'); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } }}>Upload document</button></div>
+          )}
           <div className="flex flex-wrap gap-2 text-xs" data-testid="docs-counts">
             {chip("all", counts.all, "documents", {})}
             {chip("portfolio", counts.portfolio, "portfolio-level", { level: "portfolio" })}
@@ -668,7 +673,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
                           <td data-card="Attached to" className="px-2 py-1.5"><span className={`mr-1 rounded-full border px-1.5 py-px text-xs font-semibold ${LEVEL_BADGE[r.level][1]}`}>{LEVEL_BADGE[r.level][0]}</span>{r.level === "asset" ? r.assetName : r.portfolio || "No portfolio"}</td>
                           <td data-card="Uploaded" className="whitespace-nowrap px-2 py-1.5">{fmtWhen(r.uploadedAt)}{r.by && <div className="text-xs text-gray-500">{r.by}</div>}</td>
                           <td data-card="chip" className="px-2 py-1.5"><span className={`rounded border px-1.5 py-0.5 text-xs font-medium ${STATUS[r.status]?.[1] ?? STATUS.uploaded[1]}`}>{r.kind === "lease" ? LEASE_STATUS[r.status] ?? "Uploaded" : LIB_STATUS[r.status] ?? "Uploaded"}</span></td>
-                          <td data-card="actions" className="px-2 py-1.5"><button type="button" onClick={() => toggle(r.key)} className="font-medium text-blue-700 hover:underline max-sm:rounded-lg max-sm:border max-sm:border-gray-300 max-sm:px-3 max-sm:py-1.5" aria-label={`Open ${r.name}`} data-testid="doc-open">{openKeys.has(r.key) ? "Close" : "Open"}</button></td>
+                          <td data-card="actions" className="px-2 py-1.5"><button type="button" onClick={() => toggle(r.key)} className="font-medium text-blue-700 hover:underline" aria-label={`Open ${r.name}`} data-testid="doc-open">{openKeys.has(r.key) ? "Close" : "Open"}</button></td>
                           <td data-card="Filed from" className="px-2 py-1.5">{r.workflow && <button type="button" onClick={() => onOpenTab(r.tab, r.dealId)} className="text-left text-blue-700 hover:underline" data-testid="doc-workflow">{r.workflow}</button>}</td>
                         </tr>
                         {openKeys.has(r.key) && <tr data-card-row="plain"><td colSpan={7} className="bg-gray-50 p-2">{r.kind === "lease" ? <LeaseFiles lease={r.lease} onOpenTab={onOpenTab} onError={setError} /> : card(r.doc)}</td></tr>}

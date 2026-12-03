@@ -176,7 +176,12 @@ const pipelineCard = async (p) => {
   // It waits on Home.
   await FX.saveLoadUpgrade(p);
   await p.getByTestId("home-button").click();
-  await p.waitForTimeout(1200);
+  // Home saves first. On a slow machine the last tick's save can still be on its way, and the app then asks before
+  // leaving (GitHub, 12/3: the page stayed on Pipeline): answer "Save and leave", then wait for Home itself.
+  await p.waitForTimeout(400);
+  const leave = p.getByTestId("leave-dialog");
+  if (await leave.count()) await leave.getByRole("button", { name: "Save and leave" }).click();
+  await p.getByTestId("attention").first().waitFor({ timeout: 15000 }).catch(() => {});
   if (!(await p.getByTestId("attention").count())) console.log("DBG home:", (await p.locator("body").innerText()).slice(0, 500).replace(/\n/g, " / "));
   const att = await FX.attentionText(p);
   check(/Approve: The IC votes[^\n]*\(Example Alder Street, step 9 of 26\)/.test(att), "Home, Actions Needed lists the approval that waits for this person");

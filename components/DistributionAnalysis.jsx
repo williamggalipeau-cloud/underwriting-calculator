@@ -148,7 +148,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
     <section className="space-y-4" data-testid="distribution-analysis">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">
+          <h2 className="flex flex-wrap items-center gap-x-2 text-[22px] leading-7 font-semibold text-gray-900">
             Distribution Analysis <span className="text-sm font-normal text-gray-500">· {fundName}</span>
             <FundTypeBadge type={funds[fundName]?.type} />
           </h2>

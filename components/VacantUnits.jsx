@@ -79,11 +79,11 @@ export default function VacantUnits({ deals = [], todayISO = todayLocalISO(), sh
               <tfoot className="border-t border-gray-200">
                 <tr className="font-semibold" data-card-row="plain">
                   <td className="px-2 py-1.5" colSpan={lead}>Total{showAsset ? ` · ${rows.length} units` : ""}</td>
-                  <td className="px-2 py-1.5 text-right font-normal text-gray-600 tabular-nums" title="Average days vacant, weighted by SF">{sf ? `${Math.round(rows.reduce((s, v) => s + v.daysVacant * v.sf, 0) / sf)} d avg` : ""}</td>
+                  <td className="px-2 py-1.5 text-right font-normal text-gray-600 tabular-nums" title="Average days vacant, weighted by SF"><span className="card-label hidden">Days vacant </span>{sf ? `${Math.round(rows.reduce((s, v) => s + v.daysVacant * v.sf, 0) / sf)} d avg` : ""}</td>
                   <td />
-                  <td className="px-2 py-1.5 text-right tabular-nums">{sf.toLocaleString("en-US")}</td>
+                  <td className="px-2 py-1.5 text-right tabular-nums"><span className="card-label hidden font-normal text-gray-600">Total SF </span>{sf.toLocaleString("en-US")}</td>
                   <td colSpan={3} />
-                  <td className="px-2 py-1.5 text-right tabular-nums" title="Active prospects on the vacant units">{rows.reduce((s, v) => s + v.prospects, 0)}</td>
+                  <td className="px-2 py-1.5 text-right tabular-nums" title="Active prospects on the vacant units"><span className="card-label hidden font-normal text-gray-600">Active prospects </span>{rows.reduce((s, v) => s + v.prospects, 0)}</td>
                   <td colSpan={3} className="px-2 py-1.5 font-normal text-gray-600" data-testid="vacant-summary">{rows.filter((v) => v.prospects > 0).length} with active prospects · {rows.filter((v) => !v.prospects).length} with none</td>
                 </tr>
               </tfoot>

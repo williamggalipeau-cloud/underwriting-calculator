@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.1** (2026-12-03). The version shows next to the Baywise
+Version: **1.3.1.1** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
+
 **New in 1.3.1.** **Setup has tabs: Setup, People, Roles, Workflows, Chat and Firm. Four roles. Workflows you can edit.** One script to run in Supabase (`supabase/release_1_3_1.sql`). The roles are **Developer**, **Admin** (was Administrator), **User** (was Editor) and **Read Only** (was Viewer); nobody's access changes. **Roles** shows one table of what each can do. **People** lists who is in your firm; an Admin adds a person, changes a role or removes someone, and the last Admin cannot be removed. Only an Admin can set up a new portfolio; for others the button is grey and names your Admins. **Workflows** holds the step lists your firm follows: Acquisitions, Dispositions and Leasing to start with, each one editable, and you can add your own. A purchase in the Pipeline and a sale in Assets for Sale each show a workflow card with the step you are on; approvals name the people who approve. What waits on you shows on Home. The sample data menu is for Developers only. See §7.113.
 
 **New in 1.2.41.** **Leases and rent rolls are read inside Baywise; a viewer can see the AI functions but not use them.** One script to run in Supabase (`supabase/release_1_2_41.sql`); the Chat function was updated by Claude on your OK of 12/3. **Leases:** a lease card has **Read this lease**. Baywise reads the lease's files together, in order, so an amendment overrides the lease; in a minute or two it shows what it read, with the words and page behind the main terms and a **Check** mark on anything unclear, and nothing is saved until you press **Save abstract**. The older way (copy a prompt, paste the abstract) is folded away beneath it. **Rent Roll:** **Upload rent roll** now takes a PDF too. A PDF is filed in the asset's documents, read, and set against the rent roll you hold; you tick the units to take, and only those change. Excel and CSV replace the whole roll, as before. **Viewers:** someone with read only access sees the Ask Baywise box and the Read buttons greyed, with "Viewers can't use this. Ask an owner for edit access."; the database refuses them even if they are on the Chat list. **Home:** Upcoming Events has its choices under the header (Next 3 months, A year out, Past 12 months), as Actions Needed does. **Menu:** Stress Testing is now **Return Stress Testing**, placed right after Portfolio Return. See [§7.112](#7112-leases-and-rent-rolls-read-in-the-app-viewers-and-the-notes-of-123-version-1241).
@@ -884,6 +886,11 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.1.1** — the same session (the night of 12/3). New in the record
+  since the entry below (counted from the session record when this was
+  written): `subscribe_pr_activity` once more (this patch's pull request,
+  #189) and `send_later` once more (a check-in on its tests). No other connector, no agent and no skill. The live database was
+  not read and not changed.
 - **1.3.1** — a new session (12/3). Counted from the session record when
   this was written: the cloud session's `subscribe_pr_activity` twice (the
   mockup's pull request, #187, and this release's, #188) and `send_later`
@@ -8930,6 +8937,7 @@ Every future release is checked against these:
 | **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Live 12/3, PR #181 |
 | **1.2.38** | **Design step 3, seventh part: Market Data and Operator Economics open on the answer (you, 12/3: "Ok to build as recommended").** Market Data: the submarkets held, the latest quarter and the assets tagged; the quarterly table in a fold. Operator Economics: the fee revenue, its yield and what is outsourced; the four fees that make it up. | Live 12/3, PR #182 |
 | **1.3.1** | **Setup: people, roles and workflows (your "yes to all your 7 questions", 12/3).** Setup in tabs; four roles (Developer, Admin, User, Read Only) with one table of what each can do; People; only an Admin sets up a new portfolio; workflows you can edit (Acquisitions, Dispositions, Leasing), with approvals by named people, on a purchase and on a sale, and on Home. | Built 12/3, PR #188 |
+| **1.3.1.1** | **Layout fixes from a phone-width walk through (your "you can also merge the small findings patch 1.3.1.1 when ready", 12/3).** Acquisition Documents' filters fit a phone; Disposition Documents as cards; headings that wrap on five pages; Asset Return's second asset list removed; a GP partner agreement named in Documents; an Upload button at the top of Documents; Active Leasing's Total row labelled; one button style on cards. No database change. | Built 12/3 |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
 | **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Live 12/3, PR #184 |
 | **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Live 12/3, PR #183 |
@@ -8954,6 +8962,18 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.1.1
+
+Small layout fixes from a phone-width walk through the app. Nothing to run in Supabase.
+
+- **Acquisition Documents:** the filter boxes fit a phone.
+- **Disposition Documents:** the list is cards on a phone.
+- **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** headings and their buttons wrap.
+- **Asset Return:** one asset picker, the one at the top of the page.
+- **Documents:** a GP partner agreement is named as one and opens GP Partners; the status badge has its own line on a card; an Upload button at the top.
+- **Active Leasing:** the Total row is labelled on a phone.
+- **Cards:** one button style on every card.
 
 ### What's in 1.3.1
 

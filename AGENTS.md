@@ -34,6 +34,13 @@ Every tab and every document type has sample data in the sample portfolios, so e
 - What is still missing is listed in that test with the patch that closes it. Entries are only ever removed from those lists.
 - A sample record that a tab saves (a plan, a proposal, a report, a scenario) is made by the function the tab calls, from the fund as it is. It never carries a figure of its own.
 
+# Consistency (user, 12/3: "We need to focus on consistency throughout the app"; "in future end-to-end tests, I want you to pick up on these UI inconsistencies. I shouldn't be finding them at this stage")
+
+The same thing looks and works the same on every page: headings, the "How this works" link, buttons, cards on a phone, pickers, empty states, wording.
+- Every end-to-end test of a release includes a consistency pass over every page (`lib/tabs.js`) at phone width and on a computer, on the sample firm: Claude finds the differences and fixes or lists them before the user sees the release.
+- A consistency rule that can be checked by a test is added to the tests, so it fails on the next page that breaks it.
+- A new page or box follows the pattern of the ones already there; a new pattern is agreed with the user first.
+
 # Working rules (user, across sessions)
 
 - **Check before claiming.** Nothing is reported as done or correct until a test or a read of the live data confirms it.
