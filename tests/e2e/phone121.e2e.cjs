@@ -212,13 +212,9 @@ const phoneTab = async (p, name) => {
   check((await rows.count()) === 3 && (await shown(main.getByTestId("card-switch"))), "phone: Pipeline shows a card per deal");
   const loi = rows.filter({ hasText: "Example Canyon Flex" });
   const mv = loi.getByTestId("pipeline-move");
-  const mb = await mv.boundingBox();
-  check((await mv.innerText()) === "Move to Under contract (PSA)" && mb.x >= 0 && mb.x + mb.width <= 390, `an LOI deal's card has "${await mv.innerText()}" on the screen`);
-  check((await shown(loi.getByRole("button", { name: "Underwrite" }))) && (await loi.getByRole("button", { name: "Underwrite" }).boundingBox()).x < 380, "and Underwrite, no longer in a column cut off at the right");
-  await mv.click();
-  await p.waitForTimeout(500);
-  const moved = rows.filter({ hasText: "Example Canyon Flex" });
-  check((await moved.getByLabel("Stage Example Canyon Flex").inputValue()) === "psa" && (await moved.getByLabel("Probability Example Canyon Flex").inputValue()) === "75" && (await moved.getByTestId("pipeline-move").innerText()) === "Move to Closed", "the button moves the deal to Under contract, at that stage's probability, and now offers Closed");
+  // 1.3.3, the phone rule: a deal is moved forward on a computer (in the table's Stage column). A phone shows the
+  // card without the Move button.
+  check(!(await shown(mv)) && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "phone: an LOI deal's card has no Move button, and fits the screen");
   await p.setViewportSize({ width: 1440, height: 1000 });
   await p.waitForTimeout(400);
   check(!(await shown(rows.first().getByTestId("pipeline-move"))) && (await main.getByTestId("pipeline-table").evaluate((t) => getComputedStyle(t).display)) === "table", "on a computer Pipeline is the table, and the stage is changed in its column as before");

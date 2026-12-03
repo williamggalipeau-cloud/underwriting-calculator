@@ -258,10 +258,11 @@ const open = async (b, viewport) => {
   await p.waitForTimeout(200);
   // 1.3.2: the menu is the side menu, sliding in from the left: the saved time and Sign out on its first line, then
   // Home, the functions (each with an arrow that unfolds its pages), and Setup, the manual and the change log.
+  // 1.3.3: and, on a phone, "What you can do on a phone" as its last line.
   const pmenu = p.getByTestId("side-menu");
   const items = (await pmenu.locator("[data-testid='menu-top'] button, [data-testid='home-button'], [data-testid='function-area'], [data-testid='menu-utilities'] button").allInnerTexts()).map((t) => t.replace(/^⌂\s*/u, "").replace(/[\d\s]+$/u, "").trim()).filter(Boolean);
   const menuBox = await pmenu.boundingBox();
-  check(/^Sign out \| Home \| Acquisitions \| Asset Management \| Property Management \| Portfolio Management \| Dispositions \| Finance \| Library \| ⚙\s*Setup & Maintenance \| User manual \| Change log$/.test(items.join(" | ")) && (await pmenu.getByTestId("menu-top").getByTestId("saved-at").count()) === 0 && (await pmenu.getByTestId("function-fold").count()) === 7 && menuBox.x === 0 && menuBox.width <= 390 * 0.86 + 1, `phone menu, from the left: ${items.join(" | ")}`);
+  check(/^Sign out \| Home \| Acquisitions \| Asset Management \| Property Management \| Portfolio Management \| Dispositions \| Finance \| Library \| ⚙\s*Setup & Maintenance \| User manual \| Change log \| What you can do on a phone$/.test(items.join(" | ")) && (await pmenu.getByTestId("menu-top").getByTestId("saved-at").count()) === 0 && (await pmenu.getByTestId("function-fold").count()) === 7 && menuBox.x === 0 && menuBox.width <= 390 * 0.86 + 1, `phone menu, from the left: ${items.join(" | ")}`);
   await p.getByTestId("function-fold").nth(1).click(); // the arrow unfolds the pages; the name itself opens the function's home page
   await p.waitForTimeout(200);
   const g2 = p.getByRole("group", { name: "Asset Management" });

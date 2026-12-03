@@ -201,9 +201,8 @@ const phoneTab = async (p, name) => {
   await tabOnPhone("Portfolio Debt");
   check((await width(p)) <= 390, `phone: Portfolio Debt fits (${await width(p)})`);
   await tabOnPhone("Closing Calendar");
-  await m2.getByTestId("cal-add-event").click();
-  check((await width(p)) <= 390 && (await shown(m2.getByTestId("cal-event-form"))), `phone: the Add event form fits (${await width(p)})`);
-  await m2.getByTestId("cal-event-form").screenshot({ path: S + "/cal125_phone_add.png" });
+  // 1.3.3, the phone rule: an event is added on a computer; a phone shows the calendar without the button.
+  check((await width(p)) <= 390 && !(await shown(m2.getByTestId("cal-add-event"))) && !(await shown(m2.getByTestId("cal-event-form"))), `phone: the Closing Calendar fits, and Add event is not shown (${await width(p)})`);
   check(errs.length === 0, `phone: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await b.close();
   console.log(fails ? `\n${fails} FAILED` : "\nAll passed");
