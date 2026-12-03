@@ -884,7 +884,7 @@ skill, agent or connector beyond the two Supabase tools noted above).
   tests. New in the record since the entry below (counted from the
   session record when this was written): `subscribe_pr_activity` once and
   `unsubscribe_pr_activity` once (the 1.2.39 pull request), `send_later`
-  three times, `delete_trigger` once (a check-in no longer needed), and
+  twice, `delete_trigger` once (a check-in no longer needed), and
   Supabase `execute_sql` ten times. No agent and no skill. **The live
   database was read, and changed twice at your request (12/3):** eight
   of the SQL calls only read (who is in your firm, each person's role
