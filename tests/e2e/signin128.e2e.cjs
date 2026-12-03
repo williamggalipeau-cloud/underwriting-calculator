@@ -53,7 +53,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const box = p.getByTestId("signin-providers");
     if (id === "google") {
       check((await p.getByTestId("cloud-title").innerText()) === "Sign in" && /Sign in to open your firm's data\./.test(await p.locator("body").innerText()), "signed out, the panel is headed Sign in, as in the mockup");
-      check((await box.getByRole("button").allInnerTexts()).map((t) => t.replace(/^G\s*/, "").trim()).join("|") === "Continue with Google|Continue with Apple", "signed out: Continue with Google and Continue with Apple, in that order");
+      check((await box.getByRole("button").allInnerTexts()).map((t) => t.replace(/^G\s*/, "").trim()).join("|").replace(/\s+/g, " ") === "Continue with Google|Continue with Apple · coming soon", "signed out: Continue with Google and Continue with Apple (coming soon), in that order");
       check(/or with your email/.test(await box.innerText()) && (await p.locator('input[type="email"]').count()) === 1 && (await p.locator('input[type="password"]').count()) === 1 && (await p.getByRole("button", { name: "Forgot password?" }).count()) === 1, "email and password stay under them, with Forgot password?");
       check((await p.getByRole("button", { name: "Create an account" }).count()) === 0 && /Need an account\? Ask your firm's Admin\./.test(await p.getByTestId("need-account").innerText()), "1.2.9: no Create an account link (new sign-ups are off); it says who to ask");
       const g = await p.getByTestId("signin-google").boundingBox(), e = await p.locator('input[type="email"]').boundingBox();
@@ -63,6 +63,19 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
       check((await p.getByTestId("signin-providers").count()) === 0, "the reset-link form does not show them");
       await p.getByRole("button", { name: "Back to sign in" }).click();
       await p.waitForTimeout(200);
+    }
+    if (id === "apple") {
+      // 1.3.2.2: Apple's side is not set up, so its button is greyed out and pressing it goes nowhere.
+      const a = p.getByTestId("signin-apple");
+      // Grey: its own colours, not the black of the working Apple button nor the white of Google's.
+      const grey = await a.evaluate((e) => { const g = document.querySelector('[data-testid="signin-google"]'); const c = (x) => getComputedStyle(x).backgroundColor; return e.classList.contains("bg-gray-100") && e.classList.contains("text-gray-400") && !e.classList.contains("bg-black") && c(e) !== c(g) ? "grey" : c(e); });
+      await a.click({ force: true }).catch(() => {});
+      await p.waitForTimeout(800);
+      check((await a.isDisabled()) && (await a.getAttribute("data-ready")) === "no" && grey === "grey" && seen.authorize.length === 0 && (await p.getByTestId("sign-in-gate").count()) === 1, `Continue with Apple is greyed out and cannot be pressed: nothing leaves the page (${grey}, ${seen.authorize.length})`);
+      check(!(await p.getByTestId("signin-google").isDisabled()) && (await p.getByTestId("signin-google").getAttribute("data-ready")) === "yes", "Continue with Google is not greyed out");
+      check(errs.length === 0, `no page errors (${id}: ${errs.join("; ") || "none"})`);
+      await ctx.close();
+      continue;
     }
     await p.getByTestId(`signin-${id}`).click();
     await p.waitForSelector("#provider", { timeout: 15000 }).catch(() => {});
