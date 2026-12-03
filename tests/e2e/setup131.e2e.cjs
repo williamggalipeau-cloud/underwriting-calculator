@@ -50,11 +50,14 @@ const open = async (b, viewport, role = "owner", workflows = undefined) => {
   return { p, errs, ctx };
 };
 const shown = (loc) => loc.first().isVisible().catch(() => false);
-const setup = async (p, tab) => { await FX.openSetup(p); await p.waitForTimeout(300); await FX.setupTab(p, tab); await p.waitForTimeout(300); };
+// A change made in Setup is saved before leaving the page, as a person would (the leave prompt asks otherwise).
+const setup = async (p, tab) => { await FX.saveLoadUpgrade(p); await FX.openSetup(p); await p.waitForTimeout(300); await FX.setupTab(p, tab); await p.waitForTimeout(300); };
 const pipelineCard = async (p) => {
+  await FX.saveLoadUpgrade(p);
   await FX.openTab(p, "Pipeline");
   await p.waitForTimeout(600);
   const row = p.getByTestId("pipeline-row").filter({ hasText: DEAL.name });
+  if (process.env.DBG131) { console.log("DBG rows:", JSON.stringify(await p.getByTestId("pipeline-row").allInnerTexts()).slice(0, 600)); console.log("DBG main:", (await p.locator("main").innerText()).slice(0, 700)); }
   if (!(await row.getByTestId("workflow-card").count())) { await row.getByTestId("pipeline-details-link").click(); await p.waitForTimeout(300); }
   return row.getByTestId("workflow-card");
 };
@@ -128,12 +131,12 @@ const pipelineCard = async (p) => {
   await ed.getByTestId("step-add").click();
   await ed.getByTestId("step-name").fill("Terms agreed");
   await ed.getByTestId("step-kind").selectOption("approval");
-  await ed.getByTestId("step-approvers").getByLabel("boss@example.com").check();
-  await ed.getByTestId("step-approvers").getByLabel("t@example.com").check();
+  await ed.getByTestId("step-approvers").getByLabel("boss@example.com", { exact: true }).check();
+  await ed.getByTestId("step-approvers").getByLabel("t@example.com", { exact: true }).check();
   await ed.getByTestId("step-need").selectOption("any");
   await ed.getByTestId("step-due").fill("5");
   await ed.getByTestId("step-remind").fill("2");
-  check(!(await ed.getByTestId("step-approvers").getByLabel("lender@example.com").count()), "a Read Only person is not offered as an approver");
+  check(!(await ed.getByTestId("step-approvers").getByLabel("lender@example.com", { exact: true }).count()), "a Read Only person is not offered as an approver");
   await ed.getByTestId("step-done").click();
   await ed.getByTestId("step-add").click();
   await ed.getByTestId("step-name").fill("Amendment signed");
@@ -169,10 +172,12 @@ const pipelineCard = async (p) => {
   await p.waitForTimeout(300);
   check((await card.getAttribute("data-step")) === "1" && (await card.getByTestId("workflow-progress").innerText()) === "Step 1 of 26", "Start puts the deal on step 1 of 26");
   for (let i = 0; i < 8; i++) { await card.getByTestId("workflow-tick").click(); await p.waitForTimeout(120); }
-  check((await card.getAttribute("data-step")) === "9" && (await shown(card.getByTestId("workflow-approve"))) && (await shown(card.getByTestId("workflow-decline"))) && !(await card.getByTestId("workflow-tick").count()) && /waiting for boss@example\.com, t@example\.com/.test(await card.innerText()), "eight steps ticked in order; step 9 is the IC's vote, with Approve and Do not approve for an approver");
+  check((await card.getAttribute("data-step")) === "9" && (await shown(card.getByTestId("workflow-approve"))) && (await shown(card.getByTestId("workflow-decline"))) && !(await card.getByTestId("workflow-tick").count()) && /waiting for (boss@example\.com, t@example\.com|t@example\.com, boss@example\.com)/.test(await card.innerText()), `eight steps ticked in order; step 9 is the IC's vote, with Approve and Do not approve for an approver (step ${await card.getAttribute("data-step")}: ${(await card.innerText()).replace(/\n/g, " / ").slice(0, 260)})`);
   // It waits on Home.
-  await p.getByTestId("home-button").click().catch(() => {});
-  await p.waitForTimeout(800);
+  await FX.saveLoadUpgrade(p);
+  await p.getByTestId("home-button").click();
+  await p.waitForTimeout(1200);
+  if (!(await p.getByTestId("attention").count())) console.log("DBG home:", (await p.locator("body").innerText()).slice(0, 500).replace(/\n/g, " / "));
   const att = await FX.attentionText(p);
   check(/Approve: The IC votes[^\n]*\(Example Alder Street, step 9 of 26\)/.test(att), "Home, Actions Needed lists the approval that waits for this person");
   card = await pipelineCard(p);
@@ -198,7 +203,7 @@ const pipelineCard = async (p) => {
   check((await pe.getByTestId("setup-tabs").getByRole("tab").allInnerTexts()).join(" | ") === "Setup | Roles", "a User's Setup: the Setup and Roles tabs only");
   check((await pe.getByRole("button", { name: "New Portfolio Setup" }).isDisabled()) && /Only an Admin can set up a portfolio\. Your Admin is boss@example\.com\./.test(await pe.getByTestId("setup-reason").innerText()) && (await pe.getByRole("button", { name: "New asset" }).isEnabled()), "New Portfolio Setup is grey for a User, with the reason and the Admin's name; New asset still works");
   await FX.setupTab(p, "roles");
-  check(/You are a User/.test(await pe.getByTestId("setup-roles-mine").innerText()), "the Roles tab tells a User their role");
+  check(/You are a User/.test(await pe.getByTestId("setup-roles-mine").innerText()), `the Roles tab tells a User their role (${await pe.getByTestId("setup-roles-mine").innerText().catch(() => "not shown")})`);
   card = await pipelineCard(p);
   check((await card.getAttribute("data-step")) === "9" && !(await card.getByTestId("workflow-approve").count()) && /This approval is for the people named/.test(await card.getByTestId("workflow-not-yours").innerText()) && !(await card.getByTestId("workflow-stop").count()), "a User who is not an approver sees the vote waiting, with no Approve button");
   check(errs.length === 0, `User: no page errors ${errs.slice(0, 2).join(" | ")}`);

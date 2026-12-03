@@ -887,9 +887,15 @@ skill, agent or connector beyond the two Supabase tools noted above).
 - **1.3.1** — a new session (12/3). Counted from the session record when
   this was written: the cloud session's `subscribe_pr_activity` twice (the
   mockup's pull request, #187, and this release's, #188) and `send_later`
-  twice. No other connector, no agent and no skill. GitHub was reached
-  with the `gh` command, which is not a connector. **The live database
-  was not read and not changed.** This release has one database script,
+  twice, and Supabase `execute_sql` four times. No other connector, no
+  agent and no skill. GitHub was reached with the `gh` command, which is
+  not a connector. **The live database was read three times and not changed by Claude:**
+  at your request (12/3) Claude confirmed your test upload was saved (one
+  document record and its one file), then tried to delete the file as you
+  asked; Supabase refuses a file deletion made that way, so nothing was
+  removed and you were asked to delete it with the Delete button on its
+  card. You deleted it, and a last read confirmed the record and the file
+  were gone. This release has one database script,
   `supabase/release_1_3_1.sql`, for you to run; Claude did not run it.
   In the same session Claude ran the short v1.2 walk-through by script,
   on a copy of the live code with the fictional sample firm; it touched
