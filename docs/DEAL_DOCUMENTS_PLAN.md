@@ -138,7 +138,7 @@ on the firm's own data warehouse 2.3.
   - For design partners on their own data: a one-page security answer.
   - Still open from 12/1: a lock on the site at the host, and whether there is a public demo (the user: "choice - not yet").
 - **1.3.8 End-to-end test,** last (the user, 12/3: "Numbering: you are correct"). The same review as `docs/review-1.1.30` and `docs/review-1.2`: calculations and tie-out (asset to fund to firm, screens to reports to exports); saving and loading (two people at once included); security and each firm's data kept apart, with the new roles; every page against the page template, on a phone and a computer; the manual against the app; tests and dead code; and, new for 1.3, a walk-through of the demo script and Chat's limits.
-- **Claude's suggestions on the recast (12/3; proposed, not yet confirmed by the user):**
+- **The recast, as suggested by Claude and confirmed by the user (12/3: "confirmed"). The Releases table is rewritten to match in the next release:**
   - Where the first showing falls: demos on the sample firm after v1.2 plus 1.3.2 (navigation) and 1.3.7 (the demo script); design partners on their own data after 1.3.1 and 1.3.3. Brokers, Capital Raising and Treasury could then come while the app is in market.
   - Sales material was placed on 12/1 after every v2.0 release is final; as 1.3.7 it comes earlier. To confirm.
   - Earlier items folded in: the workflow each firm defines, approvals, reminders and IC memo approval into 1.3.1, with the Acquisitions (26 steps) and Dispositions (25 steps) workflows as starting templates; new client setup, conversion and the go-live checklist into 1.3.3, with each firm's data kept separate (was 2.0).
