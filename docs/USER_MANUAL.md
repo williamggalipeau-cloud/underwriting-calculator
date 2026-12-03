@@ -9536,6 +9536,7 @@ A badge beside "Working on:" when a colleague is on the same asset or portfolio,
 - **The badge.** "Ed Example is also on this asset (Rent Roll)"; with more people, the first and how many others. Any page of the same asset counts; so do two pages of the same portfolio. Home, Pipeline and Setup never show it.
 - **Before a save.** While the badge shows, a change waits and the badge asks "… Save anyway?". One answer holds for that asset and those people.
 - **Private to your firm.** Only who and where is sent, nothing is stored, and the script lets only your firm's people join.
+- **Fixed: the firm's name in the top bar.** On a laptop-width screen, with "Unsaved changes" showing, the name ran under the "User manual" link. It now sits beside Setup until the screen is wide enough (1536px) to centre it clear of the links.
 - **Not changed:** how saves join two people's changes.
 
 ### What's in 1.3.3
