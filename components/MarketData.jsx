@@ -10,6 +10,7 @@ import { readXlsxGrid, writeXlsx } from "@/lib/xlsx";
 import { todayLocalISO } from "@/lib/today";
 import MarketHistory from "@/components/MarketHistory";
 import DataServiceUpload from "@/components/DataServiceUpload";
+import Fold from "@/components/Fold";
 
 const inp = "rounded border border-gray-200 px-1.5 py-0.5 text-xs disabled:bg-transparent disabled:border-transparent";
 const fmt = (v, unit) => (v == null || !Number.isFinite(Number(v)) ? "—" : unit === "pct" ? `${Number(v).toFixed(1)}%` : unit === "psf" ? `$${Number(v).toFixed(2)}` : unit === "money" ? `$${(Number(v) / 1e6).toFixed(1)}M` : Math.round(Number(v)).toLocaleString("en-US"));
@@ -30,6 +31,12 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
   const cur = market.submarkets.find((s) => s.id === sel) ?? market.submarkets[0] ?? null;
   const setMarket = (fn) => onChange((c) => ({ ...c, market: fn(marketOf(c)) }));
   const series = cur ? seriesFor(market, cur.id) : [];
+  // 1.2.38: the answer at the top. The assets tagged are the rows of "Assets and their market" with a submarket that exists;
+  // the latest quarter is the newest of the statistics held, across every submarket.
+  const subIds = new Set(market.submarkets.map((x) => x.id));
+  const tagged = deals.filter((d) => d.inputs?.submarketId && subIds.has(d.inputs.submarketId)).length, untagged = deals.length - tagged;
+  const latestQ = market.stats.reduce((a, x) => (x.quarter && x.quarter > a ? x.quarter : a), "");
+  const answerStatus = market.submarkets.length === 0 || !latestQ ? "bad" : untagged > 0 ? "warn" : "good";
 
   // kind "csv": the Upload CSV button (any file name is read as CSV).
   async function upload(file, kind = "") {
@@ -70,6 +77,18 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
       )}
       {msg && <p role="status" className="text-xs text-gray-700" data-testid="market-msg">{msg}</p>}
 
+      {/* ── 1.2.38 (design step 3): the answer first ── */}
+      <div className="rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="market-answer">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">Market data held</p>
+        <p className="mt-0.5 text-[26px] font-bold leading-tight tabular-nums text-gray-900" data-testid="market-answer-count">{market.submarkets.length} submarket{market.submarkets.length === 1 ? "" : "s"}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
+          <span data-testid="market-answer-line">{latestQ ? `Statistics to ${quarterLabel(latestQ)} · ${tagged} of ${deals.length} assets tagged to a submarket` : "No statistics yet. Upload a market report, or add a submarket and a quarter."}</span>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${answerStatus === "good" ? "bg-pos-soft text-pos" : answerStatus === "warn" ? "bg-warn-soft text-amber-900" : "bg-neg-soft text-neg"}`} data-testid="market-answer-tagged" data-status={answerStatus}>
+            {answerStatus === "bad" ? "Nothing to compare against yet" : answerStatus === "warn" ? `${untagged} asset${untagged === 1 ? "" : "s"} not tagged` : "Every asset tagged"}
+          </span>
+        </p>
+      </div>
+
       {/* Submarkets */}
       <section className="space-y-2" data-testid="submarkets">
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -98,8 +117,9 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
               ))}
             </div>
 
+            <Fold testId="market-fold-quarters" title={`Quarterly statistics: ${cur.name}`} summary={series.length ? `${series.length} quarter${series.length === 1 ? "" : "s"}, ${quarterLabel(series.map((x) => x.quarter).sort()[0])} to ${quarterLabel(series.map((x) => x.quarter).sort().at(-1))}` : "No quarters yet"} defaultOpen={series.length === 0}>
             <section className="space-y-1.5">
-              <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Quarterly statistics: {cur.name}</h3>
+              <div className="flex items-center justify-between"><h3 className="sr-only">Quarterly statistics: {cur.name}</h3>
                 {canEdit && <button type="button" onClick={() => setMarket((m) => ({ ...m, stats: [...m.stats, makeStat({ submarketId: cur.id, quarter: quarterKey(todayLocalISO()) })] }))} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium">Add quarter</button>}</div>
               {series.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 p-3 text-center text-xs text-gray-500">No statistics yet: upload a CoStar or broker report, or add a quarter.</p> : (
                 <div className="overflow-x-auto rounded-xl border border-gray-200"><table className="w-full text-xs tabular-nums">
@@ -114,6 +134,7 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
                 </table></div>
               )}
             </section>
+            </Fold>
           </>
         );
       })()}

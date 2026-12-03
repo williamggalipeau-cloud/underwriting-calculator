@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.37** (2026-12-03). The version shows next to the Baywise
+Version: **1.2.38** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.38.** **Market Data and Operator Economics open on the answer: the seventh part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **Market Data** now starts with how many submarkets your firm holds, the latest quarter of statistics, and how many assets are tagged to a submarket (so they can be compared with it). The submarket buttons and the five figures follow; the quarter-by-quarter table is a fold whose line gives its span ("7 quarters, Q1 2025 to Q3 2026"). **Operator Economics** starts with the operator's fee revenue over the life of the portfolios, its Revenue Yield, and what is outsourced. Four figures follow: asset management, property management, construction management, and acquisition and disposition fees. The fee table and the summary cards are where they were. GP Economics is unchanged: it already opens on its totals. See [§7.109](#7109-design-step-3-seventh-part-market-data-and-operator-economics-open-on-the-answer-componentsmarketdatajsx-componentsgpeconomicsjsx-version-1238).
+
 **New in 1.2.37.** **Leases and the Document Library open on the answer: the sixth part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **Leases** now starts with how many leases the asset (or the whole portfolio) has, how many are abstracted, and whether a critical date is past or within 90 days. Four figures follow: abstracted, dates within 90 days, dates past and risk flags. The views come next, and **Add a lease** is a fold, open when there is no lease yet. The **Document Library** starts with how many documents are filed, where (portfolio level, asset level, leases), and what awaits review. The counts you can press sit right under it; **Upload document** and **Filter and group** are folds, and the filter fold's line says how many are shown and how many filters are on. See [§7.108](#7108-design-step-3-sixth-part-leases-and-the-document-library-open-on-the-answer-componentsleasesjsx-componentsdocumentsjsx-version-1237).
 
 **New in 1.2.36.** **The Underwriter opens on the answer: the fifth part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. Under the heading the tab now starts with the deal's IRR over its hold, the multiple and the profit on the equity, and whether anything needs a look (the count of the warnings listed under it). Four figures follow: equity multiple, profit, going-in cap and year 1 DSCR. Next come the term sheet upload, the market and the build-up, then the inputs in four folds (**Acquisition**, **Operations & exit**, **Loan**, **Rate cap**), each with its main figures on one line; they start open on a deal with no price yet. **Returns by exit cap rate** stays in view. Three folds come last: **Loan and equity figures**, **Equity cash flows** and **SOFR forward curve**. See [§7.107](#7107-design-step-3-fifth-part-the-underwriter-opens-on-the-answer-componentsquickunderwritejsx-version-1236).
@@ -874,6 +876,14 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.38** — built in the same session, while 1.2.37 was in GitHub's
+  tests. New in the record since the entry below (counted from the
+  session record when this was written): `unsubscribe_pr_activity` twice
+  (the 1.2.36 and 1.2.37 pull requests), `subscribe_pr_activity` once
+  (the 1.2.37 pull request) and `send_later` twice. No agent and no skill. **The live
+  database was not read or changed**, and this release has no database
+  script. Nothing is deployed. The watch on this release's pull request
+  was set after this was written.
 - **1.2.37** — built in the same session, while 1.2.36 was in GitHub's
   tests (your instruction of 12/3). New in the record since the entry
   below (counted from the session record when this was written):
@@ -6754,6 +6764,37 @@ The fifth page of step 3. Before, the deal's returns sat under the term sheet ca
 
 **The same figures.** The answer is the model's own IRR, the one the eight headline figures showed; all eight are still on the page, each once. A test checks on screen that the answer equals the Base case row of the exit cap table, that half a point on the exit cap moves both to the model's figure, that each fold's line repeats figures inside it, and that the count on the answer is the number of warnings listed.
 
+### 7.109 Design step 3, seventh part: Market Data and Operator Economics open on the answer (`components/MarketData.jsx`, `components/GpEconomics.jsx`, version 1.2.38)
+
+The eighth and ninth pages of step 3, and the last two in the order you confirmed.
+
+**Market Data, top to bottom.**
+
+| Part | What it shows |
+|---|---|
+| Title and the upload, template and export buttons | As before |
+| The answer | The number of **submarkets** held; **Statistics to Q3 2026 · 5 of 8 assets tagged to a submarket**; and **3 assets not tagged**, **Every asset tagged**, or **Nothing to compare against yet** when there is no submarket or no quarter |
+| The submarkets | The buttons and the name, metro and property type of the one chosen, as before |
+| Five figures | Vacancy, asking rent, small-bay rent, cap rate and net absorption for the submarket chosen, with their trend lines, as before |
+| Quarterly statistics (fold) | The quarter-by-quarter table. Its line: "7 quarters, Q1 2025 to Q3 2026". Open when the submarket has no quarter yet |
+| Assets and their market | As before |
+
+**The same figures.** The count of assets tagged is the number of rows of "Assets and their market" whose submarket is chosen and still exists; an asset pointing at a submarket that was removed counts as not tagged. The date is the latest quarter held in any submarket. A test counts the rows of the table below and checks them against the answer, then opens the fold and counts the quarters against its line.
+
+**Operator Economics, top to bottom.**
+
+| Part | What it shows |
+|---|---|
+| Title, exports and the note | As before |
+| The answer | **Fee revenue over the life of the portfolios**; its **Revenue Yield** in total and a year, and the number of portfolios; and what is **outsourced, not counted**, or **Nothing outsourced** |
+| Four figures | Asset management; property management; construction management; acquisition and disposition |
+| The views and the fee table | By portfolio, By asset, By year, as before |
+| The summary cards | Last, as before |
+
+**The same figures.** The answer is the "Fee revenue (life of portfolios)" card's own figure and the fee table's total; the four fees are the table's totals row. A test reads all three on screen and checks that they agree, and that the four fees add up to the answer within the rounding of figures shown in millions.
+
+**GP Economics is unchanged.** It already opens on its totals (the GP's promote, co-invest and fees), so there was nothing to move.
+
 ### 7.108 Design step 3, sixth part: Leases and the Document Library open on the answer (`components/Leases.jsx`, `components/Documents.jsx`, version 1.2.37)
 
 The sixth and seventh pages of step 3.
@@ -8671,8 +8712,9 @@ Every future release is checked against these:
 | **1.2.33** | **Design step 3, second part: Valuation opens on the answer (you, 12/3: "Ok to merge then proceed as planned").** The portfolio's value, its change against cost and the appraisals' status; four figures; the appraisal schedule as a fold that opens when there is something to do. | Live 12/3 |
 | **1.2.34** | **Design step 3, third part: Distribution Analysis opens on the answer (you, 12/3: "Ok to merge then proceed").** The distributable cash and its split; four figures; the proposal box; then the cash boxes in two folds, the asset one open while a balance is projected. | Live 12/3 |
 | **1.2.35** | **Design step 3, fourth part: Stress Testing opens on the answer (you, 12/3: "published", after "ok to merge then proceed").** The IRR under the stress with its change and odds; four figures; the replay and the factors; then three folds for the odds, the risk-adjusted return and the portfolio. | Live 12/3 |
-| **1.2.36** | **Design step 3, fifth part: the Underwriter opens on the answer (you, 12/3: "published").** The IRR with the multiple, the profit and what needs a look; four figures; the inputs in four folds; returns by exit cap in view; three detail folds. | Built, in review |
-| **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Built, in review |
+| **1.2.36** | **Design step 3, fifth part: the Underwriter opens on the answer (you, 12/3: "published").** The IRR with the multiple, the profit and what needs a look; four figures; the inputs in four folds; returns by exit cap in view; three detail folds. | Live 12/3, PR #180 |
+| **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Live 12/3, PR #181 |
+| **1.2.38** | **Design step 3, seventh part: Market Data and Operator Economics open on the answer (you, 12/3: "Ok to build as recommended").** Market Data: the submarkets held, the latest quarter and the assets tagged; the quarterly table in a fold. Operator Economics: the fee revenue, its yield and what is outsourced; the four fees that make it up. | Built, in review |
 | **Design step 3, the rest** | **The answer first,** in the order you confirmed: Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
@@ -8694,6 +8736,16 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.38
+
+The seventh part of design step 3 (the answer first). Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.37.
+
+- **Market Data opens on the answer:** how many submarkets your firm holds, the latest quarter of statistics, and how many assets are tagged to a submarket.
+- **The quarter-by-quarter table is a fold.** Its line gives the number of quarters and their span. The five figures and their trend lines stay in view.
+- **Operator Economics opens on the answer:** the fee revenue over the life of the portfolios, its Revenue Yield, and what is outsourced.
+- **Four figures under it:** asset management, property management, construction management, and acquisition and disposition fees. They are the fee table's totals.
+- **GP Economics is unchanged:** it already opens on its totals.
 
 ### What's in 1.2.37
 
