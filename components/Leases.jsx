@@ -26,6 +26,7 @@ import { leaseAnalytics, unitStats } from "@/lib/leases";
 import { newUnit } from "@/components/UnitRoll";
 import { CriticalDatesView, RiskFlagsView } from "@/components/LeaseViews";
 import { criticalDates, riskFlags, upcomingDates } from "@/lib/leaseViews";
+import EmptyStart from "@/components/EmptyStart";
 import Fold from "@/components/Fold";
 import TenantCredit from "@/components/TenantCredit";
 import { listCreditDocs } from "@/lib/creditDocs";
@@ -893,10 +894,9 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
           {view !== "leases" ? null : leases === null ? (
             <p className="text-xs text-gray-500">Loading leases…</p>
           ) : shown.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">
-              {scope === "asset" ? `No leases for ${deal?.inputs?.propertyName || "this asset"} yet.` : "No leases in this fund yet."}
-              {" "}Upload the first lease above.
-            </div>
+            <EmptyStart testId="leases-empty" title={scope === "asset" ? `No leases for ${deal?.inputs?.propertyName || "this asset"} yet` : "No leases in this portfolio yet"} actions={canEdit && deal && scope === "asset" ? [{ label: "Upload lease", upload: true, onClick: () => { const d = document.querySelector('[data-testid="leases-fold-add"]'); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } } }] : []}>
+              {scope === "asset" ? "Upload the lease's PDF; Baywise files it and you can abstract it here." : "Choose an asset in the list above to upload its first lease."}
+            </EmptyStart>
           ) : (
             <div className="space-y-4">
               {scope === "fund" && <p className="text-xs text-gray-500">{fundCount} lease{fundCount === 1 ? "" : "s"} across {byAsset.length} of {fundDeals.length} assets.</p>}

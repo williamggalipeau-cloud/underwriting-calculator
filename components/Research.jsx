@@ -3,6 +3,7 @@
 // Acquisitions → Research (11/24): Comps (moved from Asset Management) and
 // Third-Party research, both tied to the asset. onUpdate(dealId, fn) edits
 // the asset's inputs (salesComps, research), so every change is in the log.
+import EmptyStart from "@/components/EmptyStart";
 import ShowingLine from "@/components/ShowingLine";
 import { useEffect, useState } from "react";
 import SalesComps from "@/components/SalesComps";
@@ -135,7 +136,9 @@ function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeN
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No third-party research yet. Add the market reports, appraisals, broker opinions and other reports the underwriting relied on.</div>
+        <EmptyStart testId="research-empty" title="No third-party research yet" actions={canEdit && scope === "asset" ? [{ label: "Add research", primary: true, onClick: () => setEditing("new") }] : []}>
+          Add the market reports, appraisals, broker opinions and other reports the underwriting relied on.
+        </EmptyStart>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
           <table className="card-list w-full text-xs" data-testid="research-table">
