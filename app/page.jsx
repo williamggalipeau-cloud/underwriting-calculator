@@ -2361,7 +2361,9 @@ export default function Home() {
     if (d) {
       setActiveDealId(id);
       const f = resolveFund(d.inputs.fundName);
-      if (f && f !== scope && workingOptions.some((o) => o.value === f) && (scope || PORTFOLIO_FIRST_TABS.has(tab))) setWorkingOn(f);
+      // Only where the page would otherwise ask or show another portfolio: a firm with one portfolio stays on "All portfolios".
+      const asks = !scope && PORTFOLIO_FIRST_TABS.has(tab) && workingOptions.filter((o) => o.value).length > 1;
+      if (f && f !== scope && workingOptions.some((o) => o.value === f) && (scope || asks)) setWorkingOn(f);
     }
     go(tab);
   };

@@ -87,17 +87,25 @@ async function walk(b, W) {
     }
   }
   // An item on a function's home page names its asset: pressed with "All portfolios" chosen, it opens its page on
-  // that asset, with the Portfolio Picker on the asset's own portfolio, and asks nothing.
+  // that asset and asks nothing.
   {
     await FX.saveLoadUpgrade(p);
     await p.getByTestId("working-on").selectOption(""); await p.waitForTimeout(500);
     await FX.showMenu(p);
     await p.getByTestId("function-area").filter({ hasText: "Asset Management" }).first().click(); await p.waitForTimeout(600);
-    const acts = p.getByTestId("function-home").getByTestId("function-action"), n = await acts.count();
-    const what = n ? (await acts.first().innerText()).replace(/\s+/g, " ").slice(0, 60) : "";
-    if (n) { await acts.first().click(); await p.waitForTimeout(900); }
+    const more = p.getByTestId("function-home").getByTestId("function-actions-all");
+    if ((await more.count()) && /^Show all/.test(await more.innerText())) { await more.click(); await p.waitForTimeout(200); }
+    // An item about one asset has the asset's name in it (an item about several assets, such as "9 assets without a
+    // valuation", names none, and its page rightly asks for a portfolio).
+    const names = data.deals.filter((d) => /^sample-deal-/.test(d.id)).map((d) => d.inputs.propertyName).filter(Boolean);
+    const acts = p.getByTestId("function-home").getByTestId("function-action"), texts = await acts.allInnerTexts();
+    const i = texts.findIndex((t) => names.some((nm) => t.includes(nm))), asset = i < 0 ? "" : names.find((nm) => texts[i].includes(nm));
+    const what = i < 0 ? "" : texts[i].replace(/\s+/g, " ").slice(0, 70);
+    if (i >= 0) { await acts.nth(i).click(); await p.waitForTimeout(900); }
     const asked = (await p.getByTestId("choose-portfolio").count()) + (await p.getByTestId("choose-asset").count());
-    check(n > 0 && asked === 0 && (await p.getByTestId("function-home").count()) === 0 && (await p.getByTestId("function-back").count()) === 1 && (await p.getByTestId("working-on").inputValue()) !== "" && (await main.innerText()).trim().length > 40, `${where}: an action on Asset Management's home page opens its page on its asset, asking nothing (${what}; picker: ${await p.getByTestId("working-on").inputValue()})`);
+    // The picker moves to the asset's portfolio only in a firm with more than one (tests/e2e/design120.e2e.cjs has two).
+    const portfolios = (await p.getByTestId("working-on").locator("option").count()) - 1;
+    check(i >= 0 && asked === 0 && (await p.getByTestId("function-home").count()) === 0 && (await p.getByTestId("function-back").count()) === 1 && (await p.getByTestId("working-on").inputValue()) === (portfolios > 1 ? "Model Fund I" : "") && (await main.innerText()).includes(asset), `${where}: an action about one asset on Asset Management's home page opens its page on that asset, asking nothing (${what}; ${portfolios} portfolio${portfolios === 1 ? ", so the picker stays on All portfolios" : `s, picker: ${await p.getByTestId("working-on").inputValue()}`})`);
   }
   const left = (k) => bad[k].filter((x) => !(KNOWN[k] ?? []).some((n) => x.startsWith(n)));
   // The count is lib/tabs.js's own: every page of every function, and one home page per function.

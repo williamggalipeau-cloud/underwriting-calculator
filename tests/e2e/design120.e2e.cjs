@@ -222,6 +222,26 @@ const open = async (b, viewport) => {
   const savedDeal = (saved?.new_data?.deals ?? ws.data.deals ?? []).find((d) => d.inputs.propertyName === "");
   check(saves > s0 && !!savedDeal && /:1500000[,}]/.test(JSON.stringify(savedDeal.inputs)) && !/1,500,000/.test(JSON.stringify(savedDeal.inputs)), `Save and leave saves the typed amount as a plain number (1500000) [saves ${saves - s0}, deal ${savedDeal ? "found" : "not found"}, price ${savedDeal?.inputs?.purchasePrice}]`);
   check(/Saved \d/.test(await p.getByTestId("top-bar").getByTestId("saved-at").innerText()), `when it was saved shows in the bar, beside Setup (1.3.2; it was beside the picker) (${await p.getByTestId("saved-at").innerText()})`);
+  // ── 1.3.2: an item on a function's home page opens on its asset ──
+  // A function's home page lists every portfolio whatever is chosen. An item that names an asset opens its page on that
+  // asset: under "All portfolios" (where the page would ask for a portfolio) and with another portfolio chosen, the
+  // Portfolio Picker moves to the asset's own portfolio and nothing is asked.
+  const fundAssets = data.deals.filter((d) => /^sample-deal-/.test(d.id) && d.inputs.fundName === FUND).map((d) => d.inputs.propertyName).filter(Boolean);
+  for (const from of ["", FUND2]) {
+    await FX.saveLoadUpgrade(p);
+    await p.getByTestId("working-on").selectOption(from); await p.waitForTimeout(600);
+    await FX.showMenu(p);
+    await p.getByTestId("function-area").filter({ hasText: "Asset Management" }).first().click(); await p.waitForTimeout(800);
+    const fh = p.getByTestId("function-home"), moreActs = fh.getByTestId("function-actions-all");
+    const scopeLine = (await fh.getByTestId("function-home-scope").innerText().catch(() => "")).trim();
+    if ((await moreActs.count()) && /^Show all/.test(await moreActs.innerText())) { await moreActs.click(); await p.waitForTimeout(200); }
+    const acts = fh.getByTestId("function-action"), texts = await acts.allInnerTexts();
+    const i = texts.findIndex((t) => fundAssets.some((nm) => t.includes(nm))), asset = i < 0 ? "" : fundAssets.find((nm) => texts[i].includes(nm));
+    if (i >= 0) { await acts.nth(i).click(); await p.waitForTimeout(1000); }
+    const asked = (await main.getByTestId("choose-portfolio").count()) + (await main.getByTestId("choose-asset").count());
+    check(/all portfolios/.test(scopeLine) && (await p.getByTestId("working-on").locator("option").count()) === 3 && i >= 0 && asked === 0 && (await p.getByTestId("function-home").count()) === 0 && (await p.getByTestId("function-back").count()) === 1 && (await p.getByTestId("working-on").inputValue()) === FUND && (await main.innerText()).includes(asset),
+      `with ${from || "All portfolios"} chosen, an item about ${asset || "an asset"} on Asset Management's home page opens its page on that asset, asking nothing; the picker is on its portfolio (${await p.getByTestId("working-on").inputValue()}) [${i < 0 ? "no item names an asset" : texts[i].replace(/\s+/g, " ").slice(0, 60)}]`);
+  }
   check(errs.length === 0, `no page errors on a computer ${errs.slice(0, 2).join(" | ")}`);
   await p.context().close();
 
