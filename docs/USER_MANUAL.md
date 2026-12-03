@@ -882,11 +882,19 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.2.40** — built in the same session, while 1.2.39 was in GitHub's
   tests. New in the record since the entry below (counted from the
-  session record when this was written): `subscribe_pr_activity` once
-  (the 1.2.39 pull request). No agent and no skill. **The live
-  database was not read or changed**, and this release has no database
-  script. Nothing is deployed. The watch on this release's pull request
-  was set after this was written.
+  session record when this was written): `subscribe_pr_activity` once and
+  `unsubscribe_pr_activity` once (the 1.2.39 pull request), `send_later`
+  three times, `delete_trigger` once (a check-in no longer needed), and
+  Supabase `execute_sql` ten times. No agent and no skill. **The live
+  database was read, and changed twice at your request (12/3):** eight
+  of the SQL calls only read (who is in your firm, each person's role
+  and sign-in method, the Members log); two added people to your firm
+  "Baywise" as you asked ("Ed. Lemire should have the same access I
+  have": added as an owner, with Chat turned on; and "read only access"
+  for the second person: added as a viewer, without Chat), each with a
+  line in the Members log. This release has no database script. Nothing
+  is deployed. The watch on this release's pull request was set after
+  this was written.
 - **1.2.39** — built in the same session, while 1.2.38 was in GitHub's
   tests. New in the record since the entry below (counted from the
   session record when this was written): `unsubscribe_pr_activity` twice
@@ -8793,7 +8801,7 @@ Every future release is checked against these:
 | **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Live 12/3, PR #181 |
 | **1.2.38** | **Design step 3, seventh part: Market Data and Operator Economics open on the answer (you, 12/3: "Ok to build as recommended").** Market Data: the submarkets held, the latest quarter and the assets tagged; the quarterly table in a fold. Operator Economics: the fee revenue, its yield and what is outsourced; the four fees that make it up. | Live 12/3, PR #182 |
 | **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Built, in review |
-| **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Built, in review |
+| **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Live 12/3, PR #183 |
 | **Design step 3, the rest** | **The answer first,** in the order you confirmed: Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
