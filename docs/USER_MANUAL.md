@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.3** (2026-12-03). The version shows at the foot of Home
+Version: **1.3.3.1** (2026-12-03). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -459,6 +459,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
 **New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
+
+**New in 1.3.3.1.** **You see when a colleague is on the same asset or portfolio, and a save asks first.** When someone else of your firm has the same asset open (any of its pages), or the same portfolio, an amber badge appears beside "Working on:": "Ed Example is also on this asset (Rent Roll)". With more than one colleague it says "Ed Example and 1 other are also on this asset", and resting on it lists each person and their page. While the badge shows, a change you make is not saved by itself: the badge turns into the question "Ed Example is also on this asset. Save anyway?" with a **Save anyway** button (the bar at the top still says "Unsaved changes", and its Save changes button is the same answer). Your answer holds while the same people stay on that asset, so you are asked once, not on every change; a colleague who arrives later, or another asset, is asked about again. If they leave before you answer, your change is saved as usual. Saving itself has not changed: two people's changes are still joined field by field, and you are told if you both changed the same field. Home, Pipeline, Setup and the other pages that belong to no one asset or portfolio never show the badge. It shows on a phone too. **One script to run in Supabase:** `supabase/release_1_3_3_1.sql`; until it is run the badge stays hidden and everything else works as before. See §7.117.
 
 **New in 1.3.3.** **On a phone, Baywise is for viewing and for acting on what is urgent.** A phone is a screen under 640 wide; a tablet or a narrow window on a computer is not a phone. On a phone you can:
 
@@ -922,6 +924,20 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.3.1** — the same session (mid-afternoon of 12/3). The session
+  record, counted when this was written, shows one connector call since
+  the 1.3.3 entry: the cloud session's `unsubscribe_pr_activity` once (the
+  1.3.3 pull request, after its merge). `subscribe_pr_activity` for this
+  patch's pull request is called when the pull request is opened, which is
+  after this was written. No skill, no agent, no other connector. The pull
+  request used the `gh` command line. **The live database was not read or
+  changed.** The patch has one database script,
+  `supabase/release_1_3_3_1.sql`, for you to run. Claude did not run it in
+  Supabase; it tried it on a throwaway Postgres on its own machine with
+  stand-in firms (run twice; an Admin and a Read Only person of the firm
+  may see and say who is there; a person of another firm sees nothing and
+  is refused; a made-up channel name is refused). The live channel itself
+  could not be tried from here: it needs two signed-in people (§12.12).
 - **1.3.3** — a new session (the afternoon of 12/3). The session record
   shows one connector call, a cloud-session tool already in the table:
   `subscribe_pr_activity` (watching this release's pull request), counted
@@ -7982,6 +7998,26 @@ Only on a computer ("Computer"):
 
 **Tests.** `tests/node/phone133.test.cjs`, `tests/node/report133.test.cjs` and `tests/e2e/phone133.e2e.cjs` (every page and sub-tab walked on a phone: nothing that changes data can be used, no edit button is shown, nothing is saved; a step, an approval and a mark-done are saved; a tablet at 700 wide still edits). The consistency test checks the rule on every page.
 
+### 7.117 Who else is on this asset or portfolio (`lib/presence.js`, `lib/presenceChannel.js`, `supabase/release_1_3_3_1.sql`, version 1.3.3.1)
+
+**Why.** Colleagues now sign in to the same firm. Your "ok. Do that" (12/3) to a badge that shows when someone else has the same thing open, and your three answers the same afternoon: "Same asset or portfolio", "Ask before saving", "Yes, one script".
+
+**A person's place (`placeOf`).** A page that changes an asset's record (the Underwriter, Rent Roll, Current Leases, Debt, Cash Flow and the other asset pages, `DEAL_TABS` in `lib/tabs.js`) puts you on that asset. A page of one portfolio (Asset Summary, Valuation, Portfolio Return, Portfolio Debt, Distributions, Stress Test, Benchmark, Reports: `ONE_PORTFOLIO_TABS`) puts you on the portfolio chosen in "Working on:". Every other page (Home, a function's home page, Pipeline, Comps, Setup, the manual) has no place. A Node test checks that no page is both.
+
+**Who is "also here" (`othersOn`).** The people of your firm whose place is the same as yours: the same asset, whatever page of it, or the same portfolio. You are never listed yourself, a person with two windows open is listed once, and a person on another asset, or on a page with no place, is not listed.
+
+**The badge (`badgeText`).** In the "Working on:" row, amber, only while someone is there. One person: "Ed Example is also on this asset (Rent Roll)". More: "Ed Example and 2 others are also on this portfolio"; resting on the badge lists each person and their page. A person's name is the one their sign-in gives (Google and Microsoft give one); otherwise their email.
+
+**The question before a save (`mustAsk`, `saveQuestion`).** While someone else is on your asset or portfolio, a save the app starts by itself (the save a moment after each change) waits, and the badge reads "Ed Example is also on this asset. Save anyway?" with **Save anyway** (the question is in the badge, not the top bar, so the bar keeps its room for your firm's name). Pressing it, or **Save changes** in the top bar, saves and is remembered for that asset and those people: later changes save by themselves until someone else arrives or you move to another asset or portfolio, when you are asked again. The Save button in the "unsaved changes" box that appears when you leave a page counts as the same answer. If everyone else leaves before you answer, the question goes and the change is saved. **What has not changed:** how a save works. Each asset and portfolio is still saved on its own, two people's changes are joined field by field, and a notice names any field you both changed (§12).
+
+**What is sent, and where.** Your browser tells your firm's channel four things: your email, your name, your place and your page's name. Nothing is written to the database and nothing is kept: your line is gone when you close the page or sign out. The channel is private: Supabase lets a person join only if the database says they belong to the firm (two policies in `supabase/release_1_3_3_1.sql`, which use the same membership check as every other part of the app). Until the script is run the channel refuses everyone and the badge is simply absent.
+
+**On a phone.** The badge shows the same way. A phone changes very little (§7.116), so the question is rare there: it can appear after an approval or a workflow step.
+
+**Limits.** The badge says who has the page open, not who is typing. It needs both people to be online; a person whose connection has dropped leaves the badge within about a minute. It does not lock anything.
+
+**Tests.** `tests/node/presence1331.test.cjs` (26 checks: places, who is listed, the wording, when the question is asked, the channel is private, the script). `tests/e2e/presence1331.e2e.cjs`: three people in three browsers on the sample firm, with the channel stood in for by a small hub: the badge on the same asset and the same portfolio, not on another asset; the question, Save anyway, the answer holding, asked again for a newcomer, saved when they leave; on a phone. The script was tried twice over on a throwaway Postgres with stand-in firms: a firm's Admin and Read Only may join their firm's channel, a person of another firm may not, and a made-up channel name is refused. **Not tested against the live Supabase channel:** that needs two signed-in people after the script is run; see §12.12.
+
 ## 8. Worked example: the default deal
 
 The inputs are the Underwriter defaults (`QUICK_DEFAULTS` in
@@ -9367,6 +9403,10 @@ What it is and why: §7.114. Setting it up, once, all in Supabase:
 
 What it is: §7.116. Setting it up, once: in Supabase → SQL Editor, run `supabase/release_1_3_3.sql`. It makes the table `problem_reports` and three functions (send, list, mark done). Nobody reads or writes the table directly: everyone at the firm can send, only an Admin can list or mark done. Until the script is run, **Report a problem** says reports are not set up yet and nothing else in the app changes.
 
+### 12.12 The "also on this" badge (1.3.3.1)
+
+What it is: §7.117. Setting it up, once: in Supabase → SQL Editor, run `supabase/release_1_3_3_1.sql`. It adds one small function and two policies on Supabase's own channel table, so that only your firm's signed-in people can join your firm's channel. It makes no table and changes none of your data. To check it works: two people sign in on two computers and open the same asset; each should see the other's name beside "Working on:" within a few seconds. If no badge appears: confirm the script ran without an error, and that both people are on pages of the same asset (not Home or Pipeline). To switch the badge off again, in SQL Editor: `drop policy "firm presence: see who is there" on realtime.messages; drop policy "firm presence: say where I am" on realtime.messages;`.
+
 ## 13. Roadmap
 
 The detailed plan behind this roadmap, with every decision and what each
@@ -9461,6 +9501,7 @@ Every future release is checked against these:
 | **1.3.2** | **Navigation (your "yes to all your recomendations" and "yes to all of your questios", 12/3).** One menu on the left, behind ☰ on a phone; a view-only home page for each of the seven functions, with What do you want to work on, Actions needed and the function's summaries; a blue way back on every page; Home's Actions needed grouped by asset; Upcoming events opens on Next month; your firm's name, the saved time and Sign out in the top bar, the version in Home's footer; Choose a portfolio, then an asset, by one rule; How this works on every page; Current Leases; New Loan Setup; a consistency walk of every page in the tests. No database change. | Built 12/3 |
 | **1.3.2.1** | **Every page's name the same size (your "change to be consistent", 12/3).** The Underwriter and Portfolio Return headings are 22 points like every other page; a test rule fails on the next page that differs. Nothing to run in Supabase. |
 | **1.3.2.3** | **The top bar, tidied (your "Move the saved button in the footer. Move the Setup Button to the right side of the header", 12/3).** Setup sits right after the logo (your "somewhere where it catches the users eye"), and pointing at it opens a box that says how Setup works; your firm's name is in larger bold letters in the middle of the bar, with a green and gold mark of its initials to its right; the saved time is in the footer of every page. | Built 12/3 |
+| **1.3.3.1** | **Who else is on this asset or portfolio (your "ok. Do that", 12/3; "Same asset or portfolio", "Ask before saving", "Yes, one script").** An amber badge beside "Working on:" names a colleague on the same asset or portfolio and their page; while it shows, a save waits for **Save anyway** (one answer holds for that asset and those people). Only who and where is sent, nothing is stored, and `supabase/release_1_3_3_1.sql` keeps the channel to your firm's people. §7.117, §12.12 | Built 12/3 |
 | **1.3.3** | **The phone "view and act" (your "The phone should be to view things and address items that need immediate attention only", 12/3), Report a problem, "Working on:" and your firm's name in Georgia.** One rule in one file decides what a phone may do: view everything, approve, complete a workflow step, mark an action done, ask Baywise, report a problem. Edit controls are not shown on a phone and one line says "Sorry - that task is only allowed on a computer". Report a problem is at the foot of every page; Admins get a red line on Home and a list in Setup → Firm (one script, `supabase/release_1_3_3.sql`). | Built 12/3 |
 | **1.3.2.2** | **Continue with Apple greyed out (your "Grey out the Apple Sign-in button for now", 12/3).** The button stays on the sign-in form, grey and marked "coming soon", and cannot be pressed until Apple sign-in is set up. Nothing to run in Supabase. |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
@@ -9487,6 +9528,16 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.3.1
+
+A badge beside "Working on:" when a colleague is on the same asset or portfolio, and "Save anyway?" before a save while they are. **One script to run in Supabase:** `supabase/release_1_3_3_1.sql`.
+
+- **The badge.** "Ed Example is also on this asset (Rent Roll)"; with more people, the first and how many others. Any page of the same asset counts; so do two pages of the same portfolio. Home, Pipeline and Setup never show it.
+- **Before a save.** While the badge shows, a change waits and the badge asks "… Save anyway?". One answer holds for that asset and those people.
+- **Private to your firm.** Only who and where is sent, nothing is stored, and the script lets only your firm's people join.
+- **Fixed: the firm's name in the top bar.** On a laptop-width screen, with "Unsaved changes" showing, the name ran under the "User manual" link. It now sits beside Setup until the screen is wide enough (1536px) to centre it clear of the links.
+- **Not changed:** how saves join two people's changes.
 
 ### What's in 1.3.3
 

@@ -17,6 +17,8 @@ import SetupPage from "@/components/SetupPage";
 import FileBackupCard from "@/components/FileBackupCard";
 import { backupStatus, backupWarning } from "@/lib/fileBackup";
 import { PHONE_FIRST_LINE, PHONE_LINK, PHONE_QUERY, PHONE_SENTENCE } from "@/lib/phoneRule";
+import { askKey, badgeText, mustAsk, othersOn, presenceState, saveQuestion } from "@/lib/presence";
+import { joinPresence } from "@/lib/presenceChannel";
 import PhoneOnly, { PhoneRuleBox } from "@/components/PhoneOnly";
 import { REPORT_LABEL, hasSampleReport, keepSampleReport, listReports, markReport, reportContext, reportWarning, sampleReport } from "@/lib/problemReports";
 import { ProblemReportsCard, ReportProblemBox } from "@/components/ReportProblem";
@@ -1066,11 +1068,20 @@ export default function Home() {
 
   // Saves to the linked database workspace with the field-level changes since
   // the last save (stamped with the signed-in user by the database).
-  async function saveToDbNow(force = false) {
+  // confirmed: the person pressed a Save button themselves. A save the app starts on its own (autosave) while someone
+  // else is on the same asset or portfolio waits, and the bar asks (1.3.3.1, the user, 12/3: "Ask before saving").
+  async function saveToDbNow(force = false, confirmed = false) {
     const l = dbLinkRef.current;
     if (!l || !session || l.role === "viewer" || dbSaving.current) return;
     if (!force && !l.dirty) return;
     if (l.conflict && !force) return;
+    const here = alsoHereRef.current;
+    if (confirmed) { saveAnswered.current = askKey(here.others, here.key); if (saveAskRef.current) { saveAskRef.current = ""; setSaveAsk(""); } }
+    else if (l.dirty && (saveAskRef.current || mustAsk(here.others, here.key, saveAnswered.current))) {
+      const q = saveAskRef.current || saveQuestion(here.others, here.key);
+      if (q !== saveAskRef.current) { saveAskRef.current = q; setSaveAsk(q); }
+      return;
+    }
     const data = latestData.current ?? workspaceData();
     const snap = auditSnapshot(data);
     let changes = dbBaseline.current && dbBaseline.current !== "pending" ? diffWorkspace(dbBaseline.current, snap) : [];
@@ -1495,6 +1506,30 @@ export default function Home() {
   // "Working on": every tab below sees only the chosen fund (All funds = the firm).
   const workingOptions = useMemo(() => workingOnOptions(funds, firmFundDeals.map((d) => d.inputs.fundName)), [funds, firmFundDeals]);
   const scope = validWorkingOn(workingOn, workingOptions);
+  // 1.3.3.1 (the user, 12/3): who else of the firm is on the same asset or portfolio (lib/presence.js). Each person
+  // sends only who they are and where; nothing is saved. A save while someone else is there is asked about first.
+  const [presenceStates, setPresenceStates] = useState([]);
+  const myPresence = useMemo(() => presenceState({ email: session?.user?.email, name: session?.user?.user_metadata?.full_name || session?.user?.user_metadata?.name, tab: activeTab, dealId: activeDealId, fund: scope }), [session, activeTab, activeDealId, scope]);
+  const myPresenceRef = useRef(myPresence);
+  const presenceHandle = useRef(null);
+  const presenceUser = session?.user?.id ?? null, presenceFirm = dbLink?.id ?? null;
+  useEffect(() => {
+    if (!presenceUser || !presenceFirm) return undefined;
+    const h = joinPresence(presenceFirm, myPresenceRef.current, (states) => setPresenceStates(Array.isArray(states) ? states : []));
+    presenceHandle.current = h;
+    return () => { h.leave(); presenceHandle.current = null; setPresenceStates([]); };
+  }, [presenceUser, presenceFirm]);
+  useEffect(() => { myPresenceRef.current = myPresence; presenceHandle.current?.update(myPresence); }, [myPresence]);
+  const alsoHere = useMemo(() => othersOn(presenceStates, myPresence), [presenceStates, myPresence]);
+  const alsoHereRef = useRef({ others: [], key: "" });
+  const saveAnswered = useRef(""); // the people and the place the last "Save anyway" was for
+  const [saveAsk, setSaveAsk] = useState(""); // the question shown in the bar while a save waits for an answer
+  const saveAskRef = useRef("");
+  useEffect(() => {
+    alsoHereRef.current = { others: alsoHere, key: myPresence.key };
+    // The colleague left before an answer: nothing to ask any more, so the waiting save goes on.
+    if (saveAskRef.current && !alsoHere.length) { saveAskRef.current = ""; setSaveAsk(""); saveRef.current?.(); }
+  }, [alsoHere, myPresence.key]);
   // 1.3.1: what a person may do on a workflow, and the steps waiting for them on Home.
   const wfWho = useMemo(() => ({ email: session?.user?.email ?? "", role: appRole, members: firmMembers, todayISO: todayLocalISO(), fund: scope || "", phone: phoneLock }), [session, appRole, firmMembers, scope, phoneLock]);
   const workflowItems = useMemo(() => homeItems(workflows, wfWho), [workflows, wfWho]);
@@ -2345,7 +2380,7 @@ export default function Home() {
         return window.confirm(`Couldn't reload the saved data (${e.message || e}). Leave anyway? Your unsaved changes stay in this window.`);
       }
     }
-    try { await saveToDbNow(true); } catch { /* checked below */ }
+    try { await saveToDbNow(true, true); } catch { /* checked below */ }
     const after = dbLinkRef.current;
     if (after?.dirty || after?.conflict || after?.error) {
       return window.confirm(`Your changes ${after?.conflict ? "conflict with a newer version someone else saved" : after?.error ? `couldn't be saved (${after.error})` : "aren't saved yet"}. Leave anyway? They stay in this window; use Save changes to try again.`);
@@ -2600,7 +2635,7 @@ export default function Home() {
               {dbLink.dirty || dbLink.error ? (
                 <>
                   <span className="font-medium">{dbLink.error ? `Couldn't save: ${dbLink.error}` : "Unsaved changes"}</span>
-                  <button type="button" data-testid="save-button" onClick={() => saveToDbNow(true).catch(() => {})} className="rounded-md bg-primary px-3 py-1 font-semibold text-white hover:bg-blue-800">Save changes</button>
+                  <button type="button" data-testid="save-button" onClick={() => saveToDbNow(true, true).catch(() => {})} className="rounded-md bg-primary px-3 py-1 font-semibold text-white hover:bg-blue-800">Save changes</button>
                 </>
               ) : (
                 <span className="font-medium">✓ Saved</span>
@@ -2609,7 +2644,7 @@ export default function Home() {
           )}
           {/* 1.3.2 (the user, 12/3): your firm's name, right of the logo. 1.3.2.3 (the user, 12/3: "move the firm name to the center of the page in bold letters"):
               on a computer it is in bold in the middle of the bar. While the save bar shows on a window under 1280px there is no room in the middle, so it stays in line. */}
-          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 flex min-w-0 max-w-[38vw] items-center gap-2 border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:max-w-sm lg:border-0 lg:pl-0 lg:text-lg lg:font-bold lg:text-white ${saveBarOn ? "max-sm:hidden lg:ml-3 xl:absolute xl:left-1/2 xl:top-1/2 xl:ml-0 xl:-translate-x-1/2 xl:-translate-y-1/2" : "lg:absolute lg:left-1/2 lg:top-1/2 lg:ml-0 lg:-translate-x-1/2 lg:-translate-y-1/2"}`}>{/* 1.3.3 (the user, 12/3): the name in the typeface of the initials on the mark, so it stands out from the rest of the app. */}<span className="truncate" style={{ fontFamily: FIRM_FONT }} data-testid="firm-name-text">{dbLink.name}</span>{/* 1.3.2.3: the firm's mark, right of its name, on a computer */}<FirmMark name={dbLink.name} className="h-7 w-7 shrink-0 max-lg:hidden" /></span>}
+          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 flex min-w-0 max-w-[38vw] items-center gap-2 border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:max-w-sm lg:border-0 lg:pl-0 lg:text-lg lg:font-bold lg:text-white ${saveBarOn ? "max-sm:hidden lg:ml-3 2xl:absolute 2xl:left-1/2 2xl:top-1/2 2xl:ml-0 2xl:-translate-x-1/2 2xl:-translate-y-1/2" : "lg:absolute lg:left-1/2 lg:top-1/2 lg:ml-0 lg:-translate-x-1/2 lg:-translate-y-1/2"}`}>{/* 1.3.3 (the user, 12/3): the name in the typeface of the initials on the mark, so it stands out from the rest of the app. */}<span className="truncate" style={{ fontFamily: FIRM_FONT }} data-testid="firm-name-text">{dbLink.name}</span>{/* 1.3.2.3: the firm's mark, right of its name, on a computer */}<FirmMark name={dbLink.name} className="h-7 w-7 shrink-0 max-lg:hidden" /></span>}
           <span className="flex-1" />
           {/* 1.3.2: the menu is behind this button on a phone and a narrow window; on a computer it shows only when the person has hidden the menu. */}
           <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-label="Menu" className="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xl hover:bg-white/10 lg:hidden" data-testid="phone-menu">{navOpen ? "✕" : "☰"}</button>
@@ -2645,6 +2680,15 @@ export default function Home() {
               <button type="button" onClick={() => setCloudOpen(true)} className="rounded border border-red-300 bg-white px-1.5 py-0.5 font-medium">Database…</button>
             </span>
           ) : null}
+          {/* 1.3.3.1: who else is on this asset or portfolio. Shown only while someone is. */}
+          {alsoHere.length > 0 && (
+            <span role="status" data-testid="presence-badge" title={alsoHere.map((o) => `${o.name}${o.page ? `: ${o.page}` : ""}`).join("\n")} className={`flex min-w-0 items-center gap-1.5 rounded-md bg-warn-soft px-2.5 text-xs font-medium text-warn ${saveAsk ? "py-1" : "py-1.5"}`}>
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-warn" />
+              {/* While a save waits for an answer the badge asks the question, with its button. */}
+              <span className="min-w-0 break-words" data-testid={saveAsk ? "save-ask" : undefined}>{saveAsk || badgeText(alsoHere, myPresence.key)}</span>
+              {saveAsk && <button type="button" data-testid="save-anyway" onClick={() => saveToDbNow(true, true).catch(() => {})} className="shrink-0 rounded-md bg-primary px-2.5 py-1 font-semibold text-white hover:bg-blue-800">Save anyway</button>}
+            </span>
+          )}
           {sampleDocMsg && <span className="text-xs text-primary" role="status" data-testid="sample-docs-msg">{sampleDocMsg}</span>}
           {session && !dbLink && <span className="text-xs text-gray-500">Opening the firm&apos;s data…</span>}
           {/* Signed out, sign in from the View only line; this button is only the database panel. */}
@@ -2752,7 +2796,7 @@ export default function Home() {
             recovery={pwRecovery}
             onRecoveryDone={() => setPwRecovery(false)}
             onClose={() => { setCloudOpen(false); setSignInProblem(""); }}
-            onSaveNow={() => saveToDbNow(true)}
+            onSaveNow={() => saveToDbNow(true, true)}
             onSignOut={() => handleSignOut()}
             onSwitchAccount={() => handleSignOut(true)}
           />
