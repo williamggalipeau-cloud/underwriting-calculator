@@ -1109,7 +1109,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
         <div data-testid="inputs-loan-moved">
           <SectionHeader title="Financing" />
           <p className="text-xs text-gray-600">The loan&apos;s terms are set in one place: New Loan Setup, on the Debt tab. You can read them from a term sheet or loan agreement there, type them, or record a refinance as a new loan.</p>
-          <button type="button" onClick={onLoanSetup} className="mt-2 h-10 rounded-lg border border-blue-600 bg-blue-600 px-3 text-xs font-medium text-white" data-testid="inputs-open-loan-setup">Open Loan setup</button>
+          <button type="button" onClick={onLoanSetup} className="mt-2 h-10 rounded-lg border border-blue-600 bg-blue-600 px-3 text-xs font-medium text-white" data-testid="inputs-open-loan-setup">Open New Loan Setup</button>
         </div>
       )}
       <div data-section="financing" className={onLoanSetup && section !== "financing" ? "hidden" : undefined}>
