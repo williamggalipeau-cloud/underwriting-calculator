@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.33** (2026-12-03). The version shows next to the Baywise
+Version: **1.2.34** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.34.** **Distribution Analysis opens on the answer: the third part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. The tab now starts with the distributable cash for the quarter, how the proposed amount splits between LPs and the GP, and whether the cash balances are entered or still projected. Four figures follow: cash from the assets, fund cash available, the sub line repayment and the yield to LPs. Under them is the box where you propose a distribution, then the history and the proposals. The cash boxes come last, in two folds: **Asset cash and reserves**, which is open while a balance is still projected, and **Fund cash and sub line**. Typing in a fold changes the answer at the top at once. See [§7.105](#7105-design-step-3-third-part-distribution-analysis-opens-on-the-answer-componentsdistributionanalysisjsx-version-1234).
+
 **New in 1.2.33.** **Valuation opens on the answer: the second part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. The Valuation tab now starts with the portfolio's value at the quarter shown, its change against cost, the number of assets, and whether the appraisals are up to date. Four figures follow: cost, loans, equity NAV and appraisals done. The appraisal schedule is a fold with its counts on one line; it opens by itself when an appraisal is overdue or due, so something to do stays in view. The assets come after it, as before. The figures at the top are the sums of the asset rows below. See [§7.104](#7104-design-step-3-second-part-valuation-opens-on-the-answer-componentsvaluationsjsx-version-1233).
 
 **New in 1.2.32.** **Debt opens on the answer: the first part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. From the mockup you approved (`docs/mockups/step3_*.png`: "Ok to build as recommended"). The Debt tab now starts with the loan, its share of the price, the test that sized it and whether the tests pass. Four figures follow (DSCR, LTV, debt yield, rate), then Loan setup. What used to be a long page is folded under that: **Loan figures**, **Sizing tests**, **Rate protection** and **TI reserve**, each saying in one line what is inside, with Open and Close. Nothing was removed and no figure changed. On a phone the loan under Loan setup is a card. See [§7.103](#7103-design-step-3-first-part-debt-opens-on-the-answer-componentsdebtsizingjsx-version-1232).
@@ -866,6 +868,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.34** — built in the same session. New in the record since the
+  entry below (counted from the session record when this was written):
+  `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
+  1.2.33 pull request) and `send_later` once. No agent and no skill.
+  **The live database was not read or changed**, and this release has no
+  database script. Nothing is deployed. The watch on this release's pull
+  request was set after this was written.
 - **1.2.33** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
   `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
@@ -6641,6 +6650,32 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.105 Design step 3, third part: Distribution Analysis opens on the answer (`components/DistributionAnalysis.jsx`, version 1.2.34)
+
+The third page of step 3. The review: "The page is a wall of input boxes ... The answer only appears about 1.5 screens down."
+
+**The page, top to bottom.**
+
+| Part | What it shows |
+|---|---|
+| Title, quarter and buttons | As before: the quarter, Upload Yardi cash, Export Excel, Export PDF |
+| The answer | **Distributable cash** for the quarter; the amount proposed and its split to LPs and the GP; and **All cash balances entered**, or how many are still projected |
+| Four figures | From the assets; fund cash available; sub line repayment; yield to LPs. The first three add up to the answer |
+| Propose a distribution | The box where you choose a share or an amount, see the split, what the waterfall holds and the yields, and save a proposal |
+| History and proposals | As before; on a phone the history is cards |
+| Asset cash and reserves (fold) | Each asset's cash, source, reserves, committed amount, working capital and distributable figure. Its line: "9 assets · $0 entered, $1.14M projected · $951,912 distributable" (the sample's) |
+| Fund cash and sub line (fold) | Fund cash, the fund's minimum, the sub line rule and repayment |
+
+**The asset fold opens by itself while a balance is projected.** A projected balance is something to do (enter it, or upload the Yardi file), so the boxes are in view when you arrive. Once every balance is entered, the fold is closed and its line carries the totals.
+
+**The same figures.** The answer is the page's own total. The three tiles are its parts: a test checks on screen that the assets' cash, plus the fund's, less the sub line repayment, equals it, and that $1,000 of reserves typed on an asset takes $1,000 off the answer.
+
+**The proposal box** was headed "Distributable cash" with the total repeated; it is now headed **Propose a distribution** and says "of $951,912 distributable".
+
+**Step 3, what comes next:** Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics; with the one asset picker and the start buttons on empty pages.
+
+**Tests.** `tests/node/answerfirst1234.test.cjs` (13) and `tests/e2e/answerfirst1234.e2e.cjs` (29), on a phone and a computer.
+
 ### 7.104 Design step 3, second part: Valuation opens on the answer (`components/Valuations.jsx`, version 1.2.33)
 
 The second page of step 3, in the order you confirmed. The review named Valuation as one of the three pages most in need of it: "There's no headline value. Schedule chips come first."
@@ -8525,8 +8560,9 @@ Every future release is checked against these:
 | **1.2.30** | **Design step 2, fourth part: Valuation, Disposition Candidates, Track Record and GP Partners as cards on a phone (you, 12/2: "Proceed").** Each with Cards / Table; a computer keeps the tables. | Live 12/2 |
 | **1.2.31** | **Design step 2, last part: the remaining lists as cards on a phone (you, 12/3: "Published. Proceed").** Thirteen more lists, every column on the card; a test that opens every tab on a phone. Step 2 is finished. | Live 12/3 |
 | **1.2.32** | **Design step 3, first part: Debt opens on the answer (you, 12/3: "Ok to build as recommended").** The loan and whether it passes, four figures, Loan setup, then the rest folded with a one-line summary on each fold. | Live 12/3 |
-| **1.2.33** | **Design step 3, second part: Valuation opens on the answer (you, 12/3: "Ok to merge then proceed as planned").** The portfolio's value, its change against cost and the appraisals' status; four figures; the appraisal schedule as a fold that opens when there is something to do. | Built, in review |
-| **Design step 3, the rest** | **The answer first,** in the order you confirmed: Distribution Analysis; Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
+| **1.2.33** | **Design step 3, second part: Valuation opens on the answer (you, 12/3: "Ok to merge then proceed as planned").** The portfolio's value, its change against cost and the appraisals' status; four figures; the appraisal schedule as a fold that opens when there is something to do. | Live 12/3 |
+| **1.2.34** | **Design step 3, third part: Distribution Analysis opens on the answer (you, 12/3: "Ok to merge then proceed").** The distributable cash and its split; four figures; the proposal box; then the cash boxes in two folds, the asset one open while a balance is projected. | Built, in review |
+| **Design step 3, the rest** | **The answer first,** in the order you confirmed: Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
@@ -8547,6 +8583,16 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.34
+
+The third part of design step 3 (the answer first). Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.33.
+
+- **Distribution Analysis opens on the answer:** the distributable cash for the quarter, how the proposed amount splits, and whether the cash balances are entered or projected.
+- **Four figures under it:** from the assets, fund cash available, sub line repayment, yield to LPs.
+- **Propose a distribution** comes next, then the history and proposals.
+- **The cash boxes are in two folds:** Asset cash and reserves (open while a balance is projected) and Fund cash and sub line.
+- **On a phone** the distribution history is cards.
 
 ### What's in 1.2.33
 

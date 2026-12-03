@@ -6,6 +6,7 @@
 // yields, the last 4 quarters, proposals and recording a paid distribution.
 import HowThisWorks from "@/components/HowThisWorks";
 import CardSwitch from "@/components/CardSwitch";
+import Fold from "@/components/Fold";
 import { moneyShort } from "@/lib/format";
 import { useMemo, useRef, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
@@ -176,6 +177,117 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
 
       {msg && <p className={`rounded-lg border px-3 py-2 text-xs ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800"}`} data-testid="dist-msg">{msg.text}</p>}
 
+      {/* 1.2.34, design step 3 (the answer first): the page opens on what can be distributed for the quarter. Every figure
+          here is one the page already worked out below (calc, pick, y). */}
+      <div className="rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="dist-answer">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">Distributable cash · {quarterLabel(qEnd)}</p>
+        <p className="text-[26px] font-bold leading-8 text-gray-900 tabular-nums" data-testid="dist-answer-total">{fmtM(calc.total)}</p>
+        <p className="mt-0.5 text-[13px] text-gray-700">
+          Proposed {fmtM(pick.amount)}: {fmtM(pick.lp)} to LPs, {fmtM(pick.gp)} to the GP ·{" "}
+          <span data-testid="dist-answer-cash" data-status={calc.split.projectedCount > 0 ? "warn" : "good"} className={`inline-block rounded-full px-2 text-xs font-semibold ${calc.split.projectedCount > 0 ? "bg-warn-soft text-amber-900" : "bg-pos-soft text-pos"}`}>{calc.split.projectedCount > 0 ? `${calc.split.projectedCount} cash balance${calc.split.projectedCount === 1 ? "" : "s"} projected` : "All cash balances entered"}</span>
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="dist-tiles">
+        {[["From the assets", fmtM(calc.assetsTotal), "after reserves and working capital"], ["Fund cash available", fmtM(calc.fund.excess), `after ${FUND_MONTHS} months of fund costs`], ["Sub line repayment", fmtM(-calc.subLine.repay), `balance ${fmtM(calc.subLine.balance)}`], ["Yield to LPs", fmtP(y.onContributed), "annualized, on contributed capital"]].map(([l, v, sub]) => (
+          <div key={l} className="rounded-xl border border-gray-200 bg-white px-3 py-2">
+            <p className="text-xs text-gray-600">{l}</p>
+            <p className="text-lg font-bold text-gray-900 tabular-nums">{v}</p>
+            <p className="text-xs text-gray-600">{sub}</p>
+          </div>
+        ))}
+      </div>
+
+        <div className="space-y-2 rounded-xl border border-blue-200 bg-blue-50/40 p-3 text-xs" data-testid="dist-total">
+          <div className="flex items-baseline justify-between">
+            <h3 className="text-sm font-semibold text-gray-800">Propose a distribution</h3>
+            <span className="text-xs tabular-nums text-gray-700">of {fmtM(calc.total)} distributable</span>
+          </div>
+          {calc.split.projectedCount > 0 && (
+            <p className="rounded bg-amber-50 px-2 py-1 text-amber-900" data-testid="dist-projected-note">
+              Cash balances: {fmtM(calc.split.actualBalance)} actual, {fmtM(calc.split.projectedBalance)} projected ({calc.split.projectedCount} asset{calc.split.projectedCount > 1 ? "s" : ""} with no balance entered).
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-2 border-t border-blue-100 pt-2">
+            <span className="font-medium">Distribute</span>
+            <select aria-label="Distribution basis" value={choice.mode} onChange={(e) => setChoice({ mode: e.target.value, value: e.target.value === "pct" ? 100 : Math.round(calc.total) })} className="rounded border border-gray-300 px-1.5 py-1">
+              <option value="pct">% of distributable</option>
+              <option value="amount">an amount ($)</option>
+            </select>
+            <input aria-label="Distribution value" type="number" value={choice.value} onChange={(e) => setChoice({ ...choice, value: e.target.value })} className={inp} />
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 tabular-nums">
+            <span>Distribution</span><span className="text-right font-semibold" data-testid="dist-amount">{fmtM(pick.amount)}</span>
+            <span>To LPs</span><span className="text-right">{fmtM(pick.lp)}</span>
+            <span>To the GP</span><span className="text-right">{fmtM(pick.gp)}</span>
+            {pick.heldBack > 1 && <><span className="text-amber-800" title="Under the LPA's income treatment, income beyond the pref and capital outstanding waits for the next capital event">Held by the waterfall</span><span className="text-right text-amber-800">{fmtM(pick.heldBack)}</span></>}
+            <span className="text-gray-500">Stays in reserve</span><span className="text-right text-gray-500">{fmtM(pick.retained)}</span>
+          </div>
+          {pick.heldBack > 1 && (
+            <p className="rounded bg-amber-50 px-2 py-1 text-amber-900" data-testid="dist-held-note">
+              {lpContributed > 0
+                ? "Part of this would be held by the waterfall: under the LPA's income treatment, income beyond the pref and the capital outstanding waits for the next sale."
+                : "LPs haven't funded capital yet (purchases are on the sub line), so under the LPA this cash can't go to investors yet. Consider using it to repay the sub line (set the sub line term sheet rule above)."}
+            </p>
+          )}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-t border-blue-100 pt-2 tabular-nums" data-testid="dist-yield">
+            <span title="LP distribution × 4 ÷ LP contributed capital">Yield on LP contributed capital (annualized)</span><span className="text-right font-semibold">{fmtP(y.onContributed)}</span>
+            <span title="LP distribution × 4 ÷ LP NAV at the quarter">Yield on LP NAV (annualized)</span><span className="text-right font-semibold">{fmtP(y.onNav)}</span>
+            <span className="text-gray-500">LP contributed / LP NAV</span><span className="text-right text-gray-500">{fmtM(lpContributed)} / {fmtM(lpNav)}</span>
+          </div>
+          {canEdit && (
+            <button type="button" onClick={saveProposal} disabled={!(pick.amount > 0)} className="w-full rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-40">Save proposal</button>
+          )}
+        </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="overflow-x-auto rounded-xl border border-gray-200" data-testid="dist-history">
+          <table className="card-list w-full text-xs tabular-nums" data-testid="dist-history-table">
+            <thead className="bg-gray-50 text-gray-500">
+              <tr>{["Quarter", "Distributed", "Yield (annualized)"].map((h, i) => <th key={h} className={`${th} ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {hist.quarters.map((h) => (
+                <tr key={h.quarter} className="border-t border-gray-100"><td data-card="title" className={td}>{h.quarter.replace("-", " ")}</td><td data-card="Distributed" className={`${td} text-right`}>{fmtM(h.amount)}</td><td data-card="Yield (annualized)" className={`${td} text-right`}>{fmtP(h.yield)}</td></tr>
+              ))}
+              <tr className="border-t border-gray-200 font-semibold"><td data-card="title" className={td}>Trailing 12 months</td><td data-card="Distributed" className={`${td} text-right`}>{fmtM(hist.ttm)}</td><td data-card="Yield (annualized)" className={`${td} text-right`}>{fmtP(hist.ttmYield)}</td></tr>
+              <tr className="border-t border-gray-100 bg-blue-50/50"><td data-card="title" className={td}>{quarterLabel(qEnd)} proposed</td><td data-card="Distributed" className={`${td} text-right`}>{fmtM(pick.amount)}</td><td data-card="Yield (annualized)" className={`${td} text-right`}>{fmtP(y.onContributed)}</td></tr>
+            </tbody>
+          </table>
+          <p className="px-3 py-1.5 text-xs text-gray-500">Recorded distributions from capital activity (type Distribution paid).</p>
+        </div>
+        <div className="rounded-xl border border-gray-200 p-3 text-xs" data-testid="dist-proposals">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-gray-800">Proposals · {quarterLabel(qEnd)}</h3>
+            {canEdit && <label className="flex items-center gap-1.5 text-gray-600">Paid on <input aria-label="Paid date" type="date" value={paidDate} onChange={(e) => e.target.value && setPaidDate(e.target.value)} className="rounded border border-gray-300 px-1.5 py-0.5" /></label>}
+          </div>
+          {proposals.length === 0 ? (
+            <p className="text-gray-500">None saved for this quarter.</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {proposals.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="dist-proposal">
+                  <span>
+                    <span className="font-semibold tabular-nums">{fmtM(p.amount)}</span> <span className="text-gray-500">(LP {fmtM(p.lp)}, GP {fmtM(p.gp)}{heldOf(p) > 0 ? `, held back ${fmtM(heldOf(p))}` : ""}) · {usDate(p.savedAt.slice(0, 10))}{p.by ? ` · ${p.by}` : ""}</span>
+                  </span>
+                  {p.status === "paid" ? (
+                    <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800">Paid {usDate(p.paidDate)}</span>
+                  ) : canEdit ? (
+                    <button type="button" onClick={() => recordPaid(p)} className="rounded border border-gray-300 bg-white px-2 py-0.5 font-medium text-gray-900 hover:bg-white">Record as paid</button>
+                  ) : (
+                    <span className="text-gray-500">Proposed</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-xs text-gray-500">No approval step yet. Recording a payment adds a &quot;Distribution paid&quot; entry to the fund&apos;s capital activity; it feeds this history and doesn&apos;t change the fund model.</p>
+        </div>
+      </div>
+
+      {/* The asset cash boxes: a fold; open when a balance is still projected (something to do stays in view). */}
+      <Fold testId="dist-fold-assets" title="Asset cash and reserves" defaultOpen={calc.split.projectedCount > 0}
+        summary={`${calc.held.length} asset${calc.held.length === 1 ? "" : "s"} · ${fmtM(calc.split.actualBalance)} entered, ${fmtM(calc.split.projectedBalance)} projected · ${fmtM(calc.assetsTotal)} distributable`}>
+      <div className="space-y-2">
       <div className="flex items-center justify-between gap-2 sm:hidden" data-testid="dist-card-bar"><span className="text-xs text-gray-600">{calc.held.length} asset{calc.held.length === 1 ? "" : "s"}{cards ? " · every column in Table" : ""}</span><CardSwitch cards={cards} onChange={setCards} /></div>
       <div className="overflow-x-auto rounded-xl border border-gray-200" data-testid="dist-assets">
         <table className={`w-full text-xs tabular-nums ${cards ? "card-list" : ""}`} data-testid="dist-assets-table">
@@ -216,10 +328,12 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
           <p className="border-t border-gray-100 px-3 py-1.5 text-xs text-gray-500">Not included: {calc.assets.filter((a) => a.status !== "held").map((a) => `${a.name} (${a.status})`).join(", ")}.</p>
         )}
       </div>
+      </div>
+      </Fold>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="space-y-2 rounded-xl border border-gray-200 p-3 text-xs" data-testid="dist-fund">
-          <h3 className="text-sm font-semibold text-gray-800">Fund cash and sub line</h3>
+      <Fold testId="dist-fold-fund" title="Fund cash and sub line"
+        summary={`Fund cash available ${fmtM(calc.fund.excess)} · sub line repayment ${fmtM(-calc.subLine.repay)}`}>
+        <div className="space-y-2 text-xs" data-testid="dist-fund">
           <div className="flex items-center justify-between gap-2">
             <span>Fund cash <span className="text-gray-500">({calc.fund.cashSource === "entered" ? "entered" : "projected, none entered"})</span></span>
             <MoneyInput label="Fund cash" value={store.fundCash?.[qk]} placeholder={Math.round(calc.fund.cash).toString()} disabled={!canEdit} onChange={(v) => saveStore({ fundCash: { ...(store.fundCash ?? {}), [qk]: v } })} />
@@ -238,94 +352,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
           <div className="flex justify-between text-gray-600"><span>Sub line balance at {usDate(qEnd)}</span><span className="tabular-nums">{fmtM(calc.subLine.balance)}</span></div>
           <div className="flex justify-between font-medium"><span>Less sub line repayment</span><span className="tabular-nums">{fmtM(-calc.subLine.repay)}</span></div>
         </div>
-
-        <div className="space-y-2 rounded-xl border border-blue-200 bg-blue-50/40 p-3 text-xs" data-testid="dist-total">
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-sm font-semibold text-gray-800">Distributable cash · {quarterLabel(qEnd)}</h3>
-            <span className="text-lg font-bold tabular-nums text-gray-900">{fmtM(calc.total)}</span>
-          </div>
-          {calc.split.projectedCount > 0 && (
-            <p className="rounded bg-amber-50 px-2 py-1 text-amber-900" data-testid="dist-projected-note">
-              Cash balances: {fmtM(calc.split.actualBalance)} actual, {fmtM(calc.split.projectedBalance)} projected ({calc.split.projectedCount} asset{calc.split.projectedCount > 1 ? "s" : ""} with no balance entered).
-            </p>
-          )}
-          <div className="flex flex-wrap items-center gap-2 border-t border-blue-100 pt-2">
-            <span className="font-medium">Distribute</span>
-            <select aria-label="Distribution basis" value={choice.mode} onChange={(e) => setChoice({ mode: e.target.value, value: e.target.value === "pct" ? 100 : Math.round(calc.total) })} className="rounded border border-gray-300 px-1.5 py-1">
-              <option value="pct">% of distributable</option>
-              <option value="amount">an amount ($)</option>
-            </select>
-            <input aria-label="Distribution value" type="number" value={choice.value} onChange={(e) => setChoice({ ...choice, value: e.target.value })} className={inp} />
-          </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1 tabular-nums">
-            <span>Distribution</span><span className="text-right font-semibold" data-testid="dist-amount">{fmtM(pick.amount)}</span>
-            <span>To LPs</span><span className="text-right">{fmtM(pick.lp)}</span>
-            <span>To the GP</span><span className="text-right">{fmtM(pick.gp)}</span>
-            {pick.heldBack > 1 && <><span className="text-amber-800" title="Under the LPA's income treatment, income beyond the pref and capital outstanding waits for the next capital event">Held by the waterfall</span><span className="text-right text-amber-800">{fmtM(pick.heldBack)}</span></>}
-            <span className="text-gray-500">Stays in reserve</span><span className="text-right text-gray-500">{fmtM(pick.retained)}</span>
-          </div>
-          {pick.heldBack > 1 && (
-            <p className="rounded bg-amber-50 px-2 py-1 text-amber-900" data-testid="dist-held-note">
-              {lpContributed > 0
-                ? "Part of this would be held by the waterfall: under the LPA's income treatment, income beyond the pref and the capital outstanding waits for the next sale."
-                : "LPs haven't funded capital yet (purchases are on the sub line), so under the LPA this cash can't go to investors yet. Consider using it to repay the sub line (set the sub line term sheet rule above)."}
-            </p>
-          )}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-t border-blue-100 pt-2 tabular-nums" data-testid="dist-yield">
-            <span title="LP distribution × 4 ÷ LP contributed capital">Yield on LP contributed capital (annualized)</span><span className="text-right font-semibold">{fmtP(y.onContributed)}</span>
-            <span title="LP distribution × 4 ÷ LP NAV at the quarter">Yield on LP NAV (annualized)</span><span className="text-right font-semibold">{fmtP(y.onNav)}</span>
-            <span className="text-gray-500">LP contributed / LP NAV</span><span className="text-right text-gray-500">{fmtM(lpContributed)} / {fmtM(lpNav)}</span>
-          </div>
-          {canEdit && (
-            <button type="button" onClick={saveProposal} disabled={!(pick.amount > 0)} className="w-full rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-40">Save proposal</button>
-          )}
-        </div>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="overflow-x-auto rounded-xl border border-gray-200" data-testid="dist-history">
-          <table className="w-full text-xs tabular-nums">
-            <thead className="bg-gray-50 text-gray-500">
-              <tr>{["Quarter", "Distributed", "Yield (annualized)"].map((h, i) => <th key={h} className={`${th} ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
-            </thead>
-            <tbody>
-              {hist.quarters.map((h) => (
-                <tr key={h.quarter} className="border-t border-gray-100"><td className={td}>{h.quarter.replace("-", " ")}</td><td className={`${td} text-right`}>{fmtM(h.amount)}</td><td className={`${td} text-right`}>{fmtP(h.yield)}</td></tr>
-              ))}
-              <tr className="border-t border-gray-200 font-semibold"><td className={td}>Trailing 12 months</td><td className={`${td} text-right`}>{fmtM(hist.ttm)}</td><td className={`${td} text-right`}>{fmtP(hist.ttmYield)}</td></tr>
-              <tr className="border-t border-gray-100 bg-blue-50/50"><td className={td}>{quarterLabel(qEnd)} proposed</td><td className={`${td} text-right`}>{fmtM(pick.amount)}</td><td className={`${td} text-right`}>{fmtP(y.onContributed)}</td></tr>
-            </tbody>
-          </table>
-          <p className="px-3 py-1.5 text-xs text-gray-500">Recorded distributions from capital activity (type Distribution paid).</p>
-        </div>
-        <div className="rounded-xl border border-gray-200 p-3 text-xs" data-testid="dist-proposals">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-gray-800">Proposals · {quarterLabel(qEnd)}</h3>
-            {canEdit && <label className="flex items-center gap-1.5 text-gray-600">Paid on <input aria-label="Paid date" type="date" value={paidDate} onChange={(e) => e.target.value && setPaidDate(e.target.value)} className="rounded border border-gray-300 px-1.5 py-0.5" /></label>}
-          </div>
-          {proposals.length === 0 ? (
-            <p className="text-gray-500">None saved for this quarter.</p>
-          ) : (
-            <ul className="space-y-1.5">
-              {proposals.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="dist-proposal">
-                  <span>
-                    <span className="font-semibold tabular-nums">{fmtM(p.amount)}</span> <span className="text-gray-500">(LP {fmtM(p.lp)}, GP {fmtM(p.gp)}{heldOf(p) > 0 ? `, held back ${fmtM(heldOf(p))}` : ""}) · {usDate(p.savedAt.slice(0, 10))}{p.by ? ` · ${p.by}` : ""}</span>
-                  </span>
-                  {p.status === "paid" ? (
-                    <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800">Paid {usDate(p.paidDate)}</span>
-                  ) : canEdit ? (
-                    <button type="button" onClick={() => recordPaid(p)} className="rounded border border-gray-300 bg-white px-2 py-0.5 font-medium text-gray-900 hover:bg-white">Record as paid</button>
-                  ) : (
-                    <span className="text-gray-500">Proposed</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="mt-2 text-xs text-gray-500">No approval step yet. Recording a payment adds a &quot;Distribution paid&quot; entry to the fund&apos;s capital activity; it feeds this history and doesn&apos;t change the fund model.</p>
-        </div>
-      </div>
+      </Fold>
     </section>
   );
 }
