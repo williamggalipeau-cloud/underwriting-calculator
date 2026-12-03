@@ -64,7 +64,7 @@ export default function UnderwriterMarket({ market, setMarket, deal, onInputs, r
     <section className="space-y-3" data-testid="uw-market">
       <div className="rounded-2xl border border-gray-200 bg-white p-4">
         <h3 className="text-sm font-semibold text-gray-900">Market</h3>
-        <p className="text-xs text-gray-500">The deal&apos;s submarket and zip code. They pick up the market history for the Stress Testing odds and the market view below.</p>
+        <p className="text-xs text-gray-500">The deal&apos;s submarket and zip code. They pick up the market history for the Return Stress Testing odds and the market view below.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block text-xs text-gray-600">Submarket
             {typing ? (

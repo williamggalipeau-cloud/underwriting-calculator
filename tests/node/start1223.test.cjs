@@ -80,8 +80,8 @@ const letter = { doc_type: "offer_letter", title: "Letter of intent", summary: "
 
 // ── D. The function that reads the letter ──
 {
-  check(RD.READ_TYPES.join() === "loan,loan_term_sheet,offer_letter" && JSON.stringify(RD.OFFER_FIELDS) === JSON.stringify(DT.FIELDS.offer_letter) && RD.fieldsOf("offer_letter") === RD.OFFER_FIELDS && RD.fieldsOf("loan") === RD.READ_FIELDS && RD.fieldsOf("loan_term_sheet") === RD.READ_FIELDS, "the function reads an offer letter too; its list of terms is the app's own list for an offer letter");
-  check(RD.checkReadRequest({ doc_type: "offer_letter", documents: [{}] }) === "offer_letter" && (() => { try { RD.checkReadRequest({ doc_type: "lease", documents: [{}] }); return false; } catch (e) { return e === "doc_type"; } })(), "a request for an offer letter is accepted; a kind not on the list is refused");
+  check(RD.READ_TYPES.join() === "loan,loan_term_sheet,offer_letter,lease,rent_roll" && JSON.stringify(RD.OFFER_FIELDS) === JSON.stringify(DT.FIELDS.offer_letter) && RD.fieldsOf("offer_letter") === RD.OFFER_FIELDS && RD.fieldsOf("loan") === RD.READ_FIELDS && RD.fieldsOf("loan_term_sheet") === RD.READ_FIELDS, "the function reads an offer letter too; its list of terms is the app's own list for an offer letter");
+  check(RD.checkReadRequest({ doc_type: "offer_letter", documents: [{}] }) === "offer_letter" && (() => { try { RD.checkReadRequest({ doc_type: "appraisal", documents: [{}] }); return false; } catch (e) { return e === "doc_type"; } })(), "a request for an offer letter is accepted; a kind not on the list is refused");
   const schema = RD.readSchema("offer_letter"), loan = RD.readSchema();
   check(schema.required.includes("key_terms") && JSON.stringify(schema.properties.fields.items.properties.key.enum) === JSON.stringify(RD.OFFER_FIELDS.map((x) => x[0])) && schema.properties.key_terms.items.required.join() === "term,quote,page" && !loan.properties.key_terms && !loan.required.includes("key_terms") && loan.properties.fields.items.properties.key.enum.length === RD.READ_FIELDS.length, "the answer's shape for a letter: its own terms and the key terms to call out; a loan's shape is unchanged");
   const p = RD.buildReadParams("claude-sonnet-5-5", "offer_letter", [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: "AA" }, title: "T", citations: { enabled: true } }], ["b"]);
@@ -95,7 +95,7 @@ const letter = { doc_type: "offer_letter", title: "Letter of intent", summary: "
   check(abs.doc_type === "offer_letter" && abs.fields.length === 1 && abs.fields[0].key === "purchase_price" && abs.key_terms.length === 1 && abs.key_terms[0].page === 2 && abs.critical_dates.length === 1 && abs.app.validated === false, "the letter's reading: found terms only, a term of another kind of document dropped, the key terms kept");
   check(!("key_terms" in RD.abstractFrom({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ ...answer, fields: [] }) }] }, "loan")) && RD.abstractFrom({ stop_reason: "refusal", content: [] }, "offer_letter") === null, "a loan's reading carries no key terms; a refusal gives no reading");
   check(DT.parseDealAbstract(abs, "offer_letter").errors.length === 0, "and the app's own check takes that reading");
-  check(CORE.VERSION === "1.2.23" && /READABLE_ALL = \[\.\.\.READABLE, "offer_letter"\]/.test(LR) && /no messages\|doc_type/.test(LR), "the function's version is 1.2.23; the app says reading is not set up when an older copy of the function answers");
+  check(CORE.VERSION === "1.2.41" && /READABLE_ALL = \[\.\.\.READABLE, "offer_letter", "rent_roll"\]/.test(LR) && /no messages\|doc_type/.test(LR), "the function's version is 1.2.23; the app says reading is not set up when an older copy of the function answers");
 }
 
 // ── E. Upcoming Events at executive level ──
@@ -121,8 +121,8 @@ const letter = { doc_type: "offer_letter", title: "Letter of intent", summary: "
 // ── F. Chat first, Finance in two groups, Treasury ──
 {
   const page = read("app/page.jsx");
-  const iChat = page.indexOf("{chatShown && <ChatBox"), iPick = page.indexOf('data-testid="picker-row"'), iMain = page.indexOf("<main key={viewKey}");
-  check(iChat > 0 && iChat < iPick && iPick < iMain && page.split("{chatShown && <ChatBox").length === 2, "the Chat box is drawn once, first under the top bar, above the portfolio bar and the page");
+  const iChat = page.indexOf("{chatShown ? <ChatBox"), iPick = page.indexOf('data-testid="picker-row"'), iMain = page.indexOf("<main key={viewKey}");
+  check(iChat > 0 && iChat < iPick && iPick < iMain && page.split("{chatShown ? <ChatBox").length === 2, "the Chat box is drawn once, first under the top bar, above the portfolio bar and the page");
   const fin = T.TAB_GROUPS.find((g) => g.label === "Finance").tabs;
   check(fin.map((t) => `${t.group}:${t.id}`).join() === "Profitability:gpecon,Profitability:gppartners,Profitability:sponsorecon,Profitability:firmecon,Treasury:treasury", "Finance: Profitability holds the four tabs that were there; Treasury holds its placeholder");
   const tr = read("components/Treasury.jsx");

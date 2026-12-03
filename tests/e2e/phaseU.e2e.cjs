@@ -90,8 +90,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const [pdf] = await Promise.all([p.waitForEvent("download"), p.getByTestId("market-data").getByRole("button", { name: "Export PDF", exact: true }).click()]);
   check(/market-summary\.pdf$/.test(pdf.suggestedFilename()), "market summary PDF");
 
-  // ── Part 2: Stress Testing in standard deviations, and the simulation ──
-  await FX.openTab(p, "Stress Testing");
+  // ── Part 2: Return Stress Testing in standard deviations, and the simulation ──
+  await FX.openTab(p, "Return Stress Testing");
   await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
   await p.waitForTimeout(1000);
   const sig = p.getByTestId("stress-sigma");

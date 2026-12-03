@@ -101,7 +101,7 @@ const days = [{ effectiveDate: "2026-12-30", percentRate: 3.6 }, { effectiveDate
     "what a refresh brings in is added after the figures held, with the day it was brought in; the figures held are untouched");
   check(PH.refreshDue(m1, "2027-04-02") === null && PH.snapshotInUse(m1).takenAt === "2027-04-02" && PH.snapshotInUse(null).takenAt === D.takenAt, "after it nothing more is due, and the snapshot in use carries the refresh's date");
   const f1 = PH.nationalFigure(m1, "rateDelta");
-  check(f1.n === rate.n + 2 && near(f1.sd, sd(PH.yearlyChanges(s1.rows, "bp").map((x) => x.change))) && S.volatility(m1, null).vol.rateDelta === f1.sd, "the standard deviation, and the Stress Testing figure, now include the new quarters");
+  check(f1.n === rate.n + 2 && near(f1.sd, sd(PH.yearlyChanges(s1.rows, "bp").map((x) => x.change))) && S.volatility(m1, null).vol.rateDelta === f1.sd, "the standard deviation, and the Return Stress Testing figure, now include the new quarters");
   const m2 = PH.withRefresh(m1, { takenAt: "2027-05-01", source: "x", rows: { effr: [["2026-12-31", 1.11]] } });
   check(PH.seriesById(m2, "effr").rows.find((x) => x[0].startsWith("2026-12"))[1] === 3.63 && m2.publicHistory.refreshes.length === 2, "a later refresh never replaces a figure already held (it is kept, and the first stays in use)");
   check((await PH.fetchRefresh(null, "2027-04-02", async () => { throw new Error("offline"); })) === null && (await PH.fetchRefresh(null, "2026-11-27", fed(days))) === null && PH.withRefresh(M.EMPTY_MARKET, null) === M.EMPTY_MARKET,
@@ -134,7 +134,7 @@ const days = [{ effectiveDate: "2026-12-30", percentRate: 3.6 }, { effectiveDate
     const at = rows.findIndex((rw) => rw[0] === "Factor");
     const figs = PH.nationalFigures(market), listed = Object.keys(PH.NATIONAL).filter((k) => figs[k]);
     check(listed.length >= 1 && listed.every((k, i) => { const rw = rows[at + 1 + i]; return near(evalF(rw[1].f), figs[k].sd, 1e-7) && evalF(rw[3].f) === figs[k].n && near(Number(grid[at + 1 + i][1]), figs[k].sd, 1e-9) && near(figs[k].sd, S.volatility(market, null).vol[k], 1e-12); }),
-      `${name}: each factor's standard deviation is the same in the Excel summary (as a live STDEV), in the file's saved value and on the Stress Testing tab`);
+      `${name}: each factor's standard deviation is the same in the Excel summary (as a live STDEV), in the file's saved value and on the Return Stress Testing tab`);
     const all = PH.publicSeries(market);
     check(all.every((s) => { const i0 = rows.findIndex((rw) => rw[0] === s.label && rw.length === 1); return i0 > 0 && rows[i0 + 2][1] === s.source && rows[i0 + 3][1] === s.address && s.rows.every((x, i) => rows[i0 + 6 + i][0] === x[0] && rows[i0 + 6 + i][1] === x[1] && rows[i0 + 6 + i][4] === s.fetched[i]); }),
       `${name}: every public figure is in the file exactly as received, with its source, its address and the day it was brought in`);
@@ -149,12 +149,12 @@ const days = [{ effectiveDate: "2026-12-30", percentRate: 3.6 }, { effectiveDate
 
   // ── The card on Market Data, and the words ──
   const h = PH.historySummary(f.market);
-  check(h.groups.length === 4 && h.groups[0].loaded && h.groups[0].figure.sd === rate.sd && h.own.length === 9 && h.ownYears === 2 && h.public === D.series.length && h.snapshot.takenAt === D.takenAt, "the card: four groups of public series, the rate figure the Stress Testing tab uses, and the firm's nine sample submarkets with two years each");
+  check(h.groups.length === 4 && h.groups[0].loaded && h.groups[0].figure.sd === rate.sd && h.own.length === 9 && h.ownYears === 2 && h.public === D.series.length && h.snapshot.takenAt === D.takenAt, "the card: four groups of public series, the rate figure the Return Stress Testing tab uses, and the firm's nine sample submarkets with two years each");
   check(h.groups.every((gr) => gr.loaded === gr.ids.every((id) => ids.includes(id)) && (gr.loaded || !gr.figure)), "a group is shown as loaded only when every one of its series is in the snapshot");
   const HW = j(R + "/lib/howItWorks.js").HOW_IT_WORKS, manual = read("docs/USER_MANUAL.md");
   check(HW.markethistory?.manual === "7.85" && HW.markethistory.points.length === 7 && manual.includes(HW.markethistory.short) && HW.markethistory.points.every((p) => manual.includes(p)) && /<HowThisWorks tab="markethistory"/.test(read("components/MarketHistory.jsx")) && /### 7\.85 /.test(manual),
     "History for stress testing has its own How this works note, carried word for word in the manual (§7.85)");
-  check(HW.stressodds.points.every((p) => manual.includes(p)) && HW.stressodds.points.some((p) => /then its metro, then (its market from a data service you have uploaded, then )?a national public series, then a default/.test(p)), "the Stress Testing note says where a standard deviation comes from, as the manual does");
+  check(HW.stressodds.points.every((p) => manual.includes(p)) && HW.stressodds.points.some((p) => /then its metro, then (its market from a data service you have uploaded, then )?a national public series, then a default/.test(p)), "the Return Stress Testing note says where a standard deviation comes from, as the manual does");
   check(/<MarketHistory market=\{market\} setMarket=\{setMarket\} canEdit=\{canEdit\} \/>/.test(read("components/MarketData.jsx")) && /if \(!canEdit \|\| asked\.current\) return;/.test(read("components/MarketHistory.jsx")), "the card is on Market Data, and only a person who can edit triggers a refresh");
   check(fs.existsSync(path.join(R, "docs/mockups/history_1213_mockup.html")) && ["A-history", "B-measured", "E-source", "Q-questions"].every((n) => fs.existsSync(path.join(R, `docs/mockups/history_1213_${n}.png`))), "the mockup the user marked up is kept in docs/mockups");
   const ver = j(R + "/lib/version.js");

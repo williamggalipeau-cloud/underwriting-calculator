@@ -1,5 +1,5 @@
 // 1.2.35, design step 3, fourth part (user, 12/3: "Ok to build as recommended"; "published", proceed):
-// Stress Testing opens on the answer: the IRR under the stress, its change against the plan and the odds; then four
+// Return Stress Testing opens on the answer: the IRR under the stress, its change against the plan and the odds; then four
 // figures, the replay and the factors (the things you do), and last three folds. Supabase is mocked.
 const { chromium } = require("playwright");
 const FX = require("./fixture.cjs");
@@ -55,12 +55,12 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
   for (const [vp, name] of [[PHONE, "a phone"], [WIDE, "a computer"]]) {
     const { p, errs, ctx } = await open(b, { viewport: vp, user });
     await FX.saveLoadUpgrade(p);
-    if (vp === PHONE) await phoneTab(p, "Stress Testing"); else await FX.openTab(p, "Stress Testing");
+    if (vp === PHONE) await phoneTab(p, "Return Stress Testing"); else await FX.openTab(p, "Return Stress Testing");
     await p.waitForTimeout(1800);
     const main = p.locator("main");
     const ans = p.getByTestId("stress-answer"), tiles = p.getByTestId("stress-tiles"), replay = p.getByTestId("stress-replay"), reset = p.getByTestId("stress-reset"), fo = p.getByTestId("stress-fold-odds"), fr = p.getByTestId("stress-fold-risk"), fp = p.getByTestId("stress-fold-portfolio");
     const y = async (l) => (await l.boundingBox()).y;
-    const title = main.getByRole("heading", { name: /^Stress Testing/ }).first();
+    const title = main.getByRole("heading", { name: /^Return Stress Testing/ }).first();
     check((await y(title)) < (await y(ans)) && (await y(ans)) < (await y(tiles)) && (await y(tiles)) < (await y(replay)) && (await y(replay)) < (await y(reset)) && (await y(reset)) < (await y(fo)) && (await y(fo)) < (await y(fr)) && (await y(fr)) < (await y(fp)), `${name}: the order is the title, the answer, four figures, the replay, the factors, then the three folds`);
     // Before anything is moved.
     const base = (await p.getByTestId("stress-answer-irr").innerText()).trim(), chip = p.getByTestId("stress-answer-odds");

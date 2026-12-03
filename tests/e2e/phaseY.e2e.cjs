@@ -1,4 +1,4 @@
-// Phase Y Playwright: Benchmarking tab after Stress Testing: the fund's own
+// Phase Y Playwright: Benchmarking tab after Return Stress Testing: the fund's own
 // TWR, uploads of the fictional sample benchmarks (NCREIF, Preqin,
 // Cambridge, monthly REIT returns), TWR vs. NCREIF, vintage quartiles with a
 // strategy filter, PME, assets, Excel and PDF, saved with the firm settings
@@ -55,7 +55,7 @@ const docs = []; // the documents store (1.1.29: the Dashboard reads it for tena
   await FX.openArea(p, "Portfolio Debt");
   const pm = p.getByRole("group", { name: "Portfolio Management" });
   const tabs = await pm.getByRole("button").allInnerTexts();
-  check(tabs.findIndex((t) => /^Benchmarking/.test(t)) === tabs.findIndex((t) => /^Stress Testing/.test(t)) + 1, "a Benchmarking tab after Stress Testing");
+  check(tabs.findIndex((t) => /^Benchmarking/.test(t)) === tabs.findIndex((t) => /^Distribution Analysis/.test(t)) + 1, "a Benchmarking tab after Distribution Analysis (1.2.41 moved Return Stress Testing up)");
   await FX.openTab(p, "Benchmarking");
   await p.waitForTimeout(2500);
   const bm = p.getByTestId("benchmarking");

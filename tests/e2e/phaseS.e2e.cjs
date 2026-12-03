@@ -39,7 +39,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.openArea(p, "Portfolio Debt");
   const pm = p.getByRole("group", { name: "Portfolio Management" });
   const tabs = await pm.getByRole("button").allInnerTexts();
-  check(tabs.findIndex((t) => /^Portfolio Debt/.test(t)) === tabs.findIndex((t) => /^Portfolio Return/.test(t)) + 1, "Portfolio Debt right after Portfolio Return");
+  check(tabs.findIndex((t) => /^Portfolio Debt/.test(t)) === tabs.findIndex((t) => /^Portfolio Return/.test(t)) + 2 && tabs.findIndex((t) => /^Return Stress Testing/.test(t)) === tabs.findIndex((t) => /^Portfolio Return/.test(t)) + 1, "Return Stress Testing right after Portfolio Return, then Portfolio Debt (1.2.41)");
   const before = saves;
   await FX.openTab(p, "Portfolio Debt");
   await p.waitForTimeout(1500);

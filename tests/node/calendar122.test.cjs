@@ -111,7 +111,7 @@ check(fin.slice(0, 4).every((t) => t.group === "Profitability") && fin[4].group 
 
 // ── Chat box on every tab ──
 // 1.2.10: the box is components/ChatPanel.jsx's ChatBox, shown to the people on the firm's Chat list.
-check(!/activeTab === "home" && \(?\s*<ChatBox/.test(page) && /\{chatShown && <ChatBox /.test(page) && read("components/ChatPanel.jsx").includes('data-testid="chat-placeholder"'), "the chat box is no longer tied to Home: it shows on every tab");
+check(!/activeTab === "home" && \(?\s*<ChatBox/.test(page) && /\{chatShown \? <ChatBox /.test(page) && read("components/ChatPanel.jsx").includes('data-testid="chat-placeholder"'), "the chat box is no longer tied to Home: it shows on every tab");
 
 // ── Operator Economics: fee revenue only, each fee then the total ──
 const f = buildSampleFund({ todayISO: T });

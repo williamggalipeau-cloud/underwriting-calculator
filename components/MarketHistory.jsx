@@ -33,7 +33,7 @@ export default function MarketHistory({ market, setMarket, canEdit = false }) {
     <section className="space-y-2" data-testid="market-history">
       <div>
         <h3 className="text-sm font-semibold">History for stress testing</h3>
-        <p className="text-xs text-gray-500">Public history loads by itself. Yours comes from the uploads above. The Stress Testing tab measures its odds from both.</p>
+        <p className="text-xs text-gray-500">Public history loads by itself. Yours comes from the uploads above. The Return Stress Testing tab measures its odds from both.</p>
         <HowThisWorks tab="markethistory" />
       </div>
       <div className="grid gap-3 lg:grid-cols-2">

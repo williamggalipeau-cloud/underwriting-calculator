@@ -1,7 +1,7 @@
 // 1.2.20 (user, 12/1; mockup docs/mockups/dataservice_1220_*, "yes to all your questions", "ok. then keep all markets"):
 // a data service's files kept whole so a new market needs no second upload; a pipeline deal's submarket and zip code;
 // an exit cap rate below the market's; the sold-asset lock for valuations, files and lease documents; the source on
-// every borrowed figure; and Reset all on Stress Testing. Made-up figures only: the sample data service.
+// every borrowed figure; and Reset all on Return Stress Testing. Made-up figures only: the sample data service.
 const path = require("path");
 const fs = require("fs");
 const R = path.resolve(__dirname, "..", "..");
@@ -132,7 +132,7 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
   check(/\$\{line\} · \$\{serviceSource\(market\)\}/.test(ui) && /exit-cap-note-source/.test(ui) && /data-testid="exit-cap-source"/.test(read("components/RiskReport.jsx")), "so are the rent roll's line, the exit cap note and the Risk Report's section");
   const sm = market.submarkets.find((s) => DS.servicesOf(market).mapping[s.id]);
   const fig = DS.serviceFigure(market, sm.id, "exitCapDelta");
-  check(/, file as of \d+\/\d+\/\d{4}$/.test(fig.label), `the Stress Testing table names the service, the market and the file's date (${fig.label})`);
+  check(/, file as of \d+\/\d+\/\d{4}$/.test(fig.label), `the Return Stress Testing table names the service, the market and the file's date (${fig.label})`);
   check(/file as of \$\{table\.asOf\}/.test(ui), "the two comps exports say the service, the market and the file's date in their first row");
 }
 
@@ -178,7 +178,7 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
     const up = read("components/DataServiceUpload.jsx"), uw = read("components/UnderwriterMarket.jsx"), st = read("components/StressTest.jsx");
     check(/saveServiceFile\(workspaceId, parsed\)/.test(up) && ["service-whole", "service-match-later", "service-match-yes", "service-not-set-up", "service-remove-button"].every((k) => up.includes(`data-testid="${k}"`)) && /isOwner &&/.test(up), "Market Data: the file is kept whole on upload; matches after the upload; the script notice; the remove button for an owner");
     check(["uw-market", "uw-submarket", "uw-zip", "uw-suggest-yes", "uw-choose", "uw-not-set-up"].every((k) => uw.includes(`data-testid="${k}"`)) && /<ServiceMarketView market=\{market\} rows=\{rows\} \/>/.test(uw) && /<UnderwriterMarket/.test(page), "the Underwriter: submarket, zip code, the suggested match with a yes, and the market view");
-    check(/data-testid="stress-reset-all"/.test(st) && /const resetAll = \(\) => \{ resetCurrentFactors\(\); setVolEdits\(\{\}\); setRiskEdits\(/.test(st) && /data-testid="stress-reset"[^>]*>Reset<\/button>/.test(st.replace(/\s+/g, " ")), "Stress Testing: “Reset all” beside Reset puts back the factors, the typed standard deviations and the two rates");
+    check(/data-testid="stress-reset-all"/.test(st) && /const resetAll = \(\) => \{ resetCurrentFactors\(\); setVolEdits\(\{\}\); setRiskEdits\(/.test(st) && /data-testid="stress-reset"[^>]*>Reset<\/button>/.test(st.replace(/\s+/g, " ")), "Return Stress Testing: “Reset all” beside Reset puts back the factors, the typed standard deviations and the two rates");
     check(!fs.readdirSync(path.join(R, "docs/mockups")).filter((n) => /dataservice_1220/.test(n)).some((n) => /1,068|5,939/.test(n.endsWith(".html") ? read(`docs/mockups/${n}`) : "")), "the mockup's counts are made up (none of the licensed files' counts)");
 
     const ls = read("components/LoanSetup.jsx");

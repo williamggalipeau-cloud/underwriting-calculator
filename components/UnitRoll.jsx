@@ -15,6 +15,7 @@ import { leaseMismatches, showValue } from "@/lib/leaseApply";
 import { listLeases } from "@/lib/leaseDocs";
 import { listDealDocs } from "@/lib/dealDocs";
 import { estoppelChecks } from "@/lib/dealDocApply";
+import RentRollRead from "@/components/RentRollRead";
 
 // ─── CSV / Excel import ──────────────────────────────────────────────────────
 
@@ -335,10 +336,11 @@ const COL_HEADERS = [
   { key: "tiConcR",   label: "TI Conc R", width: "w-20", tip: "TI concession $/SF — renewal (income-side deduction)" },
 ];
 
-export default function UnitRoll({ serviceLine = "", units, inputs, onChange, onInputs = () => {}, workspaceId, dealId, delinquencyByUnit, email = "" }) {
+export default function UnitRoll({ serviceLine = "", units, inputs, onChange, onInputs = () => {}, workspaceId, dealId, delinquencyByUnit, email = "", viewer = false }) {
   const headerId  = useId();
   const fileInput = useRef(null);
   const [csvError, setCsvError] = useState(null);
+  const [pdfRoll, setPdfRoll] = useState(null); // 1.2.41: a PDF rent roll being read in the app
   // Abstracted leases for this asset (signed in with a workspace): rows whose
   // unit differs from its lease abstract are flagged.
   const [leases, setLeases] = useState([]);
@@ -400,6 +402,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
     if (!file) return;
     // Reset input so the same file can be re-uploaded
     e.target.value = "";
+    if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") { setCsvError(null); setPdfRoll(file); return; } // 1.2.41: read in the app, changes ticked one by one
     try {
       const rows = /\.xlsx$/i.test(file.name) ? await readXlsxGrid(await file.arrayBuffer()) : csvRows(await file.text());
       const imported = parseRentRollRows(rows, importDefaults, inputs);
@@ -454,10 +457,10 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
           <input
             ref={fileInput}
             type="file"
-            accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.pdf,application/pdf"
             onChange={handleImport}
             className="sr-only"
-            aria-label="Import rent roll (CSV or Excel)"
+            aria-label="Import rent roll (CSV, Excel or PDF)"
           />
           {units.length === 0 ? (
             <>
@@ -506,6 +509,11 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
           )}
         </div>
       </div>
+
+      {pdfRoll && (
+        <RentRollRead key={`${pdfRoll.name}:${pdfRoll.size}:${pdfRoll.lastModified}`} file={pdfRoll} workspaceId={workspaceId} dealId={dealId} email={email} units={units} inputs={inputs} newUnit={newUnit} viewer={viewer}
+          onApply={(next) => onChange(next)} onClose={() => setPdfRoll(null)} />
+      )}
 
       {/* CSV error */}
       {csvError && (

@@ -66,7 +66,7 @@ export default function ChatSetup({ workspaceId, email, onChanged }) {
               <input type="email" aria-label="Add a person" data-testid="setup-chat-add" value={person} onChange={(e) => setPerson(e.target.value)} placeholder="Add a person: colleague@company.com" className="w-60 rounded-md border border-gray-300 px-2 py-1.5" />
               <button type="submit" disabled={busy || !person.trim()} className={`${btn} border-gray-300 bg-white text-gray-700`}>Add</button>
             </form>
-            <p className="mt-1.5 text-xs text-gray-500">The person must already be in your firm (People with access). Everyone else sees no chat box.</p>
+            <p className="mt-1.5 text-xs text-gray-500">The person must already be in your firm (People with access). Everyone else sees no chat box. A viewer (read only access) can&apos;t use Chat or have a document read, even on this list: a viewer sees them greyed.</p>
           </div>
           <div className="rounded-lg border border-gray-200 p-3" data-testid="setup-chat-model">
             <label className="block font-medium" htmlFor="chat-model">Model</label>

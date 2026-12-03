@@ -1,5 +1,5 @@
 // 1.2.35, design step 3, fourth part (user, 12/3: "Ok to build as recommended"; "published", proceed):
-// Stress Testing opens on the answer. The page's order and where its figures come from are checked here;
+// Return Stress Testing opens on the answer. The page's order and where its figures come from are checked here;
 // tests/e2e/answerfirst1235.e2e.cjs measures it on screen and checks the figures against each other.
 const path = require("path");
 const fs = require("fs");
@@ -8,7 +8,7 @@ const read = (f) => fs.readFileSync(path.join(R, f), "utf8");
 let pass = 0, fail = 0;
 const check = (ok, msg) => { if (ok) pass++; else { fail++; console.log("FAIL", msg); } };
 const st = read("components/StressTest.jsx"), man = read("docs/USER_MANUAL.md"), plan = read("docs/DEAL_DOCUMENTS_PLAN.md"), fx = read("tests/e2e/fixture.cjs");
-const page = st.slice(st.indexOf("Stress Testing</h2>"));
+const page = st.slice(st.indexOf("Return Stress Testing</h2>"));
 const at = (t) => page.indexOf(t);
 
 const order = ['data-testid="stress-answer"', 'data-testid="stress-tiles"', 'data-testid="stress-replay"', 'data-testid="stress-reset"', 'data-testid="stress-folds"', 'testId="stress-fold-odds"', 'data-testid="stress-sigma"', 'testId="stress-fold-risk"', 'data-testid="stress-risk-adjusted"', 'testId="stress-fold-portfolio"'];

@@ -288,7 +288,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-gray-900">Stress Testing</h2>
+          <h2 className="text-base font-semibold text-gray-900">Return Stress Testing</h2>
           <p className="text-xs text-gray-500 mt-0.5">
             Adjust risk factors below to see how returns shift under adverse scenarios.
             Base case values shown in grey; stressed values in colour.

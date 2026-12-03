@@ -1,4 +1,4 @@
-// 1.2.18 Playwright (user, 12/1; mockup docs/mockups/backtest_1218_*): on Stress Testing, the replay of a real
+// 1.2.18 Playwright (user, 12/1; mockup docs/mockups/backtest_1218_*): on Return Stress Testing, the replay of a real
 // year with its "How this works" line, the history line beside the bell curve's odds, and the held-up table; on
 // Valuation, the sale share in bold and where the profit comes from; in the Risk Report, the value at sale by
 // portfolio with its two lines. Every figure is checked against the app's own function run here on what the
@@ -62,10 +62,10 @@ const portfolios = (d) => {
 (async () => {
   const b = await chromium.launch();
 
-  // ── Stress Testing: replay, history odds, held-up ──
+  // ── Return Stress Testing: replay, history odds, held-up ──
   {
     const { p, errs, ws } = await open(b);
-    await tab(p, "Stress Testing");
+    await tab(p, "Return Stress Testing");
     await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const d = sd(ws), active = d.deals.find((x) => x.id === "sample-deal-1") ?? d.deals[0];
     const H = B.factorHistories(d.comps?.market ?? null, active.inputs.submarketId);
@@ -173,7 +173,7 @@ const portfolios = (d) => {
   // ── On a phone ──
   {
     const { p, errs } = await open(b, { width: 390, height: 844 });
-    await tab(p, "Stress Testing");
+    await tab(p, "Return Stress Testing");
     await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     await p.getByTestId("stress-replay").getByTestId("replay-2022").click(); await p.waitForTimeout(600);
     const box = await p.getByTestId("replay-result").boundingBox();

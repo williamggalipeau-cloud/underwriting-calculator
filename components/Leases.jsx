@@ -32,6 +32,7 @@ import TenantCredit from "@/components/TenantCredit";
 import { listCreditDocs } from "@/lib/creditDocs";
 import { listDealDocs } from "@/lib/dealDocs";
 import { estoppelChecks } from "@/lib/dealDocApply";
+import { VIEWER_LINE, readLease, readSummary } from "@/lib/leaseRead";
 import { planDates } from "@/lib/businessPlan";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { unitToday } from "@/lib/leaseHistory";
@@ -239,7 +240,38 @@ function AbstractViewer({ lease, onOpen }) {
 
 // "Abstract with Claude": a ready-made prompt with 1-hour links to the
 // lease's files, and a box to paste the finished abstract and save it.
-function AbstractPanel({ lease, assetName, units, userId, email, onSaved, onError }) {
+function AbstractPanel({ lease, assetName, units, userId, email, workspaceId, onSaved, onError }) {
+  // 1.2.41: the lease read here, in the app (lib/leaseRead.js). reading: 0 (not started) or how many of the three parts are back + 1.
+  const [reading, setReading] = useState(0);
+  const [read, setRead] = useState(null); // { abstract, errors }
+  const [readNote, setReadNote] = useState("");
+  const readNow = async () => {
+    setReadNote(""); setRead(null); setReading(1);
+    try {
+      const out = await readLease(workspaceId, lease, { onPart: () => setReading((n) => n + 1) });
+      setRead(out);
+    } catch (e) {
+      setReadNote(e?.message || "The lease could not be read just now. Try again.");
+    } finally {
+      setReading(0);
+    }
+  };
+  const saveRead = async () => {
+    if (!read?.abstract || read.errors.length) return;
+    setBusy(true);
+    try {
+      await saveAbstract(lease.id, read.abstract);
+      setRead(null);
+      await onSaved();
+    } catch (e) {
+      onError(e.message || String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const sum = read ? readSummary(read.abstract) : null;
+  const top = read ? ["tenant", "commencement_date", "expiration_date", "base_rent", "renewal_option"].map((k) => (read.abstract.fields ?? []).find((f) => f.key === k)).filter((f) => f && f.status !== "not_in_lease") : [];
+  const nFiles = (lease.files ?? []).length;
   const [prompt, setPrompt] = useState("");
   const [madeAt, setMadeAt] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -286,6 +318,46 @@ function AbstractPanel({ lease, assetName, units, userId, email, onSaved, onErro
   const expired = madeAt && Date.now() - madeAt.getTime() > 55 * 60 * 1000;
   return (
     <div className="mt-2 space-y-3 rounded-lg border border-blue-200 bg-blue-50/40 p-3" data-testid="abstract-panel">
+      <div data-testid="lease-read">
+        <p className="font-semibold text-gray-800">Read this lease here</p>
+        <p className="text-gray-600">Baywise reads {nFiles === 1 ? "the lease's PDF" : `the lease's ${nFiles} files together, in order, so an amendment overrides the lease`}. It takes a minute or two, and you check the result before anything is saved. The cost counts under your firm&apos;s Chat spending limit.</p>
+        {!read && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <button type="button" disabled={!!reading || busy || !nFiles || !workspaceId} onClick={readNow} data-testid="lease-read-go" className={`${btn} border-blue-600 bg-blue-600 text-white hover:bg-blue-700`}>{reading ? "Reading…" : lease.abstract ? "Read again" : "Read this lease"}</button>
+            {!nFiles && <span className="text-amber-700">Add the lease&apos;s PDF first.</span>}
+          </div>
+        )}
+        {reading > 0 && (
+          <div className="mt-2" data-testid="lease-read-progress" role="status">
+            <div className="h-1.5 overflow-hidden rounded-full bg-gray-200"><div className="h-1.5 rounded-full bg-primary transition-all" style={{ width: `${Math.min(95, 10 + (reading - 1) * 30)}%` }} /></div>
+            <p className="mt-1 text-gray-600">Reading the lease… part {Math.min(3, reading)} of 3. You can keep working; stay on this page.</p>
+          </div>
+        )}
+        {readNote && <p className="mt-1.5 rounded bg-amber-50 px-2 py-1 text-amber-900" data-testid="lease-read-note" role="alert">{readNote}</p>}
+        {read && sum && (
+          <div className="mt-2 rounded-lg border border-gray-200 bg-white p-3" data-testid="lease-read-review">
+            <p className="font-semibold text-gray-800">{read.abstract.title || lease.tenant || "Lease"}: check what was read</p>
+            <p className="text-gray-600" data-testid="lease-read-counts">{sum.terms} terms read · {sum.toCheck} to check · {sum.notInLease} not in the lease · {sum.rentRows} rent step{sum.rentRows === 1 ? "" : "s"} · {sum.dates} critical date{sum.dates === 1 ? "" : "s"} · {sum.risks} risk flag{sum.risks === 1 ? "" : "s"}</p>
+            <dl className="mt-2 space-y-1.5">
+              {top.map((f) => (
+                <div key={f.key} data-testid="lease-read-term">
+                  <div className="flex justify-between gap-3"><dt className="text-gray-600">{fieldLabel(f)}{f.status === "unclear" && <span className="ml-1 rounded-full bg-amber-100 px-1.5 text-amber-900">Check</span>}</dt><dd className="text-right font-semibold text-gray-900">{f.value}</dd></div>
+                  {f.evidence?.[0] && <p className="border-l-2 border-gray-300 pl-2 text-gray-500">&ldquo;{f.evidence[0].quote}&rdquo;{f.evidence[0].page ? ` · p. ${f.evidence[0].page}` : ""}</p>}
+                </div>
+              ))}
+            </dl>
+            {read.errors.length > 0 && <ul className="mt-1 list-disc space-y-0.5 pl-5 text-red-700" data-testid="lease-read-errors">{read.errors.slice(0, 6).map((e, i) => <li key={i}>{e}</li>)}</ul>}
+            <p className="mt-2 text-gray-500">After saving, View abstract shows every term with the words and page it came from, the rent steps, the critical dates and the risk flags.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" disabled={busy || read.errors.length > 0} onClick={saveRead} data-testid="lease-read-save" className={`${btn} border-blue-600 bg-blue-600 text-white hover:bg-blue-700`}>{busy ? "Saving…" : "Save abstract"}</button>
+              <button type="button" disabled={busy} onClick={readNow} className={`${btn} border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>Read again</button>
+              <button type="button" disabled={busy} onClick={() => setRead(null)} className={`${btn} border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>Discard</button>
+            </div>
+          </div>
+        )}
+      </div>
+      <Fold testId="lease-read-other" title="Another way: copy a prompt and paste the abstract" summary="For anyone Chat is not turned on for">
+      <div className="space-y-3 text-xs">
       <div>
         <p className="font-semibold text-gray-800">1. Abstract the lease in a Claude session</p>
         <p className="text-gray-600">Creates a prompt with links to this lease&apos;s {(lease.files ?? []).length} document{(lease.files ?? []).length === 1 ? "" : "s"} (in order; the links work for 1 hour) and the Model Fund I template. Paste it into a Claude chat that has the CREparser Lease Abstraction connector.</p>
@@ -308,6 +380,8 @@ function AbstractPanel({ lease, assetName, units, userId, email, onSaved, onErro
           <button type="button" disabled={busy} onClick={onSaved} className={`${btn} border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>Refresh</button>
         </div>
       </div>
+      </div>
+      </Fold>
     </div>
   );
 }
@@ -542,7 +616,7 @@ function MismatchFlag({ lease, units, inputs }) {
   );
 }
 
-function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, email, userId, credit, dealDocs, onApply, onChanged, onCreditChanged, onError }) {
+function LeaseCard({ viewer = false, lease, assetName, units, inputs, canEdit, workspaceId, email, userId, credit, dealDocs, onApply, onChanged, onCreditChanged, onError }) {
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState(null); // "abstract" | "view" | "apply" | "credit" | null
   const [adding, setAdding] = useState([]);
@@ -655,7 +729,7 @@ function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, emai
         <ApplyPanel lease={lease} units={units} inputs={inputs} email={email} onApply={onApply} onError={onError} onDone={async () => { setPanel(null); await onChanged(); }} />
       )}
       {panel === "abstract" && canEdit && (
-        <AbstractPanel lease={lease} assetName={assetName} units={units} userId={userId} email={email} onError={onError} onSaved={async () => { await onChanged(); }} />
+        <AbstractPanel lease={lease} assetName={assetName} units={units} userId={userId} email={email} workspaceId={workspaceId} onError={onError} onSaved={async () => { await onChanged(); }} />
       )}
 
       <div className="mt-2 flex flex-wrap gap-2">
@@ -676,7 +750,13 @@ function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, emai
           <button type="button" onClick={() => setPanel(panel === "credit" ? null : "credit")} className={`${btn} ${panel === "credit" ? "border-blue-600 bg-blue-600 text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}`} title="Credit reports and financial statements (owners and editors only)">Tenant credit{credit?.length ? ` (${credit.length})` : ""}</button>
         )}
         {canEdit && (
-          <button type="button" onClick={() => setPanel(panel === "abstract" ? null : "abstract")} className={`${btn} ${panel === "abstract" ? "border-blue-600 bg-blue-600 text-white" : "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"}`}>{lease.abstract ? "Re-abstract with Claude" : "Abstract with Claude"}</button>
+          <button type="button" onClick={() => setPanel(panel === "abstract" ? null : "abstract")} className={`${btn} ${panel === "abstract" ? "border-blue-600 bg-blue-600 text-white" : "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"}`}>{lease.abstract ? "Read again" : "Read this lease"}</button>
+        )}
+        {viewer && ( // 1.2.41 (user, 12/3: "able to see that the function exists, just not use it")
+          <span className="flex flex-wrap items-center gap-2" data-testid="lease-read-viewer">
+            <button type="button" disabled title={VIEWER_LINE} className={`${btn} cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400`}>Read this lease</button>
+            <span className="text-gray-500">{VIEWER_LINE}</span>
+          </span>
         )}
         {canEdit && lease.abstract && (
           <button type="button" disabled={busy} onClick={() => window.confirm("Remove this lease's abstract? The documents stay.") && run(async () => { await saveAbstract(lease.id, null); setPanel(null); })} className={`${btn} border-gray-200 bg-white text-gray-500 hover:text-red-600`}>Remove abstract</button>
@@ -906,6 +986,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
                   {ls.map((l) => (
                     <LeaseCard
                       key={l.id}
+                      viewer={workspace?.role === "viewer"}
                       lease={l}
                       assetName={dealName(l.deal_id)}
                       units={unitsOf(l.deal_id)}

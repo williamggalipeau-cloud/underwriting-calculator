@@ -91,16 +91,20 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
     return () => { live = false; };
   }, [workspaceId]);
   const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, done]);
-  const [showPast, setShowPast] = useState(false);
   const execCal = useMemo(() => executiveEvents(ac.calendar), [ac.calendar]); // 1.2.23: executive-level dates only
   const pastItems = execCal.filter((x) => x.days < 0);
   // Default view: the next three months (user, 11/24); Show all goes to a year out.
-  const [allCal, setAllCal] = useState(false);
+  // 1.2.41 (user, 12/3: "Actions needed gives you choices under the header. Upcoming events give you ability to look
+  // forward at the bottom of the card. We need to make those consistent. I like the navigation of actions needed
+  // better"): one row of choices under the header, as on Actions Needed. next: three months; year: a year out; past: the last 12 months.
+  const [calTab, setCalTab] = useState("next");
+  const showPast = calTab === "past", allCal = calTab === "year";
   const [phoneAllCal, setPhoneAllCal] = useState(false);
   const d3 = new Date(`${todayISO}T00:00:00Z`); d3.setUTCMonth(d3.getUTCMonth() + 3);
   const in3 = d3.toISOString().slice(0, 10);
-  const yearItems = showPast ? execCal : execCal.filter((x) => x.days >= 0);
-  const calItems = allCal ? yearItems : yearItems.filter((x) => x.date <= in3);
+  const yearItems = execCal.filter((x) => x.days >= 0);
+  const nextItems = yearItems.filter((x) => x.date <= in3);
+  const calItems = showPast ? pastItems : allCal ? yearItems : nextItems;
   // 1.1.34 (user, 11/29): in the three-month view the first month is open and
   // each later month shows its heading and count with a button to expand it.
   // "Show all" and the past 12 months list every month open, as before.
@@ -271,10 +275,14 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
       <section className="rounded-xl border border-gray-200 bg-white p-4" data-testid="calendar">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="mb-0.5 text-sm font-semibold">Upcoming Events {calItems.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-xs text-gray-700">{calItems.length}</span>}</h3>
-          {(pastItems.length > 0 || showPast) && <button type="button" onClick={() => setShowPast(!showPast)} className="text-xs text-blue-700 hover:underline">{showPast ? "Hide the past 12 months" : `Show the past 12 months (${pastItems.length})`}</button>}
         </div>
         <InfoNote short="Executive-level dates in the next three months: the first month open, the others one click away." testId="events-info">Show all: a year ahead; the past 12 months on request. Since 1.2.23 this list holds only: a portfolio&apos;s own dates, purchases and sales (key dates and closings), loans (a closing or refinance, a maturity, an extension notice), construction completion, and a lease expiration when the lease is 10% or more of its portfolio&apos;s rent. Everything else (other lease dates, rate caps, covenant tests, lender reporting, appraisals, property management, plan milestones) is on its own tab and comes up in Actions Needed within {ac.urgentDays} days of its date. Status: Past Due, Due now (within {ac.urgentDays} days), Upcoming, or Completed (in gray). Owner: the asset&apos;s asset manager or the fund&apos;s portfolio manager, unless the item names one.</InfoNote>
-        {calItems.length === 0 && !(yearItems.length > calItems.length) ? <p className="text-xs text-gray-500">Nothing scheduled in the next 12 months.</p> : (
+        <div className="mb-2 flex border-b border-gray-200" role="tablist" aria-label="Upcoming events" data-testid="calendar-tabs">
+          {[["next", "Next 3 months", nextItems.length], ["year", "A year out", yearItems.length], ["past", "Past 12 months", pastItems.length]].map(([k, label, n]) => (
+            <button key={k} type="button" role="tab" aria-selected={calTab === k} disabled={!n && calTab !== k} onClick={() => { setCalTab(k); setPhoneAllCal(false); }} data-testid={`calendar-tab-${k}`} className={`-mb-px flex-1 border-b-2 px-1 py-2 text-[13px] leading-4 sm:whitespace-nowrap font-medium disabled:opacity-50 sm:flex-none sm:px-4 ${calTab === k ? "border-primary text-primary" : "border-transparent text-gray-600 hover:text-gray-900"}`}>{label} <span className="tabular-nums">({n})</span></button>
+          ))}
+        </div>
+        {calItems.length === 0 ? <p className="text-xs text-gray-500" data-testid="calendar-none">{showPast ? "Nothing in the past 12 months." : allCal ? "Nothing scheduled in the next 12 months." : "Nothing scheduled in the next three months."}</p> : (
           <div className="space-y-2 text-xs">
             <div className="overflow-x-auto">
               <table className="phone-cards w-full text-xs" data-testid="calendar-table">
@@ -306,7 +314,6 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
               </table>
             </div>
             {listed.length > 5 && <button type="button" onClick={() => setPhoneAllCal(!phoneAllCal)} className="mr-3 text-xs text-blue-700 hover:underline sm:hidden" data-testid="calendar-phone-more">{phoneAllCal ? "Show fewer" : `Show all ${listed.length}`}</button>}{/* 1.1.31: a phone shows the first 5 */}
-            {(allCal || yearItems.length > calItems.length) && <button type="button" onClick={() => setAllCal(!allCal)} className="text-xs text-blue-700 hover:underline">{allCal ? "Show the next three months only" : `Show all ${yearItems.length}, a year out (${yearItems.length - calItems.length} more)`}</button>}
           </div>
         )}
       </section>

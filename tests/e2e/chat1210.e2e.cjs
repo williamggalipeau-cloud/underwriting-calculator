@@ -223,16 +223,11 @@ const expected = (topic, extra = {}) => {
     await ctx.close();
   }
 
-  // ── A viewer on the list: can ask; is not given the Risk Report ──
+  // ── A viewer, even one on the list (1.2.41; user, 12/3: "able to see that the function exists, just not use it"): the box is there, greyed, and does not open ──
   {
-    const { p, ctx, script } = await open(b, { role: "viewer" });
-    await p.getByTestId("chat-open").click();
-    await p.waitForTimeout(500);
-    script.push(msg([tool("v1", "get_figures", { topic: "watch_list", portfolio: FUND, asset: null, months: null }), tool("v2", "propose_draft", { kind: "ic_memo_text", title: "Memo wording", text: DRAFT })], "tool_use"));
-    let both = null;
-    script.push((body) => { both = resultsOf(body); return msg([{ type: "text", text: "Done." }]); });
-    await ask(p, "Draft the memo's risk paragraph", 2500);
-    check(both?.length === 2 && /administrators and editors/.test(both[0].error) && (await p.getByTestId("chat-draft-copy").count()) === 1 && (await p.getByTestId("chat-draft").getByRole("button", { name: "Open IC Memos" }).count()) === 1, "a viewer is not given the Risk Report's watch list; a memo draft has Copy and a way to IC Memos; two tool calls are answered in one message");
+    const { p, ctx, DB } = await open(b, { role: "viewer" });
+    const bar = p.getByTestId("chat-placeholder");
+    check((await bar.getAttribute("data-viewer")) === "true" && (await p.getByTestId("chat-open").isDisabled()) && /Viewers can't use this\. Ask an owner for edit access\./.test(await bar.innerText()) && (await p.getByTestId("chat-panel").count()) === 0 && (DB?.chat?.posts?.length ?? 0) === 0, "a viewer sees the chat box greyed with the reason; it does not open and nothing is sent");
     await ctx.close();
   }
 
