@@ -32,5 +32,18 @@ check(pf && pf.name === "Fund One" && pf.count === 2 && pf.dealId === null, "ite
 check(N.actionsOfFunction(items, "Acquisitions").length === 1 && N.actionsOfFunction(items, "Dispositions")[0].asset === "Beta" && N.actionsOfFunction(items, "Finance").length === 0, "a function's home page lists that function's items only");
 check(N.groupByAsset([]).length === 0, "no items, no groups");
 
+// ── C. Tie-out on the sample fund: a function's home page and Home read one list ──
+{
+  const SP = j(R + "/lib/samplePortfolio.js"), H = j(R + "/lib/home.js");
+  const TODAY = "2026-12-01", fund = j(R + "/lib/sampleFund.js").buildSampleFund({ todayISO: TODAY });
+  const ac = H.actionsAndCalendar(fund.deals, { [SP.SAMPLE_FUND_NAME]: fund.terms ?? fund.fundTerms ?? {} }, {}, { todayISO: TODAY });
+  const per = T.TAB_GROUPS.map((x) => [x.label, N.actionsOfFunction(ac.actions, x.label)]);
+  const inAFunction = ac.actions.filter((a) => N.functionOfTab(a.tab));
+  check(ac.actions.length > 0 && per.reduce((n, [, l]) => n + l.length, 0) === inAFunction.length && per.every(([, l]) => l.every((a) => ac.actions.includes(a))), `the function home pages hold Home's own items, each once (${per.filter(([, l]) => l.length).map(([f, l]) => `${f} ${l.length}`).join(", ")}; Home ${ac.actions.length})`);
+  check(inAFunction.length === ac.actions.length, "every item on Home belongs to a function, so none is missing from the home pages");
+  const groups = N.groupByAsset(ac.actions);
+  check(groups.reduce((n, x) => n + x.count, 0) === ac.actions.length && groups.every((x) => x.functions.reduce((n, [, c]) => n + c, 0) === x.count), `Home's groups add up to Home's list (${groups.length} groups, ${ac.actions.length} items)`);
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

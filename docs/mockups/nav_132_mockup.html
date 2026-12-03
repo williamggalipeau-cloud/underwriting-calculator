@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.3.2 Navigation mockup</title>
+<style>
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --page:#F6F7F9; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; --warn-soft:#FFF4E5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width:430px; margin:0 auto; padding:14px 12px 40px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin:14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; } .why b { color:var(--t1); font-weight:600; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+  .frame { border:1px solid var(--line-strong); border-radius:10px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:34px; padding:0 10px; gap:8px; font-size:12px; }
+  .logo { flex:none; width:20px; height:20px; border-radius:5px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .brand { font-weight:600; } .sp { flex:1; }
+  .navlink { opacity:.85; font-size:10px; white-space:nowrap; } .navlink.on { opacity:1; font-weight:600; border-bottom:2px solid #fff; padding-bottom:2px; }
+  .drop { position:absolute; top:34px; left:92px; width:150px; background:#fff; border:1px solid var(--line-strong); border-radius:8px; box-shadow:0 8px 20px rgba(16,24,40,.18); padding:4px; font-size:10px; line-height:15px; z-index:2; }
+  .drop div { padding:3px 8px; border-radius:5px; } .drop .g { color:var(--t3); font-weight:600; font-size:9px; text-transform:uppercase; padding-top:5px; }
+  .row { background:#fff; border-bottom:1px solid var(--line); padding:5px 10px; display:flex; gap:6px; align-items:center; font-size:10px; }
+  .pill { border:1px solid var(--line-strong); border-radius:999px; padding:1px 8px; color:var(--t3); flex:1; }
+  .sel { border:1px solid var(--line-strong); border-radius:5px; padding:1px 8px; background:#fff; }
+  .lab { font-weight:600; white-space:nowrap; }
+  .cols { display:flex; min-height:300px; }
+  .side { width:132px; background:#fff; border-right:1px solid var(--line); padding:6px 4px; font-size:10px; line-height:15px; flex:none; }
+  .side .f { font-weight:600; padding:4px 6px; display:flex; justify-content:space-between; color:var(--t1); }
+  .side .f span { color:var(--t3); font-weight:400; }
+  .side .g { color:var(--t3); font-weight:600; font-size:8.5px; text-transform:uppercase; padding:4px 6px 1px 14px; }
+  .side .p { padding:2px 6px 2px 14px; border-radius:5px; color:var(--t2); }
+  .side .p.on { background:var(--primary-soft); color:var(--primary); font-weight:600; }
+  .side .home { padding:4px 6px; border-radius:5px; font-weight:600; }
+  .body { padding:10px; flex:1; min-width:0; }
+  .crumb { color:var(--t3); font-size:10px; } .title { font-size:15px; font-weight:600; margin:0 0 6px; }
+  .card { background:#fff; border:1px solid var(--t1); border-radius:8px; padding:8px; font-size:10px; margin-bottom:6px; } .card b { font-size:15px; display:block; }
+  .tile { background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px; font-size:10px; } .tiles { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .phone { width:300px; margin:0 auto; position:relative; } .phone .top { height:44px; font-size:14px; } .phone .logo { width:24px; height:24px; }
+  .sheet { position:absolute; top:0; right:0; bottom:0; width:232px; background:#fff; border-left:1px solid var(--line-strong); box-shadow:-10px 0 24px rgba(16,24,40,.22); padding:8px 6px; font-size:13px; line-height:20px; }
+  .sheet .f { font-weight:600; padding:6px 8px; display:flex; justify-content:space-between; } .sheet .f span { color:var(--t3); font-weight:400; }
+  .sheet .p { padding:5px 8px 5px 20px; border-radius:6px; color:var(--t2); } .sheet .p.on { background:var(--primary-soft); color:var(--primary); font-weight:600; }
+  .sheet .g { color:var(--t3); font-weight:600; font-size:10.5px; text-transform:uppercase; padding:6px 8px 0 20px; }
+  .dim { position:absolute; inset:0; background:rgba(16,24,40,.35); }
+  ol.q { margin:6px 0 0; padding-left:18px; } ol.q li { margin-bottom:8px; } ol.q b { font-weight:600; }
+  .rec { color:#0F7B4F; font-weight:600; }
+
+  .phone { width:320px; } .phone .body { padding:10px; }
+  .ask { background:#fff; border:1px solid var(--t1); border-radius:10px; padding:10px; margin-bottom:8px; }
+  .ask h3 { margin:0 0 6px; font-size:14px; line-height:20px; font-weight:600; }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; } .b { border:1px solid var(--line-strong); border-radius:8px; padding:5px 10px; font-size:12px; font-weight:600; color:var(--primary); background:#fff; }
+  .b.fill { background:var(--primary); color:#fff; border-color:var(--primary); } .b.grey { color:var(--t2); font-weight:500; }
+  .sec { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:12px; line-height:18px; }
+  .sec h4 { margin:0 0 4px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; } .sec h4 span { color:var(--t3); font-weight:400; font-size:11px; }
+  .li { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-top:1px dotted var(--line-strong); } .li:first-of-type { border-top:0; }
+  .li span:last-child { color:var(--t3); white-space:nowrap; } .red { color:#B42318 !important; font-weight:600; }
+  .view { color:var(--t3); font-size:11px; margin:0 0 6px; }
+  .back { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--primary); color:var(--primary); background:var(--primary-soft); border-radius:999px; padding:3px 10px; font-size:12px; font-weight:600; margin-bottom:6px; }
+  .foot { text-align:center; color:var(--t3); font-size:11px; padding:10px 0 2px; border-top:1px solid var(--line); margin-top:8px; }
+  .firm { font-size:12px; opacity:.9; border-left:1px solid rgba(255,255,255,.35); padding-left:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tiny { font-size:10px; opacity:.85; white-space:nowrap; } .chip { border:1px solid rgba(255,255,255,.5); border-radius:6px; padding:1px 6px; font-size:10px; white-space:nowrap; }
+  .choose { background:#fff; border:1px dashed var(--line-strong); border-radius:10px; padding:12px; text-align:center; } .choose h3 { margin:0 0 2px; font-size:14px; } .choose p { margin:0 0 8px; color:var(--t2); font-size:12px; } .choose .btns { justify-content:center; }
+  .grp { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:12px; } .grp b { font-weight:600; } .grp .fx { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0; } .grp .fx span { background:var(--page); border-radius:999px; padding:0 8px; font-size:11px; color:var(--t2); } .grp a { color:var(--primary); font-weight:600; font-size:12px; }
+  .link { color:var(--primary); font-weight:600; font-size:11px; text-decoration:underline; }
+</style></head><body><main class="doc">
+<section class="screen" id="A"><span class="tag">A · A function's home page</span><h2>Acquisitions home</h2><p class="why">Press <b>Acquisitions</b> in the menu and you land here. A box at the top asks what you want to work on, with a button to each page. Below it, a summary to read: <b>nothing to type in</b>. It opens on all portfolios.</p><div class="frame phone"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="firm">Example Capital</span><span class="sp"></span><span>☰</span></div><div class="body"><div class="crumb">Acquisitions</div><p class="title">Acquisitions</p><p class="view">Summary · all portfolios · view only</p>
+<div class="ask"><h3>What do you want to work on?</h3><div class="btns"><span class="b">Pipeline</span><span class="b">Underwriter</span><span class="b">IC Memos</span><span class="b">Acquisition Documents</span><span class="b">Comps</span><span class="b">Closing Calendar</span></div></div>
+<div class="sec"><h4>Actions needed <span>Acquisitions only</span></h4><div class="li"><span>Harbor Point: LOI response</span><span class="red">2 d late</span></div><div class="li"><span>Mill Road: deposit goes hard</span><span>in 4 d</span></div><div class="li"><span>Mill Road: IC vote</span><span>in 6 d</span></div></div>
+<div class="sec"><h4>Pipeline summary <span>3 deals · $41.2M</span></h4><div class="li"><span>Screening</span><span>1 · $12.0M</span></div><div class="li"><span>LOI</span><span>1 · $9.7M</span></div><div class="li"><span>Under contract</span><span>1 · $19.5M</span></div></div>
+<div class="sec"><h4>Deals in progress</h4><div class="li"><span>Mill Road Flex · Under contract</span><span>step 14 of 26</span></div><div class="li"><span>Harbor Point · LOI</span><span>step 6 of 26</span></div></div>
+<div class="sec"><h4>Closing calendar</h4><div class="li"><span>Mill Road Flex: closing</span><span>1/15/2027</span></div></div></div></div><p class="fict">Made-up figures and names, to show the layout only.</p></section>
+<section class="screen" id="B"><span class="tag">B · The other functions</span><h2>Same page, each with its own summary</h2><p class="why">Every function gets the same layout. Only the summary changes, as you listed on 12/3.</p><div class="sec"><h4>Asset Management</h4><div class="li"><span>Actions needed</span><span>this function only</span></div><div class="li"><span>Active leasing</span><span>prospects by stage, vacant units</span></div></div>
+<div class="sec"><h4>Property Management</h4><div class="li"><span>Actions needed</span><span>this function only</span></div></div>
+<div class="sec"><h4>Portfolio Management</h4><div class="li"><span>Actions needed</span><span>this function only</span></div></div>
+<div class="sec"><h4>Dispositions</h4><div class="li"><span>Actions needed</span><span>Dispositions only</span></div><div class="li"><span>Assets for sale</span><span>by stage</span></div><div class="li"><span>Closing calendar</span><span>sales</span></div></div>
+<div class="note">Finance and Library were not on your list of 12/3. <b>Question 1</b> below.</div></section>
+<section class="screen" id="C"><span class="tag">C · On every page of a function</span><h2>A button back to the function's home</h2><p class="why">A blue pill above the title takes you back to the function's home page. It looks different from <b>⌂ Home</b>, which goes to the site's landing page.</p><div class="frame phone"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="firm">Example Capital</span><span class="sp"></span><span>☰</span></div><div class="body"><span class="back">‹ Acquisitions home</span><p class="title">Pipeline</p>
+<div class="card">PIPELINE<b>3 deals · $41.2M</b>1 under contract · 1 past due</div>
+<div class="tiles"><div class="tile">Screening<br><b>1</b></div><div class="tile">LOI<br><b>1</b></div><div class="tile">Under contract<br><b>1</b></div><div class="tile">Closing in 60 d<br><b>1</b></div></div></div></div><p class="fict">Made-up figures and names, to show the layout only.</p></section>
+<section class="screen" id="D"><span class="tag">D · The top bar and Home's footer</span><h2>Your firm's name, the saved time, Sign out</h2><p class="why">On a computer: your firm's name sits right of the logo; the saved time and Sign out sit beside Setup. The version number leaves the top bar and goes in a <b>footer on Home</b>.</p><div class="frame"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="firm">Example Capital</span><span class="sp"></span><span class="tiny">Saved 8:45 AM</span><span class="chip">⚙ Setup</span><span class="chip">Sign out</span></div>
+<div class="body" style="min-height:70px"><div class="crumb">Home</div><p class="title">Executive Dashboard</p><div class="foot">Baywise v1.3.2 · released 12/4/2026</div></div></div>
+<p class="fict">On a phone there is no room in the bar for all three: the firm's name stays beside the logo (cut with … when long); the saved time and Sign out are the first lines inside the ☰ menu. <b>Question 2</b>.</p></section>
+<section class="screen" id="E"><span class="tag">E · The Portfolio Picker</span><h2>A "How this works" link</h2><p class="why">One link beside the picker opens a short explanation: what choosing a portfolio changes, and what "All portfolios" means.</p><div class="frame phone"><div class="row" style="font-size:12px;padding:8px 10px"><span class="lab">Portfolio Picker</span><span class="sel">All portfolios ▾</span><span class="sp"></span><span class="link">How this works</span></div>
+<div class="body"><div class="sec"><h4>How the Portfolio Picker works</h4>Choose a portfolio and every page shows that portfolio only. <b>All portfolios</b> shows the whole firm on Home and on each function's home page. A page about one portfolio or one asset asks you to choose one first.</div></div></div></section>
+<section class="screen" id="F"><span class="tag">F · With "All portfolios" chosen</span><h2>Every asset page opens the same way</h2><p class="why">Agreed 12/3. A page about an asset first asks for a portfolio, then for an asset. <b>It never picks one quietly</b>, as Rent Roll does today. The Underwriter and Comps are left out (pipeline deals belong to no portfolio).</p><div class="frame phone"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="firm">Example Capital</span><span class="sp"></span><span>☰</span></div><div class="body"><span class="back">‹ Asset Management home</span><p class="title">Rent Roll</p>
+<div class="choose"><h3>Choose a portfolio</h3><p>Rent Roll shows one asset of one portfolio.</p><div class="btns"><span class="b">Model Fund I</span><span class="b">Model Fund II</span><span class="b">JV Partners</span></div></div>
+<p class="view" style="margin:8px 0 4px">Then, once a portfolio is chosen:</p>
+<div class="choose"><h3>Choose an asset</h3><p>Model Fund I · 9 assets</p><div class="btns"><span class="b">Airport Flex Park</span><span class="b">Canal Street Workshops</span><span class="b">Harbor Light Industrial</span><span class="b grey">6 more…</span></div></div></div></div></section>
+<section class="screen" id="G"><span class="tag">G · Home, the executive dashboard</span><h2>Actions grouped by asset</h2><p class="why">Agreed 12/3. Under Past due and Due now, one group per asset with its count and the functions involved. <b>Show all</b> opens every task for that asset with today's fields. Items with no asset go in a group per portfolio.</p><div class="frame phone"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="firm">Example Capital</span><span class="sp"></span><span>☰</span></div><div class="body"><div class="crumb">Home</div><p class="title">Executive Dashboard</p>
+<div class="btns" style="margin-bottom:8px"><span class="b fill">Past due 4</span><span class="b">Due now 11</span><span class="b grey">Upcoming</span></div>
+<div class="grp"><b>Route 9 Small Bay</b> · 3 items<div class="fx"><span>Asset Management 2</span><span>Property Management 1</span></div><a>Show all ›</a></div>
+<div class="grp"><b>Harbor Light Industrial</b> · 1 item<div class="fx"><span>Dispositions 1</span></div><a>Show all ⌄</a>
+<div class="li" style="margin-top:4px"><span>Buyer deposit goes hard</span><span class="red">3 d late</span></div></div>
+<div class="grp"><b>Model Fund I</b> (portfolio) · 2 items<div class="fx"><span>Portfolio Management 2</span></div><a>Show all ›</a></div></div></div><p class="fict">Made-up figures and names, to show the layout only.</p></section>
+<section class="screen" id="H"><span class="tag">H · Small things</span><h2>Also in 1.3.2</h2><div class="sec"><div class="li"><span>The <b>Leases</b> tab is renamed <b>Current Leases</b></span><span>your ask, 12/3</span></div><div class="li"><span>The <b>side menu</b> on a computer, on the left on a phone</span><span>agreed 12/3</span></div><div class="li"><span>Function home pages open on <b>all portfolios</b></span><span>agreed 12/3</span></div></div>
+<p class="fict">The side menu has its own pictures from 12/3 (sidemenu_132_A to C); it is built as drawn there.</p></section>
+<section class="screen" id="Q"><span class="tag">Questions</span><h2>Five things to decide</h2><ol class="q">
+<li><b>Finance and Library: a home page too?</b> You listed five functions. <span class="rec">Recommended:</span> yes, the same page with the "what do you want to work on" box and their actions needed, so every function behaves the same.</li>
+<li><b>On a phone, where do the saved time and Sign out go?</b> <span class="rec">Recommended:</span> at the top of the ☰ menu; the bar keeps the logo, your firm's name and ☰.</li>
+<li><b>A function's home page with one portfolio chosen in the picker?</b> You said the home pages open on all portfolios. <span class="rec">Recommended:</span> they always show all portfolios and say so under the title; the picker is left as it is for the other pages.</li>
+<li><b>The "back to function home" button:</b> <span class="rec">Recommended:</span> the blue pill above the title, as in C, on every page of a function.</li>
+<li><b>Home's groups:</b> <span class="rec">Recommended:</span> assets with past-due items first, then by number of items; five groups shown, then "Show more".</li>
+</ol><div class="note"><b>Built overnight only where you had already decided:</b> everything in D, E, F, G and H. A and C are built to this picture and are easy to change; questions 1 to 5 use the recommended answer until you say otherwise.</div></section>
+</main></body></html>
