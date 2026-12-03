@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { moneyShort } from "@/lib/format";
 import { covenantsOf } from "@/lib/covenants";
 import RateCapSchedule from "@/components/RateCapSchedule";
@@ -297,6 +298,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
           {/* 1.2.25, design step 1: the page's own name is the title; the asset is in the line under it (the page template). */}
           <h2 className="text-[22px] font-semibold leading-7 text-gray-900">Debt</h2>
           <p className="text-sm text-gray-700" title={inputs.propertyName || "Unnamed deal"}><span className="font-semibold text-gray-900">{inputs.propertyName || "Unnamed deal"}</span>: its loan, the tests that size it, and its rate protection.</p>
+          <HowThisWorks tab="debt" />
         </div>
       </div>
 

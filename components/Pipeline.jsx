@@ -1,6 +1,7 @@
 "use client";
 
 // Phase M: Pipeline tab (Acquisitions, first). Every deal being watched.
+import HowThisWorks from "@/components/HowThisWorks";
 import EmptyStart from "@/components/EmptyStart";
 import { moneyShort } from "@/lib/format";
 import { PURCHASE_DATE_FIELDS } from "@/lib/closingCalendar";
@@ -127,6 +128,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
         <div>
           <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Pipeline</h2>
           <p className="text-xs text-gray-500">Every deal being watched. Upload a CoStar export or an internal spreadsheet, or add deals by hand. A deal belongs to no portfolio: every deal shows here whatever portfolio is selected. Underwrite opens it in the Underwriter, where you choose the portfolio to model it in; Convert to asset turns a closed deal into an asset from the underwriting you choose.</p>
+          <HowThisWorks tab="pipeline" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {canEdit && (

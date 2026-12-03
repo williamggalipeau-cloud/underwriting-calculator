@@ -3,6 +3,7 @@
 // Phase U: Market Data tab (Market group, before Library). Submarket
 // statistics by quarter with trends, uploads (CoStar / broker reports),
 // assets tagged to submarkets, and each asset's assumptions vs. the market.
+import HowThisWorks from "@/components/HowThisWorks";
 import EmptyStart from "@/components/EmptyStart";
 import { useState } from "react";
 import { STAT_FIELDS, assetVsMarket, detectMarketMapping, importMarket, makeStat, makeSubmarket, marketOf, marketCsvTemplate, marketXlsx, quarterKey, quarterLabel, seriesFor, submarketSummary } from "@/lib/market";
@@ -60,7 +61,7 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
   return (
     <div className="space-y-4 text-gray-900" data-testid="market-data">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-[22px] leading-7 font-semibold">Market Data</h2><p className="text-xs text-gray-500">Submarket statistics by quarter, with each figure&apos;s source and date. Tag assets to their submarket to see their assumptions next to the market.</p></div>
+        <div><h2 className="text-[22px] leading-7 font-semibold">Market Data</h2><p className="text-xs text-gray-500">Submarket statistics by quarter, with each figure&apos;s source and date. Tag assets to their submarket to see their assumptions next to the market.</p><HowThisWorks tab="market" /></div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {canEdit && <label className="upload-btn cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Upload market data<input type="file" accept=".xlsx,.xls,.csv" className="hidden" data-testid="market-file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(f); }} /></label>}
           {canEdit && <label className="upload-btn cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium" title="A comma-separated file: one row per submarket and quarter">Upload CSV<input type="file" accept=".csv,text/csv" className="hidden" aria-label="Upload CSV" data-testid="market-csv" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(f, "csv"); }} /></label>}

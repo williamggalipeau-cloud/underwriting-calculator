@@ -4,6 +4,7 @@
 // returns against licensed benchmarks the firm uploads (NCREIF, Preqin,
 // Cambridge Associates) and a public market equivalent against listed REITs.
 // Uploads are kept with the firm's comps settings (comps.benchmarks).
+import HowThisWorks from "@/components/HowThisWorks";
 import { useMemo, useRef, useState } from "react";
 import { gridFromFile } from "@/lib/comps";
 import { DEFAULT_FUND_TERMS, downloadBlob } from "@/lib/fundTerms";
@@ -129,6 +130,7 @@ export default function Benchmarking({ deals = [], funds = {}, marks = {}, curve
         <div>
           <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Benchmarking <span className="text-sm font-normal text-gray-500">· {fundName}</span></h2>
           <p className="text-xs text-gray-500">Through {qLabel(r.endQ)} · vintage {r.vintage ?? "—"}. Unlevered time-weighted returns vs. NCREIF, net returns vs. Preqin and Cambridge quartiles, and a public market equivalent.</p>
+          <HowThisWorks tab="benchmark" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {names.length > 1 && <select aria-label="Fund" value={fundName} onChange={(e) => setPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{n}</option>)}</select>}

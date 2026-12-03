@@ -8,6 +8,7 @@
 // asset, and the quarter; what is saved and issued is listed underneath.
 // A report has four parts: Performance, Operations, Debt and risk, Activity
 // (lib/reportParts.js); a part can be left out.
+import HowThisWorks from "@/components/HowThisWorks";
 import { moneyShort } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
@@ -208,6 +209,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
             <FundTypeBadge type={funds[fundName]?.type} />
           </h2>
           <p className="text-xs text-gray-500">Choose the report, the portfolio or one asset, and the quarter. Every figure is the app&apos;s own. Issue a report to freeze its figures; the app never sends anything.</p>
+          <HowThisWorks tab="reports" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <label className="flex items-center gap-1 text-gray-600">Report

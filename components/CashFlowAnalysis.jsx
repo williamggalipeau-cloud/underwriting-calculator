@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { useMemo, useState } from "react";
 import { buildCashFlowStatement } from "@/lib/cashFlowStatement";
 
@@ -159,6 +160,7 @@ export default function CashFlowAnalysis({ inputs, results }) {
         <p className="text-xs text-gray-500 mt-0.5">
           {inputs.propertyName || "This deal"} · {s.hold}-year hold · annual cash flows from closing (Year 0) to sale (Year {s.hold}).
         </p>
+        <HowThisWorks tab="cashflow" />
       </div>
 
       {/* Headline */}

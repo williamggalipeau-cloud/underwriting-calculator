@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { useMemo, useState } from "react";
 import { buildSensitivityTable, sensitivityRange } from "@/lib/calculations";
 
@@ -122,6 +123,8 @@ export default function SensitivityTables({ inputs, baseIRR, baseEM }) {
           ))}
         </div>
       </div>
+      {/* 1.3.2: the page's note, under the heading's row (the heading shares its row with the metric buttons). */}
+      <HowThisWorks tab="sensitivity" className="max-w-4xl" />
 
       {/* Axis selectors */}
       <div className="flex flex-wrap gap-4 text-sm">

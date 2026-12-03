@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { ExitCapNote, ServiceMarketView } from "@/components/ServiceComps";
 import { hasProjects } from "@/lib/capitalProjects";
 import { mixLine, mixToday } from "@/lib/unitMix";
@@ -459,6 +460,7 @@ export default function AssetSummary({ market = null, deals, funds = {}, marks =
             Every asset in {fundName}: status, capital, underwriting and latest valuation
             {summary.lastQ ? ` (${quarterLabel(summary.lastQ)})` : ""}. Click a column to sort, Details for an asset&apos;s full breakdown, or a name to open the deal.
           </p>
+          <HowThisWorks tab="assets" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {fundNames.length > 1 && (

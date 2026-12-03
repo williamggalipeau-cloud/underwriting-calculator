@@ -2,6 +2,7 @@
 // Dispositions → Disposition Candidates (user, 11/25, 1.1.5): the screener of
 // assets whose business plan exit falls in the next 12 months, or has passed
 // while still owned (lib/dispositionCandidates.js).
+import HowThisWorks from "@/components/HowThisWorks";
 import { useMemo, useState } from "react";
 import CardSwitch from "@/components/CardSwitch";
 import { dispositionCandidates, WINDOW_MONTHS } from "@/lib/dispositionCandidates";
@@ -20,6 +21,7 @@ export default function DispositionCandidates({ deals = [], funds = {}, valuatio
       <div>
         <h2 className="text-[22px] leading-7 font-semibold">Disposition Candidates {rows.length > 0 && <span className="ml-1 rounded-full bg-blue-50 px-1.5 text-xs font-normal text-blue-700" data-testid="candidate-count">{rows.length}</span>}</h2>
         <p className="text-xs text-gray-500">Assets whose business plan exit falls in the next {WINDOW_MONTHS} months, or has passed while the asset is still owned (from the latest plan revision).{scopeName ? ` ${scopeName}` : ""} · as of {usDate(todayISO)}.</p>
+        <HowThisWorks tab="dispcand" />
       </div>
       {rows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-600" data-testid="no-candidates">

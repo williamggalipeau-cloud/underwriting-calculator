@@ -5,6 +5,7 @@
 // listing through closing (Assets for Sale). Three views: Month, List and
 // By deal; a phone opens on List, a computer on Month. The dates are typed on
 // the deal itself; nothing is typed here. lib/closingCalendar.js.
+import HowThisWorks from "@/components/HowThisWorks";
 import { stampPdf } from "@/lib/pdfHeader";
 import { useEffect, useMemo, useState } from "react";
 import { calendarDeals, calendarEvents, calendarXlsx, daysFrom, eventReady, listGroups, monthGrid, monthName, shiftMonth } from "@/lib/closingCalendar";
@@ -30,7 +31,7 @@ const Legend = () => (
 // 1.2.5 (user, 11/30): "On calendar add an option for a user to create a new event. Require the event to be
 // assigned to a purchase or sale." And a Done tick on each date: a date that has passed is past due only while it is
 // still open. The tick and Home's "Completed" are the same record (done / onMarkDone).
-export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal, done = {}, onMarkDone = null, onAddEvent = null, onRemoveEvent = null, startOn = "all" }) {
+export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal, done = {}, onMarkDone = null, onAddEvent = null, onRemoveEvent = null, startOn = "all", tab = "calendar" }) {
   const today = todayLocalISO();
   const allRows = useMemo(() => calendarDeals({ pipeline, deals, today, done }), [pipeline, deals, today, done]);
   // 1.2.6 (user, 11/30): the calendar is a tab of Acquisitions and of Dispositions. It is one calendar: it opens on
@@ -75,6 +76,7 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
         <div>
           <h2 className="text-[22px] leading-7 font-semibold">Closing Calendar</h2>
           <p className="text-sm text-gray-600" data-testid="cal-count">{allRows.length} deal{allRows.length === 1 ? "" : "s"} in process · {buys} purchase{buys === 1 ? "" : "s"} · {sells} sale{sells === 1 ? "" : "s"} · {allDates} dates</p>
+          <HowThisWorks tab={tab} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {onAddEvent && <button type="button" data-testid="cal-add-event" disabled={!allRows.length} title={allRows.length ? "Add a date of your own to a purchase or a sale" : "There is no purchase or sale in process to add an event to"} className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40" onClick={() => setAdding({ rowId: "", name: "", date: "" })}>Add event</button>}

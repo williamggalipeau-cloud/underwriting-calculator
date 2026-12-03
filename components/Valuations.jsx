@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { lockInfo } from "@/lib/soldLock";
 import MoneyInput from "@/components/MoneyInput";
 import { moneyShort, usDate } from "@/lib/format";
@@ -312,6 +313,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
             Quarterly fair value by asset. Q2 and Q4 are independent appraisals; Q1 and Q3 roll the last mark forward (plus capex). Fund NAV
             and interim returns are on Portfolio Return.
           </p>
+          <HowThisWorks tab="valuations" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {fundNames.length > 1 && (

@@ -90,6 +90,7 @@ import GpEconomics from "@/components/GpEconomics";
 import FirmEconomics from "@/components/FirmEconomics";
 import GpPartners from "@/components/GpPartners";
 import SubTabs from "@/components/SubTabs";
+import HowThisWorks from "@/components/HowThisWorks";
 import { watchTableHints } from "@/lib/tableHints";
 import Benchmarking from "@/components/Benchmarking";
 import FundNav from "@/components/FundNav";
@@ -3115,7 +3116,7 @@ export default function Home() {
                 onBack={() => setActiveTab(memoFor?.from && memoFor.from !== "icmemo" ? memoFor.from : memoFor?.side === "disp" ? "forsale" : "pipeline")} />
             )}
             {(activeTab === "calendar" || activeTab === "dispcalendar") && (
-              <ClosingCalendar key={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
+              <ClosingCalendar key={activeTab} tab={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
                 onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
                 onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
                 onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}
@@ -3226,6 +3227,8 @@ export default function Home() {
             {activeTab === "fund" && (
               <SubTabs label="Portfolio Return" testId="pr-subtabs" tabs={[["nav", "NAV"], ["returns", "Returns"], ["capital", "Capital"], ["cash", "Cash flows"]]}>
               {/* 1.2.1 (mockup E): four sub-tabs in place of the "On this page" index. */}
+              {/* 1.3.2: the page's note. It has no data-sub, so it shows on every sub-tab (the page's own heading is not drawn on NAV). */}
+              <HowThisWorks tab="fund" className="mb-3 max-w-4xl" />
               <div data-sub="nav">
               <FundNav
                 deals={fundDeals}
