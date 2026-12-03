@@ -20,9 +20,9 @@
 // This file has no Deno or Supabase import, so the same code runs in the
 // project's Node tests (tests/node/chat1210.test.cjs). index.ts wires it up.
 
-import { abstractFrom, buildReadParams, checkReadRequest } from "./readDoc.ts";
+import { abstractFrom, buildReadParams, checkReadRequest, readPart } from "./readDoc.ts";
 
-export const VERSION = "1.2.23"; // 1.2.21: also reads a loan document for Loan setup (readDoc.ts); 1.2.23: and an offer letter on a sale
+export const VERSION = "1.2.41"; // 1.2.21: also reads a loan document for Loan setup (readDoc.ts); 1.2.23: and an offer letter on a sale
 export const MODELS = ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"];
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const EFFORT = "medium"; // Anthropic's starting point for multi-step tool use on this model
@@ -365,7 +365,7 @@ export function makeHandler(deps: Deps) {
       const appOrigin = allowedOrigin(origin, deps.extraOrigins) || deps.appOrigin || DEFAULT_ORIGINS[0];
       const attached = await attachDocuments(messages, auth, appOrigin, use);
       if (reading && !attached[0].content.every((b: any) => b.type === "document")) throw new ChatError("not_read", 422, attached[0].content.find((b: any) => b.type === "text")?.text ?? "");
-      const params = reading ? buildReadParams(MODELS.includes(gate.model) ? gate.model : DEFAULT_MODEL, readType, attached[0].content, BETAS.slice(0, 1)) : buildParams(gate.model, attached);
+      const params = reading ? buildReadParams(MODELS.includes(gate.model) ? gate.model : DEFAULT_MODEL, readType, attached[0].content, BETAS.slice(0, 1), readPart(body)) : buildParams(gate.model, attached);
       let message: any;
       try { message = await deps.callModel(params); } catch (e) { throw deps.errorOf ? deps.errorOf(e) : e; }
 
@@ -382,7 +382,7 @@ export function makeHandler(deps: Deps) {
       } catch { used = null; } // the answer is not held back because the meter could not be written
 
       if (reading) {
-        const abstract = abstractFrom(message, readType);
+        const abstract = abstractFrom(message, readType, readPart(body));
         if (!abstract) throw new ChatError("not_read", 422, String(message?.stop_reason ?? ""));
         return json({ abstract, model: message.model, usage: { cost: used?.cost ?? null, spent: used?.spent ?? gate.spent ?? null, limit: used?.limit ?? gate.limit ?? null } }, 200, origin);
       }
