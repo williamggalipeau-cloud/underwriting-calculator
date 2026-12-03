@@ -31,7 +31,7 @@ check(/import Fold from "@\/components\/Fold";/.test(st) && /module\.exports\.op
 const v = /APP_VERSION = "([^"]+)"/.exec(read("lib/version.js"))[1];
 check(v === require(R + "/package.json").version && v.localeCompare("1.2.35", undefined, { numeric: true }) >= 0, "version 1.2.35 or later");
 check(/### 7\.106 /.test(man) && /### What's in 1\.2\.35/.test(man) && /\*\*New in 1\.2\.35\.\*\*/.test(man), "the manual has the release");
-check(/\| 1\.2\.35 \|/.test(plan) && /version 1\.2\.35/.test(plan) && /1\.3\.1 Navigation/.test(plan) && /History \/ Undo/.test(plan), "the plan has the release, and the v1.3 roadmap of 12/3 with the saving decisions");
+check(/\| 1\.2\.35 \|/.test(plan) && /version 1\.2\.35/.test(plan) && /1\.3\.2 Navigation/.test(plan) && /History \/ Undo/.test(plan), "the plan has the release, and the v1.3 roadmap of 12/3 with the saving decisions");
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
