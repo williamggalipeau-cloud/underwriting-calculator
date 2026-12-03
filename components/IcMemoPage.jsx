@@ -175,10 +175,11 @@ export default function IcMemoPage({ target, pipeline = [], deals = [], funds = 
   const memo = memos.find((m) => m.id === openId) ?? [...memos].reverse().find((m) => m.status !== "issued") ?? memos.at(-1) ?? null;
 
   const impact = useMemo(() => (acq && uw ? impactRows(uw, fundName, funds, fundDeals, { todayISO, curve }) : null), [acq, uw, fundName, funds, fundDeals, todayISO, curve]);
-  const comps = useMemo(() => (row ? compsNear(row, firmComps) : []), [row, firmComps]);
+  // 1.2.40: a sale's memo has the comps near the asset too (its city and state, or its submarket).
+  const comps = useMemo(() => { const at = row ?? (asset ? { state: asset.inputs?.state, city: asset.inputs?.city, market: asset.inputs?.submarket } : null); return at ? compsNear(at, firmComps) : []; }, [row, asset, firmComps]);
   const build = (type) => (acq
     ? buildAcquisitionMemo({ type, row, uw, fundName, impact, comps, photos: photos.length, today: todayISO })
-    : buildDispositionMemo({ type, deal: asset, sale, fundDeals: fundDeals.filter((d) => d.inputs?.fundName === fundName), terms: funds[fundName] ? { ...DEFAULT_FUND_TERMS, ...funds[fundName], name: fundName } : null, fundName, photos: photos.length, today: todayISO }));
+    : buildDispositionMemo({ type, deal: asset, sale, fundDeals: fundDeals.filter((d) => d.inputs?.fundName === fundName), terms: funds[fundName] ? { ...DEFAULT_FUND_TERMS, ...funds[fundName], name: fundName } : null, fundName, comps, photos: photos.length, today: todayISO }));
   const built = useMemo(() => (memo && holder ? build(memo.type) : null), [memo?.type, holder, uw, asset, impact, comps, photos.length, todayISO]); // eslint-disable-line react-hooks/exhaustive-deps
   const view = memo && built ? memoView(memo, built) : null;
   const cmp = useMemo(() => (acq && uw?.quick ? compareQuotes(uw.quick, quotesOf(row)) : { rows: [], suggested: null, reason: "" }), [acq, uw, row]);

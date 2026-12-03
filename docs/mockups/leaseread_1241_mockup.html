@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.2.41 mockup: leases and rent rolls read in the app</title>
+<style>
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --page:#F6F7F9; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; --warn-soft:#FFF4E5; --pos:#067647; --pos-soft:#ECFDF3; --neg:#B42318; --neg-soft:#FEF3F2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width:430px; margin:0 auto; padding:14px 12px 40px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin:14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; } .why b { color:var(--t1); font-weight:600; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+  .frame { border:1px solid var(--line-strong); border-radius:10px; background:var(--page); padding:10px; }
+  .crumb { color:var(--t3); font-size:11px; } .title { font-size:17px; font-weight:600; margin:0 0 8px; }
+  .card { background:#fff; border:1px solid var(--line-strong); border-radius:10px; padding:10px; margin-bottom:8px; }
+  .card h3 { margin:0; font-size:14px; font-weight:600; } .sub { color:var(--t3); font-size:12px; }
+  .chip { display:inline-block; border-radius:999px; padding:1px 8px; font-size:11px; font-weight:600; background:#F2F4F7; color:var(--t2); }
+  .chip.ok { background:var(--pos-soft); color:var(--pos); } .chip.warn { background:var(--warn-soft); color:#7A3306; } .chip.new { background:var(--primary-soft); color:var(--primary); }
+  .btn { display:inline-block; border:1px solid var(--line-strong); border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; background:#fff; color:var(--t1); }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .rowb { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+  .bar { height:6px; border-radius:99px; background:#E4E7EC; overflow:hidden; margin:8px 0 4px; } .bar i { display:block; height:100%; width:55%; background:var(--primary); }
+  .kv { display:grid; grid-template-columns: 1fr auto; gap:2px 10px; font-size:12px; } .kv span:nth-child(odd) { color:var(--t2); } .kv span:nth-child(even) { font-weight:600; text-align:right; }
+  .q { color:var(--t3); font-size:11px; line-height:15px; border-left:2px solid var(--line-strong); padding-left:8px; margin:2px 0 6px; grid-column:1 / -1; }
+  .fold { border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12px; color:var(--t2); background:#fff; display:flex; justify-content:space-between; margin-top:6px; }
+  .u { background:#fff; border:1px solid var(--line-strong); border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:12px; }
+  .u .h { display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:13px; }
+  .was { color:var(--t3); text-decoration:line-through; } .now { color:var(--t1); font-weight:600; }
+  .tick { width:16px; height:16px; border-radius:4px; background:var(--primary); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:11px; margin-right:6px; } .tick.off { background:#fff; border:1px solid var(--line-strong); }
+  ol.q2 { margin:6px 0 0; padding-left:18px; } ol.q2 li { margin-bottom:8px; } .rec { color:var(--primary); font-weight:600; }
+</style></head><body><main class="doc">
+
+<section class="screen" id="A"><span class="tag">A · Leases</span>
+<h2>Read a lease where it lives</h2>
+<p class="why">Today you copy a prompt, run it elsewhere and paste the result back. <b>Now one button reads the lease here.</b></p>
+<div class="frame">
+  <div class="crumb">Asset Management › Leases</div><div class="title">Leases</div>
+  <div class="card">
+    <h3>Example Tenant Co.</h3><div class="sub">Unit 101 · 2 files · uploaded 12/3/2026</div>
+    <div class="rowb"><span class="chip">Uploaded</span></div>
+    <div class="rowb"><span class="btn p">Read this lease</span><span class="btn">Open the PDF</span></div>
+  </div>
+  <div class="card">
+    <h3>Sample Logistics LLC</h3><div class="sub">Unit 102 · 1 file</div>
+    <div class="bar"><i></i></div><div class="sub">Reading the lease… about a minute. You can keep working.</div>
+  </div>
+  <div class="fold"><span>Another way: copy a prompt and paste the abstract</span><span>›</span></div>
+</div>
+<p class="fict">Made-up tenants. The cost of a reading counts under your firm's Chat spending limit, as loan documents do today.</p>
+</section>
+
+<section class="screen" id="B"><span class="tag">B · Review</span>
+<h2>Check what was read, then save</h2>
+<p class="why">Every term shows <b>the words and page it came from</b>. Nothing is saved until you press Save.</p>
+<div class="frame">
+  <div class="card">
+    <h3>Example Tenant Co. · lease abstract</h3><div class="sub">Read 12/3/2026 · 38 terms · 2 to check</div>
+    <div class="kv" style="margin-top:8px">
+      <span>Commencement</span><span>3/1/2025</span><div class="q">"The Term shall commence on March 1, 2025…" · p. 2</div>
+      <span>Expiration</span><span>2/28/2030</span><div class="q">"…and expire on February 28, 2030." · p. 2</div>
+      <span>Base rent, year 1</span><span>$14.50 / SF</span><div class="q">"Annual Base Rent: $14.50 per rentable square foot" · p. 3</div>
+      <span>Renewal option <span class="chip warn">Check</span></span><span>One, 5 years</span><div class="q">Two clauses differ on the notice period (p. 11 and p. 27).</div>
+    </div>
+    <div class="fold"><span>Rent steps · 5 rows</span><span>›</span></div>
+    <div class="fold"><span>Critical dates · 4</span><span>›</span></div>
+    <div class="fold"><span>Risk flags · 3</span><span>›</span></div>
+    <div class="rowb"><span class="btn p">Save abstract</span><span class="btn">Read again</span><span class="btn">Discard</span></div>
+  </div>
+</div>
+<p class="fict">After saving, the existing step "Apply to rent roll" works as it does now.</p>
+</section>
+
+<section class="screen" id="C"><span class="tag">C · Rent Roll</span>
+<h2>Upload a rent roll as a PDF</h2>
+<p class="why">Excel and CSV import stay. <b>A PDF rent roll is read here</b>, and you see what would change before anything does.</p>
+<div class="frame">
+  <div class="crumb">Asset Management › Rent Roll</div><div class="title">Rent roll read: 12 units</div>
+  <div class="sub" style="margin-bottom:8px">9 match · 2 changed · 1 new. Tick what to apply.</div>
+  <div class="u"><div class="h"><span><span class="tick">✓</span>Unit 103</span><span class="chip warn">Changed</span></div>
+    Rent <span class="was">$13.25</span> → <span class="now">$13.90 / SF</span> · Lease end <span class="was">6/30/2027</span> → <span class="now">6/30/2029</span></div>
+  <div class="u"><div class="h"><span><span class="tick">✓</span>Unit 107</span><span class="chip new">New</span></div>
+    Example Parts Inc. · 4,200 SF · $15.00 / SF · 1/1/2026 to 12/31/2030</div>
+  <div class="u"><div class="h"><span><span class="tick off"></span>Unit 110</span><span class="chip warn">Changed</span></div>
+    Tenant <span class="was">Sample Foods</span> → <span class="now">Vacant</span></div>
+  <div class="fold"><span>9 units that match</span><span>›</span></div>
+  <div class="rowb"><span class="btn p">Apply 2 changes</span><span class="btn">Cancel</span></div>
+</div>
+<p class="fict">Made-up units and figures. The PDF is filed in the asset's documents either way.</p>
+</section>
+
+<section class="screen" id="Q"><span class="tag">Questions</span>
+<h2>Four things to decide</h2>
+<ol class="q2">
+<li><b>Keep the copy-and-paste way?</b> <span class="rec">Recommended: yes,</span> folded away, for anyone Chat is not turned on for.</li>
+<li><b>A PDF rent roll: replace everything, or pick changes?</b> <span class="rec">Recommended: pick changes</span> (screen C). Excel and CSV keep replacing the whole roll, as now.</li>
+<li><b>Who can press Read?</b> <span class="rec">Recommended:</span> the same people Chat is turned on for, under the same monthly limit, as with loan documents.</li>
+<li><b>Long leases with amendments?</b> <span class="rec">Recommended:</span> all the lease's files are read together, in order, so an amendment overrides the lease.</li>
+</ol>
+<div class="note"><b>One step for you after the merge:</b> the Chat function in Supabase needs its update (I'll ask for your OK to deploy it, as before). Nothing to run in the database.</div>
+</section>
+</main></body></html>

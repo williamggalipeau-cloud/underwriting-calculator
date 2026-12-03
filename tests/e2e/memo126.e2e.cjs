@@ -25,6 +25,9 @@ data.pipeline = { mappings: {}, deals: rows.map((r) => (r.id === row2.id ? { ...
 const asset = data.deals.find((d) => d.id === "sample-deal-1");
 const sale0 = { ...D.makeSale({ reason: "plan_complete", targetPrice: 9000000 }), id: "sale-126", stage: "offers", offers: [D.makeOffer({ id: "of-1", buyer: "Example REIT", date: TODAY, price: 9100000, deposit: 200000, ddDays: 30, closingDays: 30 }), D.makeOffer({ id: "of-2", buyer: "Fictional Fund", date: TODAY, price: 9300000, deposit: 150000, ddDays: 45, closingDays: 30, financingContingency: true })] };
 asset.inputs.dispositions = [sale0];
+// 1.2.40: a fictional comparable sale in the asset's city, so the sale's memo has its Market and comps table.
+asset.inputs.city = asset.inputs.city || "Example City"; asset.inputs.state = asset.inputs.state || "AZ";
+data.comps = { ...(data.comps ?? {}), comps: [...(data.comps?.comps ?? []), { id: "c-1240", name: "Fictional Disposition Comp", city: asset.inputs.city, state: asset.inputs.state, saleDate: "2026-06-30", price: 8000000, sf: 50000, pricePSF: 160, capRate: 5.5 }] };
 const now = Math.floor(Date.now() / 1000);
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = `${b64({ alg: "HS256" })}.${b64({ sub: "u1", email: "t@example.com", role: "authenticated", exp: now + 3600, aud: "authenticated" })}.sig`;
@@ -203,6 +206,16 @@ const savedUw = () => (sd()?.deals ?? []).find((d) => d.id === uwDeal.id);
   const dText = (await memo.innerText()).replace(/\s+/g, " ");
   check((await memo.getByTestId("memo-heading").innerText()) === "Preliminary Disposition IC Memo" && (await memo.getByTestId("memo-section").count()) === M.DISP_SECTIONS.length, `Preliminary Disposition IC Memo, with its ${M.DISP_SECTIONS.length} sections`);
   check(dText.includes(M.usd(offers[0].net)) && dText.includes(offers[0].buyer) && dText.includes(offers[1].buyer) && dText.includes(M.pct(offers[0].irr)), `the offers, their net proceeds and the return if the sale closes are the Offers tab's (${M.usd(offers[0].net)}, ${M.pct(offers[0].irr)})`);
+  { // 1.2.40: Market and comps, after Returns: this sale's row first (the Offers tab's net proceeds), then the comp
+    const mk = memo.locator('[data-key="market"]'), mkText = (await mk.innerText()).replace(/\s+/g, " ");
+    const lead0 = offers.find((o) => o.selected) ?? offers[0];
+    const np0 = D.netProceeds(sAsset.inputs, sSale, lead0.price, sSale.targetClose || TODAY);
+    check((await mk.getAttribute("data-status")) === "final" && /Market and comps/.test(mkText) && mkText.includes("This sale") && mkText.includes("Fictional Disposition Comp") && mkText.includes(M.usd(160)) && mkText.includes(M.pct(5.5, 2)), "the sale's memo has Market and comps: this sale, then the comparable sale on file");
+    check(mkText.includes(M.usd(np0.psf)) && mkText.includes(M.pct(np0.capPct, 2)), `this sale's per SF and cap rate are the Offers tab's (${M.usd(np0.psf)}, ${M.pct(np0.capPct, 2)})`);
+    const vp = p.viewportSize(); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
+    await mk.scrollIntoViewIfNeeded(); await mk.screenshot({ path: S + "/memo1240_comps_phone.png" });
+    await p.setViewportSize(vp); await p.waitForTimeout(300);
+  }
   check(M.memosOf(sSale).length === 1 && M.memosOf(sSale)[0].type === "prelim_disp" && (await memo.locator('[data-key="offer"]').getAttribute("data-status")) === "open", "saved on the sale; with no offer chosen the offer section is not finalized");
   check(errs.length === 0, `computer: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await ctx.close();
