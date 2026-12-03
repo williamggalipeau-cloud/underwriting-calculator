@@ -1510,7 +1510,7 @@ export default function Home() {
       return { memos: (owner?.inputs?.dispositions ?? []).find((x) => x.id === run.subject.id)?.icMemos ?? [], locked: !!owner && lockInfo(owner.inputs).closedLocked };
     };
     const next = runChecks(workflows, ctxOf, { at: todayLocalISO() });
-    if (next !== workflows) setWorkflows(next);
+    if (next !== workflows) phoneAct(() => setWorkflows(next)); // Baywise's own check, so it moves on a phone too (1.3.3)
   }, [workflows, pipeline, deals, appRole]); // eslint-disable-line react-hooks/exhaustive-deps
   const fundDeals = useMemo(() => scopeDeals(firmFundDeals, scope, resolveFund), [firmFundDeals, scope, resolveFund]);
   const viewFunds = useMemo(() => scopeFunds(funds, scope), [funds, scope]);
@@ -2284,7 +2284,7 @@ export default function Home() {
         Shift curve to live rate
       </label>
       <button
-        type="button"
+        type="button" data-edit
         onClick={() => loadLiveRates().then((r) => r && applyCurveToDeals(effectiveCurve(baseCurve, anchorToLive, r)))}
         className="ml-auto text-blue-600 hover:text-blue-700 font-medium"
       >
@@ -3159,6 +3159,7 @@ export default function Home() {
                   {/* 1.2.21: the loan from the lender's term sheet, read here and filed in Documents. */}
                   {row && st?.model && !owned && !passed && (
                     <LoanSetup
+                      phone={phoneLock ? <PhoneOnly title="New Loan Setup" onList={() => setPhoneRuleOpen(true)} className="mt-3" /> : null}
                       key={`uw-${activeDeal.id}`}
                       variant="underwriter"
                       inputs={activeDeal.inputs}
@@ -3197,6 +3198,7 @@ export default function Home() {
                 /* 1.2.22: Loan setup sits right under the tab's heading (the asset's name), ahead of the figures worked out from the loan. */
                 top={(
               <LoanSetup
+                phone={phoneLock ? <PhoneOnly title="New Loan Setup" onList={() => setPhoneRuleOpen(true)} className="mt-3" /> : null}
                 key={activeDealId}
                 inputs={inputs}
                 results={results}

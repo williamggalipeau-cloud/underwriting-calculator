@@ -764,7 +764,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           <h3 className="scroll-mt-16 flex items-center gap-2 text-sm font-semibold text-gray-900" data-index="Fund terms and returns">{fundName} <FundTypeBadge type={terms?.type} /></h3>
           <p className="text-xs text-gray-500 mt-0.5">{deals.length} asset{deals.length !== 1 ? "s" : ""} · {fmt(totalSF)} SF · {fmtM(totalPurchasePrice)} total purchase price</p>
           {/* 1.2.22 (user, 12/1: the Returns tab "doesn't flow at all"): what changes the portfolio is on the Capital tab only. */}
-          <span data-sub="capital" data-testid="fund-setup-links">
+          <span data-sub="capital" data-edit data-testid="fund-setup-links">
           <button
             type="button"
             onClick={() => onRemoveFund(deals.map((d) => d.id))}
@@ -1094,7 +1094,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           {deals.map((deal) => (
             <li key={deal.id} className="flex items-center justify-between gap-3 py-1.5 text-xs">
               <span className="text-gray-900">{deal.inputs.propertyName}</span>
-              <button type="button" onClick={() => onRemove(deal.id)} className="rounded px-2 py-1 text-gray-500 hover:bg-red-50 hover:text-red-500" data-testid="fund-asset-remove">Remove</button>
+              <button type="button" onClick={() => onRemove(deal.id)} className="rounded px-2 py-1 text-gray-500 hover:bg-red-50 hover:text-red-500" data-edit data-testid="fund-asset-remove">Remove</button>
             </li>
           ))}
         </ul>
@@ -1190,7 +1190,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
             onClick={onNewFund}
             disabled={!!newFundReason}
             title={newFundReason ?? undefined}
-            data-sub="capital"
+            data-sub="capital" data-edit
             data-testid="new-portfolio"
             className="text-sm font-medium text-blue-600 border border-blue-200 hover:border-blue-300 bg-white px-4 py-2 rounded-lg disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
           >
@@ -1201,7 +1201,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
         <button
           type="button"
           onClick={onSave}
-          data-sub="capital"
+          data-sub="capital" data-edit
           className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors shadow-sm"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

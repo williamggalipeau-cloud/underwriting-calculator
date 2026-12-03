@@ -285,7 +285,7 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
             </dl>
             {used && <p className="mt-2 text-xs text-gray-500" data-testid="vm-used-note">Rates used: {ratesText({ id: used.method, rates: used.methodRates })}.</p>}
             <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={use} disabled={!chosen.available || (used && Math.round(chosen.value) === used.value && used.method === chosen.id)} data-testid="vm-use-btn" className="h-10 flex-1 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40">{used ? `Update ${qLabel}` : `Use for ${qLabel}`}</button>
+              <button type="button" data-edit onClick={use} disabled={!chosen.available || (used && Math.round(chosen.value) === used.value && used.method === chosen.id)} data-testid="vm-use-btn" className="h-10 flex-1 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40">{used ? `Update ${qLabel}` : `Use for ${qLabel}`}</button>
               {used && <button type="button" onClick={() => setMark(clearUsedMark(assetMarks[asOf]))} data-testid="vm-unuse-btn" className="h-10 rounded-md border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">{used.methodWas?.value > 0 ? `Back to ${usd(used.methodWas.value)}, entered before` : "Back to the roll-forward"}</button>}
             </div>
             {u.entered && <p className="mt-2 text-xs text-amber-700" data-testid="vm-entered-note">A value was entered by hand for {qLabel}. Using the worked value replaces it; you can put it back afterwards.</p>}

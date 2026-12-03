@@ -88,7 +88,7 @@ export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, o
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-[22px] leading-7 font-semibold">{T.label}</h2>{scope === "asset" && propertyManagerLabel(deal.inputs) && <p className="text-xs text-gray-700" data-testid="pm-manager">Property manager: {propertyManagerLabel(deal.inputs)} <span className="text-gray-500">(set in the asset&apos;s inputs)</span></p>}<p className="text-xs text-gray-500">{scope === "fund" ? `Every asset${scopeName ? ` in ${scopeName}` : ""}` : deal.inputs.propertyName}. Dates within 60 days appear on Home.</p><HowThisWorks tab={tab} /></div>
         <div className="flex flex-wrap items-center gap-2 text-xs">{/* 1.2.1: wraps on a phone (it was 3 pixels too wide with a slightly wider font) */}
-          {tab === "taxes" && <label className="flex items-center gap-1">Tax year <input aria-label="Tax year" type="number" value={year} onChange={(e) => setYear(e.target.value)} className={`${inp} w-16`} /></label>}
+          {tab === "taxes" && <label className="flex items-center gap-1">Tax year <input data-view aria-label="Tax year" type="number" value={year} onChange={(e) => setYear(e.target.value)} className={`${inp} w-16`} /></label>}
           <ShowingLine all={scope === "fund"} name={deal.inputs.propertyName} count={deals.length} testId="pm-showing" className="basis-full" />
           <button type="button" onClick={async () => { const { pmPdf } = await import("@/lib/pmPdf"); downloadBlob(await pmPdf(tab, list, { title: scope === "fund" ? scopeName || "All assets" : deal.inputs.propertyName, summaries: list.map((d) => ({ asset: d.inputs.propertyName, text: summaryText(tab, d.inputs, year) })), todayISO }), `${tab}-${todayISO}.pdf`); }} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Export PDF</button>
           <button type="button" onClick={async () => downloadBlob(await writeXlsx(pmXlsx(tab, list, { year: tab === "taxes" ? year : null }), { sheetName: T.label.slice(0, 30) }), `${tab}-${todayISO}.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Export Excel</button>
@@ -155,7 +155,7 @@ function TenantInsurance({ list, scope, ed, leases, certs, todayISO, signedIn, o
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs" data-testid="ti-summary">
         <span>{summaryLabel(sum)}</span>
         <span className="flex items-center gap-3">
-          <label className="flex items-center gap-1"><input type="checkbox" aria-label="Only tenants needing attention" checked={only} onChange={(e) => setOnly(e.target.checked)} />Only tenants needing attention</label>
+          <label className="flex items-center gap-1"><input data-view type="checkbox" aria-label="Only tenants needing attention" checked={only} onChange={(e) => setOnly(e.target.checked)} />Only tenants needing attention</label>
           <button type="button" onClick={async () => downloadBlob(await writeXlsx(tenantInsuranceSheet(list, { leases, certs, asOf: todayISO }), { sheetName: "Tenant insurance" }), `tenant-insurance-${todayISO}.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 font-medium">Export Excel</button>
         </span>
       </div>
@@ -163,7 +163,7 @@ function TenantInsurance({ list, scope, ed, leases, certs, todayISO, signedIn, o
       {sum.noLease > 0 && signedIn && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900" data-testid="ti-no-lease-note">
           {sum.noLease} tenant{sum.noLease === 1 ? " is" : "s are"} on the rent roll with no lease on file, so what insurance {sum.noLease === 1 ? "it" : "they"} must carry is unknown. This is on Home as an action.{" "}
-          {onOpenTab && <button type="button" onClick={() => onOpenTab("leases")} className="font-medium text-blue-700 hover:underline" data-testid="ti-upload-lease">Upload leases</button>}
+          {onOpenTab && <button type="button" onClick={() => onOpenTab("leases")} className="font-medium text-blue-700 hover:underline" data-edit data-testid="ti-upload-lease">Upload leases</button>}
         </p>
       )}
       {shown.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 p-3 text-center text-xs text-gray-500">{all.length ? "Every tenant's insurance is in place." : "No tenants in place."}</p> : (

@@ -73,7 +73,7 @@ function Toggle({ label, value, options, onChange, readOnly }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs font-medium text-gray-500">{label}</span>
-      <div className="tog-group">
+      <div className="tog-group" data-edit-lock>
         {options.map(([k, l]) => (
           <button
             key={k}

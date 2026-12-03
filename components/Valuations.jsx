@@ -329,7 +329,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
               </select>
             </label>
           )}
-          <button type="button" onClick={() => setShowImport((v) => !v)} className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700">Import valuations</button>
+          <button type="button" data-edit onClick={() => setShowImport((v) => !v)} className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700">Import valuations</button>
           <button
             type="button"
             disabled={!quarters.length}

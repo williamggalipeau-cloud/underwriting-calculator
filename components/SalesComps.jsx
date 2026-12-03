@@ -277,10 +277,10 @@ export default function SalesComps({ state, onChange, subject, onSetExitCap }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setShowImport((v) => !v)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
+          <button type="button" data-edit onClick={() => setShowImport((v) => !v)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
             Import Excel / CSV
           </button>
-          <button type="button" onClick={() => setShowAdd((v) => !v)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+          <button type="button" data-edit onClick={() => setShowAdd((v) => !v)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
             Add comp
           </button>
           {s.comps.length > 0 && (
@@ -325,7 +325,7 @@ export default function SalesComps({ state, onChange, subject, onSetExitCap }) {
           <EmptyStart testId="comps-empty" title="No comps yet" actions={[{ label: "Upload sales comps", upload: true, onClick: () => setShowImport(true) }, { label: "Add comp", primary: true, onClick: () => setShowAdd(true) }]}>
             Upload an export from CoStar, Crexi or a broker, or add a comp by hand.
           </EmptyStart>
-          <button type="button" onClick={() => setComps(exampleComps())} className="mt-3 text-xs font-medium text-blue-600 hover:underline">
+          <button type="button" data-edit onClick={() => setComps(exampleComps())} className="mt-3 text-xs font-medium text-blue-600 hover:underline">
             Load example comps to try the tab
           </button>
         </div>

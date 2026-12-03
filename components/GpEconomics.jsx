@@ -130,7 +130,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
       <div className={`flex flex-wrap items-center justify-between gap-2 ${isGp ? "" : "order-last"}`}>
         <h3 className="text-sm font-bold text-gray-900" data-testid="gp-totals-label">Consolidated <span className="font-normal text-gray-500">· portfolios where this firm is {isGp ? "a GP" : "the operator"} ({firm.count}{firm.count !== perFund.length ? ` of ${perFund.length}` : ""})</span></h3>
         {/* 1.1.10: the firm is always the operator, so only GP Economics can have an outside party. */}
-        {isGp && <label className="flex items-center gap-1.5 text-xs text-gray-600"><input type="checkbox" checked={external} onChange={(e) => setExternal(e.target.checked)} data-testid="include-external" /> Show portfolios with an outside GP (greyed, not in totals)</label>}
+        {isGp && <label className="flex items-center gap-1.5 text-xs text-gray-600"><input data-view type="checkbox" checked={external} onChange={(e) => setExternal(e.target.checked)} data-testid="include-external" /> Show portfolios with an outside GP (greyed, not in totals)</label>}
       </div>
       {isGp ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="gp-totals">

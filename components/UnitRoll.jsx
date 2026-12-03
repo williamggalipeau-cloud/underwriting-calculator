@@ -496,11 +496,11 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
               <button type="button" onClick={downloadRentRoll} className="px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                 Download Excel
               </button>
-              <button type="button" onClick={addUnit} className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 border border-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
+              <button type="button" data-edit onClick={addUnit} className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 border border-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
                 + Add unit
               </button>
               {/* 1.1.11: less-used actions in a ⋯ menu; Clear all keeps its warning colour. */}
-              <details className="relative" data-testid="rr-more">
+              <details className="relative" data-edit data-testid="rr-more">
                 <summary aria-label="More rent roll actions" className="cursor-pointer list-none rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">⋯</summary>
                 <div className="absolute right-0 z-20 mt-1 w-44 rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
                   <button type="button" onClick={generate} className="block w-full rounded px-2 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50">Regenerate from settings</button>
@@ -672,7 +672,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                     </td>
                     <td data-card="chip" className="px-2 py-1.5">
                       <button
-                        type="button"
+                        type="button" data-edit-lock
                         onClick={() => update(u.id, "leaseStatus", isOccupied ? "vacant" : "occupied")}
                         className={`px-2 py-1 rounded-full text-xs font-semibold transition-colors ${isOccupied ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" : "bg-red-100 text-red-700 hover:bg-red-200"}`}
                       >

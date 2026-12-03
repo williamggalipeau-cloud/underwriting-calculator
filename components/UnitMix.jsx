@@ -48,7 +48,7 @@ export function UnitMixEditor({ inputs, units, onUnits, onInputs }) {
           </table>
         </div>
         <p className={`rounded-lg border px-2.5 py-1.5 text-xs ${tie.ties && tie.hasBuilding ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"}`} data-testid="mix-office-tie">{tie.text}</p>
-        {mix.unconfirmed > 0 && <button type="button" className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium" onClick={() => onUnits(units.map((u) => (unitUseSet(u) ? u : { ...u, use: unitUse(u) })))} data-testid="mix-confirm-all">Confirm the {mix.unconfirmed} unit{mix.unconfirmed === 1 ? "" : "s"} shown as industrial</button>}
+        {mix.unconfirmed > 0 && <button type="button" data-edit className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium" onClick={() => onUnits(units.map((u) => (unitUseSet(u) ? u : { ...u, use: unitUse(u) })))} data-testid="mix-confirm-all">Confirm the {mix.unconfirmed} unit{mix.unconfirmed === 1 ? "" : "s"} shown as industrial</button>}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-xs" data-testid="mix-summary">
             <thead className="text-left text-xs text-gray-500"><tr><th className="px-2 py-1">Use</th><th className="px-2 py-1 text-right">Units</th><th className="px-2 py-1 text-right">SF</th><th className="px-2 py-1 text-right">% of SF</th><th className="px-2 py-1 text-right">% of rent</th><th className="px-2 py-1 text-right">Target % of SF</th><th className="px-2 py-1 text-right">Target % of rent</th></tr></thead>

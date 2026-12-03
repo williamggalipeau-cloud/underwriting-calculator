@@ -638,7 +638,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
                 {typeOptions.map((k) => <option key={k} value={k}>{k}</option>)}
               </select></label>
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Search</span>
-              <input value={filter.q} onChange={set("q")} placeholder="Title, file, tenant…" className={`${sel} w-44`} aria-label="Search documents" /></label>
+              <input data-view value={filter.q} onChange={set("q")} placeholder="Title, file, tenant…" className={`${sel} w-44`} aria-label="Search documents" /></label>
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Group by</span>
               <select data-view value={groupBy} onChange={(e) => setGroupBy(e.target.value)} className={sel} aria-label="Group by">
                 {GROUPS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}

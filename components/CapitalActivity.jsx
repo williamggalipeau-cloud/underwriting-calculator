@@ -71,7 +71,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5 text-xs">
-          <button type="button" onClick={add} className="rounded-lg bg-blue-600 px-2.5 py-1 font-semibold text-white hover:bg-blue-700">
+          <button type="button" data-edit onClick={add} className="rounded-lg bg-blue-600 px-2.5 py-1 font-semibold text-white hover:bg-blue-700">
             Add entry
           </button>
           <input

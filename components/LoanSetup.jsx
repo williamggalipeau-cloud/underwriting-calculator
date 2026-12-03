@@ -66,7 +66,7 @@ function ReadRows({ rows, ticked, toggle, nowLabel }) {
   );
 }
 
-export default function LoanSetup({ variant = "asset", inputs, results = null, quick = null, onQuickChange = null, workspaceId = null, dealId = null, email = null, canEdit = false, gate = null, onChange = null, onApplyDeal = null, fundNames = [], fundTerms = null, todayISO = "", onOpenDocuments = null }) {
+export default function LoanSetup({ variant = "asset", inputs, results = null, quick = null, onQuickChange = null, workspaceId = null, dealId = null, email = null, canEdit = false, phone = null, gate = null, onChange = null, onApplyDeal = null, fundNames = [], fundTerms = null, todayISO = "", onOpenDocuments = null }) {
   const asset = variant === "asset";
   const [mode, setMode] = useState(null); // null | "doc" | "hand" | "refi"
   const [docs, setDocs] = useState([]);
@@ -193,7 +193,8 @@ export default function LoanSetup({ variant = "asset", inputs, results = null, q
         </div>
       )}
 
-      <div className={`mt-3 grid gap-2 ${asset ? "sm:grid-cols-3" : ""}`}>
+      {phone}
+      <div data-edit className={`mt-3 grid gap-2 ${asset ? "sm:grid-cols-3" : ""}`}>
         <button type="button" className={mode === "doc" ? primary : plain} onClick={() => { setMode(mode === "doc" ? null : "doc"); setError(""); setDone(""); }} data-testid="loan-setup-doc">From a term sheet or loan agreement</button>
         {asset && <button type="button" className={mode === "hand" ? primary : plain} disabled={locked} onClick={() => { setMode(mode === "hand" ? null : "hand"); setReading(null); setError(""); setDone(""); }} data-testid="loan-setup-enter">Type the terms</button>}
         {asset && <button type="button" className={mode === "refi" ? primary : plain} disabled={locked && !saved} onClick={() => (mode === "refi" ? setMode(null) : openRefi())} data-testid="loan-setup-refi">{saved ? "The refinance" : "Refinance: a new loan"}</button>}
