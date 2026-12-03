@@ -131,14 +131,14 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
         <>
           {!one && (
             <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white" data-testid="dq-rollup">
-              <table className="w-full tabular-nums">
+              <table className="card-list w-full tabular-nums" data-testid="delinq-funds-table">
                 <thead className="bg-gray-50 text-gray-500"><tr>{["Portfolio", "As of", "Past due", "61+ days", "Net of deposits", "Tenants"].map((h) => <th key={h} className="px-2 py-1.5 text-right font-medium first:text-left">{h}</th>)}</tr></thead>
                 <tbody>
                   {model.rows.map((r) => (
                     <tr key={r.fund} className="border-t border-gray-100">
-                      <td className="px-2 py-1">{r.fund}</td>
-                      <td className={`px-2 py-1 text-right ${r.stale ? "font-medium text-amber-700" : ""}`}>{usDate(r.asOf)}{r.stale ? " (older report)" : ""}</td>
-                      <td className="px-2 py-1 text-right">{usd(r.pastDue)}</td><td className="px-2 py-1 text-right">{usd(r.late60)}</td><td className="px-2 py-1 text-right">{usd(r.net)}</td><td className="px-2 py-1 text-right">{r.tenants}</td>
+                      <td data-card="title" className="px-2 py-1">{r.fund}</td>
+                      <td data-card="As of" className={`px-2 py-1 text-right ${r.stale ? "font-medium text-amber-700" : ""}`}>{usDate(r.asOf)}{r.stale ? " (older report)" : ""}</td>
+                      <td data-card="Past due" className="px-2 py-1 text-right">{usd(r.pastDue)}</td><td data-card="61+ days" className="px-2 py-1 text-right">{usd(r.late60)}</td><td data-card="Net of deposits" className="px-2 py-1 text-right">{usd(r.net)}</td><td data-card="Tenants" className="px-2 py-1 text-right">{r.tenants}</td>
                     </tr>
                   ))}
                   <tr className="border-t border-gray-200 font-semibold"><td className="px-2 py-1">Total</td><td /><td className="px-2 py-1 text-right">{usd(model.totals.pastDue)}</td><td className="px-2 py-1 text-right">{usd(model.totals.late60)}</td><td className="px-2 py-1 text-right">{usd(model.totals.net)}</td><td className="px-2 py-1 text-right">{model.totals.tenants}</td></tr>

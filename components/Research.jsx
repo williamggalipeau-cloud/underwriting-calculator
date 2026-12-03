@@ -135,26 +135,26 @@ function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeN
         <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No third-party research yet. Add the market reports, appraisals, broker opinions and other reports the underwriting relied on.</div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-          <table className="w-full text-xs">
+          <table className="card-list w-full text-xs" data-testid="research-table">
             <thead className="bg-gray-50 text-left text-gray-500"><tr>{scope === "fund" && <th className="px-2.5 py-2">Asset</th>}<th className="px-2.5 py-2">Type</th><th className="px-2.5 py-2">Title</th><th className="px-2.5 py-2">Provider</th><th className="px-2.5 py-2">Date</th><th className="px-2.5 py-2">Supports</th><th className="px-2.5 py-2">Key figures / summary</th><th className="px-2.5 py-2">Source</th>{canEdit && scope === "asset" && <th />}</tr></thead>
             <tbody className="divide-y divide-gray-100">
               {items.map(({ asset, dealId, r }) => {
                 const link = safeLink(r.url);
                 return (
                   <tr key={`${dealId}-${r.id}`} data-testid="research-row" className="align-top">
-                    {scope === "fund" && <td className="px-2.5 py-2">{asset}</td>}
-                    <td className="px-2.5 py-2 whitespace-nowrap">{researchTypeLabel(r.type)}</td>
-                    <td className="px-2.5 py-2 font-medium">{r.title}</td>
-                    <td className="px-2.5 py-2">{r.provider || "—"}</td>
-                    <td className="px-2.5 py-2 whitespace-nowrap tabular-nums">{usDate(r.date)}</td>
-                    <td className="px-2.5 py-2">{(r.assumptions ?? []).map(assumptionLabel).join(", ") || "—"}</td>
-                    <td className="px-2.5 py-2 max-w-md">{r.keyFigures && <p className="font-medium">{r.keyFigures}</p>}{r.summary && <p className="text-gray-600 whitespace-pre-line">{r.summary}</p>}</td>
-                    <td className="px-2.5 py-2 whitespace-nowrap">
+                    {scope === "fund" && <td data-card="Asset" className="px-2.5 py-2">{asset}</td>}
+                    <td data-card="Type" className="px-2.5 py-2 whitespace-nowrap">{researchTypeLabel(r.type)}</td>
+                    <td data-card="title" className="px-2.5 py-2 font-medium">{r.title}</td>
+                    <td data-card="Provider" className="px-2.5 py-2">{r.provider || "—"}</td>
+                    <td data-card="Date" className="px-2.5 py-2 whitespace-nowrap tabular-nums">{usDate(r.date)}</td>
+                    <td data-card="Supports" data-card-wide="" className="px-2.5 py-2">{(r.assumptions ?? []).map(assumptionLabel).join(", ") || "—"}</td>
+                    <td data-card="sub" className="px-2.5 py-2 max-w-md">{r.keyFigures && <p className="font-medium">{r.keyFigures}</p>}{r.summary && <p className="text-gray-600 whitespace-pre-line">{r.summary}</p>}</td>
+                    <td data-card="Source" data-card-wide="" className="px-2.5 py-2 whitespace-nowrap">
                       {link && <a href={link} target="_blank" rel="noopener noreferrer" className="block text-blue-700 hover:underline">Open link ↗</a>}
                       {(r.docId || fileDoc(r)) && (workspaceId ? <button type="button" onClick={() => openFile(r)} className="block text-blue-700 hover:underline">{r.fileName || "PDF"}</button> : <span className="block text-gray-500">{r.fileName || "PDF"}</span>)}
                     </td>
                     {canEdit && scope === "asset" && (
-                      <td className="px-2.5 py-2 whitespace-nowrap">
+                      <td data-card="actions" className="px-2.5 py-2 whitespace-nowrap">
                         <button type="button" aria-label={`Edit ${r.title}`} onClick={() => setEditing(r.id)} className="text-blue-700 hover:underline">Edit</button>{" "}
                         <button type="button" aria-label={`Remove ${r.title}`} onClick={() => window.confirm(`Remove "${r.title}"? Its PDF stays in Library → Documents.`) && edit((list) => list.filter((x) => x.id !== r.id))} className="text-red-600 hover:underline">Remove</button>
                       </td>

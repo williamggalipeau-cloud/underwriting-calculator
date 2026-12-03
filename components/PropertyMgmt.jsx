@@ -165,24 +165,24 @@ function TenantInsurance({ list, scope, ed, leases, certs, todayISO, signedIn, o
         </p>
       )}
       {shown.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 p-3 text-center text-xs text-gray-500">{all.length ? "Every tenant's insurance is in place." : "No tenants in place."}</p> : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200"><table className="w-full text-xs">
+        <div className="overflow-x-auto rounded-xl border border-gray-200"><table className="card-list w-full text-xs" data-testid="tenant-ins-table">
           <thead className="bg-gray-50 text-gray-500"><tr>
             {scope === "fund" && <th className="px-1.5 py-1.5 text-left font-medium">Asset</th>}
             {["Tenant", "Units", "Status", "The lease requires", "Proof on file", "Expires", "Shortfall", "Proof requested", "Proof received", "Notes"].map((h) => <th key={h} className="px-1.5 py-1.5 text-left font-medium whitespace-nowrap">{h}</th>)}
           </tr></thead>
           <tbody>{shown.map(({ d, r }) => (
             <tr key={d.id + r.key} className="border-t border-gray-100 align-top" data-testid="ti-row">
-              {scope === "fund" && <td className="px-1.5 py-1">{d.inputs.propertyName}</td>}
-              <td className="px-1.5 py-1 font-medium">{r.tenant}</td>
-              <td className="px-1.5 py-1 text-gray-600">{r.units.join(", ")}</td>
-              <td className="px-1.5 py-1"><span className={`whitespace-nowrap rounded px-1.5 py-0.5 ${TI_STATUS[r.status].cls}`} data-testid="ti-status">{TI_STATUS[r.status].label}</span></td>
-              <td className="px-1.5 py-1 text-gray-700">{r.requirementsLabel}</td>
-              <td className="px-1.5 py-1">{r.certId ? <>{r.certTitle || "Certificate"}{!r.certRead && <span className="text-gray-500"> (not read in yet)</span>}</> : <span className="text-gray-500">None</span>}</td>
-              <td className={`px-1.5 py-1 whitespace-nowrap tabular-nums ${r.status === "expired" ? "font-medium text-red-700" : r.status === "expiring" ? "text-amber-800" : ""}`}>{usDate(r.expiry) || "—"}</td>
-              <td className="px-1.5 py-1 text-red-700">{r.shortfalls.map((x) => x.text).join("; ")}</td>
-              <td className="px-1.5 py-1"><input type="date" aria-label={`Proof requested: ${r.tenant}`} value={r.requested} disabled={!ed} onChange={(e) => set(d, r, { requested: e.target.value })} className={inp} /></td>
-              <td className="px-1.5 py-1"><input type="date" aria-label={`Proof received: ${r.tenant}`} value={r.received} disabled={!ed} onChange={(e) => set(d, r, { received: e.target.value })} className={inp} /></td>
-              <td className="px-1.5 py-1"><input aria-label={`Notes: ${r.tenant}`} value={r.notes} disabled={!ed} onChange={(e) => set(d, r, { notes: e.target.value })} className={`${inp} w-36`} /></td>
+              {scope === "fund" && <td data-card="Asset" className="px-1.5 py-1">{d.inputs.propertyName}</td>}
+              <td data-card="title" className="px-1.5 py-1 font-medium">{r.tenant}</td>
+              <td data-card="Units" className="px-1.5 py-1 text-gray-600">{r.units.join(", ")}</td>
+              <td data-card="chip" className="px-1.5 py-1"><span className={`whitespace-nowrap rounded px-1.5 py-0.5 ${TI_STATUS[r.status].cls}`} data-testid="ti-status">{TI_STATUS[r.status].label}</span></td>
+              <td data-card="The lease requires" data-card-wide="" className="px-1.5 py-1 text-gray-700">{r.requirementsLabel}</td>
+              <td data-card="Proof on file" data-card-wide="" className="px-1.5 py-1">{r.certId ? <>{r.certTitle || "Certificate"}{!r.certRead && <span className="text-gray-500"> (not read in yet)</span>}</> : <span className="text-gray-500">None</span>}</td>
+              <td data-card="Expires" className={`px-1.5 py-1 whitespace-nowrap tabular-nums ${r.status === "expired" ? "font-medium text-red-700" : r.status === "expiring" ? "text-amber-800" : ""}`}>{usDate(r.expiry) || "—"}</td>
+              <td data-card="Shortfall" data-card-wide="" className="px-1.5 py-1 text-red-700">{r.shortfalls.map((x) => x.text).join("; ")}</td>
+              <td data-card="Proof requested" data-card-wide="" className="px-1.5 py-1"><input type="date" aria-label={`Proof requested: ${r.tenant}`} value={r.requested} disabled={!ed} onChange={(e) => set(d, r, { requested: e.target.value })} className={inp} /></td>
+              <td data-card="Proof received" data-card-wide="" className="px-1.5 py-1"><input type="date" aria-label={`Proof received: ${r.tenant}`} value={r.received} disabled={!ed} onChange={(e) => set(d, r, { received: e.target.value })} className={inp} /></td>
+              <td data-card="Notes" data-card-wide="" className="px-1.5 py-1"><input aria-label={`Notes: ${r.tenant}`} value={r.notes} disabled={!ed} onChange={(e) => set(d, r, { notes: e.target.value })} className={`${inp} w-36`} /></td>
             </tr>
           ))}</tbody>
         </table></div>

@@ -20,13 +20,13 @@ export function TiByUnitTable({ inputs, compact = false }) {
   if (!t.rows.length) return compact ? null : <p className="text-xs text-gray-500">No TI planned or recorded by unit yet.</p>;
   return (
     <div className="overflow-x-auto rounded-xl border border-gray-200" data-testid="ti-by-unit">
-      <table className="w-full text-xs tabular-nums">
+      <table className="card-list w-full text-xs tabular-nums" data-testid="ti-units-table">
         <thead className="bg-gray-50 text-gray-500"><tr>{["Unit", "Tenant", "Plan", "Planned TI", "Job budget", "Committed", "Spent", "Remaining", "Over / (under)", "Status"].map((h) => <th key={h} className="px-1.5 py-1.5 text-left font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
         <tbody>{t.rows.map((r) => (
           <tr key={r.unitId} className="border-t border-gray-100" data-testid="ti-row">
-            <td className="px-1.5 py-1 font-medium">{r.unit}</td><td className="px-1.5 py-1">{r.tenant}</td><td className="px-1.5 py-1 text-gray-500">{r.action}</td>
-            <td className="px-1.5 py-1">{money(r.planned)}</td><td className="px-1.5 py-1">{money(r.budget)}</td><td className="px-1.5 py-1">{money(r.committed)}</td><td className="px-1.5 py-1 font-semibold">{money(r.spent)}</td><td className="px-1.5 py-1">{money(r.remaining)}</td>
-            <td className="px-1.5 py-1">{r.overrunPct != null ? <span className={`rounded px-1 ${FLAG[r.flag] ?? ""}`} data-testid="ti-flag">{r.overrunPct >= 0 ? "+" : ""}{r.overrunPct.toFixed(1)}%</span> : "—"}</td><td className="px-1.5 py-1 text-gray-500">{r.status}</td>
+            <td data-card="title" className="px-1.5 py-1 font-medium">{r.unit}</td><td data-card="sub" className="px-1.5 py-1">{r.tenant}</td><td data-card="Plan" className="px-1.5 py-1 text-gray-500">{r.action}</td>
+            <td data-card="Planned TI" className="px-1.5 py-1">{money(r.planned)}</td><td data-card="Job budget" className="px-1.5 py-1">{money(r.budget)}</td><td data-card="Committed" className="px-1.5 py-1">{money(r.committed)}</td><td data-card="Spent" className="px-1.5 py-1 font-semibold">{money(r.spent)}</td><td data-card="Remaining" className="px-1.5 py-1">{money(r.remaining)}</td>
+            <td data-card="Over / (under)" data-card-wide="" className="px-1.5 py-1">{r.overrunPct != null ? <span className={`rounded px-1 ${FLAG[r.flag] ?? ""}`} data-testid="ti-flag">{r.overrunPct >= 0 ? "+" : ""}{r.overrunPct.toFixed(1)}%</span> : "—"}</td><td data-card="chip" className="px-1.5 py-1 text-gray-500">{r.status}</td>
           </tr>
         ))}
           <tr className="border-t border-gray-200 font-semibold"><td className="px-1.5 py-1" colSpan={3}>Total</td><td className="px-1.5 py-1">{money(t.totals.planned)}</td><td /><td className="px-1.5 py-1">{money(t.totals.committed)}</td><td className="px-1.5 py-1">{money(t.totals.spent)}</td><td colSpan={3} /></tr>
@@ -70,8 +70,8 @@ export default function TiSpend({ deal, deals = [], canEdit = false, onUpdate })
       {msg && <p role="status" className="text-xs text-gray-700" data-testid="construction-msg">{msg}</p>}
       <TiByUnitTable inputs={deal.inputs} />
       {cap.length > 0 && (
-        <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums" data-testid="capital-jobs"><thead className="text-gray-500"><tr>{["Job", "Name", "Budget", "Committed", "Invoiced", "Paid", "Retainage", "Status", "Linked to"].map((h) => <th key={h} className="px-1.5 py-1 text-left font-medium">{h}</th>)}</tr></thead>
-          <tbody>{cap.map((j) => <tr key={j.code} className="border-t border-gray-100"><td className="px-1.5 py-1">{j.code}</td><td className="px-1.5 py-1">{j.name}</td><td className="px-1.5 py-1">{money(j.revisedBudget)}</td><td className="px-1.5 py-1">{money(j.committed)}</td><td className="px-1.5 py-1">{money(j.invoiced)}</td><td className="px-1.5 py-1">{money(j.paid)}</td><td className="px-1.5 py-1">{money(j.retainage)}</td><td className="px-1.5 py-1">{j.status}</td><td className="px-1.5 py-1 text-gray-600">{j.finding ? `Finding: ${j.finding.system}` : j.contract ? `Contract: ${j.contract.vendor}` : <span className="text-gray-500">enter the job code on a finding or contract</span>}</td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="card-list w-full text-xs tabular-nums" data-testid="capital-jobs"><thead className="text-gray-500"><tr>{["Job", "Name", "Budget", "Committed", "Invoiced", "Paid", "Retainage", "Status", "Linked to"].map((h) => <th key={h} className="px-1.5 py-1 text-left font-medium">{h}</th>)}</tr></thead>
+          <tbody>{cap.map((j) => <tr key={j.code} className="border-t border-gray-100"><td data-card="title" className="px-1.5 py-1">{j.code}</td><td data-card="sub" className="px-1.5 py-1">{j.name}</td><td data-card="Budget" className="px-1.5 py-1">{money(j.revisedBudget)}</td><td data-card="Committed" className="px-1.5 py-1">{money(j.committed)}</td><td data-card="Invoiced" className="px-1.5 py-1">{money(j.invoiced)}</td><td data-card="Paid" className="px-1.5 py-1">{money(j.paid)}</td><td data-card="Retainage" className="px-1.5 py-1">{money(j.retainage)}</td><td data-card="chip" className="px-1.5 py-1">{j.status}</td><td data-card="Linked to" data-card-wide="" className="px-1.5 py-1 text-gray-600">{j.finding ? `Finding: ${j.finding.system}` : j.contract ? `Contract: ${j.contract.vendor}` : <span className="text-gray-500">enter the job code on a finding or contract</span>}</td></tr>)}</tbody></table></div>
       )}
     </section>
   );

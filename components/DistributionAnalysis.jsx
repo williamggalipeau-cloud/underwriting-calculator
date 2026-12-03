@@ -198,8 +198,8 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
                   </td>
                   <td data-card="Lender reserves" data-card-wide="" className={`${td} text-right`}><MoneyInput label={`Reserves ${a.name}`} value={e.reserves} placeholder="0" disabled={!canEdit} onChange={(v) => setCash(a.id, "reserves", v)} /></td>
                   <td data-card="Committed TI / capex" data-card-wide="" className={`${td} text-right`}><MoneyInput label={`Committed ${a.name}`} value={e.committed} placeholder="0" disabled={!canEdit} onChange={(v) => setCash(a.id, "committed", v)} /></td>
-                  <td data-card="Working capital" className={`${td} text-right text-gray-600`}>{fmtM(a.wc)}</td>
-                  <td data-card="Distributable" className={`${td} text-right font-semibold`}>{fmtM(a.distributable)}</td>
+                  <td data-card="Working capital" data-card-wide="" className={`${td} text-right text-gray-600`}>{fmtM(a.wc)}</td>
+                  <td data-card="Distributable" data-card-wide="" className={`${td} text-right font-semibold`}>{fmtM(a.distributable)}</td>
                 </tr>
               );
             })}

@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.30** (2026-12-02). The version shows next to the Baywise
+Version: **1.2.31** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.31.** **The rest of the lists on a phone are cards: design step 2 is finished.** Nothing to run in Supabase and nothing to update in its functions. Thirteen more lists are a card per row on a phone: Acquisition Documents, Portfolio Summary's legal entities, the investment limits on Reports, third-party reports on Comps, the options on Sell/Hold Analysis, TI spend and its jobs, tenant insurance, Rent Delinquency by portfolio, underwriting against actual, capital projects, critical dates across leases and the Change log. On these, every column is on the card, so there is no Cards / Table switch. A test now opens every tab on a phone and fails if a card is empty, a figure runs past its card or a page is wider than the screen; it found four tight cards from the earlier parts, which are fixed. Tables with a year or a quarter across the top stay tables. See [§7.102](#7102-design-step-2-last-part-the-remaining-lists-as-cards-on-a-phone-version-1231).
+
 **New in 1.2.30.** **Valuation, Disposition Candidates, Track Record and GP Partners on a phone are cards: the fourth part of design step 2.** Nothing to run in Supabase and nothing to update in its functions. **Valuation:** each asset is a card with its fair value, basis, worked value, last appraisal, value / SF, implied cap, unrealized gain, loan, equity NAV, IRR and TVPI; its button opens the asset's valuations under the card. **Disposition Candidates:** a card per asset, with every column on it. **Track Record:** a card per closed sale. **GP Partners:** a card per partner, one figure to a line, and the total as its own card. Each has the Cards / Table switch; a computer shows the tables as before. See [§7.101](#7101-design-step-2-fourth-part-valuation-dispositions-and-gp-partners-as-cards-on-a-phone-version-1230).
 
 **New in 1.2.29.** **The money pages on a phone are cards: the third part of design step 2.** Nothing to run in Supabase and nothing to update in its functions. **Portfolio Debt:** each loan is a card (lender, balance, rate, maturity, DSCR, break-even occupancy, LTV, next extension test); the recourse and SNDA lists are cards too; one Cards / Table switch covers the page; the six summary tiles sit two across. **Distribution Analysis:** each asset is a card with its cash, source, reserves, committed amount, working capital and what can be distributed, and the boxes are still typed in on the card. **Portfolio Return, Capital:** each capital entry is a card. A computer shows the tables as before. See [§7.100](#7100-design-step-2-third-part-the-money-pages-as-cards-on-a-phone-version-1229).
@@ -860,6 +862,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.31** — built in the same session. New in the record since the
+  entry below (counted from the session record when this was written):
+  `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
+  1.2.30 pull request). No agent and no skill. **The live database was
+  not read or changed**, and this release has no database script.
+  Nothing is deployed. The watch on this release's pull request was set
+  after this was written.
 - **1.2.30** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
   `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
@@ -6614,6 +6623,37 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.102 Design step 2, last part: the remaining lists as cards on a phone (version 1.2.31)
+
+The fifth and last release of step 2 (phone tables). With it, 27 lists across the app are a card per row on a phone.
+
+**Thirteen more lists.** Each is a card per row on a phone, built as before from the table itself:
+
+| Page | List |
+|---|---|
+| Acquisition Documents | The documents |
+| Portfolio Summary | Legal entities |
+| Reports | Investment limits |
+| Comps | Third-party reports |
+| Sell/Hold Analysis | The options (hold to each year, refinance, sell now) |
+| Property Condition | TI spend by unit; TI jobs |
+| Underwriter | Capital projects |
+| Insurance | Tenant insurance |
+| Rent Delinquency | By portfolio |
+| Asset Summary | Underwriting against actual |
+| Leases | Critical dates across all leases |
+| Setup & Maintenance | The Change log |
+
+**No switch on these.** On the earlier pages a card shows the main figures and Cards / Table brings back the rest. These lists are narrower, so every column is on the card and a second view would add nothing. A test checks that for each of the thirteen.
+
+**A test that opens every tab on a phone.** `tests/e2e/phonecards1231.e2e.cjs` goes through all the tabs at phone width and fails if any card is empty, any figure runs past the edge of its card, or any page is wider than the screen. On its first run it found four cards from the earlier parts where a label and its figure were a few points too wide for half a card (lease end on Tenant Credit, maturity on Portfolio Debt, working capital on Distribution Analysis, forward multiple on Sell/Hold). Those figures now take a full line, and a label gives way before its figure does: it wraps, and the figure stays inside the card.
+
+**Tables that stay tables,** by design: anything with a year or a quarter across the top (cash flow, the waterfall, the fund's quarters, sensitivity, the rent schedule by year). A grid cut into cards loses the reading across. They scroll sideways inside their own box. Two lists also wait: the SNDA list on Leases (it has a table inside each row) and the offers inside a sale card (Offers already has its own cards).
+
+**Step 2 is finished.** Next is step 3: the answer first on the pages that ask before they tell (Debt, Stress Testing, Distribution Analysis, Underwriter, Leases, Document Library, Market Data, Valuation, Operator Economics), one way to choose the asset, a start button on empty pages, and upload here, finish here.
+
+**Tests.** `tests/node/phonecards1231.test.cjs` (32) and `tests/e2e/phonecards1231.e2e.cjs` (5 checks over every tab).
+
 ### 7.101 Design step 2, fourth part: Valuation, Dispositions and GP Partners as cards on a phone (version 1.2.30)
 
 The fourth release of step 2. The order you confirmed ended with "every other list"; a count of the app found 58 wide tables, so that last group is split in two. This release takes the lists the review named as cut off on a phone. Built as the three before it: each list is its table drawn as cards, so a figure cannot differ, and a computer is unchanged.
@@ -8412,7 +8452,8 @@ Every future release is checked against these:
 | **1.2.27** | **Design step 2, first part: the Rent Roll as cards on a phone (you, 12/2: "I confirm all of your suggestions.").** A card per unit with the unit, tenant, status, SF, rent / SF, lease end and annual rent; Cards / Table for the full grid; summary tiles two across. A computer keeps the grid. | Live 12/2 |
 | **1.2.28** | **Design step 2, second part: the Leasing pages as cards on a phone (you, 12/2: "Published. Proceed").** Tenant Credit, Available Units and the Leasing Pipeline as a card per row with Cards / Table; a lease abstract's rent schedule and critical dates as cards. A computer keeps the tables. | Live 12/2 |
 | **1.2.29** | **Design step 2, third part: the money pages as cards on a phone (you, 12/2: "Merge and continue").** Portfolio Debt's loans, recourse and SNDAs; Distribution Analysis's assets; the capital activity. One Cards / Table switch a page; Portfolio Debt's tiles two across. A computer keeps the tables. | Live 12/2 |
-| **1.2.30** | **Design step 2, fourth part: Valuation, Disposition Candidates, Track Record and GP Partners as cards on a phone (you, 12/2: "Proceed").** Each with Cards / Table; a computer keeps the tables. | Built, in review |
+| **1.2.30** | **Design step 2, fourth part: Valuation, Disposition Candidates, Track Record and GP Partners as cards on a phone (you, 12/2: "Proceed").** Each with Cards / Table; a computer keeps the tables. | Live 12/2 |
+| **1.2.31** | **Design step 2, last part: the remaining lists as cards on a phone (you, 12/3: "Published. Proceed").** Thirteen more lists, every column on the card; a test that opens every tab on a phone. Step 2 is finished. | Built, in review |
 | **Design step 2, the rest** | **Phone tables.** Card views for every list, as on Asset Summary, starting with the Rent Roll; summary tiles two across on a phone. | Planned |
 | **Design step 3** | **The answer first.** Debt, Stress Testing, Distribution Analysis, the Underwriter, Leases, the Document Library, Market Data, Valuation and Operator Economics reordered: key figures first, inputs after. One asset picker on a page. A start button on every empty page. Upload here, finish here. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
@@ -8435,6 +8476,16 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.31
+
+The last part of design step 2 (phone tables). Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.30.
+
+- **Thirteen more lists are cards on a phone:** Acquisition Documents, legal entities, investment limits, third-party reports, Sell/Hold options, TI spend and jobs, capital projects, tenant insurance, Rent Delinquency by portfolio, underwriting against actual, critical dates and the Change log.
+- **Every column is on the card** for these, so there is no Cards / Table switch.
+- **A test opens every tab on a phone** and fails on an empty card, a figure past its card or a page wider than the screen. It found and fixed four tight cards from earlier parts.
+- **Tables by year or quarter stay tables.**
+- **A computer** is unchanged.
 
 ### What's in 1.2.30
 

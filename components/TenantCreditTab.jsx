@@ -96,8 +96,8 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
                     <td data-card={r.reasons.length ? "sub" : undefined} className="px-2 py-1.5">{r.reasons.length ? <ul className="list-disc pl-4">{r.reasons.map((x, i) => <li key={i} className={x.level === "weak" ? "text-red-800" : "text-amber-800"}>{x.text}</li>)}</ul> : "—"}</td>
                     <td data-card={r.late60 > 0 ? "Rent 60+ late" : undefined} className={`px-2 py-1.5 text-right ${r.late60 > 0 ? "font-semibold text-red-700" : ""}`}>{r.late60 > 0 ? fmtM(r.late60) : "—"}</td>
                     <td data-card="Annual rent" className="px-2 py-1.5 text-right">{fmtM(r.rent)}</td>
-                    <td data-card="Lease ends" className="px-2 py-1.5">{usDate(r.leaseEnd)}</td>
-                    <td data-card="Review due" className="px-2 py-1.5">{usDate(r.reviewDue)}</td>
+                    <td data-card="Lease ends" data-card-wide="" className="px-2 py-1.5">{usDate(r.leaseEnd)}</td>
+                    <td data-card="Review due" data-card-wide="" className="px-2 py-1.5">{usDate(r.reviewDue)}</td>
                     <td data-card="actions" className="px-2 py-1.5 text-right"><button type="button" onClick={() => { setOpen(isOpen ? null : `${r.dealId}:${r.unitId}`); setMode(null); }} className={`${btn} border-blue-200 text-blue-700`}>{isOpen ? "Close" : r.status === "missing" ? "Add record" : "Open"}</button></td>
                   </tr>
                   {isOpen && (

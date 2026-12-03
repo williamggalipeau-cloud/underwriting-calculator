@@ -211,7 +211,7 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200">
-          <table className="w-full text-xs tabular-nums">
+          <table className="card-list w-full text-xs tabular-nums" data-testid="changelog-table">
             <thead className="bg-gray-50 text-gray-500">
               <tr>
                 {["When", "Who", "Area", "Item", "Field", "From", "To", ...(onRevert ? [""] : [])].map((h, i) => (
@@ -222,15 +222,15 @@ export default function ChangeLog({ log: browserLog = [], user, onUserChange, si
             <tbody>
               {rows.slice(0, shown).map((e) => (
                 <tr key={e.id} className={`border-t border-gray-100 align-top ${noteOnly(e) ? "bg-blue-50/40" : ""}`}>
-                  <td className="px-2.5 py-1.5 whitespace-nowrap text-gray-600">{fmtTime(e.at)}</td>
-                  <td className="px-2.5 py-1.5 whitespace-nowrap font-medium">{e.user}</td>
-                  <td className="px-2.5 py-1.5 whitespace-nowrap text-gray-600">{e.area}</td>
-                  <td className="px-2.5 py-1.5">{e.item}</td>
-                  <td className="px-2.5 py-1.5">{noteOnly(e) ? <span className="text-gray-500">{e.field}</span> : e.field}{(e.source || (e.note && !noteOnly(e))) && <span className="ml-1.5 rounded bg-gray-100 px-1 py-px text-xs text-gray-700" title={e.source || e.note}>{e.source || e.note}</span>}</td>
-                  <td className="px-2.5 py-1.5 text-red-700">{noteOnly(e) ? "" : formatValue(e.from)}</td>
-                  <td className="px-2.5 py-1.5 text-emerald-700">{noteOnly(e) ? "" : formatValue(e.to)}</td>
+                  <td data-card="When" className="px-2.5 py-1.5 whitespace-nowrap text-gray-600">{fmtTime(e.at)}</td>
+                  <td data-card="Who" className="px-2.5 py-1.5 whitespace-nowrap font-medium">{e.user}</td>
+                  <td data-card="Area" className="px-2.5 py-1.5 whitespace-nowrap text-gray-600">{e.area}</td>
+                  <td data-card="title" className="px-2.5 py-1.5">{e.item}</td>
+                  <td data-card="Field" data-card-wide="" className="px-2.5 py-1.5">{noteOnly(e) ? <span className="text-gray-500">{e.field}</span> : e.field}{(e.source || (e.note && !noteOnly(e))) && <span className="ml-1.5 rounded bg-gray-100 px-1 py-px text-xs text-gray-700" title={e.source || e.note}>{e.source || e.note}</span>}</td>
+                  <td data-card="From" data-card-wide="" className="px-2.5 py-1.5 text-red-700">{noteOnly(e) ? "" : formatValue(e.from)}</td>
+                  <td data-card="To" data-card-wide="" className="px-2.5 py-1.5 text-emerald-700">{noteOnly(e) ? "" : formatValue(e.to)}</td>
                   {onRevert && (
-                    <td className="px-2.5 py-1.5 text-right">
+                    <td data-card="actions" className="px-2.5 py-1.5 text-right">
                       {(() => {
                         const c = noteOnly(e) ? { ok: false } : canRevert?.(e) ?? { ok: false };
                         return c.ok ? (
