@@ -23,9 +23,11 @@ check(css.indexOf("main h2:not") > css.indexOf("@theme") && !/@layer[^{]*\{[^}]*
 check(/main button:disabled[^{]*\{ background-color: #F2F4F7 !important; color: #667085 !important;/.test(css), "a button that cannot be pressed is grey, whatever colour it has when it can");
 
 // The menu: three levels that differ in more than colour.
-check(/const NAV_BTN = "[^"]*max-sm:text-\[15px\] max-sm:font-semibold/.test(page), "phone menu, level 1: an area is 15px and semibold");
-check(/data-testid="tab-subgroup" className=\{`text-\[11px\] font-bold uppercase tracking-wider text-gray-900 [^`]*max-sm:bg-gray-200\/70/.test(page), "level 2: a group is small bold capitals in the darkest text, on a grey band on a phone");
-check(/max-sm:border-l-\[3px\] max-sm:pl-4 max-sm:text-sm \$\{activeTab === tab\.id \? "bg-primary font-semibold text-white max-sm:border-primary max-sm:bg-primary-soft max-sm:text-primary" : "font-normal text-gray-700/.test(page), "level 3: a tab is regular weight and indented; the one you are on is bold with a blue bar and a blue tint on a phone");
+// 1.3.2: the menu is one list at the side (components/SideMenu.jsx); the three levels keep their look, on a phone and on a computer.
+const menu132 = read("components/SideMenu.jsx");
+check(/data-testid="function-area"[\s\S]{0,400}text-\[13px\] font-semibold max-lg:h-11 max-lg:text-\[15px\]/.test(menu132), "phone menu, level 1: an area is 15px and semibold");
+check(/data-testid="tab-subgroup" className="[^"]*text-\[11px\] font-bold uppercase tracking-wider text-gray-900 max-lg:bg-gray-200\/70/.test(menu132), "level 2: a group is small bold capitals in the darkest text, on a grey band on a phone");
+check(/border-l-\[3px\] py-1\.5 pl-4 pr-2 text-left text-\[13px\] max-lg:min-h-10 max-lg:text-sm \$\{activeTab === tab\.id \? "border-primary bg-primary-soft font-semibold text-primary" : "border-transparent font-normal text-gray-700/.test(menu132), "level 3: a tab is regular weight and indented; the one you are on is bold with a blue bar and a blue tint");
 
 // Titles, wording, colour.
 check(/>Asset Return<\/h2>/.test(read("components/ReturnsAnalysis.jsx")) && />Return Sensitivity<\/h2>/.test(read("components/SensitivityTables.jsx")) && />Cash Flow<\/h2>/.test(read("components/CashFlowAnalysis.jsx")), "a page's title is its tab's name: Asset Return, Return Sensitivity, Cash Flow");

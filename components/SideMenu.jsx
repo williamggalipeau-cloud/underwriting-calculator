@@ -71,9 +71,9 @@ export default function SideMenu({
                   <div role="group" aria-label={g.label} data-testid="tab-group" className="mb-1 flex flex-col">
                     {g.tabs.filter((tab) => !hideTab(tab)).map((tab, i, list) => (
                       <Fragment key={tab.id}>
-                        {tab.group && tab.group !== list[i - 1]?.group && <span data-testid="tab-subgroup" className="mt-1.5 px-2 pl-5 text-[11px] font-bold uppercase tracking-wider text-gray-500">{tab.group}</span>}
+                        {tab.group && tab.group !== list[i - 1]?.group && <span data-testid="tab-subgroup" className="mt-1.5 rounded px-2 pl-5 text-[11px] font-bold uppercase tracking-wider text-gray-900 max-lg:bg-gray-200/70 max-lg:py-1">{tab.group}</span>}
                         <button type="button" onClick={() => onOpenTab(tab.id)} aria-current={activeTab === tab.id ? "page" : undefined}
-                          className={`flex items-center justify-between gap-1.5 rounded-md py-1.5 pl-5 pr-2 text-left text-[13px] max-lg:min-h-10 max-lg:text-sm ${activeTab === tab.id ? "bg-primary-soft font-semibold text-primary" : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"}`}>
+                          className={`flex items-center justify-between gap-1.5 rounded-md border-l-[3px] py-1.5 pl-4 pr-2 text-left text-[13px] max-lg:min-h-10 max-lg:text-sm ${activeTab === tab.id ? "border-primary bg-primary-soft font-semibold text-primary" : "border-transparent font-normal text-gray-700 hover:bg-gray-100 hover:text-gray-900"}`}>
                           {tab.label}
                           {badge(tab)}
                         </button>

@@ -54,13 +54,26 @@ module.exports = { workspaceData, outDir, BASE_URL, R, SAVED_IDS };
 // Functions bar (11/24): one button per function area; a tab shows once its
 // area is open. openTab(p, "Debt") opens the area holding the tab (each area
 // button's title lists its tabs), then clicks the tab.
+// 1.3.2: the functions are one menu at the side. On a phone and a narrow window it is behind the ☰ button, so the
+// helpers open it first. A function's name opens its home page; the arrow beside it (function-fold) only unfolds its
+// pages, which is what a test on its way to a page wants.
+async function showMenu(p) {
+  const menu = p.getByTestId("side-menu");
+  if (await menu.isVisible().catch(() => false)) return;
+  const phone = p.getByTestId("phone-menu"), show = p.getByTestId("menu-show");
+  if (await phone.isVisible().catch(() => false)) await phone.click();
+  else if (await show.isVisible().catch(() => false)) await show.click();
+  await p.waitForTimeout(150);
+}
+module.exports.showMenu = showMenu;
 async function openArea(p, tabName) {
   const want = typeof tabName === "string" ? (t) => t === tabName : (t) => tabName.test(t);
+  await showMenu(p);
   for (const b of await p.getByTestId("function-area").all()) {
     const title = (await b.getAttribute("title")) ?? "";
     const [, list = ""] = title.replace(/ \(you are here\)$/, "").split(": "); // the area you are in says so after its last tab
     if (list.split(", ").some(want)) {
-      if ((await b.getAttribute("aria-expanded")) !== "true") { await b.click(); await p.waitForTimeout(150); }
+      if ((await b.getAttribute("aria-expanded")) !== "true") { await b.locator("xpath=following-sibling::button[@data-testid='function-fold']").click(); await p.waitForTimeout(150); }
       return title.split(": ")[0];
     }
   }
@@ -82,6 +95,14 @@ async function openTab(p, tabName, opts = {}) {
     const mine = ask.getByTestId("choose-portfolio-option").filter({ hasText: opts.portfolio ?? FUND });
     await ((await mine.count()) ? mine.first() : ask.getByTestId("choose-portfolio-option").first()).click();
     await p.waitForTimeout(400);
+  }  // 1.3.2: a one-asset page opened from the menu asks which asset. The suites written before that expect the asset
+  // that was open, so it is chosen for them ({ asset: "name" } picks another; { choose: false } leaves the question).
+  const which = p.getByTestId("choose-asset");
+  if (await which.count()) {
+    const opt = which.getByTestId("choose-asset-option");
+    const mine = opts.asset ? opt.filter({ hasText: opts.asset }) : which.locator('[data-testid="choose-asset-option"][data-current="true"]');
+    await ((await mine.count()) ? mine.first() : opt.first()).click();
+    await p.waitForTimeout(300);
   }
 }
 module.exports.openArea = openArea;
