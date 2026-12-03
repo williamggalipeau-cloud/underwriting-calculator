@@ -91,6 +91,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── Part 2: Stress Testing in standard deviations, and the simulation ──
   await FX.openTab(p, "Stress Testing");
+  await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
   await p.waitForTimeout(1000);
   const sig = p.getByTestId("stress-sigma");
   check((await sig.getByTestId("vol-row").count()) === 6 && /New York Fed, fed funds, \d+ years/.test(await sig.innerText()), "a volatility per factor, with its source (1.2.13: rates are measured from the public history)");

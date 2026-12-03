@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.34** (2026-12-03). The version shows next to the Baywise
+Version: **1.2.35** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.35.** **Stress Testing opens on the answer: the fourth part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. The tab now starts with the asset's IRR under the stress you have set, the plan's IRR and the change beside it, and the odds of a return that bad (or **Base case** while no factor is moved). Four figures follow: equity multiple, cash on cash in year 1, DSCR and the portfolio IRR, each with the plan's figure in grey above it. Under them are the two things you do on this tab, **Replay a real year** and the **risk factors**. Three folds come last: **How unusual is this stress?**, **Risk-adjusted return** and **Portfolio impact**, each with its main figures on one line. See [§7.106](#7106-design-step-3-fourth-part-stress-testing-opens-on-the-answer-componentsstresstestjsx-version-1235).
+
 **New in 1.2.34.** **Distribution Analysis opens on the answer: the third part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. The tab now starts with the distributable cash for the quarter, how the proposed amount splits between LPs and the GP, and whether the cash balances are entered or still projected. Four figures follow: cash from the assets, fund cash available, the sub line repayment and the yield to LPs. Under them is the box where you propose a distribution, then the history and the proposals. The cash boxes come last, in two folds: **Asset cash and reserves**, which is open while a balance is still projected, and **Fund cash and sub line**. Typing in a fold changes the answer at the top at once. See [§7.105](#7105-design-step-3-third-part-distribution-analysis-opens-on-the-answer-componentsdistributionanalysisjsx-version-1234).
 
 **New in 1.2.33.** **Valuation opens on the answer: the second part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. The Valuation tab now starts with the portfolio's value at the quarter shown, its change against cost, the number of assets, and whether the appraisals are up to date. Four figures follow: cost, loans, equity NAV and appraisals done. The appraisal schedule is a fold with its counts on one line; it opens by itself when an appraisal is overdue or due, so something to do stays in view. The assets come after it, as before. The figures at the top are the sums of the asset rows below. See [§7.104](#7104-design-step-3-second-part-valuation-opens-on-the-answer-componentsvaluationsjsx-version-1233).
@@ -564,7 +566,7 @@ in the top bar, next to User manual.
 | **Plan vs. actual** (on Portfolio Summary; the Fund Plan tab until 11/24) | The fund's frozen plan (and re-forecasts) against actuals to date and today's forecast: capital called, deployment, distributions, DPI, NAV, projected returns vs. targets, GP promote, a cumulative chart, attribution by asset and cause; Excel and PDF report (§7.33). |
 | **Portfolio Return** | **Four sub-tabs since 1.2.1: NAV · Returns · Capital · Cash flows** (see "Sub-tabs" above). **Fund terms** (final close, investment period, term, extensions) at the top of each fund card, under its name (1.1.6). Funds: cost of capital against the fund's hurdle rate (default: its pref; §7.22), fund expenses and fund cash (§7.20), projected cash-on-cash yield (§7.21), fund terms (upload or edit), the asset roster and timeline, gross / net fund / net LP IRR and multiple, quarterly income distributions, the dated waterfall, the subscription line, and capital called / dry powder. At the top: **Fund NAV and interim returns** (fund NAV, gross and net LP interim IRR / TVPI / DPI for the As of quarter, and the fund's quarter-by-quarter totals; moved from Valuation on 11/23), with a link to the Valuation tab for the marks and the valuation PDF. Then **Underwritten vs. actual + projected**: each asset with a frozen baseline ranked by IRR gap (§7.32). |
 | **Distribution Analysis** | Each quarter's distributable cash: asset cash (Yardi upload or entered; projected where none is entered, labelled), less reserves, committed TI / capex and 3 months of asset expenses; fund cash less 6 months of fund expenses; less any sub line repayment. Choose the distribution (% or amount), LP / GP split per the waterfall, yield on LP contributed capital and NAV, last 4 quarters; save a proposal and record it as paid; Excel and PDF (§7.34). |
-| **Stress Testing** | Sliders for vacancy, rent growth, interest rate, exit cap, opex and construction overruns. Shows base vs. stressed results for the deal and the effect on the portfolio IRR. Each factor moved shows its odds from the bell curve and, with 15 years of history, counted from history; **Replay a real year** sets the factors to what happened (1.2.18, §7.89). |
+| **Stress Testing** | Opens on the answer: the IRR under the stress, its change and its odds (1.2.35, §7.106). Sliders for vacancy, rent growth, interest rate, exit cap, opex and construction overruns. Shows base vs. stressed results for the deal and the effect on the portfolio IRR. Each factor moved shows its odds from the bell curve and, with 15 years of history, counted from history; **Replay a real year** sets the factors to what happened (1.2.18, §7.89). |
 
 **Library**
 
@@ -868,6 +870,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.35** — built in the same session. New in the record since the
+  entry below (counted from the session record when this was written):
+  `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
+  1.2.34 pull request) and `send_later` once. No agent and no skill.
+  **The live database was not read or changed**, and this release has no
+  database script. Nothing is deployed. The watch on this release's pull
+  request was set after this was written.
 - **1.2.34** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
   `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
@@ -6676,6 +6685,29 @@ The third page of step 3. The review: "The page is a wall of input boxes ... The
 
 **Tests.** `tests/node/answerfirst1234.test.cjs` (13) and `tests/e2e/answerfirst1234.e2e.cjs` (29), on a phone and a computer.
 
+### 7.106 Design step 3, fourth part: Stress Testing opens on the answer (`components/StressTest.jsx`, version 1.2.35)
+
+The fourth page of step 3. Before, the result of a stress (the four return figures) sat under the replay, the six sliders, the odds, the table of standard deviations and the risk-adjusted card: about four screens down on a phone.
+
+**The page, top to bottom.**
+
+| Part | What it shows |
+|---|---|
+| Title and asset | As before: the heading, How this works, and the tab's own asset dropdown |
+| The answer | The asset's **IRR under this stress**; the plan's IRR and the change in points; and the odds of a return this bad or worse, with its word (Plausible, Unlikely, Highly unlikely). With no factor moved it reads **IRR, base case** and **Base case** |
+| Four figures | Equity multiple, cash on cash in year 1, DSCR and the portfolio IRR. The plan's figure is in grey above each, and the change shows once a factor is moved |
+| Replay a real year | As before |
+| Risk factors | The six sliders with Reset and Reset all, as before |
+| How unusual is this stress? (fold) | The two odds for the stress, the six standard deviations and their sources, "Has the bell curve held up?" and the simulation. Its line: "All shocks together: 2.3σ from the base case" (an example) |
+| Risk-adjusted return (fold) | The card of 1.2.19. Its line: the expected IRR, the Sharpe ratio and the Sortino ratio |
+| Portfolio impact (fold) | Every asset, base against stressed, and the portfolio IRR. Its line: the number of assets and the portfolio IRR, base and stressed |
+
+**What you do stays open.** The replay and the sliders are the tab's actions, so they sit right under the figures and are never folded. What explains the answer (the odds, the standard deviations, the risk-adjusted return, the portfolio table) is one tap away. The three folds start closed.
+
+**The same figures.** The answer is the IRR the tab already worked out for the stressed asset, and the odds beside it are the simulation's, word for word. A test checks on screen that the answer is the simulation's own stressed IRR, that the plan's IRR plus the change equals it, that the odds are the ones inside the fold, that each fold's line repeats figures inside it, and that the fourth figure is the portfolio IRR on the portfolio fold. Reset puts the answer back to the plan.
+
+**The IRR is no longer one of the four figures,** since it is the answer above them. The portfolio IRR took its place, so the effect on the portfolio is in view without opening a fold.
+
 ### 7.104 Design step 3, second part: Valuation opens on the answer (`components/Valuations.jsx`, version 1.2.33)
 
 The second page of step 3, in the order you confirmed. The review named Valuation as one of the three pages most in need of it: "There's no headline value. Schedule chips come first."
@@ -8561,7 +8593,8 @@ Every future release is checked against these:
 | **1.2.31** | **Design step 2, last part: the remaining lists as cards on a phone (you, 12/3: "Published. Proceed").** Thirteen more lists, every column on the card; a test that opens every tab on a phone. Step 2 is finished. | Live 12/3 |
 | **1.2.32** | **Design step 3, first part: Debt opens on the answer (you, 12/3: "Ok to build as recommended").** The loan and whether it passes, four figures, Loan setup, then the rest folded with a one-line summary on each fold. | Live 12/3 |
 | **1.2.33** | **Design step 3, second part: Valuation opens on the answer (you, 12/3: "Ok to merge then proceed as planned").** The portfolio's value, its change against cost and the appraisals' status; four figures; the appraisal schedule as a fold that opens when there is something to do. | Live 12/3 |
-| **1.2.34** | **Design step 3, third part: Distribution Analysis opens on the answer (you, 12/3: "Ok to merge then proceed").** The distributable cash and its split; four figures; the proposal box; then the cash boxes in two folds, the asset one open while a balance is projected. | Built, in review |
+| **1.2.34** | **Design step 3, third part: Distribution Analysis opens on the answer (you, 12/3: "Ok to merge then proceed").** The distributable cash and its split; four figures; the proposal box; then the cash boxes in two folds, the asset one open while a balance is projected. | Live 12/3 |
+| **1.2.35** | **Design step 3, fourth part: Stress Testing opens on the answer (you, 12/3: "published", after "ok to merge then proceed").** The IRR under the stress with its change and odds; four figures; the replay and the factors; then three folds for the odds, the risk-adjusted return and the portfolio. | Built, in review |
 | **Design step 3, the rest** | **The answer first,** in the order you confirmed: Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
@@ -8583,6 +8616,15 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.35
+
+The fourth part of design step 3 (the answer first). Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.34.
+
+- **Stress Testing opens on the answer:** the asset's IRR under the stress, the plan's IRR and the change, and the odds of a return that bad.
+- **Four figures under it:** equity multiple, cash on cash in year 1, DSCR and the portfolio IRR.
+- **Replay a real year and the risk factors** come next, as before.
+- **Three folds at the bottom:** How unusual is this stress?, Risk-adjusted return and Portfolio impact, each with its main figures on one line.
 
 ### What's in 1.2.34
 

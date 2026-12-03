@@ -66,6 +66,7 @@ const portfolios = (d) => {
   {
     const { p, errs, ws } = await open(b);
     await tab(p, "Stress Testing");
+    await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const d = sd(ws), active = d.deals.find((x) => x.id === "sample-deal-1") ?? d.deals[0];
     const H = B.factorHistories(d.comps?.market ?? null, active.inputs.submarketId);
     const card = p.getByTestId("stress-replay");
@@ -173,6 +174,7 @@ const portfolios = (d) => {
   {
     const { p, errs } = await open(b, { width: 390, height: 844 });
     await tab(p, "Stress Testing");
+    await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     await p.getByTestId("stress-replay").getByTestId("replay-2022").click(); await p.waitForTimeout(600);
     const box = await p.getByTestId("replay-result").boundingBox();
     check((await noSideScroll(p)) && box.x >= 0 && box.x + box.width <= 390, "on a phone the replay and its table fit the screen");

@@ -86,6 +86,12 @@ async function openTab(p, tabName, opts = {}) {
 }
 module.exports.openArea = openArea;
 module.exports.openTab = openTab;
+// 1.2.35: open every fold (components/Fold.jsx) that is closed inside one container, by pressing it as a person would.
+async function openFolds(p, containerTestId) {
+  const closed = p.locator(`[data-testid="${containerTestId}"] details:not([open]) > summary`);
+  for (let n = await closed.count(); n > 0; n = await closed.count()) { await closed.first().click(); await p.waitForTimeout(100); }
+}
+module.exports.openFolds = openFolds;
 // The function areas in order (the old tab-group headers).
 module.exports.areas = async (p) => (await p.getByTestId("function-area").evaluateAll((els) => els.map((e) => (e.getAttribute("title") ?? "").split(": ")[0])));
 
