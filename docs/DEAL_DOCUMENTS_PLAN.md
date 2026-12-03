@@ -131,7 +131,13 @@ on the firm's own data warehouse 2.3.
   - Finance: a new tab, Broker Commissions: all commissions paid, grouped by broker or by asset with totals, with the line items behind each.
 - **1.3.5 Capital Raising** (a new function, to be scoped). A pipeline of prospects. For each: new or existing investor; new portfolio or additional commitment; sourced inside (the person) or outside (the firm, with its fee structure); investor name and contact; target commitment in USD; target timeline; status (Active Discussion, Term Sheet Delivered, Term Sheet Executed); confidence (high, medium, low); next step. A preliminary term sheet, and a final one if it closes, must be uploaded for each commitment. An IC memo approves the investor. The summary page shows the active pipeline.
 - **1.3.6 Treasury** (a tab under Finance). A link to the firm's own system (Yardi, MRI, Kyriba or a bank) for cash by asset and portfolio; payables and receivables by asset and portfolio; pulled cash reconciled to Yardi; total cash and unencumbered cash (cash less payables, accrued fees and reserves).
-- **1.3.7 Sales and marketing items,** as discussed earlier, to be scoped. **1.3.8 End-to-end test,** last (the user, 12/3: "Numbering: you are correct").
+- **1.3.7 Sales and marketing items** (the scope agreed 12/1, brought here on 12/3 at the user's request; the timing, then "after every v2.0 release is final", is settled at the recast).
+  - Step 1: define the sales storyline with the user. Everything else is built from it.
+  - Step 2, from the storyline: a teaser video of 60 to 90 seconds for cold outreach and the website; a guided tour video of 3 to 5 minutes in chapters, cut from the same script; a run-of-show for a salesperson to drive the live demo.
+  - For demos on the sample firm (the beta line of 12/1): a demo script, and no data service figures in anything a prospect sees.
+  - For design partners on their own data: a one-page security answer.
+  - Still open from 12/1: a lock on the site at the host, and whether there is a public demo (the user: "choice - not yet").
+- **1.3.8 End-to-end test,** last (the user, 12/3: "Numbering: you are correct"). The same review as `docs/review-1.1.30` and `docs/review-1.2`: calculations and tie-out (asset to fund to firm, screens to reports to exports); saving and loading (two people at once included); security and each firm's data kept apart, with the new roles; every page against the page template, on a phone and a computer; the manual against the app; tests and dead code; and, new for 1.3, a walk-through of the demo script and Chat's limits.
 - **Treasury and Asana** each need a live link to an outside system, so each gets its own mockup and scoping first (the user: "yes").
 
 **Before it: version 1.2.34, design step 3 (third part): Distribution Analysis opens on the answer** (built 12/3 on top of 1.2.33; nothing to run in Supabase; nothing to deploy; `SAMPLE_DATA_VERSION` stays 32).
