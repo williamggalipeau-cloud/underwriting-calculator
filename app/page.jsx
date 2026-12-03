@@ -899,7 +899,7 @@ export default function Home() {
 
   // ── Database (Supabase) ──
   function linkDb(ws, extra = {}) {
-    const link = { id: ws.id, name: ws.name, version: ws.version, role: ws.role, savedAt: null, dirty: false, error: null, conflict: false, ...extra };
+    const link = { id: ws.id, name: ws.name, version: ws.version, role: ws.role, developer: !!ws.developer, savedAt: null, dirty: false, error: null, conflict: false, ...extra };
     dbLinkRef.current = link;
     notesThrough.current = null;
     setDbLink(link);
