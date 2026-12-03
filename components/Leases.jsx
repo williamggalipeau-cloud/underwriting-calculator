@@ -1,5 +1,6 @@
 "use client";
 
+import ShowingLine from "@/components/ShowingLine";
 import SndaView from "@/components/SndaView";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -687,8 +688,10 @@ function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, emai
   );
 }
 
-export default function Leases({ workspace, signedIn, email, userId, canEdit, deal, fundDeals, fundName, dealInputs, onApplyUnits, onUpdateInputs = null, extraDates = [] }) {
-  const [scope, setScope] = useState("asset");
+export default function Leases({ workspace, signedIn, email, userId, canEdit, deal, fundDeals, fundName, dealInputs, onApplyUnits, onUpdateInputs = null, extraDates = [], all = false, onAll = null }) {
+  // 1.2.39: one asset picker. All assets or one asset is chosen in the asset list at the top (all, onAll); this page has no switch of its own.
+  const scope = all ? "fund" : "asset";
+  const setScope = (k) => onAll?.(k === "fund");
   const [leases, setLeases] = useState(null);
   const [error, setError] = useState(null);
   const [newFiles, setNewFiles] = useState([]);
@@ -812,11 +815,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
             Lease PDFs for each asset, stored privately in the database, and their abstracts (key terms, rent schedule, critical dates and risk flags, each with its clause and quote). Apply an abstract to the rent roll field by field; flags show where the rent roll differs from the lease.
           </p>
         </div>
-        <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5 text-xs">
-          {[["asset", deal?.inputs?.propertyName || "This asset"], ["fund", `Whole fund${fundName ? ` (${fundName})` : ""}`]].map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setScope(k)} className={`rounded-md px-3 py-1 font-medium ${scope === k ? "bg-white text-blue-700 shadow-sm" : "text-gray-500"}`}>{l}</button>
-          ))}
-        </div>
+        <ShowingLine all={scope === "fund"} name={deal?.inputs?.propertyName} count={fundDeals?.length ?? null} testId="leases-showing" className="basis-full" />
       </div>
 
       {!signedIn || !wsId ? (

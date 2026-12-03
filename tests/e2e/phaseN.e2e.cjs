@@ -93,7 +93,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // Annual-report date on Leases → Critical dates (fund scope)
   await FX.openTab(p, /^Leases/);
   await p.waitForTimeout(1500);
-  await main.getByRole("button", { name: /^Whole fund/ }).click();
+  await FX.allAssets(p);
   await p.waitForTimeout(800);
   await main.getByRole("tab", { name: "Critical dates" }).click();
   await p.waitForTimeout(1500);

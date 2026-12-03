@@ -117,14 +117,14 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await form.getByRole("button", { name: "Save research" }).click();
   await p.waitForTimeout(300);
   check(/Example Brokerage West/.test(await tp.innerText()), "edited");
-  await tp.getByLabel("Research view").selectOption("fund");
+  await FX.allAssets(p);
   await p.waitForTimeout(300);
   check(/Airport Flex Park/.test(await p.getByTestId("research-row").first().innerText()), "all assets in view list the asset");
   const [dl] = await Promise.all([p.waitForEvent("download"), tp.getByRole("button", { name: "Excel" }).click()]);
   check(/^third-party-research-.*\.xlsx$/.test(dl.suggestedFilename()), "Excel export");
   const [dp] = await Promise.all([p.waitForEvent("download"), tp.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   check(/^third-party-research-.*\.pdf$/.test(dp.suggestedFilename()), "PDF export");
-  await tp.getByLabel("Research view").selectOption("asset");
+  await FX.oneAsset(p);
 
   // ── Saved on the asset ──
   await p.waitForTimeout(22000);

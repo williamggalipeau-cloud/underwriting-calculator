@@ -96,7 +96,7 @@ const back = (iso, m) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCMonth
 
     // Rent comps on Active Leasing, and the Rent Roll's line.
     await tab(p, "Active Leasing");
-    await p.getByTestId("leasing-scope-asset").click(); await p.waitForTimeout(300); // the tab opens on All; the comps are on one asset's own view
+    await FX.oneAsset(p); await p.waitForTimeout(300); // the tab opens on All; the comps are on one asset's own view
     const rc = p.getByTestId("service-rents"), rents = SC.rentComps(market, { marketName: loc.market }), rs = SC.rentSummary(rents);
     check((await rc.count()) === 1 && (await text(p, "sr-rent")) === `${usd(rs.medianRentPSF, 2)}/SF` && (await text(p, "sr-own")) === `${usd(Number(inp.rentPerSF), 2)}/SF` && (await text(p, "sr-term")) === `${rs.medianTermMonths} months` && (await rc.getByTestId("sr-row").count()) === Math.min(4, rents.length) && (await p.getByTestId("rent-comps").count()) === 1,
       `Active Leasing: the service's rent comps beside the asset's own market rent and assumptions (${usd(rs.medianRentPSF, 2)} against ${usd(Number(inp.rentPerSF), 2)})`);
@@ -130,7 +130,7 @@ const back = (iso, m) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCMonth
     let ok = true;
     for (const [name, id] of [["Comps", "service-sales"], ["Active Leasing", "service-rents"], ["Asset Summary", "service-view"]]) {
       await tab(p, name);
-      if (name === "Active Leasing") { await p.getByTestId("leasing-scope-asset").click(); await p.waitForTimeout(300); }
+      if (name === "Active Leasing") { await FX.oneAsset(p); await p.waitForTimeout(300); }
       const el = p.getByTestId(id); await el.scrollIntoViewIfNeeded();
       const box = await el.boundingBox();
       ok = ok && (await el.count()) === 1 && box.x >= 0 && box.x + box.width <= 391 && (await noSideScroll(p));

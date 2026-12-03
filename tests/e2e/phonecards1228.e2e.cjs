@@ -83,7 +83,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
       check((await firstShown(v0)) === "title", "the unit is the first line");
     } else check(false, "Available Units lists the vacant units of the sample fixture");
     check(await noSideScroll(p), "Active Leasing: nothing runs off the side");
-    await p.getByTestId("leasing-scope-asset").click(); await p.waitForTimeout(600); // the tab opens on All; an asset's own view has Add prospect
+    await FX.oneAsset(p); await p.waitForTimeout(600); // the tab opens on All; an asset's own view has Add prospect
     const add = p.getByRole("button", { name: /^(\+ )?Add prospect$/ }).first();
     if (await add.count()) {
       await add.click(); await p.waitForTimeout(600);
@@ -95,8 +95,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
       await p.getByTestId("prospect-card-bar").getByTestId("card-switch").locator('.tog[data-on="false"]').click(); await p.waitForTimeout(400);
       check(!/card-list/.test(await p.getByTestId("prospect-table").getAttribute("class")) && (await pr.getByLabel("Prospect", { exact: true }).inputValue()) === "Sample Prospect Co", "Table brings back every column, with what was typed");
     } else check(false, "Active Leasing offers Add prospect on an asset");
-    const scope = p.getByTestId("leasing-scope-asset");
-    check((await style(scope, ["borderTopLeftRadius"])).borderTopLeftRadius === "8px" && /tog/.test(await scope.getAttribute("class")), "This asset / All assets is the one toggle");
+    check((await p.getByTestId("leasing-scope-asset").count()) === 0 && (await p.getByTestId("leasing-showing").getAttribute("data-all")) === "false", "1.2.39: no second switch; the page says which asset it shows");
     check(errs.length === 0, `no page errors (${errs.join("; ") || "none"})`);
     await ctx.close();
   }

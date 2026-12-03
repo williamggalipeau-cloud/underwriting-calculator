@@ -74,7 +74,7 @@ let creditReads = 0;
   }
 
   // Whole fund → Critical dates
-  await main.getByRole("button", { name: /Whole fund/ }).click();
+  await FX.allAssets(p);
   await main.getByRole("tab", { name: "Critical dates" }).click();
   await p.waitForTimeout(600);
   const cdv = main.getByTestId("critical-dates");

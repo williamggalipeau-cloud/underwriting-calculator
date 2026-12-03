@@ -3,6 +3,7 @@
 // Phase R: Leasing tab (Asset Management, after Leases). Leasing Pipeline
 // and Rent Comps for one asset, with a whole-fund view of the pipeline.
 // Data lives on each asset (inputs.leasing); onUpdate(dealId, fn) edits it.
+import ShowingLine from "@/components/ShowingLine";
 import { ServiceRentComps } from "@/components/ServiceComps";
 import { Fragment, useEffect, useRef, useState } from "react";
 import CardSwitch from "@/components/CardSwitch";
@@ -110,9 +111,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-[22px] leading-7 font-semibold">Active Leasing</h2><p className="text-xs text-gray-500">Leasing prospects and renewals by unit against the business plan, and rent comps for {inputs.propertyName}.</p></div>
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
-          <div className="tog-group">
-            {[["asset", inputs.propertyName || "This asset"], ["fund", scopeName ? `All of ${scopeName}` : "All assets"]].map(([k, l]) => <button key={k} type="button" data-testid={`leasing-scope-${k}`} onClick={() => setScope(k)} data-on={scope === k} className="tog">{l}</button>)}
-          </div>
+          <ShowingLine all={scope === "fund"} name={inputs.propertyName} count={deals.length} testId="leasing-showing" className="basis-full" />
           <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white`}>Export PDF</button>
           <button type="button" onClick={exportX} className={`${btn} border-gray-300 bg-white`}>Export Excel</button>
         </div>

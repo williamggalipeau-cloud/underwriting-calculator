@@ -92,7 +92,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // Sell/Hold: change every hold, flags, new fund rows
   await FX.openTab(p, /^Sell\/Hold Analysis/);
   await p.waitForTimeout(1500);
-  await main.getByRole("button", { name: /^Whole fund/ }).click();
+  await FX.allAssets(p);
   await p.waitForTimeout(1500);
   const fi = main.getByTestId("fund-impact");
   const fiTxt = await fi.innerText();

@@ -77,7 +77,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await card.innerText()).includes("Applied to rent roll"), "status shows Applied to rent roll");
 
   // Existing unit: Small Bay unit 001 linked to the Route 9 abstract (different data)
-  await main.getByRole("button", { name: /Whole fund/ }).click();
+  await FX.allAssets(p);
   await p.waitForTimeout(800);
   const card2 = main.locator("div.rounded-xl", { hasText: "03.pdf" }).first();
   await card2.getByRole("button", { name: "Edit tenant / units" }).click();

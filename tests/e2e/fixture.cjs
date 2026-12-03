@@ -127,6 +127,12 @@ const openDocFilters = async (main) => {
   const f = main.locator('[data-testid="docs-fold-filters"]:not([open]) > summary');
   if (await f.count()) { await f.first().click(); await main.page().waitForTimeout(150); }
 };
+// 1.2.39: one asset picker. All assets is the first choice of the asset list at the top; a page has no switch of its own.
+const allAssets = async (p) => { await p.locator("#asset-picker").selectOption("all"); await p.waitForTimeout(400); };
+// Back from All assets to the asset the page was on.
+const oneAsset = async (p) => { const sel = p.locator("#asset-picker"); const id = await sel.getAttribute("data-active-id"); if ((await sel.inputValue()) === "all" && id) await sel.selectOption(id); await p.waitForTimeout(400); };
+module.exports.allAssets = allAssets;
+module.exports.oneAsset = oneAsset;
 module.exports.openDocFilters = openDocFilters;
 module.exports.docAsset = async (main, name) => {
   await openDocFilters(main);

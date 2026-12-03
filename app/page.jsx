@@ -114,7 +114,7 @@ import { ALL_FUNDS, workingOnOptions, validWorkingOn, scopeDeals, scopeFunds, sc
 import { isPipeline } from "@/lib/fundImpact";
 import { withSampleComps } from "@/lib/sampleComps";
 import { withRiskTestData } from "@/lib/sampleRiskData";
-import { TAB_GROUPS, TABS, TAB_COUNT_TITLES, DEAL_TABS } from "@/lib/tabs";
+import { TAB_GROUPS, TABS, TAB_COUNT_TITLES, DEAL_TABS, ALL_TABS } from "@/lib/tabs";
 import { sampleFundData, samplePipelineCandidate, withSampleBenchmarks, SAMPLE_IMPACT_PIPELINE_ID } from "@/lib/sampleFundData";
 import { isSampleVentureDeal, sampleVenturesToAdd, withSampleMoveOut, withSampleSetupTerms, withSampleVentureFacts, SAMPLE_VENTURE_NAMES } from "@/lib/sampleVentures";
 import { withSampleTenantInsurance } from "@/lib/sampleTenantInsurance";
@@ -1113,6 +1113,9 @@ export default function Home() {
   const soldLock = lockInfo(activeDeal?.inputs);
   const lockedHere = locked || soldLock.locked;
   const [leasingAll, setLeasingAll] = useState(true); // Active Leasing opens on every available unit
+  // 1.2.39, design step 3 (user, 12/3: "Ok to build as recommended"): one asset picker. The pages that can show every asset
+  // (ALL_TABS) take All assets from the asset list at the top; their own switches are gone. They open on the asset chosen.
+  const [allHere, setAllHere] = useState(false);
   const inputs = activeDeal.inputs;
 
   function setInputs(updater) {
@@ -2720,14 +2723,15 @@ export default function Home() {
                 deals={viewDeals}
                 snapshots={savedDeals.filter((s) => !deals.some((d) => d.id === s.id))}
                 activeId={activeDealId}
-                onPick={(id) => { setActiveDealId(id); setLeasingAll(false); }}
-                allOption={activeTab === "leasing" ? { label: scope ? `All of ${scopeLabel(scope, funds)}` : "All", active: leasingAll, onPick: () => setLeasingAll(true) } : null}
+                onPick={(id) => { setActiveDealId(id); setLeasingAll(false); setAllHere(false); }}
+                allOption={activeTab === "leasing" ? { label: `All assets${scope ? ` in ${scopeLabel(scope, funds)}` : ""}`, active: leasingAll, onPick: () => setLeasingAll(true) }
+                  : ALL_TABS.has(activeTab) ? { label: `All assets${scope ? ` in ${scopeLabel(scope, funds)}` : ""}`, active: allHere, onPick: () => setAllHere(true) } : null}
                 onOpenSnapshot={handleOpenSnapshot}
                 onEdit={() => setPanelOpen(true)}
                 label={`${viewDeals.length} asset${viewDeals.length === 1 ? "" : "s"}${scope ? ` in ${scope}` : ""}${savedDeals.length ? ` · ${savedDeals.length} saved snapshot${savedDeals.length === 1 ? "" : "s"}` : ""}`}
               />
             )}
-            {DEAL_TABS.has(activeTab) && activeTab !== "quick" && !(activeTab === "leasing" && leasingAll) && activeDeal && (
+            {DEAL_TABS.has(activeTab) && activeTab !== "quick" && !(activeTab === "leasing" && leasingAll) && !(ALL_TABS.has(activeTab) && allHere) && activeDeal && (
               <SoldLockBar
                 inputs={activeDeal.inputs}
                 isAdmin={isAdmin}
@@ -2750,6 +2754,8 @@ export default function Home() {
             )}
             {["taxes", "insurance", "condition", "contracts"].includes(activeTab) && (
               <PropertyMgmt
+                all={allHere}
+                onAll={setAllHere}
                 key={activeTab}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 email={session?.user?.email ?? null}
@@ -2770,6 +2776,8 @@ export default function Home() {
             )}
             {activeTab === "credit" && (
               <TenantCreditTab
+                all={allHere}
+                onAll={setAllHere}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 email={session?.user?.email ?? null}
                 deal={activeDeal?.inputs?.fundName?.trim() ? activeDeal : null}
@@ -3194,6 +3202,8 @@ export default function Home() {
             )}
             {activeTab === "sellhold" && (
               <SellHold
+                all={allHere}
+                onAll={setAllHere}
                 deal={fundDeals.find((d) => d.id === activeDealId) ?? null}
                 fundDeals={fundDeals.filter((d) => resolveFund(d.inputs.fundName) === resolveFund(inputs.fundName))}
                 fundName={resolveFund(inputs.fundName)}
@@ -3248,6 +3258,8 @@ export default function Home() {
             )}
             {activeTab === "leases" && (
               <Leases
+                all={allHere}
+                onAll={setAllHere}
                 workspace={session && dbLink?.id ? dbLink : null}
                 signedIn={!!session}
                 email={session?.user?.email ?? null}
@@ -3366,6 +3378,8 @@ export default function Home() {
             {activeTab === "documents" && <ReportFiles rows={reportFiles(viewFunds)} onOpen={openReport} />}
             {activeTab === "research" && (
               <Research
+                all={allHere}
+                onAll={setAllHere}
                 deal={activeDeal}
                 deals={viewDeals}
                 firmComps={comps}
