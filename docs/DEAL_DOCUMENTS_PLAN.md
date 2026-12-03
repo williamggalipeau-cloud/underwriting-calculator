@@ -105,6 +105,8 @@ on the firm's own data warehouse 2.3.
   - The GP partner splits add up.
   - Cash is conserved from asset to fund.
 
+**Noted 12/3 for a later release (the user: "I don't have real documents to run against now. I'll need to source them and we can run later"):** the first real lease reading and the first real PDF rent roll reading on the live site wait until the user has sourced documents. Until then the reading is proven on sample documents and stand-in answers only.
+
 **In review: version 1.2.41, leases and rent rolls read in the app, viewers, and the notes of 12/3** (built 12/3 on top of 1.2.40 while it was in GitHub's tests; one script, `supabase/release_1_2_41.sql`, run by the user 12/3 ("SQL ran successfully") and read back as in place; the Chat function deployed by Claude 12/3 (its version 5) on the user's "go ahead an update the chat function in supabase"; `SAMPLE_DATA_VERSION` stays 32).
 - **Built, the function:** `supabase/functions/chat/readDoc.ts`: `READ_TYPES` adds `lease` and `rent_roll`; `LEASE_GROUPS` (the app's template), `LEASE_PARTS` (three parts, so an answer fits the time a function may run), `LEASE_PROMPT`, `RENT_ROLL_PROMPT`, `buildWideParams` (the last file carries a cache mark; the instructions are the same for every part), `leaseFrom`; `core.ts` passes the part, `VERSION` 1.2.41, `ERRORS.viewer`.
 - **Built, the app:** `lib/leaseRead.js` (`readLease`: part 1, then 2 and 3 together; `joinLease`, `readSummary`); `components/Leases.jsx` (Read this lease, the review, Save; the old way in a `Fold`); `lib/loanRead.js` reads `rent_roll`; `components/RentRollRead.jsx` on `components/UnitRoll.jsx` (a PDF is filed, read, compared by `rentRollDiff`, ticked, applied by `applyRentRollPicked`).
