@@ -148,6 +148,11 @@ body {
   /* 1.3.1.1 (the short v1.2 test, 12/3): ONE button at the foot of a card. Some were plain blue words, some a small
      pale outline (Open, Valuations, Add prospect); every one is now the same outlined button, sized for a thumb. */
   table.card-list td[data-card="actions"] button { display: inline-flex; align-items: center; min-height: 2.25rem; margin: 0 6px 0 0; padding: 0 0.75rem; border: 1px solid #D0D5DD; border-radius: 0.5rem; background-color: #FFFFFF; color: #1D4ED8; font-weight: 600; font-size: 13px; text-decoration: none; }
+  /* 1.3.1.1 (the short v1.2 test, 12/3): in a one-column card the status badge sat on a long name (the space kept
+     for it at the top right was a fixed 96px, and "Abstracted – review" is wider). There the badge has its own
+     line, right under the name. */
+  table.card-list.card-1col td[data-card="title"] { padding-right: 0; order: -2; }
+  table.card-list.card-1col td[data-card="chip"] { position: static; grid-column: 1 / -1; order: -1; padding: 0 0 6px; text-align: left; }
   table.card-list tr[data-card-row="plain"] { display: block; }
   table.card-list tr[data-card-row="plain"] > td { display: block; position: static; padding: 0; white-space: normal; background: transparent; box-shadow: none; }
 }

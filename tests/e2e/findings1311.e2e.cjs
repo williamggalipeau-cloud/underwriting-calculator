@@ -113,7 +113,7 @@ const W = 390;
   check(!/\[gp-agreement/.test(libText) && /Operating agreement\.pdf/.test(libText) && /GP partner agreement/.test(libText), "6: a GP partner agreement shows its name and its type, not the filing tag");
   const chipBox = await lib.getByTestId("doc-row").filter({ hasText: "Operating agreement" }).locator('td[data-card="chip"]').boundingBox();
   const titleBox = await lib.getByTestId("doc-row").filter({ hasText: "Operating agreement" }).locator('td[data-card="title"] .font-semibold').boundingBox();
-  check(chipBox && titleBox && (titleBox.x + titleBox.width <= chipBox.x || titleBox.y >= chipBox.y + chipBox.height), "6: the status badge does not sit on the document's name");
+  check(chipBox && titleBox && (titleBox.x + titleBox.width <= chipBox.x || titleBox.y >= chipBox.y + chipBox.height || chipBox.y >= titleBox.y + titleBox.height), "6: the status badge does not sit on the document's name");
   const openBtn = lib.getByTestId("doc-open").first();
   const st = await openBtn.evaluate((e) => { const s = getComputedStyle(e); return [s.borderTopWidth, s.borderTopColor, Math.round(e.getBoundingClientRect().height)]; });
   check(st[0] === "1px" && st[1] === "rgb(208, 213, 221)" && st[2] >= 36, `8: Open on a document's card is the one outlined button (${st.join(", ")})`);
