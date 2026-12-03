@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.2.2** (2026-12-03). The version shows at the foot of Home
+Version: **1.3.2.3** (2026-12-03). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -460,6 +460,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
 
+**New in 1.3.2.3.** **The top bar, tidied.** **Setup** is the last button on the right of the bar, after Sign out; User manual and Change log stay where they were. Point at Setup (or reach it with the Tab key) and a box opens under it that says how Setup works. The **saved time** has moved out of the bar into the footer at the bottom of every page (on Home it sits after the version number); on a phone it is in the same footer, no longer in the menu. "Unsaved changes" and **Save changes** still show in the bar. Nothing to run in Supabase.
+
 **New in 1.3.2.2.** **Continue with Apple is greyed out for now.** Sign in with Apple is not set up on Apple's side yet, so its button on the sign-in form is grey, says "coming soon" and cannot be pressed. Google and email with password work as before. Nothing to run in Supabase.
 
 **New in 1.3.2.1.** **Every page's name is the same size.** The headings of the Underwriter and of Portfolio Return were smaller than every other page's; they are now 22 points like the rest, and a test opens every page and fails on the next heading of another size. Nothing to run in Supabase.
@@ -894,13 +896,16 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.2.3** — the same session (late morning of 12/3). Nothing new in
+  the record for this patch but the cloud session's
+  `subscribe_pr_activity` once more (this patch's pull request), counted
+  from the session record when this was written. No skill, no agent, no
+  Supabase call; the live project was not read or changed.
 - **1.3.2.2** — the same session (the morning of 12/3). Nothing new in
   the record for this patch but the cloud session's
   `subscribe_pr_activity` once more (this patch's pull request), counted
   from the session record when this was written. No skill, no agent, no
-  Supabase call; the live project was not read or changed. After its
-  merge, `subscribe_pr_activity` once more, for a pull request that only
-  records in the plan where three later ideas go (no change to the app).
+  Supabase call; the live project was not read or changed.
 - **1.3.2.1** — the same session (the morning of 12/3). Nothing new in
   the record for this patch but the cloud session's
   `subscribe_pr_activity` once more (this patch's pull request), counted
@@ -7810,7 +7815,7 @@ No figure is worked out on a home page: each list is the function its own page c
 
 **Home, Actions needed by asset (`lib/navHome.js` `groupByAsset`).** One group per asset, with its number of items, how many are past due and how many belong to each function. An item with no asset is grouped under its portfolio. Order: groups with a past-due item first, then the most items, then by name. Five groups show, then **Show N more assets**. **Show all** on a group opens its items with the columns of the full list; **Show all N** under the groups is the full list as before. **Upcoming events** opens on **Next month**; **Next 3 months**, **A year out** and **Past 12 months** are the other choices. It stays in date order.
 
-**The top bar.** Your firm's name sits right of the logo. The saved time and **Sign out** are beside Setup. The version number is in a footer on Home.
+**The top bar.** Your firm's name sits right of the logo. **User manual**, **Change log**, **Sign out** and then **Setup**, the last button on the right (1.3.2.3). Pointing at Setup, or reaching it with the Tab key, opens a box under it that says how Setup works: Assets and portfolios, Uploads and records, Roles, and for Admins the People, Workflows, Chat and Firm tabs. The **saved time** is in the footer at the bottom of every page (1.3.2.3; it was in the bar); on Home the footer also shows the version number.
 
 **Choose a portfolio, then an asset (`lib/tabs.js` `PORTFOLIO_FIRST_TABS`, `ONE_ASSET_TABS`).** One rule in one place. With **All portfolios** chosen in a firm with more than one portfolio, every Asset Management and Property Management page, the Portfolio Management pages, Sell/Hold Analysis and Reports ask **Choose a portfolio** and show no figures. The Underwriter and Comps are left out, because a pipeline deal belongs to no portfolio. Then a page that shows one asset asks **Choose an asset**, unless the portfolio has only one or you already chose one yourself; the app never picks one quietly. A page with an all-assets view opens on all the assets of the portfolio.
 
@@ -9359,6 +9364,7 @@ Every future release is checked against these:
 | **1.3.1.2** | **Uploaded files backed up (your "Go with option 2", then "do it in supabase", 12/3).** A function in your Supabase project copies each uploaded file to a private backup folder every night; add-only. **Download all files** in Setup → Firm gives an Admin a zip to keep outside Supabase. Setup → Firm shows the count and Back up now; Home warns an Admin when the copy is late or failed, or the download is over a month old. One script and one function to set up (§12.10). | Built 12/3 |
 | **1.3.2** | **Navigation (your "yes to all your recomendations" and "yes to all of your questios", 12/3).** One menu on the left, behind ☰ on a phone; a view-only home page for each of the seven functions, with What do you want to work on, Actions needed and the function's summaries; a blue way back on every page; Home's Actions needed grouped by asset; Upcoming events opens on Next month; your firm's name, the saved time and Sign out in the top bar, the version in Home's footer; Choose a portfolio, then an asset, by one rule; How this works on every page; Current Leases; New Loan Setup; a consistency walk of every page in the tests. No database change. | Built 12/3 |
 | **1.3.2.1** | **Every page's name the same size (your "change to be consistent", 12/3).** The Underwriter and Portfolio Return headings are 22 points like every other page; a test rule fails on the next page that differs. Nothing to run in Supabase. |
+| **1.3.2.3** | **The top bar, tidied (your "Move the saved button in the footer. Move the Setup Button to the right side of the header", 12/3).** Setup is the last button on the right; pointing at it opens a box that says how Setup works; the saved time is in the footer of every page. | Built 12/3 |
 | **1.3.2.2** | **Continue with Apple greyed out (your "Grey out the Apple Sign-in button for now", 12/3).** The button stays on the sign-in form, grey and marked "coming soon", and cannot be pressed until Apple sign-in is set up. Nothing to run in Supabase. |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
 | **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Live 12/3, PR #184 |
@@ -9384,6 +9390,14 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.2.3
+
+The top bar. Nothing to run in Supabase.
+
+- **Setup:** the last button on the right of the bar. Pointing at it opens a box that says how Setup works.
+- **Saved time:** in the footer at the bottom of every page, on a computer and on a phone (it was in the bar, and in the menu on a phone).
+- **Checked by the tests:** the saved time is only ever in the footer, and the footer is the last thing on every page.
 
 ### What's in 1.3.2.2
 

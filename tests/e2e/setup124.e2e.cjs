@@ -101,8 +101,18 @@ const phoneTab = async (p, name) => {
   // Sign out is on the screen for everyone, without opening anything.
   // 1.3.2 (the user, 12/3): the saved time and Sign out sit in the top bar, beside Setup (they were under it, beside the picker).
   const so = p.getByTestId("top-bar").getByTestId("bar-buttons").getByTestId("sign-out");
-  const soBox = await so.boundingBox(), savedBox = await p.getByTestId("bar-buttons").getByTestId("saved-at").boundingBox(), gearBox = await p.getByTestId("bar-buttons").getByTestId("setup-area").boundingBox();
-  check((await shown(so)) && (await so.innerText()) === "Sign out" && (await p.getByTestId("sign-out").count()) === 1 && (await p.getByTestId("picker-row").getByTestId("sign-out").count()) === 0 && !!savedBox && !!gearBox && Math.abs((soBox.y + soBox.height / 2) - (gearBox.y + gearBox.height / 2)) <= 3 && savedBox.x < gearBox.x && gearBox.x < soBox.x, "Sign out sits in the bar, on one line with the saved time and Setup");
+  const soBox = await so.boundingBox(), logBox = await p.getByTestId("bar-buttons").getByRole("button", { name: "Change log" }).boundingBox(), barBox = await p.getByTestId("top-bar").boundingBox(), gearBox = await p.getByTestId("bar-buttons").getByTestId("setup-area").boundingBox();
+  check((await shown(so)) && (await so.innerText()) === "Sign out" && (await p.getByTestId("sign-out").count()) === 1 && (await p.getByTestId("picker-row").getByTestId("sign-out").count()) === 0 && !!logBox && !!gearBox && Math.abs((soBox.y + soBox.height / 2) - (gearBox.y + gearBox.height / 2)) <= 3 && logBox.x < soBox.x && soBox.x + soBox.width <= gearBox.x && barBox.x + barBox.width - (gearBox.x + gearBox.width) <= 16 && (await p.getByTestId("top-bar").getByTestId("saved-at").count()) === 0, "Sign out sits in the bar, on one line with Setup; Setup is the last button on the right (1.3.2.3) and the saved time has left the bar");
+  // 1.3.2.3 (the user, 12/3): pointing at Setup opens a box that says how Setup works; it closes when the pointer leaves.
+  const help = p.getByTestId("setup-help");
+  const helpOff = !(await help.isVisible());
+  await p.getByTestId("bar-buttons").getByTestId("setup-area").hover();
+  await p.waitForTimeout(400);
+  const helpText = (await help.innerText()).replace(/\s+/g, " "), helpBox = await help.boundingBox();
+  check(helpOff && (await help.isVisible()) && /^Setup & Maintenance/.test(helpText) && /Assets and portfolios:/.test(helpText) && /Uploads and records:/.test(helpText) && /Roles:/.test(helpText) && /Admins only/.test(helpText) && /Click to open/.test(helpText) && helpBox.y >= gearBox.y + gearBox.height && helpBox.x + helpBox.width <= 1440 && (await p.getByTestId("bar-buttons").getByTestId("setup-area").getAttribute("title")) === null && (await p.getByTestId("bar-buttons").getByTestId("setup-area").getAttribute("aria-describedby")) === "setup-help", `pointing at Setup opens a box under it that says how Setup works, with the Admins' line for an Admin (${helpText.slice(0, 60)}…)`);
+  await p.mouse.move(300, 600);
+  await p.waitForTimeout(400);
+  check(!(await help.isVisible()), "the box closes when the pointer leaves Setup");
   check(errs.length === 0, `administrator: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await ctx.close();
 

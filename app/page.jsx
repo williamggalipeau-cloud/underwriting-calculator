@@ -2431,6 +2431,7 @@ export default function Home() {
   // 1.3.2: the bar's own buttons on a computer, and the same ones as lines of the menu on a phone.
   const BAR_BTN = "flex h-8 items-center whitespace-nowrap rounded-md px-2.5 text-[13px] font-medium transition-colors";
   const BAR_ON = "bg-white/15 text-white";
+  const SETUP_TITLE = "Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports";
   const BAR_OFF = "text-slate-300 hover:bg-white/10 hover:text-white";
   const MENU_LINE = "flex h-11 w-full items-center gap-2 border-t border-gray-200 px-4 text-left text-[15px] font-semibold";
   const savedClock = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
@@ -2438,19 +2439,49 @@ export default function Home() {
   // the subtitle, so the ☰ button never leaves the screen.
   const saveBarOn = !!(session && dbLink?.id && dbLink.role !== "viewer" && (dbLink.dirty || dbLink.conflict || dbLink.error || justSaved));
   const savedText = !session ? "Not saved. Sign in to save to the database" : lastSavedAt && !dbLink?.dirty ? `Saved ${savedClock(lastSavedAt)}` : "";
-  const savedNote = <span className={isWide === false ? "text-xs text-gray-600" : "mr-2 whitespace-nowrap text-xs text-white/75"} data-testid="saved-at">{savedText}</span>;
-  // Setup, the manual and the change log: in the bar on a computer ("bar"), lines of the menu on a phone ("menu").
+  // 1.3.2.3 (the user, 12/3: "Moved the saved button in the footer"): the saved time is in the footer of every page.
+  const savedNote = <span className="whitespace-nowrap" data-testid="saved-at">{savedText}</span>;
+  const utilLine = (bar, on) => (bar ? `${BAR_BTN} ${on ? BAR_ON : BAR_OFF}` : `${MENU_LINE} ${on ? "bg-primary-soft text-primary" : "bg-white text-gray-900"}`);
+  // Setup & Maintenance (user, 11/30): out of the list of functions. 1.2.4: its own page (components/SetupPage.jsx).
+  // 1.3.2.3 (the user, 12/3): in the bar it is the last button on the right, and pointing at it (or reaching it with
+  // the Tab key) opens a box that says how Setup works. The box takes the place of the browser's own tooltip there.
+  const setupButton = (where) => {
+    const bar = where === "bar";
+    const btn = (
+      <button type="button" data-testid="setup-area" aria-expanded={activeTab === "setup"} aria-pressed={activeTab === "setup"} onClick={() => { setNavOpen(false); setActiveTab("setup"); }}
+        {...(bar ? { "aria-describedby": "setup-help", "aria-label": "Setup & Maintenance" } : { title: SETUP_TITLE })}
+        className={bar ? `flex h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-semibold ${activeTab === "setup" ? "bg-primary-soft text-primary ring-2 ring-white" : "bg-white text-ink shadow hover:bg-primary-soft"}` : utilLine(false, activeTab === "setup")}>
+        {/* 1.2.1 (user, 11/30: "make the gear icon bigger as well. It should pop off the page"). */}
+        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="text-xl leading-none">⚙</span>{bar ? <span data-testid="setup-word">Setup</span> : <span>Setup &amp; Maintenance</span>}</span>
+      </button>
+    );
+    if (!bar) return btn;
+    return (
+      <div className="group relative ml-1" data-testid="setup-wrap">
+        {btn}
+        <div id="setup-help" role="tooltip" data-testid="setup-help" className="pointer-events-none invisible absolute right-0 top-full z-40 w-80 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+          <div className="rounded-lg border border-gray-200 bg-white p-3 text-left text-xs leading-relaxed text-gray-700 shadow-lg">
+            <p className="text-sm font-semibold text-gray-900">Setup &amp; Maintenance</p>
+            <p className="mt-1">Where your firm&apos;s data is set up and kept up to date.</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4">
+              <li><b>Assets and portfolios:</b> add a new asset or portfolio, or edit one you have.</li>
+              <li><b>Uploads and records:</b> each button opens the page where that upload or record is made.</li>
+              <li><b>Roles:</b> what each role can see and do.</li>
+              {isAdmin && <li><b>People, Workflows, Chat and Firm</b> (Admins only): who has access, approvals, who can use Ask Baywise, backups and restores.</li>}
+            </ul>
+            <p className="mt-1.5 text-gray-500">Click to open. What you change is saved to your firm&apos;s data and listed in the Change log.</p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+  // The manual and the change log (and, on a phone, Setup): in the bar on a computer ("bar"), lines of the menu on a phone ("menu").
   const utilityButtons = (where) => {
     const bar = where === "bar";
-    const line = (on) => (bar ? `${BAR_BTN} ${on ? BAR_ON : BAR_OFF}` : `${MENU_LINE} ${on ? "bg-primary-soft text-primary" : "bg-white text-gray-900"}`);
+    const line = (on) => utilLine(bar, on);
     return (
       <>
-        {/* Setup & Maintenance (user, 11/30): out of the list of functions. 1.2.4: its own page (components/SetupPage.jsx). */}
-        <button type="button" data-testid="setup-area" aria-expanded={activeTab === "setup"} aria-pressed={activeTab === "setup"} onClick={() => { setNavOpen(false); setActiveTab("setup"); }} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports"
-          className={bar ? `flex h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-semibold ${activeTab === "setup" ? "bg-primary-soft text-primary ring-2 ring-white" : "bg-white text-ink shadow hover:bg-primary-soft"}` : line(activeTab === "setup")}>
-          {/* 1.2.1 (user, 11/30: "make the gear icon bigger as well. It should pop off the page"). */}
-          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="text-xl leading-none">⚙</span>{bar ? <span data-testid="setup-word">Setup</span> : <span>Setup &amp; Maintenance</span>}</span>
-        </button>
+        {!bar && setupButton("menu")}
         {/* The manual opens inside the app (1.2.0, D17). */}
         <button type="button" onClick={() => goTab("manual")} aria-pressed={activeTab === "manual"} data-testid="manual-button" className={line(activeTab === "manual")} title="How every screen and calculation works">User manual</button>
         <button type="button" onClick={() => goTab("changes")} aria-pressed={activeTab === "changes"} className={line(activeTab === "changes")} title="What changed, when, and who changed it">Change log</button>
@@ -2505,12 +2536,12 @@ export default function Home() {
           {/* 1.3.2: the menu is behind this button on a phone and a narrow window; on a computer it shows only when the person has hidden the menu. */}
           <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-label="Menu" className="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xl hover:bg-white/10 lg:hidden" data-testid="phone-menu">{navOpen ? "✕" : "☰"}</button>
           {menuHidden && <button type="button" onClick={() => setMenuHiddenSaved(false)} data-testid="menu-show" title="Show the menu" className={`${BAR_BTN} ${BAR_OFF} mr-1 max-lg:hidden`}><span aria-hidden="true">☰</span>&nbsp;Menu</button>}
-          {/* 1.3.2 (the user, 12/3): the saved time and Sign out sit in the top bar, beside Setup. On a phone they are the first line of the menu. */}
+          {/* 1.3.2 (the user, 12/3): Sign out sits in the top bar; on a phone it is the first line of the menu. 1.3.2.3: Setup is the last button on the right, and the saved time is in the footer of every page. */}
           {isWide !== false && (
             <div className="flex items-center gap-1 pr-3 max-lg:hidden" data-testid="bar-buttons">
-              {savedNote}
               {utilityButtons("bar")}
               {session && <button type="button" data-testid="sign-out" onClick={handleSignOut} title={`Signed in as ${session.user.email}. Saves your changes, then signs out.`} className={`${BAR_BTN} border border-white/40 text-white hover:bg-white/10`}>Sign out</button>}
+              {setupButton("bar")}
             </div>
           )}
         </div>
@@ -2667,7 +2698,7 @@ export default function Home() {
           onOpenFunction={(label) => { if (activeTab === functionHomeId(label)) { setNavOpen(false); setOpenArea(label); } else goTab(functionHomeId(label)); }}
           tabCounts={tabCounts} unitCount={inputs.units.length} fundAssetCount={fundDeals.length} hideTab={(tab) => tab.id === "firmecon" && !firmBoth}
           open={navOpen} onClose={() => setNavOpen(false)} hidden={menuHidden} onHide={() => setMenuHiddenSaved(true)}
-          top={isWide === false ? <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-2" data-testid="menu-top">{savedNote}{session && <button type="button" data-testid="sign-out-menu" onClick={handleSignOut} className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-800">Sign out</button>}</div> : null}
+          top={isWide === false ? <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-2" data-testid="menu-top"><span />{session && <button type="button" data-testid="sign-out-menu" onClick={handleSignOut} className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-800">Sign out</button>}</div> : null}
         >
           {isWide === false && <div className="mt-auto flex flex-col" data-testid="menu-utilities">{utilityButtons("menu")}</div>}
         </SideMenu>
@@ -2809,12 +2840,6 @@ export default function Home() {
                 onOpenTab={(tab) => { setCalStartAll(tab === "calendar"); setActiveTab(tab); }}
                 onOpenDeal={(id, tab) => openDealPage(id, tab, setActiveTab)}
               />
-            )}
-            {/* 1.3.2 (the user, 12/3): the version number, in a footer on Home (it was in the top bar). */}
-            {activeTab === "home" && (
-              <footer className="mt-6 border-t border-gray-200 pt-3 text-center text-xs text-gray-500" data-testid="home-footer">
-                Baywise <span data-testid="app-version" title={`Version ${APP_VERSION}, released ${RELEASE_DATE}`}>{versionLabel()}</span> · released {usDate(RELEASE_DATE)}
-              </footer>
             )}
             {["forsale", "offers", "trackrecord", "dispdocs"].includes(activeTab) && (
               <Dispositions
@@ -3581,6 +3606,13 @@ export default function Home() {
               />
             )}
           </div>
+          {/* 1.3.2 (the user, 12/3): the version number, in the footer on Home (it was in the top bar). 1.3.2.3: the footer is on every page and holds the saved time. */}
+          {(activeTab === "home" || savedText) && (
+            <footer className="mt-6 border-t border-gray-200 pt-3 text-center text-xs text-gray-500" data-testid="page-footer">
+              {activeTab === "home" && <span data-testid="home-footer">Baywise <span data-testid="app-version" title={`Version ${APP_VERSION}, released ${RELEASE_DATE}`}>{versionLabel()}</span> · released {usDate(RELEASE_DATE)}</span>}
+              {activeTab === "home" && savedText ? " · " : ""}{savedNote}
+            </footer>
+          )}
         </main>
       </div>
     </div>

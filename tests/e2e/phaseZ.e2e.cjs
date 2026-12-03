@@ -139,7 +139,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // 1.3.2: the functions end with the Library in the side menu; Setup is the gear in the top bar on a computer, set apart from them.
   const an = await p.getByTestId("function-areas").getByTestId("function-area").evaluateAll((els) => els.map((e) => e.textContent.replace(/[▾▴\d]/g, "").trim()));
   const gear = p.getByTestId("top-bar").getByTestId("setup-area");
-  check(an.at(-1) === "Library" && !an.some((t) => /Setup/.test(t)) && (await gear.count()) === 1 && (await p.getByTestId("setup-area").count()) === 1 && /Setup/.test(await gear.innerText()) && /^Setup & Maintenance/.test((await gear.getAttribute("title")) ?? "") && (await gear.getAttribute("aria-expanded")) === "false" && (await p.getByTestId("setup-maintenance").count()) === 0, `Setup & Maintenance is the gear in the bar, not one of the functions (which end with the Library), closed by default (${an.join(" | ")})`);
+  check(an.at(-1) === "Library" && !an.some((t) => /Setup/.test(t)) && (await gear.count()) === 1 && (await p.getByTestId("setup-area").count()) === 1 && /Setup/.test(await gear.innerText()) && /^Setup & Maintenance/.test((await gear.getAttribute("aria-label")) ?? "") && (await gear.getAttribute("aria-expanded")) === "false" && (await p.getByTestId("setup-maintenance").count()) === 0, `Setup & Maintenance is the gear in the bar, not one of the functions (which end with the Library), closed by default (${an.join(" | ")})`);
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(200);
   const ys = [];

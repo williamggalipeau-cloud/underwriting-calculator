@@ -51,7 +51,7 @@ async function firstOpen(b, name, { width, signedIn = true, role = "owner" }) {
     check((await p.getByTestId("top-bar").count()) === 1 && (await p.locator("header h1").innerText()).trim() === "Baywise" && (await p.getByTestId("home").count()) === 1 && /^Home/.test(await p.getByTestId("home").locator("h2").innerText()), `${name}: the bar and Home are on the screen`);
     check((await p.getByTestId("firm-name").innerText()).trim() === "Model Fund I", `${name}: the firm's name is in the bar`);
     // The line that broke: the saved time. On a computer it is in the bar; on a phone it is the first line of the menu.
-    if (wide) check(await p.getByTestId("side-menu").isVisible() && (await p.getByTestId("bar-buttons").getByTestId("saved-at").count()) === 1 && (await p.getByTestId("saved-at").count()) === 1, `${name}: the side menu is open and the saved time has its place in the bar`);
+    if (wide) check(await p.getByTestId("side-menu").isVisible() && (await p.getByTestId("top-bar").getByTestId("saved-at").count()) === 0 && (await p.getByTestId("page-footer").getByTestId("saved-at").count()) === 1 && (await p.getByTestId("saved-at").count()) === 1, `${name}: the side menu is open and the saved time has its place in the page's footer (1.3.2.3; it was in the bar)`);
     else check(!(await p.getByTestId("side-menu").isVisible()) && await p.getByTestId("phone-menu").isVisible(), `${name}: the menu is behind the ☰ button`);
     if (role !== "viewer") {
       // One edit (an action marked Completed on Home), so the bar holds "Unsaved changes" and the Save button as well.
@@ -67,10 +67,10 @@ async function firstOpen(b, name, { width, signedIn = true, role = "owner" }) {
       await p.getByTestId("save-button").click(); await p.waitForTimeout(1500);
       if (!wide) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300); }
       const at = (await p.getByTestId("saved-at").innerText()).trim();
-      check(/^Saved \d{1,2}:\d{2}\s?(AM|PM)$/.test(at) && errs.length === 0, `${name}: after a save the ${wide ? "bar" : "menu's first line"} says when (${at || "nothing"})`);
+      check(/^Saved \d{1,2}:\d{2}\s?(AM|PM)$/.test(at) && errs.length === 0, `${name}: after a save the page's footer says when (${at || "nothing"})`);
     } else if (!wide) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300); }
     if (!wide) {
-      check(await p.getByTestId("side-menu").isVisible() && (await p.getByTestId("menu-top").getByTestId("saved-at").count()) === 1 && (await p.getByTestId("saved-at").count()) === 1 && (await p.getByTestId("menu-top").getByTestId("sign-out-menu").count()) === 1, `${name}: ☰ opens the menu, with the saved time and Sign out on its first line`);
+      check(await p.getByTestId("side-menu").isVisible() && (await p.getByTestId("menu-top").getByTestId("saved-at").count()) === 0 && (await p.getByTestId("page-footer").getByTestId("saved-at").count()) === 1 && (await p.getByTestId("saved-at").count()) === 1 && (await p.getByTestId("menu-top").getByTestId("sign-out-menu").count()) === 1, `${name}: ☰ opens the menu, with Sign out on its first line; the saved time is in the page's footer (1.3.2.3)`);
       // The ✕ in the bar closes the menu (it was under the grey behind the menu).
       await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300);
       check(!(await p.getByTestId("side-menu").isVisible()), `${name}: ✕ in the bar closes the menu`);
