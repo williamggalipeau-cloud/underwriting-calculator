@@ -55,6 +55,8 @@ const fs2 = read("components/FundSummary.jsx");
 check(fs2.indexOf('data-testid="fs-plan"') < fs2.indexOf('testId="fs-mix-box"') && fs2.indexOf('testId="fs-mix-box"') < fs2.indexOf('testId="fs-links"') && fs2.indexOf('testId="fs-terms"') < fs2.indexOf('testId="fs-mix-box"'), "Portfolio Summary: the office and industrial mix is at the bottom, after the plan and before the links");
 check(/const pipelineUwIds = new Set\(\(pipeline\?\.deals \?\? \[\]\)\.flatMap\(\(r\) => underwritingsOf\(r\)\.map\(\(u\) => u\.dealId\)\)\);/.test(page) && /const ownedUnassigned = unassignedDeals\.filter\(\(d\) => !pipelineUwIds\.has\(d\.id\)\);/.test(page) && /unassigned=\{ownedUnassigned\.map/.test(page), "Portfolio Return's not-in-a-portfolio line leaves out pipeline underwritings");
 
+check(/data-testid="dist-history-title">Distributions by quarter</.test(read("components/DistributionAnalysis.jsx")), "Distribution Analysis: the quarterly table has a title");
+
 const v = /APP_VERSION = "([^"]+)"/.exec(read("lib/version.js"))[1];
 check(v === require(R + "/package.json").version && v.localeCompare("1.2.39", undefined, { numeric: true }) >= 0, "version 1.2.39 or later");
 check(/### 7\.110 /.test(man) && /### What's in 1\.2\.39/.test(man) && /\*\*New in 1\.2\.39\.\*\*/.test(man), "the manual has the release");
