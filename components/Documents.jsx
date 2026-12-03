@@ -11,6 +11,7 @@ const LEASE_STATUS = { uploaded: "Uploaded", abstracted: "Abstracted – review"
 import { newUnit } from "@/components/UnitRoll";
 import { underwrite } from "@/lib/calculations";
 import CardSwitch from "@/components/CardSwitch";
+import Fold from "@/components/Fold";
 
 const btn = "rounded-lg border px-2.5 py-1 text-xs font-medium disabled:opacity-40";
 const STATUS = { uploaded: ["Uploaded – not abstracted", "border-gray-200 bg-gray-50 text-gray-700"], abstracted: ["Abstracted – review", "border-amber-200 bg-amber-50 text-amber-800"], applied: ["Applied", "border-emerald-200 bg-emerald-50 text-emerald-800"] };
@@ -459,6 +460,8 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
   const scoped = filterRows(rows, { portfolio: filter.portfolio, asset: filter.asset });
   const shown = filterRows(scoped, filter);
   const counts = libraryCounts(scoped);
+  // 1.2.37: how many filters are on, for the line on the filter fold (the portfolio is the page's own picker).
+  const filtersSet = (filter.asset ? 1 : 0) + (filter.level ? 1 : 0) + (filter.tab ? 1 : 0) + (filter.type ? 1 : 0) + (filter.status ? 1 : 0) + (filter.q ? 1 : 0);
   const groups = groupRows(shown, groupBy);
   const assetOptions = allDeals.filter((d) => !filter.portfolio || resolve(d.inputs?.fundName) === filter.portfolio).sort((a, b) => (a.inputs?.propertyName ?? "").localeCompare(b.inputs?.propertyName ?? ""));
   const typeOptions = [...new Set(scoped.map((r) => r.typeLabel))].sort();
@@ -529,9 +532,27 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
       ) : (
         <>
           {error && <p className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"><span className="flex-1">{error}</span><button type="button" onClick={() => setError(null)} aria-label="Dismiss">✕</button></p>}
+          {/* ── 1.2.37 (design step 3): the answer first ── */}
+          <div className="rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="docs-answer">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">Documents · {scopePortfolio || "all portfolios"}</p>
+            <p className="mt-0.5 text-[26px] font-bold leading-tight tabular-nums text-gray-900" data-testid="docs-answer-count">{docs === null ? "…" : `${counts.all} document${counts.all === 1 ? "" : "s"}`}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
+              <span data-testid="docs-answer-line">{counts.all === 0 ? "Nothing filed yet." : `${counts.portfolio} at portfolio level, ${counts.asset} at asset level, ${counts.leases} lease${counts.leases === 1 ? "" : "s"}`}</span>
+              {docs !== null && <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${counts.review > 0 ? "bg-warn-soft text-amber-900" : "bg-pos-soft text-pos"}`} data-testid="docs-answer-review" data-status={counts.review > 0 ? "warn" : "good"}>
+                {counts.review > 0 ? `${counts.review} awaiting review` : "Nothing awaiting review"}
+              </span>}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs" data-testid="docs-counts">
+            {chip("all", counts.all, "documents", {})}
+            {chip("portfolio", counts.portfolio, "portfolio-level", { level: "portfolio" })}
+            {chip("asset", counts.asset, "asset-level", { level: "asset" })}
+            {chip("leases", counts.leases, "leases", { type: "Lease" })}
+            {chip("review", counts.review, "awaiting review", { status: "abstracted" })}
+          </div>
           {canEdit && (allDeals.length > 0 || fundList.length > 0) && (
-            <form onSubmit={upload} className="space-y-2 rounded-xl border border-blue-200 bg-blue-50/40 p-3 text-xs" data-testid="doc-upload">
-              <h3 className="text-sm font-semibold">Upload document</h3>
+            <Fold testId="docs-fold-upload" title="Upload document" summary="Choose its type and where it belongs; or upload on the page it belongs to" defaultOpen={docs !== null && rows.length === 0}>
+            <form onSubmit={upload} className="space-y-2 text-xs" data-testid="doc-upload">
               <div className="flex flex-wrap items-end gap-3">
                 <label className="flex flex-col gap-0.5"><span className="text-gray-600">Type</span>
                   <select value={t.id} onChange={(e) => setType(e.target.value)} className={sel} aria-label="Document type">
@@ -579,8 +600,10 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
                 <button type="submit" disabled={busy || !files.length} className={`${btn} border-blue-600 bg-blue-600 text-white`}>{busy ? "Uploading…" : "Upload"}</button>
               </div>
             </form>
+            </Fold>
           )}
           {!canEdit && <p className="text-xs text-gray-500">You can open these documents and their abstracts. Administrators and editors can add, review and apply them.</p>}
+          <Fold testId="docs-fold-filters" title="Filter and group" summary={`${shown.length} of ${counts.all} shown · ${filtersSet === 0 ? "no filter" : `${filtersSet} filter${filtersSet === 1 ? "" : "s"} on`} · grouped by ${(GROUPS.find(([k]) => k === groupBy)?.[1] ?? groupBy).toLowerCase()}`}>
           <div className="flex flex-wrap items-end gap-3 text-xs" data-testid="doc-filters">
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Portfolio</span>
               <select value={filter.portfolio} onChange={set("portfolio")} className={sel} aria-label="Filter portfolio">
@@ -613,13 +636,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
                 {GROUPS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select></label>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs">
-            {chip("all", counts.all, "documents", {})}
-            {chip("portfolio", counts.portfolio, "portfolio-level", { level: "portfolio" })}
-            {chip("asset", counts.asset, "asset-level", { level: "asset" })}
-            {chip("leases", counts.leases, "leases", { type: "Lease" })}
-            {chip("review", counts.review, "awaiting review", { status: "abstracted" })}
-          </div>
+          </Fold>
           {ic && (
             <div className="space-y-2">
               <IcVarianceTable ic={ic} inputs={inputsOf(icDeal.id)} />

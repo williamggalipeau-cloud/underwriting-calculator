@@ -35,7 +35,7 @@ const open = async (b, viewport) => {
   const ctx = await b.newContext({ viewport });
   // try: the map on Photos and map is a frame of another site, where this script may not use storage
   await ctx.addInitScript((v) => { try { localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v); window.__baywiseLeaveModal = true; } catch { /* a frame of another site */ } }, JSON.stringify(sess));
-  const DB = require("./mockFirm.cjs").mockFirm(ws, { onSave: (s) => { saved = s; } });
+  const DB = require("./mockFirm.cjs").mockFirm(JSON.parse(JSON.stringify(ws)) /* a fresh firm for each screen size: the phone's change must not reach the computer's pass */, { onSave: (s) => { saved = s; } });
   await ctx.route("**/nydqmigxorahfkfpkjnq.supabase.co/**", (r) => {
     const req = r.request(); const u = req.url();
     const m = DB.handle(req);

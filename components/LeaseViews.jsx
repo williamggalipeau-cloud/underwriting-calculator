@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DATE_KINDS, RISK_TYPES, criticalDateRows, criticalDates, riskFlagRows, riskFlags } from "@/lib/leaseViews";
+import { DATE_KINDS, RISK_TYPES, criticalDateRows, criticalDates, riskFlagRows, riskFlags, upcomingDates } from "@/lib/leaseViews";
 import { writeXlsx } from "@/lib/xlsx";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 
@@ -36,7 +36,7 @@ export function CriticalDatesView({ leases, assetName, title, asOf, credit, docs
   const assets = [...new Set(all.map((r) => r.asset))].sort();
   const kinds = [...new Set(all.map((r) => r.kind))];
   const rows = all.filter((r) => (asset === "all" || r.asset === asset) && (kind === "all" || r.kind === kind) && (show === "all" || r.status !== "past" || r.days >= -365));
-  const shown = show === "all" ? rows : rows.filter((r) => !["lease_date", "commencement", "rent_commencement"].includes(r.kind) && (r.status !== "past" || r.days >= -90));
+  const shown = show === "all" ? rows : upcomingDates(rows);
   const counts = { past: shown.filter((r) => r.status === "past").length, soon: shown.filter((r) => r.status === "soon").length };
   const exportXlsx = async () => downloadBlob(await writeXlsx(criticalDateRows(shown), { sheetName: "Critical dates", colWidths: [11, 14, 7, 24, 28, 22, 34, 30, 40, 10, 34, 50, 6] }), `${safeFileName(title)}-critical-dates.xlsx`);
   return (
