@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.1.2** (2026-12-03). The version shows next to the Baywise
+Version: **1.3.2** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -460,6 +460,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
 
+**New in 1.3.2.** **Navigation: one menu, a home page for each function, a simpler Home.** Nothing to run in Supabase. **The menu:** one list on the left with Home and the seven functions; press a function's name to open its home page and unfold its pages; the small arrow folds it. On a phone the same list is behind **☰**, with the saved time and **Sign out** at its top. On a computer **«** hides the menu to give a wide table the whole screen, and Baywise remembers. **A home page for each function:** view only, all portfolios. At the top, **What do you want to work on?** with a button to each page; below, **Actions needed** for that function, and its own summaries (Acquisitions: the pipeline, deals in progress, closings; Asset Management: active leasing; Dispositions: assets for sale, closings). **A way back:** every page of a function has a blue button back to the function's home page. **Home:** Actions needed is grouped by asset (past due first, then the most items), five assets then **Show more**; **Show all** on an asset opens its items; **Show all N** is still the full list. Upcoming events opens on **Next month**, with **Next 3 months** as the second choice. **The top bar:** your firm's name beside the logo; the saved time and Sign out beside Setup; the version number moved to the foot of Home. **Choose a portfolio, then an asset:** with **All portfolios** chosen, every Asset Management, Property Management and Portfolio Management page asks you to choose a portfolio; a page that shows one asset then asks which asset, and never picks one for you. **How this works:** the link is now under the heading of every page. **Names:** **Leases** is now **Current Leases**; the loan form on Debt is **New Loan Setup**.
+
 **New in 1.3.1.2.** **Your uploaded files are backed up.** Supabase backs up your firm's data every day, but not the uploaded files themselves (the PDFs and photos). Two things now protect them. **A nightly copy:** every night at about 2:30 am Pacific each file is copied to a private backup folder in your Supabase project that the app can never change or delete from; a file deleted in Baywise stays in the copy. **Download all files:** a button in **Setup → Firm** gives an Admin a zip of every uploaded file, to keep somewhere outside Supabase; once a month is enough, and Baywise reminds you. **Setup → Firm** shows how many files are copied and when, with **Back up now**. **Home** warns an Admin when the nightly copy is late or failed, or when the download is more than a month old. To set up: one script to run in Supabase (`supabase/release_1_3_1_2.sql`) and one function to add; the steps are in §12.10. Nothing to do with Google.
 
 **New in 1.3.1.** **Setup has tabs: Setup, People, Roles, Workflows, Chat and Firm. Four roles. Workflows you can edit.** One script to run in Supabase (`supabase/release_1_3_1.sql`). The roles are **Developer**, **Admin** (was Administrator), **User** (was Editor) and **Read Only** (was Viewer); nobody's access changes. **Roles** shows one table of what each can do. **People** lists who is in your firm; an Admin adds a person, changes a role or removes someone, and the last Admin cannot be removed. Only an Admin can set up a new portfolio; for others the button is grey and names your Admins. **Workflows** holds the step lists your firm follows: Acquisitions, Dispositions and Leasing to start with, each one editable, and you can add your own. A purchase in the Pipeline and a sale in Assets for Sale each show a workflow card with the step you are on; approvals name the people who approve. What waits on you shows on Home. The sample data menu is for Developers only. See §7.113.
@@ -888,6 +890,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.2** — the same session (the night of 12/3). New in the record
+  since the entry below (counted from the session record when this was
+  written): one **agent** (`Agent`, general-purpose), which wrote the
+  "How this works" notes for 33 pages and their matching manual text;
+  Claude checked its work with the tests. `subscribe_pr_activity` once
+  more (this release's pull request). No skill and no other connector.
+  The live database was not read and not changed.
 - **1.3.1.2** — the same session (the night of 12/3). New in the record
   since the entries below (counted from the session record when this was
   written): Supabase `get_project` once and `get_organization` once, at
@@ -6680,6 +6689,8 @@ You said on 12/1: "all documents should be stored in the library." And, the same
 
 You said on 12/1: "I want to allow users to sign into the app with their Apple or Google account. I already setup it up in Supabase." The mockup is `docs/mockups/signin_128_*`; you answered its four choices "yes to all four".
 
+**Correction (the night of 12/3).** On the live site both buttons returned "Unsupported provider: missing OAuth secret": the two providers were switched on in Supabase, but without their secrets. **Google** was fixed that night by you: a new client secret from Google Cloud saved in Supabase, Supabase's callback address added to the Google client as a redirect address, and Google's consent screen made External and published. You confirmed it: "google login worked!!!!". **Apple is not set up yet** (nothing is registered on Apple's side); the button stays and returns that error until it is. When Apple is set up, note that the secret Supabase holds for Apple expires within six months and must be made again before then, or Apple sign-in stops.
+
 **What happens.**
 - **Continue with Google** or **Continue with Apple** sends the browser to Supabase, which sends it on to Google's or Apple's own sign-in page. Baywise holds no Google or Apple secret and never sees that password.
 - The provider sends the person back to the address they left (the app's own address). Supabase signs them in, and the app carries on exactly as after a password sign-in: it claims any invite waiting for that email and opens the firm.
@@ -7748,6 +7759,38 @@ You asked on the night of 12/3 where an uploaded file is stored. Supabase's own 
 **The Google Cloud route (dropped 12/3).** A first version copied to a bucket in your Google Cloud. You made the bucket (`baywise-file-backup-wgg`) and a service account; Google then blocked the key file by an organisation policy and the route was dropped. Nothing in Baywise uses Google Cloud for this. The empty bucket and the service account can be deleted in Google Cloud, or left: they cost nothing while empty.
 
 **Checked in** `tests/node/backup1312.test.cjs` (the function's own code against a made-up Supabase and Google: the signed request, every file copied once under its folder, add-only, where each key is sent, failures, who may start a run, the script's rules, the wording of the status and the warning). The database script was tried on a throwaway Postgres on Claude's machine. **Not yet checked: a real run against your Google bucket**; that is the first thing to do once the steps of §12.10 are done.
+
+### 7.115 Navigation: one menu, function home pages, Home by asset (`components/SideMenu.jsx`, `components/FunctionHome.jsx`, `lib/navHome.js`, `lib/tabs.js`, version 1.3.2)
+
+Built to the mockups you confirmed on 12/3 (`docs/mockups/sidemenu_132_*`, "yes to all your recomendations"; `docs/mockups/nav_132_*`, "yes to all of your questios").
+
+**One menu (`components/SideMenu.jsx`).** Home, then the seven functions, each with its pages and groups. Only the function you are in starts unfolded. Pressing a function's name opens its home page and unfolds its pages; the arrow beside the name folds and unfolds without leaving the page. On a window at least 1,024 wide the menu stays on the left; **«** hides it and **☰ Menu** in the top bar brings it back, and the choice is remembered in the browser. On a narrower window and on a phone it is the same list behind **☰**, sliding in from the left; a press outside closes it. On a phone the first lines of the menu are the saved time and **Sign out**, then Setup, the manual and the change log.
+
+**A home page for each function (`components/FunctionHome.jsx`).** Seven pages, one per function, Finance and Library included. View only: nothing is typed there. Each always shows all portfolios, whatever the Portfolio Picker says. From the top:
+
+- **What do you want to work on?** A button to each page of the function (a page your role cannot open is left out).
+- **Actions needed.** Home's own list (`lib/home.js` `actionsAndCalendar`), kept to the items whose page belongs to this function (`lib/navHome.js` `actionsOfFunction`). Eight rows, then **Show all N**. A row opens the page, on its asset.
+- **Acquisitions:** Pipeline summary (active stages, count and value, from `lib/pipeline.js` `totalsByStage`), Deals in progress (purchases at LOI or under contract with their next date, `lib/closingCalendar.js`), Closing calendar.
+- **Asset Management:** Active leasing (prospects by stage and available units, from `lib/leasing.js` and `lib/home.js` `availableUnits`).
+- **Dispositions:** Assets for sale (`lib/dispositions.js` `activeSales`), Closing calendar for sales.
+
+No figure is worked out on a home page: each list is the function its own page calls, so a figure there is the figure on the page.
+
+**The way back.** Every page of a function has a blue button at its top, back to the function's home page.
+
+**Home, Actions needed by asset (`lib/navHome.js` `groupByAsset`).** One group per asset, with its number of items, how many are past due and how many belong to each function. An item with no asset is grouped under its portfolio. Order: groups with a past-due item first, then the most items, then by name. Five groups show, then **Show N more assets**. **Show all** on a group opens its items with the columns of the full list; **Show all N** under the groups is the full list as before. **Upcoming events** opens on **Next month**; **Next 3 months**, **A year out** and **Past 12 months** are the other choices. It stays in date order.
+
+**The top bar.** Your firm's name sits right of the logo. The saved time and **Sign out** are beside Setup. The version number is in a footer on Home.
+
+**Choose a portfolio, then an asset (`lib/tabs.js` `PORTFOLIO_FIRST_TABS`, `ONE_ASSET_TABS`).** One rule in one place. With **All portfolios** chosen in a firm with more than one portfolio, every Asset Management and Property Management page, the Portfolio Management pages, Sell/Hold Analysis and Reports ask **Choose a portfolio** and show no figures. The Underwriter and Comps are left out, because a pipeline deal belongs to no portfolio. Then a page that shows one asset asks **Choose an asset**, unless the portfolio has only one or you already chose one yourself; the app never picks one quietly. A page with an all-assets view opens on all the assets of the portfolio.
+
+**How this works on every page (`lib/howItWorks.js`, `components/HowThisWorks.jsx`).** One link under the page's heading on every page; 33 pages gained it in this release. Each note's text is in this manual word for word, in the page's own section (`tests/node/release126.test.cjs` checks it). GP Partners and Total Economics keep their earlier note boxes for now.
+
+**Names.** Asset Management → **Leases** is **Current Leases** (asking Baywise for "Leases" still opens it). The loan form on Debt is **New Loan Setup**; it keeps its place below the Debt answer and tiles.
+
+**The consistency walk (`tests/e2e/consistency132.e2e.cjs`; AGENTS.md, Consistency).** You said on 12/3: "in future end-to-end tests, I want you to pick up on these UI inconsistencies. I shouldn't be finding them at this stage." The walk opens every function home page and every page of `lib/tabs.js` on the sample firm, at phone width (390) and on a computer (1,280), and fails, naming the page, when a page is wider than the screen, has no heading, opens empty, lacks the way back, or (on a phone) has a table that is neither cards nor in its own scrolling box, or when the page raises an error.
+
+**Checked in** `tests/node/nav132.test.cjs` (the menu, the home pages, the rule, and a tie-out on the sample fund: each function home's actions are Home's items, each once; every Home item belongs to a function; the groups add up to the list) and in the browser tests above.
 
 ### 7.113 Setup: people, roles and workflows (version 1.3.1)
 
@@ -9268,6 +9311,7 @@ Every future release is checked against these:
 | **1.3.1** | **Setup: people, roles and workflows (your "yes to all your 7 questions", 12/3).** Setup in tabs; four roles (Developer, Admin, User, Read Only) with one table of what each can do; People; only an Admin sets up a new portfolio; workflows you can edit (Acquisitions, Dispositions, Leasing), with approvals by named people, on a purchase and on a sale, and on Home. | Built 12/3, PR #188 |
 | **1.3.1.1** | **Layout fixes from a phone-width walk through (your "you can also merge the small findings patch 1.3.1.1 when ready", 12/3).** Acquisition Documents' filters fit a phone; Disposition Documents as cards; headings that wrap on five pages; Asset Return's second asset list removed; a GP partner agreement named in Documents; an Upload button at the top of Documents; Active Leasing's Total row labelled; one button style on cards. No database change. | Built 12/3 |
 | **1.3.1.2** | **Uploaded files backed up (your "Go with option 2", then "do it in supabase", 12/3).** A function in your Supabase project copies each uploaded file to a private backup folder every night; add-only. **Download all files** in Setup → Firm gives an Admin a zip to keep outside Supabase. Setup → Firm shows the count and Back up now; Home warns an Admin when the copy is late or failed, or the download is over a month old. One script and one function to set up (§12.10). | Built 12/3 |
+| **1.3.2** | **Navigation (your "yes to all your recomendations" and "yes to all of your questios", 12/3).** One menu on the left, behind ☰ on a phone; a view-only home page for each of the seven functions, with What do you want to work on, Actions needed and the function's summaries; a blue way back on every page; Home's Actions needed grouped by asset; Upcoming events opens on Next month; your firm's name, the saved time and Sign out in the top bar, the version in Home's footer; Choose a portfolio, then an asset, by one rule; How this works on every page; Current Leases; New Loan Setup; a consistency walk of every page in the tests. No database change. | Built 12/3 |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
 | **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Live 12/3, PR #184 |
 | **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Live 12/3, PR #183 |
@@ -9292,6 +9336,20 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.2
+
+Navigation. Nothing to run in Supabase.
+
+- **One menu:** Home and the seven functions in one list on the left; behind ☰ on a phone, with the saved time and Sign out at its top. « hides it on a computer.
+- **A home page for each function:** view only, all portfolios. What do you want to work on, Actions needed, and the function's summaries.
+- **A way back:** a blue button on every page, to the function's home page.
+- **Home:** Actions needed grouped by asset, past due first; Upcoming events opens on Next month.
+- **Top bar:** your firm's name; the saved time and Sign out beside Setup; the version number at the foot of Home.
+- **Choose a portfolio, then an asset:** one rule on every Asset Management, Property Management and Portfolio Management page. The app never picks an asset for you.
+- **How this works:** under the heading of every page.
+- **Names:** Leases is Current Leases; the loan form on Debt is New Loan Setup.
+- **Sign-in note:** Google sign-in was fixed on the night of 12/3 in your Google and Supabase settings (not by this release). Sign in with Apple is not set up yet; its button returns an error until it is (§7.81).
 
 ### What's in 1.3.1.2
 

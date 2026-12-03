@@ -2419,8 +2419,9 @@ export default function Home() {
   const BAR_ON = "bg-white/15 text-white";
   const BAR_OFF = "text-slate-300 hover:bg-white/10 hover:text-white";
   const MENU_LINE = "flex h-11 w-full items-center gap-2 border-t border-gray-200 px-4 text-left text-[15px] font-semibold";
+  const savedClock = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
   const savedText = !session ? "Not saved. Sign in to save to the database" : lastSavedAt && !dbLink?.dirty ? `Saved ${savedClock(lastSavedAt)}` : "";
-  const savedAt = <span className={isWide === false ? "text-xs text-gray-600" : "mr-2 whitespace-nowrap text-xs text-white/75"} data-testid="saved-at">{savedText}</span>;
+  const savedNote = <span className={isWide === false ? "text-xs text-gray-600" : "mr-2 whitespace-nowrap text-xs text-white/75"} data-testid="saved-at">{savedText}</span>;
   // Setup, the manual and the change log: in the bar on a computer ("bar"), lines of the menu on a phone ("menu").
   const utilityButtons = (where) => {
     const bar = where === "bar";
@@ -2439,7 +2440,6 @@ export default function Home() {
       </>
     );
   };
-  const savedClock = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
 
   // 1.2.1: "N more columns" on a table wider than its box. 1.2.24: started when the page is first drawn (it now waits
   // for the sign-in) and again when Reset view draws it afresh (1.2.22), so the hint follows the page that is on screen.
@@ -2491,7 +2491,7 @@ export default function Home() {
           {/* 1.3.2 (the user, 12/3): the saved time and Sign out sit in the top bar, beside Setup. On a phone they are the first line of the menu. */}
           {isWide !== false && (
             <div className="flex items-center gap-1 pr-3 max-lg:hidden" data-testid="bar-buttons">
-              {savedAt}
+              {savedNote}
               {utilityButtons("bar")}
               {session && <button type="button" data-testid="sign-out" onClick={handleSignOut} title={`Signed in as ${session.user.email}. Saves your changes, then signs out.`} className={`${BAR_BTN} border border-white/40 text-white hover:bg-white/10`}>Sign out</button>}
             </div>
@@ -2650,7 +2650,7 @@ export default function Home() {
           onOpenFunction={(label) => { if (activeTab === functionHomeId(label)) { setNavOpen(false); setOpenArea(label); } else goTab(functionHomeId(label)); }}
           tabCounts={tabCounts} unitCount={inputs.units.length} fundAssetCount={fundDeals.length} hideTab={(tab) => tab.id === "firmecon" && !firmBoth}
           open={navOpen} onClose={() => setNavOpen(false)} hidden={menuHidden} onHide={() => setMenuHiddenSaved(true)}
-          top={isWide === false ? <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-2" data-testid="menu-top">{savedAt}{session && <button type="button" data-testid="sign-out-menu" onClick={handleSignOut} className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-800">Sign out</button>}</div> : null}
+          top={isWide === false ? <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-2" data-testid="menu-top">{savedNote}{session && <button type="button" data-testid="sign-out-menu" onClick={handleSignOut} className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-800">Sign out</button>}</div> : null}
         >
           {isWide === false && <div className="mt-auto flex flex-col" data-testid="menu-utilities">{utilityButtons("menu")}</div>}
         </SideMenu>
@@ -3116,7 +3116,7 @@ export default function Home() {
                 onBack={() => setActiveTab(memoFor?.from && memoFor.from !== "icmemo" ? memoFor.from : memoFor?.side === "disp" ? "forsale" : "pipeline")} />
             )}
             {(activeTab === "calendar" || activeTab === "dispcalendar") && (
-              <ClosingCalendar key={activeTab} tab={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
+              <ClosingCalendar key={activeTab} pageTab={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
                 onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
                 onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
                 onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}
