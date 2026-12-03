@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise side menu mockup (1.3.2, to discuss)</title>
+<style>
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --page:#F6F7F9; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; --warn-soft:#FFF4E5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width:430px; margin:0 auto; padding:14px 12px 40px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin:14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; } .why b { color:var(--t1); font-weight:600; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+  .frame { border:1px solid var(--line-strong); border-radius:10px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:34px; padding:0 10px; gap:8px; font-size:12px; }
+  .logo { flex:none; width:20px; height:20px; border-radius:5px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .brand { font-weight:600; } .sp { flex:1; }
+  .navlink { opacity:.85; font-size:10px; white-space:nowrap; } .navlink.on { opacity:1; font-weight:600; border-bottom:2px solid #fff; padding-bottom:2px; }
+  .drop { position:absolute; top:34px; left:92px; width:150px; background:#fff; border:1px solid var(--line-strong); border-radius:8px; box-shadow:0 8px 20px rgba(16,24,40,.18); padding:4px; font-size:10px; line-height:15px; z-index:2; }
+  .drop div { padding:3px 8px; border-radius:5px; } .drop .g { color:var(--t3); font-weight:600; font-size:9px; text-transform:uppercase; padding-top:5px; }
+  .row { background:#fff; border-bottom:1px solid var(--line); padding:5px 10px; display:flex; gap:6px; align-items:center; font-size:10px; }
+  .pill { border:1px solid var(--line-strong); border-radius:999px; padding:1px 8px; color:var(--t3); flex:1; }
+  .sel { border:1px solid var(--line-strong); border-radius:5px; padding:1px 8px; background:#fff; }
+  .lab { font-weight:600; white-space:nowrap; }
+  .cols { display:flex; min-height:300px; }
+  .side { width:132px; background:#fff; border-right:1px solid var(--line); padding:6px 4px; font-size:10px; line-height:15px; flex:none; }
+  .side .f { font-weight:600; padding:4px 6px; display:flex; justify-content:space-between; color:var(--t1); }
+  .side .f span { color:var(--t3); font-weight:400; }
+  .side .g { color:var(--t3); font-weight:600; font-size:8.5px; text-transform:uppercase; padding:4px 6px 1px 14px; }
+  .side .p { padding:2px 6px 2px 14px; border-radius:5px; color:var(--t2); }
+  .side .p.on { background:var(--primary-soft); color:var(--primary); font-weight:600; }
+  .side .home { padding:4px 6px; border-radius:5px; font-weight:600; }
+  .body { padding:10px; flex:1; min-width:0; }
+  .crumb { color:var(--t3); font-size:10px; } .title { font-size:15px; font-weight:600; margin:0 0 6px; }
+  .card { background:#fff; border:1px solid var(--t1); border-radius:8px; padding:8px; font-size:10px; margin-bottom:6px; } .card b { font-size:15px; display:block; }
+  .tile { background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px; font-size:10px; } .tiles { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .phone { width:300px; margin:0 auto; position:relative; } .phone .top { height:44px; font-size:14px; } .phone .logo { width:24px; height:24px; }
+  .sheet { position:absolute; top:0; right:0; bottom:0; width:232px; background:#fff; border-left:1px solid var(--line-strong); box-shadow:-10px 0 24px rgba(16,24,40,.22); padding:8px 6px; font-size:13px; line-height:20px; }
+  .sheet .f { font-weight:600; padding:6px 8px; display:flex; justify-content:space-between; } .sheet .f span { color:var(--t3); font-weight:400; }
+  .sheet .p { padding:5px 8px 5px 20px; border-radius:6px; color:var(--t2); } .sheet .p.on { background:var(--primary-soft); color:var(--primary); font-weight:600; }
+  .sheet .g { color:var(--t3); font-weight:600; font-size:10.5px; text-transform:uppercase; padding:6px 8px 0 20px; }
+  .dim { position:absolute; inset:0; background:rgba(16,24,40,.35); }
+  ol.q { margin:6px 0 0; padding-left:18px; } ol.q li { margin-bottom:8px; } ol.q b { font-weight:600; }
+  .rec { color:#0F7B4F; font-weight:600; }
+</style></head><body><main class="doc">
+
+<section class="screen" id="A"><span class="tag">A · Today, on a computer</span>
+<h2>The pages hide inside dropdowns</h2>
+<p class="why">You hover a function to see its pages, then they disappear. <b>You can't see where you are</b> or what else the function has without opening it again.</p>
+<div class="frame" style="position:relative">
+  <div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="navlink">Home</span><span class="navlink">Acquisitions</span><span class="navlink on">Asset Mgmt ▾</span><span class="navlink">Property Mgmt</span><span class="navlink">Portfolio</span><span class="navlink">…</span></div>
+  <div class="drop"><div class="g">Overview</div><div>Asset Summary</div><div>Asset Business Plan</div><div class="g">Leasing</div><div>Rent Roll</div><div>Leases</div><div>Tenant Credit</div><div>Active Leasing</div><div class="g">Financials</div><div>Valuation</div><div>Debt</div><div>Cash Flow</div></div>
+  <div class="row"><span class="lab">Ask Baywise</span><span class="pill">Ask a question or say what you want to do</span></div>
+  <div class="row"><span class="lab">Portfolio Picker</span><span class="sel">Model Fund I ▾</span></div>
+  <div class="body" style="min-height:190px"><div class="crumb" style="margin-left:150px">Asset Management</div><p class="title" style="margin-left:150px">Leases</p></div>
+</div></section>
+
+<section class="screen" id="B"><span class="tag">B · Proposed, on a computer</span>
+<h2>A side menu that stays open</h2>
+<p class="why">The same list the phone has, always in view on the left. <b>One click to any page</b>, the current page marked in blue, the function you're in opened and the others folded.</p>
+<div class="frame">
+  <div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="sp"></span><span class="navlink">Setup</span><span class="navlink">Help</span><span class="navlink">Sign out</span></div>
+  <div class="row"><span class="lab">Ask Baywise</span><span class="pill">Ask a question or say what you want to do</span></div>
+  <div class="row"><span class="lab">Portfolio Picker</span><span class="sel">Model Fund I ▾</span></div>
+  <div class="cols">
+    <div class="side">
+      <div class="home">⌂ Home</div>
+      <div class="f">Acquisitions <span>›</span></div>
+      <div class="f">Asset Management <span>⌄</span></div>
+      <div class="g">Overview</div><div class="p">Asset Summary</div><div class="p">Asset Business Plan</div>
+      <div class="g">Leasing</div><div class="p">Rent Roll</div><div class="p on">Leases</div><div class="p">Tenant Credit</div><div class="p">Active Leasing</div>
+      <div class="g">Financials</div><div class="p">Valuation</div><div class="p">Debt</div><div class="p">Cash Flow</div><div class="p">Asset Return</div>
+      <div class="f">Property Management <span>›</span></div>
+      <div class="f">Portfolio Management <span>›</span></div>
+      <div class="f">Dispositions <span>›</span></div>
+      <div class="f">Finance <span>›</span></div>
+      <div class="f">Library <span>›</span></div>
+    </div>
+    <div class="body"><div class="crumb">Asset Management › Leasing</div><p class="title">Leases</p>
+      <div class="card">LEASES<b>12 leases</b>10 abstracted · 2 dates within 90 days</div>
+      <div class="tiles"><div class="tile">Abstracted<br><b>10 of 12</b></div><div class="tile">Dates past<br><b>0</b></div><div class="tile">Within 90 days<br><b>2</b></div><div class="tile">Risk flags<br><b>5</b></div></div>
+    </div>
+  </div>
+</div>
+<p class="fict">Made-up figures. On a narrow window the menu folds behind the ☰ button, as on the phone.</p></section>
+
+<section class="screen" id="C"><span class="tag">C · On a phone</span>
+<h2>The same menu, behind ☰</h2>
+<p class="why">What you have today, kept. <b>One menu, one behaviour</b> on every screen: the same order, the same groups, the same blue mark.</p>
+<div class="frame phone"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="sp"></span><span>☰</span></div>
+  <div class="body" style="min-height:400px"><div class="crumb">Asset Management › Leasing</div><p class="title">Leases</p></div>
+  <div class="dim"></div>
+  <div class="sheet">
+    <div class="f">⌂ Home</div>
+    <div class="f">Acquisitions <span>›</span></div>
+    <div class="f">Asset Management <span>⌄</span></div>
+    <div class="g">Leasing</div><div class="p">Rent Roll</div><div class="p on">Leases</div><div class="p">Tenant Credit</div><div class="p">Active Leasing</div>
+    <div class="g">Financials</div><div class="p">Valuation</div><div class="p">Debt</div>
+    <div class="f">Property Management <span>›</span></div>
+    <div class="f">Portfolio Management <span>›</span></div>
+    <div class="f">Dispositions <span>›</span></div>
+    <div class="f">Finance <span>›</span></div>
+  </div>
+</div></section>
+
+<section class="screen" id="Q"><span class="tag">Questions</span>
+<h2>Four things to decide</h2>
+<ol class="q">
+<li><b>Side menu on a computer, in place of the dropdowns?</b> <span class="rec">Recommended: yes.</span></li>
+<li><b>Which functions start open?</b> <span class="rec">Recommended:</span> only the one you are in; the others fold. Pressing a function's name opens its home page (1.3.2) and unfolds its pages.</li>
+<li><b>Can the menu be hidden on a computer?</b> <span class="rec">Recommended: yes,</span> a small button folds it to give wide tables the full screen; Baywise remembers your choice.</li>
+<li><b>Which side on a phone?</b> It slides from the right today. <span class="rec">Recommended:</span> move it to the left so it sits where it does on a computer. Or keep the right if you prefer your thumb there.</li>
+</ol>
+<div class="note"><b>When:</b> with 1.3.2 Navigation, together with the function home pages and the return-to-home button, since the menu decides where those live.</div>
+</section>
+</main></body></html>
