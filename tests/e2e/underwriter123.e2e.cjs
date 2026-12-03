@@ -103,6 +103,7 @@ const phoneTab = async (p, name) => {
   check((await card.getByTestId("uw-seller-noi").innerText()).includes(usd(row2.noi)), "Summary: the seller's NOI is the pipeline deal's");
   check((await card.getByTestId("uw-year-row").count()) === uwDeal.quick.holdYears, "Summary: one row a year of the hold");
   // The model below uses these years.
+  await FX.openFolds(p, "uw-input-folds"); await FX.openFolds(p, "uw-folds"); // 1.2.36: the inputs and the details are folds
   const noiCell = await main.locator("tr", { hasText: "NOI before property mgmt" }).first().locator("td").allInnerTexts();
   const noiVals = noiCell.filter((t) => /\$/.test(t)).map(num);
   check(noiVals.length === want.years.length && noiVals.every((v, i) => Math.abs(v - Math.round(want.years[i].noi)) <= 1), `the cash flow below uses the built-up NOI of each year (${noiCell.slice(1, 4).join(", ")})`);
@@ -151,6 +152,7 @@ const phoneTab = async (p, name) => {
   check((await main.getByLabel("Yr 1 NOI (fwd 12m)").inputValue()).replace(/,/g, "") === String(uwDeal.quick.detail.quickNoiYear1) && (await card.getByTestId("uw-detail-tabs").count()) === 0, "Quick: the NOI typed before comes back, and the sub-tabs go");
   await card.getByTestId("uw-mode-detailed").click();
   await p.waitForTimeout(300);
+  await FX.openFolds(p, "uw-input-folds"); await FX.openFolds(p, "uw-folds"); // 1.2.36: the inputs and the details are folds
   check((await card.getByTestId("uw-unit-row").count().catch(() => 0)) >= 0 && await shown(main.getByTestId("uw-noi-from-detail")), "Detailed again: the rent roll is still there and drives the NOI");
   await FX.saveLoadUpgrade(p);
   await p.waitForTimeout(800);

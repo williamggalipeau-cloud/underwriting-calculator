@@ -87,6 +87,7 @@ const phoneTab = async (p, name) => {
   check((await cap.getByTestId("uw-project-row").count()) === q0.detail.capital.projects.length && X0.projects.length >= 3, `Capital: the sample deal's projects are listed (${X0.projects.length})`);
   check((await cap.getByTestId("uw-project-total").innerText()).includes(usd(X0.capex)) && (await cap.getByTestId("uw-project-total").innerText()).includes(`${usd(X0.lenderCapex)} from the loan`), `Capital: the total ${usd(X0.capex)}, of which ${usd(X0.lenderCapex)} from the loan`);
   check(num(await cap.getByTestId("uw-reserve").locator("span").last().innerText()) === Math.round(X0.reserveAnnual) && X0.reserveAnnual === 0.15 * 36000, `Capital: the reserve is $0.15 × 36,000 SF (${usd(X0.reserveAnnual)} a year)`);
+  await FX.openFolds(p, "uw-input-folds"); await FX.openFolds(p, "uw-folds"); // 1.2.36: the inputs and the details are folds
   check((await main.getByTestId("uw-capex-from-detail").innerText()).includes(usd(X0.capex)) && (await main.getByLabel("Capex", { exact: true }).count()) === 0, "the single Capex box gives way to a note: the plan comes from the project list");
   // Add a project the loan funds: the budget, the holdback and the equity follow.
   await cap.getByTestId("uw-add-project").click();
