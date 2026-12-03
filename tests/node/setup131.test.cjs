@@ -152,3 +152,8 @@ check(W.runActions(lt, { email: "a@x.example", role: "owner", members, todayISO:
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
+// "a User", not "an User" (found by the browser test, 12/3): the article follows the sound.
+{ const RR = require(require("path").resolve(__dirname, "..", "..") + "/node_modules/jiti")(__filename, { alias: { "@": require("path").resolve(__dirname, "..", "..") } })(require("path").resolve(__dirname, "..", "..") + "/lib/roles.js");
+  const got = ["developer", "owner", "editor", "viewer"].map((r) => `${RR.roleArticle(r)} ${RR.roleLabel(r)}`).join(", ");
+  const ok = got === "a Developer, an Admin, a User, a Read Only";
+  console.log((ok ? "PASS " : "FAIL ") + `the article before each role's name (${got})`); if (!ok) process.exitCode = 1; }
