@@ -49,7 +49,8 @@ async function firstOpen(b, name, { width, signedIn = true, role = "owner" }) {
   } else {
     const wide = width >= 1024;
     check((await p.getByTestId("top-bar").count()) === 1 && (await p.locator("header h1").innerText()).trim() === "Baywise" && (await p.getByTestId("home").count()) === 1 && /^Home/.test(await p.getByTestId("home").locator("h2").innerText()), `${name}: the bar and Home are on the screen`);
-    check((await p.getByTestId("firm-name").innerText()).trim() === "Model Fund I", `${name}: the firm's name is in the bar`);
+    // 1.3.2.3: on a computer the firm's mark (its initials) follows the name, so the name is read from its own span.
+    check((await p.getByTestId("firm-name").locator("span").first().innerText()).trim() === "Model Fund I" && (await p.getByTestId("firm-name").getByTestId("firm-mark").isVisible()) === wide, `${name}: the firm's name is in the bar${wide ? ", with its mark" : " (no mark on a phone)"}`);
     // The line that broke: the saved time. On a computer it is in the bar; on a phone it is the first line of the menu.
     if (wide) check(await p.getByTestId("side-menu").isVisible() && (await p.getByTestId("top-bar").getByTestId("saved-at").count()) === 0 && (await p.getByTestId("page-footer").getByTestId("saved-at").count()) === 1 && (await p.getByTestId("saved-at").count()) === 1, `${name}: the side menu is open and the saved time has its place in the page's footer (1.3.2.3; it was in the bar)`);
     else check(!(await p.getByTestId("side-menu").isVisible()) && await p.getByTestId("phone-menu").isVisible(), `${name}: the menu is behind the ☰ button`);
