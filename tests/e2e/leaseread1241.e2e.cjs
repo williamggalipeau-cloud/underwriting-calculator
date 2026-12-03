@@ -101,20 +101,22 @@ const text = async (loc) => (await loc.innerText()).replace(/\s+/g, " ").trim();
     // Upcoming Events: the choices are under the header, as on Actions Needed
     const cal = p.getByTestId("calendar");
     const tabsText = await text(cal.getByTestId("calendar-tabs"));
-    check(/Next 3 months \(\d+\) A year out \(\d+\) Past 12 months \(\d+\)/.test(tabsText) && (await cal.getByTestId("calendar-tab-next").getAttribute("aria-selected")) === "true" && !/Show all \d+, a year out|Show the past 12 months/.test(await text(cal)), `Upcoming Events has its choices under the header (${tabsText})`);
+    // 1.3.2 (the user, 12/3): the list opens on the next month; "Next 3 months" is the second of four choices.
+    const calN = (label) => Number(new RegExp(`${label} \\((\\d+)\\)`).exec(tabsText)?.[1] ?? NaN);
+    check(/^Next month \(\d+\) Next 3 months \(\d+\) A year out \(\d+\) Past 12 months \(\d+\)$/.test(tabsText) && (await cal.getByTestId("calendar-tab-month").getAttribute("aria-selected")) === "true" && (await cal.getByTestId("calendar-tab-next").getAttribute("aria-selected")) === "false" && calN("Next month") <= calN("Next 3 months") && calN("Next 3 months") <= calN("A year out") && !/Show all \d+, a year out|Show the past 12 months/.test(await text(cal)), `Upcoming Events has its four choices under the header and opens on the next month (${tabsText})`);
     const nNext = await cal.getByTestId("calendar-item").count();
     // (tests/e2e/phaseZ.e2e.cjs walks the three choices on a firm with events in each; a choice with nothing in it is greyed)
     const yearN = Number(tabsText.match(/A year out \((\d+)\)/)[1]);
     if (yearN > 0) { await cal.getByTestId("calendar-tab-year").click(); await p.waitForTimeout(300); }
     const nYear = await cal.getByTestId("calendar-item").count();
-    check(yearN > 0 ? nYear === yearN && nYear >= nNext && (await cal.getByTestId("calendar-tab-year").getAttribute("aria-selected")) === "true" : (await cal.getByTestId("calendar-tab-year").isDisabled()) && /Nothing scheduled in the next three months/.test(await text(cal)), `A year out lists the year's ${yearN} events`);
+    check(yearN > 0 ? nYear === yearN && nYear >= nNext && (await cal.getByTestId("calendar-tab-year").getAttribute("aria-selected")) === "true" : (await cal.getByTestId("calendar-tab-year").isDisabled()) && nNext === 0 && /Nothing scheduled in the next month/.test(await text(cal)), `A year out lists the year's ${yearN} events`);
     // Return Stress Testing, next to Portfolio Return
     const pm = TABS.TAB_GROUPS?.flatMap?.((g) => g.groups ?? [g]).find((g) => g.label === "Portfolio Management") ?? null;
     const labels = (pm?.tabs ?? []).map((t) => t.label);
     check(labels.indexOf("Return Stress Testing") === labels.indexOf("Portfolio Return") + 1 && !labels.includes("Stress Testing"), `the menu has Return Stress Testing right after Portfolio Return (${labels.join(", ")})`);
     await tab(p, "Return Stress Testing");
     check(/Return Stress Testing/.test(await text(p.locator("main"))), "the page opens under its new name");
-    await tab(p, "Leases");
+    await tab(p, "Current Leases");
     const card = p.locator("main").locator("div.rounded-xl", { hasText: "Example Tenant Co." }).first();
     await card.getByRole("button", { name: "Read this lease", exact: true }).click();
     await p.waitForTimeout(300);
@@ -173,7 +175,7 @@ const text = async (loc) => (await loc.innerText()).replace(/\s+/g, " ").trim();
     const { p, errs, DB } = await open(b, { role: "viewer" });
     const bar = p.getByTestId("chat-placeholder");
     check((await bar.count()) === 1 && (await bar.getAttribute("data-viewer")) === "true" && (await bar.getByTestId("chat-open").isDisabled()) && /Viewers can't use this\. Ask an owner for edit access\./.test(await text(bar)), "a viewer sees the Ask Baywise box greyed, with the reason, and cannot open it");
-    await tab(p, "Leases");
+    await tab(p, "Current Leases");
     const v = p.getByTestId("lease-read-viewer").first();
     check((await v.count()) === 1 && (await v.getByRole("button", { name: "Read this lease" }).isDisabled()) && /Viewers can't use this/.test(await text(v)), "a viewer sees Read this lease greyed on a lease, with the reason");
     check(DB.chat.posts.length === 0, "nothing was sent to the function for a viewer");
@@ -191,7 +193,7 @@ const text = async (loc) => (await loc.innerText()).replace(/\s+/g, " ").trim();
     await box.scrollIntoViewIfNeeded();
     check((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: the rent roll review fits the screen");
     await box.screenshot({ path: S + "/leaseread1241_rentroll_phone.png" });
-    await tab(p, "Leases");
+    await tab(p, "Current Leases");
     const card = p.locator("main").locator("div.rounded-xl", { hasText: "Example Tenant Co." }).first();
     await card.getByRole("button", { name: "Read this lease", exact: true }).click();
     await card.getByTestId("lease-read-go").click();

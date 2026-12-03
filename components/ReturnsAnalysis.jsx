@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { moneyShort } from "@/lib/format";
 import { gpEconomics } from "@/lib/assetFees";
 
@@ -123,7 +124,10 @@ export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs,
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-gray-900">Asset Return</h2>
+        <div>
+          <h2 className="text-base font-semibold text-gray-900">Asset Return</h2>
+          <HowThisWorks tab="returns" />
+        </div>
       </div>
 
       {/* Top KPIs */}

@@ -92,7 +92,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
           <p className="text-xs text-gray-500">{isGp
             ? "The GP side (capital partners): its return on invested capital and its share of the promote, plus any fee the portfolio's setup pays to the GP. Shown in total, then split by GP party. Capital gains, counted in the year each asset is sold."
             : "The operator's fee revenue: each fee it earns for managing the assets, then the total, by portfolio and across all portfolios (outsourced property or construction management is nobody's revenue)."} Each portfolio&apos;s parties, fees and promote split are set on its terms (Edit Portfolio → step 2, Parties and economics). Internal.</p>
-          <HowThisWorks tab={isGp ? "gpecon" : "sponsorecon"} />
+          <HowThisWorks tab={isGp ? "gpecon" : "sponsorecon"} ownLine={isGp} />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <select aria-label="Fund type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5"><option value="">All portfolio types</option>{FUND_TYPES.map((x) => <option key={x} value={x}>{x}</option>)}</select>

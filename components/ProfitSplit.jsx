@@ -21,7 +21,10 @@ export default function ProfitSplit({ inputs, testId = "profit-split", className
           {p.parts.map((x) => <span key={x.id} style={{ width: `${x.pct}%`, background: COLORS[x.id] }} />)}
         </div>
       )}
-      <table className="mt-2 w-full text-xs tabular-nums">
+      {/* 1.3.2 (the consistency walk): a small table that is not cards sits in a box that scrolls on its own, so a long
+          name can never push the page wider than a phone. "overflow-auto", not "overflow-x-auto": the latter gives a table a
+          wide minimum on a phone (app/globals.css), which is for big tables. */}
+      <div className="overflow-auto"><table className="mt-2 w-full text-xs tabular-nums">
         <thead className="text-gray-500"><tr><th className="text-left font-medium">Over the hold</th><th className="text-right font-medium">Profit</th><th className="text-right font-medium">Share</th></tr></thead>
         <tbody>
           {p.parts.map((x) => (
@@ -33,7 +36,7 @@ export default function ProfitSplit({ inputs, testId = "profit-split", className
           ))}
           <tr className="border-t border-gray-200 font-semibold text-gray-900" data-testid="profit-total"><td className="py-1">Total profit</td><td className="py-1 text-right">{money(Math.round(p.total))}</td><td className="py-1 text-right">100%</td></tr>
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

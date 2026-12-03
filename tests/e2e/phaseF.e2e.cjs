@@ -114,7 +114,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   check(r9checks.some((t) => /BBB\+, below the loan's minimum A/.test(t)) && r9checks.some((t) => /Notional \$9,000,000 is below/.test(t)), `Route 9 cap flagged: ${r9checks.join(" | ")}`);
 
   // Critical dates: cap expiry and replacement deadline
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(1200);
   await FX.allAssets(p);
   await main.getByRole("tab", { name: "Critical dates" }).click();

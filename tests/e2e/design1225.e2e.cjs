@@ -88,19 +88,22 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     await FX.saveLoadUpgrade(p);
     await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300);
     const area = p.getByTestId("function-area").filter({ hasText: "Asset Management" }).first();
-    await area.click(); await p.waitForTimeout(300);
+    // 1.3.2: a function's name opens its home page (and on a phone the menu closes); the arrow beside it unfolds its pages and stays.
+    await area.locator("xpath=following-sibling::button[@data-testid='function-fold']").click(); await p.waitForTimeout(300);
     const grp = p.getByRole("group", { name: "Asset Management" });
-    const a = await style(area, ["fontSize", "fontWeight"]), g = await style(grp.getByTestId("tab-subgroup").first(), ["fontSize", "fontWeight", "textTransform", "color", "backgroundColor"]), t = await style(grp.getByRole("button", { name: /^Leases/ }), ["fontSize", "fontWeight", "color", "paddingLeft"]);
+    const a = await style(area, ["fontSize", "fontWeight"]), g = await style(grp.getByTestId("tab-subgroup").first(), ["fontSize", "fontWeight", "textTransform", "color", "backgroundColor"]), t = await style(grp.getByRole("button", { name: /^Current Leases/ }), ["fontSize", "fontWeight", "color", "paddingLeft"]);
     check(a.fontSize === "15px" && Number(a.fontWeight) >= 600, `level 1, an area: 15px semibold (${a.fontSize}, ${a.fontWeight})`);
     check(g.textTransform === "uppercase" && Number(g.fontWeight) >= 700 && g.color !== t.color && g.backgroundColor !== "rgba(0, 0, 0, 0)", `level 2, a group: bold capitals, darker than a tab, on a grey band (${g.fontSize}, ${g.fontWeight})`);
     check(t.fontSize === "14px" && Number(t.fontWeight) === 400 && parseFloat(t.paddingLeft) >= 16, `level 3, a tab: 14px regular, indented (${t.fontSize}, ${t.fontWeight}, ${t.paddingLeft})`);
     check(Number(a.fontWeight) > Number(t.fontWeight) && Number(g.fontWeight) > Number(t.fontWeight) && parseFloat(a.fontSize) > parseFloat(t.fontSize) && parseFloat(t.fontSize) > parseFloat(g.fontSize), "the three levels differ in size and weight, not only in colour");
-    await grp.getByRole("button", { name: /^Leases/ }).click(); await p.waitForTimeout(1500);
+    await grp.getByRole("button", { name: /^Current Leases/ }).click(); await p.waitForTimeout(1500);
     await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300);
-    const on = await style(p.getByRole("group", { name: "Asset Management" }).getByRole("button", { name: /^Leases/ }), ["fontWeight", "color", "borderLeftColor", "borderLeftWidth"]);
+    const on = await style(p.getByRole("group", { name: "Asset Management" }).getByRole("button", { name: /^Current Leases/ }), ["fontWeight", "color", "borderLeftColor", "borderLeftWidth"]);
     check(Number(on.fontWeight) >= 600 && on.color === rgb("#1D4ED8") && on.borderLeftColor === rgb("#1D4ED8") && on.borderLeftWidth === "3px", `the tab you are on: bold, blue, with a blue bar (${on.fontWeight}, ${on.borderLeftWidth})`);
     check(await noSideScroll(p), "the phone does not scroll sideways with the menu open");
-    await p.getByTestId("phone-menu").click(); await p.waitForTimeout(300);
+    // 1.3.2: the open menu covers the page; a press on the grey beside it closes it.
+    await p.getByTestId("menu-dim").click({ position: { x: PHONE.width - 12, y: 400 } }); await p.waitForTimeout(300);
+    check(!(await p.getByTestId("side-menu").isVisible()), "a press beside the open menu closes it");
     for (const tab of ["Rent Roll", "Portfolio Debt", "Valuation"]) {
       if (!(await p.getByTestId("function-area").first().isVisible())) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(200); }
       await FX.openTab(p, tab); await p.waitForTimeout(1500);

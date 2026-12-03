@@ -2,8 +2,8 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.1.2** (2026-12-03). The version shows next to the Baywise
-name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
+Version: **1.3.2** (2026-12-03). The version shows at the foot of Home
+(since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
 The detailed plan (what was decided and built in each release, and what is
@@ -460,6 +460,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
 
+**New in 1.3.2.** **Navigation: one menu, a home page for each function, a simpler Home.** Nothing to run in Supabase. **The menu:** one list on the left with Home and the seven functions; press a function's name to open its home page and unfold its pages; the small arrow folds it. On a phone the same list is behind **☰**, with the saved time and **Sign out** at its top. On a computer **«** hides the menu to give a wide table the whole screen, and Baywise remembers. **A home page for each function:** view only, all portfolios. At the top, **What do you want to work on?** with a button to each page; below, **Actions needed** for that function, and its own summaries (Acquisitions: the pipeline, deals in progress, closings; Asset Management: active leasing; Dispositions: assets for sale, closings). **A way back:** every page of a function has a blue button back to the function's home page. **Home:** Actions needed is grouped by asset (past due first, then the most items), five assets then **Show more**; **Show all** on an asset opens its items; **Show all N** is still the full list. Upcoming events opens on **Next month**, with **Next 3 months** as the second choice. **The top bar:** your firm's name beside the logo; the saved time and Sign out beside Setup; the version number moved to the foot of Home. **Choose a portfolio, then an asset:** with **All portfolios** chosen, every Asset Management, Property Management and Portfolio Management page asks you to choose a portfolio; a page that shows one asset then asks which asset, and never picks one for you. **How this works:** the link is now under the heading of every page. **Names:** **Leases** is now **Current Leases**; the loan form on Debt is **New Loan Setup**.
+
 **New in 1.3.1.2.** **Your uploaded files are backed up.** Supabase backs up your firm's data every day, but not the uploaded files themselves (the PDFs and photos). Two things now protect them. **A nightly copy:** every night at about 2:30 am Pacific each file is copied to a private backup folder in your Supabase project that the app can never change or delete from; a file deleted in Baywise stays in the copy. **Download all files:** a button in **Setup → Firm** gives an Admin a zip of every uploaded file, to keep somewhere outside Supabase; once a month is enough, and Baywise reminds you. **Setup → Firm** shows how many files are copied and when, with **Back up now**. **Home** warns an Admin when the nightly copy is late or failed, or when the download is more than a month old. To set up: one script to run in Supabase (`supabase/release_1_3_1_2.sql`) and one function to add; the steps are in §12.10. Nothing to do with Google.
 
 **New in 1.3.1.** **Setup has tabs: Setup, People, Roles, Workflows, Chat and Firm. Four roles. Workflows you can edit.** One script to run in Supabase (`supabase/release_1_3_1.sql`). The roles are **Developer**, **Admin** (was Administrator), **User** (was Editor) and **Read Only** (was Viewer); nobody's access changes. **Roles** shows one table of what each can do. **People** lists who is in your firm; an Admin adds a person, changes a role or removes someone, and the last Admin cannot be removed. Only an Admin can set up a new portfolio; for others the button is grey and names your Admins. **Workflows** holds the step lists your firm follows: Acquisitions, Dispositions and Leasing to start with, each one editable, and you can add your own. A purchase in the Pipeline and a sale in Assets for Sale each show a workflow card with the step you are on; approvals name the people who approve. What waits on you shows on Home. The sample data menu is for Developers only. See §7.113.
@@ -741,7 +743,7 @@ Claude Code) built and maintains it, using the tools below.
 |---|---|---|
 | **GitHub** | Opening, updating and merging pull requests; checking the test runs and their logs; checking that a release was published. | `create_pull_request`, `update_pull_request`, `merge_pull_request`, `pull_request_read`, `list_pull_requests`, `actions_list`, `actions_run_trigger`, `get_job_logs`, `get_latest_release`, `get_release_by_tag`, `list_tags`, `add_reply_to_pull_request_comment` |
 | **Claude Code Remote** (cloud session tools) | Creating the cloud environment that allows `pensford.com` and `markets.newyorkfed.org`, watching pull requests, and scheduling check-ins. | `create_environment`, `get_environment`, `update_environment`, `create_session`, `create_trigger`, `get_trigger`, `list_triggers`, `update_trigger`, `delete_trigger`, `send_later`, `subscribe_pr_activity`, `unsubscribe_pr_activity`, `read_documentation`, `list_computer_folders` |
-| **Supabase** | Checking the database against `supabase/setup.sql`, running Supabase's security advisor (§12.5), and creating the first database workspace, "Model Fund I" (§12.9). Since 11/25 (user's choice; all data is test data): **reading** the live firm data to check features against it, and **writing** sample data only when the user asks, each write stamped "Claude (sample data, on request)", version-checked and logged in the audit log. New tables, types and policies stay in `supabase/*.sql` for the user to run. One exception, at the user's request (11/27, "shut the restriction off"): Claude put the two document read rules back as `deal_documents.sql` has them and removed two helper functions, after a draft of the 1.1.15 script had restricted them (§12.5). | `list_projects`, `list_tables`, `execute_sql`, `apply_migration`, `get_advisors`, `search_docs` (1.2.10: Supabase's own documentation, for how a function gets the project's public key and how its secrets are added; nothing in the project was read or changed), `list_edge_functions`, `deploy_edge_function` (both 12/1, after 1.2.10 was built: see the note under this table) |
+| **Supabase** | Checking the database against `supabase/setup.sql`, running Supabase's security advisor (§12.5), and creating the first database workspace, "Model Fund I" (§12.9). Since 11/25 (user's choice; all data is test data): **reading** the live firm data to check features against it, and **writing** sample data only when the user asks, each write stamped "Claude (sample data, on request)", version-checked and logged in the audit log. New tables, types and policies stay in `supabase/*.sql` for the user to run. One exception, at the user's request (11/27, "shut the restriction off"): Claude put the two document read rules back as `deal_documents.sql` has them and removed two helper functions, after a draft of the 1.1.15 script had restricted them (§12.5). | `list_projects`, `list_tables`, `execute_sql`, `apply_migration`, `get_advisors`, `search_docs` (1.2.10: Supabase's own documentation, for how a function gets the project's public key and how its secrets are added; nothing in the project was read or changed), `list_edge_functions`, `deploy_edge_function` (12/1, after 1.2.10 was built: see the note under this table; and 12/3, the `backup-files` function, at your request), `get_project`, `get_organization` (12/3, the backups review) |
 | **Vercel** | Setting up hosting in 1.1.7: getting access to the team, checking the project's environment variable names (never their values) and checking that deployments were Ready. On 11/27, when a browser still showed 1.1.20 after 1.1.22 went out: checking that the 1.1.21 and 1.1.22 production builds were Ready and that `baywise.baysidecre.com` pointed at the 1.1.22 build (it did; the browser was showing a cached page). Read-only. | `authorize_team_access`, `filter_project_envs`, `list_deployments`, `list_aliases`, `search_vercel_documentation`, `get_project` (1.1.25: how to turn on Web Analytics; reading the project's settings) |
 | **OloLand** | Early in the project: listing deals and running a CRE debt-sizing check on the deal, to cross-check the loan sizing. | `list_deals`, `run_cre_debt_sizing` |
 | **CREparser Lease Abstraction** | Reading the fictional sample leases and validating their abstracts (§7.24); saving the "Light industrial (Model Fund I)" export template. Not used in the app's calculations. | `lease_prepare_upload`, `lease_open_upload`, `lease_read_pdf`, `lease_read_pages`, `lease_search_text`, `lease_combine_pdfs`, `lease_validate_abstract`, `lease_show_abstract`, `lease_save_template` |
@@ -888,6 +890,25 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.2** — the same session (the night and morning of 12/3). New in
+  the record since the entry below (counted from the session record when
+  this was written): **two agents** (`Agent`, general-purpose, twice): one
+  wrote the "How this works" notes for 33 pages and their matching manual
+  text; the other worked through the 21 browser test suites that failed
+  on the first full run, fixing the app where the fault was real and
+  moving older tests onto the new menu. Claude read both reports and the
+  test logs before relying on them. Supabase `execute_sql` three more
+  times, **at your request ("run it now")**: one call asked the database
+  to start the first copy of uploaded files (it sends its own secret,
+  which Claude never read), and two read-only calls checked the result:
+  125 of 125 files copied in about a minute, none failed. That is the
+  only change made on the live project for this entry, and no firm data
+  was read. The cloud session's `send_later` once more (a check-in for
+  1.3.1.2's merge), `delete_trigger` once (that check-in, no longer
+  needed once the merge was done) and `subscribe_pr_activity` once more
+  (this release's pull request). After that, `send_later` once more (a
+  check-in on this pull request's tests) and `list_triggers` once (to
+  read which check-ins were still waiting). No skill.
 - **1.3.1.2** — the same session (the night of 12/3). New in the record
   since the entries below (counted from the session record when this was
   written): Supabase `get_project` once and `get_organization` once, at
@@ -2032,6 +2053,14 @@ Cost when bought = PV ÷ DF(start)        (forward value at purchase)
   - Occupancy = (gross − vacancy) ÷ gross.
   - "Warn" means within 5% of the limit.
 
+**How this works (the link under the page's heading, since 1.3.2).** The asset's loan, the tests that size it, and its rate protection.
+- The loan is the smallest that the tests switched on allow: loan to value, debt service coverage, loan to cost and debt yield. A loan agreement that states its own amount replaces them.
+- DSCR = NOI ÷ debt service. Debt yield = NOI ÷ the loan balance.
+- A floating rate is SOFR plus the spread, limited by the rate cap's strike while a cap is in force. A fixed loan uses its fixed rate.
+- Equity = price + closing costs + the rate cap's cost + capital spending − the loan.
+- All tests pass needs both the DSCR and the LTV to be good. Otherwise the answer names the weak one.
+- Loan setup holds the loan in force, and the buttons to read a term sheet or loan agreement or to type the terms.
+
 ### 7.7 Deal cash flow and returns
 
 ```
@@ -2073,11 +2102,25 @@ the sizing tests (§7.28).
 of exit NOI ÷ exit cap, and `realizedSellingCosts` (when given) replaces
 the modelled selling costs.
 
+**How this works (the link under the page's heading, since 1.3.2).** The asset's cash flows by year, from closing to sale.
+- Uses and sources at closing show what is paid at closing and where the money comes from.
+- Levered figures are on the equity invested. Unlevered figures treat the asset as bought all in cash.
+- Cash flow to equity each year is NOI less tenant improvement and leasing costs, debt service, rate cap and extension costs, and fees.
+- Sale value = the final year's NOI ÷ the exit cap rate. Net sale proceeds = sale value − sale costs − the loan balance.
+- Peak equity is the most cash out at any point. Payback is the first year the cumulative cash turns positive.
+
 ### 7.8 Deal-level waterfall (Asset Return tab)
 
 Since 1.1.12 this is the same engine as the fund waterfall (§7.10), run on
 the deal's annual IRR flows a year apart, with all income treated like
 sale proceeds. Negative flows are called pro rata.
+
+**How this works (the link under the page's heading, since 1.3.2).** The asset's returns, and how they split between investors and the GP.
+- Gross IRR is worked out on the equity in and each year's cash to equity, sale included, before promote.
+- Equity multiple = total distributions ÷ equity. Year 1 cash-on-cash = year 1 cash flow before tax ÷ equity.
+- Going-in cap rate = year 1 NOI ÷ purchase price. DSCR = NOI ÷ debt service.
+- The LP / GP waterfall is the one the portfolio uses, run on the asset's yearly cash flows.
+- IRR, equity multiple, year 1 cash-on-cash and DSCR are flagged below 14%, 2.0x, 7% and 1.25x.
 
 ### 7.9 Fund timeline and quarterly distributions (`lib/fundTimeline.js`)
 
@@ -2166,6 +2209,13 @@ same date.
   fund fees.
 - **Net LP:** XIRR of LP flows. Multiple = LP distributions ÷ LP
   contributions.
+
+**How this works (the link under the page's heading, since 1.3.2).** The portfolio's NAV, its returns before and after fees and promote, its capital and its cash flows.
+- The four sub-tabs are NAV, Returns, Capital and Cash flows.
+- Gross return is worked out on the assets' own cash flows, before the portfolio's reserves, fees and promote.
+- Net to investors is worked out on the investors' cash flows, after the waterfall, the subscription line and the portfolio's fees.
+- The waterfall pays the investors' preferred return, then returns capital, then the GP catch-up and the promote tiers set in the portfolio's terms.
+- Each asset's yearly operating cash is spread across its year and paid at each quarter end. Sale proceeds are paid on the sale date.
 
 ### 7.11 Subscription line (`lib/subLine.js`)
 
@@ -2686,6 +2736,14 @@ Cash yield on equity NAV = trailing-12-month distributions ÷ equity NAV
 - Marks are saved with your firm's data and included in Download backup /
   Restore from backup.
 
+**How this works (the link under the page's heading, since 1.3.2).** Each asset's fair value by quarter, and what it does to NAV and returns.
+- For the first 6 months after purchase an asset is held at cost: the price plus the capital spent.
+- After that, Q2 and Q4 are independent appraisals you enter or import. Q1 and Q3 roll the last mark forward and add the capital spent since.
+- An appraisal is due for 60 days after the quarter end, then overdue. Until it is entered the asset stays at its rolled-forward value.
+- Equity NAV = fair value − the loan balance + the asset's cash reserve. Unrealized gain = fair value − cost and the capital spent since.
+- TVPI = (distributions + NAV) ÷ contributions.
+- The portfolio's NAV and interim returns are on Portfolio Return.
+
 ### 7.16 Asset Summary (`lib/assetSummary.js`)
 
 One row per asset in the selected fund.
@@ -2735,6 +2793,13 @@ the table with:
   tagged to it.
 
 **Export to Excel** writes every row plus the total.
+
+**How this works (the link under the page's heading, since 1.3.2).** One row for each asset in the portfolio: its status, capital, underwriting and latest valuation.
+- Loan, equity, year 1 NOI, cap rates, IRR and multiple come from the asset's model on its current inputs, before the portfolio's fees and promote.
+- Occupancy = leased square feet ÷ the rent roll's square feet. WALT is the lease term remaining, weighted by rent. Both show a dash without a rent roll.
+- Fair value, NAV, unrealized gain and TVPI come from the Valuation tab, as of the last completed quarter.
+- The total row adds up square feet, units and dollars. Its IRR is worked out on all the assets' dated equity cash flows together.
+- Click a column to sort. Details opens an asset's full breakdown. Export Excel writes every row and the total.
 
 ### 7.17 Change log (`lib/audit.js`)
 
@@ -2840,6 +2905,13 @@ history up to the move, kept for reading. Nothing is kept in the browser.
 | Year-1 NOI | 5% |
 
 Cells are colored by their difference from the base case.
+
+**How this works (the link under the page's heading, since 1.3.2).** How the asset's return moves when two inputs change together.
+- The grid is 5 by 5 around the asset's own value of each input. The whole model is rerun for every cell.
+- Choose IRR, equity multiple or year 1 cash-on-cash at the top, then the input for the rows and the input for the columns.
+- A step is 0.25 points of exit cap rate, $0.50 of rent a square foot, or 5% of the purchase price.
+- An asset on Direct NOI offers NOI growth (5 points a step) and year 1 NOI (5% a step) in place of rent.
+- Cells are colored by their difference from the base case.
 
 ---
 
@@ -3039,6 +3111,14 @@ header names accepted). Numbers may include `$`, `,` and `%`; dates may be
 defaults. Importing over an existing rent roll asks first. **Download
 Excel** (or **Download template** when empty) writes the same columns, so a
 downloaded file can be edited and imported back.
+
+**How this works (the link under the page's heading, since 1.3.2).** The asset's units and leases, one row a unit.
+- Occupancy = leased square feet ÷ total square feet.
+- WALT is the lease term remaining from today, weighted by annual rent. An expired lease counts as zero years.
+- In-place rent = annual contract rent ÷ leased square feet. Mark to market shows how far the market rent is above or below it.
+- Rolling 12 mo is the share of annual rent in leases ending within 12 months.
+- Generate from settings builds a roster from the asset's settings. You can also import a rent roll file or add a unit by hand; Download template gives the columns.
+- With no units, the model uses the asset's overall vacancy and rollover assumptions instead.
 
 ### 7.20 Fund expenses and fund cash (`lib/fundExpenses.js`)
 
@@ -3306,6 +3386,14 @@ their units. The three test-scenario tenants are not on the generated rent
 rolls. Attaching an abstract does not change the Rent Roll; a tenant
 reaches the rent roll only when you apply the lease (§7.25), replacing a
 unit or adding a new one. That is your choice to make.
+
+**How this works (the link under the page's heading, since 1.3.2).** Each asset's lease documents, and the abstract of each lease.
+- The answer at the top counts the leases, how many are abstracted and how many wait for an abstract, and the critical dates past or within 90 days.
+- Add a lease takes the tenant, the rent roll units the lease covers and its PDFs.
+- Read this lease reads the lease and shows the abstract for you to check. Nothing is saved before you press Save abstract.
+- An abstract holds the key terms, the rent schedule, the critical dates and the risk flags, each with its clause and quote.
+- Apply to rent roll compares the abstract with the rent roll field by field. A flag shows where the rent roll differs from the lease.
+- Critical dates, Risk flags and SNDAs are views of the same leases.
 
 ### 7.25 Applying abstracts to the rent roll (`lib/leaseApply.js`)
 
@@ -3632,6 +3720,14 @@ for every line. Flag: amber when unfavorable by more than the threshold
 (default 5%), red over twice it. Also vs plan (revision 1) and $/SF.
 **KPIs:** NOI (last 12 months of actuals, annualized), occupancy and average
 rent from the rent roll, WALT, capex spent vs budget.
+
+**How this works (the link under the page's heading, since 1.3.2).** The asset's business plan by revision, and its budget against what happened.
+- Revision 1 is the plan at closing: seeded from the IC memo and the closing underwriting, with the budget locked from the model. It is never overwritten.
+- A revision is never edited. Edit plan, then Save as revision, adds the next one with who, when and why.
+- When the model changes after a revision, a banner says what changed and offers to save a new revision.
+- Upload actuals brings in the monthly income statement. Variance = actual − budget for the months that have actuals; positive is favorable on every line.
+- A line is amber when it is unfavorable by more than the threshold (5% unless changed) and red at more than twice that.
+- The four sub-tabs are Plan, Leasing, Capital, and Photos and map.
 
 ### 7.32 Underwritten vs. actual (`lib/uwActual.js`)
 
@@ -4006,6 +4102,14 @@ in, with the day each was last changed. Nothing is typed in that column.
 - Every change is in the change log (area Pipeline). Fictional sample files
   for testing: `docs/sample-pipeline/`.
 
+**How this works (the link under the page's heading, since 1.3.2).** Every deal you are watching, from first look to closing.
+- A deal belongs to no portfolio, so every deal shows here whichever portfolio is chosen at the top.
+- Add deal adds one by hand. Upload pipeline reads a CoStar export or your own spreadsheet; a deal with the same name and address is updated, not added twice.
+- Each stage sets a default chance of closing, which you can change. A stage's weighted value is each deal's asking price times its chance of closing.
+- Underwrite opens the deal in the Underwriter. A deal with no underwriting gets its first one from its asking price, NOI and expected close.
+- Convert to asset shows once a deal is Closed: the deal becomes an asset from the underwriting you choose and joins that underwriting's portfolio.
+- The Pipeline report at the bottom sets a portfolio's active deals and the equity they need against its dry powder.
+
 ### 7.36 Underwriter: pipeline deals and the fund summary line (phase M)
 
 **Underwriter is for pipeline deals only** (11/23): deals with no fund, or
@@ -4088,6 +4192,14 @@ Asset Summary, Leases → Critical dates, Plan vs. actual and Reports.
   (org chart, formation documents, operating agreement, good standing,
   other legal); open or delete them.
 - **Fact sheet (PDF)** on one page, and **Excel**.
+
+**How this works (the link under the page's heading, since 1.3.2).** One page of key facts about a portfolio: its dates, capital, terms and legal entities.
+- Key dates: launch, final close, the end of the investment period, the end of the term and the outside date with every extension.
+- Capital: raised, called, deployed in assets, and available (dry powder) before and after the portfolio's reserves. The line beside Called says where that figure comes from.
+- Legal entities lists the portfolio's companies and who owns each. Only the last 4 digits of an EIN are kept.
+- Plan vs. actual, further down, sets the portfolio's frozen plan against actuals to date.
+- Fact sheet (PDF) gives the page on one sheet. Export Excel gives the same figures.
+- Elsewhere links to the pages that hold performance, valuations, upcoming dates and reports.
 
 ### 7.39 Setting up assets and funds (phase O)
 
@@ -4339,6 +4451,41 @@ they follow the **Portfolio Picker** (was Portfolio Picker, and Working on befor
 - Still to come: reading a document's terms in with Claude (BOV, LOI, PSA,
   closing statement) and applying them to the sale.
 
+**How this works, Dispositions → Disposition Candidates (the link under the page's heading, since 1.3.2).** Owned assets whose business plan says it is time to sell, or soon will be.
+- An asset is listed when its business plan exit falls in the next 12 months, or has passed while the asset is still owned.
+- The exit is the latest plan revision's target exit date, or the acquisition date plus the hold years.
+- An asset with no business plan is not listed, and a sold asset drops off.
+- Months left turns red once the plan's exit has passed.
+- Sell/Hold decision is the one saved on Sell/Hold Analysis. Sale shows the stage of a sale already started.
+
+**How this works, Dispositions → Assets for Sale (the link under the page's heading, since 1.3.2).** Every sale in progress, from preparing to closing.
+- A sale is of the whole asset or of chosen units, and carries its reason.
+- A sale moves by stage: Preparing, Marketing, Offers, Under contract, then Closed, or Withdrawn with a reason.
+- Broker opinions of value sit side by side. Choose picks one as the broker.
+- The closing statement takes the date, the price, the selling costs and the loan payoff, and shows the net proceeds. A cost or payoff left blank uses the model's.
+- A closed sale of the whole asset becomes the asset's realized sale, so Portfolio Return and the valuations use it.
+
+**How this works, Dispositions → Offers (the link under the page's heading, since 1.3.2).** Every offer on your listings, by sale, with what each would net.
+- Net proceeds = the offer price − selling costs (the model's percent) − the loan payoff (the model's balance at the closing or target date).
+- IRR if it closes and Multiple are the asset's return since purchase if that offer closed on the sale's closing date.
+- Select one offer per sale. With more than one priced offer, the best net proceeds is marked.
+- A new offer starts on an active listing: typed in, or read from the buyer's letter and saved only when you confirm.
+- Include closed and withdrawn also shows the offers of sales that are no longer in progress.
+
+**How this works, Dispositions → Track Record (the link under the page's heading, since 1.3.2).** Every closed sale, and how it did against the underwriting.
+- Each row gives the purchase and sale price and date, net proceeds, the hold, and the realized IRR, multiple and profit.
+- For a whole sale, IRR, multiple and profit run through the asset's model with the realized sale.
+- For a partial sale they cover the part sold: its share of the equity in, and its net proceeds out.
+- UW is the frozen acquisition underwriting when there is one, else the model without the sale.
+- vs. last valuation sets the sale against the last valuation mark before it.
+- Under the list are the totals for each portfolio and for the firm. Export PDF and Export Excel give the list.
+
+**How this works, Dispositions → Disposition Documents (the link under the page's heading, since 1.3.2).** Every document on a sale, an offer or a closed sale.
+- It is the same store as Library, Documents: each file is kept once and shows in both places.
+- Upload a document where it belongs: on the sale, on its offers, or on its Track Record row.
+- Filter the list by asset and by type of document.
+- The page ends with the sale IC memos. Open goes to the memo on its sale.
+
 ### 7.44 Leasing (`lib/leasing.js`, phase R)
 
 The **Leasing** tab (Asset Management, right after Leases) is kept on each
@@ -4401,6 +4548,13 @@ asset, so its edits save and log like any other.
 - On **Home**, an active prospect's next step due within a week (or overdue)
   is in Actions Needed.
 
+**How this works (the link under the page's heading, since 1.3.2).** The units you can lease now, the prospects for them, and rent comps.
+- Available Units lists every unit able to lease now, longest vacant first: vacant today on the rent roll, in an asset still held.
+- Choose an asset to add a prospect for a vacant unit, or a renewal for a lease that is ending. All assets shows every asset's prospects.
+- Net effective rent = rent over the term (with escalations) less free rent and TI, per year.
+- Each prospect is set against the unit's leasing row in the latest business plan revision. Downtime runs from the lease end (or today, when vacant) to the expected start.
+- Set market rent from comps sets the model's market rent to the rent comps' average, after asking. The returns update.
+
 ### 7.45 Portfolio Debt (`lib/fundDebt.js`, phase S)
 
 **Portfolio Debt** (Portfolio Management, right after Portfolio Return) shows every
@@ -4445,6 +4599,13 @@ changes nothing. The Debt tab stays for one asset's loan.
 - **PDF** of the tab: loans, maturity ladder, rate exposure and lenders.
 - On **Home**, a covenant breach now, or an extension test that fails
   within 18 months, is in Actions Needed and opens Portfolio Debt.
+
+**How this works (the link under the page's heading, since 1.3.2).** Every loan in the portfolio, when each matures, and where the debt is concentrated.
+- The page is built from each asset's Debt inputs and model, and changes nothing. One asset's loan is set on the Debt tab.
+- The summary gives total debt, the number of loans, DSCR and LTV weighted by loan balance, the share that is floating (capped loans included) and the loans maturing within 18 months.
+- The maturity ladder shows the balance maturing each year on current terms, and if every extension is taken.
+- The refinance planner shows the new loan each test allows, which test sets it, the payoff of the current loan, and the cash out or pay-down.
+- A covenant compliance certificate tests a quarter's DSCR, debt yield and LTV against the loan's covenants.
 
 ### 7.46 Property Management (`lib/propertyMgmt.js`, phase T)
 
@@ -4545,6 +4706,32 @@ Everything is kept on the asset, so edits save and log like any other.
     the sample assets. For example, Airport Flex unit 001 shows amber and
     Ridgeway unit 014 shows red.
   - A Yardi connection would pull these automatically later.
+
+**How this works, Property Management → Property Taxes (the link under the page's heading, since 1.3.2).** Each asset's parcels, tax bills and appeals.
+- Parcels hold the assessed value and rate. Tax bills hold each installment's amount, due date and paid date. Appeals hold the hearing, the outcome and the savings.
+- The summary is for the tax year chosen at the top: billed, paid, unpaid and appeal savings, and the business plan's tax budget with the difference when there is one.
+- Coming up (120 days) lists the unpaid tax bills falling due and the hearings of pending appeals.
+- Everything is kept on the asset. All assets shows every asset of the portfolio, read-only.
+
+**How this works, Property Management → Insurance (the link under the page's heading, since 1.3.2).** The owner's insurance on each asset, and each tenant's proof of its own.
+- Property insurance: the policies with their limit, deductible, premium and renewal date, and a log of claims.
+- The summary counts the policies, the yearly premium, the property limit and the open claims.
+- Tenant insurance has one row for each tenant in place today: what the lease requires, the proof on file, when it expires and any shortfall against the lease.
+- A tenant's status is In place, Expires soon (within 60 days), Below the lease, Proof expired, No proof on file or No lease on file.
+- Coming up (120 days) lists the policy renewals.
+
+**How this works, Property Management → Property Condition (the link under the page's heading, since 1.3.2).** What the building needs: findings from inspections and reports, and what the work has cost.
+- Each finding has its system, cost, urgency (Immediate, within 1 year, 1 to 5 years, 5+ years) and status.
+- The summary counts the open findings, their cost and the cost of completed work.
+- Add to capital plan adds a finding to the asset's business plan as a capital project, in a new plan revision. The asset needs a business plan first.
+- TI by unit sets each unit's planned tenant improvement cost against what has been committed, invoiced and paid. An overrun over 5% is amber and over 20% is red.
+- An open finding marked Immediate shows in the Coming up list.
+
+**How this works, Property Management → Service Contracts (the link under the page's heading, since 1.3.2).** Each asset's service contracts, what they cost and when they end.
+- Each contract has its vendor, service, start and end dates, annual cost, whether it renews by itself, and the days of notice needed.
+- The summary counts the contracts, their yearly cost and how many renew by themselves.
+- Coming up (120 days) lists each contract's notice deadline, or its end date when no notice is needed.
+- Everything is kept on the asset. All assets shows every asset of the portfolio, read-only.
 
 ### 7.47 Market Data (`lib/market.js`, phase U)
 
@@ -4653,6 +4840,13 @@ it saves and logs with the firm.
     `tests/e2e/stress1212.e2e.cjs` (21 in the browser, including a phone).
 - Still to come: showing the market next to the asset on Valuation and the
   business plan.
+
+**How this works (the link under the page's heading, since 1.3.2).** Submarket statistics by quarter, each with its source and date.
+- Upload market data reads a spreadsheet and Upload CSV a comma-separated file, one row per submarket and quarter. The same submarket and quarter is updated in place.
+- Each figure keeps its source and date. A figure changed by hand is marked (edited).
+- The answer at the top counts the submarkets held and how many assets are tagged to one.
+- The five figures are the chosen submarket's latest vacancy, asking rent, small-bay rent, cap rate and net absorption, with their trends.
+- Tag each asset to its submarket to see its model's market rent, rent growth, vacancy and exit cap rate next to the market's.
 
 ### 7.33 Fund plan vs. actual (`lib/fundPlan.js`, phase K)
 
@@ -4791,6 +4985,14 @@ All assets in view** switches to every asset in the "Portfolio Picker" scope.
 **Edit** and **Remove** are on each row (removing an item leaves its PDF in
 Library → Documents). **Excel** and **PDF** export the list shown.
 
+**How this works (the link under the page's heading, since 1.3.2).** The sales comps and outside research behind an asset's underwriting.
+- Everything here is saved with the asset. Acquisition Comps holds its sales comps; Third-Party holds the reports the underwriting relied on.
+- Import Excel / CSV brings in a file of sales and matches its columns by name. Add comp adds one by hand.
+- Adjusted $/SF = the comp's $/SF, moved from its sale date to your acquisition date at the market growth rate, then changed by the comp's own adjustment.
+- The statistics are the median, mean, lowest and highest of the comps that are included and pass the filters.
+- Value at comps $/SF = the median adjusted $/SF × your square feet. Value at comps cap = your year 1 NOI ÷ the median cap rate.
+- Set exit cap to comps median + a spread (25 basis points to start) shows the exit cap rate the comps support. Apply to deal writes it to the deal.
+
 ### 7.49 GP Economics (`lib/gpEconomics.js`, phase W)
 
 > **Since 11/24 (later):** Finance has two tabs, **GP Economics** (the GP side: return on invested capital and promote share, split by GP party) and **Operator Economics** (the operator: fees, promote share, Revenue Yield), driven by each portfolio's **Parties and economics** setup. See §7.55; the figures below (fee income, capital gains, Revenue Yield) are now shown on whichever tab owns them.
@@ -4920,6 +5122,13 @@ with a method note and the sources, and the Excel a Benchmarks block.
 Issuing a report freezes the benchmark figures with it. With nothing loaded,
 the report says where to upload them.
 
+**How this works (the link under the page's heading, since 1.3.2).** The portfolio and its assets against outside benchmarks.
+- Benchmark data is licensed, so Baywise never fetches it. Upload benchmark takes the files from your firm's own subscriptions.
+- Time-weighted return: each quarter's income and change in value, before debt, from the Valuation marks, NOI and capital spent. The quarters are linked together and set beside the NCREIF indexes for the same quarters.
+- Net returns vs. vintage peers: the investors' net IRR, TVPI and DPI at the last quarter end against the uploaded quartiles for the portfolio's vintage, the year of its first purchase.
+- Public market equivalent: the investors' dated cash flows as if invested in a listed index instead. Above 1.00 the portfolio beat the index.
+- Export Excel and Export PDF give every table with its sources.
+
 ### 7.51 Acquisition Documents (`lib/acquisitionDocs.js`, 11/24)
 
 **Acquisitions → Acquisition Documents** holds every document from buying an
@@ -4954,6 +5163,13 @@ once by the project owner in the Supabase SQL Editor; it keeps every earlier
 type). Until then an upload of a new type is filed as Other with
 "[acq] <document>:" in its title, so nothing is blocked, and it still lists
 under its real type here.
+
+**How this works (the link under the page's heading, since 1.3.2).** Every document from buying an asset, by deal stage.
+- It is the same store as Library, Documents: each file is kept once and shows in both places.
+- To upload, choose the deal or asset and the document, then press Upload document and pick the PDF.
+- Choose a deal in the Deal filter to see its checklist: every document by stage, ticked when it is in and an open circle when it is missing.
+- Loan and rate cap documents and insurance certificates are read-only here. They are uploaded on Debt and on Insurance.
+- The page ends with the purchase IC memos. Open goes to the memo on its deal.
 
 ### 7.52 Portfolios: funds, joint ventures and separate accounts (11/24)
 
@@ -5110,6 +5326,14 @@ certificates), **Portfolio Summary** (LPA, PPM, JVA, SMA) and **Asset
 Summary** (every document of the portfolio's assets). Each lists its
 documents (Open shows the first file), uploads its own types (owners and
 editors) and links to the library.
+
+**How this works (the link under the page's heading, since 1.3.2).** Every document and lease in your firm's data, in one list.
+- A document shows here whichever page it was uploaded from, and each file is kept once. Photos are not listed.
+- Each document is attached to a portfolio or an asset by its type.
+- The answer at the top counts the documents and how many await review. Pressing a count filters the list.
+- Open shows a document's card under its row: review it, view its abstract and apply its values field by field.
+- Filed from, the last column, opens the page the document came from.
+- Upload document asks for the type and where it belongs. Leases are uploaded on Current Leases.
 
 ### 7.54 Mock comps for the sample assets (`lib/sampleComps.js`, 11/24)
 
@@ -5481,6 +5705,13 @@ match:
 - **Tenant Credit** shows **View report** on a record whose PDF is in the
   store, and lists any other credit document tagged to the tenant in its
   history.
+
+**How this works (the link under the page's heading, since 1.3.2).** The credit review of every tenant.
+- Screenings, credit reports, our own assessments and credit-change flags.
+- Credit is reviewed at renewal (review due = the renewal notice deadline, else the lease end).
+- Weak: an open credit-change flag, a score below its threshold (portfolio setting: Risk report → Risk thresholds), our own assessment "Weak", a declined screening, or rent 60+ days late.
+- Watch: issues noted or conditions, a falling score, rising leverage or overdue statements on the lease.
+- Missing: no credit record.
 
 ### 7.63 Total Economics (`lib/firmEconomics.js`, version 1.1.9)
 
@@ -6082,6 +6313,14 @@ the tab fits a phone), `tests/e2e/phaseH.e2e.cjs` (the upload from the Rent
 Roll and from the tab), `tests/e2e/sampleSync.e2e.cjs` (the sample records as
 saved) and `tests/node/sampleTieOut.test.cjs`.
 
+**How this works (the link under the page's heading, since 1.3.2).** Who is behind on what they owe, from the month's aged receivables report.
+- The figures come from the aged receivables report you upload each month from your accounting system. Baywise does not log in to that system.
+- The same report feeds the Rent Roll, Portfolio Return and the 60+ days late flag on Tenant Credit, so nothing is entered twice.
+- The tiles show the total past due, the total net of security deposits, the change from the report before, and the amounts by age.
+- By charge sorts each charge into Rent, CAM, Taxes, Insurance, Utilities, Late fees, Repairs billed back or Other by its code.
+- Each tenant has a status, notes and a Next step by date. They follow the tenant from month to month.
+- One portfolio shows its own report. All portfolios shows each portfolio's latest report and a total.
+
 ### 7.71 Closing Calendar (`lib/closingCalendar.js`, `components/ClosingCalendar.jsx`, version 1.2.2)
 
 **What it shows.** Every dated milestone of a deal in process, on one calendar: **purchases** from the Pipeline at stage LOI or Under contract, and **sales** from Assets for Sale at Marketing, Offers or Under contract (a sale still being prepared, a closed one and a withdrawn one are left off). The sales are those of the portfolio chosen in the picker; a pipeline deal belongs to no portfolio, so purchases always show.
@@ -6112,6 +6351,14 @@ saved) and `tests/node/sampleTieOut.test.cjs`.
 - **Past, not past due.** A date that records something that happened (P&S signed, due diligence starts, loan closing, deal closing, LOI signed, listed for sale) is never past due once it has gone by, on the calendar or on Home.
 - **Sample data (version 24):** each sample purchase in process has one such event (a site walk with the lender, ten days before its due diligence ends), and each sample sale in process a broker's tour two weeks after it was listed.
 - **Checked in** `tests/node/calendar125.test.cjs` (21 checks, including that the calendar calls a date past due exactly when Home does) and `tests/e2e/loans125.e2e.cjs`.
+
+**How this works, Closing Calendar (in Acquisitions and in Dispositions) (the link under the page's heading, since 1.3.2).** Every dated milestone of the purchases and sales in process, on one calendar.
+- Purchases are Pipeline deals at LOI or Under contract. Sales come from Assets for Sale, from listing through closing.
+- Each date is typed on the deal: Pipeline, Contract dates, for a purchase; Assets for Sale for a sale. A blank date is left off.
+- All, Purchases and Sales choose what shows. Opened from Acquisitions the calendar starts on Purchases; opened from Dispositions it starts on Sales.
+- Month, List and By deal are three views of the same dates. Export Excel and Export PDF hold what is showing.
+- Add event adds a date of your own. It must belong to a purchase or a sale.
+- Under By deal, tick Done on a date. A date that has passed and is not ticked shows past due, unless it records something that happened, such as P&S signed.
 
 ### 7.72 The detailed Underwriter, part 1: the NOI (`lib/underwriterDetail.js`, `lib/noiOverride.js`, version 1.2.3)
 
@@ -6438,9 +6685,23 @@ You said on 12/1: "all documents should be stored in the library." And, the same
 
 **Checked in** `tests/node/release127.test.cjs` and `tests/e2e/lock127.e2e.cjs`.
 
+**How this works, Acquisitions → IC Memos (the link under the page's heading, since 1.3.2).** Every investment committee memo for a purchase, by Pipeline deal.
+- The list holds the Preliminary and Final Acquisition IC Memos, each marked Draft or Issued.
+- Choose a Pipeline deal at the top; the list shows how many memos it has. Open its memos, or start one goes to that deal's memo page.
+- Open on a listed memo shows the memo itself, where it is read, edited, issued and downloaded as PDF or Word.
+- A memo is kept on its Pipeline deal. This list shows it; it is not a second copy.
+
+**How this works, Dispositions → IC Memos (the link under the page's heading, since 1.3.2).** Every investment committee memo for a sale, by asset for sale.
+- The list holds the Preliminary and Final Disposition IC Memos, each marked Draft or Issued.
+- Choose an asset for sale at the top; the list shows how many memos it has. Open its memos, or start one goes to that sale's memo page.
+- Open on a listed memo shows the memo itself, where it is read, edited, issued and downloaded as PDF or Word.
+- A memo is kept on its sale. This list shows it; it is not a second copy.
+
 ### 7.81 Sign in with Google or Apple (`lib/signIn.js`, `lib/cloud.js` `signInWithProvider`, `components/CloudPanel.jsx`, version 1.2.8)
 
 You said on 12/1: "I want to allow users to sign into the app with their Apple or Google account. I already setup it up in Supabase." The mockup is `docs/mockups/signin_128_*`; you answered its four choices "yes to all four".
+
+**Correction (the night of 12/3).** On the live site both buttons returned "Unsupported provider: missing OAuth secret": the two providers were switched on in Supabase, but without their secrets. **Google** was fixed that night by you: a new client secret from Google Cloud saved in Supabase, Supabase's callback address added to the Google client as a redirect address, and Google's consent screen made External and published. You confirmed it: "google login worked!!!!". **Apple is not set up yet** (nothing is registered on Apple's side); the button stays and returns that error until it is. When Apple is set up, note that the secret Supabase holds for Apple expires within six months and must be made again before then, or Apple sign-in stops.
 
 **What happens.**
 - **Continue with Google** or **Continue with Apple** sends the browser to Supabase, which sends it on to Google's or Apple's own sign-in page. Baywise holds no Google or Apple secret and never sees that password.
@@ -6537,6 +6798,14 @@ Not in this release: uploaded Excel and PowerPoint templates (they come with Cha
 **Sample data** (version 27, loads by itself). Model Fund I gets two saved Custom Reports ("Returns by asset, last four quarters" and "Leasing, rent and capital, the quarter") and one filed run of the first, made by the Custom Report's own function from the fund as it is. A portfolio that already has a saved custom report is left alone.
 
 **Checked in** `tests/node/release129.test.cjs` (60 checks: every table against its own screen's function; the Custom Report's rows and totals against the Performance Report; saving, filing and removing; the Library's list; the sample data) and `tests/e2e/reports129.e2e.cjs` (33 checks: the chooser; the parts on screen and their totals; leaving a part out, on what is saved and in the PDF; issuing; one asset; the Risk Report; building, saving, filing and reopening a Custom Report, on what is saved and in its PDF; the Library; a phone; a viewer), with the load checked on what is saved in `tests/e2e/sampleSync.e2e.cjs`.
+
+**How this works (the link under the page's heading, since 1.3.2).** The Performance Report, the Risk Report and the Custom Report, for a portfolio and a quarter.
+- Choose the report, the portfolio or one asset, and the quarter. Every figure is the app's own: none is worked out a second time for the report.
+- A Performance Report has four parts: Performance, Operations, Debt and risk, and Activity. Untick a part under Parts of this report to leave it out.
+- Issue report freezes the figures with who and when. The app never sends anything.
+- A Custom Report shows the measures you switch on, one row an asset, with a total row. A return has no total.
+- Save a Custom Report to run it for any quarter. A filed run never changes.
+- The Risk Report is for owners and editors.
 
 ### 7.83 Chat (`components/ChatPanel.jsx`, `lib/chatTools.js`, `lib/chatTalk.js`, `lib/chatClient.js`, `supabase/functions/chat`, `supabase/release_1_2_10.sql`, version 1.2.10)
 
@@ -7321,6 +7590,12 @@ The Memos box that had to be clicked first is gone. The page opens on a memo by 
 
 **Tests.** `tests/node/start1223.test.cjs` (48), `tests/e2e/start1223.e2e.cjs` (31) and three checks in `tests/e2e/memo126.e2e.cjs`: active listings only; the typed offer; the letter read, confirmed and saved with the unticked term left out; the preview against the offers table; the fallbacks; Assets for Sale; Chat first on a desk and a phone; the Finance groups; the executive list on the sample portfolio; the four parts adding up to every suite once.
 
+**How this works (the link under the page's heading, since 1.3.2).** A placeholder for the firm's cash and credit. It is not built yet.
+- Treasury is not built yet. This page holds its place in Finance.
+- It shows no figures and saves nothing.
+- What it covers will be scoped in a later release.
+- The Profitability pages beside it (GP Economics, GP Partners, Operator Economics and Total Economics) are not changed by it.
+
 ### 7.93 Screens that flow, and Reset view (`components/FundAnalysis.jsx`, `components/FundDebt.jsx`, `app/page.jsx`, version 1.2.22)
 
 From the picture of 12/1 (`docs/mockups/returns_1222_*`) and your "yes to all your questions". No calculation changes: every figure is the one shown before, in a new place.
@@ -7496,6 +7771,52 @@ You asked on the night of 12/3 where an uploaded file is stored. Supabase's own 
 **The Google Cloud route (dropped 12/3).** A first version copied to a bucket in your Google Cloud. You made the bucket (`baywise-file-backup-wgg`) and a service account; Google then blocked the key file by an organisation policy and the route was dropped. Nothing in Baywise uses Google Cloud for this. The empty bucket and the service account can be deleted in Google Cloud, or left: they cost nothing while empty.
 
 **Checked in** `tests/node/backup1312.test.cjs` (the function's own code against a made-up Supabase and Google: the signed request, every file copied once under its folder, add-only, where each key is sent, failures, who may start a run, the script's rules, the wording of the status and the warning). The database script was tried on a throwaway Postgres on Claude's machine. **Not yet checked: a real run against your Google bucket**; that is the first thing to do once the steps of §12.10 are done.
+
+### 7.115 Navigation: one menu, function home pages, Home by asset (`components/SideMenu.jsx`, `components/FunctionHome.jsx`, `lib/navHome.js`, `lib/tabs.js`, version 1.3.2)
+
+Built to the mockups you confirmed on 12/3 (`docs/mockups/sidemenu_132_*`, "yes to all your recomendations"; `docs/mockups/nav_132_*`, "yes to all of your questios").
+
+**One menu (`components/SideMenu.jsx`).** Home, then the seven functions, each with its pages and groups. Only the function you are in starts unfolded. Pressing a function's name opens its home page and unfolds its pages; the arrow beside the name folds and unfolds without leaving the page. On a window at least 1,024 wide the menu stays on the left; **«** hides it and **☰ Menu** in the top bar brings it back, and the choice is remembered in the browser. On a narrower window and on a phone it is the same list behind **☰**, sliding in from the left; a press outside closes it. On a phone the first lines of the menu are the saved time and **Sign out**, then Setup, the manual and the change log.
+
+**A home page for each function (`components/FunctionHome.jsx`).** Seven pages, one per function, Finance and Library included. View only: nothing is typed there. Each always shows all portfolios, whatever the Portfolio Picker says. From the top:
+
+- **What do you want to work on?** A button to each page of the function (a page your role cannot open is left out).
+- **Actions needed.** Home's own list (`lib/home.js` `actionsAndCalendar`), kept to the items whose page belongs to this function (`lib/navHome.js` `actionsOfFunction`). Eight rows, then **Show all N**. A row opens the page, on its asset.
+- **Acquisitions:** Pipeline summary (active stages, count and value, from `lib/pipeline.js` `totalsByStage`), Deals in progress (purchases at LOI or under contract with their next date, `lib/closingCalendar.js`), Closing calendar.
+- **Asset Management:** Active leasing (prospects by stage and available units, from `lib/leasing.js` and `lib/home.js` `availableUnits`).
+- **Dispositions:** Assets for sale (`lib/dispositions.js` `activeSales`), Closing calendar for sales.
+
+No figure is worked out on a home page: each list is the function its own page calls, so a figure there is the figure on the page.
+
+**The way back.** Every page of a function has a blue button at its top, back to the function's home page.
+
+**Home, Actions needed by asset (`lib/navHome.js` `groupByAsset`).** One group per asset, with its number of items, how many are past due and how many belong to each function. An item with no asset is grouped under its portfolio. Order: groups with a past-due item first, then the most items, then by name. Five groups show, then **Show N more assets**. **Show all** on a group opens its items with the columns of the full list; **Show all N** under the groups is the full list as before. **Upcoming events** opens on **Next month**; **Next 3 months**, **A year out** and **Past 12 months** are the other choices. It stays in date order.
+
+**The top bar.** Your firm's name sits right of the logo. The saved time and **Sign out** are beside Setup. The version number is in a footer on Home.
+
+**Choose a portfolio, then an asset (`lib/tabs.js` `PORTFOLIO_FIRST_TABS`, `ONE_ASSET_TABS`).** One rule in one place. With **All portfolios** chosen in a firm with more than one portfolio, every Asset Management and Property Management page, the Portfolio Management pages, Sell/Hold Analysis and Reports ask **Choose a portfolio** and show no figures. The Underwriter and Comps are left out, because a pipeline deal belongs to no portfolio. Then a page that shows one asset asks **Choose an asset**, unless the portfolio has only one or you already chose one yourself; the app never picks one quietly. A page with an all-assets view opens on all the assets of the portfolio.
+
+**How this works on every page (`lib/howItWorks.js`, `components/HowThisWorks.jsx`).** One link under the page's heading on every page; 33 pages gained it in this release. Each note's text is in this manual word for word, in the page's own section (`tests/node/release126.test.cjs` checks it). GP Partners and Total Economics keep their earlier note boxes for now.
+
+**Names.** Asset Management → **Leases** is **Current Leases** (asking Baywise for "Leases" still opens it). The loan form on Debt is **New Loan Setup**; it keeps its place below the Debt answer and tiles.
+
+**The consistency walk (`tests/e2e/consistency132.e2e.cjs`; AGENTS.md, Consistency).** You said on 12/3: "in future end-to-end tests, I want you to pick up on these UI inconsistencies. I shouldn't be finding them at this stage." The walk opens every function home page and every page of `lib/tabs.js` on the sample firm, at phone width (390) and on a computer (1,280), and fails, naming the page, when a page is wider than the screen, has no heading, opens empty, lacks the way back, or (on a phone) has a table that is neither cards nor in its own scrolling box, or when the page raises an error.
+
+**An item opens on its asset.** A row of Actions needed (on Home or on a function's home page) and a row of the Closing Calendar name an asset. Pressing one opens its page on that asset. When the page is one that asks for a portfolio first and **All portfolios** is chosen, or when a function's home page lists an asset of a portfolio other than the one chosen, the Portfolio Picker moves to the asset's own portfolio, as it does when a report is opened from the Library. You chose the asset, so nothing is asked and nothing is guessed. In a firm with one portfolio nothing moves: the picker stays on **All portfolios**. An item about several assets ("9 assets without a valuation") names no asset, so its page still asks for a portfolio.
+
+**What the first full test run found, and what was changed (12/3).**
+
+- On a phone with unsaved changes the **Unsaved changes / Save changes** box pushed **☰** off the right edge of the bar. While that box shows on a phone it now takes the room of the firm's name and the subtitle; the logo, **Baywise** and **☰** stay.
+- With the phone menu open, the **✕** in the bar was under the grey behind the menu. The grey now starts under the bar, so **✕** closes the menu; a press on the grey still does too.
+- Two pages opened without their name as a heading: **Underwriter** when the asset that is open is an owned one (the page then shows only the Pipeline Deal picker), and **Portfolio Return** on its first sub-tab, NAV. Both now show the heading, with **How this works** under it.
+- Ten small tables on a phone were neither cards nor inside a box that scrolls sideways: the profit split on Valuation, the sizing table on Debt, the two sources-and-uses tables on Cash Flow, key terms on Portfolio Summary, four on Portfolio Debt (rate exposure, caps, lenders, covenant certificates) and "Change vs. last quarter" on Reports. Each fits a phone today; each now sits in its own scrolling box, so a longer name can never push the page wider than the screen.
+- **Rent Delinquency** under **All portfolios**: in a firm with more than one portfolio the page now asks for a portfolio first, like every other Property Management page, so its table of all portfolios side by side is only seen in a firm with one portfolio. **Tenant Credit** likewise lists the tenants of the portfolio chosen.
+
+**The page must load (`tests/node/load132.test.cjs`, `tests/e2e/firstopen132.e2e.cjs`).** While the menu was being built the page read a value a few lines above the line that defines it, and a new local name hid an imported function of the same name; the build passed and the browser showed "This page couldn't load". Two checks now run with every test run. The Node check reads every file of the app (`app`, `components`, `lib`) and fails when anything is read before the line that defines it or when a local name hides an imported one; it is first tried on a copy of the slip itself. The browser check opens the app signed out, on a computer, on a phone and as a viewer, and fails in one line when the page does not draw or raises an error.
+
+**Checked in** `tests/node/nav132.test.cjs` (the menu, the home pages, the rule, and a tie-out on the sample fund: each function home's actions are Home's items, each once; every Home item belongs to a function; the groups add up to the list) and in the browser tests above.
+
+**One line under a heading, not two (found by GitHub's tests, 12/3).** The new "How this works" link carries a short line saying what the page is. Nine pages already had their own line saying the same (Debt, Asset Summary, Acquisition Documents, both IC Memos pages, Sell/Hold Analysis, Offers, GP Economics, Treasury); on a phone the repeat pushed Debt's answer to the edge of the first screen. On those pages only the link shows now, and the consistency walk fails on any page that says the same line twice under its heading.
 
 ### 7.113 Setup: people, roles and workflows (version 1.3.1)
 
@@ -9016,6 +9337,7 @@ Every future release is checked against these:
 | **1.3.1** | **Setup: people, roles and workflows (your "yes to all your 7 questions", 12/3).** Setup in tabs; four roles (Developer, Admin, User, Read Only) with one table of what each can do; People; only an Admin sets up a new portfolio; workflows you can edit (Acquisitions, Dispositions, Leasing), with approvals by named people, on a purchase and on a sale, and on Home. | Built 12/3, PR #188 |
 | **1.3.1.1** | **Layout fixes from a phone-width walk through (your "you can also merge the small findings patch 1.3.1.1 when ready", 12/3).** Acquisition Documents' filters fit a phone; Disposition Documents as cards; headings that wrap on five pages; Asset Return's second asset list removed; a GP partner agreement named in Documents; an Upload button at the top of Documents; Active Leasing's Total row labelled; one button style on cards. No database change. | Built 12/3 |
 | **1.3.1.2** | **Uploaded files backed up (your "Go with option 2", then "do it in supabase", 12/3).** A function in your Supabase project copies each uploaded file to a private backup folder every night; add-only. **Download all files** in Setup → Firm gives an Admin a zip to keep outside Supabase. Setup → Firm shows the count and Back up now; Home warns an Admin when the copy is late or failed, or the download is over a month old. One script and one function to set up (§12.10). | Built 12/3 |
+| **1.3.2** | **Navigation (your "yes to all your recomendations" and "yes to all of your questios", 12/3).** One menu on the left, behind ☰ on a phone; a view-only home page for each of the seven functions, with What do you want to work on, Actions needed and the function's summaries; a blue way back on every page; Home's Actions needed grouped by asset; Upcoming events opens on Next month; your firm's name, the saved time and Sign out in the top bar, the version in Home's footer; Choose a portfolio, then an asset, by one rule; How this works on every page; Current Leases; New Loan Setup; a consistency walk of every page in the tests. No database change. | Built 12/3 |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
 | **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Live 12/3, PR #184 |
 | **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Live 12/3, PR #183 |
@@ -9040,6 +9362,20 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.2
+
+Navigation. Nothing to run in Supabase.
+
+- **One menu:** Home and the seven functions in one list on the left; behind ☰ on a phone, with the saved time and Sign out at its top. « hides it on a computer.
+- **A home page for each function:** view only, all portfolios. What do you want to work on, Actions needed, and the function's summaries.
+- **A way back:** a blue button on every page, to the function's home page.
+- **Home:** Actions needed grouped by asset, past due first; Upcoming events opens on Next month.
+- **Top bar:** your firm's name; the saved time and Sign out beside Setup; the version number at the foot of Home.
+- **Choose a portfolio, then an asset:** one rule on every Asset Management, Property Management and Portfolio Management page. The app never picks an asset for you.
+- **How this works:** under the heading of every page.
+- **Names:** Leases is Current Leases; the loan form on Debt is New Loan Setup.
+- **Sign-in note:** Google sign-in was fixed on the night of 12/3 in your Google and Supabase settings (not by this release). Sign in with Apple is not set up yet; its button returns an error until it is (§7.81).
 
 ### What's in 1.3.1.2
 

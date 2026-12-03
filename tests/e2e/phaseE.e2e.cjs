@@ -132,7 +132,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   await p.waitForTimeout(1200);
 
   // Leases → Critical dates include document deadlines
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(1200);
   await main.getByRole("tab", { name: "Critical dates" }).click();
   await main.getByTestId("critical-dates").getByLabel("Show").selectOption("all");

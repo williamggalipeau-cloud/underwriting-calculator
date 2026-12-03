@@ -40,7 +40,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // Name and title
   check((await p.title()) === "Baywise · CRE Intelligence and Analytics", `browser tab title: ${await p.title()}`);
-  check(/^Baywise\s+v\d+\.\d+(\.\d+){0,2}$/.test((await p.locator("header h1").innerText()).trim()) && /^v\d+\.\d+/.test(await p.getByTestId("app-version").innerText()), "header: Baywise, with the version (user 11/25)");
+  // 1.3.2 (the user, 12/3): the version number moved from the bar to a footer on Home.
+  check((await p.locator("header h1").innerText()).trim() === "Baywise" && (await p.locator("header").getByTestId("app-version").count()) === 0 && (await p.getByTestId("app-version").count()) === 1 && /^v\d+\.\d+(\.\d+){0,2}$/.test((await p.getByTestId("home-footer").getByTestId("app-version").innerText()).trim()) && /^Baywise\s+v\d+\.\d+/.test((await p.getByTestId("home-footer").innerText()).trim()), "header: Baywise; the version is in Home's footer (1.3.2; it was in the header, user 11/25)");
   check((await p.getByTestId("app-tagline").innerText()) === "CRE Intelligence and Analytics" && (await p.getByTestId("app-tagline").isVisible()) && (await p.locator("header").getByTestId("logo-mark").count()) === 1, "header: the logo and, under the name, the subtitle the user asked for (1.2.16)");
 
   // Function areas (11/24), in order; each opens its tabs, with the renamed tabs
@@ -55,8 +56,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
     check((await p.getByTestId("tab-group").count()) === 1, "one area's tabs at a time");
   }
   await p.getByTestId("function-area").last().click();
-  check((await p.getByTestId("home-button").count()) === 1 && (await p.locator("header").getByTestId("home-button").count()) === 1 && (await p.locator("nav").getByRole("button", { name: "Home", exact: true }).count()) === 0, "Home is in the header, not in Functions");
-  const order = ["Pipeline", "Underwriter", "Portfolio Impact", "Comps", "Asset Summary", "Asset Business Plan", "Rent Roll", "Leases", "Active Leasing", "Valuation", "Debt", "Cash Flow", "Asset Return", "Return Sensitivity", "Property Taxes", "Insurance", "Property Condition", "Service Contracts", "Portfolio Summary", "Portfolio Return", "Return Stress Testing", "Portfolio Debt", "Distribution Analysis", "Benchmarking", "Disposition Candidates", "Sell/Hold Analysis", "Assets for Sale", "Offers", "Track Record", "Disposition Documents", "GP Economics", "Documents", "Reports", "Market Data"]; // 1.2.0: the order of an asset's life; 1.2.14: Market Data in the Library
+  // 1.3.2: one side menu. Home is its first line, above the list of functions and not one of them.
+  check((await p.getByTestId("home-button").count()) === 1 && (await p.getByTestId("side-menu").getByTestId("home-button").count()) === 1 && (await p.locator("header").getByTestId("home-button").count()) === 0 && (await p.locator("nav").getByRole("button", { name: "Home", exact: true }).count()) === 0 && (await p.getByTestId("side-menu").locator("button").first().getAttribute("data-testid")) === "home-button", "Home is the first line of the side menu, not in Functions (1.3.2; it was in the header)");
+  const order = ["Pipeline", "Underwriter", "Portfolio Impact", "Comps", "Asset Summary", "Asset Business Plan", "Rent Roll", "Current Leases", "Active Leasing", "Valuation", "Debt", "Cash Flow", "Asset Return", "Return Sensitivity", "Property Taxes", "Insurance", "Property Condition", "Service Contracts", "Portfolio Summary", "Portfolio Return", "Return Stress Testing", "Portfolio Debt", "Distribution Analysis", "Benchmarking", "Disposition Candidates", "Sell/Hold Analysis", "Assets for Sale", "Offers", "Track Record", "Disposition Documents", "GP Economics", "Documents", "Reports", "Market Data"]; // 1.2.0: the order of an asset's life; 1.2.14: Market Data in the Library
   // Each tab found after the previous one (names can contain earlier ones, e.g. "Disposition Documents").
   const pos = [];
   for (const t of order) pos.push(nav.indexOf(t, pos.length ? pos[pos.length - 1] + 1 : 0));

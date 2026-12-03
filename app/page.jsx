@@ -17,7 +17,7 @@ import SetupPage from "@/components/SetupPage";
 import FileBackupCard from "@/components/FileBackupCard";
 import { backupStatus, backupWarning } from "@/lib/fileBackup";
 import Manual from "@/components/Manual";
-import { ONE_PORTFOLIO_TABS } from "@/lib/tabs";
+import { PORTFOLIO_FIRST_TABS, ONE_ASSET_TABS } from "@/lib/tabs";
 import AcquisitionDocs from "@/components/AcquisitionDocs";
 import { samplePipelineDeals, withSampleModelZip, withSampleZip } from "@/lib/samplePipeline";
 import { markDone } from "@/lib/home";
@@ -90,6 +90,7 @@ import GpEconomics from "@/components/GpEconomics";
 import FirmEconomics from "@/components/FirmEconomics";
 import GpPartners from "@/components/GpPartners";
 import SubTabs from "@/components/SubTabs";
+import HowThisWorks from "@/components/HowThisWorks";
 import { watchTableHints } from "@/lib/tableHints";
 import Benchmarking from "@/components/Benchmarking";
 import FundNav from "@/components/FundNav";
@@ -120,7 +121,11 @@ import { ALL_FUNDS, workingOnOptions, validWorkingOn, scopeDeals, scopeFunds, sc
 import { isPipeline } from "@/lib/fundImpact";
 import { withSampleComps } from "@/lib/sampleComps";
 import { withRiskTestData } from "@/lib/sampleRiskData";
-import { TAB_GROUPS, TABS, TAB_COUNT_TITLES, DEAL_TABS, ALL_TABS } from "@/lib/tabs";
+import { TAB_GROUPS, TABS, DEAL_TABS, ALL_TABS } from "@/lib/tabs";
+import SideMenu from "@/components/SideMenu";
+import { usDate } from "@/lib/format";
+import FunctionHome from "@/components/FunctionHome";
+import { functionHomeId, functionOfPage, functionOfTab, isFunctionHome, functionOfHome } from "@/lib/navHome";
 import { sampleFundData, samplePipelineCandidate, withSampleBenchmarks, SAMPLE_IMPACT_PIPELINE_ID } from "@/lib/sampleFundData";
 import { isSampleVentureDeal, sampleVenturesToAdd, withSampleMoveOut, withSampleSetupTerms, withSampleVentureFacts, SAMPLE_VENTURE_NAMES } from "@/lib/sampleVentures";
 import { withSampleTenantInsurance } from "@/lib/sampleTenantInsurance";
@@ -376,7 +381,12 @@ function newDeal(overrides = {}) {
 
 export default function Home() {
   const [deals, setDealsRaw] = useState(initialDeals);
-  const [activeDealId, setActiveDealId] = useState("sample-deal-1");
+  const [activeDealId, setActiveDealIdRaw] = useState("sample-deal-1");
+  // 1.3.2 (agreed 12/3: a page that shows one asset "asks 'Choose an asset' ... never picking one quietly"): the asset
+  // the person chose themselves. Opening the firm's data, a change of portfolio and a removed asset move the open
+  // asset without anyone choosing it (setActiveDealIdRaw); every other change is the person's own.
+  const [pickedDealId, setPickedDealId] = useState(null);
+  const setActiveDealId = (id) => { setActiveDealIdRaw(id); if (typeof id === "string") setPickedDealId(id); };
   const [activeTab, setActiveTab] = useState("home"); // the app opens on Home (phase Z)
   // The function area whose tabs show (null: the active tab's area).
   const [openArea, setOpenArea] = useState(null);
@@ -393,6 +403,20 @@ export default function Home() {
   const notesThrough = useRef(null); // 1.1.36: the newest change-log note already sent with a save
   const firstUnsavedAt = useRef(null); // 1.1.12: when the oldest unsaved edit was made
   const [navOpen, setNavOpen] = useState(false); // 1.1.11: the phone Menu
+  // 1.3.2: the menu is a column on a wide window and a drawer behind ☰ on a narrow one. Known only in the browser.
+  const [isWide, setIsWide] = useState(null);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const set = () => setIsWide(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+  // The person can hide the menu on a computer; Baywise remembers the choice in this browser.
+  const [menuHidden, setMenuHidden] = useState(false);
+  useEffect(() => { try { setMenuHidden(localStorage.getItem("baywise-menu-hidden") === "1"); } catch { /* storage is off */ } }, []);
+  const setMenuHiddenSaved = (v) => { setMenuHidden(v); try { localStorage.setItem("baywise-menu-hidden", v ? "1" : "0"); } catch { /* storage is off */ } };
+  const [pickerHelp, setPickerHelp] = useState(false);
   const [leaveAsk, setLeaveAsk] = useState(null); // 1.1.12: { where, resolve } while the unsaved-changes dialog is open // 1.1.11: Portfolio Return's "On this page" index
   // "Working on" fund picker (11/23): a filter; "" = All funds. Remembered on
   // the person's sign-in (or this browser when signed out).
@@ -886,7 +910,7 @@ export default function Home() {
     const anchor = typeof saved.anchorToLive === "boolean" ? saved.anchorToLive : true;
     setBaseCurveRaw(base);
     setAnchorToLiveRaw(anchor);
-    setActiveDealId(w.deals.some((d) => d.id === saved.activeDealId) ? saved.activeDealId : w.deals[0].id);
+    setActiveDealIdRaw(w.deals.some((d) => d.id === saved.activeDealId) ? saved.activeDealId : w.deals[0].id);
     setCompsRaw({ ...DEFAULT_COMPS_STATE, ...(saved.comps ?? {}) });
     setPipelineRaw({ ...EMPTY_PIPELINE, ...(saved.pipeline ?? {}) });
     setGpPartnersRaw(gpPartnersOf(saved.gpPartners));
@@ -923,8 +947,8 @@ export default function Home() {
     importedRef.current = data.importedFromVersion; // 1.1.31: kept through later saves, so the import banner does not come back
     applyWorkspace({ ...data, activeDealId: active || data.activeDealId }, `Opened ${firm.name}`);
     dbBaseline.current = auditSnapshot({ deals: [], savedDeals: [], funds: {}, comps: null, valuations: {}, baseCurve: null, ...data });
-    const savedAt = rows.reduce((m, r) => (r.updated_at && r.updated_at > m ? r.updated_at : m), "") || null;
-    linkDb(firm, { mode: "records", savedAt });
+    const newest = rows.reduce((m, r) => (r.updated_at && r.updated_at > m ? r.updated_at : m), "") || null;
+    linkDb(firm, { mode: "records", savedAt: newest });
   }
 
   // Puts one record into what's on screen without logging it as this
@@ -944,7 +968,7 @@ export default function Home() {
     const one = (list) => (prev) => applyRecord({ [list]: prev }, row)[list];
     if (row.kind === "deal") {
       setDealsRaw(one("deals"));
-      if (row.deleted && activeDealIdRef.current === row.key && next.deals.length) setActiveDealId(next.deals[0].id);
+      if (row.deleted && activeDealIdRef.current === row.key && next.deals.length) setActiveDealIdRaw(next.deals[0].id);
     } else if (row.kind === "saved_deal") setSavedDealsRaw(one("savedDeals"));
     else if (row.kind === "fund") setFundsRaw(one("funds"));
     else if (row.kind === "valuation") setValuationsRaw(one("valuations"));
@@ -1473,7 +1497,7 @@ export default function Home() {
   }, [pipeline, scope, fundDeals]);
   // A deal outside the chosen fund isn't left open: switch to the fund's first asset.
   useEffect(() => {
-    if (scope && viewDeals.length && !viewDeals.some((d) => d.id === activeDealId)) setActiveDealId(viewDeals[0].id);
+    if (scope && viewDeals.length && !viewDeals.some((d) => d.id === activeDealId)) setActiveDealIdRaw(viewDeals[0].id);
   }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
   // Remembered choice: the sign-in's saved value, else this browser's.
   useEffect(() => {
@@ -1968,7 +1992,6 @@ export default function Home() {
       // abstract gives complete terms for is saved as checked, and the
       // fund's GP parties are rebuilt from them.
       const { agreementFromAbstract } = await import("@/lib/gpPartners");
-      const { listDealDocs } = await import("@/lib/dealDocs");
       let gp = gpr.gp, switched = 0;
       // 1.1.31: only the sample agreements (by file name, in a sample portfolio). An agreement of the firm's own that is waiting to be checked is left for a person to check.
       const samplePortfolios = [SAMPLE_FUND_NAME, ...SAMPLE_VENTURE_NAMES].map((n) => n.toLowerCase());
@@ -2329,6 +2352,21 @@ export default function Home() {
     setReportTarget({ ...target, nonce: `${Date.now()}` });
     setActiveTab("reports");
   };
+  // 1.3.2: an item opened from a list (Home, a function's home page, the Closing Calendar) names its asset, so its page
+  // opens on that asset. With "All portfolios" chosen a page that asks for a portfolio first would stop on the question,
+  // and a function's home page lists every portfolio whatever is chosen: in both cases the Portfolio Picker moves to the
+  // asset's own portfolio (as a report opened from the Library does, 1.2.9). The person chose the asset; nothing is guessed.
+  const openDealPage = (id, tab, go) => {
+    const d = deals.find((x) => x.id === id);
+    if (d) {
+      setActiveDealId(id);
+      const f = resolveFund(d.inputs.fundName);
+      // Only where the page would otherwise ask or show another portfolio: a firm with one portfolio stays on "All portfolios".
+      const asks = !scope && PORTFOLIO_FIRST_TABS.has(tab) && workingOptions.filter((o) => o.value).length > 1;
+      if (f && f !== scope && workingOptions.some((o) => o.value === f) && (scope || asks)) setWorkingOn(f);
+    }
+    go(tab);
+  };
   const openMemo = (target) => { setMemoFor({ ...target, from: activeTab }); setActiveTab("icmemo"); }; // 1.2.7: Back returns to the tab it was opened from
   async function goTab(id, opts) {
     setNavOpen(false); // 1.2.0: the phone menu closes once a tab is picked
@@ -2379,22 +2417,46 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [lastSavedAt]);
   // "All portfolios" on a one-portfolio screen, in a firm with more than one portfolio: ask which.
-  const needsChoice = !scope && ONE_PORTFOLIO_TABS.has(activeTab) && workingOptions.filter((o) => o.value).length > 1;
+  const needsChoice = !scope && PORTFOLIO_FIRST_TABS.has(activeTab) && workingOptions.filter((o) => o.value).length > 1;
+  // 1.3.2: then, on a page that shows one asset, which asset (never one picked quietly). Not asked when there is only one.
+  const needsAsset = !needsChoice && ONE_ASSET_TABS.has(activeTab) && viewDeals.length > 1 && pickedDealId !== activeDealId;
   const areaOf = (id) => TAB_GROUPS.find((g) => g.tabs.some((t) => t.id === id))?.label ?? "";
-  const shownArea = openArea ?? areaOf(activeTab);
+  const shownArea = openArea ?? functionOfPage(activeTab);
   const isAdmin = isAdminRole(appRole); // 1.2.4: the site administrator (the "owner" role in the database); signed out there is no firm, only this browser
   const backupFirm = dbLink?.id ?? null;
   const refreshFileBackup = useCallback(async () => { setFileBackup(isAdmin && backupFirm ? await backupStatus(backupFirm) : null); }, [isAdmin, backupFirm]);
   useEffect(() => { let live = true; (async () => { const st = isAdmin && backupFirm ? await backupStatus(backupFirm) : null; if (live) setFileBackup(st); })(); return () => { live = false; }; }, [isAdmin, backupFirm]);
   const fileBackupWarning = backupWarning(fileBackup);
   // 1.2.0: the bar's buttons. On a computer a row in the dark bar; on a phone full-width rows of the ☰ menu.
-  const NAV_BTN = "flex items-center justify-between gap-1.5 whitespace-nowrap text-[13px] font-medium max-sm:text-[15px] max-sm:font-semibold transition-colors sm:h-8 sm:rounded-md sm:px-2 2xl:px-2.5 max-sm:h-11 max-sm:w-full max-sm:border-t max-sm:border-gray-200 max-sm:px-4";
-  const NAV_ON = "sm:bg-white/15 sm:text-white max-sm:bg-primary-soft max-sm:text-primary";
-  const NAV_OFF = "sm:text-slate-300 sm:hover:bg-white/10 sm:hover:text-white max-sm:bg-white max-sm:text-gray-900";
-  const TAB_ROW = "bg-white text-gray-900 max-sm:w-full max-sm:border-t max-sm:border-gray-200 max-sm:bg-gray-50 max-sm:px-3 max-sm:pb-2 sm:order-2 sm:basis-full sm:border-b sm:border-gray-200 sm:px-6 sm:py-1.5";
-  const TAB_BADGE = "rounded-full px-1.5 py-0.5 text-xs font-semibold";
-  const TAB_COUNT_WORDS = { pipeline: "active", forsale: "in progress", offers: "offers" };
+  // 1.3.2: the bar's own buttons on a computer, and the same ones as lines of the menu on a phone.
+  const BAR_BTN = "flex h-8 items-center whitespace-nowrap rounded-md px-2.5 text-[13px] font-medium transition-colors";
+  const BAR_ON = "bg-white/15 text-white";
+  const BAR_OFF = "text-slate-300 hover:bg-white/10 hover:text-white";
+  const MENU_LINE = "flex h-11 w-full items-center gap-2 border-t border-gray-200 px-4 text-left text-[15px] font-semibold";
   const savedClock = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
+  // 1.3.2: the bar while there is something to say about saving. On a phone it takes the room of the firm's name and
+  // the subtitle, so the ☰ button never leaves the screen.
+  const saveBarOn = !!(session && dbLink?.id && dbLink.role !== "viewer" && (dbLink.dirty || dbLink.conflict || dbLink.error || justSaved));
+  const savedText = !session ? "Not saved. Sign in to save to the database" : lastSavedAt && !dbLink?.dirty ? `Saved ${savedClock(lastSavedAt)}` : "";
+  const savedNote = <span className={isWide === false ? "text-xs text-gray-600" : "mr-2 whitespace-nowrap text-xs text-white/75"} data-testid="saved-at">{savedText}</span>;
+  // Setup, the manual and the change log: in the bar on a computer ("bar"), lines of the menu on a phone ("menu").
+  const utilityButtons = (where) => {
+    const bar = where === "bar";
+    const line = (on) => (bar ? `${BAR_BTN} ${on ? BAR_ON : BAR_OFF}` : `${MENU_LINE} ${on ? "bg-primary-soft text-primary" : "bg-white text-gray-900"}`);
+    return (
+      <>
+        {/* Setup & Maintenance (user, 11/30): out of the list of functions. 1.2.4: its own page (components/SetupPage.jsx). */}
+        <button type="button" data-testid="setup-area" aria-expanded={activeTab === "setup"} aria-pressed={activeTab === "setup"} onClick={() => { setNavOpen(false); setActiveTab("setup"); }} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports"
+          className={bar ? `flex h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-semibold ${activeTab === "setup" ? "bg-primary-soft text-primary ring-2 ring-white" : "bg-white text-ink shadow hover:bg-primary-soft"}` : line(activeTab === "setup")}>
+          {/* 1.2.1 (user, 11/30: "make the gear icon bigger as well. It should pop off the page"). */}
+          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="text-xl leading-none">⚙</span>{bar ? <span data-testid="setup-word">Setup</span> : <span>Setup &amp; Maintenance</span>}</span>
+        </button>
+        {/* The manual opens inside the app (1.2.0, D17). */}
+        <button type="button" onClick={() => goTab("manual")} aria-pressed={activeTab === "manual"} data-testid="manual-button" className={line(activeTab === "manual")} title="How every screen and calculation works">User manual</button>
+        <button type="button" onClick={() => goTab("changes")} aria-pressed={activeTab === "changes"} className={line(activeTab === "changes")} title="What changed, when, and who changed it">Change log</button>
+      </>
+    );
+  };
 
   // 1.2.1: "N more columns" on a table wider than its box. 1.2.24: started when the page is first drawn (it now waits
   // for the sign-in) and again when Reset view draws it afresh (1.2.22), so the hint follows the page that is on screen.
@@ -2413,19 +2475,19 @@ export default function Home() {
           are a white row under it. Save status is in the bar, so it never
           covers a button (it used to float over the page). */}
       <header className="sticky top-0 z-30 bg-ink text-white" data-testid="top-bar">{/* above a table's fixed first column (1.1.31) */}
-        <div className={`flex flex-wrap items-center sm:gap-x-0.5 ${navOpen ? "max-sm:max-h-screen max-sm:overflow-y-auto" : ""}`}>
-          <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className="flex h-12 min-w-0 flex-1 items-center gap-2 pl-4 text-left sm:mr-1 sm:flex-none">{/* 1.2.16: tighter beside the logo, so the subtitle does not push the bar onto a second row */}
+        <div className="flex items-center gap-x-1">
+          <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className={`flex h-12 min-w-0 items-center gap-2 pl-4 text-left ${saveBarOn ? "max-sm:min-w-[7rem] sm:shrink-0" : "shrink-0"}`}>{/* 1.2.16: tighter beside the logo, so the subtitle does not push the bar onto a second row */}
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white">
               <LogoMark className="h-[22px] w-[22px]" />{/* 1.2.16: logo B (user, 12/1: "go with B") */}
             </div>
             <div className="min-w-0">
-              <h1 className="text-[15px] font-semibold leading-tight">Baywise <span className="ml-1 rounded bg-white/15 px-1.5 py-px align-middle text-xs font-medium text-white/80" data-testid="app-version" title={`Version ${APP_VERSION}, released ${RELEASE_DATE}`}>{versionLabel()}</span></h1>
+              <h1 className="text-[15px] font-semibold leading-tight">Baywise</h1>{/* 1.3.2 (the user, 12/3): the version number is in the footer of Home */}
               {/* 1.2.16 (user, 12/1): the subtitle under the name. */}
               <p className="truncate text-[10px] leading-tight text-white/70" data-testid="app-tagline">{TAGLINE}</p>
             </div>
           </button>
           {/* Save status (user, 11/24; in the bar since 1.2.0): shows whenever there are unsaved changes. */}
-          {session && dbLink?.id && dbLink.role !== "viewer" && (dbLink.dirty || dbLink.conflict || dbLink.error || justSaved) && (
+          {saveBarOn && (
             <div role="status" data-testid="save-bar" className={`flex items-center gap-2 rounded-md px-2.5 py-1 text-xs sm:order-1 sm:mr-4 max-sm:mr-1 ${dbLink.conflict || dbLink.error ? "bg-neg-soft text-neg" : dbLink.dirty ? "bg-warn-soft text-warn" : "bg-white/15 text-white"}`}>
               {dbLink.dirty || dbLink.error ? (
                 <>
@@ -2437,66 +2499,20 @@ export default function Home() {
               )}
             </div>
           )}
-          <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-label="Menu" className="mr-2 flex h-10 w-10 items-center justify-center rounded-md text-xl hover:bg-white/10 sm:hidden" data-testid="phone-menu">{navOpen ? "✕" : "☰"}</button>
-          {/* Home (user, 11/24): always returns to the landing page, saving edits first. */}
-          <button type="button" onClick={goHome} data-testid="home-button" title="Back to Home (saves your edits first)" className={`${navOpen ? "" : "max-sm:hidden"} ${NAV_BTN} ${activeTab === "home" ? NAV_ON : NAV_OFF}`}>Home</button>
-          <nav aria-label="Functions" className={`${navOpen ? "max-sm:flex" : "max-sm:hidden"} max-sm:w-full max-sm:flex-col sm:contents`} data-testid="function-areas">
-            {TAB_GROUPS.filter((g) => g.tabs.length).map((g) => {
-              const on = shownArea === g.label;
-              const here = g.tabs.some((t) => t.id === activeTab);
-              const n = g.tabs.reduce((s, t) => s + (tabCounts[t.id] || 0), 0);
-              return (
-                <Fragment key={g.label}>
-                  <button type="button" data-testid="function-area" aria-expanded={on} onClick={() => setOpenArea(on ? "" : g.label)} className={`${NAV_BTN} ${on ? NAV_ON : NAV_OFF}`} title={`${g.label}: ${g.tabs.map((t) => t.label).join(", ")}${here ? " (you are here)" : ""}`} data-here={here ? "true" : undefined}>
-                    <span className="flex items-center gap-1.5">
-                      {/* Only the open area is highlighted; the area you're in keeps a small dot when another is open (1.1.11). */}
-                      {here && !on && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sky-400 max-sm:bg-primary" data-testid="area-here-dot" />}
-                      {g.label}
-                      {n > 0 && <span className="rounded-full bg-white/20 px-1.5 text-xs font-semibold max-sm:bg-gray-100 max-sm:text-gray-700" title="Active pipeline deals, sales in progress and offers in this area">{n}</span>}
-                    </span>
-                    <span aria-hidden="true" className="text-xs opacity-60 sm:max-2xl:hidden">{on ? "▴" : "▾"}</span>
-                  </button>
-                  {on && (
-                    <div className={TAB_ROW} role="group" aria-label={g.label} data-testid="tab-group">
-                      <span className="sr-only">{g.label}</span>
-                      <div className="flex flex-wrap items-center gap-1 max-sm:flex-col max-sm:items-stretch max-sm:gap-0">
-                        {g.tabs.filter((tab) => tab.id !== "firmecon" || firmBoth).map((tab, i, list) => (
-                          <Fragment key={tab.id}>
-                            {tab.group && tab.group !== list[i - 1]?.group && <span data-testid="tab-subgroup" className={`text-[11px] font-bold uppercase tracking-wider text-gray-900 max-sm:mt-2.5 max-sm:mb-0.5 max-sm:rounded max-sm:bg-gray-200/70 max-sm:px-2 max-sm:py-1 ${i ? "sm:ml-3 sm:border-l sm:border-gray-300 sm:pl-3" : ""}`}>{tab.group}</span>}
-                            <button
-                              type="button"
-                              onClick={() => goTab(tab.id)}
-                              className={`flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] transition-colors max-sm:h-10 max-sm:justify-between max-sm:rounded-none max-sm:border-l-[3px] max-sm:pl-4 max-sm:text-sm ${activeTab === tab.id ? "bg-primary font-semibold text-white max-sm:border-primary max-sm:bg-primary-soft max-sm:text-primary" : "font-normal text-gray-700 hover:bg-gray-100 hover:text-gray-900 max-sm:border-transparent"}`}
-                            >
-                              {tab.label}
-                              {/* A number beside a tab says what it counts (1.2.0, D17). */}
-                              {tab.id === "units" && inputs.units.length > 0 && <span className={`${TAB_BADGE} ${activeTab === "units" ? "bg-white/20 text-white max-sm:bg-primary" : "bg-gray-100 text-gray-700"}`} title="Units on this asset's rent roll">{inputs.units.length}<span aria-hidden="true"> units</span></span>}
-                              {tabCounts[tab.id] > 0 && <span data-testid={`tab-count-${tab.id}`} title={TAB_COUNT_TITLES[tab.id]} className={`${TAB_BADGE} ${activeTab === tab.id ? "bg-white/20 text-white max-sm:bg-primary" : "bg-gray-100 text-gray-700"}`}>{tabCounts[tab.id]}<span aria-hidden="true"> {TAB_COUNT_WORDS[tab.id]}</span></span>}
-                              {tab.id === "fund" && fundDeals.length > 0 && <span className={`${TAB_BADGE} ${activeTab === "fund" ? "bg-white/20 text-white max-sm:bg-primary" : "bg-gray-100 text-gray-700"}`} title="Assets in this portfolio">{fundDeals.length}<span aria-hidden="true"> assets</span></span>}
-                            </button>
-                          </Fragment>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </Fragment>
-              );
-            })}
-            <span className="max-sm:hidden sm:flex-1" />
-            {/* Setup & Maintenance (user, 11/30): out of the list of areas; a gear at the right of the bar, at the bottom of the phone menu. */}
-            {/* 1.2.4 (user, 11/30: "the setup button now just displays the change log"): Setup is its own page (components/SetupPage.jsx), not a strip above the tab that was open. */}
-            <button type="button" data-testid="setup-area" aria-expanded={activeTab === "setup"} aria-pressed={activeTab === "setup"} onClick={() => { setNavOpen(false); setActiveTab("setup"); }} className={`${NAV_BTN} ${activeTab === "setup" ? "sm:bg-primary-soft sm:text-primary sm:ring-2 sm:ring-white max-sm:bg-primary-soft max-sm:text-primary" : "sm:bg-white sm:text-ink sm:shadow sm:hover:bg-primary-soft max-sm:bg-white max-sm:text-gray-900"} sm:!h-9 sm:!px-3 sm:!text-sm sm:font-semibold`} title="Setup & Maintenance: new and edit asset or portfolio, uploads, valuations, capital activity, reports">
-              {/* 1.2.1 (user, 11/30: "I can't find the setup and maintenance tab"; "make the gear icon bigger as well. It should pop off the page"): a bigger gear with the word Setup, set apart from the areas. */}
-              <span className="flex items-center gap-1.5"><span aria-hidden="true" className="text-xl leading-none">⚙</span><span className="max-sm:hidden" data-testid="setup-word">Setup</span><span className="sm:hidden">Setup &amp; Maintenance</span></span>
-            </button>
-            {/* The manual opens inside the app (1.2.0, D17; it used to open a file on GitHub). */}
-            <button type="button" onClick={() => goTab("manual")} aria-pressed={activeTab === "manual"} data-testid="manual-button" className={`${NAV_BTN} ${activeTab === "manual" ? NAV_ON : NAV_OFF}`} title="How every screen and calculation works">User manual</button>
-            <button type="button" onClick={() => goTab("changes")} aria-pressed={activeTab === "changes"} className={`${NAV_BTN} ${activeTab === "changes" ? NAV_ON : NAV_OFF}`} title="What changed, when, and who changed it">Change log</button>
-            {/* 1.2.4 (user, 11/30: the ⋯ button "is confusing"; "only site administrators should have access to those 3 functions"): the ⋯ menu is gone. Database and people, the backup and the restore are on the Setup page, for administrators; Sign out is here for everyone. */}
-            {/* On a phone Sign out is the last line of the menu; on a computer it sits beside the saved time, under the bar (the bar stays one row). */}
-            {session && <button type="button" data-testid="sign-out-menu" onClick={handleSignOut} className={`${NAV_BTN} ${NAV_OFF} sm:hidden`}>Sign out</button>}
-            <span className="max-sm:hidden sm:w-4" />
-          </nav>
+          {/* 1.3.2 (the user, 12/3): your firm's name, right of the logo. */}
+          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 min-w-0 max-w-[38vw] truncate border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:max-w-xs ${saveBarOn ? "max-sm:hidden" : ""}`}>{dbLink.name}</span>}
+          <span className="flex-1" />
+          {/* 1.3.2: the menu is behind this button on a phone and a narrow window; on a computer it shows only when the person has hidden the menu. */}
+          <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-label="Menu" className="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xl hover:bg-white/10 lg:hidden" data-testid="phone-menu">{navOpen ? "✕" : "☰"}</button>
+          {menuHidden && <button type="button" onClick={() => setMenuHiddenSaved(false)} data-testid="menu-show" title="Show the menu" className={`${BAR_BTN} ${BAR_OFF} mr-1 max-lg:hidden`}><span aria-hidden="true">☰</span>&nbsp;Menu</button>}
+          {/* 1.3.2 (the user, 12/3): the saved time and Sign out sit in the top bar, beside Setup. On a phone they are the first line of the menu. */}
+          {isWide !== false && (
+            <div className="flex items-center gap-1 pr-3 max-lg:hidden" data-testid="bar-buttons">
+              {savedNote}
+              {utilityButtons("bar")}
+              {session && <button type="button" data-testid="sign-out" onClick={handleSignOut} title={`Signed in as ${session.user.email}. Saves your changes, then signs out.`} className={`${BAR_BTN} border border-white/40 text-white hover:bg-white/10`}>Sign out</button>}
+            </div>
+          )}
         </div>
       </header>
 
@@ -2527,12 +2543,18 @@ export default function Home() {
           {session && !dbLink?.id && (
             <button type="button" onClick={() => setCloudOpen(true)} title={`Signed in as ${session.user.email}. Open the database panel.`} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 hover:bg-gray-50">Database</button>
           )}
-          {session && <button type="button" data-testid="sign-out" onClick={handleSignOut} title={`Signed in as ${session.user.email}. Saves your changes, then signs out.`} className="order-last whitespace-nowrap rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 max-sm:hidden">Sign out</button>}
-          <span className="ml-auto whitespace-nowrap text-xs text-gray-500" data-testid="saved-at">
-            {!session ? <>Not saved<span className="max-sm:hidden">. Sign in to save to the database</span></> : lastSavedAt && !dbLink?.dirty ? `Saved ${savedClock(lastSavedAt)}` : ""}
-          </span>
+          {/* 1.3.2 (the user, 12/3): "How this works", beside the picker. */}
+          <button type="button" onClick={() => setPickerHelp((o) => !o)} aria-expanded={pickerHelp} data-testid="picker-help" className="ml-auto whitespace-nowrap text-xs font-semibold text-primary underline">How this works</button>
         </div>
       </div>
+      {pickerHelp && (
+        <div className="border-b border-gray-200 bg-primary-soft px-4 py-2.5 text-[13px] leading-5 text-gray-900 sm:px-6" data-testid="picker-help-text" role="note">
+          <div className="mx-auto flex max-w-screen-2xl items-start gap-3">
+            <p className="flex-1"><b>How the Portfolio Picker works.</b> Choose a portfolio (a fund, a joint venture or a separate account) and every page shows that portfolio only. <b>All portfolios</b> shows the whole firm on Home; each function&apos;s home page always shows all portfolios. A page about one portfolio or one asset asks you to choose one first, and never picks one for you.</p>
+            <button type="button" onClick={() => setPickerHelp(false)} aria-label="Close" className="text-gray-600">✕</button>
+          </div>
+        </div>
+      )}
       {/* View only: one line (it was a yellow box that pushed every page down). */}
       {locked && (
         <div role="status" data-testid="view-only" className={`border-b px-4 py-1.5 text-xs transition-colors sm:px-6 ${lockFlash ? "border-amber-300 bg-amber-100 text-amber-900" : noWorkspace && dbLink?.error ? "border-red-200 bg-neg-soft text-neg" : "border-blue-100 bg-primary-soft text-blue-900"}`}>
@@ -2640,11 +2662,28 @@ export default function Home() {
       {/* Body */}
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 py-6 flex gap-6 items-start">
 
+        <SideMenu
+          activeTab={activeTab} shownArea={shownArea} onToggleArea={setOpenArea} onOpenTab={goTab} onHome={goHome}
+          onOpenFunction={(label) => { if (activeTab === functionHomeId(label)) { setNavOpen(false); setOpenArea(label); } else goTab(functionHomeId(label)); }}
+          tabCounts={tabCounts} unitCount={inputs.units.length} fundAssetCount={fundDeals.length} hideTab={(tab) => tab.id === "firmecon" && !firmBoth}
+          open={navOpen} onClose={() => setNavOpen(false)} hidden={menuHidden} onHide={() => setMenuHiddenSaved(true)}
+          top={isWide === false ? <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-2" data-testid="menu-top">{savedNote}{session && <button type="button" data-testid="sign-out-menu" onClick={handleSignOut} className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-800">Sign out</button>}</div> : null}
+        >
+          {isWide === false && <div className="mt-auto flex flex-col" data-testid="menu-utilities">{utilityButtons("menu")}</div>}
+        </SideMenu>
+
         {/* Right: results */}
         <main key={viewKey} ref={mainRef} className="flex-1 min-w-0 space-y-5">
 
           {/* Panel */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3">
+            {/* 1.3.2 (the user, 12/3): every page of a function has a button back to the function's home page. A blue
+                pill, so it is not taken for Home, which goes to the site's landing page. */}
+            {functionOfTab(activeTab) && (
+              <button type="button" onClick={() => goTab(functionHomeId(functionOfTab(activeTab)))} data-testid="function-back" title={`Back to ${functionOfTab(activeTab)}'s home page`} className="mb-3 inline-flex min-h-8 items-center gap-1 rounded-full border border-primary bg-primary-soft px-3 text-xs font-semibold text-primary hover:bg-blue-100">
+                <span aria-hidden="true">‹</span>{functionOfTab(activeTab)} home
+              </button>
+            )}
             {activeTab === "manual" && <Manual />}
             {activeTab === "setup" && (
               <SetupPage actions={setupActions} isAdmin={isAdmin} fileBackup={isAdmin ? <FileBackupCard workspaceId={backupFirm} firmName={dbLink?.name ?? ""} status={fileBackup} onRefresh={refreshFileBackup} /> : null} role={appRole} workspaceId={dbLink?.id ?? null} myEmail={session?.user?.email ?? ""} onMembers={setFirmMembers} workflows={<SetupWorkflows workflows={workflows} onChange={changeWorkflows} members={firmMembers} email={session?.user?.email ?? ""} todayISO={todayLocalISO()} />} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} chat={<ChatSetup workspaceId={dbLink?.id} email={session?.user?.email ?? ""} onChanged={refreshChat} />} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
@@ -2719,6 +2758,22 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+            ) : needsAsset ? (
+              <div className="mx-auto max-w-md py-6 text-center" data-testid="choose-asset">
+                <p className="text-xs text-gray-500">{areaOf(activeTab)}</p>
+                <h2 className="text-[22px] leading-7 font-semibold text-gray-900">{TABS.find((t) => t.id === activeTab)?.label}</h2>
+                <div className="mt-4 rounded-lg border-2 border-dashed border-gray-300 p-5">
+                  <h3 className="text-base font-semibold text-gray-900">Choose an asset</h3>
+                  <p className="mt-1 text-sm text-gray-600">This screen shows one asset at a time.{scope ? ` ${scopeLabel(scope, funds)} has ${viewDeals.length} assets.` : ""}</p>
+                  <div className="mt-3 space-y-2">
+                    {viewDeals.map((d) => (
+                      <button key={d.id} type="button" onClick={() => setActiveDealId(d.id)} data-testid="choose-asset-option" data-current={d.id === activeDealId ? "true" : undefined} className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50">
+                        {d.inputs.propertyName || "Untitled"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             ) : (<>
             {/* 1.3.1.2: an Admin is told on Home when the nightly copy of uploaded files is late or failed, or the download is over a month old. */}
             {activeTab === "home" && isAdmin && fileBackupWarning && (
@@ -2726,6 +2781,16 @@ export default function Home() {
                 <span>{fileBackupWarning}</span>
                 <button type="button" onClick={() => goTab("setup")} className="font-semibold underline">Open Setup</button>
               </p>
+            )}
+            {isFunctionHome(activeTab) && functionOfHome(activeTab) && (
+              <FunctionHome
+                label={functionOfHome(activeTab)}
+                deals={firmFundDeals} funds={funds} valuations={valuations} pipeline={pipeline?.deals ?? []}
+                done={comps?.actionsDone ?? {}} workflowItems={workflowItems} workspaceId={session && dbLink?.id ? dbLink.id : null}
+                hideTab={(tab) => tab.id === "firmecon" && !firmBoth}
+                onOpenTab={(tab) => goTab(tab)}
+                onOpenDeal={(id, tab) => openDealPage(id, tab, goTab)}
+              />
             )}
             {activeTab === "home" && (
               <HomeView
@@ -2742,8 +2807,14 @@ export default function Home() {
                 scopeName={scope ? scopeLabel(scope, funds) : ""}
                 tabLabels={{ ...Object.fromEntries(TAB_GROUPS.flatMap((g) => g.tabs.map((t) => [t.id, t.label]))), changes: "Change log" }}
                 onOpenTab={(tab) => { setCalStartAll(tab === "calendar"); setActiveTab(tab); }}
-                onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); setActiveTab(tab); }}
+                onOpenDeal={(id, tab) => openDealPage(id, tab, setActiveTab)}
               />
+            )}
+            {/* 1.3.2 (the user, 12/3): the version number, in a footer on Home (it was in the top bar). */}
+            {activeTab === "home" && (
+              <footer className="mt-6 border-t border-gray-200 pt-3 text-center text-xs text-gray-500" data-testid="home-footer">
+                Baywise <span data-testid="app-version" title={`Version ${APP_VERSION}, released ${RELEASE_DATE}`}>{versionLabel()}</span> · released {usDate(RELEASE_DATE)}
+              </footer>
             )}
             {["forsale", "offers", "trackrecord", "dispdocs"].includes(activeTab) && (
               <Dispositions
@@ -2915,11 +2986,20 @@ export default function Home() {
                 />
               );
               // Closed, or picked with no screening: the row's card only.
-              if (row && (st.kind === "closed" || !st.model)) return <div className="space-y-4">{card}</div>;
+              // 1.3.2 (the consistency walk): the page's name as its heading when the model, which draws its own
+              // (components/QuickUnderwrite.jsx), is not on the page: a closed deal, a deal with no model yet, an owned asset.
+              const heading = (
+                <div data-testid="quick-heading">
+                  <h2 className="text-base font-semibold text-gray-900">Underwriter</h2>
+                  <HowThisWorks tab="quick" />
+                </div>
+              );
+              if (row && (st.kind === "closed" || !st.model)) return <div className="space-y-4">{heading}{card}</div>;
               const owned = !row && !isPipeline(activeDeal, today);
               const passed = st?.kind === "passed";
               return (
                 <div className="space-y-4">
+                  {owned && heading}
                   {card}
                   {row && st?.model && !owned && (
                     <UnderwritingBar
@@ -3062,11 +3142,11 @@ export default function Home() {
                 onBack={() => setActiveTab(memoFor?.from && memoFor.from !== "icmemo" ? memoFor.from : memoFor?.side === "disp" ? "forsale" : "pipeline")} />
             )}
             {(activeTab === "calendar" || activeTab === "dispcalendar") && (
-              <ClosingCalendar key={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
+              <ClosingCalendar key={activeTab} pageTab={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
                 onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
                 onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
                 onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}
-                onOpenTab={goTab} onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); goTab(tab); }} />
+                onOpenTab={goTab} onOpenDeal={(id, tab) => openDealPage(id, tab, goTab)} />
             )}
             {activeTab === "pipeline" && (
               <Pipeline
@@ -3173,6 +3253,10 @@ export default function Home() {
             {activeTab === "fund" && (
               <SubTabs label="Portfolio Return" testId="pr-subtabs" tabs={[["nav", "NAV"], ["returns", "Returns"], ["capital", "Capital"], ["cash", "Cash flows"]]}>
               {/* 1.2.1 (mockup E): four sub-tabs in place of the "On this page" index. */}
+              {/* 1.3.2: the page's note. It has no data-sub, so it shows on every sub-tab (the page's own heading is not drawn on NAV). */}
+              {/* 1.3.2 (the consistency walk): the page's name as its heading on NAV too. The other sub-tabs draw the heading of the returns section (components/FundAnalysis.jsx). */}
+              <h2 data-sub="nav" data-testid="fund-heading" className="text-base font-semibold text-gray-900">Portfolio Return</h2>
+              <HowThisWorks tab="fund" className="mb-3 max-w-4xl" />
               <div data-sub="nav">
               <FundNav
                 deals={fundDeals}

@@ -141,8 +141,9 @@ const phoneTab = async (p, name) => {
   await FX.openTab(p, "Closing Calendar");
   await p.waitForTimeout(900);
   const cal = main.getByTestId("closing-calendar");
-  const acqTabs = await p.locator("header").getByRole("button").allInnerTexts();
-  check(acqTabs.map((t) => t.trim()).filter((t) => /^(Pipeline|Underwriter|Portfolio Impact|Comps|Market Data|Acquisition Documents|Closing Calendar)/.test(t)).at(-1)?.startsWith("Closing Calendar"), "Closing Calendar is the last tab of Acquisitions");
+  // 1.3.2: a function's pages are listed under it in the side menu (they were a row of the bar).
+  const acqTabs = (await p.getByTestId("side-menu").getByRole("group", { name: "Acquisitions" }).getByRole("button").allInnerTexts()).map((t) => t.trim());
+  check(acqTabs.length >= 7 && acqTabs[0].startsWith("Pipeline") && acqTabs.at(-1).startsWith("Closing Calendar"), `Closing Calendar is the last tab of Acquisitions (${acqTabs.join(", ")})`);
   await cal.locator('[data-testid="cal-kind"][data-kind="all"]').click(); // 1.2.6: from Acquisitions it opens on purchases
   await cal.getByRole("tab", { name: "By deal" }).click();
   await p.waitForTimeout(300);

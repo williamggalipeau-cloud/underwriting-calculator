@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import MoneyInput from "@/components/MoneyInput";
 import CardSwitch from "@/components/CardSwitch";
 import { money as fmtMoney } from "@/lib/format";
@@ -451,6 +452,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
           </p>
           {/* 1.2.17: the asset's market rent against the data service's rent comps (Active Leasing has them). */}
           {serviceLine ? <p className="mt-0.5 text-xs text-gray-500" data-testid="service-rent-line">{serviceLine}</p> : null}
+          <HowThisWorks tab="units" />
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Hidden file input */}

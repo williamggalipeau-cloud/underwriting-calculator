@@ -55,7 +55,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.goto(FX.BASE_URL);
   await p.waitForTimeout(3500);
   const main = p.locator("main");
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(1500);
   const card = main.locator("div.rounded-xl", { hasText: "Desert Aero Parts LLC" }).first();
   check((await card.getByTestId("lease-flag").innerText()).includes("Not on the rent roll"), "Airport Flex lease flagged: not on the rent roll yet");

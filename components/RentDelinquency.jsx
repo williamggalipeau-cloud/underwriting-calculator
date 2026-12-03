@@ -5,6 +5,7 @@
 // portfolio's aged receivables uploads, with the responsible property
 // manager, a collection status, a "next step by" date and dated notes.
 // lib/rentDelinquency.js holds the figures; nothing is computed here.
+import HowThisWorks from "@/components/HowThisWorks";
 import { useState } from "react";
 import { BUCKETS, CHARGE_TYPES, PAST_DUE, collections, trend } from "@/lib/delinquency";
 import { STATUSES, addNote, delinquencyRows, delinquencyTab, entryStatusText, filterTenants, rollUp, setNextBy, setStatus, statusLabel } from "@/lib/rentDelinquency";
@@ -114,6 +115,7 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
           <h2 className="text-[22px] leading-7 font-semibold">Rent Delinquency</h2>
           {single && <p className="text-gray-600" data-testid="dq-asof">Report as of <span className="font-semibold text-gray-900">{usDate(single.asOf)}</span> · {single.systemLabel}{single.file ? ` · ${single.file}` : ""}{single.uploadedAt ? ` · uploaded ${usDate(single.uploadedAt.slice(0, 10))}` : ""}{single.by ? ` by ${single.by}` : ""}</p>}
           {!one && <p className="text-gray-600">{scopeLabel || "All portfolios"}: each portfolio&apos;s latest report.</p>}
+          <HowThisWorks tab="delinquency" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {single && single.months.length > 1 && (

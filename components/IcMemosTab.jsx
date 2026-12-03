@@ -4,6 +4,7 @@
 // each area. Acquisitions lists the purchase memos, Dispositions the sale
 // memos; a deal or sale can be picked to start one. The memos themselves are
 // kept on the deal (lib/icMemo.js) and open on the memo page.
+import HowThisWorks from "@/components/HowThisWorks";
 import { useState } from "react";
 import MemoFiles from "@/components/MemoFiles";
 
@@ -16,6 +17,7 @@ export default function IcMemosTab({ side = "acq", rows = [], choices = [], onOp
       <div>
         <h2 className="text-[22px] leading-7 font-semibold">IC Memos</h2>
         <p className="text-xs text-gray-500">{scopeName ? `${scopeName}: e` : "E"}very investment committee memo for {acq ? "a purchase: Preliminary and Final Acquisition IC Memos, by Pipeline deal" : "a sale: Preliminary and Final Disposition IC Memos, by asset for sale"}. Open one to read it, edit it, issue it or download it as PDF or Word.</p>
+        <HowThisWorks tab={acq ? "acqmemos" : "dispmemos"} ownLine />
       </div>
       <div className="flex flex-wrap items-end gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs" data-testid="ic-memos-start">
         <label className="flex flex-col gap-0.5">{acq ? "Pipeline deal" : "Asset for sale"}

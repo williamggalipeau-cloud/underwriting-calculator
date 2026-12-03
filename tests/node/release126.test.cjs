@@ -43,7 +43,7 @@ const check = (ok, msg) => { if (ok) pass++; else { fail++; console.log("FAIL", 
   check(asked.every((t) => TABS.some((x) => x.id === t)) && asked.every((t) => HW.HOW_IT_WORKS[t] || HW.HOW_IT_WORKS_ALREADY.includes(t)), "each of the nine tabs the user named has a note (seven new, two that had one)");
   check(HW.HOW_IT_WORKS_TABS.every((t) => HW.HOW_IT_WORKS[t].short.length > 20 && HW.HOW_IT_WORKS[t].points.length >= 4 && HW.HOW_IT_WORKS[t].points.every((p) => p.length > 20 && !/workspace/i.test(p))), "each note has a short line and at least four rules, in plain English");
   const where = { quick: "QuickUnderwrite", impact: "FundImpact", distributions: "DistributionAnalysis", stress: "StressTest", sellhold: "SellHold", gpecon: "GpEconomics", sponsorecon: "GpEconomics" };
-  check(Object.entries(where).every(([t, f]) => read(`components/${f}.jsx`).includes(f === "GpEconomics" ? 'tab={isGp ? "gpecon" : "sponsorecon"}' : `<HowThisWorks tab="${t}" />`)), "each of the seven screens shows its own note");
+  check(Object.entries(where).every(([t, f]) => read(`components/${f}.jsx`).includes(f === "GpEconomics" ? 'tab={isGp ? "gpecon" : "sponsorecon"}' : `<HowThisWorks tab="${t}"`)), "each of the seven screens shows its own note");
   check(read("components/GpPartners.jsx").includes("<InfoNote") && read("components/FirmEconomics.jsx").includes("<InfoNote"), "GP Partners and Total Economics keep the link they had");
   const manual = read("docs/USER_MANUAL.md");
   check(HW.HOW_IT_WORKS_TABS.every((t) => manual.includes(`### ${HW.HOW_IT_WORKS[t].manual} `)), "each note names the manual section it follows");

@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { useMemo, useState } from "react";
 import { buildCashFlowStatement } from "@/lib/cashFlowStatement";
 
@@ -159,6 +160,7 @@ export default function CashFlowAnalysis({ inputs, results }) {
         <p className="text-xs text-gray-500 mt-0.5">
           {inputs.propertyName || "This deal"} · {s.hold}-year hold · annual cash flows from closing (Year 0) to sale (Year {s.hold}).
         </p>
+        <HowThisWorks tab="cashflow" />
       </div>
 
       {/* Headline */}
@@ -181,7 +183,7 @@ export default function CashFlowAnalysis({ inputs, results }) {
         ].map(([title, items]) => {
           const total = items.reduce((a, b) => a + b.value, 0);
           return (
-            <div key={title} className="rounded-xl border border-gray-200 overflow-hidden">
+            <div key={title} className="rounded-xl border border-gray-200 overflow-auto">
               <p className="px-4 py-2 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600">{title}</p>
               <table className="w-full text-sm tabular-nums">
                 <tbody>

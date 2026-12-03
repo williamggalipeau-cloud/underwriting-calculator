@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import ShowingLine from "@/components/ShowingLine";
 import SndaView from "@/components/SndaView";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -891,10 +892,11 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
     <div className="space-y-4 text-gray-900">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[22px] leading-7 font-semibold">Leases</h2>
+          <h2 className="text-[22px] leading-7 font-semibold">Current Leases</h2>
           <p className="text-xs text-gray-500">
             Lease PDFs for each asset, stored privately in the database, and their abstracts (key terms, rent schedule, critical dates and risk flags, each with its clause and quote). Apply an abstract to the rent roll field by field; flags show where the rent roll differs from the lease.
           </p>
+          <HowThisWorks tab="leases" />
         </div>
         <ShowingLine all={scope === "fund"} name={deal?.inputs?.propertyName} count={fundDeals?.length ?? null} testId="leases-showing" className="basis-full" />
       </div>

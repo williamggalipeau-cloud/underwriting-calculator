@@ -1,6 +1,7 @@
 "use client";
 // Business Plan tab (phase I): the asset's business plan by revision, its
 // budget locked at closing, actuals and budget vs. plan.
+import HowThisWorks from "@/components/HowThisWorks";
 import { useRef, useState } from "react";
 import { TiByUnitTable } from "@/components/TiSpend";
 import {
@@ -78,6 +79,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
     return (
       <div className="space-y-3 text-gray-900" data-testid="business-plan">
         <h2 className="text-[22px] leading-7 font-semibold">Asset business plan · {name}</h2>
+        <HowThisWorks tab="plan" />
         <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-600">
           <p>No business plan yet. Revision 1 is the plan at closing: seeded from the IC memo and the closing underwriting, with the budget locked from the model. It is never overwritten; later changes are new revisions.</p>
           {canEdit && <button type="button" className={`${btn} mt-3 border-blue-600 bg-blue-600 text-white`} onClick={() => {
@@ -154,6 +156,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
         <div>
           <h2 className="text-[22px] leading-7 font-semibold">Asset business plan · {name}</h2>
           <p className="text-xs text-gray-500">Revision {shown.n} of {revs.length}{shown.n === revs.length ? " (current)" : ""} · {shown.at.slice(0, 10)}{shown.by ? ` · ${shown.by}` : ""} · {shown.reason}{shown.note ? `: ${shown.note}` : ""} · budget: {shown.budget?.label}</p>
+          <HowThisWorks tab="plan" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <label className="flex items-center gap-1">Revision

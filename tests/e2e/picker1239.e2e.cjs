@@ -74,7 +74,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/labels1239-${vp === PHONE ? "phone" : "wide"}.png` });
 
     // ── One asset picker: Leases ──
-    await tab("Leases");
+    await tab("Current Leases");
     const first = await picker.locator("option").first();
     check((await first.getAttribute("value")) === "all" && /^All assets/.test(await first.innerText()) && (await picker.inputValue()) !== "all", `${name}, Leases: All assets is the first choice of the asset list, and the page opens on an asset ("${(await first.innerText()).trim()}")`);
     const assetName = (await picker.locator("option:checked").innerText()).trim();
@@ -98,7 +98,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     check((await picker.locator('option[value="all"]').count()) === 0, `${name}, Debt: a page for one asset has no All assets choice`);
 
     // ── The SNDA list ──
-    await tab("Leases");
+    await tab("Current Leases");
     await main.getByRole("tab", { name: "SNDAs" }).click(); await p.waitForTimeout(600);
     const row = main.getByTestId("snda-row").first();
     if (await row.count()) {

@@ -37,7 +37,7 @@ const at = (s, needle) => { const i = s.indexOf(needle); if (i < 0) throw new Er
 // ── B. Portfolio Debt: the planner under the summary, with what is already planned ──
 {
   check(at(fd, 'data-testid="debt-summary"') < at(fd, 'testid="debt-refi"') && at(fd, 'testid="debt-refi"') < at(fd, 'testid="debt-loans"') && fd.split('testid="debt-refi"').length === 2, "the Refinance planner is right under the summary, above the loans, once");
-  check(/const planned = loans\.filter\(\(l\) => l\.refinance && !l\.refinanced\);/.test(fd) && /data-testid="refi-planned-row"/.test(fd) && /onClick=\{\(\) => onOpenLoan\(l\.id\)\}[^>]*data-testid="refi-planned-open">Open its Loan setup</.test(fd), "a refinance set up on an asset and still ahead is listed, with the way to its Loan setup");
+  check(/const planned = loans\.filter\(\(l\) => l\.refinance && !l\.refinanced\);/.test(fd) && /data-testid="refi-planned-row"/.test(fd) && /onClick=\{\(\) => onOpenLoan\(l\.id\)\}[^>]*data-testid="refi-planned-open">Open its New Loan Setup</.test(fd), "a refinance set up on an asset and still ahead is listed, with the way to its Loan setup");
   check(/<FundDebt onOpenLoan=\{async \(id\) => \{ if \(!deals\.some\(\(d\) => d\.id === id\) \|\| !\(await confirmLeave\(\)\)\) return; setActiveDealId\(id\); setActiveTab\("debt"\); \}\}/.test(page), "the link opens that asset's Debt tab, after the save prompt");
   // The figures on that line are the model's.
   const fund = buildSampleFund({ todayISO: "2026-12-01" });
@@ -52,7 +52,7 @@ const at = (s, needle) => { const i = s.indexOf(needle); if (i < 0) throw new Er
 {
   check(/const \[viewKey, setViewKey\] = useState\(0\);/.test(page) && /async function resetView\(\) \{\s*if \(!\(await confirmLeave\("this view"\)\)\) return;\s*setPanelOpen\(false\);\s*setViewKey\(\(k\) => k \+ 1\);/.test(page), "Reset view asks to save unsaved work first, then draws the page afresh");
   check(/<main key=\{viewKey\} ref=\{mainRef\}/.test(page) && /onClick=\{resetView\} data-testid="reset-view" aria-label="Reset view"/.test(page), "the button is in the bar every page shares, and the whole page is redrawn");
-  const row = page.slice(at(page, 'data-testid="picker-row"'), at(page, 'data-testid="saved-at"'));
+  const row = page.slice(at(page, 'data-testid="picker-row"'), at(page, 'data-testid="picker-help"')); // 1.3.2: the saved time moved to the top bar; the row ends at its "How this works" link
   check(row.includes('data-testid="reset-view"') && /h-9 shrink-0/.test(row) && /max-sm:sr-only">Reset view</.test(row), "it sits beside the portfolio picker; on a phone it is the icon alone, with its name for screen readers");
   check(!/setDeals\(|setFunds\(|setValuations\(/.test(page.slice(at(page, "async function resetView()"), at(page, "async function confirmLeave("))), "it changes no data");
 }

@@ -3,6 +3,7 @@
 // Phase R: Leasing tab (Asset Management, after Leases). Leasing Pipeline
 // and Rent Comps for one asset, with a whole-fund view of the pipeline.
 // Data lives on each asset (inputs.leasing); onUpdate(dealId, fn) edits it.
+import HowThisWorks from "@/components/HowThisWorks";
 import EmptyStart from "@/components/EmptyStart";
 import ShowingLine from "@/components/ShowingLine";
 import { ServiceRentComps } from "@/components/ServiceComps";
@@ -110,7 +111,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
   return (
     <div className="space-y-5 text-gray-900" data-testid="leasing">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-[22px] leading-7 font-semibold">Active Leasing</h2><p className="text-xs text-gray-500">Leasing prospects and renewals by unit against the business plan, and rent comps for {inputs.propertyName}.</p></div>
+        <div><h2 className="text-[22px] leading-7 font-semibold">Active Leasing</h2><p className="text-xs text-gray-500">Leasing prospects and renewals by unit against the business plan, and rent comps for {inputs.propertyName}.</p><HowThisWorks tab="leasing" /></div>
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
           <ShowingLine all={scope === "fund"} name={inputs.propertyName} count={deals.length} testId="leasing-showing" className="basis-full" />
           <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white`}>Export PDF</button>

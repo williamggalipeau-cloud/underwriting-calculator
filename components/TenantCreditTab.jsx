@@ -6,7 +6,7 @@
 // renewal.
 import ShowingLine from "@/components/ShowingLine";
 import { money } from "@/lib/format";
-import InfoNote from "@/components/InfoNote";
+import HowThisWorks from "@/components/HowThisWorks";
 import CardSwitch from "@/components/CardSwitch";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import CreditForm from "@/components/CreditForm";
@@ -65,7 +65,7 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-[22px] leading-7 font-semibold">Tenant Credit</h2>
-          <InfoNote short="The credit review of every tenant." testId="credit-info" className="">Screenings, credit reports, our own assessments and credit-change flags. Credit is reviewed at renewal (review due = the renewal notice deadline, else the lease end). Weak: an open credit-change flag, a score below its threshold (portfolio setting: Risk report → Risk thresholds), our own assessment &quot;Weak&quot;, a declined screening, or rent 60+ days late. Watch: issues noted or conditions, a falling score, rising leverage or overdue statements on the lease. Missing: no credit record.</InfoNote>
+          <HowThisWorks tab="credit" className="" />
         </div>
         <ShowingLine all={scope === "fund"} name={deal?.inputs?.propertyName} count={deals.length} testId="credit-showing" className="basis-full" />
       </div>

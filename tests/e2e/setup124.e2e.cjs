@@ -99,8 +99,10 @@ const phoneTab = async (p, name) => {
   await p.keyboard.press("Escape");
   await p.waitForTimeout(200);
   // Sign out is on the screen for everyone, without opening anything.
-  const so = p.getByTestId("picker-row").getByTestId("sign-out");
-  check((await shown(so)) && (await so.innerText()) === "Sign out", "Sign out sits beside the saved time");
+  // 1.3.2 (the user, 12/3): the saved time and Sign out sit in the top bar, beside Setup (they were under it, beside the picker).
+  const so = p.getByTestId("top-bar").getByTestId("bar-buttons").getByTestId("sign-out");
+  const soBox = await so.boundingBox(), savedBox = await p.getByTestId("bar-buttons").getByTestId("saved-at").boundingBox(), gearBox = await p.getByTestId("bar-buttons").getByTestId("setup-area").boundingBox();
+  check((await shown(so)) && (await so.innerText()) === "Sign out" && (await p.getByTestId("sign-out").count()) === 1 && (await p.getByTestId("picker-row").getByTestId("sign-out").count()) === 0 && !!savedBox && !!gearBox && Math.abs((soBox.y + soBox.height / 2) - (gearBox.y + gearBox.height / 2)) <= 3 && savedBox.x < gearBox.x && gearBox.x < soBox.x, "Sign out sits in the bar, on one line with the saved time and Setup");
   check(errs.length === 0, `administrator: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await ctx.close();
 
@@ -113,7 +115,7 @@ const phoneTab = async (p, name) => {
   check((await pe.getByTestId("setup-tabs").getByRole("tab").allInnerTexts()).join(" | ") === "Setup | Roles", "and two tabs: Setup and Roles");
   check((await p.getByRole("button", { name: /Database and people|Download backup|Restore from backup|Sample data/ }).count()) === 0, "and none of its buttons anywhere on the screen");
   check(await shown(pe.getByTestId("setup-not-admin")), "with a line saying the firm's administrators look after those");
-  check((await pe.getByRole("button", { name: "New asset" }).isEnabled()) && (await shown(p.getByTestId("picker-row").getByTestId("sign-out"))), "an editor can still add an asset, and sign out");
+  check((await pe.getByRole("button", { name: "New asset" }).isEnabled()) && (await shown(p.getByTestId("top-bar").getByTestId("sign-out"))), "an editor can still add an asset, and sign out");
   check(errs.length === 0, `editor: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await ctx.close();
 
@@ -121,7 +123,7 @@ const phoneTab = async (p, name) => {
   ({ p, errs, ctx } = await open(b, { width: 1440, height: 1000 }, "viewer"));
   await p.getByTestId("setup-area").click();
   await p.waitForTimeout(400);
-  check((await p.locator("main").getByTestId("setup-firm").count()) === 0 && (await p.getByRole("button", { name: /Download backup|Restore from backup|Database and people/ }).count()) === 0 && (await shown(p.getByTestId("picker-row").getByTestId("sign-out"))), "a viewer has no firm data functions either, and can sign out");
+  check((await p.locator("main").getByTestId("setup-firm").count()) === 0 && (await p.getByRole("button", { name: /Download backup|Restore from backup|Database and people/ }).count()) === 0 && (await shown(p.getByTestId("top-bar").getByTestId("sign-out"))), "a viewer has no firm data functions either, and can sign out");
   await ctx.close();
 
   // ── A phone ──

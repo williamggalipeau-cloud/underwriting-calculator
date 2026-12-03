@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { lockInfo } from "@/lib/soldLock";
 import MoneyInput from "@/components/MoneyInput";
 import { moneyShort, usDate } from "@/lib/format";
@@ -62,7 +63,7 @@ function ValueTrend({ trend }) {
         <h4 className="text-xs font-semibold text-gray-700">Value change, quarter over quarter</h4>
         <span className="text-xs text-gray-500">Last four quarters to {quarterLabel(trend.quarters.at(-1))} · change from the prior quarter in $ and %</span>
       </div>
-      <table className="w-full text-xs tabular-nums">
+      <div className="overflow-auto"><table className="w-full text-xs tabular-nums">
         <thead className="text-gray-500">
           <tr>
             <th className="px-2.5 py-2 text-left font-medium">Asset</th>
@@ -100,7 +101,7 @@ function ValueTrend({ trend }) {
             <td />
           </tr>
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }
@@ -312,6 +313,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
             Quarterly fair value by asset. Q2 and Q4 are independent appraisals; Q1 and Q3 roll the last mark forward (plus capex). Fund NAV
             and interim returns are on Portfolio Return.
           </p>
+          <HowThisWorks tab="valuations" />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {fundNames.length > 1 && (

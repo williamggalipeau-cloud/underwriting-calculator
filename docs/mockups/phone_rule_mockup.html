@@ -1,0 +1,142 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Baywise phone: view and act (mockup)</title><style>
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --page:#F6F7F9; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; --warn-soft:#FFF4E5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width:430px; margin:0 auto; padding:14px 12px 40px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin:14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; } .why b { color:var(--t1); font-weight:600; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+  .frame { border:1px solid var(--line-strong); border-radius:10px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:34px; padding:0 10px; gap:8px; font-size:12px; }
+  .logo { flex:none; width:20px; height:20px; border-radius:5px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .brand { font-weight:600; } .sp { flex:1; }
+  .navlink { opacity:.85; font-size:10px; white-space:nowrap; } .navlink.on { opacity:1; font-weight:600; border-bottom:2px solid #fff; padding-bottom:2px; }
+  .drop { position:absolute; top:34px; left:92px; width:150px; background:#fff; border:1px solid var(--line-strong); border-radius:8px; box-shadow:0 8px 20px rgba(16,24,40,.18); padding:4px; font-size:10px; line-height:15px; z-index:2; }
+  .drop div { padding:3px 8px; border-radius:5px; } .drop .g { color:var(--t3); font-weight:600; font-size:9px; text-transform:uppercase; padding-top:5px; }
+  .row { background:#fff; border-bottom:1px solid var(--line); padding:5px 10px; display:flex; gap:6px; align-items:center; font-size:10px; }
+  .pill { border:1px solid var(--line-strong); border-radius:999px; padding:1px 8px; color:var(--t3); flex:1; }
+  .sel { border:1px solid var(--line-strong); border-radius:5px; padding:1px 8px; background:#fff; }
+  .lab { font-weight:600; white-space:nowrap; }
+  .cols { display:flex; min-height:300px; }
+  .side { width:132px; background:#fff; border-right:1px solid var(--line); padding:6px 4px; font-size:10px; line-height:15px; flex:none; }
+  .side .f { font-weight:600; padding:4px 6px; display:flex; justify-content:space-between; color:var(--t1); }
+  .side .f span { color:var(--t3); font-weight:400; }
+  .side .g { color:var(--t3); font-weight:600; font-size:8.5px; text-transform:uppercase; padding:4px 6px 1px 14px; }
+  .side .p { padding:2px 6px 2px 14px; border-radius:5px; color:var(--t2); }
+  .side .p.on { background:var(--primary-soft); color:var(--primary); font-weight:600; }
+  .side .home { padding:4px 6px; border-radius:5px; font-weight:600; }
+  .body { padding:10px; flex:1; min-width:0; }
+  .crumb { color:var(--t3); font-size:10px; } .title { font-size:15px; font-weight:600; margin:0 0 6px; }
+  .card { background:#fff; border:1px solid var(--t1); border-radius:8px; padding:8px; font-size:10px; margin-bottom:6px; } .card b { font-size:15px; display:block; }
+  .tile { background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px; font-size:10px; } .tiles { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .phone { width:300px; margin:0 auto; position:relative; } .phone .top { height:44px; font-size:14px; } .phone .logo { width:24px; height:24px; }
+  .sheet { position:absolute; top:0; right:0; bottom:0; width:232px; background:#fff; border-left:1px solid var(--line-strong); box-shadow:-10px 0 24px rgba(16,24,40,.22); padding:8px 6px; font-size:13px; line-height:20px; }
+  .sheet .f { font-weight:600; padding:6px 8px; display:flex; justify-content:space-between; } .sheet .f span { color:var(--t3); font-weight:400; }
+  .sheet .p { padding:5px 8px 5px 20px; border-radius:6px; color:var(--t2); } .sheet .p.on { background:var(--primary-soft); color:var(--primary); font-weight:600; }
+  .sheet .g { color:var(--t3); font-weight:600; font-size:10.5px; text-transform:uppercase; padding:6px 8px 0 20px; }
+  .dim { position:absolute; inset:0; background:rgba(16,24,40,.35); }
+  ol.q { margin:6px 0 0; padding-left:18px; } ol.q li { margin-bottom:8px; } ol.q b { font-weight:600; }
+  .rec { color:#0F7B4F; font-weight:600; }
+
+  .phone { width:320px; } .phone .body { padding:10px; }
+  .ask { background:#fff; border:1px solid var(--t1); border-radius:10px; padding:10px; margin-bottom:8px; }
+  .ask h3 { margin:0 0 6px; font-size:14px; line-height:20px; font-weight:600; }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; } .b { border:1px solid var(--line-strong); border-radius:8px; padding:5px 10px; font-size:12px; font-weight:600; color:var(--primary); background:#fff; }
+  .b.fill { background:var(--primary); color:#fff; border-color:var(--primary); } .b.grey { color:var(--t2); font-weight:500; }
+  .sec { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:12px; line-height:18px; }
+  .sec h4 { margin:0 0 4px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; } .sec h4 span { color:var(--t3); font-weight:400; font-size:11px; }
+  .li { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-top:1px dotted var(--line-strong); } .li:first-of-type { border-top:0; }
+  .li span:last-child { color:var(--t3); white-space:nowrap; } .red { color:#B42318 !important; font-weight:600; }
+  .view { color:var(--t3); font-size:11px; margin:0 0 6px; }
+  .back { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--primary); color:var(--primary); background:var(--primary-soft); border-radius:999px; padding:3px 10px; font-size:12px; font-weight:600; margin-bottom:6px; }
+  .foot { text-align:center; color:var(--t3); font-size:11px; padding:10px 0 2px; border-top:1px solid var(--line); margin-top:8px; }
+  .firm { font-size:12px; opacity:.9; border-left:1px solid rgba(255,255,255,.35); padding-left:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tiny { font-size:10px; opacity:.85; white-space:nowrap; } .chip { border:1px solid rgba(255,255,255,.5); border-radius:6px; padding:1px 6px; font-size:10px; white-space:nowrap; }
+  .choose { background:#fff; border:1px dashed var(--line-strong); border-radius:10px; padding:12px; text-align:center; } .choose h3 { margin:0 0 2px; font-size:14px; } .choose p { margin:0 0 8px; color:var(--t2); font-size:12px; } .choose .btns { justify-content:center; }
+  .grp { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:12px; } .grp b { font-weight:600; } .grp .fx { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0; } .grp .fx span { background:var(--page); border-radius:999px; padding:0 8px; font-size:11px; color:var(--t2); } .grp a { color:var(--primary); font-weight:600; font-size:12px; }
+  .link { color:var(--primary); font-weight:600; font-size:11px; text-decoration:underline; }
+</style><style>
+ .lock { background:#F2F4F7; border:1px solid var(--line-strong); border-radius:8px; padding:7px 10px; font-size:12px; line-height:17px; color:var(--t2); margin-bottom:8px; display:flex; gap:6px; }
+ .big { font-size:20px; line-height:26px; font-weight:600; } .ok { color:#0F7B4F; font-weight:600; }
+ .me { background:var(--primary); color:#fff; border-radius:12px 12px 2px 12px; padding:7px 10px; margin:0 0 6px 40px; font-size:12px; line-height:17px; }
+ .ai { background:#fff; border:1px solid var(--line); border-radius:12px 12px 12px 2px; padding:7px 10px; margin:0 40px 6px 0; font-size:12px; line-height:17px; }
+ table.yn { width:100%; border-collapse:collapse; font-size:12px; line-height:18px; } table.yn td { padding:4px 0; border-top:1px dotted var(--line-strong); vertical-align:top; } table.yn td:last-child { text-align:right; white-space:nowrap; font-weight:600; }
+ .no { color:#B42318; }
+</style></head><body><main class="doc">
+<section class="screen" id="A"><span class="tag">A</span><h2>Home on a phone: what needs you now</h2>
+<p class="why">Unchanged from 1.3.2: actions needed by asset, then upcoming events. <b>This is the phone's main page.</b></p>
+<div class="frame phone"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="firm">Model Fund I</span><span class="sp"></span><span style="font-size:18px">☰</span></div><div class="body">
+<div class="title">Home</div>
+<div class="sec"><h4>Actions needed <span>12 · 3 past due</span></h4>
+<div class="li"><span><b>Airport Flex Park</b><br>Asset Mgmt 2 · Property Mgmt 1</span><span class="red">1 past due</span></div>
+<div class="li"><span><b>Harbor Logistics Center</b><br>Dispositions 2</span><span>2</span></div>
+<div class="li"><span><b>Model Fund I</b> (portfolio)<br>Portfolio Mgmt 2</span><span>2</span></div>
+<div style="color:var(--primary);font-weight:600;font-size:12px;margin-top:4px">Show more</div></div>
+<div class="sec"><h4>Upcoming events <span>next month</span></h4>
+<div class="li"><span>Harbor Logistics Center: closing</span><span>12/15/2026</span></div>
+<div class="li"><span>Airport Flex Park: loan extension notice</span><span>12/28/2026</span></div></div>
+</div></div><p class="fict">Fictional sample data.</p></section>
+
+<section class="screen" id="B"><span class="tag">B</span><h2>Act on an urgent item</h2>
+<p class="why">The things a phone <b>can</b> do: approve or complete a workflow step, mark an item done, open a document.</p>
+<div class="frame phone"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="firm">Model Fund I</span><span class="sp"></span><span style="font-size:18px">☰</span></div><div class="body">
+<div class="back">‹ Dispositions home</div>
+<div class="title">Harbor Logistics Center · sale</div>
+<div class="ask"><h3>Step 4 of 7: Approve the final price</h3>
+<div style="font-size:12px;color:var(--t2);margin-bottom:8px">Waiting on you (approver) · due 12/05/2026<br>Offer: $9.20M, Fictional Fund, best and final</div>
+<div class="btns"><span class="b fill">Approve</span><span class="b">Send back</span><span class="b grey">Open the offer letter</span></div></div>
+<div class="sec"><h4>Also due</h4>
+<div class="li"><span>Confirm the estoppels are in</span><span class="b" style="padding:2px 8px">Mark done</span></div></div>
+</div></div></section>
+
+<section class="screen" id="C"><span class="tag">C</span><h2>Any page: read it, don't edit it</h2>
+<p class="why">Every page opens on a phone with the answer and key figures first. <b>The edit buttons and input forms are not shown</b>; one grey line says why.</p>
+<div class="frame phone"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="firm">Model Fund I</span><span class="sp"></span><span style="font-size:18px">☰</span></div><div class="body">
+<div class="back">‹ Asset Management home</div>
+<div class="title">Airport Flex Park · Debt</div>
+<div class="card"><span class="ok">Passes every loan test</span><b>$12.4M loan · 5.85%</b>Matures 06/30/2029 · 1.42x DSCR</div>
+<div class="tiles"><div class="tile">Loan to value<br><b>58%</b></div><div class="tile">Debt yield<br><b>9.6%</b></div><div class="tile">Interest only<br><b>to 06/2027</b></div><div class="tile">Rate cap<br><b>ends 06/2027</b></div></div>
+<div class="lock" style="margin-top:8px">🔒 <span><b>New Loan Setup</b><br>Sorry - that task is only allowed on a computer.</span></div>
+<div class="sec"><h4>Loan history <span>view</span></h4><div class="li"><span>Senior loan, Example Bank</span><span>$12.4M</span></div></div>
+</div></div><p class="note">Not on a phone: typing terms, reading a term sheet, planning a refinance, Add / Edit / Delete, and every Upload button.</p></section>
+
+<section class="screen" id="D"><span class="tag">D</span><h2>Ask Baywise follows the same rule</h2>
+<p class="why">It answers, shows figures and opens pages. Asked to change something, it uses your sentence. <b>It cannot be a way around the rule.</b></p>
+<div class="frame phone"><div class="top"><div class="logo">B</div><span class="brand">Baywise</span><span class="firm">Model Fund I</span><span class="sp"></span><span style="font-size:18px">☰</span></div><div class="body">
+<div class="me">What is Airport Flex Park's DSCR?</div>
+<div class="ai">1.42x on the loan in force, above the 1.25x test. <span style="color:var(--primary);font-weight:600">Open Debt</span></div>
+<div class="me">Change the rate to 6.1% and save it.</div>
+<div class="ai"><b>Sorry - that task is only allowed on a computer.</b><br>I can show you the loan's terms here. <span style="color:var(--primary);font-weight:600">Open Debt</span></div>
+<div class="me">Read this term sheet I'm attaching.</div>
+<div class="ai"><b>Sorry - that task is only allowed on a computer.</b></div>
+</div></div></section>
+
+<section class="screen" id="E"><span class="tag">E</span><h2>The one rule</h2>
+<p class="why">One list in one place decides what a phone can do. Pages, buttons and Ask Baywise all read it.</p>
+<table class="yn">
+<tr><td>Home, function home pages</td><td class="ok">Yes</td></tr>
+<tr><td>Open and read every page, export, print</td><td class="ok">Yes</td></tr>
+<tr><td>Open a document</td><td class="ok">Yes</td></tr>
+<tr><td>Approve or complete a workflow step given to you</td><td class="ok">Yes</td></tr>
+<tr><td>Mark an action as done</td><td class="ok">Yes</td></tr>
+<tr><td>Ask Baywise a question</td><td class="ok">Yes</td></tr>
+<tr><td>Change data on any page</td><td class="no">Computer</td></tr>
+<tr><td>Upload or read a document</td><td class="no">Computer</td></tr>
+<tr><td>Underwriter inputs, New Loan Setup, plans, scenarios</td><td class="no">Computer</td></tr>
+<tr><td>Setup: people, roles, workflows, firm</td><td class="no">Computer</td></tr>
+<tr><td>Save a report or a memo</td><td class="no">Computer</td></tr>
+</table>
+<p class="note">A person's role still applies: Read Only stays read only on a computer too.</p></section>
+
+<section class="screen" id="Q"><span class="tag">Questions</span><h2>Four things to decide</h2>
+<ol class="q">
+<li><b>What counts as a phone?</b> <span class="rec">Recommended:</span> a screen narrower than a small tablet held upright (under 640 wide). Tablets and narrow computer windows keep editing.</li>
+<li><b>Switching portfolio and asset in the pickers on a phone?</b> <span class="rec">Recommended:</span> yes, that is viewing, not changing data.</li>
+<li><b>Adding a note or comment on an approval?</b> <span class="rec">Recommended:</span> yes, a short note with Approve or Send back; nothing else is typed on a phone.</li>
+<li><b>Sign-in and Sign out on a phone?</b> <span class="rec">Recommended:</span> unchanged.</li>
+</ol>
+<p class="note">Nothing here is built. It becomes the release right after 1.3.2 once you agree.</p></section>
+</main></body></html>

@@ -1,5 +1,6 @@
 "use client";
 
+import HowThisWorks from "@/components/HowThisWorks";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DOC_TYPES, TYPE, BLOCKS, FIELDS, checkLocally, dealDocPrompt, parseDealAbstract } from "@/lib/dealDocTypes";
 import { applyDoc, applyRentRoll, appraisalMark, billingCheck, camCheck, capChecks, capFromDoc, compareDoc, estoppelChecks, icVariance, insuranceGaps, rentRollDiff } from "@/lib/dealDocApply";
@@ -527,6 +528,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
       <div>
         <h2 className="text-[22px] leading-7 font-semibold">Document Library</h2>
         <p className="text-xs text-gray-500">Every portfolio- and asset-level document across the firm. Each is attached to a portfolio or an asset by its type, and also shows in the workflow tab it belongs to (last column). Open a document to review it with Claude (CREparser Deal Review connector), check the values against their quotes, and apply them field by field. Leases are listed here and abstracted on Leases; photos aren&apos;t included.</p>
+        <HowThisWorks tab="documents" />
       </div>
       {!signedIn || !wsId ? (
         <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-xs text-gray-500">Documents are stored in the database. Sign in and open a workspace to see and upload them.</div>

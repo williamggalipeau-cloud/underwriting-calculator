@@ -105,7 +105,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(saved.find((u) => u.name === "001").tenantName === "Alpha Fictional Co" && saved.find((u) => u.name === "001").leaseEnd === "2026-06-30" && saved.find((u) => u.name === "002").laterLeases === undefined, "the rent roll at purchase is unchanged, and the other unit is untouched");
 
   // ── Dashboard: the item is gone ──
-  await p.locator("header").getByTestId("home-button").click();
+  await FX.showMenu(p); await p.getByTestId("side-menu").getByTestId("home-button").click(); // 1.3.2: Home is the first line of the side menu
   await p.waitForTimeout(800);
   check(!/ended with no newer lease recorded/.test(await attText()), "the Dashboard no longer lists an ended lease for the asset");
 

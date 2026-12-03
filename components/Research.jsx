@@ -3,6 +3,7 @@
 // Acquisitions → Research (11/24): Comps (moved from Asset Management) and
 // Third-Party research, both tied to the asset. onUpdate(dealId, fn) edits
 // the asset's inputs (salesComps, research), so every change is in the log.
+import HowThisWorks from "@/components/HowThisWorks";
 import EmptyStart from "@/components/EmptyStart";
 import ShowingLine from "@/components/ShowingLine";
 import { useEffect, useState } from "react";
@@ -187,6 +188,7 @@ export default function Research({ deal, deals = [], firmComps, market = null, s
         <div>
           <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Comps</h2>
           <p className="text-xs text-gray-500">Comps and third-party research for {deal.inputs.propertyName || "this asset"}. Everything here is saved with the asset. These are the asset&apos;s acquisition comps; a sale&apos;s own comps are in Dispositions → Assets for Sale.</p>
+          <HowThisWorks tab="research" />
         </div>
         <div role="tablist" aria-label="Comps sections" className="tog-group">{tab("comps", "Acquisition Comps")}{tab("thirdparty", "Third-Party")}</div>
       </div>

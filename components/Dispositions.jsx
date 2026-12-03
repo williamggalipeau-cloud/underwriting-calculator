@@ -3,6 +3,7 @@
 // Phase P: Dispositions group. view: "forsale" | "offers" | "trackrecord".
 // Sales live on each asset (inputs.dispositions); onUpdate(dealId, fn) edits
 // one asset's inputs (saved and logged like any edit).
+import HowThisWorks from "@/components/HowThisWorks";
 import { crossedOnSale } from "@/lib/loanRecourse";
 import MoneyInput from "@/components/MoneyInput";
 import { CONTRACT_DATES } from "@/lib/contractDates";
@@ -306,7 +307,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
     const assets = [...new Map(dDocs.map((d) => [d.dealId, d.asset])).entries()];
     return (
       <div className="space-y-3 text-gray-900" data-testid="disp-documents">
-        <div><h2 className="text-[22px] leading-7 font-semibold">Disposition Documents</h2><p className="text-xs text-gray-500">Every document on a sale, offer or closed sale. The same store as Library → Documents (each file kept once); upload them on the sale, its offers or its Track Record row.</p></div>
+        <div><h2 className="text-[22px] leading-7 font-semibold">Disposition Documents</h2><p className="text-xs text-gray-500">Every document on a sale, offer or closed sale. The same store as Library → Documents (each file kept once); upload them on the sale, its offers or its Track Record row.</p><HowThisWorks tab="dispdocs" /></div>
         {!workspaceId ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">Sign in to the firm to see and upload documents.</p> : (
           <>
             <div className="flex flex-wrap gap-2 text-xs">
@@ -331,7 +332,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
     const rows = trackRecord(deals, valuations);
     return (
       <div className="space-y-3 text-gray-900" data-testid="track-record">
-        <div className="flex flex-wrap items-end justify-between gap-2"><div className="min-w-0"><h2 className="text-[22px] leading-7 font-semibold">Track Record</h2><p className="text-xs text-gray-500">{scopeName ? `${scopeName}: ` : ""}every closed sale: realized results against the acquisition underwriting and the last valuation mark.</p></div>
+        <div className="flex flex-wrap items-end justify-between gap-2"><div className="min-w-0"><h2 className="text-[22px] leading-7 font-semibold">Track Record</h2><p className="text-xs text-gray-500">{scopeName ? `${scopeName}: ` : ""}every closed sale: realized results against the acquisition underwriting and the last valuation mark.</p><HowThisWorks tab="trackrecord" /></div>
           <div className="flex gap-2"><button type="button" disabled={!rows.length} onClick={() => pdf("track", rows)} className={`${btn} border-gray-300 bg-white disabled:opacity-40`}>Export PDF</button><button type="button" disabled={!rows.length} onClick={() => exportX(rows, "Track record", "track")} className={`${btn} border-gray-300 bg-white disabled:opacity-40`}>Export Excel</button></div></div>
         {rows.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No closed sales yet. Record a closing statement on Assets for Sale.</p> : (
           <>
@@ -363,7 +364,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
     const setOffer = (x, offerId, patch) => updateSale(x.dealId, x.sale.id)((cur) => ({ ...cur, offers: cur.offers.map((o) => (o.id === offerId ? { ...o, ...patch } : o)) }));
     return (
       <div className="space-y-3 text-gray-900" data-testid="offers-view">
-        <div className="flex flex-wrap items-end justify-between gap-2"><div className="min-w-0"><h2 className="text-[22px] leading-7 font-semibold">Offers</h2><p className="text-sm text-gray-700">Every offer on your listings, by sale, with net proceeds after costs and loan payoff. Select one per sale.</p></div>
+        <div className="flex flex-wrap items-end justify-between gap-2"><div className="min-w-0"><h2 className="text-[22px] leading-7 font-semibold">Offers</h2><p className="text-sm text-gray-700">Every offer on your listings, by sale, with net proceeds after costs and loan payoff. Select one per sale.</p><HowThisWorks tab="offers" ownLine /></div>
           <label className="text-xs text-gray-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Include closed and withdrawn</label></div>
         {/* 1.2.23 (user, 12/1): a new offer starts here, on an active listing. */}
         {canEdit && !newOffer && <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setOfferDone(""); setNewOffer({ saleId: "" }); }} className="inline-flex h-10 items-center rounded-md border border-blue-700 bg-blue-700 px-3 text-sm font-medium text-white" data-testid="new-offer">+ New offer</button></div>}
@@ -439,7 +440,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
   return (
     <div className="space-y-3 text-gray-900" data-testid="for-sale">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-[22px] leading-7 font-semibold">Assets for Sale</h2><p className="text-xs text-gray-500">{scopeName ? `${scopeName}: ` : ""}every sale in progress: what&apos;s sold, why and the target, stage, broker, marketing, contract and closing.</p></div>
+        <div><h2 className="text-[22px] leading-7 font-semibold">Assets for Sale</h2><p className="text-xs text-gray-500">{scopeName ? `${scopeName}: ` : ""}every sale in progress: what&apos;s sold, why and the target, stage, broker, marketing, contract and closing.</p><HowThisWorks tab="forsale" /></div>
         <div className="flex flex-wrap items-center gap-2">
           <label className="text-xs text-gray-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Include closed and withdrawn</label>
           <button type="button" disabled={!activeSales(deals).length} onClick={() => pdf("sales", activeSales(deals))} className={`${btn} border-gray-300 bg-white disabled:opacity-40`}>Export PDF</button>

@@ -68,7 +68,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const tileText = await tiles.locator("> div").evaluateAll((ds) => ds.map((d) => d.querySelector("p").textContent));
     check(tileText.join(", ") === "DSCR, LTV, Debt yield, Rate", `${name}: four figures under it (${tileText.join(", ")})`);
     if (vp === PHONE) { const t = tiles.locator("> div"); const a = await t.nth(0).boundingBox(), c = await t.nth(1).boundingBox(), d = await t.nth(2).boundingBox(); check(Math.abs(a.y - c.y) < 2 && d.y > a.y + 10, "on a phone the four figures sit two across"); }
-    if ((await ans.boundingBox()).y + (await ans.boundingBox()).height < vp.height) check(true, `${name}: the answer is on the first screen, without scrolling`); else check(false, `${name}: the answer is on the first screen`);
+    if ((await ans.boundingBox()).y + (await ans.boundingBox()).height < vp.height) check(true, `${name}: the answer is on the first screen, without scrolling`); else check(false, `${name}: the answer is on the first screen (bottom ${Math.round((await ans.boundingBox()).y + (await ans.boundingBox()).height)} of ${vp.height})`);
     // The folds: closed, each with a one-line summary; opening one shows what the page used to show at length.
     const fig = p.getByTestId("debt-fold-figures"), tst = p.getByTestId("debt-fold-tests");
     check(!(await fig.evaluate((d) => d.open)) && !(await tst.evaluate((d) => d.open)), `${name}: the folds start closed`);

@@ -52,10 +52,12 @@ const open = async (b, viewport) => {
   check((await p.locator("header").count()) === 1 && (await bar.count()) === 1, "one bar at the top");
   const ink = await bar.evaluate((e) => getComputedStyle(e).backgroundColor);
   check(ink === "rgb(15, 42, 67)", `the bar is the dark ink colour (${ink})`);
-  check((await bar.getByTestId("home-button").count()) === 1 && (await bar.getByTestId("setup-area").count()) === 1 && (await bar.getByTestId("manual-button").count()) === 1 && (await bar.getByRole("button", { name: "Change log" }).count()) === 1 && (await bar.getByRole("button", { name: "More", exact: true }).count()) === 0 && (await p.getByTestId("picker-row").getByTestId("sign-out").count()) === 1, "Home, the gear, User manual and Change log are in the bar; the ⋯ button is gone (1.2.4) and Sign out sits beside the saved time");
+  // 1.3.2: Home and the functions are the side menu; the bar keeps the gear, User manual and Change log, and the saved time and Sign out sit in it beside Setup.
+  const menu = p.getByTestId("side-menu"), barBtns = bar.getByTestId("bar-buttons");
+  check((await p.getByTestId("home-button").count()) === 1 && (await menu.getByTestId("home-button").count()) === 1 && (await bar.getByTestId("setup-area").count()) === 1 && (await bar.getByTestId("manual-button").count()) === 1 && (await bar.getByRole("button", { name: "Change log" }).count()) === 1 && (await bar.getByRole("button", { name: "More", exact: true }).count()) === 0 && (await barBtns.getByTestId("sign-out").count()) === 1 && (await barBtns.getByTestId("saved-at").count()) === 1 && (await p.getByTestId("sign-out").count()) === 1 && (await p.getByTestId("picker-row").getByTestId("sign-out").count()) === 0, "Home is in the side menu (1.3.2); the gear, User manual and Change log are in the bar; the ⋯ button is gone (1.2.4) and Sign out sits beside the saved time, in the bar");
   const areas = await FX.areas(p);
   check(areas.join(" | ") === "Acquisitions | Asset Management | Property Management | Portfolio Management | Dispositions | Finance | Library", `the areas in the order of an asset's life: ${areas.join(" | ")}`);
-  check((await bar.getByTestId("function-area").count()) === 7, "the seven areas are in the bar (Research is gone)");
+  check((await menu.getByTestId("function-area").count()) === 7 && (await bar.getByTestId("function-area").count()) === 0 && (await menu.isVisible()), "the seven areas are in the side menu, open on a computer (1.3.2; Research is gone)");
   check((await bar.getByTestId("firm-figure").count()) === 0 && (await p.getByTestId("picker-row").getByTestId("firm-figure").count()) === 0, "no firm figures at the top of the screen");
   check((await p.getByTestId("picker-row").getByTestId("working-on").count()) === 1 && (await p.getByTestId("working-on").count()) === 1, "one portfolio picker, under the bar");
   const barBox = await bar.boundingBox();
@@ -78,8 +80,23 @@ const open = async (b, viewport) => {
     const past = Number(/Past due (\d+)/.exec(await tabs.innerText())?.[1] ?? 0), due = Number(/Due now (\d+)/.exec(await tabs.innerText())?.[1] ?? 0);
     check(/Past due \d+/.test(await tabs.innerText()) && /Due now \d+/.test(await tabs.innerText()) && /Upcoming \d+/.test(await tabs.innerText()), `Actions Needed has three tabs: ${(await tabs.innerText()).replace(/\s+/g, " ")}`);
     const rowsOn = async () => home.getByTestId("action-row").count();
-    if (past) { await home.getByTestId("attention-tab-past").click(); await p.waitForTimeout(150); check((await rowsOn()) === Math.min(10, past) && (await home.getByTestId("attention").getByTestId("status").allInnerTexts()).every((s) => /Past Due/i.test(s)), `Past due lists its ${past} (ten at most), all past due`); }
-    if (due) { await home.getByTestId("attention-tab-due").click(); await p.waitForTimeout(150); check((await rowsOn()) === Math.min(10, due) && (await home.getByTestId("attention").getByTestId("status").allInnerTexts()).every((s) => /Due now/i.test(s)), `Due now lists its ${due} (ten at most), all due now`); }
+    // 1.3.2: each list opens grouped by asset (five groups at most, then "Show more"); the groups' counts add up to
+    // the list's number, and "Show all N" under them is the whole list, every row with its status.
+    const groupSum = async () => (await home.getByTestId("action-group-count").allInnerTexts()).reduce((n, t) => n + Number(/(\d+) items?/.exec(t)?.[1] ?? 0), 0);
+    const allGroups = async () => { const more = home.getByTestId("action-groups-more"); if ((await more.count()) && /^Show \d+ more/.test(await more.innerText())) { await more.click(); await p.waitForTimeout(150); } };
+    const fullList = async (on) => { const b = home.getByTestId("actions-all"); if (/^Show all/.test(await b.innerText()) === on) { await b.click(); await p.waitForTimeout(150); } };
+    for (const [k, n, re, what] of [["past", past, /Past Due/i, "past due"], ["due", due, /Due now/i, "due now"]]) {
+      if (!n) continue;
+      await fullList(false);
+      await home.getByTestId(`attention-tab-${k}`).click(); await p.waitForTimeout(150);
+      const first = await home.getByTestId("action-group").count(), rows0 = await rowsOn();
+      await allGroups();
+      const sum = await groupSum();
+      await fullList(true);
+      const st = await home.getByTestId("attention").getByTestId("status").allInnerTexts();
+      check(first >= 1 && first <= 5 && rows0 === 0 && sum === n && (await rowsOn()) === n && st.length === n && st.every((x) => re.test(x)), `${k === "past" ? "Past due" : "Due now"} opens as groups by asset (${first} shown, five at most) whose counts add up to its ${n} (${sum}); Show all ${n} lists every one, all ${what}`);
+    }
+    // The whole Due now list stays open for the two checks of its look below.
     const dueChip = home.getByTestId("attention").getByTestId("status").first();
     if (due) check((await dueChip.evaluate((e) => getComputedStyle(e).backgroundColor)) !== "rgb(16, 24, 40)", '"Due now" is no longer solid black');
   } else check(false, "Actions Needed has its tabs");
@@ -90,7 +107,7 @@ const open = async (b, viewport) => {
   await FX.openArea(p, "Asset Summary");
   const grp = p.getByRole("group", { name: "Asset Management" });
   check((await grp.getByTestId("tab-subgroup").allTextContents()).join(" | ") === "Overview | Leasing | Financials", "Asset Management's tabs are under Overview, Leasing and Financials");
-  check((await bar.getByRole("group", { name: "Asset Management" }).count()) === 1, "an area's tabs are a row of the bar");
+  check((await menu.getByRole("group", { name: "Asset Management" }).count()) === 1 && (await bar.getByRole("group", { name: "Asset Management" }).count()) === 0, "an area's pages are listed under it in the side menu (1.3.2; they were a row of the bar)");
   await FX.openArea(p, "Market Data");
   check((await p.getByRole("group", { name: "Library" }).getByRole("button", { name: "Market Data" }).count()) === 1 && (await p.getByRole("group", { name: "Acquisitions" }).count()) === 0, "Market Data is in the Library (1.2.14)");
   await FX.openTab(p, "Market Data");
@@ -196,7 +213,7 @@ const open = async (b, viewport) => {
   await p.waitForTimeout(300);
   const sb = bar.getByTestId("save-bar");
   check((await sb.count()) === 1 && /Unsaved changes/.test(await sb.innerText()) && (await sb.getByTestId("save-button").count()) === 1, "Unsaved changes and Save changes show in the bar, not over the page");
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(500);
   const dlg = p.getByTestId("leave-dialog");
   check((await dlg.count()) === 1 && (await dlg.getByRole("button").allInnerTexts()).join(" | ") === "Save and leave | Leave without saving | Stay on this screen", `the app's own box, main action first: ${(await dlg.getByRole("button").allInnerTexts()).join(" | ")}`);
@@ -204,7 +221,27 @@ const open = async (b, viewport) => {
   await p.waitForTimeout(2500);
   const savedDeal = (saved?.new_data?.deals ?? ws.data.deals ?? []).find((d) => d.inputs.propertyName === "");
   check(saves > s0 && !!savedDeal && /:1500000[,}]/.test(JSON.stringify(savedDeal.inputs)) && !/1,500,000/.test(JSON.stringify(savedDeal.inputs)), `Save and leave saves the typed amount as a plain number (1500000) [saves ${saves - s0}, deal ${savedDeal ? "found" : "not found"}, price ${savedDeal?.inputs?.purchasePrice}]`);
-  check(/Saved \d/.test(await p.getByTestId("saved-at").innerText()), `when it was saved shows beside the picker (${await p.getByTestId("saved-at").innerText()})`);
+  check(/Saved \d/.test(await p.getByTestId("top-bar").getByTestId("saved-at").innerText()), `when it was saved shows in the bar, beside Setup (1.3.2; it was beside the picker) (${await p.getByTestId("saved-at").innerText()})`);
+  // ── 1.3.2: an item on a function's home page opens on its asset ──
+  // A function's home page lists every portfolio whatever is chosen. An item that names an asset opens its page on that
+  // asset: under "All portfolios" (where the page would ask for a portfolio) and with another portfolio chosen, the
+  // Portfolio Picker moves to the asset's own portfolio and nothing is asked.
+  const fundAssets = data.deals.filter((d) => /^sample-deal-/.test(d.id) && d.inputs.fundName === FUND).map((d) => d.inputs.propertyName).filter(Boolean);
+  for (const from of ["", FUND2]) {
+    await FX.saveLoadUpgrade(p);
+    await p.getByTestId("working-on").selectOption(from); await p.waitForTimeout(600);
+    await FX.showMenu(p);
+    await p.getByTestId("function-area").filter({ hasText: "Asset Management" }).first().click(); await p.waitForTimeout(800);
+    const fh = p.getByTestId("function-home"), moreActs = fh.getByTestId("function-actions-all");
+    const scopeLine = (await fh.getByTestId("function-home-scope").innerText().catch(() => "")).trim();
+    if ((await moreActs.count()) && /^Show all/.test(await moreActs.innerText())) { await moreActs.click(); await p.waitForTimeout(200); }
+    const acts = fh.getByTestId("function-action"), texts = await acts.allInnerTexts();
+    const i = texts.findIndex((t) => fundAssets.some((nm) => t.includes(nm))), asset = i < 0 ? "" : fundAssets.find((nm) => texts[i].includes(nm));
+    if (i >= 0) { await acts.nth(i).click(); await p.waitForTimeout(1000); }
+    const asked = (await main.getByTestId("choose-portfolio").count()) + (await main.getByTestId("choose-asset").count());
+    check(/all portfolios/.test(scopeLine) && (await p.getByTestId("working-on").locator("option").count()) === 3 && i >= 0 && asked === 0 && (await p.getByTestId("function-home").count()) === 0 && (await p.getByTestId("function-back").count()) === 1 && (await p.getByTestId("working-on").inputValue()) === FUND && (await main.innerText()).includes(asset),
+      `with ${from || "All portfolios"} chosen, an item about ${asset || "an asset"} on Asset Management's home page opens its page on that asset, asking nothing; the picker is on its portfolio (${await p.getByTestId("working-on").inputValue()}) [${i < 0 ? "no item names an asset" : texts[i].replace(/\s+/g, " ").slice(0, 60)}]`);
+  }
   check(errs.length === 0, `no page errors on a computer ${errs.slice(0, 2).join(" | ")}`);
   await p.context().close();
 
@@ -212,28 +249,40 @@ const open = async (b, viewport) => {
   ({ p, errs } = await open(b, { width: 390, height: 844 }));
   const pbar = p.getByTestId("top-bar");
   const pb = await pbar.boundingBox();
-  check(pb.height <= 50 && (await p.getByTestId("phone-menu").isVisible()) && !(await p.getByTestId("function-area").first().isVisible()), `phone: the bar is ${Math.round(pb.height)}px with Baywise and ☰ only`);
+  const barShows = await pbar.locator("button, [data-testid='firm-name']").evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getAttribute("data-testid") ?? e.getAttribute("aria-label") ?? ""));
+  check(pb.height <= 50 && (await p.getByTestId("phone-menu").isVisible()) && !(await p.getByTestId("function-area").first().isVisible()) && barShows.join(" | ") === "Baywise: go to Home | firm-name | phone-menu", `phone: the bar is ${Math.round(pb.height)}px with Baywise, the firm's name (1.3.2) and ☰ only (${barShows.join(" | ")})`);
   const titleTop = await p.locator("main h2").first().evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
   check(titleTop < 320, `phone: Home's title starts ${titleTop}px down (it was 665)`);
   check((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "phone: Home is no wider than the screen");
   await p.getByTestId("phone-menu").click();
   await p.waitForTimeout(200);
-  const items = (await pbar.getByRole("button").allInnerTexts()).map((t) => t.replace(/[▾▴✕\s]+$/u, "").trim()).filter(Boolean);
-  check(items.join(" | ").startsWith("Baywise") && /Home \| Acquisitions \| Asset Management \| Property Management \| Portfolio Management \| Dispositions \| Finance \| Library \| ⚙\s*Setup & Maintenance \| User manual \| Change log/.test(items.join(" | ")), `phone menu: ${items.join(" | ")}`);
-  await p.getByTestId("function-area").nth(1).click();
+  // 1.3.2: the menu is the side menu, sliding in from the left: the saved time and Sign out on its first line, then
+  // Home, the functions (each with an arrow that unfolds its pages), and Setup, the manual and the change log.
+  const pmenu = p.getByTestId("side-menu");
+  const items = (await pmenu.locator("[data-testid='menu-top'] button, [data-testid='home-button'], [data-testid='function-area'], [data-testid='menu-utilities'] button").allInnerTexts()).map((t) => t.replace(/^⌂\s*/u, "").replace(/[\d\s]+$/u, "").trim()).filter(Boolean);
+  const menuBox = await pmenu.boundingBox();
+  check(/^Sign out \| Home \| Acquisitions \| Asset Management \| Property Management \| Portfolio Management \| Dispositions \| Finance \| Library \| ⚙\s*Setup & Maintenance \| User manual \| Change log$/.test(items.join(" | ")) && (await pmenu.getByTestId("menu-top").getByTestId("saved-at").count()) === 1 && (await pmenu.getByTestId("function-fold").count()) === 7 && menuBox.x === 0 && menuBox.width <= 390 * 0.86 + 1, `phone menu, from the left: ${items.join(" | ")}`);
+  await p.getByTestId("function-fold").nth(1).click(); // the arrow unfolds the pages; the name itself opens the function's home page
   await p.waitForTimeout(200);
   const g2 = p.getByRole("group", { name: "Asset Management" });
   check((await g2.getByRole("button").count()) === 11 && (await g2.getByTestId("tab-subgroup").count()) === 3, "phone menu: Asset Management opens to its 11 tabs in three groups");
   const tall = await g2.getByRole("button").evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 40));
   check(tall, "phone menu: every row is tall enough to tap (40px)");
-  await g2.getByRole("button", { name: /^Leases/ }).click();
+  await g2.getByRole("button", { name: /^Current Leases/ }).click();
   await p.waitForTimeout(700);
   check(!(await p.getByTestId("function-area").first().isVisible()) && /Leases/.test(await p.locator("main").innerText()), "picking a tab closes the menu and opens the screen");
   check((await p.getByTestId("tab-group").count()) === 0 || !(await p.getByTestId("tab-group").first().isVisible()), "no tab buttons are left on the page");
   const t2 = await p.locator("main h2, main h3").first().evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
   check(t2 < 420, `phone: the Leases screen starts ${t2}px down (it was 1,186)`);
   await p.getByTestId("phone-menu").click();
+  await p.waitForTimeout(200);
+  // 1.3.2: a function's name opens its home page and closes the menu.
   await p.getByTestId("function-area").nth(3).click();
+  await p.waitForTimeout(600);
+  check(!(await pmenu.isVisible()) && (await p.getByTestId("function-home").getAttribute("data-function")) === "Portfolio Management" && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "phone: a function's name opens its home page, closes the menu, and the page fits the screen");
+  await p.getByTestId("phone-menu").click();
+  await p.waitForTimeout(200);
+  if ((await p.getByRole("group", { name: "Portfolio Management" }).count()) === 0) await p.getByTestId("function-fold").nth(3).click();
   await p.getByRole("group", { name: "Portfolio Management" }).getByRole("button", { name: /^Portfolio Return/ }).click();
   await p.waitForTimeout(600);
   const ch = p.getByTestId("choose-portfolio");

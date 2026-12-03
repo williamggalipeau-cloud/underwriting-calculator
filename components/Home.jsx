@@ -12,6 +12,7 @@ import { actionsAndCalendar, executiveEvents, planWatchList } from "@/lib/home";
 import { listLeases } from "@/lib/leaseDocs";
 import { listDealDocs } from "@/lib/dealDocs";
 import { todayLocalISO } from "@/lib/today";
+import { groupByAsset } from "@/lib/navHome";
 import { calendarDeals, nextOf } from "@/lib/closingCalendar";
 
 import { moneyShort, usDate as usDateOf } from "@/lib/format";
@@ -97,19 +98,24 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
   // 1.2.41 (user, 12/3: "Actions needed gives you choices under the header. Upcoming events give you ability to look
   // forward at the bottom of the card. We need to make those consistent. I like the navigation of actions needed
   // better"): one row of choices under the header, as on Actions Needed. next: three months; year: a year out; past: the last 12 months.
-  const [calTab, setCalTab] = useState("next");
+  // 1.3.2 (the user, 12/3: "make the default display show items one month out, and create an additional option to
+  // display 3 months out"): the list opens on the next month; three months is the second choice.
+  const [calTab, setCalTab] = useState("month");
   const showPast = calTab === "past", allCal = calTab === "year";
   const [phoneAllCal, setPhoneAllCal] = useState(false);
   const d3 = new Date(`${todayISO}T00:00:00Z`); d3.setUTCMonth(d3.getUTCMonth() + 3);
   const in3 = d3.toISOString().slice(0, 10);
   const yearItems = execCal.filter((x) => x.days >= 0);
   const nextItems = yearItems.filter((x) => x.date <= in3);
-  const calItems = showPast ? pastItems : allCal ? yearItems : nextItems;
+  const d1 = new Date(`${todayISO}T00:00:00Z`); d1.setUTCMonth(d1.getUTCMonth() + 1);
+  const in1 = d1.toISOString().slice(0, 10);
+  const monthItems = yearItems.filter((x) => x.date <= in1);
+  const calItems = showPast ? pastItems : allCal ? yearItems : calTab === "month" ? monthItems : nextItems;
   // 1.1.34 (user, 11/29): in the three-month view the first month is open and
   // each later month shows its heading and count with a button to expand it.
   // "Show all" and the past 12 months list every month open, as before.
   const [openMonths, setOpenMonths] = useState(() => new Set());
-  const collapsible = !allCal && !showPast;
+  const collapsible = calTab === "next";
   const toggleMonth = (mo) => setOpenMonths((prev) => { const n = new Set(prev); if (n.has(mo)) n.delete(mo); else n.add(mo); return n; });
   const firstMonth = calItems[0]?.date.slice(0, 7);
   const isClosed = (mo) => collapsible && mo !== firstMonth && !openMonths.has(mo);
@@ -129,7 +135,10 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
   const [attTabRaw, setAttTab] = useState(null);
   const attTab = attTabRaw === "past" && pastDue.length ? "past" : attTabRaw === "due" && dueNow.length ? "due" : pastDue.length ? "past" : "due";
   const attList = attTab === "past" ? pastDue : dueNow;
-  const shown = allAtt ? attList : attList.slice(0, 10);
+  const groups = useMemo(() => groupByAsset(attList), [attList]);
+  const [openGroups, setOpenGroups] = useState(() => new Set());
+  const toggleGroup = (key) => setOpenGroups((prev) => { const n = new Set(prev); if (n.has(key)) n.delete(key); else n.add(key); return n; });
+  const [allGroups, setAllGroups] = useState(false);
   // Day counts and dates change daily, but the page is pre-rendered when the
   // site is built: render them only in the browser, so the pre-rendered HTML
   // never disagrees with today's (no hydration mismatch).
@@ -173,14 +182,61 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
         {attention.length === 0 ? (
           <p className="text-xs text-gray-500">Nothing urgent: nothing overdue or due in the next {ac.urgentDays} days, no covenant breaches, immediate repairs, missing marks, rent 60+ days late or budgets in the red.</p>
         ) : (
+          <>
+            {/* 1.3.2 (the user, 12/3: "group the items by asset ... This should simply the executive dashboard"): one
+                group per asset, with its number of items and the function each belongs to. Show all, on a group,
+                opens every task of that asset with the fields of the full list; items with no asset are grouped by
+                portfolio. "Show all N" under the groups is the full list, as before. */}
+            {!allAtt && (
+              <div className="space-y-2" data-testid="action-groups">
+                {(allGroups ? groups : groups.slice(0, 5)).map((g) => {
+                  const openG = openGroups.has(g.key);
+                  return (
+                    <div key={g.key} className="rounded-lg border border-gray-200 px-3 py-2" data-testid="action-group" data-portfolio={g.portfolio ? "true" : undefined}>
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                        <p className="text-[13px]"><span className="font-semibold" data-testid="action-group-name">{g.name}</span>{g.portfolio && <span className="text-gray-500"> (portfolio)</span>} <span className="text-gray-600" data-testid="action-group-count">· {g.count} item{g.count === 1 ? "" : "s"}{g.pastDue ? ` · ${g.pastDue} past due` : ""}</span></p>
+                        <button type="button" aria-expanded={openG} aria-label={`${openG ? "Hide" : "Show"} every item for ${g.name}`} onClick={() => toggleGroup(g.key)} className="text-xs font-semibold text-primary hover:underline" data-testid="action-group-toggle">{openG ? "Hide ⌄" : "Show all ›"}</button>
+                      </div>
+                      <p className="mt-1 flex flex-wrap gap-1" data-testid="action-group-functions">{g.functions.map(([f, n]) => <span key={f} className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{f} {n}</span>)}</p>
+                      {openG && (
+                        <div className="mt-2 overflow-x-auto">
+                          <table className="phone-cards w-full text-xs" data-testid="action-group-table">
+                            <Head />
+                            <tbody className="divide-y divide-gray-100">
+                {g.items.map((a, i) => {
+                  const od = a.days != null && a.days < 0;
+                  return (
+                    <tr key={`${a.kind}-${a.dealId ?? ""}-${i}`} data-testid="action-row" className="align-top">
+                      <td className="px-2 py-1.5 font-medium" data-testid="cell-asset">{a.asset || "—"}</td>
+                      <td className="whitespace-nowrap px-2 py-1.5 tabular-nums text-gray-900">{a.date ? <>{usDate(a.date)}<span className="block text-xs text-gray-500">{od ? `${-a.days} d ago` : `${a.days} d`}</span></> : <span className="text-gray-500">Now</span>}</td>
+                      <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={od ? "font-medium text-gray-900" : "text-gray-900"} data-overdue={od ? "yes" : "no"}>{shortText(a)}</span></div></td>
+                      <td className="whitespace-nowrap px-2 py-1.5" data-testid="cell-owner"><Owner o={a.owner} /></td>
+                      <td className="px-2 py-1.5"><StatusCell a={a} onMarkDone={onMarkDone} /></td>
+                      <td className="whitespace-nowrap px-2 py-1.5 text-right">
+                        <button type="button" aria-label={`Open ${tabLabels[a.tab] ?? a.tab}: ${a.text}`} onClick={() => open(a)} className="whitespace-nowrap rounded border border-gray-200 px-1.5 py-0.5 text-xs text-blue-700 hover:bg-blue-50">{tabLabels[a.tab] ?? "Open"} →</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {groups.length > 5 && <button type="button" onClick={() => setAllGroups(!allGroups)} className="text-xs text-blue-700 hover:underline" data-testid="action-groups-more">{allGroups ? "Show fewer assets" : `Show ${groups.length - 5} more asset${groups.length - 5 === 1 ? "" : "s"}`}</button>}
+              </div>
+            )}
+            {allAtt && (
           <div className="overflow-x-auto">
             <table className="phone-cards w-full text-xs" data-testid="actions-table">
               <Head />
               <tbody className="divide-y divide-gray-100">
-                {shown.map((a, i) => {
+                {attList.map((a, i) => {
                   const od = a.days != null && a.days < 0;
                   return (
-                    <tr key={`${a.kind}-${a.dealId ?? ""}-${i}`} data-testid="action-row" data-phone-more={!allAtt && i >= 5 ? "true" : undefined} className="align-top">
+                    <tr key={`${a.kind}-${a.dealId ?? ""}-${i}`} data-testid="action-row" className="align-top">
                       <td className="px-2 py-1.5 font-medium" data-testid="cell-asset">{a.asset || "—"}</td>
                       <td className="whitespace-nowrap px-2 py-1.5 tabular-nums text-gray-900">{a.date ? <>{usDate(a.date)}<span className="block text-xs text-gray-500">{od ? `${-a.days} d ago` : `${a.days} d`}</span></> : <span className="text-gray-500">Now</span>}</td>
                       <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={od ? "font-medium text-gray-900" : "text-gray-900"} data-overdue={od ? "yes" : "no"}>{shortText(a)}</span></div></td>
@@ -195,8 +251,10 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
               </tbody>
             </table>
           </div>
+            )}
+          </>
         )}
-        {attList.length > 5 && <button type="button" onClick={() => setAllAtt(!allAtt)} className={`mt-1 text-xs text-blue-700 hover:underline ${attList.length <= 10 && !allAtt ? "sm:hidden" : ""}`}>{allAtt ? "Show fewer" : `Show all ${attList.length}`}</button>}
+        {attList.length > 0 && <button type="button" onClick={() => setAllAtt(!allAtt)} className="mt-2 text-xs text-blue-700 hover:underline" data-testid="actions-all">{allAtt ? "Show fewer" : `Show all ${attList.length}`}</button>}
       </section>
 
       {/* 1a. Deals in process (1.2.2; user, 11/30): purchases at LOI or under contract, sales from listing through closing. The same rows as the Closing Calendar tab. */}
@@ -276,13 +334,13 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="mb-0.5 text-sm font-semibold">Upcoming Events {calItems.length > 0 && <span className="ml-1 rounded-full bg-gray-100 px-1.5 text-xs text-gray-700">{calItems.length}</span>}</h3>
         </div>
-        <InfoNote short="Executive-level dates in the next three months: the first month open, the others one click away." testId="events-info">Show all: a year ahead; the past 12 months on request. Since 1.2.23 this list holds only: a portfolio&apos;s own dates, purchases and sales (key dates and closings), loans (a closing or refinance, a maturity, an extension notice), construction completion, and a lease expiration when the lease is 10% or more of its portfolio&apos;s rent. Everything else (other lease dates, rate caps, covenant tests, lender reporting, appraisals, property management, plan milestones) is on its own tab and comes up in Actions Needed within {ac.urgentDays} days of its date. Status: Past Due, Due now (within {ac.urgentDays} days), Upcoming, or Completed (in gray). Owner: the asset&apos;s asset manager or the fund&apos;s portfolio manager, unless the item names one.</InfoNote>
+        <InfoNote short="Executive-level dates in the next month. Next 3 months, a year out and the past 12 months are one click away." testId="events-info">Show all: a year ahead; the past 12 months on request. Since 1.2.23 this list holds only: a portfolio&apos;s own dates, purchases and sales (key dates and closings), loans (a closing or refinance, a maturity, an extension notice), construction completion, and a lease expiration when the lease is 10% or more of its portfolio&apos;s rent. Everything else (other lease dates, rate caps, covenant tests, lender reporting, appraisals, property management, plan milestones) is on its own tab and comes up in Actions Needed within {ac.urgentDays} days of its date. Status: Past Due, Due now (within {ac.urgentDays} days), Upcoming, or Completed (in gray). Owner: the asset&apos;s asset manager or the fund&apos;s portfolio manager, unless the item names one.</InfoNote>
         <div className="mb-2 flex border-b border-gray-200" role="tablist" aria-label="Upcoming events" data-testid="calendar-tabs">
-          {[["next", "Next 3 months", nextItems.length], ["year", "A year out", yearItems.length], ["past", "Past 12 months", pastItems.length]].map(([k, label, n]) => (
+          {[["month", "Next month", monthItems.length], ["next", "Next 3 months", nextItems.length], ["year", "A year out", yearItems.length], ["past", "Past 12 months", pastItems.length]].map(([k, label, n]) => (
             <button key={k} type="button" role="tab" aria-selected={calTab === k} disabled={!n && calTab !== k} onClick={() => { setCalTab(k); setPhoneAllCal(false); }} data-testid={`calendar-tab-${k}`} className={`-mb-px flex-1 border-b-2 px-1 py-2 text-[13px] leading-4 sm:whitespace-nowrap font-medium disabled:opacity-50 sm:flex-none sm:px-4 ${calTab === k ? "border-primary text-primary" : "border-transparent text-gray-600 hover:text-gray-900"}`}>{label} <span className="tabular-nums">({n})</span></button>
           ))}
         </div>
-        {calItems.length === 0 ? <p className="text-xs text-gray-500" data-testid="calendar-none">{showPast ? "Nothing in the past 12 months." : allCal ? "Nothing scheduled in the next 12 months." : "Nothing scheduled in the next three months."}</p> : (
+        {calItems.length === 0 ? <p className="text-xs text-gray-500" data-testid="calendar-none">{showPast ? "Nothing in the past 12 months." : allCal ? "Nothing scheduled in the next 12 months." : calTab === "month" ? "Nothing scheduled in the next month." : "Nothing scheduled in the next three months."}</p> : (
           <div className="space-y-2 text-xs">
             <div className="overflow-x-auto">
               <table className="phone-cards w-full text-xs" data-testid="calendar-table">
