@@ -440,7 +440,7 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **One look (1.2.0).** Text is never smaller than 12 points; page titles are one size; labels are in sentence case. Colour is kept for status (red past due or negative, amber due now or a warning, green in place) and for the one main action on a screen; types (Fund, Lease, Loan) are plain grey. Export buttons read **Export Excel** and **Export PDF**; add buttons read **Add** and the thing (Add lease, Add prospect). Negative amounts are in brackets, ($1,250).
 
-**Sub-tabs on the two longest screens (1.2.1).** **Portfolio Return** opens on **NAV** and has three more sub-tabs: **Returns** (rent delinquency, underwriting against actual, NOI against budget, the portfolio's terms, the asset roster, performance attribution), **Capital** (GP commitment, cost of capital, fund expenses, the subscription line, capital called and dry powder, capital activity) and **Cash flows** (the timeline, the LP / GP waterfall, cash yield, cash flows by year). They replace the "On this page" index. **Asset Business Plan** has **Plan** (market check, thesis, KPIs, operating / financing / exit, milestones, risks, budget against plan against actual, revisions), **Leasing** (the unit-by-unit leasing plan, the office and industrial mix), **Capital** (the capital plan) and **Photos and map**. Nothing was removed; each section is on one sub-tab. Changing sub-tab does not lose anything you were typing.
+**Sub-tabs on the two longest screens (1.2.1).** **Portfolio Return** opens on **NAV** and has three more sub-tabs: **Returns** (rent delinquency, underwriting against actual, NOI against budget, the portfolio's terms, the asset roster, performance attribution), **Capital** (GP commitment, cost of capital, fund expenses, the subscription line, capital called and dry powder, capital activity) and **Cash flows** (the timeline, the LP / GP waterfall, cash yield, cash flows by year). They replace the "On this page" index. **Asset Business Plan** has **Plan** (market check, thesis, KPIs, operating / financing / exit, milestones, risks, budget against plan against actual, revisions), **Leasing** (the unit-by-unit leasing plan, Property Use Mix), **Capital** (the capital plan) and **Photos and map**. Nothing was removed; each section is on one sub-tab. Changing sub-tab does not lose anything you were typing.
 
 **On a phone (1.2.1).** Every screen fits the width of a phone. A table wider than the screen scrolls sideways inside its own box, with its first column fixed, and a line under it says how much is hidden: "Swipe for 10 more columns →" (on a computer, "Scroll for…"). Four lists show as **cards**, one a row, with a **Cards | Table** switch at the top right (Table is the full table in its scroll box): **Asset Summary** (square feet, occupancy, price, equity, IRR, multiple, fair value and NAV on the card; the other 26 figures are in Table), **Pipeline** (market, square feet, asking price, cap rate, stage, next step, and a blue **Move to [next stage]** button on the card), **Offers** (every field, one to a line) and the **Document Library**. On a computer these lists are the tables they were.
 
@@ -1535,7 +1535,7 @@ underwriting-calculator/
 │   ├── UnitRoll.jsx          Rent Roll tab: rent roll editor and CSV / Excel import
 │   ├── LeaseHistory.jsx      Rent Roll: leases in effect today, a unit's lease history, move-outs
 │   ├── UnderwritingBar.jsx   Model in, the underwriting tabs, the comparison and the conversion choice (1.1.35)
-│   ├── UnitMix.jsx           Office and industrial mix (Rent Roll editor; Asset Business Plan view)
+│   ├── UnitMix.jsx           Property Use Mix (Rent Roll editor; Asset Business Plan view)
 │   ├── Delinquency.jsx       The aged receivables upload (any accounting system) and the Rent Roll's delinquency line
 │   ├── RentDelinquency.jsx   Property Management → Rent Delinquency tab (1.1.37)
 │   ├── Leases.jsx            Leases tab (lease documents, abstracts, apply to rent roll, mismatch flags)
@@ -1597,7 +1597,7 @@ underwriting-calculator/
 │   ├── capPricer.js          Bachelier cap pricer and vol surface
 │   ├── covenants.js          The one place a loan's covenants come from (1.1.33)
 │   ├── capitalProjects.js    Capital projects: the list behind the Capex Budget, plan vs. budget
-│   ├── unitMix.js            Office and industrial mix by unit: at purchase, target, today
+│   ├── unitMix.js            Property Use Mix by unit: at purchase, target, today
 │   ├── assetMetrics.js       Price per SF, break-even occupancy, the comps of a sale
 │   ├── assetFees.js          GP profit, GP promote, GP ROE (Asset Return); projected fee revenue (no screen shows it since 1.2.1)
 │   ├── cashYield.js          Projected cash-on-cash yield (asset and portfolio)
@@ -2826,6 +2826,7 @@ Cash yield on equity NAV = trailing-12-month distributions ÷ equity NAV
 - Equity NAV = fair value − the loan balance + the asset's cash reserve. Unrealized gain = fair value − cost and the capital spent since.
 - TVPI = (distributions + NAV) ÷ contributions.
 - The portfolio's NAV and interim returns are on Portfolio Return.
+- Under Value by method, Reset puts every rate and setting back to where it starts for the asset. It asks first. The method you chose, values already used for a quarter and appraisals are kept.
 
 ### 7.16 Asset Summary (`lib/assetSummary.js`)
 
@@ -4689,6 +4690,7 @@ changes nothing. The Debt tab stays for one asset's loan.
 - The maturity ladder shows the balance maturing each year on current terms, and if every extension is taken.
 - The refinance planner shows the new loan each test allows, which test sets it, the payoff of the current loan, and the cash out or pay-down.
 - A covenant compliance certificate tests a quarter's DSCR, debt yield and LTV against the loan's covenants.
+- Reset puts the refinance planner back to the first loan and its starting terms. A refinance planned or closed on an asset is kept.
 
 ### 7.46 Property Management (`lib/propertyMgmt.js`, phase T)
 
@@ -6060,7 +6062,7 @@ every stated fact and quote.
 Tests: `tests/node/facts1117.test.cjs`, `tests/node/sampleTieOut.test.cjs`
 (section 13), `tests/e2e/facts1117.e2e.cjs`.
 
-### 7.67 Capital projects and the office and industrial mix (`lib/capitalProjects.js`, `lib/unitMix.js`, version 1.1.30)
+### 7.67 Capital projects and Property Use Mix (`lib/capitalProjects.js`, `lib/unitMix.js`, version 1.1.30)
 
 Two pieces of underwriting detail that carry into the Asset Business Plan.
 Neither moves a return: the model still sees one Capex Budget, funded at
@@ -6114,7 +6116,7 @@ under it. Before, the PDF printed the plan's own rows with spent as typed.
   portfolio-wide views by project and construction manager (Construction
   Management, 1.5).
 
-**Office and industrial mix.** Rent Roll → Office and industrial mix (below
+**Property Use Mix.** Rent Roll → Property Use Mix (below
 the unit table).
 
 - **On each unit:** its **Use** (Industrial, Flex, Office, Retail, Other)
@@ -6129,7 +6131,7 @@ the unit table).
   Office SF (asset setup → Building, §7.66). A difference is stated in SF.
 - **Targets:** a target % of SF and a target % of rent for each use, and a
   target office build-out. A set that does not add up to 100% is flagged.
-- **Asset Business Plan → Office and industrial mix:** at purchase, today
+- **Asset Business Plan → Property Use Mix:** at purchase, today
   and target, with the points to go (target − today). At purchase is the
   closing model's rent roll where the asset has one, else the rent roll on
   the acquisition date. Today is the rent roll as of today, so it moves when
@@ -6572,6 +6574,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - Compare candidates ranks each deal alone by its effect on the net investor IRR.
 - Break-even price is the highest price at which the portfolio's net investor IRR stays at or above its target with no new breach.
 - A saved scenario is frozen with its inputs, results, who saved it and when.
+- Reset puts the candidates and Compare against back to how the page opened. Saved scenarios are kept.
 
 **Distribution Analysis** (the full rules are in §7.34). How much the portfolio can distribute for a quarter, and how it splits.
 - Asset cash: each asset's cash at quarter end (uploaded from Yardi, typed, or the model's projection), less lender reserves, committed tenant and capital costs, and 3 months of operating expenses kept back.
@@ -6579,6 +6582,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - Distributable cash = asset cash + portfolio cash available − the subscription line repayment.
 - The distribution (a percent of distributable cash or an amount) is split between investors and the GP by the portfolio's waterfall.
 - Yield = the investors' distribution × 4 ÷ their contributed capital, and ÷ their net asset value.
+- Reset puts Distribute back to 100% of distributable cash. Proposals and paid distributions are kept.
 
 **Return Stress Testing** (the full rules are in §7.18). How the returns move when things go worse than planned.
 - Each slider worsens one input and reruns the asset's model: vacancy, rent or NOI growth, interest rate, exit cap, operating expenses, and construction, tenant and capital costs.
@@ -6586,6 +6590,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - On an asset with a rent roll, added vacancy takes that many points of gross rent each year, on top of the vacancy its leases already produce; on an asset without one it is added to the vacancy rate, and renewals and downtime worsen to match.
 - A rate increase is added to the spread (floating) or to the fixed rate.
 - The portfolio effect reruns the stressed asset's cash flows inside its portfolio and recomputes the portfolio's IRR.
+- Reset puts every factor back to 0 for the asset. Reset all also puts back the typed standard deviations, the risk-free rate and the target.
 
 **Return Stress Testing, "How unusual is this stress?"** (the full rules are in §7.47; 1.2.12). How likely a stress like this is in any one year.
 - Each factor you move shows the odds of a move that large or larger in one year, in the direction that hurts: its size is divided by that factor's standard deviation (a typical one-year move) and read off a bell curve.
@@ -6602,6 +6607,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - Hold to year n: the cash flows after the decision date, then a sale valued the same way.
 - Refinance and hold: a new loan sized to the lower of loan to value and debt service coverage repays the old one; any cash out is paid on the decision date.
 - Forward IRR treats today's net proceeds as the money invested by holding. It is compared with the portfolio's hurdle.
+- Reset puts every asset back to its base plan, its own exit cap and the starting refinance terms, and the decision date back to today. It asks first. Saved scenarios are kept.
 
 **GP Economics** (the full rules are in §7.49). What the GP side earns: its return on invested capital and its share of the promote.
 - Promote: what the portfolio's waterfall pays the GP beyond its capital's own share. It is a capital gain, counted in the year each asset is sold.
@@ -6891,6 +6897,7 @@ Not in this release: uploaded Excel and PowerPoint templates (they come with Cha
 - A Custom Report shows the measures you switch on, one row an asset, with a total row. A return has no total.
 - Save a Custom Report to run it for any quarter. A filed run never changes.
 - The Risk Report is for owners and editors.
+- In the Risk Report's TI funding table, Reset removes every scenario action. It asks first. Nothing changes on any asset.
 
 ### 7.83 Chat (`components/ChatPanel.jsx`, `lib/chatTools.js`, `lib/chatTalk.js`, `lib/chatClient.js`, `supabase/functions/chat`, `supabase/release_1_2_10.sql`, version 1.2.10)
 
@@ -8360,7 +8367,7 @@ Fields set from Underwriter on linked deals are marked **Q**.
 | `moveOut` | `deals[].inputs.units[].moveOut` | `{ date, tenantName, reason, note, by, at }` | none | 1.1.27: a tenant that moved out with no replacement. `date` is its last day; `reason` is `expired`, `terminated`, `default` or `other`. The lease running that day ends then and the unit is vacant from the next day |
 | `tenantInsurance` | `deals[].inputs.tenantInsurance` | `{ [tenant]: { requested, received, notes } }` | none | 1.1.29: when proof of insurance was requested from and received from each tenant, and a note (Insurance tab → Tenant insurance). Keyed by the tenant's name in lower case with hyphens. The lease's requirements, the certificate and its expiry are read from the documents, not stored here |
 | `capitalProjects` | `deals[].inputs.capitalProjects` | `[{ id, project, type, scope, budget, startMonth, months, expectedReturn }]` | none | 1.1.30: the capital projects of the underwriting. `capexBudget` is kept equal to the total of `budget`. Absent or empty: the asset has a single Capex Budget |
-| `mixTargets` | `deals[].inputs.mixTargets` | `{ sf: { use: % }, rent: { use: % }, officeBuildoutPct }` | none | 1.1.30: the target office and industrial mix by SF and by rent, and the target office build-out. Uses: `industrial`, `flex`, `office`, `retail`, `other` |
+| `mixTargets` | `deals[].inputs.mixTargets` | `{ sf: { use: % }, rent: { use: % }, officeBuildoutPct }` | none | 1.1.30: the target Property Use Mix by SF and by rent, and the target office build-out. Uses: `industrial`, `flex`, `office`, `retail`, `other` |
 | plan `capital[]` | `deals[].inputs.businessPlan.revisions[].plan.capital[]` | `{ id, project, type, scope, budget, start, end, spent, expectedReturn, source }` | — | 1.1.30 adds `type` and `source` (`underwriting` or `unbudgeted`). `spent` is used only when the project has no construction job |
 | `sampleCreditStory` | `deals[].inputs.units[].sampleCreditStory` | `true` | none | 1.1.28: marks the unit carrying a sample tenant credit story on the sample joint venture and separate account, so the load adds the story once. Not used by any calculation |
 
@@ -10382,7 +10389,7 @@ Two pieces of underwriting detail that carry into the Asset Business Plan (§7.6
   - **A project added after underwriting** is marked Unbudgeted and counted. A Property Condition finding added to the plan is one.
   - **Spent** is read from the construction invoices booked to the project's jobs. A project with no job keeps the figure typed in.
   - **The Dashboard** flags an asset whose plan is above its underwritten budget.
-- **Office and industrial mix.** Each unit has a use (Industrial, Flex, Office, Retail, Other) and an office SF. Rent Roll → Office and industrial mix.
+- **Property Use Mix.** Each unit has a use (Industrial, Flex, Office, Retail, Other) and an office SF. Rent Roll → Property Use Mix.
   - **The mix** is shown by units, SF and rent, with targets by SF and by rent and a target office build-out.
   - **The units' office SF is checked** against the building's Office SF.
   - **The Asset Business Plan** compares purchase, today and target. Asset Summary and Portfolio Summary show the mix.
