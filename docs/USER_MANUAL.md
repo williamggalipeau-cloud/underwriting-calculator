@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.29** (2026-12-02). The version shows next to the Baywise
+Version: **1.2.30** (2026-12-02). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.30.** **Valuation, Disposition Candidates, Track Record and GP Partners on a phone are cards: the fourth part of design step 2.** Nothing to run in Supabase and nothing to update in its functions. **Valuation:** each asset is a card with its fair value, basis, worked value, last appraisal, value / SF, implied cap, unrealized gain, loan, equity NAV, IRR and TVPI; its button opens the asset's valuations under the card. **Disposition Candidates:** a card per asset, with every column on it. **Track Record:** a card per closed sale. **GP Partners:** a card per partner, one figure to a line, and the total as its own card. Each has the Cards / Table switch; a computer shows the tables as before. See [§7.101](#7101-design-step-2-fourth-part-valuation-dispositions-and-gp-partners-as-cards-on-a-phone-version-1230).
+
 **New in 1.2.29.** **The money pages on a phone are cards: the third part of design step 2.** Nothing to run in Supabase and nothing to update in its functions. **Portfolio Debt:** each loan is a card (lender, balance, rate, maturity, DSCR, break-even occupancy, LTV, next extension test); the recourse and SNDA lists are cards too; one Cards / Table switch covers the page; the six summary tiles sit two across. **Distribution Analysis:** each asset is a card with its cash, source, reserves, committed amount, working capital and what can be distributed, and the boxes are still typed in on the card. **Portfolio Return, Capital:** each capital entry is a card. A computer shows the tables as before. See [§7.100](#7100-design-step-2-third-part-the-money-pages-as-cards-on-a-phone-version-1229).
 
 **New in 1.2.28.** **The Leasing pages on a phone are cards: the second part of design step 2.** Nothing to run in Supabase and nothing to update in its functions. **Tenant Credit** is a card per tenant: the tenant and unit, its status, the credit record, score, annual rent, lease end and review date, and the button that opens its history. **Active Leasing:** Available Units is a card per vacant unit (days vacant, SF, asking rent, plan target, leasing manager, best prospect), and the Leasing Pipeline is a card per prospect (stage, unit, SF, proposed rent, net effective rent, rent against plan, next step, credit) with every box still typed in on the card. **Leases:** an abstract's rent schedule and critical dates are cards. Each list has the **Cards / Table** switch; a computer shows the tables as before. See [§7.99](#799-design-step-2-second-part-the-leasing-pages-as-cards-on-a-phone-version-1228).
@@ -858,6 +860,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.30** — built in the same session. New in the record since the
+  entry below (counted from the session record when this was written):
+  `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
+  1.2.29 pull request). No agent and no skill. **The live database was not read or
+  changed**, and this release has no database script. Nothing is
+  deployed. The watch on this release's pull request was set after this
+  was written.
 - **1.2.29** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
   `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
@@ -6605,6 +6614,23 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.101 Design step 2, fourth part: Valuation, Dispositions and GP Partners as cards on a phone (version 1.2.30)
+
+The fourth release of step 2. The order you confirmed ended with "every other list"; a count of the app found 58 wide tables, so that last group is split in two. This release takes the lists the review named as cut off on a phone. Built as the three before it: each list is its table drawn as cards, so a figure cannot differ, and a computer is unchanged.
+
+| Page | List | On a card |
+|---|---|---|
+| Valuation | Assets | Asset, with its purchase and exit dates; fair value; basis; worked value and its method; last appraisal; value / SF; implied cap; unrealized against cost; loan; equity NAV; interim IRR; TVPI; the Valuations button (DPI is in Table only) |
+| Disposition Candidates | Candidates | Asset; portfolio; acquired; planned exit; months left; value / SF; basis / SF; break-even occupancy; plan recommendation; the Sell/Hold decision; the sale, if one has started; the button |
+| Track Record | Closed sales | Asset; bought; purchase; sold; sale price; net proceeds; hold; IRR; multiple; profit; against the last valuation; documents (the underwritten IRR and multiple are in Table only) |
+| GP Partners | Partners | Partner; portfolios or deals; committed; share of GP capital; invested to date; unfunded; promote (projected); realized; agreements. The total has its own card |
+
+**Tables that stay tables.** Many of the 58 are not lists: they are grids with a year or a quarter across the top (cash flow by year, the distribution waterfall, sensitivity). A year grid cut into cards loses the reading across. Those keep the sideways scroll inside their own box.
+
+**What is left of step 2,** for one more release: Acquisition Documents, the entities on Portfolio Summary, third-party reports on Comps, the options on Sell/Hold, TI spend, property management contracts, Rent Delinquency, SNDAs on Leases, underwriting against actual, the Change log and the offers inside a sale.
+
+**Tests.** `tests/node/phonecards1230.test.cjs` (14) and `tests/e2e/phonecards1230.e2e.cjs` (18), on a phone and a computer.
+
 ### 7.100 Design step 2, third part: the money pages as cards on a phone (version 1.2.29)
 
 The third release of step 2, in the order you confirmed: Portfolio Debt, Capital and Distribution Analysis. Built as 1.2.27 and 1.2.28 were: each list is its table drawn as cards by the phone's style rules, so a figure cannot differ between a card and its row, and a computer is unchanged.
@@ -8385,7 +8411,8 @@ Every future release is checked against these:
 | **1.2.26** | **Design step 1, second half (you, 12/1).** One upload button everywhere ("Upload" and what it takes), one toggle, and the colour clean-up (blue only for what you can press and where you are; red and green only for losses, gains and status; no purple or indigo decoration). | Live 12/1 |
 | **1.2.27** | **Design step 2, first part: the Rent Roll as cards on a phone (you, 12/2: "I confirm all of your suggestions.").** A card per unit with the unit, tenant, status, SF, rent / SF, lease end and annual rent; Cards / Table for the full grid; summary tiles two across. A computer keeps the grid. | Live 12/2 |
 | **1.2.28** | **Design step 2, second part: the Leasing pages as cards on a phone (you, 12/2: "Published. Proceed").** Tenant Credit, Available Units and the Leasing Pipeline as a card per row with Cards / Table; a lease abstract's rent schedule and critical dates as cards. A computer keeps the tables. | Live 12/2 |
-| **1.2.29** | **Design step 2, third part: the money pages as cards on a phone (you, 12/2: "Merge and continue").** Portfolio Debt's loans, recourse and SNDAs; Distribution Analysis's assets; the capital activity. One Cards / Table switch a page; Portfolio Debt's tiles two across. A computer keeps the tables. | Built, in review |
+| **1.2.29** | **Design step 2, third part: the money pages as cards on a phone (you, 12/2: "Merge and continue").** Portfolio Debt's loans, recourse and SNDAs; Distribution Analysis's assets; the capital activity. One Cards / Table switch a page; Portfolio Debt's tiles two across. A computer keeps the tables. | Live 12/2 |
+| **1.2.30** | **Design step 2, fourth part: Valuation, Disposition Candidates, Track Record and GP Partners as cards on a phone (you, 12/2: "Proceed").** Each with Cards / Table; a computer keeps the tables. | Built, in review |
 | **Design step 2, the rest** | **Phone tables.** Card views for every list, as on Asset Summary, starting with the Rent Roll; summary tiles two across on a phone. | Planned |
 | **Design step 3** | **The answer first.** Debt, Stress Testing, Distribution Analysis, the Underwriter, Leases, the Document Library, Market Data, Valuation and Operator Economics reordered: key figures first, inputs after. One asset picker on a page. A start button on every empty page. Upload here, finish here. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
@@ -8408,6 +8435,16 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.30
+
+The fourth part of design step 2 (phone tables). Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.29.
+
+- **Valuation on a phone:** a card per asset; its button opens the asset's valuations under the card.
+- **Disposition Candidates:** a card per asset, every column on it.
+- **Track Record:** a card per closed sale.
+- **GP Partners:** a card per partner, and the total as its own card.
+- **Cards / Table** above each list brings back the full table; a computer is unchanged.
 
 ### What's in 1.2.29
 
