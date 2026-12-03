@@ -164,7 +164,7 @@ export default function LoanSetup({ variant = "asset", inputs, results = null, q
 
   return (
     <section className="rounded-2xl border border-blue-200 bg-blue-50/40 p-4" data-testid="loan-setup">
-      <h3 className="text-sm font-semibold text-gray-900">{asset ? "Loan setup" : "Set up the loan from a term sheet"}</h3>
+      <h3 className="text-sm font-semibold text-gray-900">{asset ? "New Loan Setup" : "Set up the loan from a term sheet"}</h3>
       {asset ? (
         <p className="mt-0.5 text-xs text-gray-600" data-testid="loan-setup-now">{Number(results?.debt?.loanAmount) > 0 ? "This asset's loan, and any refinance. Everything on this tab, the cash flow and the returns are worked out from the loan in force on each date." : "This asset has no loan yet. Set one up here: everything on this tab is worked out from it."}</p>
       ) : (

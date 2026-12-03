@@ -86,7 +86,7 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
                 {planned.map((l) => (
                   <li key={l.id} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-gray-800" data-testid="refi-planned-row">
                     <span className="font-semibold">{l.refinance.status === "closed" ? "Closed, starts later" : "Planned"}:</span> {l.name}, {money(l.refinance.loanAmount)} {rateText(l.refinance)} from {l.inputs?.refinance?.date ? usDate(l.inputs.refinance.date) : `the end of year ${l.refinance.year}`}, {l.refinance.netProceeds >= 0 ? "net proceeds" : "cash to pay in"} {money(Math.abs(l.refinance.netProceeds))}.
-                    {onOpenLoan && <button type="button" onClick={() => onOpenLoan(l.id)} className="ml-1 font-medium text-blue-700 underline" data-testid="refi-planned-open">Open its Loan setup</button>}
+                    {onOpenLoan && <button type="button" onClick={() => onOpenLoan(l.id)} className="ml-1 font-medium text-blue-700 underline" data-testid="refi-planned-open">Open its New Loan Setup</button>}
                   </li>
                 ))}
               </ul>
