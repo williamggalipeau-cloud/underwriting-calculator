@@ -71,6 +71,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await p.getByTestId("market-summary").getByRole("img").count()) >= 4, "trend charts");
 
   // Edit a figure by hand: source marked edited.
+  await FX.openFold(p, "market-fold-quarters"); // 1.2.38: the quarterly table is a fold
   const last = p.getByTestId("market-row").nth(4);
   await last.getByLabel("Vacancy (%)").fill("6.2");
   await p.waitForTimeout(300);
