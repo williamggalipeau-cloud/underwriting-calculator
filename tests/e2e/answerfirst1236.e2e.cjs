@@ -110,7 +110,7 @@ const phoneTab = async (p, name) => {
     await main.getByTestId("uw-fold-ops").locator("summary").click(); await p.waitForTimeout(300);
     const cap = main.getByLabel("Exit cap", { exact: true });
     check(await cap.isVisible(), `${name}: Open shows the inputs, as before`);
-    await cap.fill(String(Number(uwDeal.quick.exitCapPct) + 0.5)); await cap.blur(); await p.waitForTimeout(700);
+    await FX.onComputer(p, async () => { await cap.fill(String(Number(uwDeal.quick.exitCapPct) + 0.5)); await cap.blur(); await p.waitForTimeout(700); }); // the Underwriter's inputs are typed on a computer (1.3.3)
     const irr2 = (await main.getByTestId("uw-answer-irr").innerText()).trim();
     const want2 = Q.quickUnderwrite({ ...uwDeal.quick, exitCapPct: Number(uwDeal.quick.exitCapPct) + 0.5 });
     check(irr2 !== irr && irr2 === `${want2.irr.toFixed(1)}%` && (await main.getByTestId("uw-exit-cap-base").locator("td").allInnerTexts())[1].trim() === irr2, `${name}: half a point on the exit cap moves the answer to the model's figure, and the table follows (${irr} to ${irr2})`);

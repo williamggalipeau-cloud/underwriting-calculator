@@ -84,7 +84,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     check(await p.getByTestId("dist-fund").getByLabel("Fund cash").isVisible() && await p.getByTestId("dist-fund").getByLabel("Sub line rule").isVisible(), `${name}: Open shows the fund cash box and the sub line rule`);
     // A reserve typed in the fold changes the answer at the top.
     const r0 = rows.first().locator('td[data-card="Lender reserves"] input');
-    await r0.fill("1000"); await r0.blur(); await p.waitForTimeout(700);
+    await FX.onComputer(p, async () => { await r0.fill("1000"); await r0.blur(); await p.waitForTimeout(700); }); // typed on a computer: a phone views (1.3.3)
     const after = (await p.getByTestId("dist-answer-total").innerText()).trim();
     check(Math.abs((num(total) - num(after)) - 1000) <= 2, `${name}: $1,000 of reserves typed on an asset takes $1,000 off the answer (${total} to ${after})`);
     if (vp === PHONE) {

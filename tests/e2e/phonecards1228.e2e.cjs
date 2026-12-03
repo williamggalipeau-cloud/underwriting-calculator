@@ -85,12 +85,13 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     check(await noSideScroll(p), "Active Leasing: nothing runs off the side");
     await FX.oneAsset(p); await p.waitForTimeout(600); // the tab opens on All; an asset's own view has Add prospect
     const add = p.getByRole("button", { name: /^(\+ )?Add prospect$/ }).first();
-    if (await add.count()) {
-      await add.click(); await p.waitForTimeout(600);
+    // 1.3.3: a prospect is added and named on a computer; the phone then shows it as a card.
+    check(!(await add.isVisible().catch(() => false)), "on a phone Add prospect is not shown (1.3.3)");
+    if (await FX.onComputer(p, async () => { if (!(await add.count())) return false; await add.click(); await p.waitForTimeout(600); await p.getByTestId("prospect-row").first().getByLabel("Prospect", { exact: true }).fill("Sample Prospect Co"); await p.waitForTimeout(300); return true; })) {
       const pr = p.getByTestId("prospect-row").first(), pl = await shownCards(pr);
       check(/card-list/.test(await p.getByTestId("prospect-table").getAttribute("class")) && ["title", "chip", "Unit", "SF", "Proposed / SF", "Net effective", "vs. plan rent", "Next step", "Credit"].every((k) => pl.includes(k)) && (await shownPlain(pr)) === 0, `Leasing Pipeline: a card per prospect with its stage, unit, SF, proposed rent, net effective rent, rent against plan, next step and credit (${pl.join(", ")})`);
-      await pr.getByLabel("Prospect", { exact: true }).fill("Sample Prospect Co"); await p.waitForTimeout(300);
-      check((await pr.getByLabel("Prospect", { exact: true }).inputValue()) === "Sample Prospect Co" && (await firstShown(pr)) === "title", "the prospect's name is the first line, and can be typed on the card");
+
+      check((await pr.getByLabel("Prospect", { exact: true }).inputValue()) === "Sample Prospect Co" && (await firstShown(pr)) === "title", "the prospect's name is the first line of the card");
       check(await noSideScroll(p), "with a prospect: nothing runs off the side");
       await p.getByTestId("prospect-card-bar").getByTestId("card-switch").locator('.tog[data-on="false"]').click(); await p.waitForTimeout(400);
       check(!/card-list/.test(await p.getByTestId("prospect-table").getAttribute("class")) && (await pr.getByLabel("Prospect", { exact: true }).inputValue()) === "Sample Prospect Co", "Table brings back every column, with what was typed");

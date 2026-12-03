@@ -184,8 +184,7 @@ const phoneTab = async (p, name) => {
   await m2.getByTestId("uw-exit-caps").scrollIntoViewIfNeeded();
   check((await pageWidth(p)) <= 390 && (await m2.getByTestId("uw-exit-cap-base").count()) === 1, "phone: the exit cap table fits, with its base case row");
   await m2.getByTestId("uw-exit-caps").screenshot({ path: S + "/uw124_phone_caps.png" });
-  await c2.getByTestId("uw-mode-quick").click();
-  await p.waitForTimeout(500);
+  await FX.onComputer(p, async () => { await c2.getByTestId("uw-mode-quick").click(); await p.waitForTimeout(500); }); // the Underwriter's inputs are for a computer (1.3.3)
   check((await m2.getByTestId("uw-exit-cap-base").count()) === 1 && (await m2.getByTestId("uw-capex-from-detail").count()) === 0, "Quick: the same table, and the single Capex box is back");
   check(errs.length === 0, `phone: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await b.close();

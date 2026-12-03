@@ -150,6 +150,8 @@ const editButtons = (p) => p.getByTestId("page-panel").evaluate((panel, [re, ok]
   await p.waitForTimeout(300);
   check((await tenant.inputValue()) === was && (await tenant.evaluate((e) => getComputedStyle(e).pointerEvents)) === "none", "Rent Roll on a phone: a tenant's name reads as text and typing changes nothing");
   check(!(await shown(p.getByRole("button", { name: "+ Add unit" }))) && !(await shown(p.getByTestId("rr-more"))) && (await shown(p.getByRole("button", { name: "Download Excel" }))), "Rent Roll: Add unit and the ⋯ menu are not shown; Download Excel is");
+  const lineH = (await p.getByTestId("phone-line").boundingBox())?.height ?? 99;
+  check(lineH <= 28, `the grey line is one row on a phone, so it does not push the page's answer down (${Math.round(lineH)}px)`);
   await p.screenshot({ path: S + "/phone133_rentroll.png" });
   // New Loan Setup: the grey box (mockup C).
   await FX.openTab(p, "Debt");

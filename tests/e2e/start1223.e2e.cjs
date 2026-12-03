@@ -206,10 +206,9 @@ const dealOf = (ws, id = ASSET) => sd(ws).deals.find((d) => d.id === id);
   {
     const { p, errs } = await open(b, { viewport: { width: 390, height: 844 } });
     await tab(p, "Offers");
-    await p.getByTestId("new-offer").click();
-    await p.getByTestId("new-offer-panel").waitFor();
-    await p.getByTestId("offer-how-type").click();
-    check(await noSideScroll(p), "New offer fits a phone: no sideways scroll, with the form open");
+    // 1.3.3, the phone rule: an offer is entered on a computer; a phone shows the offers and no New offer button.
+    check(!(await p.getByTestId("new-offer").isVisible().catch(() => false)) && (await p.getByTestId("offers-view").isVisible()), "on a phone Offers is read: New offer is not shown");
+    check(await noSideScroll(p), "Offers fits a phone: no sideways scroll");
     const chat = await p.getByTestId("chat-placeholder").boundingBox(), pick = await p.getByTestId("picker-row").boundingBox();
     check(chat.y + chat.height <= pick.y + 1, "Chat is above the portfolio bar on a phone");
     check(errs.length === 0, `no page errors (${errs.join("; ")})`);

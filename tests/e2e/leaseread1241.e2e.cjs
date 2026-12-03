@@ -145,62 +145,13 @@ const text = async (loc) => (await loc.innerText()).replace(/\s+/g, " ").trim();
   {
     const { p, errs, ws, DB, docs, uploads, patches, st } = await open(b);
     await tab(p, "Rent Roll");
-    await p.getByLabel("Import rent roll (CSV, Excel or PDF)").setInputFiles(PDF);
-    const box = p.getByTestId("rr-read");
-    await box.getByTestId("rr-read-counts").waitFor({ timeout: 15000 });
-    check(docs.length === 1 && docs[0].doc_type === "rent_roll" && docs[0].deal_id === ASSET && uploads.length === 1 && DB.chat.posts.some((x) => x.doc_type === "rent_roll" && x.documents[0].bucket === "deal-docs"), "the PDF is filed in the asset's documents as a Rent roll and read from there");
-    const { units, expected, asset } = st;
-    const counts = await text(box.getByTestId("rr-read-counts"));
-    check(expected.changed.length === 1 && expected.added.length === 1 && counts.startsWith(`${expected.unchanged} match · 1 changed · 1 new`), `the review counts the Document Library's own comparison (${counts})`);
-    const ch = await text(box.getByTestId("rr-read-changed"));
-    check(ch.includes(`Unit ${units[0].name}`) && ch.includes(`$${units[0].currentRentPSF.toFixed(2)}`) && ch.includes(`$${(units[0].currentRentPSF + 1).toFixed(2)}`), `the changed unit shows its rent before and after (${ch})`);
-    check(/Unit NEW-9/.test(await text(box.getByTestId("rr-read-added"))) && /Example Parts Inc\. · 4,200 SF · \$15\.00 \/ SF · to 12\/31\/2030/.test(await text(box.getByTestId("rr-read-added"))), "the new unit shows its tenant, size, rent and lease end");
-    check((await text(box.getByTestId("rr-read-apply"))) === "Apply 2 changes" && asset.inputs.units.length === units.length, "both are ticked to start, and nothing has changed yet");
-    if ((await p.viewportSize()).width > 500) await box.screenshot({ path: S + "/leaseread1241_rentroll.png" });
-    await box.getByLabel("Take unit NEW-9").uncheck();
-    check((await text(box.getByTestId("rr-read-apply"))) === "Apply 1 change", "unticking the new unit leaves one change");
-    await box.getByTestId("rr-read-apply").click();
-    await p.waitForTimeout(600);
-    check(/1 change applied to the rent roll/.test(await text(box.getByTestId("rr-read-done"))), "Apply says what was done");
-    await p.waitForTimeout(400); await p.getByTestId("save-button").click({ timeout: 2500 }).catch(() => {}); await p.waitForTimeout(1200);
-    const after = sd(ws).deals.find((d) => d.id === ASSET).inputs.units;
-    check(after.length === units.length && after[0].currentRentPSF === units[0].currentRentPSF + 1 && after[0].id === units[0].id && !after.some((u) => u.name === "NEW-9") && JSON.stringify(after.slice(1)) === JSON.stringify(units.slice(1)), "saved: only the ticked unit changed (its rent), it kept its id, and the unticked unit was not added");
-    check(patches.some((x) => x.patch.status === "applied"), "the filed PDF is marked applied");
-    check(errs.length === 0, `no page errors ${errs.slice(0, 2).join(" | ")}`);
-    await p.context().close();
-  }
-
-  // ── A viewer sees it, greyed; Home and the menu ──
-  {
-    const { p, errs, DB } = await open(b, { role: "viewer" });
-    const bar = p.getByTestId("chat-placeholder");
-    check((await bar.count()) === 1 && (await bar.getAttribute("data-viewer")) === "true" && (await bar.getByTestId("chat-open").isDisabled()) && /Viewers can't use this\. Ask an owner for edit access\./.test(await text(bar)), "a viewer sees the Ask Baywise box greyed, with the reason, and cannot open it");
+    // 1.3.3, the phone rule: reading a document is for a computer. On a phone neither way in is shown.
+    const vis = (l) => l.first().isVisible().catch(() => false);
+    check(!(await vis(p.getByRole("button", { name: /Upload rent roll/ }))) && !(await vis(p.getByTestId("rr-read"))), "phone: the Rent Roll has no upload to read");
+    check((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: the Rent Roll fits the screen");
     await tab(p, "Current Leases");
-    const v = p.getByTestId("lease-read-viewer").first();
-    check((await v.count()) === 1 && (await v.getByRole("button", { name: "Read this lease" }).isDisabled()) && /Viewers can't use this/.test(await text(v)), "a viewer sees Read this lease greyed on a lease, with the reason");
-    check(DB.chat.posts.length === 0, "nothing was sent to the function for a viewer");
-    check(errs.length === 0, `no page errors ${errs.slice(0, 2).join(" | ")}`);
-    await p.context().close();
-  }
-
-  // ── On a phone ──
-  {
-    const { p, errs } = await open(b, { viewport: { width: 390, height: 844 } });
-    await tab(p, "Rent Roll");
-    await p.getByLabel("Import rent roll (CSV, Excel or PDF)").setInputFiles(PDF);
-    const box = p.getByTestId("rr-read");
-    await box.getByTestId("rr-read-counts").waitFor({ timeout: 15000 });
-    await box.scrollIntoViewIfNeeded();
-    check((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: the rent roll review fits the screen");
-    await box.screenshot({ path: S + "/leaseread1241_rentroll_phone.png" });
-    await tab(p, "Current Leases");
-    const card = p.locator("main").locator("div.rounded-xl", { hasText: "Example Tenant Co." }).first();
-    await card.getByRole("button", { name: "Read this lease", exact: true }).click();
-    await card.getByTestId("lease-read-go").click();
-    await card.getByTestId("lease-read-review").waitFor({ timeout: 15000 });
-    await card.getByTestId("lease-read").scrollIntoViewIfNeeded();
-    check((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: the lease review fits the screen");
-    await card.getByTestId("lease-read").screenshot({ path: S + "/leaseread1241_lease_phone.png" });
+    check(!(await vis(p.locator("main").getByRole("button", { name: "Read this lease", exact: true }))), "phone: a lease has no Read this lease button");
+    check((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "phone: Current Leases fits the screen");
     await p.getByRole("button", { name: "Home", exact: true }).first().click().catch(() => {});
     check(errs.length === 0, `phone: no page errors ${errs.slice(0, 2).join(" | ")}`);
     await p.context().close();

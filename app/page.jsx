@@ -2676,8 +2676,8 @@ export default function Home() {
       {/* On a phone the edit controls of a page are not shown, and one grey line says why (Home, the function home
           pages, the manual and the change log have nothing to edit). A Read Only person sees their own line instead. */}
       {phoneLock && !roleLocked && phoneEditPage && (
-        <div data-testid="phone-line" className={`border-b px-4 py-1.5 transition-colors ${lockFlash ? "border-amber-300 bg-amber-100" : "border-gray-200 bg-gray-100"}`}>
-          <p className="flex items-start gap-1.5 text-xs leading-5 text-gray-700"><span aria-hidden="true">🔒</span><span><b className="text-gray-900">Changing this page.</b> <span data-testid="phone-sentence">{PHONE_SENTENCE}.</span></span></p>
+        <div data-testid="phone-line" className={`border-b px-4 py-1 transition-colors ${lockFlash ? "border-amber-300 bg-amber-100" : "border-gray-200 bg-gray-100"}`}>
+          <p className="flex items-start gap-1 text-[11px] leading-4 tracking-tight text-gray-700"><span aria-hidden="true">🔒</span><span><b className="text-gray-900">Changes:</b> <span data-testid="phone-sentence">{PHONE_SENTENCE}.</span></span></p>
         </div>
       )}
       {phoneRuleOpen && <PhoneRuleBox onClose={() => setPhoneRuleOpen(false)} />}

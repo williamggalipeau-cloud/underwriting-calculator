@@ -223,24 +223,16 @@ const pipelineCard = async (p) => {
   check(errs.length === 0, `Read Only: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await ctx.close();
 
-  // ── D. A phone: nothing runs off the side ──
+  // ── D. A phone: Setup is for a computer (1.3.3, the phone rule), and nothing runs off the side ──
   ({ p, errs, ctx } = await open(b, { width: 390, height: 844 }, "owner", inUse));
   await p.getByTestId("phone-menu").click();
   await p.waitForTimeout(200);
   await p.getByTestId("setup-area").click();
   await p.waitForTimeout(500);
   const width = () => p.evaluate(() => document.documentElement.scrollWidth);
-  for (const t of ["people", "roles", "workflows"]) {
-    await FX.setupTab(p, t);
-    await p.waitForTimeout(400);
-    check((await width()) <= 390, `phone: Setup, ${t} fits the screen (${await width()}px)`);
-    await p.locator("main").screenshot({ path: `${S}/setup131_phone_${t}.png` });
-  }
-  await p.locator("main").locator('[data-testid="workflow-row"][data-id="acquisitions"]').getByTestId("workflow-edit").click();
-  await p.locator("main").getByTestId("workflow-step").nth(8).getByTestId("step-open").click();
-  await p.waitForTimeout(300);
-  check((await width()) <= 390 && (await shown(p.getByTestId("step-form"))), `phone: the step list and an open step fit the screen (${await width()}px)`);
-  await p.locator("main").getByTestId("workflow-step").nth(8).screenshot({ path: `${S}/setup131_phone_step.png` });
+  check((await shown(p.getByTestId("setup-page").getByTestId("phone-only"))) && (await p.locator("main").getByTestId("workflow-row").count()) === 0, "phone: Setup says it is for a computer, and its tabs are not shown");
+  check((await width()) <= 390, `phone: Setup fits the screen (${await width()}px)`);
+  await p.locator("main").screenshot({ path: `${S}/setup131_phone_setup.png` });
   check(errs.length === 0, `phone: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await ctx.close();
 

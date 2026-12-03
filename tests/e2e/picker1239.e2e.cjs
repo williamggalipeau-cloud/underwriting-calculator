@@ -130,10 +130,12 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     await FX.saveLoadUpgrade(p);
     const main = p.locator("main");
     await phoneTab(p, "Market Data");
-    await main.getByRole("button", { name: "Add submarket" }).click(); await p.waitForTimeout(500);
+    // 1.3.3: starting work is for a computer; a phone shows the empty page without its buttons.
+    await FX.onComputer(p, async () => { await main.getByRole("button", { name: "Add submarket" }).click(); await p.waitForTimeout(500); });
     const me = main.getByTestId("market-empty");
     check((await me.count()) === 1 && (await main.getByTestId("market-empty-title").innerText()).trim() === "No statistics yet" && (await me.getByRole("button", { name: "Add quarter" }).count()) === 1, "Market Data, a submarket with no quarter: a title, a plain line and Add quarter");
-    await me.getByRole("button", { name: "Add quarter" }).click(); await p.waitForTimeout(500);
+    check(!(await me.getByRole("button", { name: "Add quarter" }).isVisible()), "on a phone the empty page keeps its title and line; its button is for a computer (1.3.3)");
+    await FX.onComputer(p, async () => { await me.getByRole("button", { name: "Add quarter" }).click(); await p.waitForTimeout(500); });
     check((await main.getByTestId("market-row").count()) === 1 && (await main.getByTestId("market-empty").count()) === 0, "Add quarter starts the work on that page");
     await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/empty1239-phone.png` });
     check(errs.length === 0, `empty pages: no page errors (${errs.join("; ") || "none"})`);
