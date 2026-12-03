@@ -129,6 +129,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
 
     // ── Sell/Hold Analysis (saved on the portfolio: asks first) ──
     await tab(p, "Sell/Hold Analysis");
+    await FX.allAssets(p); // the decisions of every asset are on the All assets view
     const main = p.locator("main");
     check((await looks(p, "sellhold")) === "" && (await main.getByRole("button", { name: "Reset to base plan" }).count()) === 0 && (await main.getByRole("button", { name: "Use suggested decisions" }).count()) === 1, `Sell/Hold: Reset beside the decision date; "Reset to base plan" is gone (${await looks(p, "sellhold")})`);
     if (await btn(p, "sellhold").isEnabled()) { await btn(p, "sellhold").click(); await p.waitForTimeout(800); }
