@@ -44,7 +44,7 @@ async function walk(b, W) {
   await p.waitForTimeout(4000);
   await FX.saveLoadUpgrade(p);
   const main = p.locator("main");
-  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [], repeat: [], size: [] };
+  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [], repeat: [], size: [], footer: [] };
   let pages = 0;
   // What every page is measured on.
   const measure = async (name, { home = false } = {}) => {
@@ -61,6 +61,8 @@ async function walk(b, W) {
         heading: [...main.querySelectorAll("h2")].filter(vis).map((h) => h.textContent.trim())[0] ?? "",
         // 1.3.2.1: the page's name is the same size on every page (22px).
         size: (() => { const h = [...main.querySelectorAll("h2")].filter(vis)[0]; return h ? Math.round(parseFloat(getComputedStyle(h).fontSize)) : 0; })(),
+        // 1.3.2.3: the saved time is only ever in the page's footer, and the footer is the last thing on the page.
+        footer: (() => { const f = [...document.querySelectorAll('[data-testid="page-footer"]')], at = [...document.querySelectorAll('[data-testid="saved-at"]')]; return f.length > 1 || at.length > 1 || at.some((e) => !e.closest('[data-testid="page-footer"]')) || (f.length === 1 && f[0] !== main.lastElementChild) ? `${f.length} footer, ${at.length} saved time` : ""; })(),
         text: main.innerText.trim().length,
         loose: tables.filter((t) => !t.classList.contains("card-list") && !scrolls(t)).length,
         back: !!document.querySelector('[data-testid="function-back"]'),
@@ -84,6 +86,7 @@ async function walk(b, W) {
     if (W < 640 && m.loose) bad.cards.push(`${name} (${m.loose})`);
     if (!home && !m.back) bad.back.push(name);
     if (m.repeat) bad.repeat.push(name);
+    if (m.footer) bad.footer.push(`${name} (${m.footer})`);
   };
   for (const g of TAB_GROUPS.filter((x) => x.tabs.length)) {
     // The function's home page: its name in the menu.
@@ -128,6 +131,7 @@ async function walk(b, W) {
   check(left("wide").length === 0, `${where}: no page is wider than the screen (${left("wide").join("; ")})`);
   check(left("heading").length === 0, `${where}: every page has its name as a heading (${left("heading").join("; ")})`);
   check(left("size").length === 0, `${where}: every page's name is the same size, 22px (${left("size").join("; ")})`);
+  check(left("footer").length === 0, `${where}: the saved time is only in the page's footer, the last thing on every page (${left("footer").join("; ")})`);
   check(left("blank").length === 0, `${where}: no page opens empty on the sample firm (${left("blank").join("; ")})`);
   check(left("back").length === 0, `${where}: every page of a function has the way back to the function's home (${left("back").join("; ")})`);
   if (W < 640) check(left("cards").length === 0, `${where}: every table is cards, or scrolls inside its own box (${left("cards").join("; ")})`);
