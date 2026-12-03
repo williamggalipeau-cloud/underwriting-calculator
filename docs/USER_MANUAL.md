@@ -898,9 +898,14 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.3.2.3** — the same session (late morning of 12/3). Nothing new in
   the record for this patch but the cloud session's
-  `subscribe_pr_activity` once more (this patch's pull request), counted
-  from the session record when this was written. No skill, no agent, no
-  Supabase call; the live project was not read or changed.
+  `subscribe_pr_activity` once more (this patch's pull request) and the
+  Supabase connector's `execute_sql` twice, counted from the session
+  record when this was written. No skill, no agent. **A change to the
+  live database, at your request** (12/3: "Let's call this firm Test
+  Capital Partners"): the first call read the names of the firms (three
+  rows, names and head counts only); the second renamed your firm from
+  "Baywise" to "Test Capital Partners" (one row, the name only). Nothing
+  else was read or changed.
 - **1.3.2.2** — the same session (the morning of 12/3). Nothing new in
   the record for this patch but the cloud session's
   `subscribe_pr_activity` once more (this patch's pull request), counted
