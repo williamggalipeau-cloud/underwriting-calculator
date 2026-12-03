@@ -96,14 +96,14 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     await main.getByTestId("docs-answer").scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -120)); await p.waitForTimeout(200);
     await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/docs1237-${vp.width < 600 ? "phone" : "wide"}.png` });
     const da = main.getByTestId("docs-answer"), dc = main.getByTestId("docs-counts"), fu = main.getByTestId("docs-fold-upload"), ff = main.getByTestId("docs-fold-filters"), lib = main.getByTestId("doc-library");
-    check((await y(main.getByRole("heading", { name: "Document Library" }))) < (await y(da)) && (await y(da)) < (await y(dc)) && (await y(dc)) < (await y(fu)) && (await y(fu)) < (await y(ff)) && (await y(ff)) < (await y(lib)), `${name}, Documents: the order is the title, the answer, the counts, Upload, Filter and group, then the list`);
+    check((await y(main.getByRole("heading", { name: "Document Library" }))) < (await y(da)) && (await y(da)) < (await y(dc)) && (vp.width < 640 ? !(await fu.first().isVisible().catch(() => false)) && (await y(dc)) < (await y(ff)) : (await y(dc)) < (await y(fu)) && (await y(fu)) < (await y(ff))) && (await y(ff)) < (await y(lib)), `${name}, Documents: the order is the title, the answer, the counts, Upload, Filter and group, then the list (no Upload on a phone, 1.3.3)`);
     const n = async (k) => Number((await main.getByTestId(`doc-count-${k}`).locator("b").innerText()).trim());
     const all = await n("all"), pf = await n("portfolio"), as = await n("asset"), ls = await n("leases"), rv = await n("review");
     check((await main.getByTestId("docs-answer-count").innerText()).trim() === `${all} documents` && all === docs.length + leases.length, `${name}, Documents: the answer is every document filed, leases included (${all})`);
     check((await main.getByTestId("docs-answer-line").innerText()).trim() === `${pf} at portfolio level, ${as} at asset level, ${ls} lease${ls === 1 ? "" : "s"}` && pf + as === all, `${name}, Documents: under it, where they are filed; the two levels add up to the total (${pf} + ${as} = ${all})`);
     const rc = main.getByTestId("docs-answer-review");
     check((await rc.innerText()).trim() === (rv > 0 ? `${rv} awaiting review` : "Nothing awaiting review") && (await rc.getAttribute("data-status")) === (rv > 0 ? "warn" : "good"), `${name}, Documents: it says what awaits review, the same count as the button under it (${rv})`);
-    check(!(await fu.evaluate((d) => d.open)) && !(await ff.evaluate((d) => d.open)), `${name}, Documents: Upload and Filter and group are folds, closed when the library has documents`);
+    check((vp.width < 640 || !(await fu.evaluate((d) => d.open))) && !(await ff.evaluate((d) => d.open)), `${name}, Documents: Upload and Filter and group are folds, closed when the library has documents`);
     const fs0 = (await main.getByTestId("docs-fold-filters-summary").innerText()).trim();
     check(fs0 === `${all} of ${all} shown · no filter · grouped by portfolio`, `${name}, Documents: the filter fold says what is shown ("${fs0}")`);
     await main.getByTestId("doc-count-review").click(); await p.waitForTimeout(400);
@@ -114,8 +114,11 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     check(await main.getByLabel("Filter asset").isVisible() && await main.getByLabel("Group by").isVisible(), `${name}, Documents: Open shows the filters, as before`);
     await main.getByLabel("Group by").selectOption("asset"); await p.waitForTimeout(300);
     check((await main.getByTestId("docs-fold-filters-summary").innerText()).trim() === `${all} of ${all} shown · no filter · grouped by asset` && await ff.evaluate((d) => d.open), `${name}, Documents: the fold's line follows the grouping, and the fold stays open`);
-    await fu.locator("summary").click(); await p.waitForTimeout(300);
-    check(await main.getByTestId("doc-upload").getByRole("button", { name: "Upload", exact: true }).isVisible(), `${name}, Documents: Open shows the upload form, as before`);
+    if (vp.width < 640) check(!(await main.getByTestId("doc-upload").getByRole("button", { name: "Upload", exact: true }).isVisible().catch(() => false)), `${name}, Documents: uploading is for a computer, so its form is not shown (1.3.3)`);
+    else {
+      await fu.locator("summary").click(); await p.waitForTimeout(300);
+      check(await main.getByTestId("doc-upload").getByRole("button", { name: "Upload", exact: true }).isVisible(), `${name}, Documents: Open shows the upload form, as before`);
+    }
     const db = await da.boundingBox();
     check(db.y + db.height < vp.height, `${name}, Documents: the answer is on the first screen, without scrolling`);
     check(await noSideScroll(), `${name}, Documents: nothing runs off the side`);

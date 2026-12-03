@@ -196,3 +196,5 @@ main h4:not([data-own-heading]) { font-size: 0.875rem; line-height: 1.25rem; fon
 .phone-view input:is([type="range"], [type="file"]):not([data-view]),
 .phone-view [data-edit], .phone-view .upload-btn { display: none !important; }
 .phone-view [data-edit-lock] { pointer-events: none; }
+/* A date that cannot be changed does not show the calendar button. */
+.phone-view input:not([data-view])::-webkit-calendar-picker-indicator { display: none; }
