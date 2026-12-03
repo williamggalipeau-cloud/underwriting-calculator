@@ -105,9 +105,9 @@ on the firm's own data warehouse 2.3.
   - The GP partner splits add up.
   - Cash is conserved from asset to fund.
 
-**v1.3 scoping, proposed by Claude 12/3 and NOT decided (the user: "hold off, as we'll start a new session for v1.3"). To open the v1.3 session with:**
+**v1.3 scoping of 12/3. The three questions below are DECIDED as Claude suggested (the user, 12/3: "for the three decisions on v1.3 you listed, I agree with all of them!"); the placement was proposed alongside and is to be confirmed in the v1.3 session (the user: "hold off, as we'll start a new session for v1.3"):**
 - Placement proposed: into 1.3.2 Navigation, the version number in a Home footer, the firm's name at the top of the landing page, the saved time and Sign out in the top header beside Setup, and a "How this works" link on the portfolio picker; into 1.3.5 Capital Raising, the fee scenario modelling (economics and portfolio impact under different fees); Maintenance Requests (a tab under Property Management listing active maintenance items by asset) as its own small release after Brokers.
-- Three questions for the user: (1) the firm's name: Claude suggests the top header, right of the logo, so it shows on every page; (2) Maintenance Requests: items typed in by the team with an Excel upload first, a property manager's system (Yardi) later; (3) fee scenarios: fees (asset management fee, acquisition fee, promote and its hurdle, placement fee) and results (the investor's net IRR and multiple, GP economics, the change against today's terms).
+- Decided: (1) the firm's name: Claude suggests the top header, right of the logo, so it shows on every page; (2) Maintenance Requests: items typed in by the team with an Excel upload first, a property manager's system (Yardi) later; (3) fee scenarios: fees (asset management fee, acquisition fee, promote and its hurdle, placement fee) and results (the investor's net IRR and multiple, GP economics, the change against today's terms).
 
 **For 1.2.42 (the user, 12/3: "go with 8"):** GitHub's browser tests run in eight parts on eight machines (four since 1.2.23), expected to bring a run from about 45 minutes to about 25. Done on this branch in `.github/workflows/tests.yml`, `tests/run-e2e.cjs` and `tests/node/start1223.test.cjs`; the time is to be measured on its first run.
 
