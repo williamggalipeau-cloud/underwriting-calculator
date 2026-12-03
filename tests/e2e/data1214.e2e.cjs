@@ -106,6 +106,7 @@ const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
     // ── 3. The Stress Testing table uses the service's market ──
     await tab(p, "Stress Testing");
+    await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const sig = p.getByTestId("stress-sigma");
     const vol = S.volatility(ws.data.comps.market, "sample-sm-las-vegas");
     const row = (name) => sig.getByTestId("vol-row").filter({ hasText: name });

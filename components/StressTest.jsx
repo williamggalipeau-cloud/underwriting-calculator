@@ -1,5 +1,6 @@
 "use client";
 
+import Fold from "@/components/Fold";
 import HowThisWorks from "@/components/HowThisWorks";
 import { moneyShort } from "@/lib/format";
 import { useEffect, useMemo, useState } from "react";
@@ -278,6 +279,9 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
   );
 
   const hasPortfolio = savedDeals.length > 0;
+  // 1.2.35: the answer at the top: the stressed IRR, its change against the plan, and the odds of a return this bad.
+  const answerDelta = stressedSelectedResults.returns.irr - selectedBaseResults.returns.irr;
+  const answerBand = !isBaseCase && simNow && !simNow.error ? bandOfProb(simNow.probWorse) : null;
 
   return (
     <div className="space-y-8">
@@ -302,6 +306,83 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
               <option key={d.id} value={d.id}>{d.inputs?.propertyName || "Unnamed"}</option>
             ))}
           </select>
+        </div>
+      </div>
+
+      {/* ── 1.2.35 (design step 3): the answer first ── */}
+      <div className="rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="stress-answer">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">{isBaseCase ? "IRR, base case" : "IRR under this stress"} · {selectedInputs.propertyName || "Unnamed"}</p>
+        <p className="mt-0.5 text-[26px] font-bold leading-tight tabular-nums text-gray-900" data-testid="stress-answer-irr">{fmtPct(stressedSelectedResults.returns.irr)}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
+          <span data-testid="stress-answer-line">{isBaseCase ? "No factor is moved. Replay a year or move a factor below." : `${fmtPct(selectedBaseResults.returns.irr)} in the plan, ${answerDelta >= 0 ? "+" : ""}${isFinite(answerDelta) ? answerDelta.toFixed(1) : "—"} points`}</span>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${answerBand ? BAND_CLS[answerBand.id] : "bg-gray-100 text-gray-700"}`} data-testid="stress-answer-odds" data-status={isBaseCase ? "base" : answerBand ? answerBand.id : "working"}>
+            {isBaseCase ? "Base case" : simNow?.error ? "Odds not available" : !simNow ? "Working out the odds…" : `${answerBand.label}: ${oddsText(simNow.probWorse, { draws: simNow.paths })}`}
+          </span>
+        </p>
+      </div>
+
+      {/* ── Selected Asset: Base vs. Stressed ──────────────────────────────── */}
+      <div data-testid="stress-tiles">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[
+            {
+              label: "Eq. Multiple",
+              base: selectedBaseResults.returns.equityMultiple,
+              stressed: stressedSelectedResults.returns.equityMultiple,
+              format: "x",
+              threshold: 2,
+            },
+            {
+              label: "CoC Year 1",
+              base: selectedBaseResults.returns.yearOneCashOnCash,
+              stressed: stressedSelectedResults.returns.yearOneCashOnCash,
+              format: "pct",
+              threshold: 7,
+            },
+            {
+              label: "DSCR",
+              base: selectedBaseResults.debt.dscr,
+              stressed: stressedSelectedResults.debt.dscr,
+              format: "x",
+              threshold: 1.25,
+            },
+            {
+              label: "Portfolio IRR",
+              base: hasPortfolio ? basePortfolioIRR : NaN,
+              stressed: hasPortfolio ? (isBaseCase ? basePortfolioIRR : stressedPortfolioIRR) : NaN,
+              format: "pct",
+              threshold: 14,
+            },
+          ].map(({ label, base, stressed, format, threshold }) => {
+            const fmt_ = (v) => format === "pct" ? fmtPct(v) : format === "x" ? fmtX(v) : fmtM(v);
+            const delta = isFinite(stressed) && isFinite(base) ? stressed - base : NaN;
+            const sign = delta >= 0 ? "+" : "";
+            const deltaStr = format === "pct"
+              ? `${sign}${isFinite(delta) ? delta.toFixed(1) : "—"}%`
+              : `${sign}${isFinite(delta) ? delta.toFixed(2) : "—"}x`;
+            const good = isFinite(stressed) && stressed >= threshold;
+            const worsened = isFinite(delta) && delta < 0;
+            return (
+              <div key={label} className="bg-white rounded-xl border border-gray-200 px-4 py-3" data-testid="stress-tile">
+                <p className="text-xs text-gray-500 mb-1">{label}</p>
+                <div className="flex items-end justify-between">
+                  <div>
+                    <p className="text-xs text-gray-300 tabular-nums">{fmt_(base)}</p>
+                    <p className={`text-xl font-bold tabular-nums ${!isFinite(stressed) ? "text-gray-900" : good ? "text-emerald-700" : "text-red-600"}`} data-testid="stress-tile-value">
+                      {fmt_(stressed)}
+                    </p>
+                  </div>
+                  {!isBaseCase && isFinite(delta) && (
+                    <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${
+                      worsened ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-600"
+                    }`}>
+                      {deltaStr}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -419,10 +500,11 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
         />
       </div>
 
+      <div className="space-y-2" data-testid="stress-folds">
+      <Fold title="How unusual is this stress?" summary={isBaseCase ? "Base case: no factor is moved" : combined != null ? `All shocks together: ${combined.toFixed(1)}σ from the base case` : "The odds of these moves, and the standard deviations behind them"} testId="stress-fold-odds">
       {/* ── In standard deviations, and a simulation (phase U) ───────────────── */}
-      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5" data-testid="stress-sigma">
+      <div className="space-y-3" data-testid="stress-sigma">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-gray-700">How unusual is this stress?</h3>
           <span className="text-xs text-gray-600" data-testid="combined-sigma">{isBaseCase ? "Base case" : combined != null ? `All shocks together: ${combined.toFixed(1)}σ from the base case` : ""}</span>
         </div>
         <HowThisWorks tab="stressodds" className="max-w-4xl" />
@@ -495,11 +577,11 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           </div>
         )}
       </div>
-
+      </Fold>
+      <Fold title="Risk-adjusted return" summary={!ra ? "Working it out…" : `Expected IRR ${fmtPct(ra.mean)} · Sharpe ${ra.sharpe == null ? "—" : fmt(ra.sharpe, 2)} · Sortino ${ra.sortino == null ? "—" : fmt(ra.sortino, 2)}`} testId="stress-fold-risk">
       {/* ── 1.2.19: risk-adjusted return, for this asset (mockup docs/mockups/riskadj_A) ── */}
-      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-5" data-testid="stress-risk-adjusted">
+      <div className="space-y-3" data-testid="stress-risk-adjusted">
         <div>
-          <h3 className="text-sm font-semibold text-gray-700">Risk-adjusted return</h3>
           <p className="text-xs text-gray-500">{selectedInputs.propertyName || "This asset"}: the return for the risk taken, from {ra ? ra.n.toLocaleString("en-US") : "2,000"} simulated outcomes with no factor moved.</p>
         </div>
         {distNow?.error ? <p className="text-xs text-red-700">{distNow.error}</p> : !ra ? <p className="text-sm text-gray-600" data-testid="ra-working">Working it out…</p> : (
@@ -539,79 +621,10 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           </>
         )}
       </div>
-
-      {/* ── Selected Asset: Base vs. Stressed ──────────────────────────────── */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-gray-700">
-          {selectedInputs.propertyName || "Unnamed"}
-          {isBaseCase && <span className="ml-2 text-xs font-normal text-gray-500">(no stress applied)</span>}
-        </h3>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            {
-              label: "IRR",
-              base: selectedBaseResults.returns.irr,
-              stressed: stressedSelectedResults.returns.irr,
-              format: "pct",
-              threshold: 14,
-            },
-            {
-              label: "Eq. Multiple",
-              base: selectedBaseResults.returns.equityMultiple,
-              stressed: stressedSelectedResults.returns.equityMultiple,
-              format: "x",
-              threshold: 2,
-            },
-            {
-              label: "CoC Year 1",
-              base: selectedBaseResults.returns.yearOneCashOnCash,
-              stressed: stressedSelectedResults.returns.yearOneCashOnCash,
-              format: "pct",
-              threshold: 7,
-            },
-            {
-              label: "DSCR",
-              base: selectedBaseResults.debt.dscr,
-              stressed: stressedSelectedResults.debt.dscr,
-              format: "x",
-              threshold: 1.25,
-            },
-          ].map(({ label, base, stressed, format, threshold }) => {
-            const fmt_ = (v) => format === "pct" ? fmtPct(v) : format === "x" ? fmtX(v) : fmtM(v);
-            const delta = isFinite(stressed) && isFinite(base) ? stressed - base : NaN;
-            const sign = delta >= 0 ? "+" : "";
-            const deltaStr = format === "pct"
-              ? `${sign}${isFinite(delta) ? delta.toFixed(1) : "—"}%`
-              : `${sign}${isFinite(delta) ? delta.toFixed(2) : "—"}x`;
-            const good = isFinite(stressed) && stressed >= threshold;
-            const worsened = isFinite(delta) && delta < 0;
-            return (
-              <div key={label} className="bg-white rounded-xl border border-gray-200 px-4 py-3">
-                <p className="text-xs text-gray-500 mb-1">{label}</p>
-                <div className="flex items-end justify-between">
-                  <div>
-                    <p className="text-xs text-gray-300 tabular-nums">{fmt_(base)}</p>
-                    <p className={`text-xl font-bold tabular-nums ${good ? "text-emerald-700" : "text-red-600"}`}>
-                      {fmt_(stressed)}
-                    </p>
-                  </div>
-                  {!isBaseCase && isFinite(delta) && (
-                    <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${
-                      worsened ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-600"
-                    }`}>
-                      {deltaStr}
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
+      </Fold>
       {/* ── Portfolio: Base vs Stressed ──────────────────────────────────────── */}
       {hasPortfolio && (
+        <Fold title="Portfolio impact" summary={`${savedDeals.length} asset${savedDeals.length !== 1 ? "s" : ""} · portfolio IRR ${fmtPct(basePortfolioIRR)}${isBaseCase ? "" : `, ${fmtPct(stressedPortfolioIRR)} stressed`}`} testId="stress-fold-portfolio">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-gray-700">
@@ -706,7 +719,9 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
             Portfolio IRR derived from year-by-year aggregation of all asset cash flows.
           </p>
         </div>
+        </Fold>
       )}
+      </div>
 
       {!hasPortfolio && (
         <div className="rounded-xl border border-dashed border-gray-200 p-8 text-center">

@@ -56,8 +56,9 @@ const volsOf = async (p) => { const out = {}; for (const k of S.FACTORS) out[k] 
   {
     const { p, errs, ws } = await open(b);
     await tab(p, "Stress Testing");
+    await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const card = p.getByTestId("stress-risk-adjusted");
-    check((await card.count()) === 1 && /Risk-adjusted return/.test(await text(card)), "the Risk-adjusted return card is on Stress Testing");
+    check((await card.count()) === 1 && /Risk-adjusted return/.test(await text(p.getByTestId("stress-fold-risk"))), "the Risk-adjusted return card is on Stress Testing (1.2.35: in its fold)");
     await card.getByTestId("ra-sharpe").waitFor({ timeout: 30000 });
     const d = sd(ws), active = d.deals.find((x) => x.id === "sample-deal-1") ?? d.deals[0];
     const rf = Number(await card.getByLabel("Risk-free rate").inputValue()), tg = Number(await card.getByLabel("Target IRR").inputValue());
@@ -91,6 +92,7 @@ const volsOf = async (p) => { const out = {}; for (const k of S.FACTORS) out[k] 
   {
     const { p, errs } = await open(b, { width: 390, height: 844 });
     await tab(p, "Stress Testing");
+    await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const card = p.getByTestId("stress-risk-adjusted");
     await card.getByTestId("ra-sharpe").waitFor({ timeout: 30000 });
     const box = await card.boundingBox();

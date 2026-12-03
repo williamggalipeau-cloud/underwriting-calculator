@@ -46,6 +46,7 @@ const open = async (b, viewport = { width: 1280, height: 900 }) => {
   await FX.saveLoadUpgrade(p);
   if (!(await p.getByTestId("function-area").first().isVisible())) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(200); }
   await FX.openTab(p, "Stress Testing");
+  await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
   await p.waitForTimeout(1200);
   return { p, errs, ctx };
 };
