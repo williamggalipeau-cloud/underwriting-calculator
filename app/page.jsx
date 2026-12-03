@@ -2860,6 +2860,22 @@ export default function Home() {
                     />
                   )}
                   <ScreenerPicker activeDeal={activeDeal} owned={owned} pipelineRow={row ?? null} activeRows={(pipeline.deals ?? []).filter((r) => PIPELINE_ACTIVE.includes(r.stage))} onPickRow={(id) => handlePickScreener(`row:${id}`)} onSyncRow={locked || passed || !row ? null : (patch) => { if (!requireEdit()) return; noteAudit(`Updated pipeline row ${row.name} from Underwriter`); setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) })); }} />
+                  {!owned && (
+                    // Passed / lost: decided, so read-only (user, 11/25).
+                    <fieldset disabled={passed} className={`min-w-0 space-y-4 ${passed ? "opacity-60" : ""}`} data-testid={passed ? "screener-readonly" : undefined}>
+                      <ScreenerFundImpact activeDeal={activeDeal} deals={deals} funds={row ? funds : viewFunds /* 1.1.35: a pipeline deal can be modelled in any portfolio, whatever the header selects */} todayISO={today} curve={effectiveCurve(baseCurve, anchorToLive, live)} defaultFund={row ? fundOfDeal(pipeline.deals ?? [], activeDeal.id) : ""} requireFund={!!row} onOpenImpact={(f) => { preloadImpact(activeDeal.id, f); setActiveTab("impact"); }} />
+                      <QuickUnderwrite
+                        inputs={activeDeal.quick ?? QUICK_DEFAULTS}
+                        onChange={passed ? () => {} : setQuick}
+                        linked={!!activeDeal.linked}
+                        onLinkChange={passed ? () => {} : setLinked}
+                        onCurveImport={handleCurveImport}
+                        asset={activeDeal.inputs}
+                        pipelineRow={row ?? null}
+                        onRowChange={locked || passed || !row ? null : (patch) => { if (!requireEdit()) return; setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) })); }}
+                        canEdit={!locked && !passed}
+                        mid={<>
+                          {/* 1.2.36: the loan's term sheet and the market sit under the answer, so the answer is on the first screen. */}
                   {/* 1.2.21: the loan from the lender's term sheet, read here and filed in Documents. */}
                   {row && st?.model && !owned && !passed && (
                     <LoanSetup
@@ -2888,20 +2904,7 @@ export default function Home() {
                       workspaceId={session && dbLink?.id ? dbLink.id : null}
                     />
                   )}
-                  {!owned && (
-                    // Passed / lost: decided, so read-only (user, 11/25).
-                    <fieldset disabled={passed} className={`min-w-0 space-y-4 ${passed ? "opacity-60" : ""}`} data-testid={passed ? "screener-readonly" : undefined}>
-                      <ScreenerFundImpact activeDeal={activeDeal} deals={deals} funds={row ? funds : viewFunds /* 1.1.35: a pipeline deal can be modelled in any portfolio, whatever the header selects */} todayISO={today} curve={effectiveCurve(baseCurve, anchorToLive, live)} defaultFund={row ? fundOfDeal(pipeline.deals ?? [], activeDeal.id) : ""} requireFund={!!row} onOpenImpact={(f) => { preloadImpact(activeDeal.id, f); setActiveTab("impact"); }} />
-                      <QuickUnderwrite
-                        inputs={activeDeal.quick ?? QUICK_DEFAULTS}
-                        onChange={passed ? () => {} : setQuick}
-                        linked={!!activeDeal.linked}
-                        onLinkChange={passed ? () => {} : setLinked}
-                        onCurveImport={handleCurveImport}
-                        asset={activeDeal.inputs}
-                        pipelineRow={row ?? null}
-                        onRowChange={locked || passed || !row ? null : (patch) => { if (!requireEdit()) return; setPipeline((p) => ({ ...p, deals: p.deals.map((x) => (x.id === row.id ? { ...x, ...patch } : x)) })); }}
-                        canEdit={!locked && !passed}
+                        </>}
                       />
                     </fieldset>
                   )}

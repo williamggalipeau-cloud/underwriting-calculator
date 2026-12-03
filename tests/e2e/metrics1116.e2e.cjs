@@ -125,6 +125,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(1500);
   await p.locator("#pipeline-deal-picker").selectOption("deal:pipe-t1");
   await p.waitForTimeout(1500);
+  await FX.openFolds(p, "uw-input-folds"); await FX.openFolds(p, "uw-folds"); // 1.2.36: the inputs and the details are folds
   const sm = p.getByTestId("screener-metrics");
   if (await sm.count()) {
     check(/\$\d+ \/ SF/.test(await p.getByTestId("screener-price-psf").innerText()) && /\$\d+ \/ SF/.test(await p.getByTestId("screener-basis-psf").innerText()) && /\d+\.\d%/.test(await p.getByTestId("screener-break-even").innerText()) && /pts/.test(await p.getByTestId("screener-cushion").innerText()), "Underwriter: price and basis per SF, break-even occupancy and its cushion");

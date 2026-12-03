@@ -289,7 +289,7 @@ function ForwardCurve({ inputs, onChange, onCurveImport }) {
   );
 }
 
-export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked = false, onLinkChange, onCurveImport, asset = null, pipelineRow = null, onRowChange = null, canEdit = true }) {
+export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked = false, onLinkChange, onCurveImport, asset = null, pipelineRow = null, onRowChange = null, canEdit = true, mid = null }) {
   // 1.2.3: with Detailed on, every change re-runs the build-up (the price moves the reassessed tax; the hold and the date move the years).
   const onChange = (u) => onChangeRaw((prev) => { const next = typeof u === "function" ? u(prev) : u; return next?.detail?.enabled ? withDetail(next) : next; });
   const detailed = !!inputs.detail?.enabled && detailReady(inputs.detail);
@@ -380,6 +380,8 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           ))}
         </ul>
       )}
+
+      {mid}
 
       <UnderwriterDetail inputs={inputs} onChange={onChange} result={r} pipelineRow={pipelineRow} onRowChange={onRowChange} canEdit={canEdit} />
 
