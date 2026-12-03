@@ -157,11 +157,11 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {fundNames.length > 1 && (
-            <select aria-label="Fund" value={fundName} onChange={(e) => setFundPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
+            <select data-view aria-label="Fund" value={fundName} onChange={(e) => setFundPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
               {fundNames.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}
             </select>
           )}
-          <select aria-label="Quarter" value={qEnd} onChange={(e) => setQPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
+          <select data-view aria-label="Quarter" value={qEnd} onChange={(e) => setQPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
             {quarterOpts.map((q) => <option key={q} value={q}>{quarterLabel(q)} (ends {usDate(q)})</option>)}
           </select>
           {canEdit && (

@@ -311,8 +311,8 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
         {!workspaceId ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">Sign in to the firm to see and upload documents.</p> : (
           <>
             <div className="flex flex-wrap gap-2 text-xs">
-              <Field label="Asset"><select aria-label="Filter asset" value={docFilter.asset} onChange={(e) => setDocFilter({ ...docFilter, asset: e.target.value })} className={inp}><option value="">All</option>{assets.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></Field>
-              <Field label="Type"><select aria-label="Filter type" value={docFilter.type} onChange={(e) => setDocFilter({ ...docFilter, type: e.target.value })} className={inp}><option value="">All</option>{DISP_DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+              <Field label="Asset"><select data-view aria-label="Filter asset" value={docFilter.asset} onChange={(e) => setDocFilter({ ...docFilter, asset: e.target.value })} className={inp}><option value="">All</option>{assets.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></Field>
+              <Field label="Type"><select data-view aria-label="Filter type" value={docFilter.type} onChange={(e) => setDocFilter({ ...docFilter, type: e.target.value })} className={inp}><option value="">All</option>{DISP_DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
             </div>
             {rowsD.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No disposition documents yet.</p> : (
               <div className="overflow-x-auto rounded-xl border border-gray-200"><table className="card-list w-full text-xs" data-testid="disp-docs-table"><thead className="bg-gray-50 text-gray-500"><tr>{["Asset", "Sale", "Offer", "Type", "File", "Uploaded by", "Status", ""].map((h, i) => <th key={i} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>

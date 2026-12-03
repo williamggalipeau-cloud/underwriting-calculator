@@ -75,7 +75,7 @@ export default function FundLimits({ fundName, terms, deals, values, lineBalance
         {pipeline.length > 0 && (
           <label className="flex items-center gap-1.5">
             <span className="text-gray-600">Pre-acquisition check:</span>
-            <select aria-label="Pipeline deal" value={candId} onChange={(e) => setCandId(e.target.value)} className="rounded border border-gray-300 px-1.5 py-1">
+            <select data-view aria-label="Pipeline deal" value={candId} onChange={(e) => setCandId(e.target.value)} className="rounded border border-gray-300 px-1.5 py-1">
               <option value="">Choose a pipeline deal</option>
               {pipeline.map((d) => <option key={d.id} value={d.id}>{d.inputs.propertyName || d.id}</option>)}
             </select>

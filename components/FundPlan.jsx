@@ -153,12 +153,12 @@ export default function FundPlan({ deals, funds = {}, marks = {}, curve, canEdit
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {!fixedFund && fundNames.length > 1 && (
-            <select aria-label="Fund" value={fundName} onChange={(e) => { setFundPick(e.target.value); setVPick(null); }} className="rounded-lg border border-gray-300 px-2 py-1.5">
+            <select data-view aria-label="Fund" value={fundName} onChange={(e) => { setFundPick(e.target.value); setVPick(null); }} className="rounded-lg border border-gray-300 px-2 py-1.5">
               {fundNames.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}
             </select>
           )}
           {versions.length > 0 && (
-            <select aria-label="Plan version" value={plan?.v ?? ""} onChange={(e) => setVPick(Number(e.target.value))} className="rounded-lg border border-gray-300 px-2 py-1.5">
+            <select data-view aria-label="Plan version" value={plan?.v ?? ""} onChange={(e) => setVPick(Number(e.target.value))} className="rounded-lg border border-gray-300 px-2 py-1.5">
               {versions.map((v) => <option key={v.v} value={v.v}>{`v${v.v} · ${v.label} · ${usDate(String(v.at).slice(0, 10))}`}</option>)}
             </select>
           )}

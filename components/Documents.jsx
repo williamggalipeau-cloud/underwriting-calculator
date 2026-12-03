@@ -614,33 +614,33 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
           <Fold testId="docs-fold-filters" title="Filter and group" summary={`${shown.length} of ${counts.all} shown · ${filtersSet === 0 ? "no filter" : `${filtersSet} filter${filtersSet === 1 ? "" : "s"} on`} · grouped by ${(GROUPS.find(([k]) => k === groupBy)?.[1] ?? groupBy).toLowerCase()}`}>
           <div className="flex flex-wrap items-end gap-3 text-xs" data-testid="doc-filters">
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Portfolio</span>
-              <select value={filter.portfolio} onChange={set("portfolio")} className={sel} aria-label="Filter portfolio">
+              <select data-view value={filter.portfolio} onChange={set("portfolio")} className={sel} aria-label="Filter portfolio">
                 <option value="">All portfolios</option>
                 {fundList.map((f) => <option key={f} value={f}>{f}</option>)}
               </select></label>
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Asset</span>
-              <select value={filter.asset} onChange={set("asset")} className={`${sel} max-w-[14rem]`} aria-label="Filter asset">
+              <select data-view value={filter.asset} onChange={set("asset")} className={`${sel} max-w-[14rem]`} aria-label="Filter asset">
                 <option value="">All assets</option>
                 {assetOptions.map((d) => <option key={d.id} value={d.id}>{d.inputs?.propertyName || "Untitled"}</option>)}
               </select></label>
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Attached to</span>
-              <select value={filter.level} onChange={set("level")} className={sel} aria-label="Attached to">
+              <select data-view value={filter.level} onChange={set("level")} className={sel} aria-label="Attached to">
                 <option value="">Portfolio and asset</option><option value="portfolio">Portfolio only</option><option value="asset">Asset only</option>
               </select></label>
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Workflow</span>
-              <select value={filter.tab} onChange={set("tab")} className={`${sel} max-w-[16rem]`} aria-label="Workflow">
+              <select data-view value={filter.tab} onChange={set("tab")} className={`${sel} max-w-[16rem]`} aria-label="Workflow">
                 <option value="">All workflows</option>
                 {tabOptions.map((k) => <option key={k} value={k}>{WORKFLOWS[k]}</option>)}
               </select></label>
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Type</span>
-              <select value={filter.type} onChange={set("type")} className={`${sel} max-w-[14rem]`} aria-label="Type">
+              <select data-view value={filter.type} onChange={set("type")} className={`${sel} max-w-[14rem]`} aria-label="Type">
                 <option value="">All types</option>
                 {typeOptions.map((k) => <option key={k} value={k}>{k}</option>)}
               </select></label>
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Search</span>
               <input value={filter.q} onChange={set("q")} placeholder="Title, file, tenant…" className={`${sel} w-44`} aria-label="Search documents" /></label>
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Group by</span>
-              <select value={groupBy} onChange={(e) => setGroupBy(e.target.value)} className={sel} aria-label="Group by">
+              <select data-view value={groupBy} onChange={(e) => setGroupBy(e.target.value)} className={sel} aria-label="Group by">
                 {GROUPS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select></label>
           </div>

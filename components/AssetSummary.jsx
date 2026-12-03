@@ -464,7 +464,7 @@ export default function AssetSummary({ market = null, deals, funds = {}, marks =
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {fundNames.length > 1 && (
-            <select value={fundName} onChange={(e) => setFundPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
+            <select data-view value={fundName} onChange={(e) => setFundPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
               {fundNames.map((nm) => <option key={nm} value={nm}>{fundOptionLabel(nm, funds)}</option>)}
             </select>
           )}

@@ -59,7 +59,7 @@ const open = async (b, viewport) => {
   check(areas.join(" | ") === "Acquisitions | Asset Management | Property Management | Portfolio Management | Dispositions | Finance | Library", `the areas in the order of an asset's life: ${areas.join(" | ")}`);
   check((await menu.getByTestId("function-area").count()) === 7 && (await bar.getByTestId("function-area").count()) === 0 && (await menu.isVisible()), "the seven areas are in the side menu, open on a computer (1.3.2; Research is gone)");
   check((await bar.getByTestId("firm-figure").count()) === 0 && (await p.getByTestId("picker-row").getByTestId("firm-figure").count()) === 0, "no firm figures at the top of the screen");
-  check((await p.getByTestId("picker-row").getByTestId("working-on").count()) === 1 && (await p.getByTestId("working-on").count()) === 1, "one portfolio picker, under the bar");
+  check((await p.getByTestId("picker-row").getByTestId("working-on").count()) === 1 && (await p.getByTestId("working-on").count()) === 1, "one \"Working on:\" list, under the bar");
   const barBox = await bar.boundingBox();
   check(barBox.height <= 52, `on a computer the bar is one row with no area open (${Math.round(barBox.height)}px)`);
 
@@ -225,7 +225,7 @@ const open = async (b, viewport) => {
   // ── 1.3.2: an item on a function's home page opens on its asset ──
   // A function's home page lists every portfolio whatever is chosen. An item that names an asset opens its page on that
   // asset: under "All portfolios" (where the page would ask for a portfolio) and with another portfolio chosen, the
-  // Portfolio Picker moves to the asset's own portfolio and nothing is asked.
+  // "Working on:" moves to the asset's own portfolio and nothing is asked.
   const fundAssets = data.deals.filter((d) => /^sample-deal-/.test(d.id) && d.inputs.fundName === FUND).map((d) => d.inputs.propertyName).filter(Boolean);
   for (const from of ["", FUND2]) {
     await FX.saveLoadUpgrade(p);

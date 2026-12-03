@@ -1179,7 +1179,7 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
         </div>
         <div className="flex items-center gap-2">
         {allFundNames.length > 1 && (
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Filter funds by type" className="rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-700">
+          <select data-view value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Filter funds by type" className="rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-700">
             <option value="All">All types</option>
             {FUND_TYPES.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>

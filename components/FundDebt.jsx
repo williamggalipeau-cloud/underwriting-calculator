@@ -52,7 +52,7 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-[22px] leading-7 font-semibold">Portfolio Debt</h2><p className="text-xs text-gray-500">Every loan in the fund from each asset&apos;s debt inputs and model (the Debt tab stays for one asset&apos;s loan). As of {usDate(todayISO)}.</p><HowThisWorks tab="funddebt" /></div>
         <div className="flex items-center gap-2 text-xs">
-          {names.length > 1 && <select aria-label="Fund" value={fund} onChange={(e) => setFund(e.target.value)} className={inp}>{names.map((n) => <option key={n}>{n}</option>)}</select>}
+          {names.length > 1 && <select data-view aria-label="Fund" value={fund} onChange={(e) => setFund(e.target.value)} className={inp}>{names.map((n) => <option key={n}>{n}</option>)}</select>}
           <button type="button" disabled={!loans.length} onClick={async () => { const { fundDebtPdf } = await import("@/lib/fundDebtPdf"); downloadBlob(await fundDebtPdf(fund, loans, todayISO), `${fund.replace(/[^\w-]+/g, "-")}-fund-debt-${todayISO}.pdf`); }} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium disabled:opacity-40">Export PDF</button>
           <button type="button" disabled={!loans.length} onClick={async () => downloadBlob(await writeXlsx(fundDebtXlsx(fund, loans, todayISO), { sheetName: "Fund debt" }), `${fund.replace(/[^\w-]+/g, "-")}-fund-debt-${todayISO}.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium disabled:opacity-40">Export Excel</button>
         </div>
@@ -190,8 +190,8 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
               return (
                 <>
                   <div className="flex flex-wrap items-end gap-2 text-xs">
-                    <label className="flex flex-col"><span className="text-xs text-gray-500">Quarter ended</span><select aria-label="Certificate quarter" value={certQ} onChange={(e) => setCertQ(e.target.value)} className={inp}>{qs.map((q) => <option key={q} value={q}>{usDate(q)}</option>)}</select></label>
-                    <label className="flex flex-col"><span className="text-xs text-gray-500">Loan</span><select aria-label="Certificate loan" value={certLoan} onChange={(e) => setCertLoan(e.target.value)} className={inp}><option value="">All loans</option>{loans.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+                    <label className="flex flex-col"><span className="text-xs text-gray-500">Quarter ended</span><select data-view aria-label="Certificate quarter" value={certQ} onChange={(e) => setCertQ(e.target.value)} className={inp}>{qs.map((q) => <option key={q} value={q}>{usDate(q)}</option>)}</select></label>
+                    <label className="flex flex-col"><span className="text-xs text-gray-500">Loan</span><select data-view aria-label="Certificate loan" value={certLoan} onChange={(e) => setCertLoan(e.target.value)} className={inp}><option value="">All loans</option>{loans.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
                     <button type="button" disabled={!certs.length} onClick={async () => { const { certificatesPdf } = await import("@/lib/fundDebtPdf"); downloadBlob(await certificatesPdf(certs), `${fname}.pdf`); }} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium disabled:opacity-40">Certificates PDF</button>
                     <button type="button" disabled={!certs.length} onClick={async () => downloadBlob(await writeXlsx(certificatesXlsx(certs), { sheetName: "Certificates" }), `${fname}.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium disabled:opacity-40">Certificates Excel</button>
                   </div>

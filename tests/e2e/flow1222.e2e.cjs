@@ -126,7 +126,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const { p, errs } = await open(b, { viewport: { width: 390, height: 844 } });
     const btn = p.getByTestId("reset-view");
     const box = await btn.boundingBox(), pick = await p.getByTestId("working-on").boundingBox();
-    check(box && box.height >= 36 && Math.abs(box.y - pick.y) < 12 && (await noSideScroll(p)), "on a phone Reset view sits on the same row as the portfolio picker, and the page does not scroll sideways");
+    check(box && box.height >= 36 && Math.abs(box.y - pick.y) < 12 && (await noSideScroll(p)), "on a phone Reset view sits on the same row as \"Working on:\", and the page does not scroll sideways");
     await tab(p, "Portfolio Return");
     await FX.openSub(p, "Returns");
     check(await noSideScroll(p), "Returns fits a phone");

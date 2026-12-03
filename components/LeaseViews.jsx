@@ -19,7 +19,7 @@ function Select({ label, value, onChange, options }) {
   return (
     <label className="flex items-center gap-1.5 text-xs text-gray-600">
       {label}
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="rounded-md border border-gray-300 bg-white px-2 py-1 text-gray-900" aria-label={label}>
+      <select data-view value={value} onChange={(e) => onChange(e.target.value)} className="rounded-md border border-gray-300 bg-white px-2 py-1 text-gray-900" aria-label={label}>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </label>

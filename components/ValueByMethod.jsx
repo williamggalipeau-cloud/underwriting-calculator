@@ -202,7 +202,7 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
           <p className="text-xs text-gray-500">A value worked out by the app, beside the value the asset carries. As of {fmtDate(asOf)} ({qLabel}).</p>
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
-          <select value={asset.id} onChange={(e) => onPick?.(e.target.value)} aria-label="Asset" data-testid="vm-asset" className="h-10 max-w-full rounded-md border border-gray-300 bg-white px-2 text-sm">
+          <select data-view value={asset.id} onChange={(e) => onPick?.(e.target.value)} aria-label="Asset" data-testid="vm-asset" className="h-10 max-w-full rounded-md border border-gray-300 bg-white px-2 text-sm">
             {assets.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           {onExport && <button type="button" onClick={() => onExport(asset.id)} data-testid="vm-export" title="Every asset's value by each method, and this asset's working" className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>}

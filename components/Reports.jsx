@@ -213,7 +213,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <label className="flex items-center gap-1 text-gray-600">Report
-            <select aria-label="Report" data-testid="report-kind" value={view === "risk" && !canEdit ? "performance" : view} onChange={(e) => { setView(e.target.value); setRunPick(""); }} className="rounded-lg border border-gray-300 px-2 py-1.5 font-medium text-gray-900">
+            <select data-view aria-label="Report" data-testid="report-kind" value={view === "risk" && !canEdit ? "performance" : view} onChange={(e) => { setView(e.target.value); setRunPick(""); }} className="rounded-lg border border-gray-300 px-2 py-1.5 font-medium text-gray-900">
               <option value="performance">Performance Report</option>
               {canEdit && <option value="risk">Risk Report</option>}
               <option value="custom">Custom Report</option>
@@ -221,18 +221,18 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           </label>
           {/* Portfolio (user, 11/24): the fund, joint venture or separate account reported on. */}
           <label className="flex items-center gap-1 text-gray-600">Portfolio
-            <select aria-label="Portfolio" value={fundName} onChange={(e) => { setFundPick(e.target.value); setAssetPick(""); }} className="rounded-lg border border-gray-300 px-2 py-1.5 text-gray-900">
+            <select data-view aria-label="Portfolio" value={fundName} onChange={(e) => { setFundPick(e.target.value); setAssetPick(""); }} className="rounded-lg border border-gray-300 px-2 py-1.5 text-gray-900">
               {["Fund", "Joint Venture", "Separate Account"].map((ty) => {
                 const ns = fundNames.filter((n) => fundType(funds[n]?.type) === ty).sort();
                 return ns.length ? <optgroup key={ty} label={ty === "Fund" ? "Funds" : `${ty}s`}>{ns.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}</optgroup> : null;
               })}
             </select>
           </label>
-          {view === "performance" && <select aria-label="Report on" value={assetId} onChange={(e) => setAssetPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5" title="The portfolio (the whole fund) or one asset in it">
+          {view === "performance" && <select data-view aria-label="Report on" value={assetId} onChange={(e) => setAssetPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5" title="The portfolio (the whole fund) or one asset in it">
             <option value="">Whole portfolio</option>
             <optgroup label="Asset">{report.portfolio.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
           </select>}
-          <select aria-label="Quarter" value={qEnd} onChange={(e) => setQPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
+          <select data-view aria-label="Quarter" value={qEnd} onChange={(e) => setQPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">
             {qs.map((q) => <option key={q} value={q}>{quarterLabel(q)}</option>)}
           </select>
           {view === "performance" && !assetId && <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(r, { notes, summary }, `${base}-draft.pdf`)}>{busy ? "Making PDF…" : "PDF (draft)"}</button>}

@@ -27,7 +27,7 @@ const deals = f.deals;
 {
   const pm = TAB_GROUPS.find((g) => g.label === "Property Management");
   check(pm.tabs[0].id === "delinquency" && pm.tabs[0].label === "Rent Delinquency" && pm.tabs.length === 5, "Rent Delinquency is the first of Property Management's five tabs");
-  check(!DEAL_TABS.has("delinquency"), "it follows the portfolio picker, not one asset");
+  check(!DEAL_TABS.has("delinquency"), "it follows "Working on:", not one asset");
 }
 
 // ── Charges: everything a tenant owes ──

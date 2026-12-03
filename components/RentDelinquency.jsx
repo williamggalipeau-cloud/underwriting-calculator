@@ -119,7 +119,7 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {single && single.months.length > 1 && (
-            <select value={single.asOf} onChange={(e) => setMonthPick(e.target.value)} className={sel} aria-label="Report month" data-testid="dq-month">
+            <select data-view value={single.asOf} onChange={(e) => setMonthPick(e.target.value)} className={sel} aria-label="Report month" data-testid="dq-month">
               {single.months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
             </select>
           )}
@@ -190,11 +190,11 @@ export default function RentDelinquency({ funds, dealsOf, canEdit, email = "", o
           <div className="rounded-xl border border-gray-200 bg-white">
             <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 p-2" data-testid="dq-filters">
               <span className="font-semibold">Tenants past due</span>
-              <select value={f.asset} onChange={(e) => setF({ ...f, asset: e.target.value })} className={sel} aria-label="Asset filter"><option value="">All assets</option>{assets.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
-              <select value={f.manager} onChange={(e) => setF({ ...f, manager: e.target.value })} className={sel} aria-label="Property manager filter" data-testid="dq-filter-manager"><option value="">All property managers</option>{model.byManager.map((m) => <option key={m.manager} value={m.manager}>{m.manager}</option>)}</select>
-              <select value={f.charge} onChange={(e) => setF({ ...f, charge: e.target.value })} className={sel} aria-label="Charge filter"><option value="">All charges</option>{model.byCharge.filter((c) => c.pastDue).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
-              <select value={f.age} onChange={(e) => setF({ ...f, age: e.target.value })} className={sel} aria-label="Age filter"><option value="">Any age</option><option value="late60">61+ days</option>{PAST_DUE.map((k) => <option key={k} value={k}>{bucketLabel(k)} days</option>)}</select>
-              <select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })} className={sel} aria-label="Status filter" data-testid="dq-filter-status"><option value="all">Any status</option>{STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+              <select data-view value={f.asset} onChange={(e) => setF({ ...f, asset: e.target.value })} className={sel} aria-label="Asset filter"><option value="">All assets</option>{assets.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
+              <select data-view value={f.manager} onChange={(e) => setF({ ...f, manager: e.target.value })} className={sel} aria-label="Property manager filter" data-testid="dq-filter-manager"><option value="">All property managers</option>{model.byManager.map((m) => <option key={m.manager} value={m.manager}>{m.manager}</option>)}</select>
+              <select data-view value={f.charge} onChange={(e) => setF({ ...f, charge: e.target.value })} className={sel} aria-label="Charge filter"><option value="">All charges</option>{model.byCharge.filter((c) => c.pastDue).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
+              <select data-view value={f.age} onChange={(e) => setF({ ...f, age: e.target.value })} className={sel} aria-label="Age filter"><option value="">Any age</option><option value="late60">61+ days</option>{PAST_DUE.map((k) => <option key={k} value={k}>{bucketLabel(k)} days</option>)}</select>
+              <select data-view value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })} className={sel} aria-label="Status filter" data-testid="dq-filter-status"><option value="all">Any status</option>{STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
               <span className="text-gray-500" data-testid="dq-count">{list.length} of {model.tenants.length}</span>
             </div>
             <div data-testid="dq-tenants">

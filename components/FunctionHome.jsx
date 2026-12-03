@@ -3,7 +3,7 @@
 // 1.3.2, Navigation (the user, 12/3): a home page for each function. View only: nothing is typed in here. At the
 // top a box asks what the person wants to work on, with a button to each of the function's pages; the summary is
 // below (the user: "Only summary plus the what do you want to work on link that brings them to the sub functional
-// tab"). It shows all portfolios, whatever the Portfolio Picker says.
+// tab"). It shows all portfolios, whatever "Working on:" says.
 // Every list is the app's own: Actions needed is Home's list (lib/home.js) for this function's pages; the pipeline,
 // the deals in progress, the closing calendar, active leasing and the assets for sale are the same functions their
 // own pages call, so a figure here is the figure there.

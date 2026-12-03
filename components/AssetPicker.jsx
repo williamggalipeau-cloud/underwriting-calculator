@@ -27,7 +27,7 @@ export default function AssetPicker({ deals, snapshots = [], activeId, onPick, o
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-gray-100 pb-4">
       <label htmlFor="asset-picker" className="text-xs font-medium text-gray-600">{pickLabel}</label>
-      <select
+      <select data-view
         id="asset-picker"
         data-active-id={activeId ?? ""}
         value={allOption?.active ? "all" : known || !placeholder ? activeId : ""}

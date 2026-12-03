@@ -56,9 +56,9 @@ export default function AcquisitionDocs({ workspaceId = null, email = null, deal
           )}
           {err && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">{err}</p>}
           <div className="flex flex-wrap gap-2 text-xs">
-            <label className="flex items-center gap-1">Deal<select aria-label="Filter deal" value={filter.deal} onChange={(e) => setFilter({ ...filter, deal: e.target.value })} className={sel}><option value="">All</option>{dealOpts.map((d) => <option key={d.id} value={d.id}>{d.inputs.propertyName}</option>)}</select></label>
-            <label className="flex items-center gap-1">Stage<select aria-label="Filter stage" value={filter.stage} onChange={(e) => setFilter({ ...filter, stage: e.target.value })} className={sel}><option value="">All</option>{ACQ_STAGES.map(([s, sl]) => <option key={s} value={s}>{sl}</option>)}</select></label>
-            <label className="flex items-center gap-1">Document<select aria-label="Filter type" value={filter.type} onChange={(e) => setFilter({ ...filter, type: e.target.value })} className={sel}><option value="">All</option>{ACQ_STAGES.map(([s, sl, ts]) => <optgroup key={s} label={sl}>{ts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>)}</select></label>
+            <label className="flex items-center gap-1">Deal<select data-view aria-label="Filter deal" value={filter.deal} onChange={(e) => setFilter({ ...filter, deal: e.target.value })} className={sel}><option value="">All</option>{dealOpts.map((d) => <option key={d.id} value={d.id}>{d.inputs.propertyName}</option>)}</select></label>
+            <label className="flex items-center gap-1">Stage<select data-view aria-label="Filter stage" value={filter.stage} onChange={(e) => setFilter({ ...filter, stage: e.target.value })} className={sel}><option value="">All</option>{ACQ_STAGES.map(([s, sl]) => <option key={s} value={s}>{sl}</option>)}</select></label>
+            <label className="flex items-center gap-1">Document<select data-view aria-label="Filter type" value={filter.type} onChange={(e) => setFilter({ ...filter, type: e.target.value })} className={sel}><option value="">All</option>{ACQ_STAGES.map(([s, sl, ts]) => <optgroup key={s} label={sl}>{ts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>)}</select></label>
           </div>
           {filter.deal && (
             <div className="grid gap-2 rounded-xl border border-gray-200 p-3 text-xs sm:grid-cols-2 lg:grid-cols-5" data-testid="acq-checklist">

@@ -37,6 +37,7 @@ function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {}, ...op
   const saves = [];
   const serviceDb = { rows: [...(opts.serviceRows ?? [])], calls: [], removed: [], missing: !!opts.noServiceTable };
   const sync = () => { ws.data = Q.dataFromRecords(rows); };
+  const reportDb = { rows: (opts.reports ?? []).map((r, i) => ({ id: i + 1, done_at: null, done_by: null, context: {}, ...r })), sent: [], seq: (opts.reports ?? []).length };
   const json = (body, status = 200) => ({ status, contentType: "application/json", body: typeof body === "string" ? body : JSON.stringify(body) });
 
   function handle(req) {
@@ -115,6 +116,22 @@ function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {}, ...op
       const file = u.match(/[?&]file=eq\.([^&]+)/)?.[1], part = u.match(/[?&]part=eq\.([^&]+)/)?.[1];
       return json(serviceDb.rows.filter((r) => (!file || r.file === file) && (!part || r.part === part)));
     }
+    // ── 1.3.3: "Report a problem" (public.problem_reports, supabase/release_1_3_3.sql). Stood in for only when the
+    // suite asks: opts.reports is the list to start from ([] for none); opts.noReportsTable: the script has not been
+    // run. opts.reportRole is the person's role in the firm ("owner" by default): only an Admin reads or marks. ──
+    if (u.includes("/rpc/problem_report_") && (opts.reports || opts.noReportsTable)) {
+      if (opts.noReportsTable) return json({ code: "PGRST202", message: "Could not find the function public.problem_report_list in the schema cache" }, 404);
+      const p = JSON.parse(req.postData() || "{}"), admin = (opts.reportRole ?? "owner") === "owner";
+      if (u.includes("/rpc/problem_report_send")) {
+        const row = { id: ++reportDb.seq, at: stamp(), by_email: email, body: String(p.body ?? "").trim().slice(0, 2000), context: p.context ?? {}, done_at: null, done_by: null };
+        if (!row.body) return json({ code: "22023", message: "A report needs some words." }, 400);
+        reportDb.rows.push(row); reportDb.sent.push(row);
+        return json(row.id);
+      }
+      if (!admin) return json({ code: "42501", message: "Only an Admin of the firm can read its reports." }, 403);
+      if (u.includes("/rpc/problem_report_done")) { const row = reportDb.rows.find((r) => r.id === p.report); if (row) { row.done_at = p.done ? stamp() : null; row.done_by = p.done ? email : null; } return json(null); }
+      return json([...reportDb.rows].sort((x, y) => (!!x.done_at - !!y.done_at) || (x.at < y.at ? 1 : -1)));
+    }
     if (u.includes("/firm_records")) {
       const kind = u.match(/kind=eq\.([^&]+)/)?.[1], key = u.match(/key=eq\.([^&]+)/)?.[1];
       return json(kind ? find(kind, key) ?? null : rows);
@@ -126,7 +143,7 @@ function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {}, ...op
     }
     return null;
   }
-  return { handle, rows, firm, saves, find, sync, chat: chatDb, service: serviceDb };
+  return { handle, rows, firm, saves, find, sync, chat: chatDb, service: serviceDb, reports: reportDb };
 }
 
 module.exports = { mockFirm };
