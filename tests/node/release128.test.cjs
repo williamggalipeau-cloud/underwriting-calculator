@@ -9,6 +9,8 @@ const check = (ok, msg) => { if (ok) pass++; else { fail++; console.log("FAIL", 
 const read = (f) => fs.readFileSync(path.join(R, f), "utf8");
 
 check(S.PROVIDERS.map((p) => p.id).join() === "google,apple" && S.providerName("apple") === "Apple" && S.providerName("github") === "", "the two providers are Google and Apple, and no other");
+// 1.3.2.2: Apple is not set up yet, so it is marked not ready and its button is greyed out.
+check(S.providerReady("google") && !S.providerReady("apple") && !S.providerReady("github"), "Google is ready; Apple is not, until its side is set up");
 
 // Apple's Hide My Email.
 check(S.isHiddenAppleEmail("abc123@privaterelay.appleid.com") && S.isHiddenAppleEmail(" X@PrivateRelay.AppleID.com ") && !S.isHiddenAppleEmail("pat@example.com") && !S.isHiddenAppleEmail("") && !S.isHiddenAppleEmail(null), "an Apple relay address is recognised; an ordinary one is not");

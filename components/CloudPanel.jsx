@@ -82,13 +82,16 @@ function PasswordForm({ busy, run, clearMsg, onPasswordSet, recovery = false, st
             <button
               key={p.id}
               type="button"
-              disabled={busy}
+              disabled={busy || p.ready === false}
               data-testid={`signin-${p.id}`}
-              onClick={() => run(() => signInWithProvider(p.id))}
-              className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-40 ${p.id === "apple" ? "border-black bg-black text-white hover:bg-gray-800" : "border-gray-300 bg-white text-gray-900 hover:bg-gray-50"}`}
+              data-ready={p.ready === false ? "no" : "yes"}
+              title={p.ready === false ? `Sign in with ${p.name} is not set up yet.` : undefined}
+              onClick={() => { if (p.ready !== false) run(() => signInWithProvider(p.id)); }}
+              className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium ${p.ready === false ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400" : `disabled:opacity-40 ${p.id === "apple" ? "border-black bg-black text-white hover:bg-gray-800" : "border-gray-300 bg-white text-gray-900 hover:bg-gray-50"}`}`}
             >
               {p.id === "google" && <span aria-hidden="true" className="font-bold text-blue-600">G</span>}
               Continue with {p.name}
+              {p.ready === false && <span className="text-xs font-normal">· coming soon</span>}
             </button>
           ))}
           <p className="flex items-center gap-2 text-gray-500"><span className="h-px flex-1 bg-gray-200" />or with your email<span className="h-px flex-1 bg-gray-200" /></p>
