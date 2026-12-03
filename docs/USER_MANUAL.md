@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.39** (2026-12-03). The version shows next to the Baywise
+Version: **1.2.40** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.40.** **The disposition IC memo has comparable sales.** Nothing to run in Supabase and nothing to update in its functions. A sale's IC memo (Preliminary and Final) has a new section, **Market and comps**, after "Returns: sell now or hold". It lists your firm's comparable sales near the asset (the same list the acquisition memo uses: the same state, and the same city or submarket; the newest six), with **this sale** as the first row. The wording sets the sale's price per SF and cap rate against the comps' average and range. With no comparable sale on file the section says so, points to the Comps tab, and counts as not finalized. See [§7.111](#7111-comparable-sales-in-the-disposition-ic-memo-libicmemosalejs-version-1240).
+
 **New in 1.2.39.** **One asset picker, start buttons on empty pages, and your notes of 12/3: the last part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **The asset is chosen once.** On Leases, Tenant Credit, the four Property Management pages, Comps (third-party research) and Sell/Hold Analysis, the asset list at the top now has **All assets** as its first choice, and the second switch under each page's title is gone; a line under the title says what the page is showing. **Empty pages say how to start:** a plain line and the buttons that start the work, on Pipeline, Comps, third-party research, Active Leasing, the Document Library, Leases and Market Data. **The SNDA list is a card per lease on a phone.** **Labels:** the chat box is labelled **Ask Baywise** and the portfolio list **Portfolio Picker** (on a phone too); Home says "All portfolios" when that is chosen. **Your notes:** a valuation starts on **DCF (10yr)**; the Valuation market check names its **source** and date; on Portfolio Summary the office and industrial mix is at the bottom; Portfolio Return no longer lists pipeline deals as "not in any portfolio"; the quarterly table on Distribution Analysis has a title, **Distributions by quarter**. See [§7.110](#7110-design-step-3-the-last-part-one-asset-picker-start-buttons-and-the-notes-of-123-version-1239).
 
 **New in 1.2.38.** **Market Data and Operator Economics open on the answer: the seventh part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **Market Data** now starts with how many submarkets your firm holds, the latest quarter of statistics, and how many assets are tagged to a submarket (so they can be compared with it). The submarket buttons and the five figures follow; the quarter-by-quarter table is a fold whose line gives its span ("7 quarters, Q1 2025 to Q3 2026"). **Operator Economics** starts with the operator's fee revenue over the life of the portfolios, its Revenue Yield, and what is outsourced. Four figures follow: asset management, property management, construction management, and acquisition and disposition fees. The fee table and the summary cards are where they were. GP Economics is unchanged: it already opens on its totals. See [§7.109](#7109-design-step-3-seventh-part-market-data-and-operator-economics-open-on-the-answer-componentsmarketdatajsx-componentsgpeconomicsjsx-version-1238).
@@ -878,6 +880,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.40** — built in the same session, while 1.2.39 was in GitHub's
+  tests. New in the record since the entry below (counted from the
+  session record when this was written): `subscribe_pr_activity` once
+  (the 1.2.39 pull request). No agent and no skill. **The live
+  database was not read or changed**, and this release has no database
+  script. Nothing is deployed. The watch on this release's pull request
+  was set after this was written.
 - **1.2.39** — built in the same session, while 1.2.38 was in GitHub's
   tests. New in the record since the entry below (counted from the
   session record when this was written): `unsubscribe_pr_activity` twice
@@ -6247,7 +6256,7 @@ From the mockup you marked up on 11/30 (`docs/mockups/ic_memo_126_*`) and what y
 - **The suggestion** is the quote with the highest IRR, except that a non-recourse quote within 1.0 point of the best is preferred to a recourse one. The reason is written out ("Demo Life Co is suggested: it gives the highest IRR…"). It is a suggestion: **Choose** marks the lender you are going with, and the Debt section then shows that quote.
 - In **Quick** mode the Underwriter has no fixed rate, interest-only period or origination fee, so quotes are compared on amount, spread, term and amortization and the memo says so. Turn on Detailed for the rest.
 
-**The disposition memo's sections** (twelve): Recommendation and the ask; The offer and its key terms (the chosen offer, or the best net proceeds if none is chosen, with every offer side by side); Property; Pictures; Map; Diagram of all the units; Tenant roster; What we did (bought, price, time held, equity, capital plan, NOI at purchase and today); Returns: sell now or hold (this sale against the underwriting, with the Sell/Hold Analysis rows when they are passed in); Debt (the payoff, recourse, and whether the loan is crossed); Proceeds and distributions (price less sale costs less the loan payoff, then the split between investors and the GP by the portfolio's waterfall); Risks, and the portfolio after the sale.
+**The disposition memo's sections** (thirteen; Market and comps was added in 1.2.40, see §7.111): Recommendation and the ask; The offer and its key terms (the chosen offer, or the best net proceeds if none is chosen, with every offer side by side); Property; Pictures; Map; Diagram of all the units; Tenant roster; What we did (bought, price, time held, equity, capital plan, NOI at purchase and today); Returns: sell now or hold (this sale against the underwriting, with the Sell/Hold Analysis rows when they are passed in); Market and comps (this sale, then the comparable sales on file); Debt (the payoff, recourse, and whether the loan is crossed); Proceeds and distributions (price less sale costs less the loan payoff, then the split between investors and the GP by the portfolio's waterfall); Risks, and the portfolio after the sale.
 - **Ties out.** The price, net proceeds, IRR and multiple are the Offers tab's (`offersCompared`), the payoff and proceeds are Assets for Sale's (`netProceeds`), the split is `saleDistribution`.
 - **Not finalized while:** no offer is entered; no offer is chosen; the P&S is not signed; the loan is crossed with another (the lender's release is needed); there are no pictures; a SIC code is unconfirmed.
 
@@ -6773,6 +6782,24 @@ The fifth page of step 3. Before, the deal's returns sat under the term sheet ca
 **When the input folds are open.** On a deal with no price yet they start open, since typing the inputs is the first thing to do. On a deal that has a price they start closed with their figures on one line. A fold you open stays open while you type.
 
 **The same figures.** The answer is the model's own IRR, the one the eight headline figures showed; all eight are still on the page, each once. A test checks on screen that the answer equals the Base case row of the exit cap table, that half a point on the exit cap moves both to the model's figure, that each fold's line repeats figures inside it, and that the count on the answer is the number of warnings listed.
+
+### 7.111 Comparable sales in the disposition IC memo (`lib/icMemoSale.js`, version 1.2.40)
+
+You asked on 12/3 whether the disposition IC memo had comps ("did we add comps to the disposition IC memo?", then "please add them"). The acquisition memo had a "Market and comps" section; a sale's memo had none.
+
+**What it shows.** A thirteenth section, **Market and comps**, between "Returns: sell now or hold" and "Debt", in both the Preliminary and the Final Disposition IC Memo, on screen and in the PDF and Word files.
+
+| Part | Where it comes from |
+|---|---|
+| The comparable sales | Your firm's Comps list (`compsNear` in `components/IcMemoPage.jsx`): the same state as the asset, and the same city or submarket; a price entered; the newest six |
+| The row "This sale" | The memo's sale price (the contract price, else the chosen or best offer, else the target), with its price per SF and cap rate from `netProceeds` in `lib/dispositions.js`, the function behind the Offers tab |
+| The wording | Whether this sale's price per SF is above or below the comps' average, with their range; then the same for the cap rate. A draft you can edit, like every memo paragraph |
+
+**The arithmetic.** Price per SF is the sale price divided by the square feet being sold. The cap rate is the next twelve months' NOI (the share being sold) divided by the sale price. The comps' average is a simple average of the comps that carry the figure; the range is their lowest and highest.
+
+**With no comps on file** the section reads "No comparable sales are on file for this asset. Add them on the Comps tab." and is listed among the sections not finalized, as in the acquisition memo.
+
+**Tests.** `tests/node/memocomps1240.test.cjs` (the thirteen sections, the table's first row against `netProceeds`, the averages and ranges, the empty case); `tests/e2e/memo126.e2e.cjs` (a sale's memo in the browser shows the section, this sale's row and the comp).
 
 ### 7.110 Design step 3, the last part: one asset picker, start buttons, and the notes of 12/3 (version 1.2.39)
 
@@ -8765,6 +8792,7 @@ Every future release is checked against these:
 | **1.2.36** | **Design step 3, fifth part: the Underwriter opens on the answer (you, 12/3: "published").** The IRR with the multiple, the profit and what needs a look; four figures; the inputs in four folds; returns by exit cap in view; three detail folds. | Live 12/3, PR #180 |
 | **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Live 12/3, PR #181 |
 | **1.2.38** | **Design step 3, seventh part: Market Data and Operator Economics open on the answer (you, 12/3: "Ok to build as recommended").** Market Data: the submarkets held, the latest quarter and the assets tagged; the quarterly table in a fold. Operator Economics: the fee revenue, its yield and what is outsourced; the four fees that make it up. | Live 12/3, PR #182 |
+| **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Built, in review |
 | **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Built, in review |
 | **Design step 3, the rest** | **The answer first,** in the order you confirmed: Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
@@ -8787,6 +8815,15 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.40
+
+Comparable sales in the disposition IC memo. Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.39.
+
+- **Market and comps in a sale's IC memo** (Preliminary and Final), after "Returns: sell now or hold".
+- **This sale is the first row,** then your firm's comparable sales near the asset (the newest six), each with its date, price, price per SF and cap rate.
+- **The wording compares them:** this sale's price per SF and cap rate against the comps' average and range.
+- **No comps on file?** The section says so, points to the Comps tab, and shows as not finalized.
 
 ### What's in 1.2.39
 
