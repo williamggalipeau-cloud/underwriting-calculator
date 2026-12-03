@@ -1,15 +1,17 @@
-// Baywise 1.3.1.2: the nightly copy of every uploaded file to Google Cloud Storage.
-// The user, 12/3: "can we back it up to google cloud since I already have an account?"; "Go with option 2" (a copy
-// that runs with nobody signed in). Supabase's database backups do not include the files in Storage, so this copies
-// each file of the three buckets to a bucket in the firm's own Google Cloud.
+// Baywise 1.3.1.2: the nightly copy of every uploaded file to a backup folder.
+// The user, 12/3: Supabase's database backups do not include the files in Storage, so each file of the three
+// folders is copied to a fourth, private folder, "file-backups", that the app itself can never read, change or
+// delete from. First built to copy to Google Cloud ("can we back it up to google cloud"); Google's setup proved too
+// much ("to hell with google"; "do it in supabase"), so the copy stays in this Supabase project and the copy that
+// lives outside Supabase is the "Download all files" button in Setup (lib/fileBackup.js).
 //
-// It only ever ADDS: a file is written with ifGenerationMatch=0 (never over an existing one), and the Google
-// service account is given "Storage Object Creator" on that one bucket, so it cannot read, change or delete.
-// A file deleted in Baywise stays in the copy.
+// It only ever ADDS: a file is written without "upsert" (never over an existing one) and nothing here deletes.
+// A file deleted in Baywise stays in the copy. The backup folder has no access rule at all, so nobody signed in
+// to the app can touch it; the firm's owner sees it in Supabase's own dashboard.
 //
 // Keys: this is the ONE place Baywise uses Supabase's service_role key (the user lifted the rule for this use,
-// 12/3). It is read from the function's own environment in index.ts and is sent only to this project's own
-// address. The Google key is a secret of the function (GCS_BACKUP_KEY). Neither is in the repository, the app
+// 12/3: "Go with option 2", a copy that runs with nobody signed in). It is read from the function's own
+// environment in index.ts and is sent only to this project's own address. It is not in the repository, the app
 // or a response.
 //
 // Everything here takes its `fetch` and its clock from the caller, so tests/node/backup1312.test.cjs runs it.
@@ -18,8 +20,7 @@ export const BUCKETS = ["deal-docs", "leases", "asset-photos"];
 export const DEFAULT_ORIGINS = ["https://baywise.baysidecre.com"];
 const PREVIEW_ORIGIN = /^https:\/\/[a-z0-9-]+-williamggalipeau-clouds-projects\.vercel\.app$/;
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
-const GOOGLE_SCOPE = "https://www.googleapis.com/auth/devstorage.read_write";
+export const BACKUP_BUCKET = "file-backups";
 export const RUN_BUDGET_MS = 100_000; // a run stops taking new files after this; the next run carries on
 
 export function allowedOrigin(origin: string | null, extra: string[] = []): string {
@@ -36,42 +37,9 @@ export function corsHeaders(origin: string | null, extra: string[] = []): Record
   };
 }
 
-// The name a file has in Google Cloud: its Supabase bucket, then its own path (which starts with the firm's id).
+// The name a file has in the backup folder: its own folder's name, then its own path (which starts with the firm's id).
 export const objectName = (bucket: string, path: string): string => `${bucket}/${path}`;
 const encPath = (path: string) => path.split("/").map(encodeURIComponent).join("/");
-
-const b64url = (bytes: Uint8Array | string): string => {
-  const b = typeof bytes === "string" ? new TextEncoder().encode(bytes) : bytes;
-  let s = "";
-  for (const x of b) s += String.fromCharCode(x);
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-};
-
-// The Google key file as pasted into the function's secrets: { client_email, private_key }.
-export function parseGoogleKey(raw: string): { client_email: string; private_key: string } | null {
-  try {
-    const k = JSON.parse(String(raw ?? ""));
-    return k && typeof k.client_email === "string" && typeof k.private_key === "string" && k.private_key.includes("PRIVATE KEY") ? { client_email: k.client_email, private_key: k.private_key } : null;
-  } catch { return null; }
-}
-
-// The signed request Google exchanges for a one-hour token (RS256, made with the key file's private key).
-export async function googleAssertion(key: { client_email: string; private_key: string }, nowMs: number): Promise<string> {
-  const iat = Math.floor(nowMs / 1000);
-  const head = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claim = b64url(JSON.stringify({ iss: key.client_email, scope: GOOGLE_SCOPE, aud: GOOGLE_TOKEN_URL, iat, exp: iat + 3600 }));
-  const pem = key.private_key.replace(/-----[A-Z ]+-----/g, "").replace(/\s+/g, "");
-  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
-  const k = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
-  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", k, new TextEncoder().encode(`${head}.${claim}`)));
-  return `${head}.${claim}.${b64url(sig)}`;
-}
-export async function googleToken(key: { client_email: string; private_key: string }, f: typeof fetch, nowMs: number): Promise<string> {
-  const res = await f(GOOGLE_TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${await googleAssertion(key, nowMs)}` });
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body?.access_token) throw new Said(`Google did not accept the key (${res.status}). Check the key in the function's secrets.`);
-  return String(body.access_token);
-}
 
 export type Deps = {
   fetch: typeof fetch;
@@ -79,8 +47,6 @@ export type Deps = {
   supabaseUrl: string;
   serviceKey: string; // Supabase's service_role key: used for this project's own address only
   publicKey: string;
-  gcsBucket: string;
-  googleKey: string; // the key file's text
   extraOrigins?: string[];
 };
 type Item = { bucket: string; path: string; size?: number };
@@ -101,17 +67,18 @@ async function rest(d: Deps, path: string, init: RequestInit = {}): Promise<any>
   return body;
 }
 
-// One file: read it from Supabase Storage, write it to Google Cloud. "copied" also when Google already has it.
-export async function copyOne(d: Deps, token: string, item: Item): Promise<{ ok: boolean; size: number; error?: string }> {
+// One file: read it from its folder, write it to the backup folder. "copied" also when the copy is already there.
+export async function copyOne(d: Deps, item: Item): Promise<{ ok: boolean; size: number; error?: string }> {
   if (!BUCKETS.includes(item.bucket)) return { ok: false, size: 0, error: "not one of the app's folders" };
-  const src = await d.fetch(`${d.supabaseUrl}/storage/v1/object/${item.bucket}/${encPath(item.path)}`, { headers: { apikey: d.serviceKey, Authorization: `Bearer ${d.serviceKey}` } });
+  const auth = { apikey: d.serviceKey, Authorization: `Bearer ${d.serviceKey}` };
+  const src = await d.fetch(`${d.supabaseUrl}/storage/v1/object/${item.bucket}/${encPath(item.path)}`, { headers: auth });
   if (!src.ok) return { ok: false, size: 0, error: `could not be read (${src.status})` };
   const bytes = await src.arrayBuffer();
-  const url = `https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(d.gcsBucket)}/o?uploadType=media&ifGenerationMatch=0&name=${encodeURIComponent(objectName(item.bucket, item.path))}`;
-  const out = await d.fetch(url, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": src.headers.get("content-type") || "application/octet-stream" }, body: bytes });
-  if (out.ok || out.status === 412) return { ok: true, size: bytes.byteLength }; // 412: the copy is already there
-  await out.text().catch(() => "");
-  return { ok: false, size: bytes.byteLength, error: `Google refused it (${out.status})` };
+  const out = await d.fetch(`${d.supabaseUrl}/storage/v1/object/${BACKUP_BUCKET}/${encPath(objectName(item.bucket, item.path))}`, { method: "POST", headers: { ...auth, "Content-Type": src.headers.get("content-type") || "application/octet-stream", "x-upsert": "false" }, body: bytes });
+  if (out.ok) return { ok: true, size: bytes.byteLength };
+  const body = await out.text().catch(() => "");
+  if (out.status === 409 || /"statusCode"\s*:\s*"?409|Duplicate|already exists/i.test(body)) return { ok: true, size: bytes.byteLength }; // the copy is already there
+  return { ok: false, size: bytes.byteLength, error: `the backup folder refused it (${out.status})` };
 }
 
 // A whole run. Returns what the status card shows; never throws.
@@ -121,9 +88,6 @@ export async function runBackup(d: Deps): Promise<{ copied: number; failed: numb
   const tried = new Set<string>();
   try {
     run = (await rest(d, "file_backup_runs", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({}) }))?.[0] ?? null;
-    const key = parseGoogleKey(d.googleKey);
-    if (!d.gcsBucket || !key) throw new Said("Google Cloud is not set up yet: the bucket name or the key is missing from the function's secrets.");
-    const token = await googleToken(key, d.fetch, d.now());
     let firstError = "";
     for (;;) {
       const pending: Item[] = ((await rest(d, "rpc/file_backup_pending", { method: "POST", body: JSON.stringify({ max_rows: 200 }) })) ?? []).filter((x: Item) => !tried.has(`${x.bucket}/${x.path}`));
@@ -131,7 +95,7 @@ export async function runBackup(d: Deps): Promise<{ copied: number; failed: numb
       for (const item of pending) {
         if (d.now() - started > RUN_BUDGET_MS) break;
         tried.add(`${item.bucket}/${item.path}`);
-        const r = await copyOne(d, token, item).catch(() => ({ ok: false, size: 0, error: "could not be copied" }));
+        const r = await copyOne(d, item).catch(() => ({ ok: false, size: 0, error: "could not be copied" }));
         if (r.ok) {
           await rest(d, "file_backups", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify({ bucket: item.bucket, path: item.path, size: r.size }) });
           copied++;

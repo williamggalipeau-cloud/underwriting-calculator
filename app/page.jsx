@@ -430,7 +430,7 @@ export default function Home() {
   const [dbLink, setDbLink] = useState(null); // { id, name, version, role, savedAt, dirty, error, conflict }
   // 1.3.1: the firm's people (email and role), for the reason beside a button only an Admin can use and for naming approvers.
   const [firmMembers, setFirmMembers] = useState([]);
-  // 1.3.1.2: the copy of uploaded files to Google Cloud, as an Admin of the firm sees it (null: not set up, or not an Admin).
+  // 1.3.1.2: the backup of uploaded files, as an Admin of the firm sees it (null: not set up, or not an Admin).
   const [fileBackup, setFileBackup] = useState(null);
   useEffect(() => {
     if (!dbLink?.id) { setFirmMembers([]); return; }
@@ -2647,7 +2647,7 @@ export default function Home() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3">
             {activeTab === "manual" && <Manual />}
             {activeTab === "setup" && (
-              <SetupPage actions={setupActions} isAdmin={isAdmin} fileBackup={isAdmin ? <FileBackupCard workspaceId={backupFirm} status={fileBackup} onRefresh={refreshFileBackup} /> : null} role={appRole} workspaceId={dbLink?.id ?? null} myEmail={session?.user?.email ?? ""} onMembers={setFirmMembers} workflows={<SetupWorkflows workflows={workflows} onChange={changeWorkflows} members={firmMembers} email={session?.user?.email ?? ""} todayISO={todayLocalISO()} />} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} chat={<ChatSetup workspaceId={dbLink?.id} email={session?.user?.email ?? ""} onChanged={refreshChat} />} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
+              <SetupPage actions={setupActions} isAdmin={isAdmin} fileBackup={isAdmin ? <FileBackupCard workspaceId={backupFirm} firmName={dbLink?.name ?? ""} status={fileBackup} onRefresh={refreshFileBackup} /> : null} role={appRole} workspaceId={dbLink?.id ?? null} myEmail={session?.user?.email ?? ""} onMembers={setFirmMembers} workflows={<SetupWorkflows workflows={workflows} onChange={changeWorkflows} members={firmMembers} email={session?.user?.email ?? ""} todayISO={todayLocalISO()} />} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} chat={<ChatSetup workspaceId={dbLink?.id} email={session?.user?.email ?? ""} onChanged={refreshChat} />} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
                   {can(appRole, "diagnostics") && (
                     <div className="relative ml-auto" data-testid="sample-data-menu">{/* ml-auto: at the right of its row even when the row wraps, so the menu (which opens leftward) stays on the screen */}
                       <button
@@ -2720,7 +2720,7 @@ export default function Home() {
                 </div>
               </div>
             ) : (<>
-            {/* 1.3.1.2: an Admin is told on Home when the copy of uploaded files to Google Cloud is late or failed. */}
+            {/* 1.3.1.2: an Admin is told on Home when the nightly copy of uploaded files is late or failed, or the download is over a month old. */}
             {activeTab === "home" && isAdmin && fileBackupWarning && (
               <p className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800" role="alert" data-testid="backup-warning">
                 <span>{fileBackupWarning}</span>

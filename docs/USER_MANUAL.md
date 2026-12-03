@@ -460,7 +460,7 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
 
-**New in 1.3.1.2.** **Your uploaded files are copied to Google Cloud every night.** One script to run in Supabase (`supabase/release_1_3_1_2.sql`), one function to add, and two secrets to enter; the steps are in §12.10. Supabase backs up your firm's data every day, but not the uploaded files themselves (the PDFs and photos). Now each file is also copied to a private bucket in your own Google Cloud, every night at about 2:30 am Pacific. The copy only adds: a file deleted in Baywise stays in the copy. **Setup → Firm** shows an Admin how many files are copied and when, with **Back up now**. **Home** warns an Admin when no copy has finished for more than seven days, or when a copy failed.
+**New in 1.3.1.2.** **Your uploaded files are backed up.** Supabase backs up your firm's data every day, but not the uploaded files themselves (the PDFs and photos). Two things now protect them. **A nightly copy:** every night at about 2:30 am Pacific each file is copied to a private backup folder in your Supabase project that the app can never change or delete from; a file deleted in Baywise stays in the copy. **Download all files:** a button in **Setup → Firm** gives an Admin a zip of every uploaded file, to keep somewhere outside Supabase; once a month is enough, and Baywise reminds you. **Setup → Firm** shows how many files are copied and when, with **Back up now**. **Home** warns an Admin when the nightly copy is late or failed, or when the download is more than a month old. To set up: one script to run in Supabase (`supabase/release_1_3_1_2.sql`) and one function to add; the steps are in §12.10. Nothing to do with Google.
 
 **New in 1.3.1.** **Setup has tabs: Setup, People, Roles, Workflows, Chat and Firm. Four roles. Workflows you can edit.** One script to run in Supabase (`supabase/release_1_3_1.sql`). The roles are **Developer**, **Admin** (was Administrator), **User** (was Editor) and **Read Only** (was Viewer); nobody's access changes. **Roles** shows one table of what each can do. **People** lists who is in your firm; an Admin adds a person, changes a role or removes someone, and the last Admin cannot be removed. Only an Admin can set up a new portfolio; for others the button is grey and names your Admins. **Workflows** holds the step lists your firm follows: Acquisitions, Dispositions and Leasing to start with, each one editable, and you can add your own. A purchase in the Pipeline and a sale in Assets for Sale each show a workflow card with the step you are on; approvals name the people who approve. What waits on you shows on Home. The sample data menu is for Developers only. See §7.113.
 
@@ -899,7 +899,9 @@ skill, agent or connector beyond the two Supabase tools noted above).
   night for 1.3.2's "How this works" notes, which are not in this
   release. No skill. **The live database was not read and not changed,
   and nothing was deployed to the Supabase project by Claude:** the
-  script, the function and the two secrets are yours to add (§12.10).
+  script and the function are yours to add (§12.10). The script was tried
+  twice on a throwaway Postgres on Claude's own machine. The rework that
+  dropped Google Cloud ("do it in supabase") called no new tool.
 - **1.3.1.1** — the same session (the night of 12/3). New in the record
   since the entry below (counted from the session record when this was
   written): `subscribe_pr_activity` once more (this patch's pull request,
@@ -7462,25 +7464,29 @@ You, 12/1: "where is the underwriter pulling that from? Does it have to be manua
 
 **Checked in** `tests/node/comps1217.test.cjs` (67 checks: the readers on the service's ways of writing a figure; each sample asset's market and submarket; the medians re-worked from the file's own rows; the market view against each asset's own plan, the tie-out; nothing held or assumed changes; the load) and `tests/e2e/comps1217.e2e.cjs` (15 in the browser: each card's figures against the app's own function on what is saved; a sale copied into the deal's comps and saved with its source; the Excel file; the Rent Roll's line; a market view box for each asset; a phone; a read-only person).
 
-### 7.114 The copy of uploaded files to Google Cloud (`supabase/functions/backup-files`, `supabase/release_1_3_1_2.sql`, `lib/fileBackup.js`, `components/FileBackupCard.jsx`, version 1.3.1.2)
+### 7.114 The backup of uploaded files (`supabase/functions/backup-files`, `supabase/release_1_3_1_2.sql`, `lib/fileBackup.js`, `components/FileBackupCard.jsx`, version 1.3.1.2)
 
-You asked on the night of 12/3 where an uploaded file is stored, and then: "can we back it up to google cloud since I already have an account?" and "Go with option 2" (a copy that runs with nobody signed in). Supabase's own Backups page says it: "Storage objects are not included" in database backups.
+You asked on the night of 12/3 where an uploaded file is stored. Supabase's own Backups page says it: "Storage objects are not included" in database backups. You first chose a copy to Google Cloud ("Go with option 2", a copy that runs with nobody signed in); Google's setup proved too much ("to hell with google"; "do it in supabase"), so the backup is in two parts, neither of which needs another account.
 
-**What is copied.** Every file in the three private folders the app uploads to: `deal-docs` (documents), `leases` (leases) and `asset-photos` (photos and floor plans). A test fails if the app ever stores files in a folder the copy does not cover. In Google Cloud a file keeps its folder and its own path, for example `deal-docs/<your firm's id>/<asset>/<file>.pdf`.
+**Part 1, the nightly copy.** Every file in the three private folders the app uploads to, `deal-docs` (documents), `leases` (leases) and `asset-photos` (photos and floor plans), is copied to a fourth folder, `file-backups`. A test fails if the app ever stores files in a folder the copy does not cover. In the backup folder a file keeps its folder and its own path, for example `deal-docs/<your firm's id>/<asset>/<file>.pdf`.
 
 **When.** Every night at 10:30 UTC (2:30 am Pacific in winter, 3:30 am in summer) the database calls the function (`pg_cron`). A run takes files oldest first for about 100 seconds and the next run carries on, so a first copy of many files finishes over a few nights, or at once with **Back up now**, which calls again until nothing is left.
 
-**It only adds.** Each file is written with Google's "only if it does not exist yet" condition, and the Google service account is given **Storage Object Creator** on that one bucket: it can add files and cannot read, change or delete any. A file deleted in Baywise stays in the copy. Nothing in the function deletes anything, in Supabase or in Google.
+**It only adds.** Each file is written as a new file, never over an existing one, and nothing in the function deletes anything. The backup folder has no access rule at all, so nobody signed in to Baywise, an Admin included, can read, change or delete what is in it; you see it in Supabase's own dashboard (Storage). A file deleted in Baywise stays in the copy.
+
+**What the nightly copy does not cover.** It is in the same Supabase project as the originals. It protects against a file deleted or lost in the app; it does not protect against losing the Supabase project itself. Part 2 is for that.
+
+**Part 2, Download all files.** **Setup → Firm → Download all files** (Admins) reads every uploaded file of your firm and saves them as a zip on the computer or phone you are using: `Baywise files <firm> <date>.zip`. Inside, files are in `deal-docs`, `leases` and `asset-photos`, then by asset. When there is more than about 200 MB, the files come as several zips ("part 1 of 3"), so a phone can make them. Keep the zip somewhere outside Supabase (your computer, iCloud Drive, Google Drive, a USB drive). Baywise notes each complete download (when, who, how many files) and reminds an Admin when the last one is more than 31 days old, or when there has never been one. If a file cannot be read it is named, the rest is still downloaded, and the download is not noted as complete.
 
 **Who can start a run.** The nightly job, which sends a random secret the database script made for itself (it is in no file and nobody needs to see it); or an Admin pressing **Back up now**, whose own sign-in the database checks. Anyone else is refused.
 
-**Keys.** This function is the one place Baywise uses Supabase's service key (`service_role`); you lifted the standing rule for this one use on 12/3. Supabase gives the key to the function; it is sent only to your own project's address and is in no file, in the app or in any answer. The Google key is a secret of the function (`GCS_BACKUP_KEY`) that you enter yourself. Claude never sees either.
+**Keys.** The function is the one place Baywise uses Supabase's service key (`service_role`); you lifted the standing rule for this one use on 12/3. Supabase gives the key to the function; it is sent only to your own project's address and is in no file, in the app or in any answer. Claude never sees it. There is no other key: nothing leaves your Supabase project except the zip you download yourself.
 
-**What you see.** **Setup → Firm → Backup of uploaded files** (Admins): "212 of 212 uploaded files are copied to Google Cloud · last copy Dec 3, 2026", and **Back up now**. The count is your firm's files only. **Home** shows an Admin a red line when the last finished copy is more than seven days old, when a run failed (with the reason), when no copy has ever run, or when files have been waiting two days.
+**What you see.** **Setup → Firm → Backup of uploaded files** (Admins): "212 of 212 uploaded files are copied to the backup folder · last copy Dec 3, 2026", and **Back up now**. Below it, **Download all files**: "Last downloaded Dec 1, 2026 by dana@example.com". The counts are your firm's files only. **Home** shows an Admin a red line when the last finished copy is more than seven days old, when a run failed (with the reason), when no copy has ever run, when files have been waiting two days, or when the download is due.
 
-**What it records.** `file_backups` (one row per copied file) and `file_backup_runs` (one row per run: when, copied, failed, left, the error if any). Nobody signed in can read or write them directly; an Admin sees the status through `file_backup_status`.
+**What it records.** `file_backups` (one row per copied file), `file_backup_runs` (one row per run: when, copied, failed, left, the error if any) and `file_backup_downloads` (one row per complete download). Nobody signed in can read or write them directly; an Admin goes through `file_backup_status`, `file_backup_list` and `file_backup_downloaded`.
 
-**Not finished on the night of 12/3.** In Google Cloud the bucket (`baywise-file-backup-wgg`), the service account and its add-only permission are done. Google then refused to make the key file: new Google organisations block service account keys by a policy (`iam.disableServiceAccountKeyCreation`), which has to be switched off for the project first (§12.10). Until the setup is finished the row in Setup → Firm reads "Not set up yet" and nothing is copied.
+**The Google Cloud route (dropped 12/3).** A first version copied to a bucket in your Google Cloud. You made the bucket (`baywise-file-backup-wgg`) and a service account; Google then blocked the key file by an organisation policy and the route was dropped. Nothing in Baywise uses Google Cloud for this. The empty bucket and the service account can be deleted in Google Cloud, or left: they cost nothing while empty.
 
 **Checked in** `tests/node/backup1312.test.cjs` (the function's own code against a made-up Supabase and Google: the signed request, every file copied once under its folder, add-only, where each key is sent, failures, who may start a run, the script's rules, the wording of the status and the warning). The database script was tried on a throwaway Postgres on Claude's machine. **Not yet checked: a real run against your Google bucket**; that is the first thing to do once the steps of §12.10 are done.
 
@@ -8845,7 +8851,8 @@ can run them for you through the Supabase connector, at your request only.
 - **Backups of uploaded files:** Supabase's database backups do not
   include the files in Storage ("Storage objects are not included", on
   that same page), and versioning is off on the three folders. Since
-  1.3.1.2 each file is copied to your Google Cloud every night: §12.10.
+  1.3.1.2 each file is copied to a backup folder every night, and an Admin
+  can download them all: §12.10.
 - **Still to do with you:** one restore tried on a throwaway copy, never
   on the live data, so the steps are known to work.
 - **Free plan pause:** free projects pause after about a week without
@@ -8894,27 +8901,20 @@ its audit row ("Created workspace") shows the owner's email. Today the
 sample portfolios live inside the firm's own data and load by themselves
 (§7.13).
 
-### 12.10 Backup of uploaded files to Google Cloud (1.3.1.2)
+### 12.10 Backup of uploaded files (1.3.1.2)
 
-What it is and why: §7.114. Setting it up, once:
+What it is and why: §7.114. Setting it up, once, all in Supabase:
 
-**In Google Cloud**
-1. Cloud Storage → Buckets → **Create**. A name of your own (for example `baywise-file-backup-` and a few letters), location **Multi-region, US**, "Enforce public access prevention" left **on**.
-2. IAM & Admin → Service Accounts → **Create service account**, named `baywise-backup`. No project roles.
-3. The bucket → Permissions → **Grant access**: the service account's email, role **Storage Object Creator**.
-4. The service account → Keys → Add key → Create new key → **JSON**. Keep the file that downloads. Do not send it to anyone, Claude included. If Google answers "Service account key creation is disabled": give yourself the role **Organization Policy Administrator** on the organisation (Manage resources → tick the organisation → Add principal), then open Organization Policies for the project, **Disable service account key creation** → Manage policy → Override parent's policy → Add a rule → Enforcement **Off** → Set policy, and try again.
+1. SQL Editor: run `supabase/release_1_3_1_2.sql`. It makes the private folder `file-backups`, the records and the nightly job.
+2. Edge Functions: add the function `backup-files` from `supabase/functions/backup-files`, with **Verify JWT off** (the function checks who is calling itself). It needs no secret of its own.
+3. In Baywise, Setup → Firm → **Back up now**. The line should read "N of N uploaded files are copied to the backup folder".
+4. Setup → Firm → **Download all files**, and keep the zip somewhere outside Supabase. Do it again about once a month; Home reminds an Admin.
 
-**Two dates in Google Cloud (seen 12/3).** The account is on a free trial that ends **February 21, 2027**: press **Upgrade** before then or Google stops the bucket. Google also asks for 2-step verification on the account by a date in December 2026, or the console can no longer be opened.
+**Restoring a file from the backup folder.** In Supabase → Storage, open `file-backups`, then the folder (`deal-docs`, `leases` or `asset-photos`), your firm's id and the asset's folder; download the file. In Baywise, upload it again on the page it belongs to. The app does not put a file back by itself: nobody signed in to the app can reach the backup folder, on purpose.
 
-**In Supabase**
-5. Edge Functions → Secrets: add `GCS_BACKUP_BUCKET` (the bucket's name) and `GCS_BACKUP_KEY` (the whole text of the JSON file).
-6. Edge Functions: add the function `backup-files` from `supabase/functions/backup-files`, with **Verify JWT off** (the function checks who is calling itself).
-7. SQL Editor: run `supabase/release_1_3_1_2.sql`.
-8. In Baywise, Setup → Firm → **Back up now**. The line should read "N of N uploaded files are copied".
+**Restoring a file from a downloaded zip.** Open the zip, find the file under its folder and asset, and upload it again on the page it belongs to.
 
-**Restoring a file from Google Cloud.** In Google Cloud, open the bucket and the folder (`deal-docs`, `leases` or `asset-photos`), then your firm's id and the asset's folder; download the file. In Baywise, upload it again on the page it belongs to. The copy is not put back by the app itself: the service account cannot read the bucket, on purpose.
-
-**Renewing the Google key.** A service account key does not expire by itself. If you ever replace it, enter the new file's text in `GCS_BACKUP_KEY`; nothing else changes.
+**If the Supabase project itself were lost.** Supabase's database backups restore your firm's data (§12.7); the uploaded files come from your last downloaded zip. That is why the download matters.
 
 **What the copy does not cover.** Your firm's data (the database): that is Supabase's daily backup, §12.7, and **Download backup** in Setup → Firm.
 
@@ -9008,7 +9008,7 @@ Every future release is checked against these:
 | **1.2.38** | **Design step 3, seventh part: Market Data and Operator Economics open on the answer (you, 12/3: "Ok to build as recommended").** Market Data: the submarkets held, the latest quarter and the assets tagged; the quarterly table in a fold. Operator Economics: the fee revenue, its yield and what is outsourced; the four fees that make it up. | Live 12/3, PR #182 |
 | **1.3.1** | **Setup: people, roles and workflows (your "yes to all your 7 questions", 12/3).** Setup in tabs; four roles (Developer, Admin, User, Read Only) with one table of what each can do; People; only an Admin sets up a new portfolio; workflows you can edit (Acquisitions, Dispositions, Leasing), with approvals by named people, on a purchase and on a sale, and on Home. | Built 12/3, PR #188 |
 | **1.3.1.1** | **Layout fixes from a phone-width walk through (your "you can also merge the small findings patch 1.3.1.1 when ready", 12/3).** Acquisition Documents' filters fit a phone; Disposition Documents as cards; headings that wrap on five pages; Asset Return's second asset list removed; a GP partner agreement named in Documents; an Upload button at the top of Documents; Active Leasing's Total row labelled; one button style on cards. No database change. | Built 12/3 |
-| **1.3.1.2** | **Uploaded files copied to Google Cloud every night (your "can we back it up to google cloud", "Go with option 2", 12/3).** A function in your Supabase project copies each uploaded file to a private bucket in your Google Cloud; add-only; Setup → Firm shows the count and Back up now; Home warns an Admin when the copy is late or failed. One script, one function and two secrets to set up (§12.10). | Built 12/3 |
+| **1.3.1.2** | **Uploaded files backed up (your "Go with option 2", then "do it in supabase", 12/3).** A function in your Supabase project copies each uploaded file to a private backup folder every night; add-only. **Download all files** in Setup → Firm gives an Admin a zip to keep outside Supabase. Setup → Firm shows the count and Back up now; Home warns an Admin when the copy is late or failed, or the download is over a month old. One script and one function to set up (§12.10). | Built 12/3 |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
 | **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Live 12/3, PR #184 |
 | **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Live 12/3, PR #183 |
@@ -9036,13 +9036,14 @@ Every future release is checked against these:
 
 ### What's in 1.3.1.2
 
-Your uploaded files are copied to Google Cloud every night. Setup steps: §12.10 (one script, `supabase/release_1_3_1_2.sql`; one function, `backup-files`; two secrets).
+Your uploaded files are backed up. Setup steps: §12.10 (one script, `supabase/release_1_3_1_2.sql`; one function, `backup-files`).
 
 - **Why:** Supabase backs up your firm's data daily, but not the uploaded files themselves.
-- **What:** every document, lease, photo and floor plan is copied to a private bucket in your own Google Cloud, every night at about 2:30 am Pacific.
-- **Add-only:** a file deleted in Baywise stays in the copy. The copy can never delete or change a file.
-- **Setup → Firm:** how many files are copied and when, and **Back up now**, for Admins.
-- **Home:** an Admin is warned when no copy has finished for more than seven days, or when one failed.
+- **Nightly copy:** every document, lease, photo and floor plan is copied to a private backup folder in your Supabase project, every night at about 2:30 am Pacific.
+- **Add-only:** a file deleted in Baywise stays in the copy. Nobody signed in to the app can change or delete the copy.
+- **Download all files:** a zip of every uploaded file, for an Admin, to keep outside Supabase. Once a month is enough.
+- **Setup → Firm:** how many files are copied and when, **Back up now**, and when the files were last downloaded.
+- **Home:** an Admin is warned when the nightly copy is late or failed, or when the download is over a month old.
 
 ### What's in 1.3.1.1
 
