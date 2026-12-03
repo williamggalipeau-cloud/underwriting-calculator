@@ -886,6 +886,11 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.1.1** — the same session (the night of 12/3). New in the record
+  since the entry below (counted from the session record when this was
+  written): `subscribe_pr_activity` once more (this patch's pull request,
+  #189). No other connector, no agent and no skill. The live database was
+  not read and not changed.
 - **1.3.1** — a new session (12/3). Counted from the session record when
   this was written: the cloud session's `subscribe_pr_activity` twice (the
   mockup's pull request, #187, and this release's, #188) and `send_later`
