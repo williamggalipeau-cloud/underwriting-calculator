@@ -68,6 +68,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   check((await afRows.count()) === 5, `asset filter: 5 Airport Flex documents besides its leases (${await afRows.count()}: ${(await main.getByTestId("doc-row").allInnerTexts()).map((x) => x.split("\n")[0]).join(" | ")})`);
 
   // Upload a document
+  await FX.openFold(p, "docs-fold-upload"); // 1.2.37: the upload form is in a fold
   await main.getByLabel("Document type").selectOption("loi");
   await main.getByLabel("Choose document PDFs").setInputFiles(`${D}/airport-flex-loi.pdf`);
   await main.getByRole("button", { name: "Upload", exact: true }).click();

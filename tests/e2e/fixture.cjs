@@ -92,6 +92,11 @@ async function openFolds(p, containerTestId) {
   for (let n = await closed.count(); n > 0; n = await closed.count()) { await closed.first().click(); await p.waitForTimeout(100); }
 }
 module.exports.openFolds = openFolds;
+// 1.2.37: open one fold by its test id, if it is closed.
+module.exports.openFold = async (p, testId) => {
+  const f = p.locator(`details[data-testid="${testId}"]:not([open]) > summary`);
+  if (await f.count()) { await f.first().click(); await p.waitForTimeout(150); }
+};
 // The function areas in order (the old tab-group headers).
 module.exports.areas = async (p) => (await p.getByTestId("function-area").evaluateAll((els) => els.map((e) => (e.getAttribute("title") ?? "").split(": ")[0])));
 

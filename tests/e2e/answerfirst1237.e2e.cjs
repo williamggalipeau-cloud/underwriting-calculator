@@ -65,6 +65,8 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
 
     // ── Leases ──
     await tab("Leases");
+    await main.getByTestId("leases-answer").scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -120)); await p.waitForTimeout(200);
+    await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/leases1237-${vp.width < 600 ? "phone" : "wide"}.png` });
     const la = main.getByTestId("leases-answer"), lt = main.getByTestId("leases-tiles"), tabs = main.getByRole("tablist").last(), add = main.getByTestId("leases-fold-add");
     check((await y(main.getByRole("heading", { name: "Leases", exact: true }))) < (await y(la)) && (await y(la)) < (await y(lt)) && (await y(lt)) < (await y(tabs)) && (await y(tabs)) < (await y(add)), `${name}, Leases: the order is the title, the answer, four figures, the views, then Add a lease`);
     const mine = leases.filter((l) => l.deal_id === "sample-deal-1"), abst = mine.filter((l) => l.abstract).length;
@@ -85,8 +87,11 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     check(ab.y + ab.height < vp.height, `${name}, Leases: the answer is on the first screen, without scrolling`);
     check(await noSideScroll(), `${name}, Leases: nothing runs off the side`);
 
+
     // ── Document Library ──
     await tab("Documents");
+    await main.getByTestId("docs-answer").scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -120)); await p.waitForTimeout(200);
+    await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/docs1237-${vp.width < 600 ? "phone" : "wide"}.png` });
     const da = main.getByTestId("docs-answer"), dc = main.getByTestId("docs-counts"), fu = main.getByTestId("docs-fold-upload"), ff = main.getByTestId("docs-fold-filters"), lib = main.getByTestId("doc-library");
     check((await y(main.getByRole("heading", { name: "Document Library" }))) < (await y(da)) && (await y(da)) < (await y(dc)) && (await y(dc)) < (await y(fu)) && (await y(fu)) < (await y(ff)) && (await y(ff)) < (await y(lib)), `${name}, Documents: the order is the title, the answer, the counts, Upload, Filter and group, then the list`);
     const n = async (k) => Number((await main.getByTestId(`doc-count-${k}`).locator("b").innerText()).trim());
@@ -112,7 +117,6 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     check(db.y + db.height < vp.height, `${name}, Documents: the answer is on the first screen, without scrolling`);
     check(await noSideScroll(), `${name}, Documents: nothing runs off the side`);
     check(errs.length === 0, `${name}: no page errors (${errs.join("; ") || "none"})`);
-    await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/docs1237-${vp.width < 600 ? "phone" : "wide"}.png`, fullPage: true });
     await ctx.close();
   }
   await b.close();
