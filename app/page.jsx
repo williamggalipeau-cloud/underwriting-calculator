@@ -1504,6 +1504,10 @@ export default function Home() {
   // Open deals that aren't in any fund (shown on Portfolio Return so they
   // can be added back with one click).
   const unassignedDeals = deals.filter((d) => !d.inputs.fundName?.trim());
+  // 1.2.39 (user, 12/3: "Exclude pipeline deals from this page. It should only show owned assets."): Portfolio Return's
+  // "not in any portfolio" line leaves out a pipeline deal's underwritings, which belong to no portfolio by design (1.1.35).
+  const pipelineUwIds = new Set((pipeline?.deals ?? []).flatMap((r) => underwritingsOf(r).map((u) => u.dealId)));
+  const ownedUnassigned = unassignedDeals.filter((d) => !pipelineUwIds.has(d.id));
   function handleAssignFund(id, fundName) {
     if (!requireEdit()) return;
     setDeals((prev) => prev.map((d) => (d.id === id ? { ...d, inputs: { ...d.inputs, fundName } } : d)));
@@ -2448,9 +2452,10 @@ export default function Home() {
       {/* The one portfolio picker, with the firm's data status beside it. */}
       <div className="border-b border-gray-200 bg-white" data-testid="picker-row">
         <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
-          <label className="flex min-w-0 items-center gap-2 max-sm:flex-1" title="Choose the portfolio (fund, joint venture or separate account). Every tab shows only that portfolio; All portfolios shows the whole firm.">
-            <span className="text-xs font-medium text-gray-600 max-sm:sr-only">Select Portfolio</span>
-            <select aria-label="Select Portfolio" data-testid="working-on" value={scope} onChange={async (e) => { const v = e.target.value; if (await confirmLeave("this portfolio")) setWorkingOn(v); }} className="h-9 min-w-0 rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-900 max-sm:w-full sm:min-w-56">
+          <label className="flex min-w-0 items-center gap-2 max-sm:flex-1" title="Select the portfolio you want to work on (a fund, joint venture or separate account). Every tab shows only that portfolio; All portfolios shows the whole firm.">
+            {/* 1.2.39 (user, 12/3: "Select Portfolio needs more explanation"; "I like Portfolio Picker"): the label shows on a phone too */}
+            <span className="shrink-0 text-xs font-semibold text-gray-800" data-testid="picker-label">Portfolio Picker</span>
+            <select aria-label="Portfolio Picker" data-testid="working-on" data-testid="working-on" value={scope} onChange={async (e) => { const v = e.target.value; if (await confirmLeave("this portfolio")) setWorkingOn(v); }} className="h-9 min-w-0 rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-900 max-sm:w-full sm:min-w-56">
               {workingOptions.map((o) => <option key={o.value || "all"} value={o.value}>{o.label}</option>)}
             </select>
           </label>
@@ -3125,7 +3130,7 @@ export default function Home() {
               </div>
               <FundAnalysis
                 savedDeals={fundDeals}
-                unassigned={unassignedDeals.map((d) => ({ id: d.id, name: d.inputs.propertyName || "Unnamed deal" }))}
+                unassigned={ownedUnassigned.map((d) => ({ id: d.id, name: d.inputs.propertyName || "Unnamed deal" }))}
                 onAssignFund={handleAssignFund}
                 allAssets={[
                   ...deals.map((d) => ({ id: d.id, inputs: d.inputs })),

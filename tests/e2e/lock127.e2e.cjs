@@ -62,7 +62,7 @@ const pick = async (p, value) => { await p.locator("#asset-picker").selectOption
   const main = p.locator("main");
   const TODAY = await p.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
 
-  check((await p.getByTestId("chat-prompt").innerText()) === "What can I help you with today?", "the chat box reads: What can I help you with today?");
+  check((await p.getByTestId("chat-prompt").innerText()) === "Ask a question or say what you want to do", "the chat box reads: Ask a question or say what you want to do (1.2.39)");
   // ── Active Leasing: every unit able to lease now ──
   await FX.openTab(p, "Active Leasing");
   await p.waitForTimeout(600);

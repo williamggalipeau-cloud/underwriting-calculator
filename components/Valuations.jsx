@@ -2,7 +2,7 @@
 
 import { lockInfo } from "@/lib/soldLock";
 import MoneyInput from "@/components/MoneyInput";
-import { moneyShort } from "@/lib/format";
+import { moneyShort, usDate } from "@/lib/format";
 import { StatusChip } from "@/components/MarketCheck";
 import { flagsOf, gapLabel, latestMark, marketCheck } from "@/lib/marketCheck";
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
@@ -532,11 +532,13 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
                 {tagged.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 px-3 py-2 text-xs text-gray-500">No asset in {fundName} is tagged to a submarket yet. Tag assets on Library → Market Data to compare them with the market.</p> : (
                   <div className="overflow-x-auto rounded-xl border border-gray-200">
                     <table className="w-full text-xs tabular-nums">
-                      <thead className="bg-gray-50 text-gray-500"><tr>{["Asset", "Submarket", "Cap rate", "Market rent", "Vacancy", "Rent growth"].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
+                      <thead className="bg-gray-50 text-gray-500"><tr>{["Asset", "Submarket", "Source", "Cap rate", "Market rent", "Vacancy", "Rent growth"].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
                       <tbody>{checks.map(({ d, c }) => (
                         <tr key={d.id} className="border-t border-gray-100" data-testid="valuation-market-row">
                           <td className="px-2 py-1.5 font-medium">{d.inputs.propertyName}</td>
                           <td className="px-2 py-1.5 text-gray-600">{c.submarket ? `${c.submarket.name}${c.quarter ? ` · ${c.quarter.replace("-", " ")}` : ""}` : <span className="text-gray-500">not tagged</span>}</td>
+                          {/* 1.2.39 (user, 12/3: "in Valuation market check, please note the source"): where the market's figures come from, and when */}
+                          <td className="px-2 py-1.5 text-gray-600" data-testid="valuation-market-source">{c.submarket ? (c.source ? `${c.source}${c.sourceDate ? ` · ${usDate(c.sourceDate)}` : ""}` : "No source noted") : "—"}</td>
                           {["cap", "rent", "vacancy", "growth"].map((k) => { const r = c.rows.find((x) => x.kind === k); return <td key={k} className="px-2 py-1.5">{r ? <span className="flex flex-wrap items-center gap-1"><span className="text-gray-600">{gapLabel(r)}</span><StatusChip r={r} /></span> : "—"}</td>; })}
                         </tr>
                       ))}</tbody>

@@ -68,7 +68,7 @@ const held = deals.filter((d) => asset(d.id)?.byQuarter.has(Q1));
   }
 
   // ── B. DCF (Remaining Hold) is the 1.2.11 method renamed ──
-  check(VM.methodLabel("dcf") === "DCF (Remaining Hold)" && VM.methodLabel("dcf10") === "DCF (10yr)" && VM.DEFAULT_METHOD === "dcf" && same(VM.METHOD_IDS, ["dcf10", "dcf", "initial", "term", "hardcore"]), "the two are named as the user asked; the ten-year one is at the top of the list, then the remaining hold, then the others in their order; the method an asset starts on is unchanged");
+  check(VM.methodLabel("dcf") === "DCF (Remaining Hold)" && VM.methodLabel("dcf10") === "DCF (10yr)" && VM.DEFAULT_METHOD === "dcf10" && same(VM.METHOD_IDS, ["dcf10", "dcf", "initial", "term", "hardcore"]), "the two are named as the user asked; the ten-year one is at the top of the list, then the remaining hold, then the others in their order; since 1.2.39 an asset starts on the ten-year one (user, 12/3)");
   check(VM.methodWords("dcf") === "DCF (Remaining Hold)" && VM.methodWords("dcf10") === "DCF (10yr)" && VM.methodWords("term") === "term and reversion", "inside a sentence the abbreviation keeps its capitals");
   {
     const d = held[0], w = worked(d, Q1), b = w.basis, s = w.settings, m = w.byId.dcf;
