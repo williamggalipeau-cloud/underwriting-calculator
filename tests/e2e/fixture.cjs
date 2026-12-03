@@ -117,11 +117,19 @@ module.exports.docCard = async (main, text) => {
   await card.waitFor();
   return card;
 };
+// 1.2.37: the Document Library's filters are in a fold; open it before using one.
+const openDocFilters = async (main) => {
+  const f = main.locator('[data-testid="docs-fold-filters"]:not([open]) > summary');
+  if (await f.count()) { await f.first().click(); await main.page().waitForTimeout(150); }
+};
+module.exports.openDocFilters = openDocFilters;
 module.exports.docAsset = async (main, name) => {
+  await openDocFilters(main);
   await main.getByLabel("Filter asset").selectOption(name ? { label: name } : "");
   await main.page().waitForTimeout(300);
 };
 module.exports.docPortfolio = async (main, name) => {
+  await openDocFilters(main);
   await main.getByLabel("Filter portfolio").selectOption(name || "");
   await main.page().waitForTimeout(300);
 };
