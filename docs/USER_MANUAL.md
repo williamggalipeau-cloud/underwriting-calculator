@@ -898,7 +898,9 @@ skill, agent or connector beyond the two Supabase tools noted above).
   the record for this patch but the cloud session's
   `subscribe_pr_activity` once more (this patch's pull request), counted
   from the session record when this was written. No skill, no agent, no
-  Supabase call; the live project was not read or changed.
+  Supabase call; the live project was not read or changed. After its
+  merge, `subscribe_pr_activity` once more, for a pull request that only
+  records in the plan where three later ideas go (no change to the app).
 - **1.3.2.1** — the same session (the morning of 12/3). Nothing new in
   the record for this patch but the cloud session's
   `subscribe_pr_activity` once more (this patch's pull request), counted
