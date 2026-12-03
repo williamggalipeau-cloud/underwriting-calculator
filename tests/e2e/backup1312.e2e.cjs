@@ -41,7 +41,9 @@ const open = async (b, viewport, role, world) => {
   await FX.saveLoadUpgrade(p);
   return { p, errs, ctx };
 };
-const toFirm = async (p) => { await FX.openSetup(p); await p.waitForTimeout(300); await FX.setupTab(p, "firm"); await p.waitForTimeout(300); };
+// On a phone Setup is a line of the Menu, so the Menu is opened first.
+const openSetup = async (p) => { const b = p.getByTestId("setup-area"); if (!(await b.isVisible().catch(() => false))) { await p.getByRole("button", { name: "Menu", exact: true }).click(); await p.waitForTimeout(200); } await FX.openSetup(p); };
+const toFirm = async (p) => { await openSetup(p); await p.waitForTimeout(300); await FX.setupTab(p, "firm"); await p.waitForTimeout(300); };
 
 (async () => {
   const b = await chromium.launch();
@@ -79,7 +81,7 @@ const toFirm = async (p) => { await FX.openSetup(p); await p.waitForTimeout(300)
     // A User: no warning on Home, and no Firm tab.
     ({ p, ctx } = await open(b, { width, height: 844 }, "editor", world));
     check((await p.getByTestId("backup-warning").count()) === 0, `${where}: a User sees no backup warning on Home`);
-    await FX.openSetup(p);
+    await openSetup(p);
     await p.waitForTimeout(400);
     check((await p.getByTestId("setup-tab-firm").count()) === 0 && (await p.getByTestId("file-backup").count()) === 0, `${where}: a User has no Firm tab and no backup row`);
     await ctx.close();
