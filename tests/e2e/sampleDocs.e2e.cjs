@@ -49,7 +49,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.saveLoadUpgrade(p);
   await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
   const sm = p.getByTestId("sample-data-menu");
-  const openMenu = async () => { if (!(await sm.isVisible())) { await FX.openSetup(p); await p.waitForTimeout(200); } await sm.getByRole("button", { name: /Sample data/ }).click(); await p.waitForTimeout(200); };
+  const openMenu = async () => { if (!(await sm.isVisible())) { await FX.setupTab(p, "firm"); await p.waitForTimeout(200); } await sm.getByRole("button", { name: /Sample data/ }).click(); await p.waitForTimeout(200); };
   await openMenu();
   await sm.getByRole("menuitem", { name: /Add sample documents/ }).click();
   for (let i = 0; i < 60 && !alerts.some((a) => /^Added|^Couldn't add/.test(a)); i++) await p.waitForTimeout(500);

@@ -128,7 +128,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // ── Load Model Fund I: the sample pipeline deals come pre-screened ──
   await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
   const sm = p.getByTestId("sample-data-menu");
-  if (!(await sm.isVisible())) { await FX.openSetup(p); await p.waitForTimeout(200); }
+  if (!(await sm.isVisible())) { await FX.setupTab(p, "firm"); await p.waitForTimeout(200); }
   await sm.getByRole("button", { name: /Sample data/ }).click();
   await p.waitForTimeout(200);
   await sm.getByRole("menuitem", { name: /Load Model Fund I/ }).click();
