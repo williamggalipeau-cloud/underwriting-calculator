@@ -173,13 +173,13 @@ export default function LoanSetup({ variant = "asset", inputs, results = null, q
 
       {asset && (
         <div className="mt-3 overflow-x-auto rounded-xl border border-gray-200 bg-white" data-testid="loan-history">
-          <table className="w-full text-xs">
+          <table className="card-list w-full text-xs">
             <thead className="bg-gray-50 text-gray-500"><tr>{["Loan", "Lender", "From", "Amount", "Rate", "Term", "Status"].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
             <tbody>
               {history.map((l) => (
                 <tr key={l.which} className="border-t border-gray-100 align-top" data-testid={`loan-history-${l.which}`}>
-                  <td className="px-2 py-1.5 font-medium">{l.label}</td><td className="px-2 py-1.5">{l.lender || "—"}</td><td className="px-2 py-1.5">{l.start ? usDate(l.start) : l.year ? `End of year ${l.year}` : "—"}</td>
-                  <td className="px-2 py-1.5">{money(l.loanAmount)}</td><td className="px-2 py-1.5">{l.rateText}</td><td className="px-2 py-1.5">{l.termYears ? `${l.termYears} yrs` : "—"}</td><td className="px-2 py-1.5">{l.status}</td>
+                  <td data-card="title" className="px-2 py-1.5 font-medium">{l.label}</td><td data-card="Lender" className="px-2 py-1.5">{l.lender || "—"}</td><td data-card="From" className="px-2 py-1.5">{l.start ? usDate(l.start) : l.year ? `End of year ${l.year}` : "—"}</td>
+                  <td data-card="Amount" className="px-2 py-1.5">{money(l.loanAmount)}</td><td data-card="Rate" className="px-2 py-1.5">{l.rateText}</td><td data-card="Term" className="px-2 py-1.5">{l.termYears ? `${l.termYears} yrs` : "—"}</td><td data-card="chip" className="px-2 py-1.5">{l.status}</td>
                 </tr>
               ))}
             </tbody>

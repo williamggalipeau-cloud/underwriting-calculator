@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.31** (2026-12-03). The version shows next to the Baywise
+Version: **1.2.32** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.32.** **Debt opens on the answer: the first part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. From the mockup you approved (`docs/mockups/step3_*.png`: "Ok to build as recommended"). The Debt tab now starts with the loan, its share of the price, the test that sized it and whether the tests pass. Four figures follow (DSCR, LTV, debt yield, rate), then Loan setup. What used to be a long page is folded under that: **Loan figures**, **Sizing tests**, **Rate protection** and **TI reserve**, each saying in one line what is inside, with Open and Close. Nothing was removed and no figure changed. On a phone the loan under Loan setup is a card. See [§7.103](#7103-design-step-3-first-part-debt-opens-on-the-answer-componentsdebtsizingjsx-version-1232).
+
 **New in 1.2.31.** **The rest of the lists on a phone are cards: design step 2 is finished.** Nothing to run in Supabase and nothing to update in its functions. Thirteen more lists are a card per row on a phone: Acquisition Documents, Portfolio Summary's legal entities, the investment limits on Reports, third-party reports on Comps, the options on Sell/Hold Analysis, TI spend and its jobs, tenant insurance, Rent Delinquency by portfolio, underwriting against actual, capital projects, critical dates across leases and the Change log. On these, every column is on the card, so there is no Cards / Table switch. A test now opens every tab on a phone and fails if a card is empty, a figure runs past its card or a page is wider than the screen; it found four tight cards from the earlier parts, which are fixed. Tables with a year or a quarter across the top stay tables. See [§7.102](#7102-design-step-2-last-part-the-remaining-lists-as-cards-on-a-phone-version-1231).
 
 **New in 1.2.30.** **Valuation, Disposition Candidates, Track Record and GP Partners on a phone are cards: the fourth part of design step 2.** Nothing to run in Supabase and nothing to update in its functions. **Valuation:** each asset is a card with its fair value, basis, worked value, last appraisal, value / SF, implied cap, unrealized gain, loan, equity NAV, IRR and TVPI; its button opens the asset's valuations under the card. **Disposition Candidates:** a card per asset, with every column on it. **Track Record:** a card per closed sale. **GP Partners:** a card per partner, one figure to a line, and the total as its own card. Each has the Cards / Table switch; a computer shows the tables as before. See [§7.101](#7101-design-step-2-fourth-part-valuation-dispositions-and-gp-partners-as-cards-on-a-phone-version-1230).
@@ -862,6 +864,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.32** — built in the same session. New in the record since the
+  entry below (counted from the session record when this was written):
+  `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
+  1.2.31 pull request). No agent and no skill. **The live database was
+  not read or changed**, and this release has no database script.
+  Nothing is deployed. The watch on this release's pull request was set
+  after this was written.
 - **1.2.31** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
   `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
@@ -6623,6 +6632,34 @@ These follow the versions each document already had; nothing new is counted or s
 
 **Checked in** `tests/node/header1216.test.cjs` (70 checks: one drawing behind every use of the logo; the header's line; on a three-page document, every page carries the same icon, the name, the date created and the version, the icon on a white tile where the page has a dark band; each of the 23 makers stamps the header just before each file it returns, with its band and its document's version) and in the browser (`tests/e2e/layout.e2e.cjs`: the logo and the subtitle in the top bar, and the tab's title).
 
+### 7.103 Design step 3, first part: Debt opens on the answer (`components/DebtSizing.jsx`, version 1.2.32)
+
+Step 3 of the design work is the answer first. The end-to-end review found nine pages that ask before they tell: you meet setup buttons and input boxes before the figure you came for. You saw the mockup (`docs/mockups/step3_A-today.png`, `step3_B-answer.png`, `step3_C-picker.png`, `step3_D-empty.png`, `step3_Q-confirm.png`) and wrote: "Ok to build as recommended." That confirmed four things: the answer first with the inputs folded under it; one asset picker; a start button on every empty page; and the order, Debt first. This release is Debt.
+
+**The page, top to bottom.**
+
+| Part | What it shows |
+|---|---|
+| The answer | The loan; its share of the price; the test that sized it (LTV, DSCR, LTC or debt yield); and **All tests pass**, or the test that is weak |
+| Four figures | DSCR, LTV, debt yield and the effective rate; two across on a phone, four on a computer |
+| Loan setup | As before: the loan in force, and the buttons to read a term sheet, type the terms or plan a refinance |
+| Loan figures (fold) | Every figure the page listed before: loan amount, what is funded at closing and held back, debt service, loan constant, DSCR, LTV, LTC, debt yield, NOI, rate |
+| Sizing tests (fold) | Each test's implied loan and which one binds; the covenant tests by year |
+| Rate protection (fold) | The rate cap and its schedule, when the loan has one |
+| TI reserve (fold) | The lender's reserve by year, when the loan has one |
+
+**Folds.** A fold is closed until you press Open, and then says Close. Its line tells you what is inside without opening it: "$276,588 a year in debt service · loan constant 5.91%"; "LTV sets the loan; the other tests have room"; "Rate cap · $26,180 premium at closing" (the sample's figures).
+
+**The same figures.** The answer is the model's own loan amount, the one the Loan figures fold lists; a test checks they agree. "All tests pass" needs both the DSCR and the LTV to be good by the page's own grading (the one the list has always used); otherwise the answer names the weak one in amber or red. Green, amber and red there are status. The two large green boxes and the "Sized by" pill that floated beside the title are gone, since the answer now says both.
+
+**On a phone** the loan under Loan setup is a card (it was a seven-column table cut off at the side).
+
+**Unchanged:** the live-rates line stays above the asset picker, where you asked for it on 12/1.
+
+**Step 3, what comes next,** in the order you confirmed: Valuation; Distribution Analysis; Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. The one asset picker and the start buttons on empty pages come with them.
+
+**Tests.** `tests/node/answerfirst1232.test.cjs` (21) and `tests/e2e/answerfirst1232.e2e.cjs` (29), on a phone and a computer: the order on screen, that the answer is on the first screen, that the folds start closed and open on everything the page had, that the loan in the answer is the loan in the list.
+
 ### 7.102 Design step 2, last part: the remaining lists as cards on a phone (version 1.2.31)
 
 The fifth and last release of step 2 (phone tables). With it, 27 lists across the app are a card per row on a phone.
@@ -8453,9 +8490,9 @@ Every future release is checked against these:
 | **1.2.28** | **Design step 2, second part: the Leasing pages as cards on a phone (you, 12/2: "Published. Proceed").** Tenant Credit, Available Units and the Leasing Pipeline as a card per row with Cards / Table; a lease abstract's rent schedule and critical dates as cards. A computer keeps the tables. | Live 12/2 |
 | **1.2.29** | **Design step 2, third part: the money pages as cards on a phone (you, 12/2: "Merge and continue").** Portfolio Debt's loans, recourse and SNDAs; Distribution Analysis's assets; the capital activity. One Cards / Table switch a page; Portfolio Debt's tiles two across. A computer keeps the tables. | Live 12/2 |
 | **1.2.30** | **Design step 2, fourth part: Valuation, Disposition Candidates, Track Record and GP Partners as cards on a phone (you, 12/2: "Proceed").** Each with Cards / Table; a computer keeps the tables. | Live 12/2 |
-| **1.2.31** | **Design step 2, last part: the remaining lists as cards on a phone (you, 12/3: "Published. Proceed").** Thirteen more lists, every column on the card; a test that opens every tab on a phone. Step 2 is finished. | Built, in review |
-| **Design step 2, the rest** | **Phone tables.** Card views for every list, as on Asset Summary, starting with the Rent Roll; summary tiles two across on a phone. | Planned |
-| **Design step 3** | **The answer first.** Debt, Stress Testing, Distribution Analysis, the Underwriter, Leases, the Document Library, Market Data, Valuation and Operator Economics reordered: key figures first, inputs after. One asset picker on a page. A start button on every empty page. Upload here, finish here. | Planned |
+| **1.2.31** | **Design step 2, last part: the remaining lists as cards on a phone (you, 12/3: "Published. Proceed").** Thirteen more lists, every column on the card; a test that opens every tab on a phone. Step 2 is finished. | Live 12/3 |
+| **1.2.32** | **Design step 3, first part: Debt opens on the answer (you, 12/3: "Ok to build as recommended").** The loan and whether it passes, four figures, Loan setup, then the rest folded with a one-line summary on each fold. | Built, in review |
+| **Design step 3, the rest** | **The answer first,** in the order you confirmed: Valuation; Distribution Analysis; Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
 | **1.2** | **Features, no workflow (rescoped by you, 11/30).** Built in this order, each part releasable on its own. (1) The design release, with a mockup first. (2) IC Memos tabs in Acquisitions and Dispositions (showing and filing memos; approving a memo waits for 1.3), a closing calendar for each deal in process (milestones to review with you first), a home page section of acquisitions and dispositions in process, and locking a sold asset from further editing. (3) Two quarterly reports (Quarterly Asset Performance, Quarterly Portfolio Performance) and the custom investor reports. (4) Chat, last: it needs a server piece to hold the Claude key, since no key can sit in the browser or the repository. What moved here from the old 1.3: Chat and custom reports (rescoped 11/27: a read-only Chat section for plain-English answers, analytics and reports, using Claude; uploaded Excel / PowerPoint / PDF report templates, standard recurring and bespoke, filed by function; work done for a bespoke report applies to that report only, lasting rules only for standard reports; five actions: new bespoke report, new standard report, edit a standard template, run a standard report, save a bespoke report as standard; where the chat box lives is decided at scoping). Custom investor reports: a report builder for bespoke and ad hoc investor performance inquiries (choose the fund, assets, period and measures; PDF and Excel), marked unofficial, with internal reports alongside. The quarterly reports' "Shareable" versions were removed in patch 1.1.8. Not official client documents: LP capital account statements, ILPA reports, quarterly statements, notices and annual financial reports come from the fund administrator (user, 11/25) | Next |
@@ -8476,6 +8513,16 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.32
+
+The first part of design step 3 (the answer first). Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.31.
+
+- **Debt opens on the answer:** the loan, its share of the price, the test that sized it, and whether the tests pass.
+- **Four figures under it:** DSCR, LTV, debt yield and rate.
+- **Loan setup** comes next, as before.
+- **The rest is folded:** Loan figures, Sizing tests, Rate protection and TI reserve, each with a one-line summary. Nothing was removed.
+- **On a phone** the loan under Loan setup is a card.
 
 ### What's in 1.2.31
 

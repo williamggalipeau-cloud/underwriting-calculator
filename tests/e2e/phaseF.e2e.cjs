@@ -94,6 +94,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   check(cov.includes("min 1.30x") && cov.includes("Year 4") && !cov.includes("✗"), "covenant tests by year, all passing");
   const ex = await main.getByTestId("executed-caps").innerText();
   check(ex.includes("EXECUTED") || ex.toLowerCase().includes("executed"), "executed cap listed");
+  await main.getByTestId("debt-fold-cap").locator("summary").click(); await p.waitForTimeout(300); // 1.2.32: the rate cap schedule is inside the Rate protection fold
   check((await main.getByTestId("executed-cap-row").innerText()).includes("Fictional Capital Markets LLC"), "rate cap schedule: year 1 marked executed with the provider");
   await p.screenshot({ path: S + "/f_debt.png", fullPage: true });
 

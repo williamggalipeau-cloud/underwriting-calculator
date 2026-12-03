@@ -38,6 +38,20 @@ function StatusBadge({ status, label }) {
   );
 }
 
+// 1.2.32, design step 3 (the answer first): what sits under the answer is folded, each fold showing in one line
+// what is inside it (docs/mockups/step3_B-answer.png).
+function Fold({ title, summary, testId, children }) {
+  return (
+    <details className="group rounded-xl border border-gray-200 bg-white" data-testid={testId}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0"><span className="block text-sm font-semibold text-gray-900">{title}</span><span className="block text-xs text-gray-700" data-testid={`${testId}-summary`}>{summary}</span></span>
+        <span className="shrink-0 text-[13px] font-semibold text-primary"><span className="group-open:hidden">Open ›</span><span className="hidden group-open:inline">Close</span></span>
+      </summary>
+      <div className="border-t border-gray-100 px-4 py-3">{children}</div>
+    </details>
+  );
+}
+
 function MetricRow({ label, value, sub, status, statusLabel, highlight }) {
   return (
     <div className={`flex items-center justify-between py-3 border-b border-gray-100 last:border-0 ${highlight ? "bg-blue-50 -mx-4 px-4 rounded" : ""}`}>
@@ -69,12 +83,6 @@ function ltvStatus(ltv) {
   return { status: "bad", label: "High" };
 }
 
-const constraintColors = {
-  LTV:          "bg-blue-50 text-blue-700 border-blue-200",
-  DSCR:         "bg-gray-100 text-gray-700 border-gray-300",
-  LTC:          "bg-orange-50 text-orange-700 border-orange-200",
-  "Debt Yield": "bg-gray-100 text-gray-700 border-gray-300",
-};
 
 // ─── Covenant compliance ──────────────────────────────────────────────────────
 
@@ -291,7 +299,8 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
   const ds = dscrStatus(dscr);
   const ls = ltvStatus(debt.ltv);
   const binding = debt.bindingConstraint ?? "LTV";
-  const bindingColor = constraintColors[binding] ?? constraintColors.LTV;
+  const rank = { good: 0, warn: 1, bad: 2 };
+  const worst = rank[ds.status] >= rank[ls.status] ? ds.status : ls.status;
 
   return (
     <div className="space-y-8">
@@ -302,36 +311,29 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
           <h2 className="text-[22px] font-semibold leading-7 text-gray-900">Debt</h2>
           <p className="text-sm text-gray-700" title={inputs.propertyName || "Unnamed deal"}><span className="font-semibold text-gray-900">{inputs.propertyName || "Unnamed deal"}</span>: its loan, the tests that size it, and its rate protection.</p>
         </div>
-        <span className={`text-xs font-semibold px-3 py-1 rounded-full border ${bindingColor}`}>
-          Sized by {binding}
-        </span>
-      </div>
-      {top && <div className="mb-6">{top}</div>}
-
-      {/* Key callouts */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <div className={`rounded-xl border p-4 ${ds.status === "bad" ? "border-red-200 bg-red-50" : ds.status === "warn" ? "border-yellow-200 bg-yellow-50" : "border-green-200 bg-green-50"}`}>
-          <p className="text-xs font-medium text-gray-500 mb-1">DSCR</p>
-          <p className={`text-2xl font-bold ${ds.status === "bad" ? "text-red-700" : ds.status === "warn" ? "text-yellow-700" : "text-green-700"}`}>
-            {fmt(dscr, 2)}x
-          </p>
-          <p className={`text-xs mt-1 ${ds.status === "bad" ? "text-red-600" : ds.status === "warn" ? "text-yellow-600" : "text-green-600"}`}>
-            {ds.label} — min. typically 1.25x
-          </p>
-        </div>
-        <div className={`rounded-xl border p-4 ${ls.status === "bad" ? "border-red-200 bg-red-50" : ls.status === "warn" ? "border-yellow-200 bg-yellow-50" : "border-green-200 bg-green-50"}`}>
-          <p className="text-xs font-medium text-gray-500 mb-1">LTV</p>
-          <p className={`text-2xl font-bold ${ls.status === "bad" ? "text-red-700" : ls.status === "warn" ? "text-yellow-700" : "text-green-700"}`}>
-            {fmtPct(debt.ltv, 1)}
-          </p>
-          <p className={`text-xs mt-1 ${ls.status === "bad" ? "text-red-600" : ls.status === "warn" ? "text-yellow-600" : "text-green-600"}`}>
-            {ls.label} — max. typically 75%
-          </p>
-        </div>
       </div>
 
+      {/* The answer: the loan, and whether it passes. */}
+      <div className="mb-3 rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="debt-answer">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">Loan</p>
+        <p className="text-[26px] font-bold leading-8 text-gray-900 tabular-nums" data-testid="debt-answer-loan">{fmtM(debt.loanAmount)}</p>
+        <p className="mt-0.5 text-[13px] text-gray-700">{fmtPct(debt.ltv, 0)} of the price · sized by {binding} · <span data-testid="debt-answer-tests" data-status={worst} className={`inline-block rounded-full px-2 text-xs font-semibold ${worst === "bad" ? "bg-neg-soft text-neg" : worst === "warn" ? "bg-warn-soft text-amber-900" : "bg-pos-soft text-pos"}`}>{worst === "good" ? "All tests pass" : [ds.status !== "good" && `DSCR ${ds.label.toLowerCase()}`, ls.status !== "good" && `LTV ${ls.label.toLowerCase()}`].filter(Boolean).join(" · ")}</span></p>
+      </div>
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="debt-tiles">
+        {[["DSCR", `${fmt(dscr, 2)}x`, ds.label], ["LTV", fmtPct(debt.ltv, 1), ls.label], ["Debt yield", fmtPct(debt.debtYield, 2), "Year 1 NOI ÷ loan"], ["Rate", fmtPct(debt.effectiveRate, 2), "effective"]].map(([l, v, sub]) => (
+          <div key={l} className="rounded-xl border border-gray-200 bg-white px-3 py-2">
+            <p className="text-xs text-gray-600">{l}</p>
+            <p className="text-lg font-bold text-gray-900 tabular-nums">{v}</p>
+            <p className="text-xs text-gray-600">{sub}</p>
+          </div>
+        ))}
+      </div>
+      {top && <div className="mb-5">{top}</div>}
+
+      <div className="space-y-2" data-testid="debt-folds">
+      <Fold testId="debt-fold-figures" title="Loan figures" summary={`${fmtDollar(debt.annualDebtService)} a year in debt service · loan constant ${fmtPct(debt.loanConstant, 2)}`}>
       {/* Metrics table */}
-      <div className="bg-white border border-gray-200 rounded-xl px-4">
+      <div>
         {/* 1.1.32 (user, 11/28): the loan is made in the full amount; capex and TI dollars are held back inside it and drawn as the work is done. */}
         <MetricRow label="Loan Amount" sub="The full loan. The sizing tests are met by this amount; the holdbacks below are inside it." value={fmtDollar(debt.loanAmount)} highlight />
         {(debt.capexHoldback > 0 || debt.tiHoldback > 0) && (
@@ -423,9 +425,12 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
         )}
       </div>
 
+      </Fold>
+
+      <Fold testId="debt-fold-tests" title="Sizing tests" summary={`${binding} sets the loan${debt.constraintAmounts ? "; the other tests have room" : ""}`}>
       {/* Constraint comparison */}
       {debt.constraintAmounts && (
-        <div className="mt-6">
+        <div>
           <h3 className="text-sm font-semibold text-gray-700 mb-3">Sizing Constraints — Implied Loan</h3>
           <div className="rounded-xl border border-gray-200 overflow-hidden">
             <table className="w-full text-xs">
@@ -470,10 +475,22 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
           </div>
         </div>
       )}
-      </div>
+      {cashFlows && inputs && <div className="mt-4"><CovenantCompliance cashFlows={cashFlows} inputs={inputs} /></div>}
+      </Fold>
 
       {/* Rate cap: settings and the full schedule */}
-      {inputs?.hedgingType === "cap" && <RateCapSchedule cap={cap} inputs={inputs} loanAmount={debt.loanAmount} onChange={onCapChange} />}
+      {inputs?.hedgingType === "cap" && (
+        <Fold testId="debt-fold-cap" title="Rate protection" summary={`Rate cap${debt.capPremium > 0 ? ` · ${fmtDollar(debt.capPremium)} premium at closing` : ""}`}>
+          <RateCapSchedule cap={cap} inputs={inputs} loanAmount={debt.loanAmount} onChange={onCapChange} />
+        </Fold>
+      )}
+      {cashFlows && debt.tiReserveEnabled && (
+        <Fold testId="debt-fold-ti" title="TI reserve" summary="The lender's reserve for tenant improvements, year by year">
+          <TIReserveSection debt={debt} cashFlows={cashFlows} />
+        </Fold>
+      )}
+      </div>
+      </div>
 
       {/* Lender name */}
       {inputs?.lenderName && (
@@ -483,15 +500,6 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
         </div>
       )}
 
-      {/* Covenant compliance */}
-      {cashFlows && inputs && (
-        <CovenantCompliance cashFlows={cashFlows} inputs={inputs} />
-      )}
-
-      {/* TI Reserve */}
-      {cashFlows && debt.tiReserveEnabled && (
-        <TIReserveSection debt={debt} cashFlows={cashFlows} />
-      )}
     </div>
   );
 }
