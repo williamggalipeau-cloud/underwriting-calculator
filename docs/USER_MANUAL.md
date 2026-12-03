@@ -897,11 +897,18 @@ skill, agent or connector beyond the two Supabase tools noted above).
   release's pull request, #190) and `send_later` once more (a check-in
   on its tests). One **agent** (`Agent`, general-purpose) was used earlier that
   night for 1.3.2's "How this works" notes, which are not in this
-  release. No skill. **The live database was not read and not changed,
-  and nothing was deployed to the Supabase project by Claude:** the
-  script and the function are yours to add (§12.10). The script was tried
-  twice on a throwaway Postgres on Claude's own machine. The rework that
-  dropped Google Cloud ("do it in supabase") called no new tool.
+  release. No skill. **Changes to the live project, at your request.**
+  You ran `supabase/release_1_3_1_2.sql` yourself and then wrote "you add
+  the backp files functino": Claude added the Edge Function `backup-files`
+  with Supabase `deploy_edge_function` (once, Verify JWT off) after
+  `list_edge_functions` (once). Claude then checked the setup with
+  `execute_sql` (twice, read-only, counts only; the first had a mistake
+  in it and returned nothing): the backup folder exists and is private
+  with no access rule, the nightly job is scheduled, and 125 files were
+  waiting to be copied. No firm data was read and none was changed; no
+  key was seen. The script had been tried twice on a throwaway Postgres
+  on Claude's own machine. The rework that dropped Google Cloud ("do it
+  in supabase") called no other new tool.
 - **1.3.1.1** — the same session (the night of 12/3). New in the record
   since the entry below (counted from the session record when this was
   written): `subscribe_pr_activity` once more (this patch's pull request,
