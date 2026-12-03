@@ -103,6 +103,30 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
       {/* 1.2.11 (user, 12/1): the "Internal: not for distribution" note is gone. Every screen and report is for the firm's own use. */}
       <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600" data-testid="econ-note">{isGp ? "No fee income here unless a fee is paid to the GP; the operator's fees are on Operator Economics." : "Fee revenue only: each fee, then the total. The promote is on Total Economics."}</p>
 
+      {/* ── 1.2.38 (design step 3): Operator Economics opens on the answer. The fee table stays next, the summary cards last (1.2.2). ── */}
+      {!isGp && (
+        <>
+          <div className="rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="op-answer">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">Fee revenue, life of portfolios · {title}</p>
+            <p className="mt-0.5 text-[26px] font-bold leading-tight tabular-nums text-gray-900" data-testid="op-answer-fees">{fmtM(t.fees)}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
+              <span data-testid="op-answer-line">Revenue Yield {pct(t.revenueYield?.pct, 2)}, {pct(t.revenueYield?.perYearPct, 2)} a year · {firm.count} portfolio{firm.count === 1 ? "" : "s"}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${t.thirdFees ? "bg-warn-soft text-amber-900" : "bg-pos-soft text-pos"}`} data-testid="op-answer-outsourced" data-status={t.thirdFees ? "warn" : "good"}>
+                {t.thirdFees ? `${fmtM(t.thirdFees)} outsourced, not counted` : "Nothing outsourced"}
+              </span>
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="op-tiles">
+            {[["Asset management", feeTotals.mgmt], ["Property management", feeTotals.pm], ["Construction management", feeTotals.cm], ["Acquisition and disposition", feeTotals.acq]].map(([l, v]) => (
+              <div key={l} className="rounded-xl border border-gray-200 bg-white px-3 py-2" data-testid="op-tile">
+                <p className="text-xs text-gray-500">{l}</p>
+                <p className="text-xl font-bold tabular-nums text-gray-900" data-testid="op-tile-value">{fmtM(v)}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
       <div className={`flex flex-wrap items-center justify-between gap-2 ${isGp ? "" : "order-last"}`}>
         <h3 className="text-sm font-bold text-gray-900" data-testid="gp-totals-label">Consolidated <span className="font-normal text-gray-500">· portfolios where this firm is {isGp ? "a GP" : "the operator"} ({firm.count}{firm.count !== perFund.length ? ` of ${perFund.length}` : ""})</span></h3>
         {/* 1.1.10: the firm is always the operator, so only GP Economics can have an outside party. */}
