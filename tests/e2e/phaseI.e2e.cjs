@@ -144,7 +144,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   const sum = await main.getByTestId("budget-summary").innerText().catch(() => "");
   check(sum.includes("Airport Flex Park") && sum.includes("Route 9 Small Bay") && sum.includes("Fund"), "Portfolio Return: NOI vs budget by asset");
   // Critical dates: the milestone
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(1200);
   await main.getByRole("tab", { name: "Critical dates", exact: true }).first().click();
   await p.waitForTimeout(600);

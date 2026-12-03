@@ -119,7 +119,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   check((await sum.count()) > 0 && (await sum.first().innerText()).includes("42,685"), "Portfolio Return: delinquency card");
 
   // ── Leases: estoppel flag on the lease card ──
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(1500);
   const ef = main.getByTestId("estoppel-flag");
   check((await ef.count()) > 0 && /Expiration/.test(await ef.first().innerText()) && /Landlord/.test(await ef.first().innerText()), "lease card: estoppel differs (expiration, landlord claim)");

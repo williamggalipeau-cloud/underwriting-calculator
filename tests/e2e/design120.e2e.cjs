@@ -196,7 +196,7 @@ const open = async (b, viewport) => {
   await p.waitForTimeout(300);
   const sb = bar.getByTestId("save-bar");
   check((await sb.count()) === 1 && /Unsaved changes/.test(await sb.innerText()) && (await sb.getByTestId("save-button").count()) === 1, "Unsaved changes and Save changes show in the bar, not over the page");
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(500);
   const dlg = p.getByTestId("leave-dialog");
   check((await dlg.count()) === 1 && (await dlg.getByRole("button").allInnerTexts()).join(" | ") === "Save and leave | Leave without saving | Stay on this screen", `the app's own box, main action first: ${(await dlg.getByRole("button").allInnerTexts()).join(" | ")}`);

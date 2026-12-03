@@ -83,7 +83,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(1500);
 
   // ── Leases → SNDAs ──
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(1500);
   await p.locator("main").getByRole("tab", { name: "SNDAs" }).click();
   await p.waitForTimeout(600);

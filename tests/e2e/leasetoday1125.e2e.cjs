@@ -61,7 +61,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(/8\/31\/2031/.test(robRow) && /264,000/.test(robRow), `its row shows today's lease end and rent, 12,000 SF at $22 (${robRow.slice(0, 140)})`);
 
   // ── Leases → SNDAs: the former tenant's SNDA no longer counts ──
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(600);
   await p.locator("main").getByRole("tab", { name: "SNDAs" }).click();
   await p.waitForTimeout(500);

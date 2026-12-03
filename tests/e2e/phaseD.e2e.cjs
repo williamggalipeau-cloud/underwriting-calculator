@@ -62,7 +62,7 @@ let creditReads = 0;
   await p.goto(FX.BASE_URL);
   await p.waitForTimeout(3500);
   const main = p.locator("main");
-  await FX.openTab(p, "Leases");
+  await FX.openTab(p, "Current Leases");
   await p.waitForTimeout(1200);
 
   if (role === "viewer") {

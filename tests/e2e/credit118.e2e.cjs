@@ -56,7 +56,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(1000);
   const tc = main.getByTestId("tenant-credit");
   const tabs = await p.getByRole("group", { name: "Asset Management" }).getByRole("button").allInnerTexts();
-  check(tabs.indexOf("Tenant Credit") === tabs.indexOf("Leases") + 1 && tabs.indexOf("Active Leasing") === tabs.indexOf("Tenant Credit") + 1, "Tenant Credit sits after Leases, before Active Leasing");
+  check(tabs.indexOf("Tenant Credit") === tabs.indexOf("Current Leases") + 1 && tabs.indexOf("Active Leasing") === tabs.indexOf("Tenant Credit") + 1, "Tenant Credit sits after Leases, before Active Leasing");
   await FX.allAssets(p);
   await p.waitForTimeout(600);
   const filt = await tc.getByRole("tablist", { name: "Tenant Credit filter" }).innerText();

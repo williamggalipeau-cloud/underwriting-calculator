@@ -58,7 +58,7 @@ const CSV = [
   await FX.openArea(p, "Debt");
   const am = p.getByRole("group", { name: "Asset Management" });
   const tabs = await am.getByRole("button").allInnerTexts();
-  check(tabs.indexOf("Tenant Credit") === tabs.indexOf("Leases") + 1 && tabs.indexOf("Active Leasing") === tabs.indexOf("Leases") + 2, "Leases, then Tenant Credit (1.1.8), then Active Leasing");
+  check(tabs.indexOf("Tenant Credit") === tabs.indexOf("Current Leases") + 1 && tabs.indexOf("Active Leasing") === tabs.indexOf("Current Leases") + 2, "Leases, then Tenant Credit (1.1.8), then Active Leasing");
   await FX.openTab(p, "Active Leasing");
   await p.waitForTimeout(800);
   await FX.oneAsset(p); // 1.2.7: the tab opens on All; this asset's own view has Add prospect

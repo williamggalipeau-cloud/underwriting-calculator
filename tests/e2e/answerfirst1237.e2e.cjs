@@ -64,11 +64,11 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     const noSideScroll = async () => (await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1;
 
     // ── Leases ──
-    await tab("Leases");
+    await tab("Current Leases");
     await main.getByTestId("leases-answer").scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -120)); await p.waitForTimeout(200);
     await p.screenshot({ path: `${process.env.E2E_SHOTS || "/tmp"}/leases1237-${vp.width < 600 ? "phone" : "wide"}.png` });
     const la = main.getByTestId("leases-answer"), lt = main.getByTestId("leases-tiles"), tabs = main.getByRole("tablist").last(), add = main.getByTestId("leases-fold-add");
-    check((await y(main.getByRole("heading", { name: "Leases", exact: true }))) < (await y(la)) && (await y(la)) < (await y(lt)) && (await y(lt)) < (await y(tabs)) && (await y(tabs)) < (await y(add)), `${name}, Leases: the order is the title, the answer, four figures, the views, then Add a lease`);
+    check((await y(main.getByRole("heading", { name: "Current Leases", exact: true }))) < (await y(la)) && (await y(la)) < (await y(lt)) && (await y(lt)) < (await y(tabs)) && (await y(tabs)) < (await y(add)), `${name}, Leases: the order is the title, the answer, four figures, the views, then Add a lease`);
     const mine = leases.filter((l) => l.deal_id === "sample-deal-1"), abst = mine.filter((l) => l.abstract).length;
     check((await main.getByTestId("leases-answer-count").innerText()).trim() === `${mine.length} lease${mine.length === 1 ? "" : "s"}` && (await main.getByTestId("leases-answer-line").innerText()).trim() === `${abst} abstracted, ${mine.length - abst} waiting for an abstract`, `${name}, Leases: the answer is the asset's leases and how many are abstracted (${mine.length}, ${abst})`);
     const tl = await lt.getByTestId("leases-tile").evaluateAll((ds) => ds.map((d) => d.querySelector("p").textContent)), tv = await lt.getByTestId("leases-tile-value").allInnerTexts();
