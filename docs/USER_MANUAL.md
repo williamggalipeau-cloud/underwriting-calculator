@@ -6654,7 +6654,7 @@ Step 3 of the design work is the answer first. The end-to-end review found nine 
 
 **On a phone** the loan under Loan setup is a card (it was a seven-column table cut off at the side).
 
-**Not in this release:** the live-rates box above the asset picker stays where it is for now; it moves when the one asset picker is built.
+**Unchanged:** the live-rates line stays above the asset picker, where you asked for it on 12/1.
 
 **Step 3, what comes next,** in the order you confirmed: Valuation; Distribution Analysis; Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. The one asset picker and the start buttons on empty pages come with them.
 
