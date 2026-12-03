@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.3.1 mockup: Setup (people, roles and workflows)</title>
+<style>
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --page:#F6F7F9; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; --warn-soft:#FFF4E5; --pos:#067647; --pos-soft:#ECFDF3; --neg:#B42318; --neg-soft:#FEF3F2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width:430px; margin:0 auto; padding:14px 12px 40px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin:14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; } .why b { color:var(--t1); font-weight:600; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+  .frame { border:1px solid var(--line-strong); border-radius:10px; background:var(--page); padding:10px; }
+  .crumb { color:var(--t3); font-size:11px; } .title { font-size:17px; font-weight:600; margin:0 0 8px; }
+  .card { background:#fff; border:1px solid var(--line-strong); border-radius:10px; padding:10px; margin-bottom:8px; }
+  .card h3 { margin:0; font-size:14px; font-weight:600; } .sub { color:var(--t3); font-size:12px; }
+  .chip { display:inline-block; border-radius:999px; padding:1px 8px; font-size:11px; font-weight:600; background:#F2F4F7; color:var(--t2); white-space:nowrap; }
+  .chip.ok { background:var(--pos-soft); color:var(--pos); } .chip.warn { background:var(--warn-soft); color:#7A3306; } .chip.new { background:var(--primary-soft); color:var(--primary); } .chip.dark { background:var(--ink); color:#fff; }
+  .btn { display:inline-block; border:1px solid var(--line-strong); border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; background:#fff; color:var(--t1); }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.off { background:#F2F4F7; color:#98A2B3; border-color:var(--line); }
+  .rowb { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+  .h { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .tabs { display:flex; gap:4px; flex-wrap:wrap; margin:0 0 10px; }
+  .tabs span { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; color:var(--t2); background:#fff; border:1px solid var(--line); }
+  .tabs span.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .kv { display:grid; grid-template-columns: 1fr auto; gap:4px 10px; font-size:12px; } .kv span:nth-child(odd) { color:var(--t2); } .kv span:nth-child(even) { font-weight:600; text-align:right; }
+  .perm { display:grid; grid-template-columns: 1fr repeat(4, 30px); gap:0; font-size:12px; }
+  .perm > div { padding:5px 0; border-bottom:1px solid var(--line); text-align:center; }
+  .perm > div.l { text-align:left; color:var(--t1); } .perm > div.hd { font-weight:600; color:var(--t3); font-size:10px; line-height:14px; }
+  .y { color:var(--pos); font-weight:700; } .n { color:#98A2B3; }
+  .step { display:flex; gap:8px; align-items:flex-start; background:#fff; border:1px solid var(--line-strong); border-radius:10px; padding:8px; margin-bottom:6px; font-size:12px; }
+  .step .no { flex:0 0 22px; height:22px; border-radius:99px; background:#F2F4F7; color:var(--t2); font-weight:600; display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .step .no.done { background:var(--pos-soft); color:var(--pos); } .step .no.now { background:var(--primary); color:#fff; }
+  .step .b { flex:1; min-width:0; } .step .b b { font-size:13px; font-weight:600; display:block; }
+  .step .grip { color:#98A2B3; font-size:14px; letter-spacing:-2px; padding-top:1px; }
+  .field { margin-bottom:8px; } .field label { display:block; font-size:11px; color:var(--t3); margin-bottom:2px; }
+  .in { border:1px solid var(--line-strong); border-radius:8px; padding:6px 10px; background:#fff; font-size:13px; display:flex; justify-content:space-between; }
+  .in i { color:#98A2B3; font-style:normal; }
+  .fold { border:1px dashed var(--line-strong); border-radius:8px; padding:6px 10px; font-size:12px; color:var(--t2); background:#fff; text-align:center; margin-bottom:6px; }
+  ol.q2 { margin:6px 0 0; padding-left:18px; } ol.q2 li { margin-bottom:10px; } .rec { color:var(--primary); font-weight:600; }
+</style></head><body><main class="doc">
+
+<section class="screen" id="intro"><span class="tag">Baywise 1.3.1 · Setup</span>
+<h2>People, roles and workflows</h2>
+<p class="why">A mockup to mark up before any code. Seven screens, then seven questions. Names and figures are <b>made up</b>.</p>
+</section>
+
+<section class="screen" id="A"><span class="tag">A · People</span>
+<h2>Setup, People</h2>
+<p class="why">One list of everyone at your firm, each with <b>one role</b>. Only an Admin can add a person or change a role.</p>
+<div class="frame">
+  <div class="crumb">Setup</div>
+  <div class="tabs"><span class="on">People</span><span>Roles</span><span>Workflows</span><span>Chat</span><span>Firm</span></div>
+  <div class="card"><div class="h"><h3>Dana Reyes</h3><span class="chip dark">Admin</span></div><div class="sub">dana@harborpoint.example · signed in today</div></div>
+  <div class="card"><div class="h"><h3>Marcus Lee</h3><span class="chip dark">Admin</span></div><div class="sub">marcus@harborpoint.example · signed in 12/1</div></div>
+  <div class="card"><div class="h"><h3>Priya Shah</h3><span class="chip new">User</span></div><div class="sub">priya@harborpoint.example · signed in 12/2</div><div class="rowb"><span class="btn">Change role</span><span class="btn">Remove</span></div></div>
+  <div class="card"><div class="h"><h3>Tom Becker</h3><span class="chip">Read Only</span></div><div class="sub">tom@lender.example · invited 11/30, not yet signed in</div><div class="rowb"><span class="btn">Send the invitation again</span></div></div>
+  <div class="rowb"><span class="btn p">Add a person</span></div>
+</div>
+<div class="note">The firm always keeps at least one Admin: the last Admin cannot be removed or changed.</div>
+</section>
+
+<section class="screen" id="B"><span class="tag">B · Roles</span>
+<h2>Setup, Roles</h2>
+<p class="why">Four roles. What each can do is <b>shown here in one table</b>, so nobody has to guess why a button is grey.</p>
+<div class="frame">
+  <div class="tabs"><span>People</span><span class="on">Roles</span><span>Workflows</span><span>Chat</span><span>Firm</span></div>
+  <div class="card">
+    <div class="perm">
+      <div class="l hd">What a person can do</div><div class="hd">Dev</div><div class="hd">Admin</div><div class="hd">User</div><div class="hd">Read</div>
+      <div class="l">Open every page</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓</div>
+      <div class="l">Export and print</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓</div>
+      <div class="l">Change data, upload documents</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓</div><div class="n">–</div>
+      <div class="l">Ask Baywise, read documents</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓</div><div class="n">–</div>
+      <div class="l">Do a workflow step given to them</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓</div><div class="n">–</div>
+      <div class="l">Approve, when named as approver</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓</div><div class="n">–</div>
+      <div class="l">Set up a new portfolio</div><div class="y">✓</div><div class="y">✓</div><div class="n">–</div><div class="n">–</div>
+      <div class="l">People and roles</div><div class="y">✓</div><div class="y">✓</div><div class="n">–</div><div class="n">–</div>
+      <div class="l">Set up and edit workflows</div><div class="y">✓</div><div class="y">✓</div><div class="n">–</div><div class="n">–</div>
+      <div class="l">Chat budget and firm settings</div><div class="y">✓</div><div class="y">✓</div><div class="n">–</div><div class="n">–</div>
+      <div class="l">Sample data and diagnostics</div><div class="y">✓</div><div class="n">–</div><div class="n">–</div><div class="n">–</div>
+    </div>
+  </div>
+</div>
+<div class="note">People you have today keep their access: Administrator becomes Admin, Editor becomes User, Viewer becomes Read Only.</div>
+</section>
+
+<section class="screen" id="C"><span class="tag">C · New portfolio</span>
+<h2>Only an Admin sets up a portfolio</h2>
+<p class="why">What a <b>User</b> sees on the Portfolio Picker. The button stays, grey, with the reason beside it.</p>
+<div class="frame">
+  <div class="title">Portfolios</div>
+  <div class="card"><div class="h"><h3>Harbor Point Fund I</h3><span class="chip ok">6 assets</span></div></div>
+  <div class="card"><div class="h"><h3>Harbor Point Fund II</h3><span class="chip ok">3 assets</span></div></div>
+  <div class="rowb"><span class="btn off">Set up a new portfolio</span></div>
+  <div class="sub" style="margin-top:6px">Only an Admin can set up a portfolio. Your Admins are Dana Reyes and Marcus Lee.</div>
+</div>
+</section>
+
+<section class="screen" id="D"><span class="tag">D · Workflows</span>
+<h2>Setup, Workflows</h2>
+<p class="why">Every workflow your firm uses, in one list: <b>the ones Baywise ships</b> and <b>your own</b>. Each has Edit and Copy.</p>
+<div class="frame">
+  <div class="tabs"><span>People</span><span>Roles</span><span class="on">Workflows</span><span>Chat</span><span>Firm</span></div>
+  <div class="card"><div class="h"><h3>Acquisitions</h3><span class="chip">Baywise default</span></div><div class="sub">26 steps · 2 approvals · in use on 4 deals</div><div class="rowb"><span class="btn">Edit</span><span class="btn">Copy</span></div></div>
+  <div class="card"><div class="h"><h3>Dispositions</h3><span class="chip">Baywise default</span></div><div class="sub">25 steps · 2 approvals · in use on 1 sale</div><div class="rowb"><span class="btn">Edit</span><span class="btn">Copy</span></div></div>
+  <div class="card"><div class="h"><h3>Acquisitions, joint venture</h3><span class="chip new">Your firm's</span></div><div class="sub">28 steps · 3 approvals · copied from Acquisitions 12/2 · not yet in use</div><div class="rowb"><span class="btn">Edit</span><span class="btn">Copy</span><span class="btn">Delete</span></div></div>
+  <div class="rowb"><span class="btn p">Set up a new workflow</span></div>
+</div>
+<div class="note">Editing a default changes it for your firm only, and "Put back the Baywise default" undoes it. A workflow in use cannot be deleted.</div>
+</section>
+
+<section class="screen" id="E"><span class="tag">E · New workflow</span>
+<h2>Set up a new workflow</h2>
+<p class="why">Two questions, then the step list opens. Starting from a template is the quick way.</p>
+<div class="frame">
+  <div class="title">Set up a new workflow</div>
+  <div class="field"><label>Name</label><div class="in">Lease renewal</div></div>
+  <div class="field"><label>Used for</label><div class="in">A lease <i>▾</i></div><div class="sub">A deal, a sale, a lease, an asset, or a portfolio</div></div>
+  <div class="field"><label>Start from</label>
+    <div class="card" style="margin-bottom:6px"><div class="h"><h3>Acquisitions</h3><span class="sub">26 steps</span></div></div>
+    <div class="card" style="margin-bottom:6px"><div class="h"><h3>Dispositions</h3><span class="sub">25 steps</span></div></div>
+    <div class="card" style="margin-bottom:6px; border-color:var(--primary); background:var(--primary-soft)"><div class="h"><h3>Blank</h3><span class="sub">no steps yet</span></div></div>
+  </div>
+  <div class="rowb"><span class="btn p">Continue</span><span class="btn">Cancel</span></div>
+</div>
+</section>
+
+<section class="screen" id="F"><span class="tag">F · Steps</span>
+<h2>The step list</h2>
+<p class="why">A plain list, in order. <b>Drag to reorder</b>, tap a step to change it. No branches in this first cut: a step that says "go back to step 3" is done by a person.</p>
+<div class="frame">
+  <div class="crumb">Setup · Workflows</div>
+  <div class="title">Acquisitions <span class="chip">26 steps</span></div>
+  <div class="step"><span class="grip">⋮⋮</span><span class="no">7</span><div class="b"><b>Offer made</b><span class="chip">Task</span> <span class="sub">Acquisitions lead · due 5 days after step 6</span></div></div>
+  <div class="step"><span class="grip">⋮⋮</span><span class="no">8</span><div class="b"><b>Preliminary IC memo drafted, meeting set</b><span class="chip">Document</span> <span class="sub">Acquisitions lead · needs the IC memo</span></div></div>
+  <div class="step" style="border-color:var(--primary)"><span class="grip">⋮⋮</span><span class="no">9</span><div class="b"><b>The IC votes</b><span class="chip warn">Approval</span> <span class="sub">Dana Reyes and Marcus Lee, both · remind after 2 days</span></div></div>
+  <div class="step"><span class="grip">⋮⋮</span><span class="no">10</span><div class="b"><b>Underwriting and memo locked</b><span class="chip ok">Baywise checks</span> <span class="sub">done by itself when both are locked</span></div></div>
+  <div class="step"><span class="grip">⋮⋮</span><span class="no">11</span><div class="b"><b>Buying entity set up, bank account opened</b><span class="chip">Task</span> <span class="sub">Priya Shah · due 10 days after step 9</span></div></div>
+  <div class="fold">Steps 1 to 6 and 12 to 26</div>
+  <div class="rowb"><span class="btn">Add a step</span><span class="btn p">Save</span></div>
+</div>
+<div class="note">Four kinds of step, fixed by Baywise: Task, Document, Approval, and a check Baywise does from its own figures.</div>
+</section>
+
+<section class="screen" id="G"><span class="tag">G · One step</span>
+<h2>Editing a step</h2>
+<p class="why">Everything about a step on one short form: <b>who does it, who approves, when it is due, who is told</b>.</p>
+<div class="frame">
+  <div class="title">Step 9</div>
+  <div class="field"><label>Name</label><div class="in">The IC votes</div></div>
+  <div class="field"><label>Kind of step</label><div class="in">Approval <i>▾</i></div></div>
+  <div class="field"><label>Approvers</label><div class="in">Dana Reyes, Marcus Lee <i>▾</i></div><div class="sub">Needs: <b>all of them</b> · or any one of them</div></div>
+  <div class="field"><label>If not approved</label><div class="in">Mark the deal Passed <i>▾</i></div></div>
+  <div class="field"><label>Due</label><div class="in">3 days after step 8 <i>▾</i></div></div>
+  <div class="field"><label>Reminder</label><div class="in">After 2 days, then every day <i>▾</i></div></div>
+  <div class="field"><label>Tell when done</label><div class="in">Acquisitions lead, Priya Shah <i>▾</i></div></div>
+  <div class="rowb"><span class="btn p">Done</span><span class="btn">Remove this step</span></div>
+</div>
+</section>
+
+<section class="screen" id="H"><span class="tag">H · In use</span>
+<h2>What people see on a deal</h2>
+<p class="why">The same steps, on the deal itself and on Home under Actions Needed. An approver gets <b>two buttons and a note box</b>.</p>
+<div class="frame">
+  <div class="crumb">Acquisitions · Pipeline</div>
+  <div class="title">Alder Street Industrial</div>
+  <div class="card">
+    <div class="h"><h3>Acquisitions workflow</h3><span class="chip new">Step 9 of 26</span></div>
+    <div class="step" style="margin-top:8px"><span class="no done">✓</span><div class="b"><b>Preliminary IC memo drafted</b><span class="sub">Priya Shah · 12/1</span></div></div>
+    <div class="step" style="border-color:var(--primary)"><span class="no now">9</span><div class="b"><b>The IC votes</b><span class="sub">Dana Reyes approved 12/2 · waiting for Marcus Lee · due 12/4</span>
+      <div class="rowb"><span class="btn p">Approve</span><span class="btn">Do not approve</span></div></div></div>
+    <div class="step"><span class="no">10</span><div class="b"><b>Underwriting and memo locked</b><span class="sub">Baywise checks</span></div></div>
+  </div>
+</div>
+<div class="note">Every approval is kept with the name, the date and the note, and shows on the IC memo.</div>
+</section>
+
+<section class="screen" id="Q"><span class="tag">Questions</span>
+<h2>Seven things to confirm</h2>
+<ol class="q2">
+  <li><b>Developer role.</b> What is it for? <span class="rec">Recommended:</span> everything an Admin can do, plus sample data and diagnostics. Only you hold it; an Admin cannot give it out.</li>
+  <li><b>People you have today.</b> <span class="rec">Recommended:</span> Administrator becomes Admin, Editor becomes User, Viewer becomes Read Only, with no action from anyone.</li>
+  <li><b>What a role can do.</b> <span class="rec">Recommended:</span> fixed per role in this first cut (table B). Limits by portfolio or by menu area come later if you want them.</li>
+  <li><b>Who approves.</b> <span class="rec">Recommended:</span> named people, with "all of them" or "any one of them". Read Only can never approve.</li>
+  <li><b>Reminders.</b> <span class="rec">Recommended:</span> on Home under Actions Needed first. Email reminders need a mail service, so they come in a later patch.</li>
+  <li><b>Leasing and Property Management templates.</b> <span class="rec">Recommended:</span> I draft a Leasing step list for you to mark up in 1.3.1; Property Management comes with Maintenance Requests (1.3.6).</li>
+  <li><b>Asana.</b> <span class="rec">Recommended:</span> 1.3.1 keeps every step inside Baywise. The Asana link gets its own mockup once the workflows run.</li>
+</ol>
+<p class="fict">Fictional names and figures. Nothing here is your firm's data.</p>
+</section>
+
+</main></body></html>
