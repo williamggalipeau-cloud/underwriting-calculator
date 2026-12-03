@@ -32,6 +32,7 @@ import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { SAMPLE_SERVICE_FILE, keepSampleServiceWhole, withSampleService } from "@/lib/sampleDataService";
 import LogoMark from "@/components/LogoMark";
+import FirmMark from "@/components/FirmMark";
 import SignInGate from "@/components/SignInGate";
 import UnderwriterMarket from "@/components/UnderwriterMarket";
 import LoanSetup from "@/components/LoanSetup";
@@ -2534,7 +2535,7 @@ export default function Home() {
           )}
           {/* 1.3.2 (the user, 12/3): your firm's name, right of the logo. 1.3.2.3 (the user, 12/3: "move the firm name to the center of the page in bold letters"):
               on a computer it is in bold in the middle of the bar. While the save bar shows on a window under 1280px there is no room in the middle, so it stays in line. */}
-          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 min-w-0 max-w-[38vw] truncate border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:ml-3 lg:max-w-xs lg:border-0 lg:pl-0 lg:text-lg lg:font-bold lg:text-white ${saveBarOn ? "max-sm:hidden xl:absolute xl:left-1/2 xl:top-1/2 xl:ml-0 xl:-translate-x-1/2 xl:-translate-y-1/2" : "lg:absolute lg:left-1/2 lg:top-1/2 lg:ml-0 lg:-translate-x-1/2 lg:-translate-y-1/2"}`}>{dbLink.name}</span>}
+          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 flex min-w-0 max-w-[38vw] items-center gap-2 border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:max-w-sm lg:border-0 lg:pl-0 lg:text-lg lg:font-bold lg:text-white ${saveBarOn ? "max-sm:hidden lg:ml-3 xl:absolute xl:left-1/2 xl:top-1/2 xl:ml-0 xl:-translate-x-1/2 xl:-translate-y-1/2" : "lg:absolute lg:left-1/2 lg:top-1/2 lg:ml-0 lg:-translate-x-1/2 lg:-translate-y-1/2"}`}><span className="truncate">{dbLink.name}</span>{/* 1.3.2.3: the firm's mark, right of its name, on a computer */}<FirmMark name={dbLink.name} className="h-7 w-7 shrink-0 max-lg:hidden" /></span>}
           <span className="flex-1" />
           {/* 1.3.2: the menu is behind this button on a phone and a narrow window; on a computer it shows only when the person has hidden the menu. */}
           <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-label="Menu" className="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xl hover:bg-white/10 lg:hidden" data-testid="phone-menu">{navOpen ? "✕" : "☰"}</button>
