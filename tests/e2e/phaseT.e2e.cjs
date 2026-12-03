@@ -113,7 +113,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.openTab(p, "Service Contracts");
   await p.waitForTimeout(600);
   check((await p.getByTestId("pm-row-contracts").count()) === 0, "this asset has no contracts");
-  await p.getByTestId("pm-contracts").getByRole("button", { name: /^All assets|^All of/ }).click();
+  await FX.allAssets(p);
   await p.waitForTimeout(300);
   check((await p.getByTestId("pm-row-contracts").count()) === 1 && /Route 9 Small Bay/.test(await p.getByTestId("pm-row-contracts").innerText()), "whole-fund view lists every asset's contracts");
   const [dl] = await Promise.all([p.waitForEvent("download"), p.getByTestId("pm-contracts").getByRole("button", { name: "Excel" }).click()]);

@@ -102,7 +102,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(tk?.requested === "2026-11-20" && tk.notes === "Asked the broker" && sd.inputs.units.length > 0, "saved: proof requested and the note, on the asset");
 
   // The whole portfolio, and Excel
-  await pm.getByRole("button", { name: /^All/ }).click();
+  await FX.allAssets(p);
   await p.waitForTimeout(600);
   check((await ti.getByTestId("ti-row").count()) > tenants && (await ti.getByLabel(`Proof requested: ${T2.tenantName}`).isDisabled()), "all assets: every tenant, read-only");
   const [dl] = await Promise.all([p.waitForEvent("download"), ti.getByRole("button", { name: "Excel" }).click()]);

@@ -65,7 +65,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await rs.getByRole("button", { name: "Load example comps to try the tab" }).click();
   await p.waitForTimeout(400);
   check((await p.getByTestId("comps-firm-note").count()) === 0 && !/Fictional Firm Comp/.test(await rs.innerText()), "the first edit saves the asset's own comps");
-  const other = await p.locator("#asset-picker option").evaluateAll((os) => os.map((o) => o.value).find((v) => v !== "sample-deal-1" && !v.startsWith("snap:")));
+  const other = await p.locator("#asset-picker option").evaluateAll((os) => os.map((o) => o.value).find((v) => v !== "all" && v !== "sample-deal-1" && !v.startsWith("snap:")));
   await p.locator("#asset-picker").selectOption(other);
   await p.waitForTimeout(400);
   check(/Fictional Firm Comp/.test(await p.getByTestId("research").innerText()), "another asset still starts from the firm list");
@@ -77,7 +77,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(300);
   const tp = p.getByTestId("third-party");
   check(/No third-party research yet/.test(await tp.innerText()), "empty to start");
-  await tp.getByRole("button", { name: "Add research" }).click();
+  await tp.getByRole("button", { name: "Add research" }).first().click();
   const form = p.getByTestId("research-form");
   await form.getByLabel("Research type").selectOption("market");
   await form.getByLabel("Research title").fill("Q3 industrial market report");
