@@ -105,6 +105,8 @@ on the firm's own data warehouse 2.3.
   - The GP partner splits add up.
   - Cash is conserved from asset to fund.
 
+**For 1.2.42 (the user, 12/3: "go with 8"):** GitHub's browser tests run in eight parts on eight machines (four since 1.2.23), expected to bring a run from about 45 minutes to about 25. Done on this branch in `.github/workflows/tests.yml`, `tests/run-e2e.cjs` and `tests/node/start1223.test.cjs`; the time is to be measured on its first run.
+
 **Noted 12/3 for a later release (the user: "I don't have real documents to run against now. I'll need to source them and we can run later"):** the first real lease reading and the first real PDF rent roll reading on the live site wait until the user has sourced documents. Until then the reading is proven on sample documents and stand-in answers only.
 
 **In review: version 1.2.41, leases and rent rolls read in the app, viewers, and the notes of 12/3** (built 12/3 on top of 1.2.40 while it was in GitHub's tests; one script, `supabase/release_1_2_41.sql`, run by the user 12/3 ("SQL ran successfully") and read back as in place; the Chat function deployed by Claude 12/3 (its version 5) on the user's "go ahead an update the chat function in supabase"; `SAMPLE_DATA_VERSION` stays 32).

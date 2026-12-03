@@ -136,9 +136,9 @@ const letter = { doc_type: "offer_letter", title: "Letter of intent", summary: "
   check(/data-testid="sale-open-offers"/.test(disp) && /onOffers=\{\(\) => goTab\("offers"\)\}/.test(read("app/page.jsx")), "Assets for Sale shows the count and a link to the offers");
   check(/⬆ Upload offer letter\n/.test(no) && !/to read</.test(no) && /Baywise reads the letter and fills in the offer for you to check/.test(no) && /offerListings\(sales\)/.test(no), "the button says only what you do (Upload offer letter); the line under it says what happens next");
   const yml = read(".github/workflows/tests.yml"), run = read("tests/run-e2e.cjs");
-  check(/part: \[1, 2, 3, 4\]/.test(yml) && /E2E_SHARD: \$\{\{ matrix\.part \}\}\/4/.test(yml) && /needs: \[checks, browser\]/.test(yml) && /\n  test:\n/.test(yml) && /npm run test:regression/.test(yml) && /npm test\n/.test(yml), "GitHub runs the browser suites in four parts side by side, with one result named test that needs all of them and the checks");
+  check(/part: \[1, 2, 3, 4, 5, 6, 7, 8\]/.test(yml) && /E2E_SHARD: \$\{\{ matrix\.part \}\}\/8/.test(yml) && /needs: \[checks, browser\]/.test(yml) && /\n  test:\n/.test(yml) && /npm run test:regression/.test(yml) && /npm test\n/.test(yml), "GitHub runs the browser suites in four parts side by side, with one result named test that needs all of them and the checks");
   const files = fs.readdirSync(path.join(R, "tests/e2e")).filter((x) => x.endsWith(".e2e.cjs")).sort();
-  const parts = [1, 2, 3, 4].map((k) => files.filter((_, i) => i % 4 === k - 1));
+  const parts = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => files.filter((_, i) => i % 8 === k - 1)); // 1.2.42: eight parts (four in 1.2.23)
   check(/i % parts === part - 1/.test(run) && parts.flat().length === files.length && new Set(parts.flat()).size === files.length && Math.max(...parts.map((x) => x.length)) - Math.min(...parts.map((x) => x.length)) <= 1, `the four parts together are every suite, once (${parts.map((x) => x.length).join(" + ")} = ${files.length})`);
 }
 
