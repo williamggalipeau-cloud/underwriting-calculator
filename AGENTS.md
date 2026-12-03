@@ -37,6 +37,8 @@ Every tab and every document type has sample data in the sample portfolios, so e
 # Working rules (user, across sessions)
 
 - **Check before claiming.** Nothing is reported as done or correct until a test or a read of the live data confirms it.
+- **The user reads on an iPhone, on Pacific time (user, 12/3).** Keep messages short and easy to read on a phone: the answer first, short lists, no wide tables. Send short progress notes during long work. Send mockups as phone-width pictures in the style of the earlier ones in `docs/mockups`. Give times and dates in Pacific time.
+- **No coding of a new version before its plan is agreed (user, 12/3: "Don't code v1.3 until we've agreed the plan").** Scope it with the user first and record what is agreed in the plan.
 - **Plain English** in everything written to the user. Say "your firm's data", not "workspace". Label figures as live data or test copy.
 - **Data and security.** Fictional sample data only. Never commit the user's firm data, any key, or the Google API key. Never use the Supabase service_role key. Database changes go in `supabase/*.sql` for the user to run. Live data is read-only unless the user asks for a change.
 - **Release link and notes (user, 11/27: "you keep forgetting to send the link and notes").** Right after a merge, the reply to the user ends with the release link and the notes to paste, and nothing else follows them in that reply: no further work is started until that message has been sent. Text written in the middle of a working turn is easy for the user to miss.

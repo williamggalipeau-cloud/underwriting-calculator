@@ -30,7 +30,7 @@ check(/import Fold from "@\/components\/Fold";/.test(qu), "it uses the fold the 
 const v = /APP_VERSION = "([^"]+)"/.exec(read("lib/version.js"))[1];
 check(v === require(R + "/package.json").version && v.localeCompare("1.2.36", undefined, { numeric: true }) >= 0, "version 1.2.36 or later");
 check(/### 7\.107 /.test(man) && /### What's in 1\.2\.36/.test(man) && /\*\*New in 1\.2\.36\.\*\*/.test(man), "the manual has the release");
-check(/\| 1\.2\.36 \|/.test(plan) && /version 1\.2\.36/.test(plan) && [1, 2, 3, 4, 5, 6, 7, 8].every((n) => new RegExp(`^\\| 1\\.3\\.${n} \\|`, "m").test(plan)) && /^\| After 1\.3\.8 \|/m.test(plan), "the plan has the release, and the Releases table carries 1.3.1 to 1.3.8 and the real-user testing step");
+check(/\| 1\.2\.36 \|/.test(plan) && /version 1\.2\.36/.test(plan) && [1, 2, 3, 4, 5, 6, 7, 8, 9].every((n) => new RegExp(`^\\| 1\\.3\\.${n} \\|`, "m").test(plan)) && /^\| After 1\.3\.9 \|/m.test(plan), "the plan has the release, and the Releases table carries 1.3.1 to 1.3.8 and the real-user testing step");
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
