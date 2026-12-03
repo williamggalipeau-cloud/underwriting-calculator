@@ -44,7 +44,7 @@ async function walk(b, W) {
   await p.waitForTimeout(4000);
   await FX.saveLoadUpgrade(p);
   const main = p.locator("main");
-  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [], repeat: [] };
+  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [], repeat: [], size: [] };
   let pages = 0;
   // What every page is measured on.
   const measure = async (name, { home = false } = {}) => {
@@ -59,6 +59,8 @@ async function walk(b, W) {
       return {
         over: document.documentElement.scrollWidth - window.innerWidth,
         heading: [...main.querySelectorAll("h2")].filter(vis).map((h) => h.textContent.trim())[0] ?? "",
+        // 1.3.2.1: the page's name is the same size on every page (22px).
+        size: (() => { const h = [...main.querySelectorAll("h2")].filter(vis)[0]; return h ? Math.round(parseFloat(getComputedStyle(h).fontSize)) : 0; })(),
         text: main.innerText.trim().length,
         loose: tables.filter((t) => !t.classList.contains("card-list") && !scrolls(t)).length,
         back: !!document.querySelector('[data-testid="function-back"]'),
@@ -77,6 +79,7 @@ async function walk(b, W) {
     });
     if (m.over > 1) bad.wide.push(`${name} (+${m.over}px)`);
     if (!m.heading) bad.heading.push(name);
+    if (m.heading && m.size !== 22) bad.size.push(`${name} (${m.size}px)`);
     if (m.text < 40) bad.blank.push(name);
     if (W < 640 && m.loose) bad.cards.push(`${name} (${m.loose})`);
     if (!home && !m.back) bad.back.push(name);
@@ -124,6 +127,7 @@ async function walk(b, W) {
   check(pages === wantPages && wantPages >= 45 + 7, `${where}: every page and every function home page was opened (${pages} of ${wantPages})`);
   check(left("wide").length === 0, `${where}: no page is wider than the screen (${left("wide").join("; ")})`);
   check(left("heading").length === 0, `${where}: every page has its name as a heading (${left("heading").join("; ")})`);
+  check(left("size").length === 0, `${where}: every page's name is the same size, 22px (${left("size").join("; ")})`);
   check(left("blank").length === 0, `${where}: no page opens empty on the sample firm (${left("blank").join("; ")})`);
   check(left("back").length === 0, `${where}: every page of a function has the way back to the function's home (${left("back").join("; ")})`);
   if (W < 640) check(left("cards").length === 0, `${where}: every table is cards, or scrolls inside its own box (${left("cards").join("; ")})`);
