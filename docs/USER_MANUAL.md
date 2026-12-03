@@ -906,7 +906,9 @@ skill, agent or connector beyond the two Supabase tools noted above).
   was read. The cloud session's `send_later` once more (a check-in for
   1.3.1.2's merge), `delete_trigger` once (that check-in, no longer
   needed once the merge was done) and `subscribe_pr_activity` once more
-  (this release's pull request). No skill.
+  (this release's pull request). After that, `send_later` once more (a
+  check-in on this pull request's tests) and `list_triggers` once (to
+  read which check-ins were still waiting). No skill.
 - **1.3.1.2** — the same session (the night of 12/3). New in the record
   since the entries below (counted from the session record when this was
   written): Supabase `get_project` once and `get_organization` once, at
