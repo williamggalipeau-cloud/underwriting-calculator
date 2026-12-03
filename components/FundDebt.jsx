@@ -4,6 +4,8 @@
 // loan in the fund: maturity ladder, extension tests, refinance planner,
 // rate exposure and caps, lender concentration. Read-only.
 import HowThisWorks from "@/components/HowThisWorks";
+import ResetButton from "@/components/ResetButton";
+import { REFI_PLANNER_START, refiPlannerChanged } from "@/lib/reset";
 import { portfolioRecourse } from "@/lib/loanRecourse";
 import { sndaByLoan } from "@/lib/snda";
 import { useMemo, useState } from "react";
@@ -28,7 +30,7 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
   const [fund, setFund] = useState(names[0] ?? "");
   const [refiId, setRefiId] = useState("");
   const [cards, setCards] = useState(true); // 1.2.29 (design step 2): on a phone, the page's lists as cards (or the full tables)
-  const [refiIn, setRefiIn] = useState({ ratePct: 6.5, maxLtvPct: 65, minDscr: 1.25, amortYears: 30, minDebtYieldPct: "" });
+  const [refiIn, setRefiIn] = useState({ ...REFI_PLANNER_START });
   const qs = quarterEnds(todayISO, 8);
   const [certQ, setCertQ] = useState(qs[0]);
   const [certLoan, setCertLoan] = useState("");
@@ -70,6 +72,8 @@ export default function FundDebt({ deals = [], funds = {}, marks = {}, todayISO 
             <div className="flex flex-wrap items-end gap-2 text-xs">
               <label className="flex flex-col"><span className="text-xs text-gray-500">Loan</span><select aria-label="Refinance loan" value={refiLoan?.id ?? ""} onChange={(e) => setRefiId(e.target.value)} className={inp}>{loans.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
               {[["ratePct", "Rate (%)"], ["maxLtvPct", "Max LTV (%)"], ["minDscr", "Min DSCR"], ["amortYears", "Amortization (yrs)"], ["minDebtYieldPct", "Min debt yield (%)"]].map(([k, l]) => <label key={k} className="flex flex-col"><span className="text-xs text-gray-500">{l}</span><input aria-label={l} type="number" step="any" value={refiIn[k]} onChange={(e) => setRefiIn({ ...refiIn, [k]: e.target.value === "" ? "" : Number(e.target.value) })} className={`${inp} w-20`} /></label>)}
+              {/* 1.3.3.2: the one Reset (lib/reset.js). The planner saves nothing, so it does not ask. */}
+              <ResetButton page="refiplanner" changed={refiPlannerChanged(refiIn, refiId, loans[0]?.id)} onReset={() => { setRefiId(""); setRefiIn({ ...REFI_PLANNER_START }); }} />
             </div>
             {refi && (
               <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs tabular-nums" data-testid="refi-result">

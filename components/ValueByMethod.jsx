@@ -7,6 +7,8 @@
 // and (b) a Q1 or Q3 internal value when they press "Use" (lib/valuationMethods.js).
 import { useMemo, useState } from "react";
 import ProfitSplit from "@/components/ProfitSplit";
+import ResetButton from "@/components/ResetButton";
+import { valueMethodReset } from "@/lib/reset";
 import { ExitCapNote } from "@/components/ServiceComps";
 import { moneyShort } from "@/lib/format";
 import { quarterLabel } from "@/lib/valuations";
@@ -205,6 +207,8 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
           <select data-view value={asset.id} onChange={(e) => onPick?.(e.target.value)} aria-label="Asset" data-testid="vm-asset" className="h-10 max-w-full rounded-md border border-gray-300 bg-white px-2 text-sm">
             {assets.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
+          {/* 1.3.3.2: the one Reset (lib/reset.js). It replaces "Put every rate back to where it starts" under More settings. */}
+          {canEdit && <ResetButton page="valuation" changed={changed} onReset={() => onDealInputs(deal.id, valueMethodReset)} />}
           {onExport && <button type="button" onClick={() => onExport(asset.id)} data-testid="vm-export" title="Every asset's value by each method, and this asset's working" className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>}
         </div>
       </div>
@@ -264,7 +268,6 @@ export default function ValueByMethod({ deals, assets, asOf, marks = {}, onAsset
             <RateInput label="Buyer's costs" value={s.buyersCostsPct} start={w.defaults.buyersCostsPct} disabled={!canEdit} onSave={(v) => save("buyersCostsPct", v)} testid="vm-rate-buyersCostsPct" />
           </div>
           <p className="pb-1 text-gray-500">Owner&apos;s costs and vacancy is the share of gross rent that does not reach NOI in the plan&apos;s last year; the two rent-roll methods take it off each rent. Buyer&apos;s costs is zero unless you value net of a purchaser&apos;s costs; it then comes off every method.</p>
-          {canEdit && changed && <button type="button" onClick={() => onDealInputs(deal.id, (inp) => { const next = { ...inp }; const keep = inp.valueMethod?.method; if (keep) next.valueMethod = { method: keep }; else delete next.valueMethod; return next; })} className="pb-1 font-medium text-blue-700 hover:underline" data-testid="vm-reset">Put every rate back to where it starts</button>}
         </details>
       </div>
 

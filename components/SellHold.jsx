@@ -2,6 +2,8 @@
 
 import ShowingLine from "@/components/ShowingLine";
 import HowThisWorks from "@/components/HowThisWorks";
+import ResetButton from "@/components/ResetButton";
+import { sellHoldChanged, sellHoldReset } from "@/lib/reset";
 import { useMemo, useState } from "react";
 import { DECISIONS, DEFAULT_REFI, allHoldDecisions, assetSellHold, fundScenario, termFlags } from "@/lib/sellHold";
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
@@ -136,6 +138,8 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
             Decision date
             <input type="date" value={decisionDate} disabled={!canEdit} onChange={(e) => e.target.value && save({ decisionDate: e.target.value })} className="rounded-md border border-gray-200 px-2 py-1 text-gray-900" />
           </label>
+          {/* 1.3.3.2: the one Reset (lib/reset.js). It replaces "Reset to base plan", which put back the decisions only. */}
+          {canEdit && <ResetButton page="sellhold" changed={sellHoldChanged(sh, todayISO())} onReset={() => { onTermsChange({ sellHold: sellHoldReset(sh) }); setCapNote(null); setAllMode("shift"); setAllYears(1); }} />}
           <ShowingLine all={scope === "fund"} name={deal?.inputs?.propertyName} count={fundDeals?.length ?? null} testId="sellhold-showing" className="basis-full" />
           <button type="button" onClick={exportXlsx} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>
         </div>
@@ -228,7 +232,6 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
           {canEdit && (
             <div className="flex flex-wrap gap-2 text-xs">
               <button type="button" onClick={() => save({ decisions: suggested })} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 font-medium text-blue-700 hover:bg-blue-100">Use suggested decisions</button>
-              <button type="button" onClick={() => save({ decisions: {} })} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50">Reset to base plan</button>
             </div>
           )}
 

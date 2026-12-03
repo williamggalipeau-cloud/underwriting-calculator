@@ -1,5 +1,5 @@
 "use client";
-// 1.1.30: the office and industrial mix. Each unit's use and office SF are
+// 1.1.30: Property Use Mix (named "Office and industrial mix" until 1.3.3.2). Each unit's use and office SF are
 // entered on the Rent Roll (UnitMixEditor, with the targets); the Asset
 // Business Plan compares purchase, today and target (MixCompare); Portfolio
 // Summary lists the assets and the portfolio weighted by SF (PortfolioMix).
@@ -28,7 +28,7 @@ export function UnitMixEditor({ inputs, units, onUnits, onInputs }) {
   const totals = { sf: targetTotal(t, "sf"), rent: targetTotal(t, "rent") };
   return (
     <details className="rounded-xl border border-gray-200 bg-white" data-testid="rr-mix-section">
-      <summary className="cursor-pointer px-3 py-2 text-sm"><b>Office and industrial mix</b><span className="text-gray-600"> · {mix.rows.filter((r) => r.sf > 0).map((r) => `${p1(r.pctSF)} ${r.label.toLowerCase()}`).join(", ") || "no units"}; office build-out {p1(mix.officeBuildoutPct)}{mix.unconfirmed ? `; ${mix.unconfirmed} unit${mix.unconfirmed === 1 ? "" : "s"} not confirmed` : ""}{tie.ties ? "" : "; office SF does not tie"}</span></summary>
+      <summary className="cursor-pointer px-3 py-2 text-sm"><b>Property Use Mix</b><span className="text-gray-600"> · {mix.rows.filter((r) => r.sf > 0).map((r) => `${p1(r.pctSF)} ${r.label.toLowerCase()}`).join(", ") || "no units"}; office build-out {p1(mix.officeBuildoutPct)}{mix.unconfirmed ? `; ${mix.unconfirmed} unit${mix.unconfirmed === 1 ? "" : "s"} not confirmed` : ""}{tie.ties ? "" : "; office SF does not tie"}</span></summary>
       <div className="space-y-3 p-3 pt-0">
         <div className="max-h-80 overflow-auto rounded-lg border border-gray-100">
           <table className="w-full min-w-[520px] text-xs" data-testid="mix-units">
