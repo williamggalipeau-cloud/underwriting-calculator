@@ -91,7 +91,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(1200);
   check((await main.getByTestId("fund-nav").count()) === 1, "link opens Portfolio Return");
   // Annual-report date on Leases → Critical dates (fund scope)
-  await FX.openTab(p, /^Leases/);
+  await FX.openTab(p, /^Current Leases/);
   await p.waitForTimeout(1500);
   await FX.allAssets(p);
   await p.waitForTimeout(800);

@@ -87,7 +87,9 @@ async function walk(b, W) {
     }
   }
   const left = (k) => bad[k].filter((x) => !(KNOWN[k] ?? []).some((n) => x.startsWith(n)));
-  check(pages >= 46 + 7, `${where}: every page and every function home page was opened (${pages})`);
+  // The count is lib/tabs.js's own: every page of every function, and one home page per function.
+  const groupsWithPages = TAB_GROUPS.filter((x) => x.tabs.length), wantPages = groupsWithPages.reduce((n, x) => n + x.tabs.length, 0) + groupsWithPages.length;
+  check(pages === wantPages && wantPages >= 45 + 7, `${where}: every page and every function home page was opened (${pages} of ${wantPages})`);
   check(left("wide").length === 0, `${where}: no page is wider than the screen (${left("wide").join("; ")})`);
   check(left("heading").length === 0, `${where}: every page has its name as a heading (${left("heading").join("; ")})`);
   check(left("blank").length === 0, `${where}: no page opens empty on the sample firm (${left("blank").join("; ")})`);

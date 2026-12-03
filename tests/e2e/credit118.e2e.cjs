@@ -61,9 +61,24 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(600);
   const filt = await tc.getByRole("tablist", { name: "Tenant Credit filter" }).innerText();
   // 1.1.28: with the joint venture's and separate account's three credit stories (two to watch, one with no record).
-  check(/Needs attention 8/.test(filt) && /All tenants \d{2,}/.test(filt), `filters: ${filt.replace(/\s+/g, " ")}`);
+  // 1.3.2 (the "All portfolios" rule): Tenant Credit asks for a portfolio first, so "All assets" is all the assets of
+  // the portfolio chosen. Model Fund I has its own 5 (4 Weak, 1 Missing); the firm's 8 are counted over its portfolios.
+  check(/Needs attention 5/.test(filt) && /All tenants \d{2,}/.test(filt), `filters: ${filt.replace(/\s+/g, " ")}`);
   const statuses = await tc.getByTestId("credit-status").allInnerTexts();
-  check(statuses.filter((x) => x === "Weak").length === 6 && statuses.filter((x) => x === "Missing").length === 2, `needs attention: 6 Weak, 2 Missing (Model Fund I's 4 and 1, the two portfolios' 2 and 1) (${statuses.join(", ")})`);
+  check(statuses.filter((x) => x === "Weak").length === 4 && statuses.filter((x) => x === "Missing").length === 1, `needs attention in Model Fund I: 4 Weak, 1 Missing (${statuses.join(", ")})`);
+  {
+    const pick = p.getByTestId("working-on");
+    const others = (await pick.locator("option").evaluateAll((os) => os.map((o) => o.value))).filter((v) => v && v !== "Model Fund I");
+    const all = [...statuses];
+    for (const v of others) {
+      await pick.selectOption(v); await p.waitForTimeout(600);
+      await FX.allAssets(p); await p.waitForTimeout(400);
+      all.push(...(await tc.getByTestId("credit-status").allInnerTexts()));
+    }
+    await pick.selectOption("Model Fund I"); await p.waitForTimeout(600);
+    await FX.allAssets(p); await p.waitForTimeout(400);
+    check(others.length >= 2 && all.filter((x) => x === "Weak").length === 6 && all.filter((x) => x === "Missing").length === 2, `needs attention over the firm's portfolios, one at a time: 6 Weak, 2 Missing (Model Fund I's 4 and 1, the other portfolios' 2 and 1) (${all.join(", ")})`);
+  }
   const hl = tc.getByTestId("credit-row").filter({ hasText: "Harbor Light Industrial" });
   check(/Credit change: Lost its largest customer/.test(await hl.innerText()) && /Rent 60\+ days late/.test(await hl.innerText()) && /Paydex 74 \/ 70/.test(await hl.innerText()), "Harbor Light: score passes, but a credit-change flag and rent 60+ days late → Weak");
   check(/Consumer 612 \/ 650/.test(await tc.getByTestId("credit-row").filter({ hasText: "Airport Flex Park" }).innerText()), "Airport Flex: score 612 below 650, shown in red");

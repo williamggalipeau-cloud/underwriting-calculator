@@ -2,8 +2,8 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.2** (2026-12-03). The version shows next to the Baywise
-name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
+Version: **1.3.2** (2026-12-03). The version shows at the foot of Home
+(since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
 The detailed plan (what was decided and built in each release, and what is

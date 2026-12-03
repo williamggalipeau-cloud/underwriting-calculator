@@ -101,13 +101,15 @@ const text = async (loc) => (await loc.innerText()).replace(/\s+/g, " ").trim();
     // Upcoming Events: the choices are under the header, as on Actions Needed
     const cal = p.getByTestId("calendar");
     const tabsText = await text(cal.getByTestId("calendar-tabs"));
-    check(/Next 3 months \(\d+\) A year out \(\d+\) Past 12 months \(\d+\)/.test(tabsText) && (await cal.getByTestId("calendar-tab-next").getAttribute("aria-selected")) === "true" && !/Show all \d+, a year out|Show the past 12 months/.test(await text(cal)), `Upcoming Events has its choices under the header (${tabsText})`);
+    // 1.3.2 (the user, 12/3): the list opens on the next month; "Next 3 months" is the second of four choices.
+    const calN = (label) => Number(new RegExp(`${label} \\((\\d+)\\)`).exec(tabsText)?.[1] ?? NaN);
+    check(/^Next month \(\d+\) Next 3 months \(\d+\) A year out \(\d+\) Past 12 months \(\d+\)$/.test(tabsText) && (await cal.getByTestId("calendar-tab-month").getAttribute("aria-selected")) === "true" && (await cal.getByTestId("calendar-tab-next").getAttribute("aria-selected")) === "false" && calN("Next month") <= calN("Next 3 months") && calN("Next 3 months") <= calN("A year out") && !/Show all \d+, a year out|Show the past 12 months/.test(await text(cal)), `Upcoming Events has its four choices under the header and opens on the next month (${tabsText})`);
     const nNext = await cal.getByTestId("calendar-item").count();
     // (tests/e2e/phaseZ.e2e.cjs walks the three choices on a firm with events in each; a choice with nothing in it is greyed)
     const yearN = Number(tabsText.match(/A year out \((\d+)\)/)[1]);
     if (yearN > 0) { await cal.getByTestId("calendar-tab-year").click(); await p.waitForTimeout(300); }
     const nYear = await cal.getByTestId("calendar-item").count();
-    check(yearN > 0 ? nYear === yearN && nYear >= nNext && (await cal.getByTestId("calendar-tab-year").getAttribute("aria-selected")) === "true" : (await cal.getByTestId("calendar-tab-year").isDisabled()) && /Nothing scheduled in the next three months/.test(await text(cal)), `A year out lists the year's ${yearN} events`);
+    check(yearN > 0 ? nYear === yearN && nYear >= nNext && (await cal.getByTestId("calendar-tab-year").getAttribute("aria-selected")) === "true" : (await cal.getByTestId("calendar-tab-year").isDisabled()) && nNext === 0 && /Nothing scheduled in the next month/.test(await text(cal)), `A year out lists the year's ${yearN} events`);
     // Return Stress Testing, next to Portfolio Return
     const pm = TABS.TAB_GROUPS?.flatMap?.((g) => g.groups ?? [g]).find((g) => g.label === "Portfolio Management") ?? null;
     const labels = (pm?.tabs ?? []).map((t) => t.label);

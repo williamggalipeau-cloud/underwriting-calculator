@@ -50,7 +50,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const home = p.getByTestId("home");
 
   check((await home.count()) === 1, "the app opens on Home");
-  check((await p.locator("header").getByTestId("home-button").count()) === 1 && (await p.locator("nav").getByRole("button", { name: "Home", exact: true }).count()) === 0 && /^Home/.test(await p.getByTestId("home").locator("h2").innerText()), "Home is in the header (not in Functions); the landing page is Home (1.1.11: one name)");
+  // 1.3.2: Home is the first line of the side menu (it was in the header), still not one of the functions.
+  check((await p.getByTestId("home-button").count()) === 1 && (await p.getByTestId("side-menu").getByTestId("home-button").count()) === 1 && (await p.getByTestId("home-button").getAttribute("aria-current")) === "page" && (await p.locator("nav").getByRole("button", { name: "Home", exact: true }).count()) === 0 && /^Home/.test(await p.getByTestId("home").locator("h2").innerText()), "Home is the first line of the side menu (not in Functions), marked as the page that is open; the landing page is Home (1.1.11: one name)");
 
   // ── Actions Needed (urgent) and Calendar (upcoming), user 11/24 ──
   const att = p.getByTestId("attention");
@@ -62,6 +63,13 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(heads.join("|") === "ASSET NAME|DUE DATE|ACTION TYPE|OWNER|STATUS|DETAILS", `Actions Needed headers: ${heads.join(", ")}`);
   const calHeads = (await p.getByTestId("calendar").locator("thead th").allInnerTexts()).map((t) => t.trim().toUpperCase()).filter(Boolean);
   check(calHeads.join("|") === "ASSET NAME|DUE DATE|ACTION TYPE|OWNER|STATUS|DETAILS", "Upcoming Events: the same headers");
+  {
+    // 1.3.2 (the user, 12/3): Upcoming Events opens on the next month; "Next 3 months" is the second choice.
+    const tabsText = (await p.getByTestId("calendar-tabs").innerText()).replace(/\s+/g, " ").trim();
+    const nOf = (label) => Number(new RegExp(`${label} \\((\\d+)\\)`).exec(tabsText)?.[1] ?? NaN);
+    const monthDays = await p.getByTestId("calendar-item").evaluateAll((els) => els.map((e) => Number(e.dataset.days)));
+    check(/^Next month \(\d+\) Next 3 months \(\d+\) A year out \(\d+\) Past 12 months \(\d+\)$/.test(tabsText) && (await p.getByTestId("calendar-tab-month").getAttribute("aria-selected")) === "true" && monthDays.length === nOf("Next month") && monthDays.length > 0 && monthDays.every((d) => d >= 0 && d <= 31) && nOf("Next month") < nOf("Next 3 months") && nOf("Next 3 months") < nOf("A year out"), `Upcoming Events opens on the next month: ${monthDays.length} events within 31 days, fewer than the three months' and the year's (${tabsText})`);
+  }
   check((await leaseRow.getByTestId("status").inputValue()) === "Due now" && (await leaseRow.getByTestId("cell-owner").innerText()).trim().length > 0, `the lease row: Due now, owner ${await leaseRow.getByTestId("cell-owner").innerText()}`);
   // 1.2.0: one list per status. Due now holds only Due now; Past due only Past Due.
   const statsOf = async () => new Set(await att.getByTestId("status").evaluateAll((els) => els.map((e) => e.value ?? e.textContent)));
@@ -111,7 +119,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const calDays = await p.getByTestId("calendar-item").evaluateAll((els) => els.map((e) => Number(e.dataset.days)));
   const calStats = new Set(await cal.getByTestId("status").evaluateAll((els) => els.map((e) => e.value || e.textContent)));
   check([...calStats].every((x) => ["Due now", "Past Due", "Upcoming", "Completed"].includes(x)) && calStats.has("Upcoming"), `Upcoming Events statuses: ${[...calStats].join(", ")}`);
-  check(calDays.length > 0 && calDays.every((d) => d >= 0 && d <= 92), `Upcoming Events (default view): the next three months (${Math.min(...calDays)}–${Math.max(...calDays)} d)`);
+  check(calDays.length > 0 && calDays.every((d) => d >= 0 && d <= 92), `Upcoming Events (Next 3 months, the second choice since 1.3.2): the next three months (${Math.min(...calDays)}–${Math.max(...calDays)} d)`);
   await p.getByTestId("calendar-tab-year").click();
   await p.waitForTimeout(300);
   const allDays = await p.getByTestId("calendar-item").evaluateAll((els) => els.map((e) => Number(e.dataset.days)));
@@ -125,12 +133,13 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // ── Removed (user 11/24): Funds, Workflows, Recent activity ──
   check((await p.getByTestId("fund-card").count()) === 0 && (await p.getByTestId("lanes").count()) === 0 && (await p.getByTestId("recent-activity").count()) === 0, "no Funds, Workflows or Recent activity sections");
-  check((await p.locator("header").getByRole("navigation", { name: "Functions" }).count()) === 1, "the areas are in the top bar (1.2.0)");
+  check((await p.getByTestId("side-menu").getByRole("navigation", { name: "Functions" }).count()) === 1 && (await p.getByRole("navigation", { name: "Functions" }).count()) === 1 && (await p.locator("header").getByRole("navigation").count()) === 0 && (await p.getByTestId("side-menu").isVisible()), "the areas are in the side menu, open on a computer (1.3.2; they were in the top bar, 1.2.0)");
 
   // ── Order: Functions (Setup & Maintenance is its last area, 1.1.1); then Actions Needed, Upcoming Events, Asset Watch List ──
-  const areaNames = await p.getByTestId("function-areas").getByRole("button").evaluateAll((els) => els.map((e) => e.textContent.replace(/[▾▴\d]/g, "").trim()));
-  const an = areaNames.map((t) => t.replace(/^⚙\s*/, "").replace(/^Setup(?=Setup)/, "")); // 1.2.1: the button reads "Setup" on a computer and its full name on a phone
-  check(an.indexOf("Setup & Maintenance") === an.indexOf("Library") + 1 && (await p.getByTestId("setup-maintenance").count()) === 0, `Setup & Maintenance comes right after the last area (the gear, 1.2.0), closed by default (${an.join(" | ")})`);
+  // 1.3.2: the functions end with the Library in the side menu; Setup is the gear in the top bar on a computer, set apart from them.
+  const an = await p.getByTestId("function-areas").getByTestId("function-area").evaluateAll((els) => els.map((e) => e.textContent.replace(/[▾▴\d]/g, "").trim()));
+  const gear = p.getByTestId("top-bar").getByTestId("setup-area");
+  check(an.at(-1) === "Library" && !an.some((t) => /Setup/.test(t)) && (await gear.count()) === 1 && (await p.getByTestId("setup-area").count()) === 1 && /Setup/.test(await gear.innerText()) && /^Setup & Maintenance/.test((await gear.getAttribute("title")) ?? "") && (await gear.getAttribute("aria-expanded")) === "false" && (await p.getByTestId("setup-maintenance").count()) === 0, `Setup & Maintenance is the gear in the bar, not one of the functions (which end with the Library), closed by default (${an.join(" | ")})`);
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(200);
   const ys = [];

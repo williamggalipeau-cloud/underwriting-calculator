@@ -77,7 +77,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(800);
   const saved = ws.data.deals.find((d) => d.id === "sample-deal-1").inputs.units.find((u) => u.name === "001");
   check(saved.moveOut?.date === "2026-06-30" && saved.moveOut.reason === "expired" && saved.moveOut.tenantName === "Alpha Fictional Co" && saved.moveOut.note === "Did not renew" && saved.moveOut.by === "t@example.com" && saved.tenantName === "Alpha Fictional Co" && saved.leaseStatus === "occupied", `saved: the move-out is on the unit; the rent roll at purchase is unchanged (${JSON.stringify(saved.moveOut)}, ${saved.tenantName}, ${saved.leaseStatus})`);
-  await p.locator("header").getByTestId("home-button").click();
+  await FX.showMenu(p); await p.getByTestId("side-menu").getByTestId("home-button").click(); // 1.3.2: Home is the first line of the side menu
   await p.waitForTimeout(800);
   check(!/lease has ended with no newer lease recorded/.test(await attText()), "the Dashboard no longer lists an ended lease");
 

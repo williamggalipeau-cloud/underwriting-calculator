@@ -154,11 +154,18 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   check((await rd.getByTestId("dq-month").locator("option").count()) === 3, "three reports to choose from");
 
   // ── All portfolios ──
+  // 1.3.2 (the "All portfolios" rule, lib/tabs.js PORTFOLIO_FIRST_TABS): in a firm with more than one portfolio every
+  // Property Management page asks for a portfolio first and shows no figures, so the roll-up across portfolios is no
+  // longer what this page opens on. Choosing the portfolio brings the same report back, each tenant naming it.
   await p.getByTestId("working-on").selectOption("");
   await p.waitForTimeout(700);
-  const roll = await rd.getByTestId("dq-rollup").innerText();
-  check(/Model Fund I/.test(roll) && /Total/.test(roll) && roll.includes("$185"), "all portfolios: the roll-up table, with a total");
-  check((await rows.first().innerText()).includes(FUND), "and each tenant names its portfolio");
+  const ask = main.getByTestId("choose-portfolio");
+  const askOpts = await ask.getByTestId("choose-portfolio-option").allInnerTexts();
+  check((await ask.count()) === 1 && askOpts.length > 1 && askOpts.some((o) => o.includes(FUND)) && (await main.getByTestId("rent-delinquency").count()) === 0 && !/\$\d/.test(await main.innerText()), `all portfolios: the page asks which portfolio (${askOpts.length} to choose from) and shows no figures`);
+  await ask.getByTestId("choose-portfolio-option").filter({ hasText: FUND }).first().click();
+  await p.waitForTimeout(700);
+  check((await p.getByTestId("working-on").inputValue()) === FUND && (await rd.getByTestId("dq-pastdue").innerText()).includes("$185") && (await rd.getByTestId("dq-rollup").count()) === 0, "choosing Model Fund I shows its report again ($185), one portfolio and so no roll-up table");
+  check((await rows.count()) > 0 && /ledger-export\.csv/.test(await rd.getByTestId("dq-asof").innerText()), "and its tenants are listed from the report just saved");
 
   // ── Rent Roll: the line and the link ──
   await FX.openTab(p, /^Rent Roll/);

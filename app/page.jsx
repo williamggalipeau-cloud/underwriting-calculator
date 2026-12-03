@@ -947,8 +947,8 @@ export default function Home() {
     importedRef.current = data.importedFromVersion; // 1.1.31: kept through later saves, so the import banner does not come back
     applyWorkspace({ ...data, activeDealId: active || data.activeDealId }, `Opened ${firm.name}`);
     dbBaseline.current = auditSnapshot({ deals: [], savedDeals: [], funds: {}, comps: null, valuations: {}, baseCurve: null, ...data });
-    const savedAt = rows.reduce((m, r) => (r.updated_at && r.updated_at > m ? r.updated_at : m), "") || null;
-    linkDb(firm, { mode: "records", savedAt });
+    const newest = rows.reduce((m, r) => (r.updated_at && r.updated_at > m ? r.updated_at : m), "") || null;
+    linkDb(firm, { mode: "records", savedAt: newest });
   }
 
   // Puts one record into what's on screen without logging it as this
@@ -1992,7 +1992,6 @@ export default function Home() {
       // abstract gives complete terms for is saved as checked, and the
       // fund's GP parties are rebuilt from them.
       const { agreementFromAbstract } = await import("@/lib/gpPartners");
-      const { listDealDocs } = await import("@/lib/dealDocs");
       let gp = gpr.gp, switched = 0;
       // 1.1.31: only the sample agreements (by file name, in a sample portfolio). An agreement of the firm's own that is waiting to be checked is left for a person to check.
       const samplePortfolios = [SAMPLE_FUND_NAME, ...SAMPLE_VENTURE_NAMES].map((n) => n.toLowerCase());
@@ -2353,6 +2352,19 @@ export default function Home() {
     setReportTarget({ ...target, nonce: `${Date.now()}` });
     setActiveTab("reports");
   };
+  // 1.3.2: an item opened from a list (Home, a function's home page, the Closing Calendar) names its asset, so its page
+  // opens on that asset. With "All portfolios" chosen a page that asks for a portfolio first would stop on the question,
+  // and a function's home page lists every portfolio whatever is chosen: in both cases the Portfolio Picker moves to the
+  // asset's own portfolio (as a report opened from the Library does, 1.2.9). The person chose the asset; nothing is guessed.
+  const openDealPage = (id, tab, go) => {
+    const d = deals.find((x) => x.id === id);
+    if (d) {
+      setActiveDealId(id);
+      const f = resolveFund(d.inputs.fundName);
+      if (f && f !== scope && workingOptions.some((o) => o.value === f) && (scope || PORTFOLIO_FIRST_TABS.has(tab))) setWorkingOn(f);
+    }
+    go(tab);
+  };
   const openMemo = (target) => { setMemoFor({ ...target, from: activeTab }); setActiveTab("icmemo"); }; // 1.2.7: Back returns to the tab it was opened from
   async function goTab(id, opts) {
     setNavOpen(false); // 1.2.0: the phone menu closes once a tab is picked
@@ -2420,6 +2432,9 @@ export default function Home() {
   const BAR_OFF = "text-slate-300 hover:bg-white/10 hover:text-white";
   const MENU_LINE = "flex h-11 w-full items-center gap-2 border-t border-gray-200 px-4 text-left text-[15px] font-semibold";
   const savedClock = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
+  // 1.3.2: the bar while there is something to say about saving. On a phone it takes the room of the firm's name and
+  // the subtitle, so the ☰ button never leaves the screen.
+  const saveBarOn = !!(session && dbLink?.id && dbLink.role !== "viewer" && (dbLink.dirty || dbLink.conflict || dbLink.error || justSaved));
   const savedText = !session ? "Not saved. Sign in to save to the database" : lastSavedAt && !dbLink?.dirty ? `Saved ${savedClock(lastSavedAt)}` : "";
   const savedNote = <span className={isWide === false ? "text-xs text-gray-600" : "mr-2 whitespace-nowrap text-xs text-white/75"} data-testid="saved-at">{savedText}</span>;
   // Setup, the manual and the change log: in the bar on a computer ("bar"), lines of the menu on a phone ("menu").
@@ -2457,9 +2472,10 @@ export default function Home() {
           computer and fold into the ☰ menu on a phone; the open area's tabs
           are a white row under it. Save status is in the bar, so it never
           covers a button (it used to float over the page). */}
-      <header className="sticky top-0 z-30 bg-ink text-white" data-testid="top-bar">{/* above a table's fixed first column (1.1.31) */}
+      {/* 1.3.2: while the phone menu is open the bar sits above the grey behind the menu (and under the menu itself), so its ✕ button can be pressed. */}
+      <header className={`sticky top-0 bg-ink text-white ${navOpen ? "z-30 max-lg:z-[45]" : "z-30"}`} data-testid="top-bar">{/* above a table's fixed first column (1.1.31) */}
         <div className="flex items-center gap-x-1">
-          <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className="flex h-12 min-w-0 shrink-0 items-center gap-2 pl-4 text-left">{/* 1.2.16: tighter beside the logo, so the subtitle does not push the bar onto a second row */}
+          <button type="button" onClick={goHome} aria-label="Baywise: go to Home" className={`flex h-12 min-w-0 items-center gap-2 pl-4 text-left ${saveBarOn ? "max-sm:min-w-[7rem] sm:shrink-0" : "shrink-0"}`}>{/* 1.2.16: tighter beside the logo, so the subtitle does not push the bar onto a second row */}
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white">
               <LogoMark className="h-[22px] w-[22px]" />{/* 1.2.16: logo B (user, 12/1: "go with B") */}
             </div>
@@ -2470,7 +2486,7 @@ export default function Home() {
             </div>
           </button>
           {/* Save status (user, 11/24; in the bar since 1.2.0): shows whenever there are unsaved changes. */}
-          {session && dbLink?.id && dbLink.role !== "viewer" && (dbLink.dirty || dbLink.conflict || dbLink.error || justSaved) && (
+          {saveBarOn && (
             <div role="status" data-testid="save-bar" className={`flex items-center gap-2 rounded-md px-2.5 py-1 text-xs sm:order-1 sm:mr-4 max-sm:mr-1 ${dbLink.conflict || dbLink.error ? "bg-neg-soft text-neg" : dbLink.dirty ? "bg-warn-soft text-warn" : "bg-white/15 text-white"}`}>
               {dbLink.dirty || dbLink.error ? (
                 <>
@@ -2483,7 +2499,7 @@ export default function Home() {
             </div>
           )}
           {/* 1.3.2 (the user, 12/3): your firm's name, right of the logo. */}
-          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className="ml-2 min-w-0 max-w-[38vw] truncate border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:max-w-xs">{dbLink.name}</span>}
+          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 min-w-0 max-w-[38vw] truncate border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:max-w-xs ${saveBarOn ? "max-sm:hidden" : ""}`}>{dbLink.name}</span>}
           <span className="flex-1" />
           {/* 1.3.2: the menu is behind this button on a phone and a narrow window; on a computer it shows only when the person has hidden the menu. */}
           <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-label="Menu" className="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xl hover:bg-white/10 lg:hidden" data-testid="phone-menu">{navOpen ? "✕" : "☰"}</button>
@@ -2772,7 +2788,7 @@ export default function Home() {
                 done={comps?.actionsDone ?? {}} workflowItems={workflowItems} workspaceId={session && dbLink?.id ? dbLink.id : null}
                 hideTab={(tab) => tab.id === "firmecon" && !firmBoth}
                 onOpenTab={(tab) => goTab(tab)}
-                onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); goTab(tab); }}
+                onOpenDeal={(id, tab) => openDealPage(id, tab, goTab)}
               />
             )}
             {activeTab === "home" && (
@@ -2790,7 +2806,7 @@ export default function Home() {
                 scopeName={scope ? scopeLabel(scope, funds) : ""}
                 tabLabels={{ ...Object.fromEntries(TAB_GROUPS.flatMap((g) => g.tabs.map((t) => [t.id, t.label]))), changes: "Change log" }}
                 onOpenTab={(tab) => { setCalStartAll(tab === "calendar"); setActiveTab(tab); }}
-                onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); setActiveTab(tab); }}
+                onOpenDeal={(id, tab) => openDealPage(id, tab, setActiveTab)}
               />
             )}
             {/* 1.3.2 (the user, 12/3): the version number, in a footer on Home (it was in the top bar). */}
@@ -2969,11 +2985,20 @@ export default function Home() {
                 />
               );
               // Closed, or picked with no screening: the row's card only.
-              if (row && (st.kind === "closed" || !st.model)) return <div className="space-y-4">{card}</div>;
+              // 1.3.2 (the consistency walk): the page's name as its heading when the model, which draws its own
+              // (components/QuickUnderwrite.jsx), is not on the page: a closed deal, a deal with no model yet, an owned asset.
+              const heading = (
+                <div data-testid="quick-heading">
+                  <h2 className="text-base font-semibold text-gray-900">Underwriter</h2>
+                  <HowThisWorks tab="quick" />
+                </div>
+              );
+              if (row && (st.kind === "closed" || !st.model)) return <div className="space-y-4">{heading}{card}</div>;
               const owned = !row && !isPipeline(activeDeal, today);
               const passed = st?.kind === "passed";
               return (
                 <div className="space-y-4">
+                  {owned && heading}
                   {card}
                   {row && st?.model && !owned && (
                     <UnderwritingBar
@@ -3120,7 +3145,7 @@ export default function Home() {
                 onMarkDone={locked ? null : (item, undo) => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) }))}
                 onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
                 onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}
-                onOpenTab={goTab} onOpenDeal={(id, tab) => { if (deals.some((d) => d.id === id)) setActiveDealId(id); goTab(tab); }} />
+                onOpenTab={goTab} onOpenDeal={(id, tab) => openDealPage(id, tab, goTab)} />
             )}
             {activeTab === "pipeline" && (
               <Pipeline
@@ -3228,6 +3253,8 @@ export default function Home() {
               <SubTabs label="Portfolio Return" testId="pr-subtabs" tabs={[["nav", "NAV"], ["returns", "Returns"], ["capital", "Capital"], ["cash", "Cash flows"]]}>
               {/* 1.2.1 (mockup E): four sub-tabs in place of the "On this page" index. */}
               {/* 1.3.2: the page's note. It has no data-sub, so it shows on every sub-tab (the page's own heading is not drawn on NAV). */}
+              {/* 1.3.2 (the consistency walk): the page's name as its heading on NAV too. The other sub-tabs draw the heading of the returns section (components/FundAnalysis.jsx). */}
+              <h2 data-sub="nav" data-testid="fund-heading" className="text-base font-semibold text-gray-900">Portfolio Return</h2>
               <HowThisWorks tab="fund" className="mb-3 max-w-4xl" />
               <div data-sub="nav">
               <FundNav
