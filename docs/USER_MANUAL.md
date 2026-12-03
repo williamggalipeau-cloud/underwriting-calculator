@@ -886,9 +886,11 @@ skill, agent or connector beyond the two Supabase tools noted above).
   tests. New in the record since the entry below (counted from the
   session record when this was written): `subscribe_pr_activity` once
   and `unsubscribe_pr_activity` once (the 1.2.40 pull request),
-  `send_later` once, and Supabase `list_edge_functions` once and
-  `deploy_edge_function` once. No agent and no skill. The live database
-  was neither read nor changed. **Deployed, on your OK of 12/3 ("go
+  `send_later` once, and Supabase `list_edge_functions` once,
+  `deploy_edge_function` once and `execute_sql` once. No agent and no
+  skill. **The live database was read once and not changed:** after you
+  ran this release's script, one call checked that the viewer rule is
+  in place. **Deployed, on your OK of 12/3 ("go
   ahead an update the chat function in supabase"):** the Chat function
   (now its version 5), with the lease and rent roll reading of this
   release; it was then checked to start. Claude never saw the Anthropic
