@@ -128,7 +128,11 @@ const text = async (p, id) => (await p.getByTestId(id).innerText()).trim();
     const { p, errs } = await open(b, { role: "viewer" });
     await tab(p, "Valuation");
     await p.getByTestId("vm-method-dcf10").click(); await p.waitForTimeout(400);
-    check((await p.getByTestId("vm-dcf10-row").count()) >= 10 && (await p.getByTestId("vm-rate-terminalCapPct").isDisabled()) && (await p.getByTestId("vm-method-dcf10").getAttribute("aria-checked")) !== "true", "a read-only person can open the ten-year working, and can change neither the method nor a rate");
+    check((await p.getByTestId("vm-dcf10-row").count()) >= 10 && (await p.getByTestId("vm-rate-terminalCapPct").isDisabled()), "a read-only person can open the ten-year working, and cannot change a rate");
+    // 1.2.39: an asset starts on DCF (10yr), so the method a reader cannot choose is checked on another one.
+    const was = await p.getByTestId("vm-method-term").getAttribute("aria-checked");
+    await p.getByTestId("vm-method-term").click(); await p.waitForTimeout(400);
+    check(was !== "true" && (await p.getByTestId("vm-method-term").getAttribute("aria-checked")) !== "true", "a read-only person cannot change the method");
     check(errs.length === 0, `no page errors for a read-only person (${errs.join("; ") || "none"})`);
     await p.context().close();
   }

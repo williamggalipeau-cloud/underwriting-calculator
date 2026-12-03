@@ -1,5 +1,6 @@
 "use client";
 
+import ShowingLine from "@/components/ShowingLine";
 import SndaView from "@/components/SndaView";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -25,6 +26,7 @@ import { leaseAnalytics, unitStats } from "@/lib/leases";
 import { newUnit } from "@/components/UnitRoll";
 import { CriticalDatesView, RiskFlagsView } from "@/components/LeaseViews";
 import { criticalDates, riskFlags, upcomingDates } from "@/lib/leaseViews";
+import EmptyStart from "@/components/EmptyStart";
 import Fold from "@/components/Fold";
 import TenantCredit from "@/components/TenantCredit";
 import { listCreditDocs } from "@/lib/creditDocs";
@@ -687,8 +689,10 @@ function LeaseCard({ lease, assetName, units, inputs, canEdit, workspaceId, emai
   );
 }
 
-export default function Leases({ workspace, signedIn, email, userId, canEdit, deal, fundDeals, fundName, dealInputs, onApplyUnits, onUpdateInputs = null, extraDates = [] }) {
-  const [scope, setScope] = useState("asset");
+export default function Leases({ workspace, signedIn, email, userId, canEdit, deal, fundDeals, fundName, dealInputs, onApplyUnits, onUpdateInputs = null, extraDates = [], all = false, onAll = null }) {
+  // 1.2.39: one asset picker. All assets or one asset is chosen in the asset list at the top (all, onAll); this page has no switch of its own.
+  const scope = all ? "fund" : "asset";
+  const setScope = (k) => onAll?.(k === "fund");
   const [leases, setLeases] = useState(null);
   const [error, setError] = useState(null);
   const [newFiles, setNewFiles] = useState([]);
@@ -812,11 +816,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
             Lease PDFs for each asset, stored privately in the database, and their abstracts (key terms, rent schedule, critical dates and risk flags, each with its clause and quote). Apply an abstract to the rent roll field by field; flags show where the rent roll differs from the lease.
           </p>
         </div>
-        <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5 text-xs">
-          {[["asset", deal?.inputs?.propertyName || "This asset"], ["fund", `Whole fund${fundName ? ` (${fundName})` : ""}`]].map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setScope(k)} className={`rounded-md px-3 py-1 font-medium ${scope === k ? "bg-white text-blue-700 shadow-sm" : "text-gray-500"}`}>{l}</button>
-          ))}
-        </div>
+        <ShowingLine all={scope === "fund"} name={deal?.inputs?.propertyName} count={fundDeals?.length ?? null} testId="leases-showing" className="basis-full" />
       </div>
 
       {!signedIn || !wsId ? (
@@ -894,10 +894,9 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
           {view !== "leases" ? null : leases === null ? (
             <p className="text-xs text-gray-500">Loading leases…</p>
           ) : shown.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">
-              {scope === "asset" ? `No leases for ${deal?.inputs?.propertyName || "this asset"} yet.` : "No leases in this fund yet."}
-              {" "}Upload the first lease above.
-            </div>
+            <EmptyStart testId="leases-empty" title={scope === "asset" ? `No leases for ${deal?.inputs?.propertyName || "this asset"} yet` : "No leases in this portfolio yet"} actions={canEdit && deal && scope === "asset" ? [{ label: "Upload lease", upload: true, onClick: () => { const d = document.querySelector('[data-testid="leases-fold-add"]'); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } } }] : []}>
+              {scope === "asset" ? "Upload the lease's PDF; Baywise files it and you can abstract it here." : "Choose an asset in the list above to upload its first lease."}
+            </EmptyStart>
           ) : (
             <div className="space-y-4">
               {scope === "fund" && <p className="text-xs text-gray-500">{fundCount} lease{fundCount === 1 ? "" : "s"} across {byAsset.length} of {fundDeals.length} assets.</p>}

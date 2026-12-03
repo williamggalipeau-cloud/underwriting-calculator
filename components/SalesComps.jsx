@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyStart from "@/components/EmptyStart";
 import { moneyShort } from "@/lib/format";
 import { useMemo, useRef, useState } from "react";
 import {
@@ -320,9 +321,10 @@ export default function SalesComps({ state, onChange, subject, onSetExitCap }) {
       )}
 
       {s.comps.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 p-8 text-center">
-          <p className="text-sm text-gray-600">No comps yet.</p>
-          <p className="mt-1 text-xs text-gray-500">Import an export from CoStar, Crexi or a broker, or add comps by hand.</p>
+        <div className="space-y-2 text-center">
+          <EmptyStart testId="comps-empty" title="No comps yet" actions={[{ label: "Upload sales comps", upload: true, onClick: () => setShowImport(true) }, { label: "Add comp", primary: true, onClick: () => setShowAdd(true) }]}>
+            Upload an export from CoStar, Crexi or a broker, or add a comp by hand.
+          </EmptyStart>
           <button type="button" onClick={() => setComps(exampleComps())} className="mt-3 text-xs font-medium text-blue-600 hover:underline">
             Load example comps to try the tab
           </button>

@@ -70,7 +70,7 @@ const expected = (topic, extra = {}) => {
 
     // ── The box, on every tab; it opens Chat over the screen ──
     const box = p.getByTestId("chat-placeholder");
-    check((await box.count()) === 1 && (await p.getByTestId("chat-prompt").innerText()) === "What can I help you with today?" && !/Coming later/.test(await box.innerText()), "the chat box is at the top with its words, and no longer says it is coming later");
+    check((await box.count()) === 1 && (await p.getByTestId("chat-prompt").innerText()) === "Ask a question or say what you want to do" && !/Coming later/.test(await box.innerText()), "the chat box is at the top with its words, and no longer says it is coming later");
     await tab(p, "Rent Roll");
     check((await box.count()) === 1, "it is on every tab");
     await p.getByTestId("chat-open").click();

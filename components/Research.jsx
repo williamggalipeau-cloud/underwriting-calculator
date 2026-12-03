@@ -3,6 +3,8 @@
 // Acquisitions → Research (11/24): Comps (moved from Asset Management) and
 // Third-Party research, both tied to the asset. onUpdate(dealId, fn) edits
 // the asset's inputs (salesComps, research), so every change is in the log.
+import EmptyStart from "@/components/EmptyStart";
+import ShowingLine from "@/components/ShowingLine";
 import { useEffect, useState } from "react";
 import SalesComps from "@/components/SalesComps";
 import { ServiceSalesComps, compFromSale } from "@/components/ServiceComps";
@@ -64,8 +66,10 @@ function ResearchForm({ initial, onSave, onCancel, canUpload }) {
   );
 }
 
-function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeName, todayISO }) {
-  const [scope, setScope] = useState("asset");
+function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeName, todayISO, all = false, onAll = null }) {
+  // 1.2.39: one asset picker. All assets or one asset is chosen in the asset list at the top (all, onAll); this page has no switch of its own.
+  const scope = all ? "fund" : "asset";
+  const setScope = (k) => onAll?.(k === "fund");
   const [editing, setEditing] = useState(null); // null | "new" | id
   const [docs, setDocs] = useState([]);
   const [msg, setMsg] = useState(null);
@@ -114,7 +118,7 @@ function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeN
           <p className="text-xs text-gray-500">Reports and research used on {scope === "fund" ? "the assets in view" : deal.inputs.propertyName || "this asset"}: upload the PDF or add a link, and summarize what it supports.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select aria-label="Research view" value={scope} onChange={(e) => setScope(e.target.value)} className={inp}><option value="asset">This asset</option><option value="fund">All assets in view</option></select>
+          <ShowingLine all={scope === "fund"} name={deal.inputs.propertyName} count={deals.length} testId="research-showing" />
           {canEdit && scope === "asset" && <button type="button" onClick={() => setEditing("new")} className={`${btn} border-blue-600 bg-blue-600 text-white hover:bg-blue-700`}>Add research</button>}
           <button type="button" onClick={exportX} disabled={!items.length} className={`${btn} border-gray-300 bg-white text-gray-700 disabled:opacity-40`}>Export Excel</button>
           <button type="button" onClick={exportPdf} disabled={!items.length} className={`${btn} border-gray-300 bg-white text-gray-700 disabled:opacity-40`}>Export PDF</button>
@@ -132,7 +136,9 @@ function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeN
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No third-party research yet. Add the market reports, appraisals, broker opinions and other reports the underwriting relied on.</div>
+        <EmptyStart testId="research-empty" title="No third-party research yet" actions={canEdit && scope === "asset" ? [{ label: "Add research", primary: true, onClick: () => setEditing("new") }] : []}>
+          Add the market reports, appraisals, broker opinions and other reports the underwriting relied on.
+        </EmptyStart>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
           <table className="card-list w-full text-xs" data-testid="research-table">
@@ -170,7 +176,7 @@ function ThirdParty({ deal, deals, canEdit, onUpdate, workspaceId, email, scopeN
   );
 }
 
-export default function Research({ deal, deals = [], firmComps, market = null, subject, onSetExitCap, canEdit = false, onUpdate, workspaceId = null, email = null, scopeName = "", todayISO = todayLocalISO() }) {
+export default function Research({ deal, deals = [], firmComps, market = null, subject, onSetExitCap, canEdit = false, onUpdate, workspaceId = null, email = null, scopeName = "", todayISO = todayLocalISO(), all = false, onAll = null }) {
   const [view, setView] = useState("comps");
   if (!deal) return <p className="text-xs text-gray-500">Choose an asset.</p>;
   const { state, own } = compsFor(deal.inputs, firmComps);
@@ -199,7 +205,7 @@ export default function Research({ deal, deals = [], firmComps, market = null, s
           />
         </div>
       ) : (
-        <ThirdParty deal={deal} deals={deals} canEdit={canEdit} onUpdate={onUpdate} workspaceId={workspaceId} email={email} scopeName={scopeName} todayISO={todayISO} />
+        <ThirdParty deal={deal} deals={deals} canEdit={canEdit} onUpdate={onUpdate} workspaceId={workspaceId} email={email} scopeName={scopeName} todayISO={todayISO} all={all} onAll={onAll} />
       )}
     </div>
   );

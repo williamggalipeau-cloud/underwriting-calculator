@@ -3,6 +3,7 @@
 // Phase T: the four Property Management tabs from one component.
 // tab: "taxes" | "insurance" | "condition" | "contracts". One asset (editable)
 // or the whole fund (read-only, by asset). onUpdate(dealId, fn) edits inputs.
+import ShowingLine from "@/components/ShowingLine";
 import { propertyManagerLabel } from "@/lib/propertyManager";
 import { useEffect, useRef, useState } from "react";
 import { PM_TABS, addToCapitalPlan, blankRow, pmDates, pmXlsx, rowsOf, setSection, taxSummary, insuranceSummary, conditionSummary, contractsSummary } from "@/lib/propertyMgmt";
@@ -64,9 +65,11 @@ const summaryText = (tab, inputs, year) => {
   const s = contractsSummary(inputs); return `${s.contracts} contracts, ${money(s.annualCost)}/yr, ${s.autoRenew} auto-renew`;
 };
 
-export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, onOpenTab = null }) {
+export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, onOpenTab = null, all = false, onAll = null }) {
   const T = PM_TABS[tab];
-  const [scope, setScope] = useState("asset");
+  // 1.2.39: one asset picker. All assets or one asset is chosen in the asset list at the top (all, onAll); this page has no switch of its own.
+  const scope = all ? "fund" : "asset";
+  const setScope = (k) => onAll?.(k === "fund");
   const [year, setYear] = useState(todayISO.slice(0, 4));
   const [allDocs, setAllDocs] = useState([]);
   const [planMsg, setPlanMsg] = useState(null);
@@ -85,9 +88,7 @@ export default function PropertyMgmt({ tab, deal, deals = [], canEdit = false, o
         <div><h2 className="text-[22px] leading-7 font-semibold">{T.label}</h2>{scope === "asset" && propertyManagerLabel(deal.inputs) && <p className="text-xs text-gray-700" data-testid="pm-manager">Property manager: {propertyManagerLabel(deal.inputs)} <span className="text-gray-500">(set in the asset&apos;s inputs)</span></p>}<p className="text-xs text-gray-500">{scope === "fund" ? `Every asset${scopeName ? ` in ${scopeName}` : ""}` : deal.inputs.propertyName}. Dates within 60 days appear on Home.</p></div>
         <div className="flex flex-wrap items-center gap-2 text-xs">{/* 1.2.1: wraps on a phone (it was 3 pixels too wide with a slightly wider font) */}
           {tab === "taxes" && <label className="flex items-center gap-1">Tax year <input aria-label="Tax year" type="number" value={year} onChange={(e) => setYear(e.target.value)} className={`${inp} w-16`} /></label>}
-          <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
-            {[["asset", deal.inputs.propertyName || "This asset"], ["fund", scopeName ? `All of ${scopeName}` : "All assets"]].map(([k, l]) => <button key={k} type="button" onClick={() => setScope(k)} className={`rounded-md px-2 py-1 ${scope === k ? "bg-white font-semibold shadow-sm" : "text-gray-500"}`}>{l}</button>)}
-          </div>
+          <ShowingLine all={scope === "fund"} name={deal.inputs.propertyName} count={deals.length} testId="pm-showing" className="basis-full" />
           <button type="button" onClick={async () => { const { pmPdf } = await import("@/lib/pmPdf"); downloadBlob(await pmPdf(tab, list, { title: scope === "fund" ? scopeName || "All assets" : deal.inputs.propertyName, summaries: list.map((d) => ({ asset: d.inputs.propertyName, text: summaryText(tab, d.inputs, year) })), todayISO }), `${tab}-${todayISO}.pdf`); }} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Export PDF</button>
           <button type="button" onClick={async () => downloadBlob(await writeXlsx(pmXlsx(tab, list, { year: tab === "taxes" ? year : null }), { sheetName: T.label.slice(0, 30) }), `${tab}-${todayISO}.xlsx`)} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium">Export Excel</button>
         </div>

@@ -3,6 +3,7 @@
 // Phase U: Market Data tab (Market group, before Library). Submarket
 // statistics by quarter with trends, uploads (CoStar / broker reports),
 // assets tagged to submarkets, and each asset's assumptions vs. the market.
+import EmptyStart from "@/components/EmptyStart";
 import { useState } from "react";
 import { STAT_FIELDS, assetVsMarket, detectMarketMapping, importMarket, makeStat, makeSubmarket, marketOf, marketCsvTemplate, marketXlsx, quarterKey, quarterLabel, seriesFor, submarketSummary } from "@/lib/market";
 import { parseCSV, downloadBlob } from "@/lib/fundTerms";
@@ -121,7 +122,11 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
             <section className="space-y-1.5">
               <div className="flex items-center justify-between"><h3 className="sr-only">Quarterly statistics: {cur.name}</h3>
                 {canEdit && <button type="button" onClick={() => setMarket((m) => ({ ...m, stats: [...m.stats, makeStat({ submarketId: cur.id, quarter: quarterKey(todayLocalISO()) })] }))} className="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium">Add quarter</button>}</div>
-              {series.length === 0 ? <p className="rounded-lg border border-dashed border-gray-300 p-3 text-center text-xs text-gray-500">No statistics yet: upload a CoStar or broker report, or add a quarter.</p> : (
+              {series.length === 0 ? (
+                <EmptyStart testId="market-empty" title="No statistics yet" actions={canEdit ? [{ label: "Add quarter", primary: true, onClick: () => setMarket((m) => ({ ...m, stats: [...m.stats, makeStat({ submarketId: cur.id, quarter: quarterKey(todayLocalISO()) })] })) }] : []}>
+                  Upload a CoStar or broker report with the Upload market data button at the top, or add a quarter by hand.
+                </EmptyStart>
+              ) : (
                 <div className="overflow-x-auto rounded-xl border border-gray-200"><table className="w-full text-xs tabular-nums">
                   <thead className="bg-gray-50 text-gray-500"><tr><th className="px-1.5 py-1.5 text-left font-medium">Quarter</th>{STAT_FIELDS.map(([k, l]) => <th key={k} className="px-1.5 py-1.5 text-left font-medium whitespace-nowrap">{l}</th>)}<th className="px-1.5 py-1.5 text-left font-medium">Source</th></tr></thead>
                   <tbody>{series.map((s) => (

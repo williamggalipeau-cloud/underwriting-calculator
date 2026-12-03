@@ -72,23 +72,24 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
       {rule.rule === "none" && <p className="rounded bg-gray-50 px-2 py-1 text-gray-600" data-testid="snda-none">No requirement is set for this loan, so none is assumed. Set it above when the loan agreement says which leases need one.</p>}
       {msg && <p className="rounded bg-gray-50 px-2 py-1 text-gray-900" role="status">{msg}</p>}
       <div className="overflow-x-auto">
-        <table className="w-full tabular-nums">
+        {/* 1.2.39 (design step 2, the last lists): a card per lease on a phone */}
+        <table className="card-list w-full tabular-nums" data-testid="snda-table">
           <thead className="text-gray-500"><tr>{["Unit", "Tenant", "SF", "Lease end", "SNDA", "Lender", "Requested", "Signed", "Document"].map((h) => <th key={h} className={`px-1.5 py-1 font-medium ${h === "SF" ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
           <tbody>
             {rows.map((r) => {
               const d = mine.filter((x) => x.unit === r.unit);
               return (
                 <tr key={r.unitId} className="border-t border-gray-100 align-top" data-testid="snda-row">
-                  <td className="px-1.5 py-1">{r.unit}</td><td className="px-1.5 py-1">{r.tenant}</td><td className="px-1.5 py-1 text-right">{Math.round(r.sf).toLocaleString("en-US")}</td><td className="px-1.5 py-1">{usDate(r.leaseEnd)}</td>
-                  <td className="px-1.5 py-1">
+                  <td data-card="sub" className="px-1.5 py-1"><span className="card-label hidden text-gray-600">Unit </span>{r.unit}</td><td data-card="title" className="px-1.5 py-1">{r.tenant}</td><td data-card="SF" className="px-1.5 py-1 text-right">{Math.round(r.sf).toLocaleString("en-US")}</td><td data-card="Lease end" className="px-1.5 py-1">{usDate(r.leaseEnd)}</td>
+                  <td data-card="SNDA" data-card-wide="" className="px-1.5 py-1">
                     <SndaBadge status={r.status} label={r.label} />
                     {r.formerTenant && <span className="ml-1 text-xs text-amber-700" data-testid="snda-former" title="The status on file was recorded for the former tenant, so it no longer counts.">former tenant&apos;s SNDA on file</span>}
                     {canEdit && <select aria-label={`SNDA status for ${r.tenant}`} value={r.entered ? r.status : ""} onChange={(e) => setStatus(r.unitId, e.target.value)} className={`${inp} ml-1`}>{SNDA_STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}
                   </td>
-                  <td className="px-1.5 py-1">{r.required ? r.lender || lender : "—"}</td>
-                  <td className="px-1.5 py-1">{r.status === "requested" || r.requestedOn ? (canEdit ? <input aria-label={`SNDA requested date for ${r.tenant}`} type="date" value={r.requestedOn} onChange={(e) => update((cur) => setSnda(cur, r.unitId, { requestedOn: e.target.value }))} className={inp} /> : usDate(r.requestedOn)) : "—"}</td>
-                  <td className="px-1.5 py-1">{r.signed ? (canEdit ? <input aria-label={`SNDA signed date for ${r.tenant}`} type="date" value={r.signedOn} onChange={(e) => update((cur) => setSnda(cur, r.unitId, { signedOn: e.target.value }))} className={inp} /> : usDate(r.signedOn)) : "—"}</td>
-                  <td className="px-1.5 py-1">
+                  <td data-card="Lender" className="px-1.5 py-1">{r.required ? r.lender || lender : "—"}</td>
+                  <td data-card="Requested" className="px-1.5 py-1">{r.status === "requested" || r.requestedOn ? (canEdit ? <input aria-label={`SNDA requested date for ${r.tenant}`} type="date" value={r.requestedOn} onChange={(e) => update((cur) => setSnda(cur, r.unitId, { requestedOn: e.target.value }))} className={inp} /> : usDate(r.requestedOn)) : "—"}</td>
+                  <td data-card="Signed" className="px-1.5 py-1">{r.signed ? (canEdit ? <input aria-label={`SNDA signed date for ${r.tenant}`} type="date" value={r.signedOn} onChange={(e) => update((cur) => setSnda(cur, r.unitId, { signedOn: e.target.value }))} className={inp} /> : usDate(r.signedOn)) : "—"}</td>
+                  <td data-card="actions" className="px-1.5 py-1">
                     {d.map((x) => (
                       <span key={x.id} className="mr-2 inline-flex items-center gap-1" data-testid="snda-doc">
                         <button type="button" onClick={() => openFile(x)} className="text-blue-700 hover:underline">{x.name}</button>
@@ -100,7 +101,7 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
                       const terms = sndaDocRows(x.doc.abstract, inputs, { todayISO });
                       return (
                         <div key={x.id} className="mt-1 rounded border border-gray-200 bg-gray-50 p-2" data-testid="snda-terms-panel">
-                          <table className="w-full"><tbody>{terms.map((t) => <tr key={t.key} className="align-top"><td className="pr-2 text-gray-500">{t.label}</td><td className={t.ok === false ? "font-medium text-red-700" : ""}>{String(t.value)}{t.ok === false && t.now ? ` (the asset has ${t.now})` : ""}{t.quote && <span className="block text-xs italic text-gray-500">&quot;{t.quote}&quot;</span>}</td></tr>)}</tbody></table>
+                          <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 text-left">{terms.map((t) => <div key={t.key} className="contents"><span className="text-gray-500">{t.label}</span><span className={t.ok === false ? "font-medium text-red-700" : ""}>{String(t.value)}{t.ok === false && t.now ? ` (the asset has ${t.now})` : ""}{t.quote && <span className="block text-xs italic text-gray-500">&quot;{t.quote}&quot;</span>}</span></div>)}</div>
                           {canEdit && !r.signed && <button type="button" onClick={() => update((cur) => applySndaDoc(cur, x.doc.abstract, x.id, { todayISO }).inputs)} className="mt-1 rounded border border-blue-600 bg-blue-600 px-2 py-0.5 text-xs font-medium text-white" data-testid="snda-apply">Mark this lease signed from the document</button>}
                         </div>
                       );
@@ -109,7 +110,7 @@ function AssetSnda({ deal, canEdit, onUpdateInputs, workspaceId, email, docs, re
                 </tr>
               );
             })}
-            {rows.length === 0 && <tr><td colSpan={9} className="px-1.5 py-2 text-gray-500">No occupied units on the rent roll.</td></tr>}
+            {rows.length === 0 && <tr><td data-card="sub" colSpan={9} className="px-1.5 py-2 text-gray-500">No occupied units on the rent roll.</td></tr>}
           </tbody>
         </table>
       </div>

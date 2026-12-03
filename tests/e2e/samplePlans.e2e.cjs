@@ -75,7 +75,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const lz = p.getByTestId("leasing");
   const vu = lz.getByTestId("vacant-units");
   check((await vu.count()) === 1 && (await lz.locator("section").first().getAttribute("data-testid")) === "vacant-units", "Vacant Units is the first section on Active Leasing, above the Leasing Pipeline");
-  await lz.getByRole("button", { name: /^All (of |assets)/ }).click();
+  await FX.allAssets(p);
   await p.waitForTimeout(400);
   const nVac = await vu.getByTestId("vacant-unit").count();
   check(nVac > 0 && (await vu.getByTestId("no-prospects").count()) === nVac && (await vu.getByTestId("cell-asset").count()) === nVac, `all assets: every vacant unit, with the Asset column, none with prospects yet (${nVac} shown; ${await vu.getByTestId("vacant-count").innerText()})`);
@@ -89,7 +89,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(alerts.some((a) => /^Added \d+ sample prospects on 9 sample assets(, and \d+ rent comps on assets that had none)?\.$/.test(a)), `prospects added: ${alerts.slice(-1)[0]}`);
   await FX.openTab(p, "Active Leasing"); // 1.2.4: back from the Setup page
   await p.waitForTimeout(600);
-  await lz.getByRole("button", { name: /^All (of |assets)/ }).click(); // the tab opens on one asset again
+  await FX.allAssets(p); // the tab opens on one asset again
   await p.waitForTimeout(400);
   const sum = await vu.getByTestId("vacant-summary").innerText();
   const [, withP, without] = sum.match(/(\d+) with active prospects · (\d+) with none/) ?? [];
@@ -156,7 +156,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(t3.length === 3 && t3.some((t) => /Example Foundry Flex Park/.test(t)) && t3.some((t) => /Route 9 Small Bay[\s\S]*At Risk/.test(t)) && t3.some((t) => /Harbor Light Industrial[\s\S]*Off Plan/.test(t)), `Load Model Fund I: the Watch List shows Route 9 At Risk and Harbor Light Off Plan at once, and the sample joint venture's asset behind plan (${t3.map((t) => t.split("\n")[0]).join(", ")})`);
   await FX.openTab(p, "Active Leasing");
   await p.waitForTimeout(800);
-  await lz.getByRole("button", { name: /^All (of |assets)/ }).click();
+  await FX.allAssets(p);
   await p.waitForTimeout(400);
   const sum3 = await lz.getByTestId("vacant-summary").innerText();
   check(/^([89]|\d\d) with active prospects/.test(sum3) && (await lz.getByTestId("prospect-row").count()) >= 15, `and the leasing pipeline: ${sum3}; ${await lz.getByTestId("prospect-row").count()} prospects`);

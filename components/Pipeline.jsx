@@ -1,6 +1,7 @@
 "use client";
 
 // Phase M: Pipeline tab (Acquisitions, first). Every deal being watched.
+import EmptyStart from "@/components/EmptyStart";
 import { moneyShort } from "@/lib/format";
 import { PURCHASE_DATE_FIELDS } from "@/lib/closingCalendar";
 import { useMemo, useRef, useState } from "react";
@@ -176,7 +177,9 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
       </div>
 
       {deals.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-sm text-gray-500" data-testid="pipeline-empty">No pipeline deals yet. Upload a CoStar export or an internal spreadsheet (the template shows the columns), or add a deal.</p>
+        <EmptyStart testId="pipeline-empty" title="No pipeline deals yet" actions={canEdit ? [{ label: "Upload pipeline", upload: true, onClick: () => fileRef.current?.click() }, { label: "Add deal", primary: true, onClick: () => setAdding(true) }] : []}>
+          Upload a CoStar export or an internal spreadsheet (the template shows the columns), or add a deal.
+        </EmptyStart>
       ) : (
         <><div className="flex justify-end sm:hidden"><CardSwitch cards={cardView} onChange={setCardView} /></div>
         <div className="overflow-x-auto rounded-xl border border-gray-200">

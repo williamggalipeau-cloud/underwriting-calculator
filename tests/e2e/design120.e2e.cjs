@@ -63,7 +63,7 @@ const open = async (b, viewport) => {
 
   // ── C · Home ──
   const home = p.getByTestId("home");
-  check((await home.getByTestId("home-lede").innerText()).trim() === "Executive Dashboard", `Home's line reads "Executive Dashboard" (${await home.getByTestId("home-lede").innerText()})`);
+  check(/^Executive Dashboard · /.test((await home.getByTestId("home-lede").innerText()).trim()), `Home's line reads "Executive Dashboard" and what is chosen (${await home.getByTestId("home-lede").innerText()})`);
   check(!/what needs doing now, what's coming up/.test(await home.innerText()), "the old line is gone");
   const figs = home.getByTestId("firm-figure");
   const strip = (await figs.allInnerTexts()).join(" | ").replace(/\s+/g, " ");
@@ -71,7 +71,7 @@ const open = async (b, viewport) => {
   const chat = p.getByTestId("chat-placeholder");
   const chatBox = await chat.boundingBox(), pickBox = await p.getByTestId("picker-row").boundingBox(), homeBox = await home.boundingBox();
   // 1.2.10: the box opens Chat (it was a placeholder marked "Coming later in 1.2"); tests/e2e/chat1210.e2e.cjs covers Chat itself.
-  check((await chat.count()) === 1 && /What can I help you with today\?/.test(await chat.innerText()) && !/Coming later/.test(await chat.innerText()) && (await chat.getByTestId("chat-open").count()) === 1, "the Chat box is on Home: one box that opens Chat");
+  check((await chat.count()) === 1 && /Ask Baywise/.test(await chat.innerText()) && /Ask a question or say what you want to do/.test(await chat.innerText()) && !/Coming later/.test(await chat.innerText()) && (await chat.getByTestId("chat-open").count()) === 1, "the Chat box is on Home: one box that opens Chat");
   check(chatBox.y + chatBox.height <= pickBox.y + 1 && pickBox.y < homeBox.y, "1.2.23 (user: \"I want chat first.\"): it sits right under the bar, above the picker and the page");
   const tabs = home.getByTestId("attention-tabs");
   if (await tabs.count()) {

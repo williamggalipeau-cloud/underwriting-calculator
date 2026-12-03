@@ -1,5 +1,6 @@
 "use client";
 
+import ShowingLine from "@/components/ShowingLine";
 import HowThisWorks from "@/components/HowThisWorks";
 import { useMemo, useState } from "react";
 import { DECISIONS, DEFAULT_REFI, allHoldDecisions, assetSellHold, fundScenario, termFlags } from "@/lib/sellHold";
@@ -44,8 +45,10 @@ function Bars({ options }) {
   );
 }
 
-export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, onTermsChange, curve, onStartSale = null, saleInProgress = false }) {
-  const [scope, setScope] = useState("asset");
+export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, onTermsChange, curve, onStartSale = null, saleInProgress = false, all = false, onAll = null }) {
+  // 1.2.39: one asset picker. All assets or one asset is chosen in the asset list at the top (all, onAll); this page has no switch of its own.
+  const scope = all ? "fund" : "asset";
+  const setScope = (k) => onAll?.(k === "fund");
   const [scenarioName, setScenarioName] = useState("");
   const [allMode, setAllMode] = useState("shift");
   const [allYears, setAllYears] = useState(1);
@@ -133,11 +136,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
             Decision date
             <input type="date" value={decisionDate} disabled={!canEdit} onChange={(e) => e.target.value && save({ decisionDate: e.target.value })} className="rounded-md border border-gray-200 px-2 py-1 text-gray-900" />
           </label>
-          <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
-            {[["asset", deal?.inputs?.propertyName || "This asset"], ["fund", `Whole fund (${fundName})`]].map(([k, l]) => (
-              <button key={k} type="button" onClick={() => setScope(k)} className={`rounded-md px-3 py-1 font-medium ${scope === k ? "bg-white text-blue-700 shadow-sm" : "text-gray-500"}`}>{l}</button>
-            ))}
-          </div>
+          <ShowingLine all={scope === "fund"} name={deal?.inputs?.propertyName} count={fundDeals?.length ?? null} testId="sellhold-showing" className="basis-full" />
           <button type="button" onClick={exportXlsx} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50">Export Excel</button>
         </div>
       </div>

@@ -29,6 +29,7 @@ export default function AssetPicker({ deals, snapshots = [], activeId, onPick, o
       <label htmlFor="asset-picker" className="text-xs font-medium text-gray-600">{pickLabel}</label>
       <select
         id="asset-picker"
+        data-active-id={activeId ?? ""}
         value={allOption?.active ? "all" : known || !placeholder ? activeId : ""}
         onChange={(e) => {
           const v = e.target.value;

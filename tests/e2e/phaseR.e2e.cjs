@@ -61,12 +61,12 @@ const CSV = [
   check(tabs.indexOf("Tenant Credit") === tabs.indexOf("Leases") + 1 && tabs.indexOf("Active Leasing") === tabs.indexOf("Leases") + 2, "Leases, then Tenant Credit (1.1.8), then Active Leasing");
   await FX.openTab(p, "Active Leasing");
   await p.waitForTimeout(800);
-  await p.getByTestId("leasing-scope-asset").click(); // 1.2.7: the tab opens on All; this asset's own view has Add prospect
+  await FX.oneAsset(p); // 1.2.7: the tab opens on All; this asset's own view has Add prospect
   await p.waitForTimeout(300);
   const lp = p.getByTestId("leasing-pipeline");
 
   // ── A prospect for the vacant unit ──
-  await lp.getByRole("button", { name: "Add prospect" }).click();
+  await lp.getByRole("button", { name: "Add prospect" }).first().click();
   await p.waitForTimeout(300);
   const row = p.getByTestId("prospect-row").first();
   check((await row.getByLabel("Unit").inputValue()) === "u1", "a new prospect starts on the vacant unit");
@@ -99,10 +99,10 @@ const CSV = [
   check(/Proposal 1/.test(await lp.innerText()) && /Lost 1/.test(await lp.innerText()), "counts by stage");
 
   // ── Fund view ──
-  await p.getByRole("button", { name: /^All assets|^All of/ }).click();
+  await FX.allAssets(p);
   await p.waitForTimeout(300);
   check(/Airport Flex Park/.test(await p.getByTestId("prospect-row").first().innerText()) && (await p.getByTestId("rent-comps").count()) === 0, "whole-fund view lists prospects by asset");
-  await p.getByRole("button", { name: "Airport Flex Park", exact: true }).click();
+  await FX.oneAsset(p);
 
   // ── Rent comps ──
   const rc = p.getByTestId("rent-comps");

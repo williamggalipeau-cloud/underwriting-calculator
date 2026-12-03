@@ -198,7 +198,7 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
   const d = deals[0], a = asset(d.id), row = a.byQuarter.get(Q1), b = VM.methodBasis(d, { asOf: Q1, acq: a.acq });
   const def = VM.methodDefaults(b, row, row.lastAppraisal ? a.byQuarter.get(row.lastAppraisal.quarterEnd) : null);
   const r2 = (n) => Math.round(n * 100) / 100;
-  check(def.exitCapPct === r2(d.inputs.exitCapRatePct) && def.reversionYieldPct === def.exitCapPct && def.topSliceYieldPct === def.exitCapPct && def.discountRatePct === r2(d.inputs.exitCapRatePct + d.inputs.annualRentEscalationPct) && def.buyersCostsPct === 0 && def.method === "dcf",
+  check(def.exitCapPct === r2(d.inputs.exitCapRatePct) && def.reversionYieldPct === def.exitCapPct && def.topSliceYieldPct === def.exitCapPct && def.discountRatePct === r2(d.inputs.exitCapRatePct + d.inputs.annualRentEscalationPct) && def.buyersCostsPct === 0 && def.method === "dcf10", // 1.2.39: the starting method is DCF (10yr)
     "the exit cap, reversion and top slice yields start at the business plan's exit cap rate; the discount rate at that plus the plan's rent growth; no buyer's costs");
   const withCap = VM.methodDefaults(b, { lastAppraisal: { quarterEnd: Q4, value: 1, capRate: 6.1 }, impliedCap: 9 }, { impliedCap: 7 });
   const implied = VM.methodDefaults(b, { lastAppraisal: { quarterEnd: Q4, value: 1 }, impliedCap: 9 }, { impliedCap: 7.123 });
@@ -209,7 +209,7 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
   let inp = VM.withSetting(d.inputs, "termYieldPct", 5.5, def);
   inp = VM.withSetting(inp, "method", "term", def);
   check(same(inp.valueMethod, { termYieldPct: 5.5, method: "term" }) && VM.methodSettings(inp, def).termYieldPct === 5.5 && VM.methodSettings(inp, def).method === "term" && VM.methodSettings(inp, def).reversionYieldPct === def.reversionYieldPct, "a rate or method the person sets is saved on the asset, and the rest stay where they start");
-  inp = VM.withSetting(VM.withSetting(inp, "termYieldPct", def.termYieldPct, def), "method", "dcf", def);
+  inp = VM.withSetting(VM.withSetting(inp, "termYieldPct", def.termYieldPct, def), "method", "dcf10", def);
   check(!("valueMethod" in inp) && !("valueMethod" in VM.withSetting(d.inputs, "termYieldPct", "", def)), "set back to where it starts, nothing is kept on the asset");
   const junk = VM.methodSettings({ valueMethod: { method: "magic", termYieldPct: -3, discountRatePct: "abc", exitCapPct: 250, costPct: 0 } }, def);
   check(junk.method === def.method && junk.termYieldPct === def.termYieldPct && junk.discountRatePct === def.discountRatePct && junk.exitCapPct === def.exitCapPct && junk.costPct === 0, "a setting that is not a sensible rate or a known method is ignored");
@@ -217,8 +217,8 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
 
   // Sample data (version 28): one of each method on the sample assets, made by the screen's own function, no rate of its own.
   const fresh = buildSampleFund({ todayISO: T }).deals;
-  const methods = fresh.map((x) => x.inputs.valueMethod?.method ?? "dcf");
-  check(SP.SAMPLE_DATA_VERSION >= 28 && ["dcf", "initial", "term", "hardcore"].every((m) => methods.includes(m)) && fresh.every((x) => !x.inputs.valueMethod || Object.keys(x.inputs.valueMethod).join() === "method") && fresh.every((x) => (x.inputs.valueMethod?.method ?? "dcf") === SVM.sampleMethodFor(x.id)),
+  const methods = fresh.map((x) => x.inputs.valueMethod?.method ?? "dcf10"); // 1.2.39: no method saved means the starting one, DCF (10yr)
+  check(SP.SAMPLE_DATA_VERSION >= 28 && ["dcf10", "initial", "term", "hardcore"].every((m) => methods.includes(m)) && fresh.every((x) => !x.inputs.valueMethod || Object.keys(x.inputs.valueMethod).join() === "method") && fresh.every((x) => (x.inputs.valueMethod?.method ?? "dcf10") === SVM.sampleMethodFor(x.id)),
     `sample data version 28: every method is chosen on a sample asset, and no sample asset carries a rate of its own (${methods.join(", ")})`);
   const bare = { id: "sample-deal-2", inputs: { ...fresh[1].inputs } }; delete bare.inputs.valueMethod;
   const once = SVM.withSampleValueMethod(bare);

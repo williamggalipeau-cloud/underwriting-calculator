@@ -137,7 +137,7 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
     <div className="space-y-5 text-gray-900" data-testid="home">
       <div>
         <h2 className="text-[22px] leading-7 font-semibold">Home</h2>{/* 1.1.11 (UI review): one name, matching the Home button */}
-        <p className="text-sm text-gray-600" data-testid="home-lede">Executive Dashboard{scopeName ? <span className="text-gray-500"> · {scopeName}</span> : null}</p>{/* user, 11/30 */}
+        <p className="text-sm text-gray-600" data-testid="home-lede">Executive Dashboard<span className="text-gray-500" data-testid="home-scope"> · {scopeName || "All portfolios"}</span></p>{/* user, 11/30; 1.2.39 (user, 12/3): All portfolios is named too */}
       </div>
 
       {/* 1.2.0: the firm figures live here only (they were chips at the top of every screen). Each opens where it comes from. */}

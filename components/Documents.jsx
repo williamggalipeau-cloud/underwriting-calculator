@@ -11,6 +11,7 @@ const LEASE_STATUS = { uploaded: "Uploaded", abstracted: "Abstracted – review"
 import { newUnit } from "@/components/UnitRoll";
 import { underwrite } from "@/lib/calculations";
 import CardSwitch from "@/components/CardSwitch";
+import EmptyStart from "@/components/EmptyStart";
 import Fold from "@/components/Fold";
 
 const btn = "rounded-lg border px-2.5 py-1 text-xs font-medium disabled:opacity-40";
@@ -644,7 +645,11 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
             </div>
           )}
           {docs === null ? <p className="text-xs text-gray-500">Loading documents…</p> : shown.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">{rows.length ? "No documents match these filters." : "No documents yet. Upload the first one above, or on the page it belongs to."}</div>
+            rows.length ? <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No documents match these filters.</div> : (
+              <EmptyStart testId="docs-empty" title="No documents yet" actions={canEdit ? [{ label: "Upload document", upload: true, onClick: () => { const d = document.querySelector('[data-testid="docs-fold-upload"]'); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } } }] : []}>
+                Upload the first one here, or on the page it belongs to.
+              </EmptyStart>
+            )
           ) : (
             <><div className="flex justify-end sm:hidden"><CardSwitch cards={cardView} onChange={setCardView} /></div>
             <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">

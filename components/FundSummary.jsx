@@ -132,8 +132,6 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
         </Box>
       )}
 
-      {fundDeals.length > 0 && <Box title="Office and industrial mix" testId="fs-mix-box"><PortfolioMix deals={fundDeals} asOf={today} /></Box>}
-
       <Box title="Key terms" testId="fs-terms" right={<span className="text-xs text-gray-500">From the fund&apos;s terms (Setup &amp; Maintenance → Edit Portfolio; its agreement on the Documents tab)</span>}>
         <table className="w-full text-xs"><tbody>
           {keyTerms(terms).filter(([k]) => k !== "Key person" && k !== "GP removal").map(([k, v]) => <tr key={k} className="border-t border-gray-100 first:border-0"><td className="w-48 py-1 align-top text-gray-500">{k}</td><td className="py-1">{v}</td></tr>)}
@@ -181,6 +179,9 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
 
       {/* Plan vs. actual (the former Fund Plan tab; user, 11/24) */}
       {planSlot && <div className="rounded-xl border border-gray-200 p-4" data-testid="fs-plan">{planSlot(fund)}</div>}
+
+      {/* 1.2.39 (user, 12/3: "office and industrial mix should be moved the bottom"): after the plan, before the links */}
+      {fundDeals.length > 0 && <Box title="Office and industrial mix" testId="fs-mix-box"><PortfolioMix deals={fundDeals} asOf={today} /></Box>}
 
       <Box title="Elsewhere" testId="fs-links">
         <div className="flex flex-wrap gap-2 text-xs">

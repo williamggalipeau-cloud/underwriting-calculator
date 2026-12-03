@@ -4,6 +4,7 @@
 // workspace for every tenant, one asset or all (lib/creditReview.js). The risk
 // report's Tenant Credit section is its flagged rows. Credit is reviewed at
 // renewal.
+import ShowingLine from "@/components/ShowingLine";
 import { money } from "@/lib/format";
 import InfoNote from "@/components/InfoNote";
 import CardSwitch from "@/components/CardSwitch";
@@ -24,8 +25,10 @@ const fmtM = (v) => money(v);
 const STATUS_CLS = { weak: "bg-red-100 text-red-800", watch: "bg-amber-100 text-amber-800", missing: "bg-gray-100 text-gray-700", ok: "bg-emerald-50 text-emerald-800" };
 const btn = "rounded border px-2 py-0.5 text-xs font-medium";
 
-export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit = false, email = null, workspaceId = null, onUpdate, onOpenLeases = null, todayISO = todayLocalISO() }) {
-  const [scope, setScope] = useState("asset");
+export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit = false, email = null, workspaceId = null, onUpdate, onOpenLeases = null, todayISO = todayLocalISO(), all = false, onAll = null }) {
+  // 1.2.39: one asset picker. All assets or one asset is chosen in the asset list at the top (all, onAll); this page has no switch of its own.
+  const scope = all ? "fund" : "asset";
+  const setScope = (k) => onAll?.(k === "fund");
   const [filter, setFilter] = useState("attention");
   const [open, setOpen] = useState(null); // unit id
   const [cards, setCards] = useState(true); // 1.2.28 (design step 2): on a phone, a card per tenant (or the full table)
@@ -64,9 +67,7 @@ export default function TenantCreditTab({ deal, deals = [], funds = {}, canEdit 
           <h2 className="text-[22px] leading-7 font-semibold">Tenant Credit</h2>
           <InfoNote short="The credit review of every tenant." testId="credit-info" className="">Screenings, credit reports, our own assessments and credit-change flags. Credit is reviewed at renewal (review due = the renewal notice deadline, else the lease end). Weak: an open credit-change flag, a score below its threshold (portfolio setting: Risk report → Risk thresholds), our own assessment &quot;Weak&quot;, a declined screening, or rent 60+ days late. Watch: issues noted or conditions, a falling score, rising leverage or overdue statements on the lease. Missing: no credit record.</InfoNote>
         </div>
-        <div className="tog-group">
-          {[["asset", deal?.inputs?.propertyName || "This asset"], ["fund", "All assets"]].map(([k, l]) => <button key={k} type="button" onClick={() => setScope(k)} data-on={scope === k} className="tog">{l}</button>)}
-        </div>
+        <ShowingLine all={scope === "fund"} name={deal?.inputs?.propertyName} count={deals.length} testId="credit-showing" className="basis-full" />
       </div>
       <div className="tog-group" role="tablist" aria-label="Tenant Credit filter">
         {[["attention", `Needs attention ${counts.attention}`], ["review", `Review due at renewal (next 12 months) ${counts.review}`], ["all", `All tenants ${counts.all}`]].map(([k, l]) => (

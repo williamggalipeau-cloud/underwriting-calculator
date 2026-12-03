@@ -241,6 +241,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="overflow-x-auto rounded-xl border border-gray-200" data-testid="dist-history">
+          <h3 className="px-3 pt-2.5 pb-1.5 text-sm font-semibold text-gray-800" data-testid="dist-history-title">Distributions by quarter</h3>
           <table className="card-list w-full text-xs tabular-nums" data-testid="dist-history-table">
             <thead className="bg-gray-50 text-gray-500">
               <tr>{["Quarter", "Distributed", "Yield (annualized)"].map((h, i) => <th key={h} className={`${th} ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr>

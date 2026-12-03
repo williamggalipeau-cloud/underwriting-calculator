@@ -25,7 +25,7 @@ const leasing = read("components/Leasing.jsx");
 check(/import CardSwitch/.test(leasing) && /\$\{cards \? "card-list" : ""\}`\} data-testid="prospect-table"/.test(leasing), "Leasing Pipeline: the switch, on the table itself");
 check(["title", "chip", "Unit", "Net effective", "vs. plan rent", "Next step", "Credit"].every((k) => cells(leasing).includes(k)) && /data-card=\{\{ sf: "SF", proposedRentPSF: "Proposed \/ SF", termMonths: "Term \(mo\)" \}\[k\]\}/.test(leasing), `a prospect's card (${cells(leasing).join(", ")})`);
 check(/<tr data-testid="prospect-screening-row" data-card-row="plain">/.test(leasing), "the credit screening form opens as a plain block under the card");
-check(/data-on=\{scope === k\} className="tog"/.test(leasing) && !/bg-white font-semibold shadow-sm/.test(leasing), "This asset / All assets is the one toggle of 1.2.26");
+check(!/leasing-scope-/.test(leasing) && /<ShowingLine all=\{scope === "fund"\}/.test(leasing) && !/bg-white font-semibold shadow-sm/.test(leasing), "1.2.39: the This asset / All assets switch is gone; the page says what it shows (the asset list at the top chooses)");
 
 const leases = read("components/Leases.jsx");
 check(/<table className="card-list w-full tabular-nums" data-testid="lease-rent-table">/.test(leases) && /<table className="card-list card-1col w-full" data-testid="lease-dates-table">/.test(leases), "Leases: an abstract's rent schedule and critical dates are cards on a phone (short lists, no switch)");

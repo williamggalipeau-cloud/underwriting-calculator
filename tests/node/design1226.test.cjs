@@ -25,7 +25,7 @@ check(!/Upload the offer letter to read/.test(all), "the wording you asked about
 check(/\.tog \{[^}]*border: 1px solid #D0D5DD;[^}]*background-color: #FFFFFF; color: #344054;/.test(css) && /\.tog\[data-on="true"\] \{ border-color: #1D4ED8; background-color: #EEF4FF; color: #1D4ED8; font-weight: 600; \}/.test(css), "the toggle: white with a grey outline when off, a blue outline on a blue tint when on");
 check(/\.tog-group \{ display: inline-flex; flex-wrap: wrap;/.test(css), "a row of choices wraps on a narrow screen");
 const togs = comps.flatMap(([f, s]) => s.split("\n").filter((l) => /className="tog[ "]/.test(l)).map((l) => [f, l]));
-check(togs.length >= 21 && togs.every(([, l]) => /data-on=\{/.test(l)), `at least 21 toggles carry it, each saying whether it is on (${togs.length})`);
+check(togs.length >= 19 && togs.every(([, l]) => /data-on=\{/.test(l)), `at least 19 toggles carry it, each saying whether it is on (${togs.length}; 21 before 1.2.39 took the second asset switch off Active Leasing and Tenant Credit)`);
 check(new Set(togs.map(([f]) => f)).size >= 17, `across at least 17 screens (${new Set(togs.map(([f]) => f)).size})`);
 const cal = read("components/ClosingCalendar.jsx");
 check(!/bg-ink text-white/.test(cal) && (cal.match(/className="tog"/g) || []).length === 2 && (cal.match(/className="tog-group"/g) || []).length === 2, "Closing Calendar: its two rows of choices look the same (they were a navy pill and a blue block)");

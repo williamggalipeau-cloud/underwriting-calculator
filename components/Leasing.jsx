@@ -3,6 +3,8 @@
 // Phase R: Leasing tab (Asset Management, after Leases). Leasing Pipeline
 // and Rent Comps for one asset, with a whole-fund view of the pipeline.
 // Data lives on each asset (inputs.leasing); onUpdate(dealId, fn) edits it.
+import EmptyStart from "@/components/EmptyStart";
+import ShowingLine from "@/components/ShowingLine";
 import { ServiceRentComps } from "@/components/ServiceComps";
 import { Fragment, useEffect, useRef, useState } from "react";
 import CardSwitch from "@/components/CardSwitch";
@@ -110,9 +112,7 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-[22px] leading-7 font-semibold">Active Leasing</h2><p className="text-xs text-gray-500">Leasing prospects and renewals by unit against the business plan, and rent comps for {inputs.propertyName}.</p></div>
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
-          <div className="tog-group">
-            {[["asset", inputs.propertyName || "This asset"], ["fund", scopeName ? `All of ${scopeName}` : "All assets"]].map(([k, l]) => <button key={k} type="button" data-testid={`leasing-scope-${k}`} onClick={() => setScope(k)} data-on={scope === k} className="tog">{l}</button>)}
-          </div>
+          <ShowingLine all={scope === "fund"} name={inputs.propertyName} count={deals.length} testId="leasing-showing" className="basis-full" />
           <button type="button" onClick={exportPdf} className={`${btn} border-gray-300 bg-white`}>Export PDF</button>
           <button type="button" onClick={exportX} className={`${btn} border-gray-300 bg-white`}>Export Excel</button>
         </div>
@@ -140,7 +140,11 @@ export default function Leasing({ market = null, deal, deals = [], canEdit = fal
           </div>
         </div>
         {creditMsg && <p role="status" data-testid="credit-msg" className={`rounded-lg border px-3 py-1.5 text-xs ${creditMsg.kind === "err" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{creditMsg.text}</p>}
-        {shown.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-5 text-center text-xs text-gray-500">No prospects{showDone ? "" : " in progress"}.</p> : (
+        {shown.length === 0 ? (
+          <EmptyStart testId="prospects-empty" title={`No prospects${showDone ? "" : " in progress"}`} actions={canEdit && scope === "asset" ? [{ label: "Add prospect", primary: true, onClick: () => edit((l) => ({ ...l, prospects: [...l.prospects, makeProspect({ unitId: units.find((u) => u.leaseStatus !== "occupied")?.id ?? units[0]?.id ?? "" })] })) }] : []}>
+            {scope === "asset" ? "Add a prospect for a vacant unit, or a renewal for a lease that is ending." : "Choose an asset in the list above to add a prospect or a renewal."}
+          </EmptyStart>
+        ) : (
           <>
           <div className="flex items-center justify-between gap-2 sm:hidden" data-testid="prospect-card-bar">
             <span className="text-xs text-gray-600" data-testid="prospect-card-count">{shown.length} prospect{shown.length === 1 ? "" : "s"}{cards ? " · every column in Table" : ""}</span>

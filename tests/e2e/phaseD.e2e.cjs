@@ -74,7 +74,7 @@ let creditReads = 0;
   }
 
   // Whole fund → Critical dates
-  await main.getByRole("button", { name: /Whole fund/ }).click();
+  await FX.allAssets(p);
   await main.getByRole("tab", { name: "Critical dates" }).click();
   await p.waitForTimeout(600);
   const cdv = main.getByTestId("critical-dates");
@@ -118,7 +118,7 @@ let creditReads = 0;
   await p.screenshot({ path: S + "/d_risks.png" });
 
   // Tenant credit on Airport Flex (this asset)
-  await main.getByRole("button", { name: "Airport Flex Park", exact: true }).click();
+  await FX.oneAsset(p); // 1.2.39: the asset is chosen in the list at the top
   await main.getByRole("tab", { name: /^Leases/ }).click();
   await p.waitForTimeout(500);
   const card = main.locator("div.rounded-xl", { hasText: "02-airport-flex-park-desert-aero.pdf" }).first();

@@ -65,7 +65,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await rs.getByRole("button", { name: "Load example comps to try the tab" }).click();
   await p.waitForTimeout(400);
   check((await p.getByTestId("comps-firm-note").count()) === 0 && !/Fictional Firm Comp/.test(await rs.innerText()), "the first edit saves the asset's own comps");
-  const other = await p.locator("#asset-picker option").evaluateAll((os) => os.map((o) => o.value).find((v) => v !== "sample-deal-1" && !v.startsWith("snap:")));
+  const other = await p.locator("#asset-picker option").evaluateAll((os) => os.map((o) => o.value).find((v) => v !== "all" && v !== "sample-deal-1" && !v.startsWith("snap:")));
   await p.locator("#asset-picker").selectOption(other);
   await p.waitForTimeout(400);
   check(/Fictional Firm Comp/.test(await p.getByTestId("research").innerText()), "another asset still starts from the firm list");
@@ -77,7 +77,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(300);
   const tp = p.getByTestId("third-party");
   check(/No third-party research yet/.test(await tp.innerText()), "empty to start");
-  await tp.getByRole("button", { name: "Add research" }).click();
+  await tp.getByRole("button", { name: "Add research" }).first().click();
   const form = p.getByTestId("research-form");
   await form.getByLabel("Research type").selectOption("market");
   await form.getByLabel("Research title").fill("Q3 industrial market report");
@@ -117,14 +117,14 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await form.getByRole("button", { name: "Save research" }).click();
   await p.waitForTimeout(300);
   check(/Example Brokerage West/.test(await tp.innerText()), "edited");
-  await tp.getByLabel("Research view").selectOption("fund");
+  await FX.allAssets(p);
   await p.waitForTimeout(300);
   check(/Airport Flex Park/.test(await p.getByTestId("research-row").first().innerText()), "all assets in view list the asset");
   const [dl] = await Promise.all([p.waitForEvent("download"), tp.getByRole("button", { name: "Excel" }).click()]);
   check(/^third-party-research-.*\.xlsx$/.test(dl.suggestedFilename()), "Excel export");
   const [dp] = await Promise.all([p.waitForEvent("download"), tp.getByRole("button", { name: "Export PDF", exact: true }).click()]);
   check(/^third-party-research-.*\.pdf$/.test(dp.suggestedFilename()), "PDF export");
-  await tp.getByLabel("Research view").selectOption("asset");
+  await FX.oneAsset(p);
 
   // ── Saved on the asset ──
   await p.waitForTimeout(22000);

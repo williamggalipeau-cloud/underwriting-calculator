@@ -15,16 +15,19 @@ import { suggestedQuestions } from "@/lib/chatTools";
 import { deleteThread, listThreads, postChat, saveThread } from "@/lib/chatClient";
 import { usDate } from "@/lib/format";
 
-export const CHAT_PROMPT = "What can I help you with today?";
+// 1.2.39 (user, 12/3: "next to the chat box, we need a label so users see it"; "yes" to Ask Baywise and this hint).
+export const CHAT_LABEL = "Ask Baywise";
+export const CHAT_PROMPT = "Ask a question or say what you want to do";
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40";
 
 // The box at the top of every tab. Only people on the firm's Chat list see it.
 export function ChatBox({ onOpen }) {
   return (
     <div className="border-b border-gray-200 bg-white" data-testid="chat-placeholder">
-      <div className="mx-auto max-w-screen-2xl px-4 py-2 sm:px-6">
-        <button type="button" onClick={onOpen} data-testid="chat-open" aria-label="Open Chat" className="flex h-10 w-full items-center overflow-hidden rounded-full border border-gray-300 bg-white text-left text-sm text-gray-500 hover:border-primary">
-          <span className="flex-1 px-4" data-testid="chat-prompt">{CHAT_PROMPT}</span>
+      <div className="mx-auto flex max-w-screen-2xl items-center gap-2 px-4 py-2 sm:px-6">
+        <span className="shrink-0 text-xs font-semibold text-gray-800" data-testid="chat-label" aria-hidden="true">{CHAT_LABEL}</span>
+        <button type="button" onClick={onOpen} data-testid="chat-open" aria-label={`${CHAT_LABEL}: open Chat`} className="flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-full border border-gray-300 bg-white text-left text-sm text-gray-500 hover:border-primary">
+          <span className="min-w-0 flex-1 truncate px-4" data-testid="chat-prompt">{CHAT_PROMPT}</span>
           <span aria-hidden="true" className="mr-1 flex h-8 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white">Ask</span>
         </button>
       </div>
