@@ -50,21 +50,21 @@ export default function FundLimits({ fundName, terms, deals, values, lineBalance
         <p className="text-xs text-gray-500" data-testid="no-limits">No limits yet. Upload the fund&apos;s LPA or PPM on the Documents tab and use its investment limits, or add an internal limit below.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-xs tabular-nums">
+          <table className="card-list w-full text-xs tabular-nums" data-testid="limits-table">
             <thead className="bg-gray-50 text-gray-500">
               <tr>{["Limit", "Source", "Limit", "Actual", "Largest", "Headroom", "Status", ...(pre ? [`With ${cand.inputs.propertyName || "the deal"}`] : [])].map((h, i) => <th key={i} className={`${th} ${i >= 2 && i <= 5 ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
             </thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={`${r.source}-${r.key}`} className="border-t border-gray-100" data-testid="limit-row">
-                  <td className={td}>{r.label}</td>
-                  <td className={`${td} text-gray-500`} title={r.quote || undefined}>{r.source === "document" ? `LPA / PPM${r.clause ? ` §${r.clause}` : ""}` : "Internal"}{r.quote ? " ⓘ" : ""}</td>
-                  <td className={`${td} text-right`}>{r.unit === "text" ? r.limit : fmt(r.limit, r.unit)}</td>
-                  <td className={`${td} text-right font-semibold`}>{fmt(r.actual, r.unit)}</td>
-                  <td className={`${td} text-gray-600`}>{r.what || "—"}</td>
-                  <td className={`${td} text-right`}>{fmt(r.headroom, r.unit)}</td>
-                  <td className={td}><Badge status={r.status} /></td>
-                  {pre && <td className={td} data-testid="pre-status"><Badge status={pre[i].status} /> <span className="text-gray-500">{fmt(pre[i].actual, r.unit)}</span>{pre[i].newBreach && <span className="ml-1 font-semibold text-red-700">new breach</span>}</td>}
+                  <td data-card="title" className={td}>{r.label}</td>
+                  <td data-card="Source" data-card-wide="" className={`${td} text-gray-500`} title={r.quote || undefined}>{r.source === "document" ? `LPA / PPM${r.clause ? ` §${r.clause}` : ""}` : "Internal"}{r.quote ? " ⓘ" : ""}</td>
+                  <td data-card="Limit" className={`${td} text-right`}>{r.unit === "text" ? r.limit : fmt(r.limit, r.unit)}</td>
+                  <td data-card="Actual" className={`${td} text-right font-semibold`}>{fmt(r.actual, r.unit)}</td>
+                  <td data-card="Largest" data-card-wide="" className={`${td} text-gray-600`}>{r.what || "—"}</td>
+                  <td data-card="Headroom" className={`${td} text-right`}>{fmt(r.headroom, r.unit)}</td>
+                  <td data-card="Status" className={td}><Badge status={r.status} /></td>
+                  {pre && <td data-card="With the deal" data-card-wide="" className={td} data-testid="pre-status"><Badge status={pre[i].status} /> <span className="text-gray-500">{fmt(pre[i].actual, r.unit)}</span>{pre[i].newBreach && <span className="ml-1 font-semibold text-red-700">new breach</span>}</td>}
                 </tr>
               ))}
             </tbody>

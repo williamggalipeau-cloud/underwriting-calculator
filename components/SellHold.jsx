@@ -374,7 +374,7 @@ function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi,
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-gray-200">
-        <table className="w-full text-xs tabular-nums">
+        <table className="card-list w-full text-xs tabular-nums" data-testid="sellhold-options-table">
           <thead className="bg-gray-50 text-gray-500">
             <tr>{["Option", "Sale date", "Sale value", "Net proceeds", "Cash-out", "Forward IRR", "Forward multiple", "Spread to hurdle", `NPV vs selling (${pct(hurdle, 2)})`, "Total IRR", "Total multiple", "Breakeven exit cap"].map((h) => <th key={h} className={`px-2.5 py-2 font-medium ${h === "Option" ? "text-left" : "text-right"}`}>{h}</th>)}</tr>
           </thead>
@@ -384,18 +384,18 @@ function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi,
               const best = o.key === a.best.key;
               return (
                 <tr key={o.key} className={`border-t border-gray-100 ${best ? "bg-emerald-50/60" : ""}`}>
-                  <td className="px-2.5 py-1.5 font-medium">{o.label}{best && <span className="ml-1 rounded bg-emerald-100 px-1 text-xs font-semibold text-emerald-800">suggested</span>}{o.beyondTerm && <span className="ml-1 text-xs text-amber-700">extension</span>}</td>
-                  <td className="px-2.5 py-1.5 text-right">{fmtDate(o.exitDate)}</td>
-                  <td className="px-2.5 py-1.5 text-right">{m(o.value)}</td>
-                  <td className="px-2.5 py-1.5 text-right">{m(o.proceeds)}</td>
-                  <td className="px-2.5 py-1.5 text-right">{o.cashOut ? m(o.cashOut) : "—"}</td>
-                  <td className="px-2.5 py-1.5 text-right">{o.key === "sell" ? "—" : pct(o.forwardIrr)}</td>
-                  <td className="px-2.5 py-1.5 text-right" title="Cash from the decision date on ÷ equity left in (net proceeds now less any cash-out)">{o.key === "sell" ? "—" : x(o.forwardMultiple)}</td>
-                  <td className={`px-2.5 py-1.5 text-right ${!isFinite(spread) || o.key === "sell" ? "text-gray-500" : spread >= 0 ? "text-emerald-700" : "text-red-600"}`}>{o.key === "sell" || !isFinite(spread) ? "—" : `${spread >= 0 ? "+" : ""}${spread.toFixed(1)} pts`}</td>
-                  <td className={`px-2.5 py-1.5 text-right font-semibold ${o.npv > 0 ? "text-emerald-700" : o.npv < 0 ? "text-red-600" : "text-gray-500"}`}>{o.key === "sell" ? "—" : m(o.npv)}</td>
-                  <td className="px-2.5 py-1.5 text-right">{pct(o.totalIrr)}</td>
-                  <td className="px-2.5 py-1.5 text-right">{x(o.totalMultiple)}</td>
-                  <td className="px-2.5 py-1.5 text-right">{o.key === "sell" ? "—" : pct(o.breakevenCap, 2)}</td>
+                  <td data-card="title" className="px-2.5 py-1.5 font-medium">{o.label}{best && <span className="ml-1 rounded bg-emerald-100 px-1 text-xs font-semibold text-emerald-800">suggested</span>}{o.beyondTerm && <span className="ml-1 text-xs text-amber-700">extension</span>}</td>
+                  <td data-card="Sale date" className="px-2.5 py-1.5 text-right">{fmtDate(o.exitDate)}</td>
+                  <td data-card="Sale value" className="px-2.5 py-1.5 text-right">{m(o.value)}</td>
+                  <td data-card="Net proceeds" className="px-2.5 py-1.5 text-right">{m(o.proceeds)}</td>
+                  <td data-card="Cash-out" className="px-2.5 py-1.5 text-right">{o.cashOut ? m(o.cashOut) : "—"}</td>
+                  <td data-card="Forward IRR" data-card-wide="" className="px-2.5 py-1.5 text-right">{o.key === "sell" ? "—" : pct(o.forwardIrr)}</td>
+                  <td data-card="Forward multiple" data-card-wide="" className="px-2.5 py-1.5 text-right" title="Cash from the decision date on ÷ equity left in (net proceeds now less any cash-out)">{o.key === "sell" ? "—" : x(o.forwardMultiple)}</td>
+                  <td data-card="Spread to hurdle" data-card-wide="" className={`px-2.5 py-1.5 text-right ${!isFinite(spread) || o.key === "sell" ? "text-gray-500" : spread >= 0 ? "text-emerald-700" : "text-red-600"}`}>{o.key === "sell" || !isFinite(spread) ? "—" : `${spread >= 0 ? "+" : ""}${spread.toFixed(1)} pts`}</td>
+                  <td data-card="NPV vs selling" data-card-wide="" className={`px-2.5 py-1.5 text-right font-semibold ${o.npv > 0 ? "text-emerald-700" : o.npv < 0 ? "text-red-600" : "text-gray-500"}`}>{o.key === "sell" ? "—" : m(o.npv)}</td>
+                  <td data-card="Total IRR" data-card-wide="" className="px-2.5 py-1.5 text-right">{pct(o.totalIrr)}</td>
+                  <td data-card="Total multiple" data-card-wide="" className="px-2.5 py-1.5 text-right">{x(o.totalMultiple)}</td>
+                  <td data-card="Breakeven exit cap" data-card-wide="" className="px-2.5 py-1.5 text-right">{o.key === "sell" ? "—" : pct(o.breakevenCap, 2)}</td>
                 </tr>
               );
             })}

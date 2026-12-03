@@ -157,21 +157,21 @@ export function FundUwTable({ deals, fundName, onOpen }) {
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-xs tabular-nums">
+        <table className="card-list w-full text-xs tabular-nums" data-testid="fund-uw-table">
           <thead className="bg-gray-50 text-gray-500">
             <tr>{["Asset", "IRR underwritten", "IRR actual + proj.", "Gap", "Multiple uw. → act.", "Current year NOI uw. → act.", "NOI var.", "Months of actuals"].map((h, i) => <th key={h} className={`px-2 py-1.5 font-medium whitespace-nowrap ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t border-gray-100" data-testid="fund-uw-row">
-                <td className="px-2 py-1.5 text-left">{onOpen ? <button type="button" className="font-medium text-blue-700 hover:underline" onClick={() => onOpen(r.id)}>{r.name}</button> : r.name}</td>
-                <td className="px-2 py-1.5 text-right">{fmtV(r.uwIrr, "%")}</td>
-                <td className="px-2 py-1.5 text-right font-medium">{fmtV(r.irr, "%")}</td>
-                <td className={`px-2 py-1.5 text-right font-semibold ${tone(r.gap)}`}>{fmtD(r.gap, "%")}</td>
-                <td className="px-2 py-1.5 text-right">{fmtV(r.uwEm, "x")} → {fmtV(r.em, "x")}</td>
-                <td className="px-2 py-1.5 text-right">{fmtM(r.uwNoi)} → {fmtM(r.noi)} <span className="text-xs text-gray-500">yr {r.year} {r.status}</span></td>
-                <td className={`px-2 py-1.5 text-right ${tone(r.noiVarPct)}`}>{isFinite(r.noiVarPct) ? `${r.noiVarPct > 0 ? "+" : ""}${r.noiVarPct.toFixed(1)}%` : "—"}</td>
-                <td className="px-2 py-1.5 text-right text-gray-500">{r.actualMonths}</td>
+                <td data-card="title" className="px-2 py-1.5 text-left">{onOpen ? <button type="button" className="font-medium text-blue-700 hover:underline" onClick={() => onOpen(r.id)}>{r.name}</button> : r.name}</td>
+                <td data-card="IRR underwritten" className="px-2 py-1.5 text-right">{fmtV(r.uwIrr, "%")}</td>
+                <td data-card="IRR actual + proj." className="px-2 py-1.5 text-right font-medium">{fmtV(r.irr, "%")}</td>
+                <td data-card="Gap" className={`px-2 py-1.5 text-right font-semibold ${tone(r.gap)}`}>{fmtD(r.gap, "%")}</td>
+                <td data-card="Multiple uw. → act." data-card-wide="" className="px-2 py-1.5 text-right">{fmtV(r.uwEm, "x")} → {fmtV(r.em, "x")}</td>
+                <td data-card="Current year NOI uw. → act." data-card-wide="" className="px-2 py-1.5 text-right">{fmtM(r.uwNoi)} → {fmtM(r.noi)} <span className="text-xs text-gray-500">yr {r.year} {r.status}</span></td>
+                <td data-card="NOI var." className={`px-2 py-1.5 text-right ${tone(r.noiVarPct)}`}>{isFinite(r.noiVarPct) ? `${r.noiVarPct > 0 ? "+" : ""}${r.noiVarPct.toFixed(1)}%` : "—"}</td>
+                <td data-card="Months of actuals" className="px-2 py-1.5 text-right text-gray-500">{r.actualMonths}</td>
               </tr>
             ))}
           </tbody>

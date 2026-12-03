@@ -121,7 +121,7 @@ body {
     padding: 6px 0; border: 0; border-bottom: 1px dotted #d1d5db; box-shadow: none; background: transparent;
     white-space: normal; text-align: right; font-size: 13px; min-width: 0;
   }
-  table.card-list td[data-card]::before { content: attr(data-card); flex: none; color: #4b5563; text-align: left; font-weight: 400; }
+  table.card-list td[data-card]::before { content: attr(data-card); flex: 0 1 auto; min-width: 0; color: #4b5563; text-align: left; font-weight: 400; }
   table.card-list td[data-card="title"], .overflow-x-auto > table.card-list td[data-card="title"]:first-child,
   table.card-list td[data-card="sub"], table.card-list td[data-card="actions"], table.card-list td[data-card][colspan] {
     display: block; grid-column: 1 / -1; text-align: left; border-bottom: 0;

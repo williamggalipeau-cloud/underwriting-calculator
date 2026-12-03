@@ -70,17 +70,17 @@ export default function AcquisitionDocs({ workspaceId = null, email = null, deal
           )}
           {docs == null ? <p className="text-xs text-gray-500">Loading…</p> : shown.length === 0 ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">No acquisition documents yet.</p> : (
             <div className="overflow-x-auto rounded-xl border border-gray-200">
-              <table className="w-full text-xs">
+              <table className="card-list w-full text-xs" data-testid="acq-docs-table">
                 <thead className="bg-gray-50 text-gray-500"><tr>{["Deal or asset", "Status", "Stage", "Document", "File", "Read in", "Uploaded"].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
                 <tbody>{shown.map((r) => (
                   <tr key={r.id} className="border-t border-gray-100" data-testid="acq-doc-row">
-                    <td className="px-2 py-1.5 font-medium">{r.deal}{r.fund && <span className="block text-xs font-normal text-gray-500">{r.fund}</span>}</td>
-                    <td className="px-2 py-1.5 text-gray-600">{r.status}</td>
-                    <td className="px-2 py-1.5 text-gray-600">{r.groupLabel}</td>
-                    <td className="px-2 py-1.5">{r.typeLabel}{r.readOnly && <span className="ml-1 rounded bg-gray-100 px-1 text-xs text-gray-500" title={`Uploaded on ${READ_ONLY_WHERE[r.type]}`}>read-only · {READ_ONLY_WHERE[r.type]}</span>}</td>
-                    <td className="px-2 py-1.5"><button type="button" onClick={async () => { const f = r.doc.files?.[0]; if (f) window.open(await dealFileLink(f.path), "_blank", "noopener"); }} className="text-blue-700 hover:underline">{r.name}</button>{r.files > 1 && <span className="ml-1 text-gray-500">+{r.files - 1}</span>}</td>
-                    <td className="px-2 py-1.5">{r.abstracted ? <span className="text-emerald-700">Yes</span> : ["om", "rent_roll", "t12", "loi", "psa", "ic_memo", "closing_acq", "estoppel"].includes(r.type) && onOpenLibrary ? <button type="button" onClick={onOpenLibrary} className="text-blue-700 hover:underline">Read in →</button> : <span className="text-gray-500">Stored</span>}</td>
-                    <td className="px-2 py-1.5 text-gray-500">{usDate(String(r.uploadedAt ?? "").slice(0, 10))}{r.by ? ` · ${r.by}` : ""}</td>
+                    <td data-card="title" className="px-2 py-1.5 font-medium">{r.deal}{r.fund && <span className="block text-xs font-normal text-gray-500">{r.fund}</span>}</td>
+                    <td data-card="chip" className="px-2 py-1.5 text-gray-600">{r.status}</td>
+                    <td data-card="Stage" className="px-2 py-1.5 text-gray-600">{r.groupLabel}</td>
+                    <td data-card="Document" data-card-wide="" className="px-2 py-1.5">{r.typeLabel}{r.readOnly && <span className="ml-1 rounded bg-gray-100 px-1 text-xs text-gray-500" title={`Uploaded on ${READ_ONLY_WHERE[r.type]}`}>read-only · {READ_ONLY_WHERE[r.type]}</span>}</td>
+                    <td data-card="File" data-card-wide="" className="px-2 py-1.5"><button type="button" onClick={async () => { const f = r.doc.files?.[0]; if (f) window.open(await dealFileLink(f.path), "_blank", "noopener"); }} className="text-blue-700 hover:underline">{r.name}</button>{r.files > 1 && <span className="ml-1 text-gray-500">+{r.files - 1}</span>}</td>
+                    <td data-card="Read in" className="px-2 py-1.5">{r.abstracted ? <span className="text-emerald-700">Yes</span> : ["om", "rent_roll", "t12", "loi", "psa", "ic_memo", "closing_acq", "estoppel"].includes(r.type) && onOpenLibrary ? <button type="button" onClick={onOpenLibrary} className="text-blue-700 hover:underline">Read in →</button> : <span className="text-gray-500">Stored</span>}</td>
+                    <td data-card="Uploaded" className="px-2 py-1.5 text-gray-500">{usDate(String(r.uploadedAt ?? "").slice(0, 10))}{r.by ? ` · ${r.by}` : ""}</td>
                   </tr>
                 ))}</tbody>
               </table>

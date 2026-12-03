@@ -26,19 +26,19 @@ export default function CapitalProjectsEditor({ inputs, onChange }) {
       </div>
       {listed ? (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-xs" data-testid="cp-table">
+          <table className="card-list w-full min-w-[640px] text-xs" data-testid="cp-table">
             <thead className="text-left text-xs text-gray-500"><tr><th className="px-1 py-1">Project</th><th className="px-1 py-1">Type</th><th className="px-1 py-1">Scope</th><th className="px-1 py-1">Budget</th><th className="px-1 py-1">Start month</th><th className="px-1 py-1">Months</th><th className="px-1 py-1">Expected return</th><th /></tr></thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.id} className="border-t border-gray-100" data-testid="cp-row">
-                  <td className="px-1 py-1"><input className={inp} value={r.project ?? ""} onChange={(e) => upd(i, "project", e.target.value)} aria-label={`Project ${i + 1} name`} /></td>
-                  <td className="px-1 py-1"><select className={inp} value={r.type ?? "Other"} onChange={(e) => upd(i, "type", e.target.value)} aria-label={`Project ${i + 1} type`}>{PROJECT_TYPES.map((t) => <option key={t}>{t}</option>)}</select></td>
-                  <td className="px-1 py-1"><input className={inp} value={r.scope ?? ""} onChange={(e) => upd(i, "scope", e.target.value)} aria-label={`Project ${i + 1} scope`} /></td>
-                  <td className="px-1 py-1"><MoneyInput type="number" min={0} step={5000} className={`${inp} w-28`} value={r.budget ?? 0} onChange={(e) => upd(i, "budget", Number(e.target.value))} aria-label={`Project ${i + 1} budget`} /></td>
-                  <td className="px-1 py-1"><input type="number" min={1} className={`${inp} w-16`} value={r.startMonth ?? 1} onChange={(e) => upd(i, "startMonth", Number(e.target.value))} aria-label={`Project ${i + 1} start month`} /></td>
-                  <td className="px-1 py-1"><input type="number" min={0} className={`${inp} w-16`} value={r.months ?? 0} onChange={(e) => upd(i, "months", Number(e.target.value))} aria-label={`Project ${i + 1} months`} /></td>
-                  <td className="px-1 py-1"><input className={inp} value={r.expectedReturn ?? ""} onChange={(e) => upd(i, "expectedReturn", e.target.value)} aria-label={`Project ${i + 1} expected return`} /></td>
-                  <td className="px-1 py-1"><button type="button" className="text-gray-500 hover:text-red-600" onClick={() => save(rows.filter((_, j) => j !== i))} aria-label={`Remove project ${i + 1}`}>✕</button></td>
+                  <td data-card="title" className="px-1 py-1"><input className={inp} value={r.project ?? ""} onChange={(e) => upd(i, "project", e.target.value)} aria-label={`Project ${i + 1} name`} /></td>
+                  <td data-card="Type" className="px-1 py-1"><select className={inp} value={r.type ?? "Other"} onChange={(e) => upd(i, "type", e.target.value)} aria-label={`Project ${i + 1} type`}>{PROJECT_TYPES.map((t) => <option key={t}>{t}</option>)}</select></td>
+                  <td data-card="Scope" data-card-wide="" className="px-1 py-1"><input className={inp} value={r.scope ?? ""} onChange={(e) => upd(i, "scope", e.target.value)} aria-label={`Project ${i + 1} scope`} /></td>
+                  <td data-card="Budget" data-card-wide="" className="px-1 py-1"><MoneyInput type="number" min={0} step={5000} className={`${inp} w-28`} value={r.budget ?? 0} onChange={(e) => upd(i, "budget", Number(e.target.value))} aria-label={`Project ${i + 1} budget`} /></td>
+                  <td data-card="Start month" className="px-1 py-1"><input type="number" min={1} className={`${inp} w-16`} value={r.startMonth ?? 1} onChange={(e) => upd(i, "startMonth", Number(e.target.value))} aria-label={`Project ${i + 1} start month`} /></td>
+                  <td data-card="Months" className="px-1 py-1"><input type="number" min={0} className={`${inp} w-16`} value={r.months ?? 0} onChange={(e) => upd(i, "months", Number(e.target.value))} aria-label={`Project ${i + 1} months`} /></td>
+                  <td data-card="Expected return" data-card-wide="" className="px-1 py-1"><input className={inp} value={r.expectedReturn ?? ""} onChange={(e) => upd(i, "expectedReturn", e.target.value)} aria-label={`Project ${i + 1} expected return`} /></td>
+                  <td data-card="actions" className="px-1 py-1"><button type="button" className="text-gray-500 hover:text-red-600" onClick={() => save(rows.filter((_, j) => j !== i))} aria-label={`Remove project ${i + 1}`}>✕</button></td>
                 </tr>
               ))}
               <tr className="border-t-2 border-gray-800 font-semibold"><td className="px-1 py-1" colSpan={3}>Capex Budget (the total the model uses)</td><td className="px-1 py-1" data-testid="cp-total">{money(total)}</td><td colSpan={4} /></tr>

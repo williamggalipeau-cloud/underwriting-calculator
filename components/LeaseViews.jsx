@@ -55,7 +55,7 @@ export function CriticalDatesView({ leases, assetName, title, asOf, credit, docs
         <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-xs text-gray-500">No critical dates: abstract a lease or review a document to see its deadlines here.</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-gray-200">
-          <table className="w-full text-xs">
+          <table className="card-list w-full text-xs" data-testid="lease-dates-all-table">
             <thead className="bg-gray-50 text-gray-500">
               <tr>{["Date", "", "Asset", "Tenant", "Event", "Notice", "Action", "Clause"].map((h, i) => <th key={i} className="px-2.5 py-1.5 text-left font-medium">{h}</th>)}</tr>
             </thead>
@@ -64,21 +64,21 @@ export function CriticalDatesView({ leases, assetName, title, asOf, credit, docs
                 const [badge, bs] = STATUS_BADGE[r.status];
                 return (
                   <tr key={i} className={`border-t border-gray-100 align-top ${ROW_STYLE[r.status]}`} data-status={r.status}>
-                    <td className="whitespace-nowrap px-2.5 py-1.5 tabular-nums">{fmtISO(r.date)}</td>
-                    <td className="whitespace-nowrap px-2.5 py-1.5">
+                    <td data-card="Date" className="whitespace-nowrap px-2.5 py-1.5 tabular-nums">{fmtISO(r.date)}</td>
+                    <td data-card="chip" className="whitespace-nowrap px-2.5 py-1.5">
                       {badge && <span className={`rounded px-1 py-px text-xs font-medium ${bs}`}>{badge}</span>}
                       {isFinite(r.days) && r.status !== "standing" && <span className="ml-1 text-xs text-gray-500">{r.days < 0 ? `${-r.days}d ago` : `in ${r.days}d`}</span>}
                     </td>
-                    <td className="px-2.5 py-1.5">{r.asset}</td>
-                    <td className="px-2.5 py-1.5">{r.tenant}</td>
-                    <td className="px-2.5 py-1.5 font-medium">
+                    <td data-card="Asset" className="px-2.5 py-1.5">{r.asset}</td>
+                    <td data-card="Tenant" className="px-2.5 py-1.5">{r.tenant}</td>
+                    <td data-card="title" className="px-2.5 py-1.5 font-medium">
                       {r.label}
                       <span className="ml-1 text-xs font-normal text-gray-500">{r.kindLabel}</span>
                       {r.calculation && <p className="text-xs font-normal text-blue-700">= {r.calculation}</p>}
                     </td>
-                    <td className="px-2.5 py-1.5">{r.notice || "—"}</td>
-                    <td className="px-2.5 py-1.5">{r.action || "—"}</td>
-                    <td className="px-2.5 py-1.5 text-xs text-gray-500" title={r.quote}>{r.clause ? `§ ${r.clause}` : ""}</td>
+                    <td data-card="Notice" data-card-wide="" className="px-2.5 py-1.5">{r.notice || "—"}</td>
+                    <td data-card="Action" data-card-wide="" className="px-2.5 py-1.5">{r.action || "—"}</td>
+                    <td data-card="Clause" className="px-2.5 py-1.5 text-xs text-gray-500" title={r.quote}>{r.clause ? `§ ${r.clause}` : ""}</td>
                   </tr>
                 );
               })}
