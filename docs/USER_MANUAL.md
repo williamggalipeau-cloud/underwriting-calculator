@@ -743,7 +743,7 @@ Claude Code) built and maintains it, using the tools below.
 |---|---|---|
 | **GitHub** | Opening, updating and merging pull requests; checking the test runs and their logs; checking that a release was published. | `create_pull_request`, `update_pull_request`, `merge_pull_request`, `pull_request_read`, `list_pull_requests`, `actions_list`, `actions_run_trigger`, `get_job_logs`, `get_latest_release`, `get_release_by_tag`, `list_tags`, `add_reply_to_pull_request_comment` |
 | **Claude Code Remote** (cloud session tools) | Creating the cloud environment that allows `pensford.com` and `markets.newyorkfed.org`, watching pull requests, and scheduling check-ins. | `create_environment`, `get_environment`, `update_environment`, `create_session`, `create_trigger`, `get_trigger`, `list_triggers`, `update_trigger`, `delete_trigger`, `send_later`, `subscribe_pr_activity`, `unsubscribe_pr_activity`, `read_documentation`, `list_computer_folders` |
-| **Supabase** | Checking the database against `supabase/setup.sql`, running Supabase's security advisor (§12.5), and creating the first database workspace, "Model Fund I" (§12.9). Since 11/25 (user's choice; all data is test data): **reading** the live firm data to check features against it, and **writing** sample data only when the user asks, each write stamped "Claude (sample data, on request)", version-checked and logged in the audit log. New tables, types and policies stay in `supabase/*.sql` for the user to run. One exception, at the user's request (11/27, "shut the restriction off"): Claude put the two document read rules back as `deal_documents.sql` has them and removed two helper functions, after a draft of the 1.1.15 script had restricted them (§12.5). | `list_projects`, `list_tables`, `execute_sql`, `apply_migration`, `get_advisors`, `search_docs` (1.2.10: Supabase's own documentation, for how a function gets the project's public key and how its secrets are added; nothing in the project was read or changed), `list_edge_functions`, `deploy_edge_function` (both 12/1, after 1.2.10 was built: see the note under this table) |
+| **Supabase** | Checking the database against `supabase/setup.sql`, running Supabase's security advisor (§12.5), and creating the first database workspace, "Model Fund I" (§12.9). Since 11/25 (user's choice; all data is test data): **reading** the live firm data to check features against it, and **writing** sample data only when the user asks, each write stamped "Claude (sample data, on request)", version-checked and logged in the audit log. New tables, types and policies stay in `supabase/*.sql` for the user to run. One exception, at the user's request (11/27, "shut the restriction off"): Claude put the two document read rules back as `deal_documents.sql` has them and removed two helper functions, after a draft of the 1.1.15 script had restricted them (§12.5). | `list_projects`, `list_tables`, `execute_sql`, `apply_migration`, `get_advisors`, `search_docs` (1.2.10: Supabase's own documentation, for how a function gets the project's public key and how its secrets are added; nothing in the project was read or changed), `list_edge_functions`, `deploy_edge_function` (12/1, after 1.2.10 was built: see the note under this table; and 12/3, the `backup-files` function, at your request), `get_project`, `get_organization` (12/3, the backups review) |
 | **Vercel** | Setting up hosting in 1.1.7: getting access to the team, checking the project's environment variable names (never their values) and checking that deployments were Ready. On 11/27, when a browser still showed 1.1.20 after 1.1.22 went out: checking that the 1.1.21 and 1.1.22 production builds were Ready and that `baywise.baysidecre.com` pointed at the 1.1.22 build (it did; the browser was showing a cached page). Read-only. | `authorize_team_access`, `filter_project_envs`, `list_deployments`, `list_aliases`, `search_vercel_documentation`, `get_project` (1.1.25: how to turn on Web Analytics; reading the project's settings) |
 | **OloLand** | Early in the project: listing deals and running a CRE debt-sizing check on the deal, to cross-check the loan sizing. | `list_deals`, `run_cre_debt_sizing` |
 | **CREparser Lease Abstraction** | Reading the fictional sample leases and validating their abstracts (§7.24); saving the "Light industrial (Model Fund I)" export template. Not used in the app's calculations. | `lease_prepare_upload`, `lease_open_upload`, `lease_read_pdf`, `lease_read_pages`, `lease_search_text`, `lease_combine_pdfs`, `lease_validate_abstract`, `lease_show_abstract`, `lease_save_template` |
@@ -890,13 +890,23 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
-- **1.3.2** — the same session (the night of 12/3). New in the record
-  since the entry below (counted from the session record when this was
-  written): one **agent** (`Agent`, general-purpose), which wrote the
-  "How this works" notes for 33 pages and their matching manual text;
-  Claude checked its work with the tests. `subscribe_pr_activity` once
-  more (this release's pull request). No skill and no other connector.
-  The live database was not read and not changed.
+- **1.3.2** — the same session (the night and morning of 12/3). New in
+  the record since the entry below (counted from the session record when
+  this was written): **two agents** (`Agent`, general-purpose, twice): one
+  wrote the "How this works" notes for 33 pages and their matching manual
+  text; the other worked through the 21 browser test suites that failed
+  on the first full run, fixing the app where the fault was real and
+  moving older tests onto the new menu. Claude read both reports and the
+  test logs before relying on them. Supabase `execute_sql` three more
+  times, **at your request ("run it now")**: one call asked the database
+  to start the first copy of uploaded files (it sends its own secret,
+  which Claude never read), and two read-only calls checked the result:
+  125 of 125 files copied in about a minute, none failed. That is the
+  only change made on the live project for this entry, and no firm data
+  was read. The cloud session's `send_later` once more (a check-in for
+  1.3.1.2's merge), `delete_trigger` once (that check-in, no longer
+  needed once the merge was done) and `subscribe_pr_activity` once more
+  (this release's pull request). No skill.
 - **1.3.1.2** — the same session (the night of 12/3). New in the record
   since the entries below (counted from the session record when this was
   written): Supabase `get_project` once and `get_organization` once, at
