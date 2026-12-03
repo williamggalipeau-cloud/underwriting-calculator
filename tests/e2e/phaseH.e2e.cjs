@@ -146,6 +146,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
 
   // ── Fund assignment: LPA to Model Fund II, then move it back ──
   await FX.docPortfolio(main, "Model Fund I");
+  await FX.openFold(p, "docs-fold-upload"); // 1.2.37: the upload form is in a fold
   const up = main.getByTestId("doc-upload");
   await up.getByLabel("Document type").selectOption("lpa");
   const fs1 = up.getByTestId("doc-fund-select");

@@ -24,6 +24,8 @@ import { abstractUnitValues, applyAbstract, compareWithUnit, leaseMismatches, sh
 import { leaseAnalytics, unitStats } from "@/lib/leases";
 import { newUnit } from "@/components/UnitRoll";
 import { CriticalDatesView, RiskFlagsView } from "@/components/LeaseViews";
+import { criticalDates, riskFlags, upcomingDates } from "@/lib/leaseViews";
+import Fold from "@/components/Fold";
 import TenantCredit from "@/components/TenantCredit";
 import { listCreditDocs } from "@/lib/creditDocs";
 import { listDealDocs } from "@/lib/dealDocs";
@@ -791,6 +793,14 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
       setReporting(false);
     }
   }
+  // 1.2.37: the answer at the top. The dates are the rows the Critical dates view opens on; the flags are its Risk flags rows.
+  const answer = useMemo(() => {
+    const dates = upcomingDates(criticalDates(shown, { assetName: dealName, asOf: today, credit: creditFor, docs: docsFor, milestones: milestonesFor }));
+    const abstracted = shown.filter((l) => l.abstract).length;
+    return { n: shown.length, abstracted, waiting: shown.length - abstracted, past: dates.filter((r) => r.status === "past").length, soon: dates.filter((r) => r.status === "soon").length, flags: riskFlags(shown, { assetName: dealName }).length };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, today, credit, docsFor, milestonesFor]);
+  const answerStatus = answer.past > 0 ? "bad" : answer.soon > 0 ? "warn" : "good";
   const fundCount = leases ? leases.filter((l) => fundDeals.some((d) => d.id === l.deal_id)).length : 0;
 
   return (
@@ -815,6 +825,27 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
         </div>
       ) : (
         <>
+          {/* ── 1.2.37 (design step 3): the answer first ── */}
+          <div className="rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="leases-answer">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">Leases · {scopeTitle}</p>
+            <p className="mt-0.5 text-[26px] font-bold leading-tight tabular-nums text-gray-900" data-testid="leases-answer-count">{leases === null ? "…" : `${answer.n} lease${answer.n === 1 ? "" : "s"}`}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
+              <span data-testid="leases-answer-line">{answer.n === 0 ? "No lease uploaded yet." : `${answer.abstracted} abstracted, ${answer.waiting} waiting for an abstract`}</span>
+              {leases !== null && <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${answerStatus === "good" ? "bg-pos-soft text-pos" : answerStatus === "warn" ? "bg-warn-soft text-amber-900" : "bg-neg-soft text-neg"}`} data-testid="leases-answer-dates" data-status={answerStatus}>
+                {answerStatus === "bad" ? `${answer.past} date${answer.past === 1 ? "" : "s"} past` : answerStatus === "warn" ? `${answer.soon} date${answer.soon === 1 ? "" : "s"} within 90 days` : "No dates within 90 days"}
+              </span>}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="leases-tiles">
+            {[["Abstracted", `${answer.abstracted} of ${answer.n}`, "leases with their terms read"], ["Dates within 90 days", String(answer.soon), "notices, options and expiries"], ["Dates past", String(answer.past), "in the last 90 days"], ["Risk flags", String(answer.flags), "from the abstracts"]].map(([l, v, sub]) => (
+              <div key={l} className="rounded-xl border border-gray-200 bg-white px-3 py-2" data-testid="leases-tile">
+                <p className="text-xs text-gray-500">{l}</p>
+                <p className="text-xl font-bold tabular-nums text-gray-900" data-testid="leases-tile-value">{leases === null ? "…" : v}</p>
+                <p className="text-xs text-gray-500">{sub}</p>
+              </div>
+            ))}
+          </div>
+
           <div className="flex flex-wrap items-center gap-1 border-b border-gray-200 text-xs" role="tablist">
             {[["leases", `Leases (${shown.length})`], ["dates", "Critical dates"], ["risks", "Risk flags"], ["sndas", "SNDAs"]].map(([k, l]) => (
               <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`-mb-px border-b-2 px-3 py-1.5 font-medium ${view === k ? "border-blue-600 text-blue-700" : "border-transparent text-gray-500 hover:text-gray-800"}`}>{l}</button>
@@ -832,8 +863,8 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
           )}
 
           {view === "leases" && scope === "asset" && canEdit && deal && (
-            <form onSubmit={addLease} className="space-y-2 rounded-xl border border-blue-200 bg-blue-50/40 p-3 text-xs">
-              <h3 className="text-sm font-semibold">Add a lease to {deal.inputs.propertyName || "this asset"}</h3>
+            <Fold testId="leases-fold-add" title={`Add a lease to ${deal.inputs.propertyName || "this asset"}`} summary="The lease's PDF and the units it covers" defaultOpen={leases !== null && shown.length === 0}>
+            <form onSubmit={addLease} className="space-y-2 text-xs">
               <div className="flex flex-wrap gap-3">
                 <label className="flex flex-col gap-0.5">
                   <span className="text-gray-600">Tenant</span>
@@ -856,6 +887,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
                 {busy ? "Uploading…" : `Upload lease${newFiles.length ? ` (${newFiles.length} document${newFiles.length > 1 ? "s" : ""})` : ""}`}
               </button>
             </form>
+            </Fold>
           )}
           {!canEdit && <p className="text-xs text-gray-500">You can open these documents. Administrators and editors can add and change them.</p>}
 

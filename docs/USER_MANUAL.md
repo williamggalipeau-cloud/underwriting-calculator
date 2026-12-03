@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.36** (2026-12-03). The version shows next to the Baywise
+Version: **1.2.37** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.37.** **Leases and the Document Library open on the answer: the sixth part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **Leases** now starts with how many leases the asset (or the whole portfolio) has, how many are abstracted, and whether a critical date is past or within 90 days. Four figures follow: abstracted, dates within 90 days, dates past and risk flags. The views come next, and **Add a lease** is a fold, open when there is no lease yet. The **Document Library** starts with how many documents are filed, where (portfolio level, asset level, leases), and what awaits review. The counts you can press sit right under it; **Upload document** and **Filter and group** are folds, and the filter fold's line says how many are shown and how many filters are on. See [§7.108](#7108-design-step-3-sixth-part-leases-and-the-document-library-open-on-the-answer-componentsleasesjsx-componentsdocumentsjsx-version-1237).
+
 **New in 1.2.36.** **The Underwriter opens on the answer: the fifth part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. Under the heading the tab now starts with the deal's IRR over its hold, the multiple and the profit on the equity, and whether anything needs a look (the count of the warnings listed under it). Four figures follow: equity multiple, profit, going-in cap and year 1 DSCR. Next come the term sheet upload, the market and the build-up, then the inputs in four folds (**Acquisition**, **Operations & exit**, **Loan**, **Rate cap**), each with its main figures on one line; they start open on a deal with no price yet. **Returns by exit cap rate** stays in view. Three folds come last: **Loan and equity figures**, **Equity cash flows** and **SOFR forward curve**. See [§7.107](#7107-design-step-3-fifth-part-the-underwriter-opens-on-the-answer-componentsquickunderwritejsx-version-1236).
 
 **New in 1.2.35.** **Stress Testing opens on the answer: the fourth part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. The tab now starts with the asset's IRR under the stress you have set, the plan's IRR and the change beside it, and the odds of a return that bad (or **Base case** while no factor is moved). Four figures follow: equity multiple, cash on cash in year 1, DSCR and the portfolio IRR, each with the plan's figure in grey above it. Under them are the two things you do on this tab, **Replay a real year** and the **risk factors**. Three folds come last: **How unusual is this stress?**, **Risk-adjusted return** and **Portfolio impact**, each with its main figures on one line. See [§7.106](#7106-design-step-3-fourth-part-stress-testing-opens-on-the-answer-componentsstresstestjsx-version-1235).
@@ -872,6 +874,13 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.37** — built in the same session, while 1.2.36 was in GitHub's
+  tests (your instruction of 12/3). New in the record since the entry
+  below (counted from the session record when this was written):
+  `subscribe_pr_activity` once (the 1.2.36 pull request) and `send_later`
+  once. No agent and no skill. **The live database was not read or
+  changed**, and this release has no database script. Nothing is deployed.
+  The watch on this release's pull request was set after this was written.
 - **1.2.36** — built in the same session. New in the record since the
   entry below (counted from the session record when this was written):
   `subscribe_pr_activity` and `unsubscribe_pr_activity` once each (the
@@ -6745,6 +6754,36 @@ The fifth page of step 3. Before, the deal's returns sat under the term sheet ca
 
 **The same figures.** The answer is the model's own IRR, the one the eight headline figures showed; all eight are still on the page, each once. A test checks on screen that the answer equals the Base case row of the exit cap table, that half a point on the exit cap moves both to the model's figure, that each fold's line repeats figures inside it, and that the count on the answer is the number of warnings listed.
 
+### 7.108 Design step 3, sixth part: Leases and the Document Library open on the answer (`components/Leases.jsx`, `components/Documents.jsx`, version 1.2.37)
+
+The sixth and seventh pages of step 3.
+
+**Leases, top to bottom.**
+
+| Part | What it shows |
+|---|---|
+| Title and the asset or whole-portfolio switch | As before |
+| The answer | The number of **leases**; how many are abstracted and how many wait for an abstract; and **2 dates past**, **3 dates within 90 days** or **No dates within 90 days** |
+| Four figures | Abstracted; dates within 90 days; dates past; risk flags |
+| The views | Leases, Critical dates, Risk flags, SNDAs, as before |
+| Add a lease (fold) | The upload form. Open when the asset has no lease yet; closed once it has one |
+| The leases | As before |
+
+**The same figures.** The dates in the answer and the tiles are the rows the Critical dates view opens on (signing and start dates left out; nothing more than 90 days past), counted by one function both use (`upcomingDates`). The risk flags figure is the number of rows on the Risk flags view. A test reads the view's own line ("12 dates · 2 past · 3 within 90 days") and checks it against the answer.
+
+**The Document Library, top to bottom.**
+
+| Part | What it shows |
+|---|---|
+| Title | As before |
+| The answer | The number of **documents**; how many at portfolio level, at asset level, and how many are leases; and **3 awaiting review** or **Nothing awaiting review** |
+| The counts | The five buttons as before (all, portfolio-level, asset-level, leases, awaiting review), now right under the answer. Pressing one filters the list |
+| Upload document (fold) | The upload form. Open when the library is empty |
+| Filter and group (fold) | The seven filters. Its line: "24 of 24 shown · no filter · grouped by portfolio" |
+| The list | As before |
+
+**The answer does not move with the filters.** It counts everything in the portfolio chosen at the top of the page; the filter fold's line says how many of those the list is showing. A test presses "awaiting review" and checks that the list shows that many, the fold says "1 filter on", and the answer is unchanged.
+
 ### 7.104 Design step 3, second part: Valuation opens on the answer (`components/Valuations.jsx`, version 1.2.33)
 
 The second page of step 3, in the order you confirmed. The review named Valuation as one of the three pages most in need of it: "There's no headline value. Schedule chips come first."
@@ -8633,6 +8672,7 @@ Every future release is checked against these:
 | **1.2.34** | **Design step 3, third part: Distribution Analysis opens on the answer (you, 12/3: "Ok to merge then proceed").** The distributable cash and its split; four figures; the proposal box; then the cash boxes in two folds, the asset one open while a balance is projected. | Live 12/3 |
 | **1.2.35** | **Design step 3, fourth part: Stress Testing opens on the answer (you, 12/3: "published", after "ok to merge then proceed").** The IRR under the stress with its change and odds; four figures; the replay and the factors; then three folds for the odds, the risk-adjusted return and the portfolio. | Live 12/3 |
 | **1.2.36** | **Design step 3, fifth part: the Underwriter opens on the answer (you, 12/3: "published").** The IRR with the multiple, the profit and what needs a look; four figures; the inputs in four folds; returns by exit cap in view; three detail folds. | Built, in review |
+| **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Built, in review |
 | **Design step 3, the rest** | **The answer first,** in the order you confirmed: Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
 | **Outside services and subscriptions** (number to be set) | **You, 12/1: "Let's note all the connectors, services, and other plugins we're using that will need a subscription to handle volume ... we'll deal with third party subscriptions in a later release."** The list is in the plan. | Planned |
@@ -8654,6 +8694,16 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.37
+
+The sixth part of design step 3 (the answer first). Nothing to run in Supabase and nothing to update in its functions. Built on top of 1.2.36.
+
+- **Leases opens on the answer:** how many leases, how many are abstracted, and whether a critical date is past or within 90 days.
+- **Four figures under it:** abstracted, dates within 90 days, dates past, risk flags.
+- **Add a lease is a fold,** open when the asset has no lease yet.
+- **The Document Library opens on the answer:** how many documents, where they are filed, and what awaits review.
+- **The counts you can press** sit right under it; **Upload document** and **Filter and group** are folds. The filter fold's line says how many are shown and how many filters are on.
 
 ### What's in 1.2.36
 
