@@ -1,8 +1,6 @@
 "use client";
 
 import { moneyShort } from "@/lib/format";
-import { useMemo, useState } from "react";
-import { underwrite } from "@/lib/calculations";
 import { gpEconomics } from "@/lib/assetFees";
 
 function fmt(n, decimals = 0) {
@@ -101,21 +99,11 @@ import { AssetCashYield } from "@/components/CashYield";
 import { assetCashYield } from "@/lib/cashYield";
 
 
-export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs, savedDeals = [], dscr }) {
-  const [selectedId, setSelectedId] = useState("active");
-
-  const selectedInputs = useMemo(() => {
-    if (selectedId === "active") return inputs;
-    return savedDeals.find((d) => d.id === selectedId)?.inputs ?? inputs;
-  }, [selectedId, savedDeals, inputs]);
-
-  const selectedResults = useMemo(() => {
-    if (selectedId === "active") return { returns, cashFlows, waterfall, dscr };
-    const r = underwrite(selectedInputs);
-    return { returns: r.returns, cashFlows: r.annualCashFlows, waterfall: r.waterfall, dscr: r.debt?.dscr };
-  }, [selectedId, selectedInputs, returns, cashFlows, waterfall, dscr]);
-
-  const { returns: r, cashFlows: cfs, waterfall: wf, dscr: dscrSel } = selectedResults;
+export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs, dscr }) {
+  // 1.3.1.1 (the short v1.2 test, 12/3): the page had its own asset list beside the title, a second one under the
+  // asset list at the top of the page. It is gone: the page shows the asset chosen at the top, like its neighbours.
+  const selectedInputs = inputs;
+  const r = returns, cfs = cashFlows, wf = waterfall, dscrSel = dscr;
   const below = (v, target, unit, what) => (isFinite(v) && v < target ? `Below target: ${what} under ${target}${unit}` : "");
   const irrWarn = below(r.irr, TARGETS.irr, "%", "IRR");
   const emWarn = below(r.equityMultiple, TARGETS.em, "x", "equity multiple");
@@ -132,26 +120,10 @@ export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs,
   const cocTier    = tier(r.yearOneCashOnCash, 9, 7, 5);
   const capTier    = tier(r.goingInCapRate, 7, 5.5, 4.5);
 
-  const dealOptions = [
-    { id: "active", label: inputs?.propertyName || "Active Deal" },
-    ...savedDeals.map((d) => ({ id: d.id, label: d.inputs?.propertyName || "Unnamed" })),
-  ];
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold text-gray-900">Asset Return</h2>
-        {dealOptions.length > 1 && (
-          <select
-            value={selectedId}
-            onChange={(e) => setSelectedId(e.target.value)}
-            className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-700 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          >
-            {dealOptions.map((opt) => (
-              <option key={opt.id} value={opt.id}>{opt.label}</option>
-            ))}
-          </select>
-        )}
       </div>
 
       {/* Top KPIs */}

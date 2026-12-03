@@ -94,7 +94,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
   return (
     <section className="space-y-3" data-testid="fund-summary">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[22px] leading-7 font-semibold text-gray-900">Portfolio Summary <span className="text-sm font-normal text-gray-500">· {fund}</span><FundTypeBadge type={terms.type} /></h2>
+        <h2 className="flex flex-wrap items-center gap-x-2 text-[22px] leading-7 font-semibold text-gray-900">Portfolio Summary <span className="text-sm font-normal text-gray-500">· {fund}</span><FundTypeBadge type={terms.type} /></h2>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {names.length > 1 && <select aria-label="Fund" value={fund} onChange={(e) => setPick(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}</select>}
           <button type="button" onClick={async () => { const { fundFactSheetPdf } = await import("@/lib/fundSummaryPdf"); downloadBlob(await fundFactSheetPdf(fund, terms, dates, cap, entities), `${safeFileName(fund)}-fact-sheet.pdf`); }} className={`${btn} border-gray-300 bg-white text-gray-700`}>Fact sheet (PDF)</button>
