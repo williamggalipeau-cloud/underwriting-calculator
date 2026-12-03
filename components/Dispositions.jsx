@@ -364,7 +364,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
     const setOffer = (x, offerId, patch) => updateSale(x.dealId, x.sale.id)((cur) => ({ ...cur, offers: cur.offers.map((o) => (o.id === offerId ? { ...o, ...patch } : o)) }));
     return (
       <div className="space-y-3 text-gray-900" data-testid="offers-view">
-        <div className="flex flex-wrap items-end justify-between gap-2"><div className="min-w-0"><h2 className="text-[22px] leading-7 font-semibold">Offers</h2><p className="text-sm text-gray-700">Every offer on your listings, by sale, with net proceeds after costs and loan payoff. Select one per sale.</p><HowThisWorks tab="offers" /></div>
+        <div className="flex flex-wrap items-end justify-between gap-2"><div className="min-w-0"><h2 className="text-[22px] leading-7 font-semibold">Offers</h2><p className="text-sm text-gray-700">Every offer on your listings, by sale, with net proceeds after costs and loan payoff. Select one per sale.</p><HowThisWorks tab="offers" ownLine /></div>
           <label className="text-xs text-gray-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Include closed and withdrawn</label></div>
         {/* 1.2.23 (user, 12/1): a new offer starts here, on an active listing. */}
         {canEdit && !newOffer && <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setOfferDone(""); setNewOffer({ saleId: "" }); }} className="inline-flex h-10 items-center rounded-md border border-blue-700 bg-blue-700 px-3 text-sm font-medium text-white" data-testid="new-offer">+ New offer</button></div>}

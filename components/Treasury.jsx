@@ -8,7 +8,7 @@ export default function Treasury() {
       <div>
         <h2 className="text-[22px] leading-7 font-semibold">Treasury</h2>
         <p className="text-sm text-gray-700">The firm&apos;s cash and credit in one place.</p>
-        <HowThisWorks tab="treasury" />
+        <HowThisWorks tab="treasury" ownLine />
       </div>
       <div className="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-center" data-testid="treasury-placeholder">
         <p className="text-sm font-semibold">Treasury is not built yet</p>

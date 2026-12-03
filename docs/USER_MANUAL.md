@@ -7814,6 +7814,8 @@ No figure is worked out on a home page: each list is the function its own page c
 
 **Checked in** `tests/node/nav132.test.cjs` (the menu, the home pages, the rule, and a tie-out on the sample fund: each function home's actions are Home's items, each once; every Home item belongs to a function; the groups add up to the list) and in the browser tests above.
 
+**One line under a heading, not two (found by GitHub's tests, 12/3).** The new "How this works" link carries a short line saying what the page is. Nine pages already had their own line saying the same (Debt, Asset Summary, Acquisition Documents, both IC Memos pages, Sell/Hold Analysis, Offers, GP Economics, Treasury); on a phone the repeat pushed Debt's answer to the edge of the first screen. On those pages only the link shows now, and the consistency walk fails on any page that says the same line twice under its heading.
+
 ### 7.113 Setup: people, roles and workflows (version 1.3.1)
 
 Built to the mockup you confirmed on 12/3 ("yes to all your 7 questions"; `docs/mockups/setup_131_mockup.html`).

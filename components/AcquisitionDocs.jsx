@@ -40,7 +40,7 @@ export default function AcquisitionDocs({ workspaceId = null, email = null, deal
       <div>
         <h2 className="text-[22px] leading-7 font-semibold">Acquisition Documents</h2>
         <p className="text-xs text-gray-500">{scopeName ? `${scopeName}: e` : "E"}very document from buying an asset, by deal stage, for Underwriter deals, pipeline deals and owned assets. The same store as Library → Documents, where Claude reads them in. Loan, rate cap and insurance documents are shown here read-only; upload them on Debt and Insurance.</p>
-        <HowThisWorks tab="acqdocs" />
+        <HowThisWorks tab="acqdocs" ownLine />
       </div>
       {!workspaceId ? <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">Sign in to the firm to see and upload documents.</p> : (
         <>

@@ -44,7 +44,7 @@ async function walk(b, W) {
   await p.waitForTimeout(4000);
   await FX.saveLoadUpgrade(p);
   const main = p.locator("main");
-  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [] };
+  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [], repeat: [] };
   let pages = 0;
   // What every page is measured on.
   const measure = async (name, { home = false } = {}) => {
@@ -62,6 +62,16 @@ async function walk(b, W) {
         text: main.innerText.trim().length,
         loose: tables.filter((t) => !t.classList.contains("card-list") && !scrolls(t)).length,
         back: !!document.querySelector('[data-testid="function-back"]'),
+        // The "How this works" line must not say again what the line above it already says (six words in a row).
+        repeat: (() => {
+          const words = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+          for (const n of main.querySelectorAll('[data-testid^="how-"]')) {
+            if (!vis(n) || /-body$/.test(n.getAttribute("data-testid"))) continue;
+            const above = words(n.previousElementSibling?.textContent).join(" "), mine = words(n.firstChild?.textContent);
+            for (let i = 0; i + 6 <= mine.length; i++) if (above.includes(mine.slice(i, i + 6).join(" "))) return true;
+          }
+          return false;
+        })(),
         small,
       };
     });
@@ -70,6 +80,7 @@ async function walk(b, W) {
     if (m.text < 40) bad.blank.push(name);
     if (W < 640 && m.loose) bad.cards.push(`${name} (${m.loose})`);
     if (!home && !m.back) bad.back.push(name);
+    if (m.repeat) bad.repeat.push(name);
   };
   for (const g of TAB_GROUPS.filter((x) => x.tabs.length)) {
     // The function's home page: its name in the menu.
@@ -116,6 +127,7 @@ async function walk(b, W) {
   check(left("blank").length === 0, `${where}: no page opens empty on the sample firm (${left("blank").join("; ")})`);
   check(left("back").length === 0, `${where}: every page of a function has the way back to the function's home (${left("back").join("; ")})`);
   if (W < 640) check(left("cards").length === 0, `${where}: every table is cards, or scrolls inside its own box (${left("cards").join("; ")})`);
+  check(left("repeat").length === 0, `${where}: no page says the same line twice under its heading (${left("repeat").join("; ")})`);
   check(errs.length === 0, `${where}: no page errors (${errs.join(" | ").slice(0, 300)})`);
   await ctx.close();
 }

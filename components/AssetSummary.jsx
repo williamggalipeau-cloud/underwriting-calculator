@@ -460,7 +460,7 @@ export default function AssetSummary({ market = null, deals, funds = {}, marks =
             Every asset in {fundName}: status, capital, underwriting and latest valuation
             {summary.lastQ ? ` (${quarterLabel(summary.lastQ)})` : ""}. Click a column to sort, Details for an asset&apos;s full breakdown, or a name to open the deal.
           </p>
-          <HowThisWorks tab="assets" />
+          <HowThisWorks tab="assets" ownLine />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {fundNames.length > 1 && (

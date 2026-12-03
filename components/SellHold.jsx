@@ -126,7 +126,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
           <p className="text-xs text-gray-500">
             Sell now, hold, or refinance and hold: forward return of holding against the fund&apos;s hurdle ({pct(hurdle, 2)}), and the effect on {fundName}.
           </p>
-          <HowThisWorks tab="sellhold" />
+          <HowThisWorks tab="sellhold" ownLine />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {deal && onStartSale && (saleInProgress
