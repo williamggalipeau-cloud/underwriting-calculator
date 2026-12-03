@@ -2990,7 +2990,7 @@ export default function Home() {
               // (components/QuickUnderwrite.jsx), is not on the page: a closed deal, a deal with no model yet, an owned asset.
               const heading = (
                 <div data-testid="quick-heading">
-                  <h2 className="text-base font-semibold text-gray-900">Underwriter</h2>
+                  <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Underwriter</h2>
                   <HowThisWorks tab="quick" />
                 </div>
               );
@@ -3255,7 +3255,7 @@ export default function Home() {
               {/* 1.2.1 (mockup E): four sub-tabs in place of the "On this page" index. */}
               {/* 1.3.2: the page's note. It has no data-sub, so it shows on every sub-tab (the page's own heading is not drawn on NAV). */}
               {/* 1.3.2 (the consistency walk): the page's name as its heading on NAV too. The other sub-tabs draw the heading of the returns section (components/FundAnalysis.jsx). */}
-              <h2 data-sub="nav" data-testid="fund-heading" className="text-base font-semibold text-gray-900">Portfolio Return</h2>
+              <h2 data-sub="nav" data-testid="fund-heading" className="text-[22px] leading-7 font-semibold text-gray-900">Portfolio Return</h2>
               <HowThisWorks tab="fund" className="mb-3 max-w-4xl" />
               <div data-sub="nav">
               <FundNav
