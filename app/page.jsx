@@ -2443,7 +2443,7 @@ export default function Home() {
   const savedNote = <span className="whitespace-nowrap" data-testid="saved-at">{savedText}</span>;
   const utilLine = (bar, on) => (bar ? `${BAR_BTN} ${on ? BAR_ON : BAR_OFF}` : `${MENU_LINE} ${on ? "bg-primary-soft text-primary" : "bg-white text-gray-900"}`);
   // Setup & Maintenance (user, 11/30): out of the list of functions. 1.2.4: its own page (components/SetupPage.jsx).
-  // 1.3.2.3 (the user, 12/3): in the bar it is the last button on the right, and pointing at it (or reaching it with
+  // 1.3.2.3 (the user, 12/3: "somewhere where it catches the users eye"): in the bar it sits right after the logo, and pointing at it (or reaching it with
   // the Tab key) opens a box that says how Setup works. The box takes the place of the browser's own tooltip there.
   const setupButton = (where) => {
     const bar = where === "bar";
@@ -2457,9 +2457,9 @@ export default function Home() {
     );
     if (!bar) return btn;
     return (
-      <div className="group relative ml-1" data-testid="setup-wrap">
+      <div className="group relative ml-3 max-lg:hidden" data-testid="setup-wrap">
         {btn}
-        <div id="setup-help" role="tooltip" data-testid="setup-help" className="pointer-events-none invisible absolute right-0 top-full z-40 w-80 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+        <div id="setup-help" role="tooltip" data-testid="setup-help" className="pointer-events-none invisible absolute left-0 top-full z-40 w-80 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
           <div className="rounded-lg border border-gray-200 bg-white p-3 text-left text-xs leading-relaxed text-gray-700 shadow-lg">
             <p className="text-sm font-semibold text-gray-900">Setup &amp; Maintenance</p>
             <p className="mt-1">Where your firm&apos;s data is set up and kept up to date.</p>
@@ -2517,6 +2517,8 @@ export default function Home() {
               <p className="truncate text-[10px] leading-tight text-white/70" data-testid="app-tagline">{TAGLINE}</p>
             </div>
           </button>
+          {/* 1.3.2.3 (the user, 12/3): Setup, right after the logo, on a computer. */}
+          {isWide !== false && setupButton("bar")}
           {/* Save status (user, 11/24; in the bar since 1.2.0): shows whenever there are unsaved changes. */}
           {saveBarOn && (
             <div role="status" data-testid="save-bar" className={`flex items-center gap-2 rounded-md px-2.5 py-1 text-xs sm:order-1 sm:mr-4 max-sm:mr-1 ${dbLink.conflict || dbLink.error ? "bg-neg-soft text-neg" : dbLink.dirty ? "bg-warn-soft text-warn" : "bg-white/15 text-white"}`}>
@@ -2530,18 +2532,18 @@ export default function Home() {
               )}
             </div>
           )}
-          {/* 1.3.2 (the user, 12/3): your firm's name, right of the logo. */}
-          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 min-w-0 max-w-[38vw] truncate border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:max-w-xs ${saveBarOn ? "max-sm:hidden" : ""}`}>{dbLink.name}</span>}
+          {/* 1.3.2 (the user, 12/3): your firm's name, right of the logo. 1.3.2.3 (the user, 12/3: "move the firm name to the center of the page in bold letters"):
+              on a computer it is in bold in the middle of the bar. While the save bar shows on a window under 1280px there is no room in the middle, so it stays in line. */}
+          {session && dbLink?.name && <span data-testid="firm-name" title={`Your firm: ${dbLink.name}`} className={`ml-2 min-w-0 max-w-[38vw] truncate border-l border-white/30 pl-2.5 text-[13px] font-medium text-white/90 lg:ml-3 lg:max-w-xs lg:border-0 lg:pl-0 lg:text-[15px] lg:font-bold lg:text-white ${saveBarOn ? "max-sm:hidden xl:absolute xl:left-1/2 xl:top-1/2 xl:ml-0 xl:-translate-x-1/2 xl:-translate-y-1/2" : "lg:absolute lg:left-1/2 lg:top-1/2 lg:ml-0 lg:-translate-x-1/2 lg:-translate-y-1/2"}`}>{dbLink.name}</span>}
           <span className="flex-1" />
           {/* 1.3.2: the menu is behind this button on a phone and a narrow window; on a computer it shows only when the person has hidden the menu. */}
           <button type="button" onClick={() => setNavOpen((o) => !o)} aria-expanded={navOpen} aria-label="Menu" className="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xl hover:bg-white/10 lg:hidden" data-testid="phone-menu">{navOpen ? "✕" : "☰"}</button>
           {menuHidden && <button type="button" onClick={() => setMenuHiddenSaved(false)} data-testid="menu-show" title="Show the menu" className={`${BAR_BTN} ${BAR_OFF} mr-1 max-lg:hidden`}><span aria-hidden="true">☰</span>&nbsp;Menu</button>}
-          {/* 1.3.2 (the user, 12/3): Sign out sits in the top bar; on a phone it is the first line of the menu. 1.3.2.3: Setup is the last button on the right, and the saved time is in the footer of every page. */}
+          {/* 1.3.2 (the user, 12/3): Sign out sits in the top bar; on a phone it is the first line of the menu. 1.3.2.3: Setup is right after the logo, the firm's name is in the middle, and the saved time is in the footer of every page. */}
           {isWide !== false && (
             <div className="flex items-center gap-1 pr-3 max-lg:hidden" data-testid="bar-buttons">
               {utilityButtons("bar")}
               {session && <button type="button" data-testid="sign-out" onClick={handleSignOut} title={`Signed in as ${session.user.email}. Saves your changes, then signs out.`} className={`${BAR_BTN} border border-white/40 text-white hover:bg-white/10`}>Sign out</button>}
-              {setupButton("bar")}
             </div>
           )}
         </div>
