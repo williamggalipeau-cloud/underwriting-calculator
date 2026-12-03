@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.40** (2026-12-03). The version shows next to the Baywise
+Version: **1.2.41** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.2.41.** **Leases and rent rolls are read inside Baywise; a viewer can see the AI functions but not use them.** One script to run in Supabase (`supabase/release_1_2_41.sql`); the Chat function was updated by Claude on your OK of 12/3. **Leases:** a lease card has **Read this lease**. Baywise reads the lease's files together, in order, so an amendment overrides the lease; in a minute or two it shows what it read, with the words and page behind the main terms and a **Check** mark on anything unclear, and nothing is saved until you press **Save abstract**. The older way (copy a prompt, paste the abstract) is folded away beneath it. **Rent Roll:** **Upload rent roll** now takes a PDF too. A PDF is filed in the asset's documents, read, and set against the rent roll you hold; you tick the units to take, and only those change. Excel and CSV replace the whole roll, as before. **Viewers:** someone with read only access sees the Ask Baywise box and the Read buttons greyed, with "Viewers can't use this. Ask an owner for edit access."; the database refuses them even if they are on the Chat list. **Home:** Upcoming Events has its choices under the header (Next 3 months, A year out, Past 12 months), as Actions Needed does. **Menu:** Stress Testing is now **Return Stress Testing**, placed right after Portfolio Return. See [§7.112](#7112-leases-and-rent-rolls-read-in-the-app-viewers-and-the-notes-of-123-version-1241).
+
 **New in 1.2.40.** **The disposition IC memo has comparable sales.** Nothing to run in Supabase and nothing to update in its functions. A sale's IC memo (Preliminary and Final) has a new section, **Market and comps**, after "Returns: sell now or hold". It lists your firm's comparable sales near the asset (the same list the acquisition memo uses: the same state, and the same city or submarket; the newest six), with **this sale** as the first row. The wording sets the sale's price per SF and cap rate against the comps' average and range. With no comparable sale on file the section says so, points to the Comps tab, and counts as not finalized. See [§7.111](#7111-comparable-sales-in-the-disposition-ic-memo-libicmemosalejs-version-1240).
 
 **New in 1.2.39.** **One asset picker, start buttons on empty pages, and your notes of 12/3: the last part of design step 3.** Nothing to run in Supabase and nothing to update in its functions. **The asset is chosen once.** On Leases, Tenant Credit, the four Property Management pages, Comps (third-party research) and Sell/Hold Analysis, the asset list at the top now has **All assets** as its first choice, and the second switch under each page's title is gone; a line under the title says what the page is showing. **Empty pages say how to start:** a plain line and the buttons that start the work, on Pipeline, Comps, third-party research, Active Leasing, the Document Library, Leases and Market Data. **The SNDA list is a card per lease on a phone.** **Labels:** the chat box is labelled **Ask Baywise** and the portfolio list **Portfolio Picker** (on a phone too); Home says "All portfolios" when that is chosen. **Your notes:** a valuation starts on **DCF (10yr)**; the Valuation market check names its **source** and date; on Portfolio Summary the office and industrial mix is at the bottom; Portfolio Return no longer lists pipeline deals as "not in any portfolio"; the quarterly table on Distribution Analysis has a title, **Distributions by quarter**. See [§7.110](#7110-design-step-3-the-last-part-one-asset-picker-start-buttons-and-the-notes-of-123-version-1239).
@@ -880,6 +882,21 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.2.41** — built in the same session, while 1.2.40 was in GitHub's
+  tests. New in the record since the entry below (counted from the
+  session record when this was written): `subscribe_pr_activity` once
+  (the 1.2.40 pull request), and Supabase `execute_sql` three times and
+  `deploy_edge_function` once. No agent and no skill. **The live database
+  was changed once more at your request and read twice:** one call added
+  the second person to your firm as a viewer ("read only access"),
+  without Chat, with a line in the Members log; one read who may use
+  Chat; one read the member list back to check it. **Deployed, on your
+  OK of 12/3 ("go ahead an update the chat function in supabase"):** the
+  Chat function, with the lease and rent roll reading of this release.
+  Claude never saw the Anthropic key. This release has one database
+  script, `supabase/release_1_2_41.sql`, for you to run; Claude did not
+  run it. The watch on this release's pull request was set after this
+  was written.
 - **1.2.40** — built in the same session, while 1.2.39 was in GitHub's
   tests. New in the record since the entry below (counted from the
   session record when this was written): `subscribe_pr_activity` once and
@@ -3135,7 +3152,9 @@ Abstraction connector, not in the app, and saved on the lease row.
 
 **Workflow** (Leases tab, owners and editors):
 1. Upload the lease and its amendments in order (base lease first).
-2. **Abstract with Claude → Create prompt.** The prompt holds the lease id,
+2. **Read this lease** (1.2.41, §7.112) reads the lease here and shows it
+   for you to save. The older way is folded beneath it, under "Another
+   way": **Create prompt.** The prompt holds the lease id,
    asset, linked units, a 1-hour link to each document in order, the
    template below, and how to save. **Copy prompt** and paste it into a
    Claude chat with the CREparser connector. Links expire after an hour:
@@ -6791,6 +6810,38 @@ The fifth page of step 3. Before, the deal's returns sat under the term sheet ca
 
 **The same figures.** The answer is the model's own IRR, the one the eight headline figures showed; all eight are still on the page, each once. A test checks on screen that the answer equals the Base case row of the exit cap table, that half a point on the exit cap moves both to the model's figure, that each fold's line repeats figures inside it, and that the count on the answer is the number of warnings listed.
 
+### 7.112 Leases and rent rolls read in the app, viewers, and the notes of 12/3 (version 1.2.41)
+
+The mockup is `docs/mockups/leaseread_1241_*`; you confirmed its four recommendations on 12/3 ("yes to all your recomendations").
+
+**Read this lease (`lib/leaseRead.js`, `components/Leases.jsx`).** On a lease card, **Read this lease** opens the panel and its button starts the reading.
+
+| Step | What happens |
+|---|---|
+| 1 | The app asks the Chat function in your Supabase project to read the lease, as you. The function fetches the lease's files itself, in the order on the card, up to six |
+| 2 | The lease is read in three parts, so each answer comes back inside the time a function may run: parties, term, rent, security and options with the rent steps and critical dates; then use, environmental, insurance, maintenance and operations; then expenses, legal and improvements with the risk flags. Parts 2 and 3 run together and reuse the pages already read, at about a tenth of the price |
+| 3 | The parts are joined into the abstract Baywise already keeps (the 67 terms of the template, §7.24) and checked by the same check a pasted abstract gets |
+| 4 | You see the counts (terms read, to check, not in the lease, rent steps, critical dates, risk flags) and the main terms with the words and page each came from. **Save abstract**, **Read again** or **Discard** |
+
+Nothing is saved before Save abstract. A term the lease does not address is saved as "Not addressed"; a term read from ambiguous or conflicting wording is marked **Check**. After saving, **View abstract**, **Apply to rent roll** and the rest work as they did. The copy-and-paste way stays, folded under "Another way", for anyone Chat is not turned on for.
+
+**A PDF rent roll (`components/RentRollRead.jsx`, `lib/dealDocApply.js`).** **Upload rent roll** on the Rent Roll tab takes CSV, Excel or PDF.
+
+| File | What happens |
+|---|---|
+| CSV or Excel | Replaces the whole rent roll after a confirmation, as before |
+| PDF | Filed in the asset's documents as a Rent roll; read by the Chat function; compared with the rent roll you hold by unit name, using the Document Library's own comparison (`rentRollDiff`). Changed and new units are listed with a tick each; **Apply** changes only the ticked units (`applyRentRollPicked`). A changed unit keeps its id and everything the PDF does not give. Nothing is removed: units you hold that the PDF lacks are listed and left alone |
+
+**Cost and who may use it.** A reading counts under your firm's Chat spending limit, like a loan document. It is for the people Chat is turned on for (Setup). When the function has not been updated, or Chat is off for the person, the panel says so in a sentence.
+
+**Viewers (`supabase/release_1_2_41.sql`).** You asked on 12/3 that read only access not submit AI requests, and that a viewer "be able to see that the function exists, just not use it". The database's Chat check now answers a viewer no before it looks at the Chat list, so neither Chat nor any reading runs for a viewer. In the app a viewer sees the Ask Baywise box, Read this lease and a PDF rent roll's panel greyed, with: "Viewers can't use this. Ask an owner for edit access." Run the script once in the Supabase SQL editor; until then the app's own greying applies and the function still refuses anyone not on the Chat list.
+
+**Home: Upcoming Events.** The choices are a row under the header, as on Actions Needed: **Next 3 months**, **A year out**, **Past 12 months**, each with its count. The link at the top right and the link at the bottom of the card are gone. Past 12 months now shows the past only.
+
+**Return Stress Testing.** The tab is renamed from Stress Testing and sits right after Portfolio Return in Portfolio Management. The page, its notes and this manual use the new name.
+
+**Tests.** `tests/node/leaseread1241.test.cjs` (34 checks: the function's lists against the app's, the three parts, the join, the rent roll comparison and ticks, the database script against 1.2.10's, the viewer wording, the screens); `tests/e2e/leaseread1241.e2e.cjs` (29 checks in the browser, with phone pictures).
+
 ### 7.111 Comparable sales in the disposition IC memo (`lib/icMemoSale.js`, version 1.2.40)
 
 You asked on 12/3 whether the disposition IC memo had comps ("did we add comps to the disposition IC memo?", then "please add them"). The acquisition memo had a "Market and comps" section; a sale's memo had none.
@@ -8800,6 +8851,7 @@ Every future release is checked against these:
 | **1.2.36** | **Design step 3, fifth part: the Underwriter opens on the answer (you, 12/3: "published").** The IRR with the multiple, the profit and what needs a look; four figures; the inputs in four folds; returns by exit cap in view; three detail folds. | Live 12/3, PR #180 |
 | **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Live 12/3, PR #181 |
 | **1.2.38** | **Design step 3, seventh part: Market Data and Operator Economics open on the answer (you, 12/3: "Ok to build as recommended").** Market Data: the submarkets held, the latest quarter and the assets tagged; the quarterly table in a fold. Operator Economics: the fee revenue, its yield and what is outsourced; the four fees that make it up. | Live 12/3, PR #182 |
+| **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Built, in review |
 | **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Built, in review |
 | **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Live 12/3, PR #183 |
 | **Design step 3, the rest** | **The answer first,** in the order you confirmed: Return Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
@@ -8823,6 +8875,17 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.2.41
+
+Leases and rent rolls read inside Baywise. One script to run in Supabase: `supabase/release_1_2_41.sql`. The Chat function is already updated.
+
+- **Read this lease.** On a lease card, Baywise reads the lease and its amendments together and shows what it found, with the words and page behind the main terms. Nothing is saved until you press Save abstract. The copy-and-paste way is still there, folded away.
+- **A PDF rent roll.** Upload rent roll takes a PDF: it is filed, read and compared with the rent roll you hold, and you tick the units to change. Excel and CSV work as before.
+- **Viewers can see the AI functions but not use them.** Ask Baywise and the Read buttons are greyed for read only access, with the reason. The database script makes it a hard rule.
+- **Home:** Upcoming Events has its choices under the header (Next 3 months, A year out, Past 12 months), like Actions Needed.
+- **Return Stress Testing** is the new name of Stress Testing, now right after Portfolio Return.
+- Readings count under your firm's Chat spending limit.
 
 ### What's in 1.2.40
 
