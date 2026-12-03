@@ -73,7 +73,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(projLeft === n - 7, `projected left only for assets not in the Yardi file (${projLeft})`);
 
   // Sub line clean-down, then back to none
-  const tot = async () => num(await da.getByTestId("dist-total").locator("span.text-lg").innerText());
+  const tot = async () => num(await da.getByTestId("dist-answer-total").innerText()); // 1.2.34: the total is the page's answer, at the top
   const t0 = await tot();
   await da.getByLabel("Sub line rule").selectOption("clean-down");
   await p.waitForTimeout(800);
