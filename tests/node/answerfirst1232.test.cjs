@@ -17,8 +17,9 @@ check(/worst === "bad" \? "bg-neg-soft text-neg" : worst === "warn" \? "bg-warn-
 check(/\["DSCR", `\$\{fmt\(dscr, 2\)\}x`, ds\.label\], \["LTV", fmtPct\(debt\.ltv, 1\), ls\.label\], \["Debt yield", fmtPct\(debt\.debtYield, 2\), [^\]]*\], \["Rate", fmtPct\(debt\.effectiveRate, 2\), "effective"\]/.test(debt), "the four figures are the model's DSCR, LTV, debt yield and effective rate");
 check(/grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="debt-tiles"/.test(debt), "two across on a phone, four on a computer");
 check(!/border-green-200 bg-green-50/.test(debt.slice(at("export default function"))) && !/Sized by \{binding\}\s*<\/span>/.test(debt), "the two green boxes and the floating \"Sized by\" pill are gone: the answer says both");
-check(/function Fold\(\{ title, summary, testId, children \}\)/.test(debt) && /<details className="group[^"]*" data-testid=\{testId\}>/.test(debt) && !/<details[^>]* open/.test(debt), "a fold is closed until opened, and carries a one-line summary");
-check(/group-open:hidden">Open ›<\/span><span className="hidden group-open:inline">Close<\/span>/.test(debt), "it says Open, then Close");
+const foldSrc = read("components/Fold.jsx"); // 1.2.33: the fold has its own file, shared by the pages of step 3
+check(/export default function Fold\(\{ title, summary, testId, children, defaultOpen = false \}\)/.test(foldSrc) && /<details open=\{defaultOpen \|\| undefined\} className="group[^"]*" data-testid=\{testId\}>/.test(foldSrc) && /import Fold from "@\/components\/Fold";/.test(debt) && !/defaultOpen/.test(debt), "a fold is closed until opened, and carries a one-line summary");
+check(/group-open:hidden">Open ›<\/span><span className="hidden group-open:inline">Close<\/span>/.test(foldSrc), "it says Open, then Close");
 const folded = debt.slice(at('testId="debt-fold-figures"'));
 check(/label="Loan Amount"/.test(folded) && /label="Annual Debt Service"/.test(folded) && /<CovenantCompliance /.test(folded) && /<RateCapSchedule /.test(folded) && /<TIReserveSection /.test(folded), "nothing was removed: every loan figure, the tests by year, the rate cap and the TI reserve are inside the folds");
 check((debt.match(/<CovenantCompliance /g) || []).length === 1 && (debt.match(/<TIReserveSection /g) || []).length === 1 && (debt.match(/<RateCapSchedule /g) || []).length === 1, "and each appears once");

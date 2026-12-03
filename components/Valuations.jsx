@@ -8,6 +8,7 @@ import { flagsOf, gapLabel, latestMark, marketCheck } from "@/lib/marketCheck";
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
 import { Fragment, useMemo, useRef, useState } from "react";
 import CardSwitch from "@/components/CardSwitch";
+import Fold from "@/components/Fold";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { actualNoi, capOnActual } from "@/lib/assetMedia";
@@ -290,6 +291,11 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
   const nextGroup = upcoming.filter((s) => s.quarterEnd === nextDate);
   const doneCount = sched.filter((s) => s.status === "done").length;
 
+  // 1.2.33, design step 3 (the answer first): the page opens on the portfolio's value at the quarter shown. The totals
+  // are the sums of the asset rows below, so the answer and the list cannot differ.
+  const tot = heldAssets.reduce((t, a) => { const r = a.byQuarter.get(asOf); return { value: t.value + r.value, cost: t.cost + r.cost, unrealized: t.unrealized + r.unrealized, debt: t.debt + r.debt, nav: t.nav + r.nav }; }, { value: 0, cost: 0, unrealized: 0, debt: 0, nav: 0 });
+  const apprStatus = overdue.length ? "bad" : due.length ? "warn" : "good";
+
   const setAssetMarks = (id, m) => onMarksChange({ ...marks, [id]: m });
   const importMarks = (updates) => {
     const next = { ...marks };
@@ -350,10 +356,35 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
 
       {showImport && <ImportPanel deals={fundDeals} valuation={val} onImport={importMarks} onClose={() => setShowImport(false)} />}
 
-      {/* Appraisal schedule */}
-      <div className="rounded-xl border border-gray-200 bg-white px-4 py-3">
+      {/* The answer: the portfolio's value at the quarter shown. */}
+      {fq && heldAssets.length > 0 && (
+        <>
+          <div className="rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="val-answer">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">Portfolio value · {quarterLabel(asOf)}</p>
+            <p className="text-[26px] font-bold leading-8 text-gray-900 tabular-nums" data-testid="val-answer-value">{fmtM(tot.value)}</p>
+            <p className="mt-0.5 text-[13px] text-gray-700">
+              <span data-testid="val-answer-change" className={tot.unrealized < 0 ? "font-semibold text-neg" : tot.unrealized > 0 ? "font-semibold text-pos" : ""}>{tot.unrealized > 0 ? "+" : ""}{fmtM(tot.unrealized)} ({fmtPct(tot.cost ? (tot.unrealized / tot.cost) * 100 : 0)})</span> against cost · {heldAssets.length} asset{heldAssets.length === 1 ? "" : "s"} ·{" "}
+              <span data-testid="val-answer-appraisals" data-status={apprStatus} className={`inline-block rounded-full px-2 text-xs font-semibold ${apprStatus === "bad" ? "bg-neg-soft text-neg" : apprStatus === "warn" ? "bg-warn-soft text-amber-900" : "bg-pos-soft text-pos"}`}>{overdue.length ? `${overdue.length} appraisal${overdue.length === 1 ? "" : "s"} overdue` : due.length ? `${due.length} appraisal${due.length === 1 ? "" : "s"} due now` : "Appraisals up to date"}</span>
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="val-tiles">
+            {[["Cost", fmtM(tot.cost), "what was paid, with capex"], ["Loans", fmtM(tot.debt), `${fmtPct(tot.value ? (tot.debt / tot.value) * 100 : 0)} of value`], ["Equity NAV", fmtM(tot.nav), "the assets' equity"], ["Appraisals", `${doneCount} done`, nextDate ? `next ${quarterLabel(nextDate)}` : "none upcoming"]].map(([l, v, sub]) => (
+              <div key={l} className="rounded-xl border border-gray-200 bg-white px-3 py-2">
+                <p className="text-xs text-gray-600">{l}</p>
+                <p className="text-lg font-bold text-gray-900 tabular-nums">{v}</p>
+                <p className="text-xs text-gray-600">{sub}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Appraisal schedule: a fold; open when an appraisal is overdue or due (something to do sits at the top, open). */}
+      <Fold testId="val-fold-schedule" title="Appraisal schedule (Q2 & Q4)" defaultOpen={overdue.length > 0 || due.length > 0}
+        summary={`${overdue.length} overdue · ${due.length} due now · ${doneCount} done${nextDate ? ` · next ${quarterLabel(nextDate)}, ${nextGroup.length} asset${nextGroup.length === 1 ? "" : "s"}` : ""}`}>
+
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-xs font-semibold text-gray-700">Appraisal schedule (Q2 & Q4)</h4>
+          <span className="sr-only">Appraisal schedule</span>
           <div className="flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-red-50 px-2 py-0.5 font-medium text-red-700">{overdue.length} overdue</span>
             <span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">{due.length} due now</span>
@@ -387,7 +418,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
           An appraisal is due at each Q2 and Q4 end after the acquisition quarter (assets are held at cost in that quarter) and is overdue {DUE_DAYS} days
           after quarter end. Until it is entered, the asset is carried at its roll-forward value.
         </p>
-      </div>
+            </Fold>
 
       {!fq ? (
         <div className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">
