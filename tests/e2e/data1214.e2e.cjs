@@ -1,7 +1,7 @@
 // 1.2.14 Playwright (user, 12/1): upload from a data service, on Market Data, which now sits in the Library. Files in
 // the layout of Green Street's downloads (made-up figures, written here each run) are chosen together; the app says what
 // each holds, pairs the firm's submarkets with the service's markets, keeps the matched markets' figures with the firm,
-// and the Stress Testing table and the source data export use them. Checked against the app's own functions and on what
+// and the Return Stress Testing table and the source data export use them. Checked against the app's own functions and on what
 // is saved. Fictional fixture; Supabase mocked.
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -104,8 +104,8 @@ const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       "what is saved with the firm's Market Data is what the import function gives: the series for the eight matched markets, the pairings, and the matched markets' sales");
     check(JSON.stringify(ws.data.comps.market.stats) === JSON.stringify(market0.stats), "the firm's own quarterly figures are unchanged");
 
-    // ── 3. The Stress Testing table uses the service's market ──
-    await tab(p, "Stress Testing");
+    // ── 3. The Return Stress Testing table uses the service's market ──
+    await tab(p, "Return Stress Testing");
     await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const sig = p.getByTestId("stress-sigma");
     const vol = S.volatility(ws.data.comps.market, "sample-sm-las-vegas");

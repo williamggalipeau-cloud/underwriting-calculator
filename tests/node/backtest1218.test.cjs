@@ -27,7 +27,7 @@ const H = B.factorHistories(null, null);
   const rmean = rent.changes.reduce((s, c) => s + c.change, 0) / rent.changes.length;
   check(H.rentEscDelta.moves.every((m, i) => near(m.move, rmean - rent.changes[i].change)), "rent growth: a move is the average growth less the year's growth (a cut)");
   check(H.vacancyDelta === null && H.exitCapDelta === null, "with no Market Data and no data service, vacancy and cap rates have no history");
-  check(near(H.rateDelta.sd, rate.sd) && near(H.constructionDelta.sd, con.sd) && near(H.rentEscDelta.sd, rent.sd), "the standard deviation of the moves is the one the Stress Testing table already shows");
+  check(near(H.rateDelta.sd, rate.sd) && near(H.constructionDelta.sd, con.sd) && near(H.rentEscDelta.sd, rent.sd), "the standard deviation of the moves is the one the Return Stress Testing table already shows");
   check(H.rateDelta.since === 2001 && H.rateDelta.years === rate.years && /New York Fed/.test(H.rateDelta.label), `the history says where it comes from and since when (${H.rateDelta.label}, ${H.rateDelta.since})`);
 }
 
@@ -62,7 +62,7 @@ const H = B.factorHistories(null, null);
   check(/in the year, against a .*% average/.test(r.rows.find((x) => x.factor === "constructionDelta").detail) && B.moveText("rateDelta", 426) === "+426 bp" && B.moveText("constructionDelta", 16.5) === "+16.5%" && B.moveText("vacancyDelta", -1.2) === "-1.2 pts", "each row says how the move was worked out, in the factor's unit");
   const ys = B.yearsWithHistory(H);
   check(ys[0] === 2025 && ys.includes(2001) && ys.every((y, i) => i === 0 || y < ys[i - 1]), "“Other” lists every year with history, newest first");
-  check(S.FACTORS.every((k) => k in r.factors) && Object.keys(r.factors).length === S.FACTORS.length, "a replay sets every factor the Stress Testing tab has");
+  check(S.FACTORS.every((k) => k in r.factors) && Object.keys(r.factors).length === S.FACTORS.length, "a replay sets every factor the Return Stress Testing tab has");
 }
 
 // ── E. Value at sale, and where the profit comes from (the sample fund) ──
@@ -111,7 +111,7 @@ const terms = { ...DEFAULT_FUND_TERMS, ...SP.SAMPLE_FUND_FEE_TERMS, name: FUND, 
 // ── F. The screens, and the “internal” notes ──
 {
   const st = read("components/StressTest.jsx"), vm = read("components/ValueByMethod.jsx"), rr = read("components/RiskReport.jsx");
-  check(/data-testid="stress-replay"/.test(st) && /data-testid="replay-why"/.test(st) && /How this works:/.test(st) && /roll forward each January/.test(st) && /data-testid="held-up"/.test(st) && /data-testid="factor-history"/.test(st), "Stress Testing has the replay card with its “How this works” line, the history line and the held-up table");
+  check(/data-testid="stress-replay"/.test(st) && /data-testid="replay-why"/.test(st) && /How this works:/.test(st) && /roll forward each January/.test(st) && /data-testid="held-up"/.test(st) && /data-testid="factor-history"/.test(st), "Return Stress Testing has the replay card with its “How this works” line, the history line and the held-up table");
   check((vm.match(/data-testid="vm-share-bold"/g) ?? []).length === 2 && /<ProfitSplit /.test(vm) && /<ProfitSplit /.test(read("components/AssetSummary.jsx")), "the sale share is bold in both DCF workings; the profit split is on Valuations and Asset Summary");
   check(/testId="risk-sale-share"/.test(rr) && /saleShareAssetPct/.test(rr) && /portfolios=\{allPortfolios\}/.test(read("components/Reports.jsx")), "the risk report has the section, its two lines, and every portfolio");
   const strip = (s) => s.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/^\s*\/\/.*$/gm, "");

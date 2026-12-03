@@ -1,5 +1,5 @@
 // 1.2.19 (user, 12/1; mockup docs/mockups/riskadj_*, picture A, "for each asset"): the risk-adjusted return of one
-// asset, from the outcomes the Stress Testing simulation already draws. Every figure is re-worked here from those
+// asset, from the outcomes the Return Stress Testing simulation already draws. Every figure is re-worked here from those
 // outcomes, so the card ties to the simulation it stands beside.
 const path = require("path");
 const fs = require("fs");
@@ -66,9 +66,9 @@ const deals = f.deals.map((d) => SP.snapshotDeal(d.inputs, d.id));
 // ── D. The screen ──
 {
   const st = read("components/StressTest.jsx");
-  check(/data-testid="stress-risk-adjusted"/.test(st) && ["ra-mean", "ra-sd", "ra-sharpe", "ra-sortino"].every((k) => st.includes(`"${k}"`)) && ["ra-miss", "ra-loss", "ra-p5", "ra-histogram", "ra-how"].every((k) => st.includes(`data-testid="${k}"`)), "the card is on Stress Testing with its four figures, the chart and the downside");
+  check(/data-testid="stress-risk-adjusted"/.test(st) && ["ra-mean", "ra-sd", "ra-sharpe", "ra-sortino"].every((k) => st.includes(`"${k}"`)) && ["ra-miss", "ra-loss", "ra-p5", "ra-histogram", "ra-how"].every((k) => st.includes(`data-testid="${k}"`)), "the card is on Return Stress Testing with its four figures, the chart and the downside");
   check(/aria-label="Risk-free rate"/.test(st) && /aria-label="Target IRR"/.test(st) && /is not saved/.test(st) && /rank assets better than they measure them/.test(st), "both rates can be typed; the card says what it is and its limits");
-  check(/curve=\{effectiveCurve\(baseCurve, anchorToLive, live\)\}/.test(read("app/page.jsx")), "Stress Testing is given the rate curve");
+  check(/curve=\{effectiveCurve\(baseCurve, anchorToLive, live\)\}/.test(read("app/page.jsx")), "Return Stress Testing is given the rate curve");
   check(!/Information ratio|information ratio/.test(st), "asset level only: no portfolio table and no information ratio");
 }
 

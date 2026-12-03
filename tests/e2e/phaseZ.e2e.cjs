@@ -83,14 +83,14 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await att.getByRole("combobox", { name: /^Status: .*without a \d{4}-\d{2}-\d{2} valuation/ }).selectOption("Completed");
   await p.waitForTimeout(500);
   check((await total()) === nTotal - 1 && nAct >= 1 && !/without a \d{4}-\d{2}-\d{2} valuation/.test(await FX.attentionText(p)), "Status set to Completed: it leaves Actions Needed");
-  await p.getByTestId("calendar").getByRole("button", { name: /Show the past 12 months/ }).click();
+  await p.getByTestId("calendar-tab-past").click(); // 1.2.41: the choices are under the header
   await p.waitForTimeout(300);
   const doneRow = p.getByTestId("calendar-item").filter({ hasText: /without a \d{4}-\d{2}-\d{2} valuation/ });
   check((await doneRow.getAttribute("data-state")) === "done" && (await doneRow.getByTestId("status").inputValue()) === "Completed" && /✓ done \d+\/\d+\/\d{4} by t@example\.com/.test(await doneRow.innerText()), "and shows done (who and when) in Upcoming Events' past 12 months");
   await doneRow.getByRole("combobox", { name: /^Status: / }).selectOption("Past Due");
   await p.waitForTimeout(400);
   check(/without a \d{4}-\d{2}-\d{2} valuation/.test(await FX.attentionText(p)), "setting Status back to Past Due puts it back");
-  await p.getByTestId("calendar").getByRole("button", { name: /Hide the past 12 months/ }).click();
+  await p.getByTestId("calendar-tab-next").click();
   await p.waitForTimeout(300);
   const cal = p.getByTestId("calendar");
   // 1.1.34: the first month is open; each later month is a heading, a count and a button.
@@ -112,7 +112,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const calStats = new Set(await cal.getByTestId("status").evaluateAll((els) => els.map((e) => e.value || e.textContent)));
   check([...calStats].every((x) => ["Due now", "Past Due", "Upcoming", "Completed"].includes(x)) && calStats.has("Upcoming"), `Upcoming Events statuses: ${[...calStats].join(", ")}`);
   check(calDays.length > 0 && calDays.every((d) => d >= 0 && d <= 92), `Upcoming Events (default view): the next three months (${Math.min(...calDays)}–${Math.max(...calDays)} d)`);
-  await cal.getByRole("button", { name: /^Show all \d+, a year out/ }).click();
+  await p.getByTestId("calendar-tab-year").click();
   await p.waitForTimeout(300);
   const allDays = await p.getByTestId("calendar-item").evaluateAll((els) => els.map((e) => Number(e.dataset.days)));
   check(allDays.length > calDays.length && Math.max(...allDays) > 92 && allDays.every((d) => d >= 0 && d <= 366), `Show all: a year out (${allDays.length} items, to ${Math.max(...allDays)} d)`);
@@ -120,7 +120,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const yearText = await cal.innerText();
   check(!/Rate cap expires|covenant test|Appraisal due|Quarterly statements|Example Tenant Co expires/i.test(yearText), "Upcoming Events (a year out): no rate cap, covenant test, appraisal, lender reporting or small lease expiration");
   check(/Example Tenant Co expires/.test(await FX.attentionText(p)), "the small lease expiring in 30 days is still in Actions Needed");
-  await cal.getByRole("button", { name: "Show the next three months only" }).click();
+  await p.getByTestId("calendar-tab-next").click();
   await p.waitForTimeout(200);
 
   // ── Removed (user 11/24): Funds, Workflows, Recent activity ──
@@ -194,7 +194,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // The edit: reopen the action just completed (its row in Upcoming Events).
   before = saves;
   const cal2 = p.getByTestId("calendar");
-  for (const re of [/^Show the past 12 months/, /^Show all/]) { const b = cal2.getByRole("button", { name: re }); if (await b.count()) await b.click(); }
+  await p.getByTestId("calendar-tab-past").click();
   await p.waitForTimeout(300);
   const reopen = cal2.locator('[data-state="done"]').getByRole("combobox").first();
   await reopen.selectOption({ index: 0 });

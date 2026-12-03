@@ -1,5 +1,5 @@
 // 1.2.6 Playwright (user, 11/30): the "How this works" link on the Underwriter, Portfolio Impact, Distribution
-// Analysis, Stress Testing, Sell/Hold Analysis and the four Finance tabs. Fictional fixture; Supabase mocked.
+// Analysis, Return Stress Testing, Sell/Hold Analysis and the four Finance tabs. Fictional fixture; Supabase mocked.
 const { chromium } = require("playwright");
 const FX = require("./fixture.cjs");
 const data = FX.workspaceData();
@@ -58,7 +58,7 @@ const phoneTab = async (p, name) => {
 
 const HW = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } })(FX.R + "/lib/howItWorks.js");
 // tab name on the bar → the note's test id (the two Finance tabs that had the link before keep their own).
-const TABS = [["Portfolio Impact", "how-impact", "impact"], ["Distribution Analysis", "how-distributions", "distributions"], ["Stress Testing", "how-stress", "stress"], ["Sell/Hold Analysis", "how-sellhold", "sellhold"],
+const TABS = [["Portfolio Impact", "how-impact", "impact"], ["Distribution Analysis", "how-distributions", "distributions"], ["Return Stress Testing", "how-stress", "stress"], ["Sell/Hold Analysis", "how-sellhold", "sellhold"],
   ["GP Economics", "how-gpecon", "gpecon"], ["GP Partners", "gpp-info", null], ["Operator Economics", "how-sponsorecon", "sponsorecon"], ["Total Economics", "fe-info", null],
   ["Underwriter", "how-quick", "quick"]]; // last: picking its pipeline deal makes that deal the one the asset tabs show
 

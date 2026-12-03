@@ -21,14 +21,17 @@ export const CHAT_PROMPT = "Ask a question or say what you want to do";
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40";
 
 // The box at the top of every tab. Only people on the firm's Chat list see it.
-export function ChatBox({ onOpen }) {
+export const CHAT_VIEWER_LINE = "Viewers can't use this. Ask an owner for edit access.";
+// viewer (1.2.41; user, 12/3: "I'd like view only user to be able to see that the function exists, just not use it"):
+// the box is shown greyed, with the reason; it does not open.
+export function ChatBox({ onOpen, viewer = false }) {
   return (
-    <div className="border-b border-gray-200 bg-white" data-testid="chat-placeholder">
+    <div className="border-b border-gray-200 bg-white" data-testid="chat-placeholder" data-viewer={viewer || undefined}>
       <div className="mx-auto flex max-w-screen-2xl items-center gap-2 px-4 py-2 sm:px-6">
         <span className="shrink-0 text-xs font-semibold text-gray-800" data-testid="chat-label" aria-hidden="true">{CHAT_LABEL}</span>
-        <button type="button" onClick={onOpen} data-testid="chat-open" aria-label={`${CHAT_LABEL}: open Chat`} className="flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-full border border-gray-300 bg-white text-left text-sm text-gray-500 hover:border-primary">
-          <span className="min-w-0 flex-1 truncate px-4" data-testid="chat-prompt">{CHAT_PROMPT}</span>
-          <span aria-hidden="true" className="mr-1 flex h-8 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white">Ask</span>
+        <button type="button" onClick={viewer ? undefined : onOpen} disabled={viewer} title={viewer ? CHAT_VIEWER_LINE : undefined} data-testid="chat-open" aria-label={viewer ? `${CHAT_LABEL}: ${CHAT_VIEWER_LINE}` : `${CHAT_LABEL}: open Chat`} className={`flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-full border text-left text-sm ${viewer ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400" : "border-gray-300 bg-white text-gray-500 hover:border-primary"}`}>
+          <span className="min-w-0 flex-1 truncate px-4" data-testid="chat-prompt">{viewer ? CHAT_VIEWER_LINE : CHAT_PROMPT}</span>
+          <span aria-hidden="true" className={`mr-1 flex h-8 items-center rounded-full px-4 text-sm font-semibold text-white ${viewer ? "bg-gray-300" : "bg-primary"}`}>Ask</span>
         </button>
       </div>
     </div>

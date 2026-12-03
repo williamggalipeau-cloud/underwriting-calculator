@@ -152,7 +152,7 @@ export default function DataServiceUpload({ market, setMarket, canEdit = false, 
           ))}
           <div className="rounded-b-xl bg-gray-50 px-3 py-2 text-xs text-gray-600" data-testid="service-held-what">
             {[...sum.series.map((s) => `${s.label} (${s.markets} market${s.markets === 1 ? "" : "s"})`), ...sum.tables.map((t) => `${t.label} (${t.rows.toLocaleString("en-US")}${t.of && t.of !== t.rows ? ` of ${t.of.toLocaleString("en-US")}` : ""} rows)`)].join(" · ") || "Nothing kept yet: no market matched."}
-            <span className="block">Cap rates, rent growth and supply and demand feed the Stress Testing odds. Comps, grades and local cap rates show beside your own figures.</span>
+            <span className="block">Cap rates, rent growth and supply and demand feed the Return Stress Testing odds. Comps, grades and local cap rates show beside your own figures.</span>
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 // 1.2.13 Playwright (user, 12/1): history for stress testing. The card on Market Data (public history, the
-// firm's own, the source data and its Excel file), the measured figures on the Stress Testing tab, and a rate
+// firm's own, the source data and its Excel file), the measured figures on the Return Stress Testing tab, and a rate
 // refresh from the New York Fed (stood in for here) that is saved with the firm and never asked for twice.
 // Every figure on screen is checked against the app's own functions and the file read back. Fictional
 // fixture; Supabase mocked; the outside rate feed is closed unless this suite opens it.
@@ -91,8 +91,8 @@ const txt = async (l) => (await l.innerText()).replace(/\s+/g, " ").trim();
     check(/each year of history takes a tenth of the weight still unassigned/.test(await txt(card)), "How this works gives the rule for blending by years of data");
     check(asked.length === 0, "nothing was asked of the New York Fed: no quarter has finished since the snapshot");
 
-    // ── 2. The Stress Testing tab uses the measured figure ──
-    await tab(p, "Stress Testing");
+    // ── 2. The Return Stress Testing tab uses the measured figure ──
+    await tab(p, "Return Stress Testing");
     await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const sig = p.getByTestId("stress-sigma");
     const row = (name) => sig.getByTestId("vol-row").filter({ hasText: name });
@@ -118,9 +118,9 @@ const txt = async (l) => (await l.innerText()).replace(/\s+/g, " ").trim();
     const saved = r3.ws.data.comps?.market?.publicHistory?.refreshes ?? [];
     check(saved.length === 1 && saved[0].takenAt === "2027-01-05" && JSON.stringify(saved[0].rows) === JSON.stringify({ effr: [["2026-12-31", 3.63]], sofr: [["2026-12-31", 3.7]] }), "what the refresh brought in is saved with the firm's Market Data: the last rate of the quarter, with the day it came");
     const after = PH.nationalFigure(r3.ws.data.comps.market, "rateDelta");
-    await tab(r3.p, "Stress Testing");
+    await tab(r3.p, "Return Stress Testing");
     await FX.openFolds(r3.p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
-    check(after.n === rate.n + 1 && Number(await r3.p.getByTestId("stress-sigma").getByLabel("Interest rate volatility").inputValue()) === Math.round(after.sd * 100) / 100, "the Stress Testing figure now includes the new quarter");
+    check(after.n === rate.n + 1 && Number(await r3.p.getByTestId("stress-sigma").getByLabel("Interest rate volatility").inputValue()) === Math.round(after.sd * 100) / 100, "the Return Stress Testing figure now includes the new quarter");
     await tab(r3.p, "Market Data");
     await r3.p.waitForTimeout(1500);
     check(r3.asked.length === 2, "coming back to Market Data does not ask again: nothing more is due");
@@ -135,7 +135,7 @@ const txt = async (l) => (await l.innerText()).replace(/\s+/g, " ").trim();
     await c4.scrollIntoViewIfNeeded();
     check(r4.asked.length === 0 && /Snapshot 12\/1\/2026\./.test(await txt(c4.getByTestId("history-snapshot"))), "a person who can only read sees the card with the figures held; no refresh is asked for");
     check((await r4.p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "on a phone the page does not scroll sideways");
-    await tab(r4.p, "Stress Testing");
+    await tab(r4.p, "Return Stress Testing");
     await FX.openFolds(r4.p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const phoneSrc = (await r4.p.getByTestId("vol-source-phone").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
     check(phoneSrc.length === 6 && phoneSrc[2] === `New York Fed, fed funds, ${rate.years} years` && phoneSrc[0] === S.TOO_FLAT && (await r4.p.evaluate(() => document.documentElement.scrollWidth)) <= 390,

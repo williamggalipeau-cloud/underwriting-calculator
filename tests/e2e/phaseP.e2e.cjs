@@ -138,10 +138,10 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // ── Dashboard: the sale's contract dates on the Calendar (11/24) ──
   await p.getByRole("button", { name: "Home", exact: true }).click();
   await p.waitForTimeout(800);
-  const pastBtn = p.getByTestId("calendar").getByRole("button", { name: /Show the past 12 months/ });
-  if (await pastBtn.count()) await pastBtn.click();
-  await p.waitForTimeout(300);
-  check(/Sale: (P&S signed|Deal closing|Due diligence|Hard money|Deposit due)/.test(await p.getByTestId("calendar").innerText()), "the sale's contract dates are on the Calendar");
+  // 1.2.41: the choices are under the header (a year out, the past 12 months)
+  let calText = "";
+  for (const k of ["year", "past"]) { const t = p.getByTestId(`calendar-tab-${k}`); if (await t.isEnabled()) { await t.click(); await p.waitForTimeout(300); calText += await p.getByTestId("calendar").innerText(); } }
+  check(/Sale: (P&S signed|Deal closing|Due diligence|Hard money|Deposit due)/.test(calText), "the sale's contract dates are on the Calendar");
 
   // ── Saved ──
   await p.waitForTimeout(22000);

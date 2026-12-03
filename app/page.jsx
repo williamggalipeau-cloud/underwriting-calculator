@@ -2261,7 +2261,7 @@ export default function Home() {
     Promise.resolve(chatFirm ? chatGate(chatFirm) : null).then((g) => { if (!stop) setChatState(g); }).catch(() => { if (!stop) setChatState(null); });
     return () => { stop = true; };
   }, [chatFirm]);
-  const chatShown = !!chatFirm && !!chatState && (chatState.allowed || chatState.reason === "limit_reached");
+  const chatShown = !viewerOnly && !!chatFirm && !!chatState && (chatState.allowed || chatState.reason === "limit_reached");
   // The documents Chat may list are the Document Library's own rows, read as this person when Chat opens.
   useEffect(() => {
     if (!chatOpen || !chatFirm) return;
@@ -2451,7 +2451,7 @@ export default function Home() {
       </header>
 
       {/* Chat (1.2.10). 1.2.23 (user, 12/1: "I want chat first."; "every tab"): the box is the first thing under the bar, above the portfolio picker, on every tab. Only people on the firm's Chat list see it. */}
-      {chatShown && <ChatBox onOpen={() => setChatOpen(true)} />}
+      {chatShown ? <ChatBox onOpen={() => setChatOpen(true)} /> : viewerOnly && chatFirm ? <ChatBox viewer /> : null}
       {/* The one portfolio picker, with the firm's data status beside it. */}
       <div className="border-b border-gray-200 bg-white" data-testid="picker-row">
         <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
@@ -2813,6 +2813,7 @@ export default function Home() {
                 onInputs={(fn) => setInputs(fn)}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 dealId={activeDeal.id}
+                viewer={viewerOnly}
                 delinquencyByUnit={(() => {
                   const dq = funds[resolveFund(inputs.fundName)]?.delinquency;
                   const ms = Object.keys(dq?.months ?? {}).sort();

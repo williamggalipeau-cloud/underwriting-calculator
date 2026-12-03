@@ -109,7 +109,7 @@ const main = C.underwrite(Q.toMainInputs(q1, { ...DEFAULT_INPUTS, units: [] }));
 check(main.annualCashFlows.slice(0, 5).every((cf, i) => near(cf.noi, r1.years[i].noi, 0.01)), `the asset model's NOI agrees with the Underwriter's in every year (${Math.round(main.annualCashFlows[0].noi)})`);
 check(near(main.returns.exitValue, r1.years[4].salePrice, 1), "and so does the sale value");
 // The levers that move a typed NOI still move a detailed one.
-check(near(N.overrideNoiGross({ ...q1, noiYear1: q1.noiYear1 * 0.9 }, 3), q1.noiByYear[2] * 0.9, 1e-6), "a 10% cut to year 1 (Stress Testing's vacancy shock) cuts every year 10%");
+check(near(N.overrideNoiGross({ ...q1, noiYear1: q1.noiYear1 * 0.9 }, 3), q1.noiByYear[2] * 0.9, 1e-6), "a 10% cut to year 1 (Return Stress Testing's vacancy shock) cuts every year 10%");
 const g = q1.noiGrowthPct;
 check(near(N.overrideNoiGross({ ...q1, noiGrowthPct: g + 1 }, 1), q1.noiByYear[0], 1e-9) && near(N.overrideNoiGross({ ...q1, noiGrowthPct: g + 1 }, 4), q1.noiByYear[3] * Math.pow((1 + (g + 1) / 100) / (1 + g / 100), 3), 1e-6), "a point more growth tilts the later years and leaves year 1");
 check(near(N.overrideNoiGross(q1, 7), q1.noiByYear[4] * Math.pow(1 + g / 100, 2), 1e-6), "a year past the schedule carries on at the implied growth");

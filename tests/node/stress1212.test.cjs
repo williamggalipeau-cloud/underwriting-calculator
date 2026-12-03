@@ -1,4 +1,4 @@
-// 1.2.12 (user, 12/1): odds on the Stress Testing tab (lib/stressSigma.js). The chance, in one year, of a move
+// 1.2.12 (user, 12/1): odds on the Return Stress Testing tab (lib/stressSigma.js). The chance, in one year, of a move
 // this large or larger in the direction that hurts; the user's three bands as the word beside it; for a whole
 // stress, the odds of all the moves together and (from the simulation) of a return this bad or worse.
 const path = require("path");

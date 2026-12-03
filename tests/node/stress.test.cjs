@@ -1,4 +1,4 @@
-// Stress Testing: lower rent increases above 5% (user, 11/23), fictional fixture.
+// Return Stress Testing: lower rent increases above 5% (user, 11/23), fictional fixture.
 const R = require("path").resolve(__dirname, "..", "..");
 const j = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R }});
 const { applyStress } = j(R + "/lib/stress.js");

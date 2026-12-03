@@ -1,4 +1,4 @@
-// 1.2.12 Playwright (user, 12/1): odds on the Stress Testing tab. Each factor that is moved shows the odds of a
+// 1.2.12 Playwright (user, 12/1): odds on the Return Stress Testing tab. Each factor that is moved shows the odds of a
 // move that large or larger in a year, with the word for it (Plausible, Unlikely, Highly unlikely). The whole
 // stress has two answers: a return this bad or worse (from the simulation, which now runs by itself), and the
 // moves all together. Every figure is checked against the app's own function run here on the standard
@@ -45,7 +45,7 @@ const open = async (b, viewport = { width: 1280, height: 900 }) => {
   await p.waitForTimeout(4000);
   await FX.saveLoadUpgrade(p);
   if (!(await p.getByTestId("function-area").first().isVisible())) { await p.getByTestId("phone-menu").click(); await p.waitForTimeout(200); }
-  await FX.openTab(p, "Stress Testing");
+  await FX.openTab(p, "Return Stress Testing");
   await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
   await p.waitForTimeout(1200);
   return { p, errs, ctx };

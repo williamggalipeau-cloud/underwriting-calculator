@@ -147,7 +147,7 @@ const deals = SP.buildSampleDeals({ todayISO: T });
   check(/const setDeals = guarded\(\(u\) => \{[\s\S]{0,400}guardDeals\(prev,/.test(page), "every change a person makes to the assets passes the lock");
   check(/fromVersion < 26\) setDealsOpen\(\(prev\) => prev\.map\(withSampleLockHistory\)\)/.test(page) && SP.SAMPLE_DATA_VERSION >= 26, "sample data version 26 loads the lock history by itself");
   const chatBox = fs.readFileSync(R + "/components/ChatPanel.jsx", "utf8"); // 1.2.10: the box moved there when it began to open Chat
-  check(chatBox.includes('export const CHAT_PROMPT = "Ask a question or say what you want to do";') && chatBox.includes('data-testid="chat-prompt">{CHAT_PROMPT}</span>') && !page.includes("Ask a question about your portfolios"), "the chat box reads: What can I help you with today?");
+  check(chatBox.includes('export const CHAT_PROMPT = "Ask a question or say what you want to do";') && chatBox.includes('data-testid="chat-prompt">{viewer ? CHAT_VIEWER_LINE : CHAT_PROMPT}</span>') && !page.includes("Ask a question about your portfolios"), "the chat box reads: What can I help you with today?");
   const sql = fs.readFileSync(R + "/supabase/release_1_2_7.sql", "utf8");
   check(/create trigger firm_records_sold_lock before update on public\.firm_records/.test(sql) && /drop trigger if exists firm_records_sold_lock/.test(sql) && /realizedSaleDate/.test(sql) && /unlockedUntil/.test(sql) && /ws_can\(old\.workspace_id, array\['owner'\]\)/.test(sql), "the database script holds the same rule and can be run again");
   check(!/service_role/.test(sql) && !/\b(delete from|truncate|drop table)\b/i.test(sql), "the script removes nothing and uses no service key");

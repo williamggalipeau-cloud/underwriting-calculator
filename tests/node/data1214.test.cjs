@@ -1,5 +1,5 @@
 // 1.2.14 (user, 12/1): market data from a paid data service, uploaded at Market Data (Green Street first), and Market
-// Data moved to the Library. The reader, the matching, what is kept, the history the Stress Testing odds measure from
+// Data moved to the Library. The reader, the matching, what is kept, the history the Return Stress Testing odds measure from
 // it, and the source data export. Every figure here is made up, written in the layout the real files have; the real
 // files were read once to learn that layout and are not in the repository.
 const path = require("path");
@@ -130,7 +130,7 @@ const book = async (sheets, name = "x.xlsx", opts = { today: TODAY }) => DS.read
   const at = (title) => rows.findIndex((r) => r[0] === title);
   const i0 = at(`${SD.SAMPLE_SERVICE}: ${lv}: Exit cap rate`), sdRow = rows.slice(i0).find((r) => r[0] === "One standard deviation");
   check(i0 > 0 && rows[i0 + 1][1] === SD.SAMPLE_SERVICE_FILE && rows[i0 + 2][1] === "2026-09-30" && hist.every(([p, v], k) => rows[i0 + 5 + k][0] === p && rows[i0 + 5 + k][1] === v) && near(evalF(sdRow[2].f), cap.sd, 1e-9) && near(sdRow[2].v, v0.vol.exitCapDelta, 1e-12),
-    "exit cap rate for a matched market: the file, its date, every history figure as received, and a live STDEV equal to the figure on the Stress Testing tab");
+    "exit cap rate for a matched market: the file, its date, every history figure as received, and a live STDEV equal to the figure on the Return Stress Testing tab");
   const fc = rows.slice(i0).findIndex((r) => r[0] === "Forecast, as received (never measured from)");
   check(fc > 0 && rows[i0 + fc + 1][0] === "2026-Q4" && !/2026-Q4/.test(JSON.stringify(formulas.map((x) => x.f))) && Number(sdRow[2].f.match(/C\d+:C(\d+)/)[1]) < i0 + fc, "the forecast is listed apart, below the history, and no formula reaches into it");
   const iv = at(`${SD.SAMPLE_SERVICE}: ${lv}: Vacancy`);

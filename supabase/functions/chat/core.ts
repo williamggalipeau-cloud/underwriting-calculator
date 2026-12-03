@@ -132,6 +132,7 @@ export const ERRORS: Record<string, string> = {
   not_signed_in: "Sign in to use Chat.",
   not_member: "Chat is for people in a firm on Baywise.",
   not_on_list: "Chat has not been turned on for you. An administrator can add you on the Setup page.",
+  viewer: "Viewers can't use this. Ask an owner for edit access.", // 1.2.41: the database answers a viewer no (supabase/release_1_2_41.sql)
   limit_reached: "This month's limit has been reached. Chat is back at the start of next month. Everything else in Baywise works as usual.",
   not_set_up: "Chat is not set up yet: the Anthropic key is missing or was not accepted. An administrator can fix it in Supabase.",
   billing: "The Anthropic account needs attention before Chat can answer (billing). An administrator can check it at Anthropic.",

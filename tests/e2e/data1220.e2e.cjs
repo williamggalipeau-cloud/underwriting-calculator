@@ -143,10 +143,10 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     await p.context().close();
   }
 
-  // ── Stress Testing: Reset all ──
+  // ── Return Stress Testing: Reset all ──
   {
     const { p, errs } = await open(b, { viewport: { width: 390, height: 844 } });
-    await tab(p, "Stress Testing");
+    await tab(p, "Return Stress Testing");
     await FX.openFolds(p, "stress-folds"); // 1.2.35: the odds, the risk-adjusted return and the portfolio are folds
     const all = p.getByTestId("stress-reset-all"), one = p.getByTestId("stress-reset");
     check((await all.isDisabled()) && (await one.isDisabled()) && (await text(all)) === "Reset all", "Reset all sits beside Reset; both are off until something is changed");
