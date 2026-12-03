@@ -86,6 +86,19 @@ async function walk(b, W) {
       await measure(`${g.label} › ${t.label}`);
     }
   }
+  // An item on a function's home page names its asset: pressed with "All portfolios" chosen, it opens its page on
+  // that asset, with the Portfolio Picker on the asset's own portfolio, and asks nothing.
+  {
+    await FX.saveLoadUpgrade(p);
+    await p.getByTestId("working-on").selectOption(""); await p.waitForTimeout(500);
+    await FX.showMenu(p);
+    await p.getByTestId("function-area").filter({ hasText: "Asset Management" }).first().click(); await p.waitForTimeout(600);
+    const acts = p.getByTestId("function-home").getByTestId("function-action"), n = await acts.count();
+    const what = n ? (await acts.first().innerText()).replace(/\s+/g, " ").slice(0, 60) : "";
+    if (n) { await acts.first().click(); await p.waitForTimeout(900); }
+    const asked = (await p.getByTestId("choose-portfolio").count()) + (await p.getByTestId("choose-asset").count());
+    check(n > 0 && asked === 0 && (await p.getByTestId("function-home").count()) === 0 && (await p.getByTestId("function-back").count()) === 1 && (await p.getByTestId("working-on").inputValue()) !== "" && (await main.innerText()).trim().length > 40, `${where}: an action on Asset Management's home page opens its page on its asset, asking nothing (${what}; picker: ${await p.getByTestId("working-on").inputValue()})`);
+  }
   const left = (k) => bad[k].filter((x) => !(KNOWN[k] ?? []).some((n) => x.startsWith(n)));
   // The count is lib/tabs.js's own: every page of every function, and one home page per function.
   const groupsWithPages = TAB_GROUPS.filter((x) => x.tabs.length), wantPages = groupsWithPages.reduce((n, x) => n + x.tabs.length, 0) + groupsWithPages.length;
