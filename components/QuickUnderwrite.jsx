@@ -1,5 +1,6 @@
 "use client";
 
+import Fold from "@/components/Fold";
 import HowThisWorks from "@/components/HowThisWorks";
 import MoneyInput from "@/components/MoneyInput";
 import { usDate } from "@/lib/format";
@@ -61,12 +62,12 @@ function NumField({ label, value, onChange, prefix, suffix, step = 1 }) {
   );
 }
 
-function Group({ title, children }) {
+// 1.2.36: a group of inputs is a fold with its main figures on one line; it starts open on a deal with no price yet.
+function Group({ title, summary, testId, open, children }) {
   return (
-    <div>
-      <h3 className="text-sm font-semibold text-gray-900 mb-2">{title}</h3>
+    <Fold title={title} summary={summary} testId={testId} defaultOpen={open}>
       <div className="grid grid-cols-2 gap-3">{children}</div>
-    </div>
+    </Fold>
   );
 }
 
@@ -295,6 +296,10 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
   const set = (field) => (v) => onChange((prev) => ({ ...prev, [field]: v }));
   const r = useMemo(() => quickUnderwrite(inputs), [inputs]);
   const capRows = useMemo(() => exitCapTable(inputs), [inputs]); // 1.2.4 (user, 11/30): one table by exit cap
+  // 1.2.36: the answer's check, the rate as text, and whether the input folds start open (a deal with no price yet).
+  const answerStatus = r.irr < 0 || r.profit < 0 ? "bad" : r.warnings.length > 0 ? "warn" : "good";
+  const rateText = r.rateMin === r.rateMax ? pct(r.rate * 100, 2) : `${(r.rateMin * 100).toFixed(2)}–${pct(r.rateMax * 100, 2)}`;
+  const [startOpen] = useState(() => !(Number(inputs.purchasePrice) > 0));
   const hasPlan = !!inputs.detail?.enabled && (inputs.detail.capital?.projects ?? []).some((p) => Number(p.budget) > 0);
 
   const rows = [
@@ -345,11 +350,42 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
         </div>
       )}
 
+      {/* ── 1.2.36 (design step 3): the answer first ── */}
+      <div className="rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="uw-answer">
+        <div data-testid="uw-stat" data-stat="IRR">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">IRR · {inputs.holdYears}-year hold</div>
+          <div className={`mt-0.5 text-[26px] font-bold leading-tight tabular-nums ${r.irr < 0 ? "text-neg" : "text-gray-900"}`} data-testid="uw-answer-irr">{pct(r.irr)}</div>
+        </div>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
+          <span data-testid="uw-answer-line">{mult(r.equityMultiple)} multiple · {usd(r.profit)} profit on {usd(r.equity)} of equity</span>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${answerStatus === "good" ? "bg-pos-soft text-pos" : answerStatus === "warn" ? "bg-warn-soft text-amber-900" : "bg-neg-soft text-neg"}`} data-testid="uw-answer-check" data-status={answerStatus}>
+            {answerStatus === "bad" ? "Loses money" : answerStatus === "warn" ? `${r.warnings.length} thing${r.warnings.length === 1 ? "" : "s"} to check` : "Nothing to check"}
+          </span>
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="uw-tiles">
+        <Stat label="Equity multiple" value={mult(r.equityMultiple)} tone={r.equityMultiple < 1 ? "bad" : "default"} />
+        <Stat label="Profit" value={usd(r.profit)} tone={r.profit < 0 ? "bad" : "default"} />
+        <Stat label="Going-in cap" value={pct(r.goingInCap, 2)} />
+        <Stat label="Yr 1 DSCR" value={mult(r.years[0].dscr)} tone={r.years[0].dscr < 1.25 ? "bad" : "default"} />
+      </div>
+
+      {r.warnings.length > 0 && (
+        <ul className="space-y-1.5" data-testid="uw-warnings">
+          {r.warnings.map((w) => (
+            <li key={w} className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              {w}
+            </li>
+          ))}
+        </ul>
+      )}
+
       <UnderwriterDetail inputs={inputs} onChange={onChange} result={r} pipelineRow={pipelineRow} onRowChange={onRowChange} canEdit={canEdit} />
 
       {/* Inputs */}
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-        <Group title="Acquisition">
+      <div className="grid items-start gap-2 md:grid-cols-2 xl:grid-cols-4" data-testid="uw-input-folds">
+        <Group title="Acquisition" testId="uw-fold-acq" open={startOpen} summary={`${usd(inputs.purchasePrice ?? 0)} price · ${usd(inputs.closingCosts ?? 0)} closing costs`}>
           <NumField label="Purchase price" prefix="$" step={100000} value={inputs.purchasePrice} onChange={set("purchasePrice")} />
           <NumField label="Closing costs" prefix="$" step={10000} value={inputs.closingCosts} onChange={set("closingCosts")} />
           <div className="flex flex-col gap-1 col-span-2">
@@ -377,7 +413,7 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           </div>
         </Group>
 
-        <Group title="Operations & exit">
+        <Group title="Operations & exit" testId="uw-fold-ops" open={startOpen} summary={`Yr 1 NOI ${usd(r.years[0]?.noi ?? 0)} · ${inputs.holdYears}-yr hold · exit cap ${Number(inputs.exitCapPct ?? 0).toFixed(2)}%`}>
           {detailed ? (
             <div className="col-span-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900" data-testid="uw-noi-from-detail">Yr 1 NOI <b>{usd(inputs.noiYear1)}</b>, then by year from the Detailed build-up above (about {pct(inputs.noiGrowthPct, 1)} a year). Switch to Quick to type one NOI and a growth rate.</div>
           ) : (<>
@@ -410,7 +446,7 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           </label>
         </Group>
 
-        <Group title="Loan">
+        <Group title="Loan" testId="uw-fold-loan" open={startOpen} summary={`${inputs.ltvPct}% LTV · ${usd(r.loan)} · ${rateText}`}>
           <NumField label="LTV (of price)" suffix="%" step={1} value={inputs.ltvPct} onChange={set("ltvPct")} />
           <NumField label="Amortization" suffix="yrs" step={5} value={inputs.amortYears} onChange={set("amortYears")} />
           <NumField label="SOFR (flat / spot)" suffix="%" step={0.05} value={inputs.sofrPct} onChange={set("sofrPct")} />
@@ -421,7 +457,7 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           <NumField label="Extension fee" prefix="$" step={10000} value={inputs.extensionFee} onChange={set("extensionFee")} />
         </Group>
 
-        <Group title="Rate cap">
+        <Group title="Rate cap" testId="uw-fold-cap" open={startOpen} summary={r.caps.initialStrike > 0 ? `Strike ${r.caps.initialStrike.toFixed(2)}% · total cost ${usd(r.totalCapCost)}` : "No cap"}>
           <div className="col-span-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600" data-testid="cap-moved">
             {r.caps.initialStrike > 0
               ? <>Strike {r.caps.initialStrike.toFixed(2)}% SOFR, {inputs.capTermYears}-yr caps, total cost {usd(r.totalCapCost)}. </>
@@ -430,27 +466,50 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           </div>
         </Group>
       </div>
-      <p className="text-xs text-gray-500 -mt-3">
+      <p className="text-xs text-gray-500 -mt-3" data-testid="uw-input-note">
         Amortization 0 = interest-only. Rate caps are set on the Debt tab and held every year of the hold, so SOFR above the strike is capped.
       </p>
 
-      <ForwardCurve inputs={inputs} onChange={onChange} onCurveImport={onCurveImport} />
-
-      {/* Headline */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
-        <Stat label="IRR" value={pct(r.irr)} tone={r.irr < 0 ? "bad" : "default"} />
-        <Stat label="Equity multiple" value={mult(r.equityMultiple)} tone={r.equityMultiple < 1 ? "bad" : "default"} />
-        <Stat label="Profit" value={usd(r.profit)} tone={r.profit < 0 ? "bad" : "default"} />
-        <Stat label="Equity" value={usd(r.equity)} />
-        <Stat label="Loan" value={usd(r.loan)} />
-        <Stat
-          label="All-in rate"
-          value={r.rateMin === r.rateMax ? pct(r.rate * 100, 2) : `${(r.rateMin * 100).toFixed(2)}–${pct(r.rateMax * 100, 2)}`}
-        />
-        <Stat label="Going-in cap" value={pct(r.goingInCap, 2)} />
-        <Stat label="Yr 1 DSCR" value={mult(r.years[0].dscr)} tone={r.years[0].dscr < 1.25 ? "bad" : "default"} />
+      {/* Sensitivity. 1.2.4 (user, 11/30): "All I really need to see is the performance impact that different cap rates have";
+          "from 4 to 7%"; "clearly highlight the base case at exit". One row a cap rate; the NOI growth rows are gone. */}
+      <div data-testid="uw-exit-caps">
+        <h3 className="text-sm font-semibold text-gray-900 mb-1">Returns by exit cap rate</h3>
+        <p className="text-xs text-gray-500 mb-2">The same deal sold at each cap rate from 4.0% to 7.0%. Everything else is as above. The highlighted row is this deal&apos;s own exit cap, the base case.</p>
+        {/* Five columns that fit a phone with no sideways scroll: IRR and multiple first; dollars in millions on a narrow screen. */}
+        <div>
+          <table className="w-full max-w-2xl text-xs tabular-nums sm:text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-xs text-gray-500">
+                <th className="py-1.5 pl-2 pr-1 text-left font-medium">Exit cap</th>
+                <th className="py-1.5 px-1 text-right font-medium sm:px-3">IRR</th>
+                <th className="py-1.5 px-1 text-right font-medium sm:px-3">Multiple</th>
+                <th className="py-1.5 px-1 text-right font-medium sm:px-3">Sale price</th>
+                <th className="py-1.5 pl-1 pr-2 text-right font-medium sm:pl-3">Profit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {capRows.map((x) => (
+                <tr key={x.cap} data-testid={x.isBase ? "uw-exit-cap-base" : "uw-exit-cap-row"} className={x.isBase ? "border-y-2 border-blue-600 bg-blue-50 font-semibold text-blue-950" : "border-b border-gray-100"}>
+                  <td className="py-1.5 pl-2 pr-1">{x.cap.toFixed(2)}%{x.isBase && <span className="mt-0.5 block w-fit whitespace-nowrap rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-semibold leading-4 text-white sm:ml-2 sm:mt-0 sm:inline-block">Base case</span>}</td>
+                  <td className={`py-1.5 px-1 text-right sm:px-3 ${x.irr < 0 ? "text-neg" : ""}`}>{pct(x.irr)}</td>
+                  <td className="py-1.5 px-1 text-right sm:px-3">{mult(x.equityMultiple)}</td>
+                  <td className="py-1.5 px-1 text-right sm:px-3"><span className="sm:hidden">{usdM(x.salePrice)}</span><span className="max-sm:hidden">{usd(x.salePrice)}</span></td>
+                  <td className={`py-1.5 pl-1 pr-2 text-right sm:pl-3 ${x.profit < 0 ? "text-neg" : ""}`}><span className="sm:hidden">{usdM(x.profit)}</span><span className="max-sm:hidden">{usd(x.profit)}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
+      <div className="space-y-2" data-testid="uw-folds">
+        <Fold title="Loan and equity figures" summary={`Equity ${usd(r.equity)} · loan ${usd(r.loan)} · all-in rate ${rateText}`} testId="uw-fold-figures">
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <Stat label="Equity" value={usd(r.equity)} />
+              <Stat label="Loan" value={usd(r.loan)} />
+              <Stat label="All-in rate" value={rateText} />
+            </div>
       {/* 1.1.16: price per SF and break-even occupancy (the SF and the rent roll are the asset's) */}
       {asset && (() => {
         const sf = assetSF(asset);
@@ -466,17 +525,9 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           </div>
         );
       })()}
-
-      {r.warnings.length > 0 && (
-        <ul className="space-y-1.5">
-          {r.warnings.map((w) => (
-            <li key={w} className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              {w}
-            </li>
-          ))}
-        </ul>
-      )}
-
+          </div>
+        </Fold>
+        <Fold title="Equity cash flows" summary={`Year 0 to year ${r.years.length} · net ${usd(r.flows.reduce((a, f) => a + f, 0))}`} testId="uw-fold-flows">
       {/* Cash flows */}
       <div className="overflow-x-auto">
         <table className="w-full text-sm tabular-nums">
@@ -535,37 +586,10 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           </tbody>
         </table>
       </div>
-
-      {/* Sensitivity. 1.2.4 (user, 11/30): "All I really need to see is the performance impact that different cap rates have";
-          "from 4 to 7%"; "clearly highlight the base case at exit". One row a cap rate; the NOI growth rows are gone. */}
-      <div data-testid="uw-exit-caps">
-        <h3 className="text-sm font-semibold text-gray-900 mb-1">Returns by exit cap rate</h3>
-        <p className="text-xs text-gray-500 mb-2">The same deal sold at each cap rate from 4.0% to 7.0%. Everything else is as above. The highlighted row is this deal&apos;s own exit cap, the base case.</p>
-        {/* Five columns that fit a phone with no sideways scroll: IRR and multiple first; dollars in millions on a narrow screen. */}
-        <div>
-          <table className="w-full max-w-2xl text-xs tabular-nums sm:text-sm">
-            <thead>
-              <tr className="border-b border-gray-200 text-xs text-gray-500">
-                <th className="py-1.5 pl-2 pr-1 text-left font-medium">Exit cap</th>
-                <th className="py-1.5 px-1 text-right font-medium sm:px-3">IRR</th>
-                <th className="py-1.5 px-1 text-right font-medium sm:px-3">Multiple</th>
-                <th className="py-1.5 px-1 text-right font-medium sm:px-3">Sale price</th>
-                <th className="py-1.5 pl-1 pr-2 text-right font-medium sm:pl-3">Profit</th>
-              </tr>
-            </thead>
-            <tbody>
-              {capRows.map((x) => (
-                <tr key={x.cap} data-testid={x.isBase ? "uw-exit-cap-base" : "uw-exit-cap-row"} className={x.isBase ? "border-y-2 border-blue-600 bg-blue-50 font-semibold text-blue-950" : "border-b border-gray-100"}>
-                  <td className="py-1.5 pl-2 pr-1">{x.cap.toFixed(2)}%{x.isBase && <span className="mt-0.5 block w-fit whitespace-nowrap rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-semibold leading-4 text-white sm:ml-2 sm:mt-0 sm:inline-block">Base case</span>}</td>
-                  <td className={`py-1.5 px-1 text-right sm:px-3 ${x.irr < 0 ? "text-neg" : ""}`}>{pct(x.irr)}</td>
-                  <td className="py-1.5 px-1 text-right sm:px-3">{mult(x.equityMultiple)}</td>
-                  <td className="py-1.5 px-1 text-right sm:px-3"><span className="sm:hidden">{usdM(x.salePrice)}</span><span className="max-sm:hidden">{usd(x.salePrice)}</span></td>
-                  <td className={`py-1.5 pl-1 pr-2 text-right sm:pl-3 ${x.profit < 0 ? "text-neg" : ""}`}><span className="sm:hidden">{usdM(x.profit)}</span><span className="max-sm:hidden">{usd(x.profit)}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        </Fold>
+        <Fold title="SOFR forward curve" summary={inputs.sofrCurveSource === "pensford" ? "The forward curve, averaged over each year of the hold" : (inputs.sofrCurve ?? []).length > 0 ? "SOFR typed for each year" : `Flat at ${Number(inputs.sofrPct ?? 0).toFixed(2)}%`} testId="uw-fold-curve">
+      <ForwardCurve inputs={inputs} onChange={onChange} onCurveImport={onCurveImport} />
+        </Fold>
       </div>
     </div>
   );
