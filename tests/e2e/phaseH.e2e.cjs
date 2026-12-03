@@ -50,7 +50,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     const one = (x) => (acc.includes("vnd.pgrst.object") ? JSON.stringify(x) : JSON.stringify([x]));
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/storage/v1/object/")) body = JSON.stringify({ Key: "x" });
     else if (u.includes("/deal_documents")) {
       if (req.method() === "POST") { const row = { created_at: new Date().toISOString(), applied_fields: {}, status: "uploaded", abstract: null, ...JSON.parse(req.postData()) }; posted.push(row); docs.push(row); body = one(row); }

@@ -34,8 +34,10 @@ create table if not exists public.workspace_members (
   email        text,
   role         text not null default 'editor' check (role in ('owner', 'editor', 'viewer')),
   added_at     timestamptz not null default now(),
+  developer    boolean not null default false, -- 1.3.1: an Admin with the Developer mark; set in the SQL editor only
   primary key (workspace_id, user_id)
 );
+alter table public.workspace_members add column if not exists developer boolean not null default false;
 
 create table if not exists public.workspace_invites (
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
@@ -229,6 +231,12 @@ begin
   if member_role not in ('owner', 'editor', 'viewer') then
     raise exception 'bad role';
   end if;
+  -- 1.3.1: the last Admin cannot be changed to another role (remove_member already refuses to remove them).
+  if member_role <> 'owner'
+     and exists (select 1 from public.workspace_members where workspace_id = ws and lower(email) = lower(member_email) and role = 'owner')
+     and (select count(*) from public.workspace_members where workspace_id = ws and role = 'owner' and lower(email) <> lower(member_email)) = 0 then
+    raise exception 'a workspace needs at least one owner';
+  end if;
   -- An account that exists but never confirmed its email gets an invite, not a membership.
   select id into uid from auth.users where lower(email) = lower(member_email) and email_confirmed_at is not null;
   if uid is null then
@@ -239,6 +247,8 @@ begin
   end if;
   insert into public.workspace_members (workspace_id, user_id, email, role) values (ws, uid, lower(member_email), member_role)
   on conflict (workspace_id, user_id) do update set role = excluded.role;
+  -- 1.3.1: the Developer mark goes with the Admin role only.
+  update public.workspace_members set developer = false where workspace_id = ws and user_id = uid and role <> 'owner';
   insert into public.audit_log (workspace_id, area, item, note) values (ws, 'Members', member_email, 'Added as ' || member_role);
   return 'added';
 end $$;

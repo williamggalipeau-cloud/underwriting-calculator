@@ -35,7 +35,7 @@ const open = async (b, { viewport = { width: 1280, height: 900 }, role = "owner"
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, developer: role === "owner", email: "t@example.com" }]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();

@@ -28,7 +28,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
     else if (u.includes("/rpc/save_deal_abstract")) { dealAbs.push(JSON.parse(req.postData())); body = '"abstracted"'; }
     else if (u.includes("/rpc/save_lease_abstract")) { leaseAbs.push(JSON.parse(req.postData())); body = '"abstracted"'; }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/storage/v1/object/")) { if (req.method() === "POST" || req.method() === "PUT") uploads.push(u); body = JSON.stringify({ Key: "x" }); }
     else if (u.includes("/deal_documents")) {
       if (req.method() === "POST") { const row = { created_at: new Date().toISOString(), status: "uploaded", abstract: null, ...JSON.parse(req.postData()) }; docs.push(row); body = one(row); }
@@ -47,8 +47,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.goto(FX.BASE_URL);
   await p.waitForTimeout(3500);
   await FX.saveLoadUpgrade(p);
+  await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
   const sm = p.getByTestId("sample-data-menu");
-  const openMenu = async () => { if (!(await sm.isVisible())) { await FX.openSetup(p); await p.waitForTimeout(200); } await sm.getByRole("button", { name: /Sample data/ }).click(); await p.waitForTimeout(200); };
+  const openMenu = async () => { if (!(await sm.isVisible())) { await FX.setupTab(p, "firm"); await p.waitForTimeout(200); } await sm.getByRole("button", { name: /Sample data/ }).click(); await p.waitForTimeout(200); };
   await openMenu();
   await sm.getByRole("menuitem", { name: /Add sample documents/ }).click();
   for (let i = 0; i < 60 && !alerts.some((a) => /^Added|^Couldn't add/.test(a)); i++) await p.waitForTimeout(500);

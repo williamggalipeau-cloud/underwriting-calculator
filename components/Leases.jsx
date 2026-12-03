@@ -969,7 +969,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
             </form>
             </Fold>
           )}
-          {!canEdit && <p className="text-xs text-gray-500">You can open these documents. Administrators and editors can add and change them.</p>}
+          {!canEdit && <p className="text-xs text-gray-500">You can open these documents. Admins and Users can add and change them.</p>}
 
           {view !== "leases" ? null : leases === null ? (
             <p className="text-xs text-gray-500">Loading leases…</p>

@@ -127,7 +127,7 @@ function DocBox({ docs = [], types, docCtx, label = "Documents", compact = false
 }
 
 // ── One sale, expanded ──
-function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [], docCtx = null, split = null, crossed = null, onMemo = null, onOffers = null }) {
+function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [], docCtx = null, split = null, crossed = null, onMemo = null, onOffers = null, workflowFor = null }) {
   const s = x.sale;
   const sub = saleSubject(x.inputs, s);
   const offers = offersCompared(x.inputs, s, { allSales: sales, todayISO });
@@ -140,6 +140,7 @@ function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [
       {/* 1.2.5 (user, 11/30): the asset's loan is crossed with another loan of the portfolio. */}
       {/* 1.2.6: the sale's IC memos */}
       {onMemo && <p><button type="button" onClick={() => onMemo(x.dealId, x.sale.id)} data-testid="sale-memo" className="rounded-lg border border-blue-600 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50">IC memo{(x.sale.icMemos ?? []).length ? ` (${x.sale.icMemos.length})` : ""}</button></p>}
+      {workflowFor ? workflowFor({ kind: "sale", id: x.sale.id, name: x.asset, fund: x.fund ?? "" }) : null}
       {crossed && <p className="rounded bg-warn-soft px-2 py-1.5 text-warn" data-testid="sale-crossed"><span className="mr-1 rounded bg-amber-200 px-1.5 py-0.5 font-semibold text-amber-900">Crossed loan</span>{crossed.text}</p>}
       <div className="flex flex-wrap items-end gap-2">
         <Field label="Stage">
@@ -270,7 +271,7 @@ function NewSale({ deals, onStart }) {
   );
 }
 
-export default function Dispositions({ view = "forsale", deals = [], valuations = {}, canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, userId = null, funds = {}, fundDeals = [], initialOpen = null , onMemo = null, gate = null, onOffers = null, offerStart = null }) {
+export default function Dispositions({ view = "forsale", deals = [], valuations = {}, canEdit = false, onUpdate, todayISO = todayLocalISO(), scopeName = "", workspaceId = null, email = null, userId = null, funds = {}, fundDeals = [], initialOpen = null , onMemo = null, gate = null, onOffers = null, offerStart = null, workflowFor = null }) {
   const [newOffer, setNewOffer] = useState(offerStart ? { saleId: offerStart } : null); // 1.2.23: the New offer panel on the Offers tab
   const [offerDone, setOfferDone] = useState("");
   const [open, setOpen] = useState(initialOpen);
@@ -461,7 +462,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                   <span className="text-gray-600">Target {money(x.sale.targetPrice)}{x.sale.targetClose ? ` by ${usDate(x.sale.targetClose)}` : ""}</span>
                   <span className="ml-auto text-gray-600">{(x.sale.offers ?? []).length} offer{(x.sale.offers ?? []).length === 1 ? "" : "s"}{best ? ` · best net ${money(best.net)}` : ""}</span>
                 </button>
-                {open === x.sale.id && <div className="border-t border-gray-100 p-2"><SaleCard onMemo={onMemo} onOffers={onOffers} crossed={crossedOnSale(deals.find((d) => d.id === x.dealId) ?? { id: x.dealId, inputs: {} }, deals)} x={x} sales={sales} canEdit={canEdit} todayISO={todayISO} docs={docsFor(x.sale.id)} docCtx={docCtx} split={splitFor(x)} onUpdateSale={updateSale(x.dealId, x.sale.id)} onClose={(c) => onUpdate(x.dealId, (inp) => closeSale(inp, x.sale.id, c))} /></div>}
+                {open === x.sale.id && <div className="border-t border-gray-100 p-2"><SaleCard workflowFor={workflowFor} onMemo={onMemo} onOffers={onOffers} crossed={crossedOnSale(deals.find((d) => d.id === x.dealId) ?? { id: x.dealId, inputs: {} }, deals)} x={x} sales={sales} canEdit={canEdit} todayISO={todayISO} docs={docsFor(x.sale.id)} docCtx={docCtx} split={splitFor(x)} onUpdateSale={updateSale(x.dealId, x.sale.id)} onClose={(c) => onUpdate(x.dealId, (inp) => closeSale(inp, x.sale.id, c))} /></div>}
               </div>
             );
           })}

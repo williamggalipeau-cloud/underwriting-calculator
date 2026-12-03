@@ -28,7 +28,7 @@ check(S.isHiddenAppleEmail("abc123@privaterelay.appleid.com") && S.isHiddenApple
   const B = "https://app.example.com/";
   check(S.returnError(B) === "" && S.returnError(B + "#access_token=abc&refresh_token=r") === "" && S.returnError("not an address") === "", "no message when nothing went wrong");
   const none = S.returnError(B + "?error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed+for+this+instance");
-  check(/no Baywise account for that email/.test(none) && /administrator/.test(none) && /Share My Email/.test(none), "an email with no account is told to ask the administrator, with the Apple note");
+  check(/no Baywise account for that email/.test(none) && /Admin/.test(none) && /Share My Email/.test(none), "an email with no account is told to ask the administrator, with the Apple note");
   check(S.returnError(B + "#error=access_denied&error_code=signup_disabled&error_description=x") === none, "the same when the reason comes after #");
   check(/cancelled/.test(S.returnError(B + "?error=access_denied")), "a cancelled sign-in says so");
   check(/did not go through: Unable to exchange external code/.test(S.returnError(B + "?error=server_error&error_code=unexpected_failure&error_description=Unable+to+exchange+external+code")), "any other reason is shown in words, with the reason given");

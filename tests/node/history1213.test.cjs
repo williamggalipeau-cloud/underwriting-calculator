@@ -159,7 +159,7 @@ const days = [{ effectiveDate: "2026-12-30", percentRate: 3.6 }, { effectiveDate
   check(fs.existsSync(path.join(R, "docs/mockups/history_1213_mockup.html")) && ["A-history", "B-measured", "E-source", "Q-questions"].every((n) => fs.existsSync(path.join(R, `docs/mockups/history_1213_${n}.png`))), "the mockup the user marked up is kept in docs/mockups");
   const ver = j(R + "/lib/version.js");
   const [maj, min, pat] = ver.APP_VERSION.split(".").map(Number);
-  check(maj === 1 && min === 2 && pat >= 13 && JSON.parse(read("package.json")).version === ver.APP_VERSION && /What's in 1\.2\.13/.test(manual), `the version is 1.2.13 or a later patch (${ver.APP_VERSION})`);
+  check(maj === 1 && (min > 2 || (min === 2 && pat >= 13)) && JSON.parse(read("package.json")).version === ver.APP_VERSION && /What's in 1\.2\.13/.test(manual), `the version is 1.2.13 or a later patch (${ver.APP_VERSION})`);
 
   console.log(`history1213: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

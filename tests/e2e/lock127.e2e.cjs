@@ -35,7 +35,7 @@ const open = async (b, viewport, role = "owner", wsData = data) => {
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, developer: role === "owner", email: "t@example.com" }]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();
@@ -197,7 +197,7 @@ const pick = async (p, value) => { await p.locator("#asset-picker").selectOption
   await FX.openTab(p, "Rent Roll");
   await p.waitForTimeout(600);
   await pick(p, SOLD);
-  check((await p.getByTestId("sold-lock").getAttribute("data-state")) === "locked" && !(await p.getByTestId("sold-unlock").isVisible().catch(() => false)) && /Only an administrator can unlock/.test(await p.getByTestId("sold-lock").innerText()), "an editor sees the lock and cannot unlock it");
+  check((await p.getByTestId("sold-lock").getAttribute("data-state")) === "locked" && !(await p.getByTestId("sold-unlock").isVisible().catch(() => false)) && /Only an Admin can unlock/.test(await p.getByTestId("sold-lock").innerText()), "an editor sees the lock and cannot unlock it");
   check(errs.length === 0, `no page errors as an editor (${errs.join("; ")})`);
   await ctx.close();
 

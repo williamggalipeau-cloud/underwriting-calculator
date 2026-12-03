@@ -60,7 +60,7 @@ const removed = [], removedLeases = [];
     else if (u.includes("/rpc/save_deal_abstract")) { const b = JSON.parse(req.postData()); dealAbs.push(b); const row = docs.find((d) => d.id === b.doc); if (row) { row.abstract = b.abstract; row.status = "abstracted"; } body = '"abstracted"'; }
     else if (u.includes("/rpc/save_lease_abstract")) { leaseAbs.push(JSON.parse(req.postData())); body = '"abstracted"'; }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/storage/v1/object/")) { if (req.method() === "POST" || req.method() === "PUT") uploads.push(u); body = JSON.stringify({ Key: "x" }); }
     else if (u.includes("/deal_documents")) {
       if (req.method() === "POST") { const row = { created_at: new Date().toISOString(), status: "uploaded", abstract: null, ...JSON.parse(req.postData()) }; docs.push(row); body = one(row); }
@@ -182,7 +182,17 @@ const removed = [], removedLeases = [];
     const model = rf ? CC.underwrite(d.inputs).debt.refinance : null;
     check(!!rf && rf.status === "planned" && JSON.stringify(rf) === JSON.stringify(SRF.sampleRefinance({ ...d.inputs, refinance: null })) && !!model && Math.abs(model.netProceeds - (rf.loanAmount - model.payoff - rf.prepayCost - rf.closingCosts)) < 0.01 && (sd?.deals ?? []).filter((x) => x.inputs?.refinance).length === 1, `1.2.21 saved: one sample asset has a planned refinance worked out from the asset itself (${rf ? `$${rf.loanAmount.toLocaleString("en-US")} on ${rf.date}` : "none"})`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 32, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  { // 1.3.1 (version 33): a workflow in use on each sample pipeline deal and sample sale in progress, on what is saved,
+    // each made by the app's own functions from the deal's or the sale's stage as saved; a deal of the firm's own gets none.
+    const jj = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } });
+    const SW = jj(FX.R + "/lib/sampleWorkflows.js"), W = jj(FX.R + "/lib/workflows.js");
+    const runs = sd?.workflows?.runs ?? [];
+    const subs = SW.sampleWorkflowSubjects({ pipelineDeals: sd?.pipeline?.deals ?? [], deals: sd?.deals ?? [] });
+    const at = (r) => (r ? W.currentIndex(r) : -2);
+    check(subs.length >= 3 && runs.length === subs.length && subs.every((x) => { const r = runs.find((y) => y.subject.kind === x.subject.kind && y.subject.id === x.subject.id); return r && r.workflowId === x.workflowId && SW.isSampleRun(r) && W.progress(r).done === Math.min(x.stepsDone, at(r) < 0 ? r.steps.length : at(r)) && r.steps.length === W.getWorkflow(W.EMPTY_WORKFLOWS, x.workflowId).stepCount; }) && !runs.some((r) => r.subject.id === "my-own-deal"),
+      `1.3.1 saved: a workflow in use on each sample pipeline deal and sample sale in progress, as far along as its stage (${runs.length} of ${subs.length}: ${runs.map((r) => `${r.subject.name} step ${at(r) + 1}`).join(", ")})`);
+  }
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 33, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.2.14 (version 29), on what is saved: the made-up data service, brought in by the upload's own function and matched to the nine sample submarkets.
     const sv1214 = sd?.comps?.market?.services ?? {};

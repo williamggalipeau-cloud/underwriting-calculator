@@ -49,7 +49,7 @@ async function open(b, { failUpload }) {
         return { kind: i.kind, key: i.key, version: 1 };
       }));
     } else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/firm_records")) { const kind = u.match(/kind=eq\.([^&]+)/)?.[1], key = u.match(/key=eq\.([^&]+)/)?.[1]; body = kind ? JSON.stringify(findRow(kind, key) ?? null) : JSON.stringify(rows); }
     else if (u.includes("/storage/v1/object/")) {
       if (method === "POST" && failUpload && FAIL_FILE.test(u)) { stat.failedUploads++; status = 500; body = JSON.stringify({ statusCode: "500", error: "Internal", message: "upload failed (test)" }); }

@@ -19,7 +19,7 @@ Use the sample portfolio unless a line says your firm's data. Nothing here chang
 
 ## 3. Each menu area, one page each
 
-Open one page in each area. The page shows figures (not a blank page or an error), and the asset picker at the top changes them.
+Open one page in each area. The page shows figures (not a blank page or an error), and the asset picker at the top changes them. Valuation and Rent Delinquency are whole-portfolio pages and have no asset picker at the top (12/3).
 
 - [ ] Acquisitions: Pipeline
 - [ ] Asset Management: Rent Roll, then Leases

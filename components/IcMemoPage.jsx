@@ -156,7 +156,7 @@ function LoanQuotes({ quotes, cmp, canEdit, onChange }) {
   );
 }
 
-export default function IcMemoPage({ target, pipeline = [], deals = [], funds = {}, firmComps = [], fundDeals = [], curve, todayISO, canEdit = false, email = "", workspaceId = null, signedIn = false, onRow, onSale, onDealInputs, onBack }) {
+export default function IcMemoPage({ target, pipeline = [], deals = [], funds = {}, firmComps = [], fundDeals = [], curve, todayISO, canEdit = false, email = "", workspaceId = null, signedIn = false, onRow, onSale, onDealInputs, onBack, approvalsFor = null }) {
   const acq = target?.side === "acq";
   const row = acq ? pipeline.find((r) => r.id === target.rowId) ?? null : null;
   const cur = row ? currentUnderwriting(row, deals) : null;
@@ -262,6 +262,8 @@ export default function IcMemoPage({ target, pipeline = [], deals = [], funds = 
                 <ul className="mt-0.5 list-disc pl-4 text-xs text-amber-900">{view.open.map((s) => <li key={s.key}><button type="button" className="font-semibold underline" onClick={() => document.querySelector(`[data-testid="memo-section"][data-key="${s.key}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>{s.title}</button>: {s.open}</li>)}</ul>
               </div>
             )}
+            {/* 1.3.1: the approvals given on this deal's or sale's workflow, with name, date and note. */}
+            {approvalsFor && holder ? approvalsFor({ kind: acq ? "deal" : "sale", id: holder.id }) : null}
             {memo.status === "issued" && (
               <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-2.5" data-testid="memo-decision">
                 <p className="text-sm font-semibold">{memo.decision ? "The committee&apos;s decision" : "Record the committee&apos;s decision"}{memo.decision ? `: ${decisionLabel(memo.decision.result)}${memo.decision.date ? `, ${usDate(memo.decision.date)}` : ""}` : ""}</p>

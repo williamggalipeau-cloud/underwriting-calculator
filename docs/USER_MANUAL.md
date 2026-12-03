@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.2.41** (2026-12-03). The version shows next to the Baywise
+Version: **1.3.1** (2026-12-03). The version shows next to the Baywise
 name in the top bar and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -458,6 +458,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
+**New in 1.3.1.** **Setup has tabs: Setup, People, Roles, Workflows, Chat and Firm. Four roles. Workflows you can edit.** One script to run in Supabase (`supabase/release_1_3_1.sql`). The roles are **Developer**, **Admin** (was Administrator), **User** (was Editor) and **Read Only** (was Viewer); nobody's access changes. **Roles** shows one table of what each can do. **People** lists who is in your firm; an Admin adds a person, changes a role or removes someone, and the last Admin cannot be removed. Only an Admin can set up a new portfolio; for others the button is grey and names your Admins. **Workflows** holds the step lists your firm follows: Acquisitions, Dispositions and Leasing to start with, each one editable, and you can add your own. A purchase in the Pipeline and a sale in Assets for Sale each show a workflow card with the step you are on; approvals name the people who approve. What waits on you shows on Home. The sample data menu is for Developers only. See §7.113.
+
 **New in 1.2.41.** **Leases and rent rolls are read inside Baywise; a viewer can see the AI functions but not use them.** One script to run in Supabase (`supabase/release_1_2_41.sql`); the Chat function was updated by Claude on your OK of 12/3. **Leases:** a lease card has **Read this lease**. Baywise reads the lease's files together, in order, so an amendment overrides the lease; in a minute or two it shows what it read, with the words and page behind the main terms and a **Check** mark on anything unclear, and nothing is saved until you press **Save abstract**. The older way (copy a prompt, paste the abstract) is folded away beneath it. **Rent Roll:** **Upload rent roll** now takes a PDF too. A PDF is filed in the asset's documents, read, and set against the rent roll you hold; you tick the units to take, and only those change. Excel and CSV replace the whole roll, as before. **Viewers:** someone with read only access sees the Ask Baywise box and the Read buttons greyed, with "Viewers can't use this. Ask an owner for edit access."; the database refuses them even if they are on the Chat list. **Home:** Upcoming Events has its choices under the header (Next 3 months, A year out, Past 12 months), as Actions Needed does. **Menu:** Stress Testing is now **Return Stress Testing**, placed right after Portfolio Return. See [§7.112](#7112-leases-and-rent-rolls-read-in-the-app-viewers-and-the-notes-of-123-version-1241).
 
 **New in 1.2.40.** **The disposition IC memo has comparable sales.** Nothing to run in Supabase and nothing to update in its functions. A sale's IC memo (Preliminary and Final) has a new section, **Market and comps**, after "Returns: sell now or hold". It lists your firm's comparable sales near the asset (the same list the acquisition memo uses: the same state, and the same city or submarket; the newest six), with **this sale** as the first row. The wording sets the sale's price per SF and cap rate against the comps' average and range. With no comparable sale on file the section says so, points to the Comps tab, and counts as not finalized. See [§7.111](#7111-comparable-sales-in-the-disposition-ic-memo-libicmemosalejs-version-1240).
@@ -882,6 +884,26 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.1** — a new session (12/3). Counted from the session record when
+  this was written: the cloud session's `subscribe_pr_activity` twice (the
+  mockup's pull request, #187, and this release's, #188) and `send_later`
+  three times (check-ins on the tests), and Supabase `execute_sql` seven times. No other connector, no
+  agent and no skill. GitHub was reached with the `gh` command, which is
+  not a connector. **The live database was read six times and not changed by Claude:**
+  at your request (12/3) Claude confirmed your test upload was saved (one
+  document record and its one file), then tried to delete the file as you
+  asked; Supabase refuses a file deletion made that way, so nothing was
+  removed and you were asked to delete it with the Delete button on its
+  card. You deleted it, and a last read confirmed the record and the file
+  were gone. Two more reads (12/3) checked, before you ran the script, that it
+  had not been run and that you are your firm's first Admin, so the
+  Developer mark goes to you; a last read, after you ran it that night,
+  confirmed the mark on your row and that nobody else's role changed. This
+  release has one database script, `supabase/release_1_3_1.sql`; you ran
+  it, Claude did not.
+  In the same session Claude ran the short v1.2 walk-through by script,
+  on a copy of the live code with the fictional sample firm; it touched
+  neither the live site nor your firm's data.
 - **1.2.41** — built in the same session, while 1.2.40 was in GitHub's
   tests. New in the record since the entry below (counted from the
   session record when this was written): `subscribe_pr_activity` once
@@ -1336,7 +1358,11 @@ underwriting-calculator/
 │   ├── ProfitSplit.jsx       Where an asset's profit comes from: income, sale, loan paid down (1.2.18)
 │   ├── UnderwriterMarket.jsx A pipeline deal's submarket and zip code, the suggested match, the market view (1.2.20)
 │   ├── ServiceComps.jsx      The data service's sales comps, rent comps and market view, beside the firm's own (1.2.17)
-│   ├── SetupPage.jsx         Setup as its own page: assets and portfolios, uploads and records, firm data and people (administrators) (1.2.4)
+│   ├── SetupPage.jsx         Setup as its own page, in tabs since 1.3.1: Setup, People, Roles, Workflows, Chat, Firm (1.2.4)
+│   ├── SetupPeople.jsx       Setup → People: the firm's people and their roles (1.3.1)
+│   ├── SetupRoles.jsx        Setup → Roles: the table of what each role can do (1.3.1)
+│   ├── SetupWorkflows.jsx    Setup → Workflows: the list, a new workflow, the step editor (1.3.1)
+│   ├── WorkflowCard.jsx      The workflow card on a purchase and a sale; the approvals record on the IC memo (1.3.1)
 │   ├── Manual.jsx            The user manual inside the app: sections, search (1.2.0)
 │   ├── MoneyInput.jsx        The one box for a dollar amount: commas as you type (1.2.0)
 │   ├── CloudPanel.jsx        Database panel (sign in, password, Save now, people with access)
@@ -1527,7 +1553,9 @@ underwriting-calculator/
 │   ├── chatClient.js         Chat's calls to the firm's Supabase project: the function, past chats, settings (1.2.10)
 │   ├── signIn.js             Sign in with Google or Apple: the providers, the ways a person signs in, what a failed sign-in says (1.2.8)
 │   ├── sampleLoans.js        Sample recourse terms for the sample loans with no loan agreement (1.2.5)
-│   ├── roles.js              The on-screen names of the roles (owner reads Administrator) (1.2.4)
+│   ├── roles.js              The four roles, their names and what each can do (1.3.1; the names since 1.2.4)
+│   ├── workflows.js          Workflows as data: steps, runs, approvals, checks, what shows on Home (1.3.1)
+│   ├── sampleWorkflows.js    The sample purchases' and sales' workflow runs (1.3.1)
 │   ├── closingCalendar.js    The closing calendar: milestones of a purchase and a sale, deals in process, month grid (1.2.2)
 │   ├── sellHold.js           Sell / hold / refinance analysis and portfolio scenarios
 │   ├── dispositionCandidates.js Assets whose planned exit is within 12 months or has passed
@@ -6120,6 +6148,8 @@ Three more sub-tabs on the Detailed card. They change the model only in Detailed
 
 ### 7.73 Setup as a page, and the firm's data for administrators (`components/SetupPage.jsx`, `lib/roles.js`, version 1.2.4)
 
+**Since 1.3.1** the page has tabs and the roles have new names (Admin, User, Read Only, and Developer): see §7.113. What follows is the 1.2.4 description, kept for the record.
+
 You found on 11/30 that the Setup button "just displays the change log": it opened a row of buttons above whatever tab was showing, and that tab stayed underneath. You also found the **⋯** button at the end of the bar confusing, and said its three functions are for site administrators only.
 
 - **Setup is a page.** The white **⚙ Setup** button (the last area of the ☰ menu on a phone) opens it in place of the tab you were on. Three sections:
@@ -7410,6 +7440,53 @@ You, 12/1: "where is the underwriter pulling that from? Does it have to be manua
 **Sample data (version 30).** The made-up data service gains five sales and four leases for each of the nine sample markets, a submarket with a grade, and cap rates for that submarket and for the sample asset's own zip code, all invented around the sample submarket's own latest figures. It loads by itself; a firm that holds the earlier sample file gets the file again, whole, and a firm that has brought in sales comps of its own keeps them.
 
 **Checked in** `tests/node/comps1217.test.cjs` (67 checks: the readers on the service's ways of writing a figure; each sample asset's market and submarket; the medians re-worked from the file's own rows; the market view against each asset's own plan, the tie-out; nothing held or assumed changes; the load) and `tests/e2e/comps1217.e2e.cjs` (15 in the browser: each card's figures against the app's own function on what is saved; a sale copied into the deal's comps and saved with its source; the Excel file; the Rent Roll's line; a market view box for each asset; a phone; a read-only person).
+
+### 7.113 Setup: people, roles and workflows (version 1.3.1)
+
+Built to the mockup you confirmed on 12/3 ("yes to all your 7 questions"; `docs/mockups/setup_131_mockup.html`).
+
+**Roles (`lib/roles.js`).** Four roles: Developer, Admin, User, Read Only. In the database they are still `owner`, `editor` and `viewer`, so nobody's access changed: Administrator became Admin, Editor became User, Viewer became Read Only. A Developer is an Admin whose row carries the `developer` mark. The mark is set only in the database (`supabase/release_1_3_1.sql` marks each firm's first Admin), so an Admin cannot give it out. Until you run the script, nobody signed in sees the sample data menu.
+
+| What a person can do | Developer | Admin | User | Read Only |
+|---|---|---|---|---|
+| Open every page | yes | yes | yes | yes |
+| Export and print | yes | yes | yes | yes |
+| Change data, upload documents | yes | yes | yes | no |
+| Ask Baywise, read documents | yes | yes | yes | no |
+| Do a workflow step given to them | yes | yes | yes | no |
+| Approve, when named as approver | yes | yes | yes | no |
+| Set up a new portfolio | yes | yes | no | no |
+| People and roles | yes | yes | no | no |
+| Set up and edit workflows | yes | yes | no | no |
+| Chat budget and firm settings | yes | yes | no | no |
+| Sample data and diagnostics | yes | no | no | no |
+
+The Roles tab draws this table from the same list the buttons ask (`can(role, what)`), so the two cannot disagree. Permissions are fixed for each role in this first version.
+
+**People (`components/SetupPeople.jsx`).** Your firm's people, by email (Baywise holds no names), each with their role. An Admin adds a person (email and role; User unless another is chosen), changes a role, or removes a person. Baywise sends no email: the person signs in with that email address and finds the firm. The last Admin cannot be removed or changed to another role; the screen greys those buttons, and with the script the database refuses it too. A Developer's role is not changed here.
+
+**A new portfolio.** Only an Admin (or Developer) can press New Portfolio Setup, on Setup and on Portfolio Return. For others it is grey, and the line under it names your firm's Admins.
+
+**Workflows (`lib/workflows.js`).** A workflow is a name, what it runs on (a purchase, a sale, a lease, an asset or a portfolio) and a list of steps. A step is one of four kinds:
+
+| Kind | What finishes it |
+|---|---|
+| Task | The person it is given to ticks it. |
+| Document | The same, for a step that is about a document. |
+| Approval | The named approvers approve: all of them, or any one, as the step says. With no one named, any Admin can approve. Read Only people cannot be approvers. If it is not approved, the step says whether the workflow stops or stays on the step. |
+| Check | Baywise finishes it by itself when the figure it reads is true: the preliminary IC memo is issued, the final IC memo is issued, or the asset is locked as sold. |
+
+A step can also carry who it is given to, the days allowed, when to remind, and who to tell. Three workflows come with the app: Acquisitions (26 steps), Dispositions (25) and Leasing: unit lease-up (15, your steps of 11/28). An Admin can edit each, copy it, add a new one (blank or from another), reorder the steps with the arrows (or by dragging on a computer), and delete one that is not in use. A workflow that came with the app can be put back as it was. A workflow that is already running on a deal keeps the steps it started with; an edit applies from the next start.
+
+**Where a workflow runs (`components/WorkflowCard.jsx`).** On a purchase in the Pipeline and on a sale in Assets for Sale: the card shows the step you are on, how far along it is, who it waits on and the date it is due (the days allowed, counted from when the step began). The person it waits on ticks it or approves it, with a note if they like; others see who it waits on. An Admin can reopen the last step or stop the workflow. The approvals given show on the IC memo, above the decision. Steps that wait on you, and steps that are late, show on Home under Actions Needed. Reminders are on Home in this version; email comes in a later patch.
+
+**Where it is kept.** With your firm's data, under `workflows`: `defs` (the workflows you changed or added; a default you have not changed is not stored) and `runs` (one for each deal or sale a workflow was started on, with its own copy of the steps, what was done, by whom and when).
+
+**Sample data (version 33, `lib/sampleWorkflows.js`).** Each sample purchase and each sample sale has a run of the default workflow, advanced to the step its stage implies, made by the same functions the card calls. It loads by itself.
+
+**The script (`supabase/release_1_3_1.sql`).** Adds the `developer` column to the list of people, marks each firm's first Admin as Developer where a firm has none, and makes the database refuse a change that would leave a firm without an Admin. It changes no one's role. Claude did not run it.
+
+**Tests.** `tests/node/setup131.test.cjs` and `tests/e2e/setup131.e2e.cjs`; the sample load is checked on what is saved in `tests/e2e/sampleSyncRecords.e2e.cjs`.
 
 ## 8. Worked example: the default deal
 
@@ -8852,6 +8929,7 @@ Every future release is checked against these:
 | **1.2.36** | **Design step 3, fifth part: the Underwriter opens on the answer (you, 12/3: "published").** The IRR with the multiple, the profit and what needs a look; four figures; the inputs in four folds; returns by exit cap in view; three detail folds. | Live 12/3, PR #180 |
 | **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Live 12/3, PR #181 |
 | **1.2.38** | **Design step 3, seventh part: Market Data and Operator Economics open on the answer (you, 12/3: "Ok to build as recommended").** Market Data: the submarkets held, the latest quarter and the assets tagged; the quarterly table in a fold. Operator Economics: the fee revenue, its yield and what is outsourced; the four fees that make it up. | Live 12/3, PR #182 |
+| **1.3.1** | **Setup: people, roles and workflows (your "yes to all your 7 questions", 12/3).** Setup in tabs; four roles (Developer, Admin, User, Read Only) with one table of what each can do; People; only an Admin sets up a new portfolio; workflows you can edit (Acquisitions, Dispositions, Leasing), with approvals by named people, on a purchase and on a sale, and on Home. | Built 12/3, PR #188 |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
 | **1.2.40** | **Comparable sales in the disposition IC memo (you, 12/3: "please add them").** A Market and comps section in a sale's memo: this sale against your firm's comparable sales, per SF and cap rate. | Live 12/3, PR #184 |
 | **1.2.39** | **Design step 3, the last part, and your notes of 12/3.** One asset picker (All assets in the list at the top; no second switch); start buttons on seven empty pages; the SNDA list as cards on a phone; the labels Ask Baywise and Portfolio Picker; Home names All portfolios; valuation starts on DCF (10yr); the market check's source; the mix at the bottom of Portfolio Summary; Portfolio Return leaves out pipeline deals. | Live 12/3, PR #183 |
@@ -8876,6 +8954,19 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.1
+
+Setup: people, roles and workflows. One script to run in Supabase: `supabase/release_1_3_1.sql`.
+
+- **Setup has tabs:** Setup, People, Roles, Workflows, Chat and Firm.
+- **Four roles:** Developer, Admin (was Administrator), User (was Editor) and Read Only (was Viewer). Nobody's access changes. Roles shows one table of what each can do.
+- **People:** an Admin adds a person, changes a role or removes someone. The last Admin cannot be removed.
+- **A new portfolio** can be set up only by an Admin. For others the button is grey and names your Admins.
+- **Workflows:** the step lists your firm follows, for Acquisitions, Dispositions and Leasing, each editable, plus your own. Approvals name the people who approve, all or any one.
+- **On the deal:** a purchase in the Pipeline and a sale in Assets for Sale show the step you are on. Approvals show on the IC memo. What waits on you shows on Home.
+- **Sample data** is for Developers only. After you run the script, that is you.
+- The sample purchases and sales each carry a workflow, loaded by itself.
 
 ### What's in 1.2.41
 

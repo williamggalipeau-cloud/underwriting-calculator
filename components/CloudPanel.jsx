@@ -1,6 +1,6 @@
 "use client";
 
-import { roleWord } from "@/lib/roles";
+import { roleArticle, roleWord } from "@/lib/roles";
 import { useEffect, useState } from "react";
 import { addMember, listMembers, removeMember, sendPasswordReset, signInWithPassword, signInWithProvider, signUpWithPassword, updatePassword } from "@/lib/cloud";
 import { PROVIDERS, isHiddenAppleEmail, signInWays } from "@/lib/signIn";
@@ -126,7 +126,7 @@ function PasswordForm({ busy, run, clearMsg, onPasswordSet, recovery = false, st
           <>
             <button type="button" onClick={() => go("forgot")} className={linkBtn}>Forgot password?</button>
             {/* 1.2.9 (user, 12/1): new sign-ups are off in the project, so the "Create an account" link could not work for anyone. */}
-            <span data-testid="need-account">Need an account? Ask your firm&apos;s administrator.</span>
+            <span data-testid="need-account">Need an account? Ask your firm&apos;s Admin.</span>
           </>
         )}
       </p>
@@ -235,7 +235,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2" data-testid="firm-status">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    Saving to <span className="font-semibold">{link.name}</span> (you&apos;re {/^[aeiou]/.test(roleWord(link.role)) ? "an" : "a"} {roleWord(link.role)}){link.savedAt ? ` · last saved ${fmtTime(link.savedAt)}` : ""}
+                    Saving to <span className="font-semibold">{link.name}</span> (you&apos;re {roleArticle(link.role)} {roleWord(link.role)}){link.savedAt ? ` · last saved ${fmtTime(link.savedAt)}` : ""}
                   </span>
                   <span className="flex gap-2">
                     {link.role !== "viewer" && (
@@ -246,7 +246,7 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
               </div>
             ) : (
               <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900" data-testid="no-firm">
-                <p><span className="font-semibold">This email is not part of a firm yet.</span> Ask your firm&apos;s administrator to add {session.user.email}, then sign in again.</p>
+                <p><span className="font-semibold">This email is not part of a firm yet.</span> Ask your firm&apos;s Admin to add {session.user.email}, then sign in again.</p>
                 {isHiddenAppleEmail(session.user.email) && (
                   <p className="mt-1" data-testid="hidden-email-note">You signed in with Apple and chose Hide My Email, so Apple gave Baywise a made-up address, not your own. Sign out, sign in with Apple again and choose Share My Email.</p>
                 )}
@@ -285,9 +285,9 @@ export default function CloudPanel({ session, link, recovery, onRecoveryDone, on
                   >
                     <input type="email" required value={newMember.email} onChange={(e) => setNewMember((m) => ({ ...m, email: e.target.value }))} placeholder="colleague@company.com" className="w-56 rounded-md border border-gray-300 px-2 py-1.5" />
                     <select value={newMember.role} onChange={(e) => setNewMember((m) => ({ ...m, role: e.target.value }))} className="rounded-md border border-gray-300 px-2 py-1.5">
-                      <option value="editor">Editor (can change)</option>
-                      <option value="viewer">Viewer (read only)</option>
-                      <option value="owner">Administrator (manage access, backups)</option>
+                      <option value="editor">User (can change)</option>
+                      <option value="viewer">Read Only</option>
+                      <option value="owner">Admin (manage access, backups)</option>
                     </select>
                     <button type="submit" disabled={busy} className={`${btn} bg-gray-800 text-white`}>Add person</button>
                   </form>

@@ -130,7 +130,7 @@ check(/useEffect\(\(\) => \{\s*if \(isBaseCase \|\| sim\?\.key === simKey\) retu
 check(/does not mean &quot;cannot happen&quot;/.test(ui) && /direction that hurts/.test(ui) && /= \{sigma\.toFixed\(1\)\}σ/.test(ui) && /All shocks together: \$\{combined\.toFixed\(1\)\}σ from the base case/.test(ui), "the caution is on the screen, and what the tab showed before is still there");
 check(/data-testid="stress-reset"[^>]*>Reset<\/button>/.test(ui.replace(/\s+/g, " ")) && /onClick=\{resetCurrentFactors\} disabled=\{isBaseCase\} data-testid="stress-reset"/.test(ui) && (ui.match(/onClick=\{resetCurrentFactors\}/g) ?? []).length === 1, "one Reset button, at the top of the factors, resting when nothing is moved (user, 12/1)");
 const ver = j(R + "/lib/version.js");
-{ const [maj, min, pat] = ver.APP_VERSION.split(".").map(Number); check(maj === 1 && min === 2 && pat >= 12 && JSON.parse(read("package.json")).version === ver.APP_VERSION, `the version is 1.2.12 or a later patch (${ver.APP_VERSION})`); }
+{ const [maj, min, pat] = ver.APP_VERSION.split(".").map(Number); check(maj === 1 && (min > 2 || (min === 2 && pat >= 12)) && JSON.parse(read("package.json")).version === ver.APP_VERSION, `the version is 1.2.12 or a later patch (${ver.APP_VERSION})`); }
 void SP;
 
 console.log(`stress1212: ${pass} passed, ${fail} failed`);

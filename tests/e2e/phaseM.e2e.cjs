@@ -28,7 +28,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();
@@ -208,6 +208,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
 
   // Sample data → Add sample pipeline deals (user, 11/24): three fictional deals, added once
   await FX.openSetup(p);
+  await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
   await p.getByTestId("sample-data-menu").getByRole("button", { name: /Sample data/ }).click();
   await p.getByRole("menuitem", { name: /Add sample pipeline deals/ }).click();
   await p.waitForTimeout(800);

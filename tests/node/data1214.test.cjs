@@ -151,7 +151,7 @@ const book = async (sheets, name = "x.xlsx", opts = { today: TODAY }) => DS.read
   check(!tracked.some((n) => /green ?street/i.test(n)) && !tracked.some((n) => /\.xlsx$/i.test(n) && /data-service/i.test(n)), "no data service's file is in the repository: the tests write their own made-up workbook each run");
   const ver = j(R + "/lib/version.js");
   const [maj, min, pat] = ver.APP_VERSION.split(".").map(Number);
-  check(maj === 1 && min === 2 && pat >= 14 && JSON.parse(read("package.json")).version === ver.APP_VERSION && /What's in 1\.2\.14/.test(manual), `the version is 1.2.14 or a later patch (${ver.APP_VERSION})`);
+  check(maj === 1 && (min > 2 || (min === 2 && pat >= 14)) && JSON.parse(read("package.json")).version === ver.APP_VERSION && /What's in 1\.2\.14/.test(manual), `the version is 1.2.14 or a later patch (${ver.APP_VERSION})`);
 
   console.log(`data1214: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

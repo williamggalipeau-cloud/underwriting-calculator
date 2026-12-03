@@ -603,7 +603,7 @@ export default function Documents({ workspace, signedIn, email, userId, canEdit,
             </form>
             </Fold>
           )}
-          {!canEdit && <p className="text-xs text-gray-500">You can open these documents and their abstracts. Administrators and editors can add, review and apply them.</p>}
+          {!canEdit && <p className="text-xs text-gray-500">You can open these documents and their abstracts. Admins and Users can add, review and apply them.</p>}
           <Fold testId="docs-fold-filters" title="Filter and group" summary={`${shown.length} of ${counts.all} shown · ${filtersSet === 0 ? "no filter" : `${filtersSet} filter${filtersSet === 1 ? "" : "s"} on`} · grouped by ${(GROUPS.find(([k]) => k === groupBy)?.[1] ?? groupBy).toLowerCase()}`}>
           <div className="flex flex-wrap items-end gap-3 text-xs" data-testid="doc-filters">
             <label className="flex flex-col gap-0.5"><span className="text-gray-600">Portfolio</span>

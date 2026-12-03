@@ -189,7 +189,7 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
   check(VM.basisWords({ basis: "internal", usedMethod: "dcf" }) === "Internal (DCF (Remaining Hold), used)" && VM.basisWords({ basis: "internal", usedMethod: "term" }) === "Internal (term and reversion, used)" && VM.basisWords({ basis: "appraisal" }) === "Appraisal" && VM.basisWords({ basis: "rollforward" }) === "Roll-forward", "the basis says when a worked value was used");
   // Chat
   const CT = j(R + "/lib/chatTools.js");
-  const ctx = { todayISO: T, scopeName: "", funds: { [FUND]: terms }, deals, valuations: f.valuations, pipeline: [], canSeeRisk: true, documents: [], email: "t@example.com", roleWord: "administrator" };
+  const ctx = { todayISO: T, scopeName: "", funds: { [FUND]: terms }, deals, valuations: f.valuations, pipeline: [], canSeeRisk: true, documents: [], email: "t@example.com", roleWord: "Admin" };
   const out = CT.runTool("get_figures", { topic: "assets", portfolio: null, asset: null, months: null }, ctx).result;
   check(out.assets.length === table.length && out.assets.every((x) => { const t = table.find((y) => y.asset === x.asset); return x.worked_value === Math.round(t.value) && x.worked_value_method === t.methodLabel && x.worked_value_rates === t.rates && x.value === t.carried; }) && /not the value carried/.test(out.about_worked_value),
     "Chat: each asset's worked value, method and rates are the card's, beside the value carried, and it is told which is which");
@@ -237,7 +237,7 @@ const held = (asOf) => deals.filter((d) => asset(d.id)?.byQuarter.has(asOf));
   check(!/Internal: not for distribution/.test(read("components/GpEconomics.jsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "")) && !/Internal: not for distribution/.test(read("components/FirmEconomics.jsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "")) && /operator's fees are on Operator Economics/.test(read("components/GpEconomics.jsx")), "GP Economics, Operator Economics and Total Economics no longer carry an internal note; the line saying where the fees are stays");
   const ver = j(R + "/lib/version.js");
   const patch = Number(ver.APP_VERSION.split(".")[2]);
-  check(/^1\.2\.\d+$/.test(ver.APP_VERSION) && patch >= 11 && JSON.parse(read("package.json")).version === ver.APP_VERSION, "the version is 1.2.11 or later, the same in both places");
+  check((/^1\.2\.\d+$/.test(ver.APP_VERSION) ? patch >= 11 : /^1\.([3-9]|\d\d)\.\d+$/.test(ver.APP_VERSION)) && JSON.parse(read("package.json")).version === ver.APP_VERSION, "the version is 1.2.11 or later, the same in both places");
 
   console.log(`value1211: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
