@@ -1918,8 +1918,6 @@ export default function Home() {
       }
       // 1.2.21 (version 32): a planned refinance on one sample asset (Loan setup on the Debt tab), only where it has none.
       if (fromVersion < 32) setDealsOpen((prev) => (prev.some((d) => withSampleRefinance(d) !== d) ? prev.map(withSampleRefinance) : prev));
-      // 1.3.1 (version 33): a workflow in use on each sample pipeline deal and sample sale in progress, only where it has none.
-      if (fromVersion < 33) setWorkflows((w) => withSampleWorkflows(w, { pipelineDeals: [...(latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? [])], deals: latestData.current?.deals ?? cur.deals, todayISO: todayLocalISO() }));
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -2001,6 +1999,9 @@ export default function Home() {
       // only where the fund has none.
       const now = latestData.current ?? cur;
       const dealsNow = (now.deals ?? cur.deals).map(withDocs);
+      // 1.3.1 (version 33): a workflow in use on each sample pipeline deal and sample sale in progress, only where it has none.
+      // Here, at the end, on the deals and sales as they are now: the sales and the venture's deals are added during the load above.
+      if (fromVersion < 33) setWorkflows((w) => withSampleWorkflows(w, { pipelineDeals: now.pipeline?.deals ?? cur.pipeline?.deals ?? [], deals: dealsNow, todayISO }));
       const benchmarksNow = withSampleBenchmarks(now.comps?.benchmarks, { todayISO });
       if (benchmarksNow !== now.comps?.benchmarks) setComps((c) => ({ ...c, benchmarks: withSampleBenchmarks(c?.benchmarks, { todayISO }) }));
       const cand = samplePipelineCandidate(dealsNow, now.pipeline?.deals);
