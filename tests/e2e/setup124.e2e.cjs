@@ -25,7 +25,7 @@ const open = async (b, viewport, role = "owner") => {
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, developer: role === "owner", email: "t@example.com" }]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();
@@ -64,12 +64,16 @@ const phoneTab = async (p, name) => {
   check((await shown(page)) && !(await shown(main.getByRole("heading", { name: "Change Log" }))) && (await p.getByTestId("setup-area").getAttribute("aria-pressed")) === "true", "Setup opens as its own page: the Change log is no longer underneath it");
   const heads = await page.locator("h3").allInnerTexts();
   // 1.2.10: an administrator of a firm has a fourth card, Chat (tests/e2e/chat1210.e2e.cjs covers it).
-  check(heads.length === 4 && /^Assets and portfolios/.test(heads[0]) && /^Uploads and records/.test(heads[1]) && /^Firm data and people/.test(heads[2]) && /^Chat/.test(heads[3]), `three sections, and Chat for an administrator: ${heads.map((h) => h.replace(/\s+/g, " ")).join(" | ")}`);
+  const tabNames = (await page.getByTestId("setup-tabs").getByRole("tab").allInnerTexts()).join(" | ");
+  // 1.3.1: the page is in tabs. Setup holds the two sections everyone has; People, Workflows, Chat and Firm are an Admin's.
+  check(heads.length === 2 && /^Assets and portfolios/.test(heads[0]) && /^Uploads and records/.test(heads[1]) && tabNames === "Setup | People | Roles | Workflows | Chat | Firm", `the Setup tab's two sections, and an Admin's six tabs (${tabNames}): ${heads.map((h) => h.replace(/\s+/g, " ")).join(" | ")}`);
   const a1 = page.getByTestId("setup-assets"), a2 = page.getByTestId("setup-records"), a3 = page.getByTestId("setup-firm");
   check((await a1.getByRole("button", { name: "New asset" }).count()) === 1 && (await a1.getByRole("button", { name: "New Portfolio Setup" }).count()) === 1 && (await a1.getByLabel("Edit asset").count()) === 1 && (await a1.getByLabel("Edit portfolio").count()) === 1, "Assets and portfolios: New asset, New Portfolio Setup, Edit asset, Edit portfolio");
   check((await a2.getByRole("button").allInnerTexts()).join(" | ") === "Upload rent roll | Upload Yardi actuals | Import valuations | Record capital activity | New report", "Uploads and records: the five that open their tab");
-  check(/Administrators only/.test(await a3.innerText()) && (await a3.getByRole("button", { name: /Database and people/ }).count()) === 1 && (await a3.getByRole("button", { name: "Download backup" }).count()) === 1 && (await a3.getByRole("button", { name: /Restore from backup/ }).count()) === 1 && /Replaces all of your firm's data/.test(await a3.innerText()), "Firm data and people, marked Administrators only: Database and people, Download backup, Restore from backup with its warning");
+  await FX.setupTab(p, "firm");
+  check(/Admins only/.test(await a3.innerText()) && (await a3.getByRole("button", { name: /Database/ }).count()) === 1 && (await a3.getByRole("button", { name: "Download backup" }).count()) === 1 && (await a3.getByRole("button", { name: /Restore from backup/ }).count()) === 1 && /Replaces all of your firm's data/.test(await a3.innerText()), "Firm data and people, marked Administrators only: Database and people, Download backup, Restore from backup with its warning");
   check((await p.getByTestId("top-bar").boundingBox()).height <= 52, "the bar is still one row");
+  await FX.setupTab(p, "setup");
   await page.screenshot({ path: S + "/setup124_computer.png" });
   // The buttons work from the page.
   await a1.getByRole("button", { name: "New Portfolio Setup" }).click();
@@ -82,15 +86,16 @@ const phoneTab = async (p, name) => {
   check((await main.getByTestId("setup-page").count()) === 0 && /Rent Roll/.test(await main.innerText()), "Upload rent roll opens the Rent Roll tab");
   await p.getByTestId("setup-area").click();
   await p.waitForTimeout(300);
+  await FX.setupTab(p, "firm");
   const dl = p.waitForEvent("download", { timeout: 8000 }).catch(() => null);
   await a3.getByRole("button", { name: "Download backup" }).click();
   const file = await dl;
   check(!!file && /\.json$/.test(file.suggestedFilename()), `Download backup downloads the firm's data (${file?.suggestedFilename()})`);
   // The role's name on screen.
-  await a3.getByRole("button", { name: /Database and people/ }).click();
+  await a3.getByRole("button", { name: /Database/ }).click();
   await p.waitForTimeout(700);
   const panel = await p.locator("body").innerText();
-  check(/you're an administrator/.test(panel) && !/you're owner/.test(panel) && /Administrator \(manage access, backups\)/.test(await p.locator('select:has(option[value="owner"])').innerText()), "the database panel calls the role Administrator (\"you're an administrator\"), and offers Administrator when adding a person");
+  check(/you're an Admin/.test(panel) && !/you're owner/.test(panel) && /Admin \(manage access, backups\)/.test(await p.locator('select:has(option[value="owner"])').innerText()), "the database panel calls the role Administrator (\"you're an administrator\"), and offers Administrator when adding a person");
   await p.keyboard.press("Escape");
   await p.waitForTimeout(200);
   // Sign out is on the screen for everyone, without opening anything.
@@ -104,7 +109,8 @@ const phoneTab = async (p, name) => {
   await p.getByTestId("setup-area").click();
   await p.waitForTimeout(400);
   const pe = p.locator("main").getByTestId("setup-page");
-  check((await pe.locator("h3").count()) === 2 && (await pe.getByTestId("setup-firm").count()) === 0, "an editor sees two sections: no Firm data and people");
+  check((await pe.locator("h3").count()) === 2 && (await pe.getByTestId("setup-firm").count()) === 0, "an editor sees two sections: no Firm data");
+  check((await pe.getByTestId("setup-tabs").getByRole("tab").allInnerTexts()).join(" | ") === "Setup | Roles", "and two tabs: Setup and Roles");
   check((await p.getByRole("button", { name: /Database and people|Download backup|Restore from backup|Sample data/ }).count()) === 0, "and none of its buttons anywhere on the screen");
   check(await shown(pe.getByTestId("setup-not-admin")), "with a line saying the firm's administrators look after those");
   check((await pe.getByRole("button", { name: "New asset" }).isEnabled()) && (await shown(p.getByTestId("picker-row").getByTestId("sign-out"))), "an editor can still add an asset, and sign out");

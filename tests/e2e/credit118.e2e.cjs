@@ -26,7 +26,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/storage/")) body = JSON.stringify({ Key: "x" });
     // 1.1.9: Blue Mesa's sample screening report, already uploaded (tagged to the tenant).
     else if (u.includes("/deal_documents") && req.method() === "GET") body = JSON.stringify([{ id: "dd-cr1", workspace_id: "w1", deal_id: "sample-deal-1", doc_type: "other", title: "[leasing:tenant:blue-mesa-fulfillment] Credit screening report: screening-blue-mesa-fulfillment.pdf", files: [{ name: "screening-blue-mesa-fulfillment.pdf", path: "w1/sample-deal-1/dd-cr1/f.pdf" }], created_at: "2026-11-26T00:00:00Z" }]);
@@ -43,6 +43,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const main = p.locator("main");
 
   // ── Load Model Fund I: the complete test fund, now with tenant credit and aged rent ──
+  await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
   const sm = p.getByTestId("sample-data-menu");
   if (!(await sm.isVisible())) { await FX.openSetup(p); await p.waitForTimeout(200); }
   await sm.getByRole("button", { name: /Sample data/ }).click();

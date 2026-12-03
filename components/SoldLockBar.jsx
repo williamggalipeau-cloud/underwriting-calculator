@@ -37,7 +37,7 @@ export default function SoldLockBar({ inputs, isAdmin = false, canEdit = true, o
         </div>
       </div>
       {blocked > 0 && !info.open && <p className="mt-1 font-semibold" role="status" data-testid="sold-lock-blocked">Nothing was changed: {info.sold ? "this asset is" : "the units sold are"} locked.</p>}
-      {!isAdmin && !info.open && <p className="mt-1 text-gray-600">Only an administrator can unlock it for a correction.</p>}
+      {!isAdmin && !info.open && <p className="mt-1 text-gray-600">Only an Admin can unlock it for a correction.</p>}
       {ask && (
         <div className="mt-2 rounded-lg border border-gray-200 bg-white p-3 text-gray-900" data-testid="sold-unlock-form">
           <b className="block text-sm">Unlock {name}?</b>

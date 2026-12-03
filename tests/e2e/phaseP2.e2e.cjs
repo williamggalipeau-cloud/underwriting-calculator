@@ -39,7 +39,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
     let body = "[]", status = 200;
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/storage/v1/object/sign/")) body = JSON.stringify({ signedURL: "/object/sign/x?token=t" });
     else if (u.includes("/storage/v1/object/")) body = JSON.stringify({ Key: "x" });
     else if (u.includes("/deal_documents")) {

@@ -77,7 +77,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
       }
     } else if (u.includes("/rpc/save_workspace")) { workspaceSaves.push(1); body = "1"; }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/firm_records")) {
       const kind = u.match(/kind=eq\.([^&]+)/)?.[1];
       const key = u.match(/key=eq\.([^&]+)/)?.[1];
@@ -99,7 +99,8 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
   check(/Baywise/.test(await p.locator("body").innerText()) && (await p.getByText("Your workspaces").count()) === 0, "opens the firm (Baywise) with no workspace list");
   // The Database panel is on the Setup page, for administrators, since 1.2.4 (it was under ⋯ More).
   await FX.openSetup(p);
-  await p.getByTestId("setup-firm").getByRole("button", { name: /Database and people/ }).click();
+  await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
+  await p.getByTestId("setup-firm").getByRole("button", { name: /Database/ }).click();
   await p.waitForTimeout(500);
   const panel = await p.locator("body").innerText();
   check(!/Your workspaces|Create a workspace|Save to database/.test(panel) && /Saving to Baywise/.test(panel) && /People with access/.test(panel), "Database panel: no workspace list, create or delete; members stay");

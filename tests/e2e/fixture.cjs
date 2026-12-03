@@ -153,6 +153,11 @@ module.exports.openSetup = async (p) => {
   if ((await b.getAttribute("aria-expanded")) !== "true") { await b.click(); await p.waitForTimeout(150); }
   return p.getByTestId("setup-buttons");
 };
+// 1.3.1: Setup is in tabs (Setup, People, Roles, Workflows, Chat, Firm). Opens one; nothing happens if it is not there.
+module.exports.setupTab = async (p, id) => {
+  const t = p.getByTestId(`setup-tab-${id}`);
+  if (await t.count()) { await t.first().click(); await p.waitForTimeout(200); }
+};
 
 // 1.2.0: Actions Needed is two lists (Past due, Due now), ten rows each. The
 // text of both, every row shown, for the suites that look for an item wherever

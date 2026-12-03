@@ -29,7 +29,7 @@ const open = async (b, { viewport = PHONE, user = null, member = true, url = FX.
     if (m) return r.fulfill(m);
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: user?.email ?? "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: user?.email ?? "t@example.com" }]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();
@@ -85,7 +85,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const { p, errs, ctx, seen } = await open(b, { viewport: PHONE, user, member: false });
     const gate = p.getByTestId("sign-in-gate");
     const text = (await p.locator("body").innerText()).replace(/\s+/g, " ");
-    check((await gate.getAttribute("data-state")) === "noaccess" && (await appParts(p)) === 0 && (await p.getByTestId("cloud-title").innerText()) === "No access yet" && /pat@example\.com/.test(text) && /Ask your firm's administrator to add pat@example\.com/.test(text), "signed in but in no firm: No access yet, naming the account and who to ask; nothing of the app");
+    check((await gate.getAttribute("data-state")) === "noaccess" && (await appParts(p)) === 0 && (await p.getByTestId("cloud-title").innerText()) === "No access yet" && /pat@example\.com/.test(text) && /Ask your firm's Admin to add pat@example\.com/.test(text), "signed in but in no firm: No access yet, naming the account and who to ask; nothing of the app");
     check(!/Model Fund I|sample data/i.test(text) && (await noSideScroll(p)), "the made-up sample portfolio is not shown to an account in no firm; the phone does not scroll sideways");
     await p.getByTestId("signin-different").click();
     await p.waitForTimeout(1500);

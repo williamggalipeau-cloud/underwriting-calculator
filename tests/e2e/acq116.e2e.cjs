@@ -42,7 +42,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/storage/")) body = JSON.stringify({ Key: "x" });
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
@@ -126,6 +126,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(iGross > 0 && iGross < iRoster && !txt.includes("Fund terms") && !txt.includes("GP commitment") && !txt.includes("Remove fund") && iTerms > 0 && iTerms < iGp && cap.includes("Subscription line") && cap.includes("Remove fund"), `Returns opens on the returns; Fund terms is at the top of Capital, above the GP commitment and the subscription line (${iTerms} < ${iGp})`);
 
   // ── Load Model Fund I: the sample pipeline deals come pre-screened ──
+  await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
   const sm = p.getByTestId("sample-data-menu");
   if (!(await sm.isVisible())) { await FX.openSetup(p); await p.waitForTimeout(200); }
   await sm.getByRole("button", { name: /Sample data/ }).click();

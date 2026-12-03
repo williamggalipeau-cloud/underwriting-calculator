@@ -81,7 +81,7 @@ const docRows = LIB.libraryRows({
   deals, funds: { [FUND]: terms },
 });
 docRows.find((r) => r.id === "d3").portfolio = "Another Fund"; // a document of a portfolio the person has not chosen
-const ctx = { todayISO: T, scopeName: "", funds: { [FUND]: terms }, deals, valuations: f.valuations, pipeline, canSeeRisk: true, documents: docRows, email: "t@example.com", roleWord: "administrator" };
+const ctx = { todayISO: T, scopeName: "", funds: { [FUND]: terms }, deals, valuations: f.valuations, pipeline, canSeeRisk: true, documents: docRows, email: "t@example.com", roleWord: "Admin" };
 const fig = (topic, extra = {}, c = ctx) => CT.getFigures({ topic, portfolio: null, asset: null, months: null, ...extra }, c);
 
 (async () => {
@@ -302,7 +302,7 @@ const fig = (topic, extra = {}, c = ctx) => CT.getFigures({ topic, portfolio: nu
     const rk = riskReport(deals.filter((d) => rep.portfolio.some((x) => x.id === d.id)), terms, { asOf: rep.qEnd, values: Object.fromEntries(rep.portfolio.map((x) => [x.id, x.value])), curve: undefined, lineBalance: rep.nav.lineBalance });
     const w = fig("watch_list");
     check(w.flagged_assets === (rk.watch ?? []).length && same(w.rows, (rk.watch ?? []).map((x) => ({ asset: x.name, score: x.score, reasons: x.reasons }))), `watch_list is the Risk Report's watch list (${w.flagged_assets} assets)`);
-    check(/administrators and editors/.test(fig("watch_list", {}, { ...ctx, canSeeRisk: false }).error), "a viewer, who does not have the Risk Report, is not given its watch list by Chat");
+    check(/Admins and Users/.test(fig("watch_list", {}, { ...ctx, canSeeRisk: false }).error), "a viewer, who does not have the Risk Report, is not given its watch list by Chat");
     // A frozen underwriting is made when an asset is bought; give the sample assets one each, as the app's load does.
     const frozen = deals.map((d) => ({ ...d, inputs: { ...d.inputs, uwBaseline: { at: `${d.inputs.acquisitionDate}T00:00:00Z`, by: "t@example.com", inputs: { ...d.inputs, rentPerSF: (Number(d.inputs.rentPerSF) || 0) * 1.05 } } } }));
     const UA = j(R + "/lib/uwActual.js").fundRows(notSold(frozen, T).map((d) => ({ id: d.id, inputs: d.inputs })), T), u = fig("underwriting_vs_actual", {}, { ...ctx, deals: frozen });
@@ -349,7 +349,7 @@ const fig = (topic, extra = {}, c = ctx) => CT.getFigures({ topic, portfolio: nu
     for (const t of Object.keys(CT.TOPIC_TAB)) fig(t, { asset: t === "rent_roll" ? held[0].inputs.propertyName : null });
     check(JSON.stringify({ deals, terms, pipeline, v: f.valuations }) === before, "answering every topic changes nothing in the firm's data");
     const note = CT.contextNote({ ...ctx, scopeName: FUND });
-    check(CT.isContextNote(note) && note.includes(`Today is ${T}.`) && note.includes("t@example.com (administrator)") && note.includes(`Portfolio chosen at the top of the screen: ${FUND}.`) && note.includes(`${FUND} (${deals.length} assets)`) && CT.contextNote(ctx).includes("All portfolios"), "a chat starts by telling Claude the day, who is asking and the portfolio chosen");
+    check(CT.isContextNote(note) && note.includes(`Today is ${T}.`) && note.includes("t@example.com (Admin)") && note.includes(`Portfolio chosen at the top of the screen: ${FUND}.`) && note.includes(`${FUND} (${deals.length} assets)`) && CT.contextNote(ctx).includes("All portfolios"), "a chat starts by telling Claude the day, who is asking and the portfolio chosen");
     const qs = CT.suggestedQuestions(ctx);
     check(qs.length === 5 && /loan say about recourse\?$/.test(qs[3]) && held.some((d) => qs[3].includes(d.inputs.propertyName) && d.inputs.lenderName) && qs[4] === "Summarize the latest Performance Report in a few paragraphs" && CT.suggestedQuestions({ ...ctx, deals: [] })[3] === "Which loans mature first?", "five questions to try, one naming a sample asset that has a loan");
   }

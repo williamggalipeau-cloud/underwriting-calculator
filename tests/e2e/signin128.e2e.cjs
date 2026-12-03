@@ -29,7 +29,7 @@ const open = async (b, { viewport = PHONE, user = null, member = true, url = FX.
     if (m) return r.fulfill(m);
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: user?.email ?? "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: user?.email ?? "t@example.com" }]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();
@@ -55,7 +55,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
       check((await p.getByTestId("cloud-title").innerText()) === "Sign in" && /Sign in to open your firm's data\./.test(await p.locator("body").innerText()), "signed out, the panel is headed Sign in, as in the mockup");
       check((await box.getByRole("button").allInnerTexts()).map((t) => t.replace(/^G\s*/, "").trim()).join("|") === "Continue with Google|Continue with Apple", "signed out: Continue with Google and Continue with Apple, in that order");
       check(/or with your email/.test(await box.innerText()) && (await p.locator('input[type="email"]').count()) === 1 && (await p.locator('input[type="password"]').count()) === 1 && (await p.getByRole("button", { name: "Forgot password?" }).count()) === 1, "email and password stay under them, with Forgot password?");
-      check((await p.getByRole("button", { name: "Create an account" }).count()) === 0 && /Need an account\? Ask your firm's administrator\./.test(await p.getByTestId("need-account").innerText()), "1.2.9: no Create an account link (new sign-ups are off); it says who to ask");
+      check((await p.getByRole("button", { name: "Create an account" }).count()) === 0 && /Need an account\? Ask your firm's Admin\./.test(await p.getByTestId("need-account").innerText()), "1.2.9: no Create an account link (new sign-ups are off); it says who to ask");
       const g = await p.getByTestId("signin-google").boundingBox(), e = await p.locator('input[type="email"]').boundingBox();
       check(g.y < e.y && g.height >= 40 && (await noSideScroll(p)), `the buttons are above the email box, 40px or taller, and the phone does not scroll sideways (${Math.round(g.height)}px)`);
       await p.getByRole("button", { name: "Forgot password?" }).click();
@@ -76,7 +76,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
   {
     const { p, errs, ctx } = await open(b, { url: FX.BASE_URL + "?error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed+for+this+instance#error=access_denied&error_code=signup_disabled" });
     const text = await p.locator("body").innerText();
-    check(/There is no Baywise account for that email yet\. Ask your firm's administrator to add you\./.test(text) && /Share My Email/.test(text), "sent back with no account: the sign-in form opens by itself and says why, with the Apple note");
+    check(/There is no Baywise account for that email yet\. Ask your firm's Admin to add you\./.test(text) && /Share My Email/.test(text), "sent back with no account: the sign-in form opens by itself and says why, with the Apple note");
     check((await p.getByTestId("signin-providers").count()) === 1 && p.url() === FX.BASE_URL, `the form is ready to try again, and the address is tidied (${p.url()})`);
     check(errs.length === 0, `no page errors (${errs.join("; ") || "none"})`);
     await ctx.close();
@@ -92,7 +92,8 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const user = { id: "u1", email: "t@example.com", app_metadata: { provider: "email", providers: ["email", "google"] }, identities: [{ provider: "email" }, { provider: "google" }] };
     const { p, errs, ctx } = await open(b, { viewport: WIDE, user });
     await FX.openSetup(p);
-    await p.getByTestId("setup-firm").getByRole("button", { name: /Database and people/ }).click();
+    await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
+    await p.getByTestId("setup-firm").getByRole("button", { name: /Database/ }).click();
     await p.waitForTimeout(500);
     const ways = p.getByTestId("signin-ways");
     const state = async (id) => `${await ways.getByTestId(`signin-way-${id}`).getAttribute("data-on")}:${(await ways.getByTestId(`signin-way-${id}`).innerText()).replace(/\s+/g, " ")}`;
@@ -112,7 +113,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     check((await p.getByTestId("sign-in-gate").getAttribute("data-state")) === "noaccess" && (await p.getByTestId("cloud-title").innerText()) === "No access yet" && (await p.getByTestId("top-bar").count()) === 0, "signed in but in no firm: a No access yet page, and nothing of the app behind it");
     const box = p.getByTestId("no-firm");
     const text = (await box.innerText()).replace(/\s+/g, " ");
-    check(/This email is not part of a firm yet\. Ask your firm's administrator to add x7k2@privaterelay\.appleid\.com, then sign in again\./.test(text), "an email nobody has added opens no firm's data, and is told who to ask");
+    check(/This email is not part of a firm yet\. Ask your firm's Admin to add x7k2@privaterelay\.appleid\.com, then sign in again\./.test(text), "an email nobody has added opens no firm's data, and is told who to ask");
     check((await p.getByTestId("hidden-email-note").count()) === 1 && /Hide My Email/.test(text) && /Share My Email/.test(text), "Apple's hidden address gets the note asking to share the real email");
     check((await p.getByTestId("firm-status").count()) === 0 && (await p.getByTestId("signin-way-apple").getAttribute("data-on")) === "yes" && (await noSideScroll(p)), "no firm is shown; Apple is the way signed in; the phone does not scroll sideways");
     await p.getByTestId("signin-different").click();

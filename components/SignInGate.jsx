@@ -33,7 +33,7 @@ export default function SignInGate({ state, session = null, error = "", startMsg
             {error && <p className="mt-3 rounded-lg bg-gray-100 px-3 py-2 text-xs text-gray-700" data-testid="gate-error">{error}</p>}
           </div>
         )}
-        <p className="text-xs text-white/60">For the people of firms that use Baywise. Your firm&apos;s administrator adds you.</p>
+        <p className="text-xs text-white/60">For the people of firms that use Baywise. Your firm&apos;s Admin adds you.</p>
       </div>
     </div>
   );

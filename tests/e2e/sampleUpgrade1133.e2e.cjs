@@ -45,7 +45,7 @@ async function load(b, rows) {
         return { kind: i.kind, key: i.key, version: 1 };
       }));
     } else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/firm_records")) { const kind = u.match(/kind=eq\.([^&]+)/)?.[1], key = u.match(/key=eq\.([^&]+)/)?.[1]; body = kind ? JSON.stringify(findRow(kind, key) ?? null) : JSON.stringify(rows); }
     else if (u.includes("/storage/v1/object/")) body = JSON.stringify({ Key: "x" });
     else if (u.includes("/rpc/save_deal_abstract") || u.includes("/rpc/save_lease_abstract")) body = '"abstracted"';
@@ -109,7 +109,7 @@ function diff(a, b, p, out) {
   old2.find((r) => r.kind === "fund" && r.key === "Model Fund I").data.capitalActivity = mine;
   const up2 = await load(b, old2);
   await b.close();
-  check(up.versionSeen === 32 && fresh.versionSeen === 32 && up2.versionSeen === 32 && edited.versionSeen === 32 && up.errs.length + fresh.errs.length + up2.errs.length + edited.errs.length === 0, `the firms reach sample data version 19 with no page errors (${up.versionSeen}, ${fresh.versionSeen}, ${up2.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""})`);
+  check(up.versionSeen === 33 && fresh.versionSeen === 33 && up2.versionSeen === 33 && edited.versionSeen === 33 && up.errs.length + fresh.errs.length + up2.errs.length + edited.errs.length === 0, `the firms reach sample data version 19 with no page errors (${up.versionSeen}, ${fresh.versionSeen}, ${up2.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""})`);
 
   const U = new Map(up.rows.map((r) => [`${r.kind}/${r.key}`, r])), F = new Map(fresh.rows.map((r) => [`${r.kind}/${r.key}`, r]));
   const keys = [...F.keys()].filter((k) => /^(deal\/sample-|fund\/|valuation\/)/.test(k));

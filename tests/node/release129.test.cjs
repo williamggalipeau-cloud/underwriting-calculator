@@ -162,7 +162,7 @@ check(CR.periodQuarters(Q, 4).join() === "2025-12-31,2026-03-31,2026-06-30,2026-
   check(!/Risk report \(internal\)|Quarterly report"/.test(rs) && /risk-pointer/.test(read("components/RiskReport.jsx")), "no “(internal)” in a report's name; the Risk Report points back to the Performance Report");
   check(/report-shelf/.test(rs) && /<ReportFiles rows=\{reportFiles\(viewFunds\)\} onOpen=\{openReport\}/.test(pg) && /pipelineRows=\{pipeline\?\.deals \?\? \[\]\}/.test(pg), "issued reports and custom runs are listed under the report and in the Document Library");
   check(/partsPdf\(doc, autoTable, r\.parts/.test(read("lib/quarterlyReportPdf.js")) && /partsPdf\(doc, autoTable, r\.parts/.test(read("lib/assetReportPdf.js")), "both PDFs print the parts");
-  check(!/go\("signup"\)/.test(cp) && /Need an account\? Ask your firm&apos;s administrator\./.test(cp), "the sign-in form no longer offers Create an account (new sign-ups are off)");
+  check(!/go\("signup"\)/.test(cp) && /Need an account\? Ask your firm&apos;s Admin\./.test(cp), "the sign-in form no longer offers Create an account (new sign-ups are off)");
   const v = j(R + "/lib/version.js").APP_VERSION;
   check(v === require(R + "/package.json").version && v.localeCompare("1.2.9", undefined, { numeric: true }) >= 0, "version 1.2.9 or later, the same in lib/version.js and package.json");
 }

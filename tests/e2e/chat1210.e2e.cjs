@@ -35,7 +35,7 @@ const open = async (b, { viewport = { width: 1280, height: 900 }, role = "owner"
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, developer: role === "owner", email: "t@example.com" }]);
     else if (u.includes("/rest/v1/deal_documents")) body = JSON.stringify(docs);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
@@ -86,7 +86,7 @@ const expected = (topic, extra = {}) => {
     await p.waitForTimeout(2500);
     check(posts.length === 2 && posts[0].workspace_id === "w1" && posts[0].messages.length === 1 && posts[0].messages[0].role === "user", "the first request carries the firm and one message, the person's");
     const first = posts[0].messages[0].content;
-    check(first.length === 2 && /^<baywise_context>/.test(first[0].text) && /Today is \d{4}-\d{2}-\d{2}/.test(first[0].text) && /t@example\.com \(administrator\)/.test(first[0].text) && first[1].text === "Which leases expire in the next 12 months?", "it starts with the day, who is asking and the portfolio chosen, then the question as typed");
+    check(first.length === 2 && /^<baywise_context>/.test(first[0].text) && /Today is \d{4}-\d{2}-\d{2}/.test(first[0].text) && /t@example\.com \(Admin\)/.test(first[0].text) && first[1].text === "Which leases expire in the next 12 months?", "it starts with the day, who is asking and the portfolio chosen, then the question as typed");
     const r1 = resultsOf(posts[1])[0], want = expected("leases_expiring", { months: 12 });
     check(r1.screen === "Leases" && r1.portfolio === FUND && r1.leases === want.leases && r1.square_feet === want.square_feet && JSON.stringify(r1.rows) === JSON.stringify(want.rows) && r1.leases > 0, `the figures sent back are the app's own, worked out here from what is saved (${r1.leases} leases, ${r1.square_feet} SF, from ${r1.screen})`);
     check(JSON.stringify(posts[1].messages[0]) === JSON.stringify(posts[0].messages[0]) && JSON.stringify(posts[1].messages[1].content) === JSON.stringify([think(1), tool("t1", "get_figures", { topic: "leases_expiring", portfolio: FUND, asset: null, months: 12 })]) && posts[1].messages.length === 3, "the conversation only grows: Claude's turn goes back exactly as it came, its reasoning block included");
@@ -170,8 +170,9 @@ const expected = (topic, extra = {}) => {
     // ── Setup: the month's cost, who may use Chat, the model ──
     await FX.openSetup(p);
     await p.waitForTimeout(800);
+    await FX.setupTab(p, "chat"); // 1.3.1: Setup is in tabs
     const sc = p.getByTestId("setup-chat");
-    check((await sc.count()) === 1 && /Administrators only/.test(await sc.innerText()) && /About \$0\.00 of the \$20\.00 limit/.test(await sc.getByTestId("setup-chat-usage").innerText()) && (await sc.getByTestId("setup-chat-person").count()) === 1 && /No web search\. No outside connectors\./.test(await sc.getByTestId("setup-chat-may").innerText()), "Setup has a Chat card for administrators: the month's cost against the limit, who may use it, and what it may use");
+    check((await sc.count()) === 1 && /Admins only/.test(await sc.innerText()) && /About \$0\.00 of the \$20\.00 limit/.test(await sc.getByTestId("setup-chat-usage").innerText()) && (await sc.getByTestId("setup-chat-person").count()) === 1 && /No web search\. No outside connectors\./.test(await sc.getByTestId("setup-chat-may").innerText()), "Setup has a Chat card for administrators: the month's cost against the limit, who may use it, and what it may use");
     await sc.getByTestId("setup-chat-add").fill("Colleague@Example.com");
     await sc.getByRole("button", { name: "Add", exact: true }).click();
     await p.waitForTimeout(800);

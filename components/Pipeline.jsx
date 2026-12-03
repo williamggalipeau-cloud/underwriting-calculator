@@ -29,7 +29,7 @@ import { todayLocalISO } from "@/lib/today";
 import CardSwitch from "@/components/CardSwitch";
 
 import { usDate as usDateOf } from "@/lib/format";
-import { convertOptions, underwritingCards } from "@/lib/pipelineUnderwritings";
+import { convertOptions, underwritingCards, underwritingsOf } from "@/lib/pipelineUnderwritings";
 // Purchase contract dates (11/24); the deal closing is Expected close.
 const PURCHASE_DATES = PURCHASE_DATE_FIELDS; // 1.2.2: every milestone of the closing calendar
 
@@ -82,7 +82,7 @@ function PipelineReport({ pipeline, deals, funds, curve, canEdit, email, onChang
   );
 }
 
-export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, email, onScreen, onConvert, onSendToFundImpact, deals: allDeals = [], funds = {}, curve, workingOn = "", onMemo = null }) {
+export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, email, onScreen, onConvert, onSendToFundImpact, deals: allDeals = [], funds = {}, curve, workingOn = "", onMemo = null, workflowFor = null }) {
   const deals = pipeline?.deals ?? [];
   const [openDetails, setOpenDetails] = useState(() => new Set()); // 1.2.3: the deals whose property details are open
   const [f, setF] = useState({ stage: "active", fund: "", market: "", owner: "" }); // 1.1.35: every deal shows, whatever portfolio is selected in the header
@@ -204,6 +204,8 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                           <p className="text-xs text-gray-500">The Underwriter reads these. Once a rent roll is entered there, size, units and occupancy come from it.</p>
                         </div>
                       )}
+                      {/* 1.3.1: the deal's workflow (components/WorkflowCard.jsx), with the details. */}
+                      {openDetails.has(d.id) && workflowFor ? workflowFor({ kind: "deal", id: d.id, name: d.name, fund: underwritingsOf(d)[0]?.fund ?? "" }, { compact: true }) : null}
                     </td>
                     <td data-card="Market" className={td}>{d.market || "—"}</td>
                     <td data-card="Square feet" className={`${td} text-right`}>{d.sf ? Math.round(d.sf).toLocaleString("en-US") : "—"}</td>

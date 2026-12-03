@@ -84,7 +84,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
       }
     } else if (u.includes("/rpc/save_workspace")) { workspaceSaves.push(1); body = "1"; }
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     else if (u.includes("/firm_records")) {
       const kind = u.match(/kind=eq\.([^&]+)/)?.[1];
       const key = u.match(/key=eq\.([^&]+)/)?.[1];
@@ -151,12 +151,20 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
     // 1.1.33 (version 17), on what is saved: the removal of superseded documents is recorded on its own; Model Fund I's capital activity is the sample's own rows, each the asset's equity; every sample actual's lines add up to its NOI to the cent.
     const mfInputs = rows.filter((r) => r.kind === "deal" && /^sample-deal-\d+$/.test(r.key)).map((r) => [r.key, r.data?.inputs ?? r.data]);
     const ca = fund?.data?.capitalActivity ?? [];
-    check(fund?.data?.sampleDocsRemovedFor === 32, `saved: the document removal is recorded for the current version (${fund?.data?.sampleDocsRemovedFor})`);
+    check(fund?.data?.sampleDocsRemovedFor === 33, `saved: the document removal is recorded for the current version (${fund?.data?.sampleDocsRemovedFor})`);
     check(ca.length > 0 && ca.every((a) => /^sca-sample-deal-\d+$/.test(a.id) && a.type === "draw" && a.amount > 0 && a.purpose === `acq:${a.id.slice(4)}` && mfInputs.some(([k, i]) => k === a.id.slice(4) && i.acquisitionDate === a.date)), `1.1.33 saved: Model Fund I's capital activity is one sample line draw per purchase, on its purchase date (${ca.length})`);
     const offCents = mfInputs.flatMap(([k, i]) => Object.entries(i.businessPlan?.actuals ?? {}).filter(([, L]) => Math.abs(L.rent + L.recoveries + L.vacancy + L.taxes + L.insurance + L.utilities + L.repairs + L.management + L.otherOpex - L.noi) >= 0.005).map(([m]) => `${k} ${m}`));
     check(mfInputs.some(([, i]) => Object.keys(i.businessPlan?.actuals ?? {}).length > 3) && offCents.length === 0, `1.1.33 saved: every sample actual's lines add up to its NOI to the cent (${offCents.length} months off${offCents.length ? ": " + offCents.slice(0, 3).join(", ") : ""})`);
   }
-  check(fund?.data?.sampleDataVersion === 32 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
+  { // 1.3.1 (version 33), on the saved settings record: the sample workflows in use, one for each sample pipeline deal and sample sale in progress.
+    const st = findRow("settings", "main")?.data ?? rows.find((r) => r.kind === "settings")?.data ?? {};
+    const jj = require(FX.R + "/node_modules/jiti")(__filename, { alias: { "@": FX.R } });
+    const SW = jj(FX.R + "/lib/sampleWorkflows.js");
+    const subs = SW.sampleWorkflowSubjects({ pipelineDeals: st.pipeline?.deals ?? [], deals: rows.filter((r) => r.kind === "deal" && !r.deleted).map((r) => r.data) });
+    const runs = st.workflows?.runs ?? [];
+    check(subs.length >= 3 && runs.length === subs.length && runs.every((r) => SW.isSampleRun(r) && r.status === "open" && subs.some((x) => x.subject.id === r.subject.id && x.workflowId === r.workflowId)), `1.3.1 saved: the sample workflows are in the firm's settings record (${runs.length} of ${subs.length})`);
+  }
+  check(fund?.data?.sampleDataVersion === 33 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
   {
     // 1.1.22: the fund-level sample records, in the saved fund record.
     const fd = fund?.data ?? {};

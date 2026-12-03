@@ -1160,7 +1160,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
   );
 }
 
-export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove, funds = {}, onFundTermsChange, onNewFund, onEditFund, onDeleteFund, curve, allAssets = [], unassigned = [], onAssignFund }) {
+export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove, funds = {}, onFundTermsChange, onNewFund, newFundReason = null, onEditFund, onDeleteFund, curve, allAssets = [], unassigned = [], onAssignFund }) {
   const groups = groupByFund(savedDeals);
   // Funds with terms but no deals yet still show (as empty cards).
   const allFundNames = [...new Set([...Object.keys(funds), ...Object.keys(groups)])];
@@ -1188,12 +1188,16 @@ export default function FundAnalysis({ savedDeals, currentDeal, onSave, onRemove
           <button
             type="button"
             onClick={onNewFund}
+            disabled={!!newFundReason}
+            title={newFundReason ?? undefined}
             data-sub="capital"
-            className="text-sm font-medium text-blue-600 border border-blue-200 hover:border-blue-300 bg-white px-4 py-2 rounded-lg"
+            data-testid="new-portfolio"
+            className="text-sm font-medium text-blue-600 border border-blue-200 hover:border-blue-300 bg-white px-4 py-2 rounded-lg disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
           >
             New Portfolio Setup
           </button>
         )}
+        {onNewFund && newFundReason && <p className="basis-full text-xs text-gray-500" data-testid="new-portfolio-reason">{newFundReason}</p>}
         <button
           type="button"
           onClick={onSave}

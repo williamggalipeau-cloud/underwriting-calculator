@@ -22,7 +22,7 @@ const at = (s, needle) => { const i = s.indexOf(needle); if (i < 0) throw new Er
   check(/<div data-sub="capital" data-testid="fund-terms-row"/.test(fa) && !/<div data-sub="returns"[^>]*>\s*<span className="font-semibold text-gray-700">Fund terms<\/span>/.test(fa), "the portfolio's dates (final close, investment period, term, extensions) are on Capital");
   check(/<DealRow key=\{deal\.id\} deal=\{deal\} onRemove=\{null\} fund=\{fund\} \/>/.test(fa) && /\{onRemove && \(\s*<td/.test(fa) && !/"Hold", ""\]/.test(fa), "returns by asset has no Remove column");
   check(/<div data-sub="capital"[^>]*data-testid="fund-assets-setup">[\s\S]*?onClick=\{\(\) => onRemove\(deal\.id\)\}[^>]*data-testid="fund-asset-remove">Remove</.test(fa), "taking an asset out of the portfolio is on Capital, in a list of its assets");
-  check(/onClick=\{onNewFund\}\s*data-sub="capital"/.test(fa) && /onClick=\{onSave\}\s*data-sub="capital"/.test(fa), "New Portfolio Setup and Add to Fund are on Capital");
+  check(/onClick=\{onNewFund\}[\s\S]{0,120}data-sub="capital"/.test(fa) && /onClick=\{onSave\}\s*data-sub="capital"/.test(fa), "New Portfolio Setup and Add to Fund are on Capital");
   // The warnings: one line each that opens, nothing lost.
   const lookBlock = fa.slice(look - 400, fa.indexOf("</details>", look));
   check(/<details/.test(lookBlock) && ["Acquired outside the investment period:", "using extensions:", "Sold after the fully extended term:"].every((t) => lookBlock.includes(t)) && /a look/.test(lookBlock) && /pastExtensions\.length > 0;?[\s\S]*border-red-200/.test(lookBlock), "the yellow box is one line that opens, with all three reasons; red when an asset is past the fully extended term");

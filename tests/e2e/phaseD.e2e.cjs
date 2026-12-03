@@ -37,7 +37,7 @@ let creditReads = 0;
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role, developer: role === "owner", email: "t@example.com" }]);
     else if (u.includes("/storage/v1/object/leases/")) { uploads.push(u.replace(/^.*object\/leases\//, "")); body = JSON.stringify({ Key: "leases/x" }); }
     else if (u.includes("/lease_credit_documents")) {
       if (req.method() === "POST") {

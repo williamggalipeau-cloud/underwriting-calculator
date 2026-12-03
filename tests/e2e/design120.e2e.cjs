@@ -32,7 +32,7 @@ const open = async (b, viewport) => {
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();
@@ -157,6 +157,7 @@ const open = async (b, viewport) => {
 
   // The Sample data menu opens on the screen (found by the user on 11/30: it opened off the left edge).
   await FX.openSetup(p);
+  await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
   const smenu = p.getByTestId("sample-data-menu");
   await smenu.getByRole("button", { name: /Sample data/ }).click();
   await p.waitForTimeout(300);
@@ -241,6 +242,7 @@ const open = async (b, viewport) => {
   await p.getByTestId("phone-menu").click();
   await p.getByTestId("setup-area").click();
   await p.waitForTimeout(300);
+  await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
   const pm = p.getByTestId("sample-data-menu");
   await pm.getByRole("button", { name: /Sample data/ }).click();
   await p.waitForTimeout(300);

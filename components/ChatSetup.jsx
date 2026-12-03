@@ -23,7 +23,7 @@ export default function ChatSetup({ workspaceId, email, onChanged }) {
     loadChatSetup(workspaceId).then((s) => { if (!stop) { setState(s); setLimit(String(s.settings.monthly_limit_usd ?? 20)); } }).catch(() => { if (!stop) setState({ ready: false, settings: {}, people: [], usage: null }); });
     return () => { stop = true; };
   }, [workspaceId]);
-  const act = async (fn, ok) => { setBusy(true); setMsg(null); try { await fn(); await load(); onChanged?.(); if (ok) setMsg({ ok: true, text: ok }); } catch (e) { setMsg({ ok: false, text: /row-level security|permission/i.test(e.message ?? "") ? "Only an administrator can change this." : e.message || String(e) }); } finally { setBusy(false); } };
+  const act = async (fn, ok) => { setBusy(true); setMsg(null); try { await fn(); await load(); onChanged?.(); if (ok) setMsg({ ok: true, text: ok }); } catch (e) { setMsg({ ok: false, text: /row-level security|permission/i.test(e.message ?? "") ? "Only an Admin can change this." : e.message || String(e) }); } finally { setBusy(false); } };
 
   if (!state) return <section className={card} data-testid="setup-chat"><h3 className="font-semibold">Chat</h3><p className="mt-1 text-xs text-gray-500">Reading the Chat settings…</p></section>;
   const spent = Number(state.usage?.cost_usd) || 0, cap = Number(state.settings.monthly_limit_usd) || 0;
@@ -32,7 +32,7 @@ export default function ChatSetup({ workspaceId, email, onChanged }) {
   return (
     <section className={card} data-testid="setup-chat">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-semibold text-gray-900">Chat <span className="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">Administrators only</span></h3>
+        <h3 className="font-semibold text-gray-900">Chat <span className="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">Admins only</span></h3>
         <span className="text-xs text-gray-500">Who may use it, and what it has cost.</span>
       </div>
       {msg && <p className={`mt-2 rounded-lg border px-3 py-2 text-xs ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800"}`} data-testid="setup-chat-msg">{msg.text}</p>}

@@ -53,7 +53,11 @@ import ChatPanel, { ChatBox } from "@/components/ChatPanel";
 import Treasury from "@/components/Treasury";
 import ChatSetup from "@/components/ChatSetup";
 import { chatGate } from "@/lib/chatClient";
-import { roleWord } from "@/lib/roles";
+import { adminNames, can, isAdminRole, roleOf, roleWord } from "@/lib/roles";
+import { EMPTY_WORKFLOWS, homeItems, runChecks, workflowsOf } from "@/lib/workflows";
+import SetupWorkflows from "@/components/SetupWorkflows";
+import { withSampleWorkflows } from "@/lib/sampleWorkflows";
+import WorkflowCard, { Record as WorkflowRecord } from "@/components/WorkflowCard";
 import { libraryRows } from "@/lib/docLibrary";
 import { listLeases } from "@/lib/leaseDocs";
 const SIGN_IN_AGAIN = "baywise-sign-in-again";
@@ -145,6 +149,7 @@ import {
   saveWorkingOn,
   signOut,
   supabase,
+  listMembers,
 } from "@/lib/cloud";
 import ChangeLog from "@/components/ChangeLog";
 import { APP_VERSION, RELEASE_DATE, versionLabel } from "@/lib/version";
@@ -381,6 +386,7 @@ export default function Home() {
   const [comps, setCompsRaw] = useState(DEFAULT_COMPS_STATE);
   const [pipeline, setPipelineRaw] = useState(EMPTY_PIPELINE);
   const [gpPartners, setGpPartnersRaw] = useState(EMPTY_GP_PARTNERS); // 1.1.10: Finance → GP Partners
+  const [workflows, setWorkflowsRaw] = useState(EMPTY_WORKFLOWS); // 1.3.1: Setup → Workflows, and the workflows in use
   const mainRef = useRef(null);
   const notesThrough = useRef(null); // 1.1.36: the newest change-log note already sent with a save
   const firstUnsavedAt = useRef(null); // 1.1.12: when the oldest unsaved edit was made
@@ -420,6 +426,18 @@ export default function Home() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false); // 1.2.24: the first look at who is signed in has finished (the sign-in screen waits for it)
   const [dbLink, setDbLink] = useState(null); // { id, name, version, role, savedAt, dirty, error, conflict }
+  // 1.3.1: the firm's people (email and role), for the reason beside a button only an Admin can use and for naming approvers.
+  const [firmMembers, setFirmMembers] = useState([]);
+  useEffect(() => {
+    if (!dbLink?.id) { setFirmMembers([]); return; }
+    let on = true;
+    listMembers(dbLink.id).then((r) => on && setFirmMembers(r.members)).catch(() => {});
+    return () => { on = false; };
+  }, [dbLink?.id]);
+  // 1.3.1: four roles (lib/roles.js). Signed out there is no firm, only this browser, so everything is allowed there.
+  const appRole = !session ? "developer" : dbLink?.id ? roleOf(dbLink) : "viewer";
+  const canNewPortfolio = can(appRole, "portfolio");
+  const adminOnlyReason = (what) => `Only an Admin can ${what}.${adminNames(firmMembers) ? ` Your Admin${firmMembers.filter((m) => m.role === "owner").length === 1 ? " is" : "s are"} ${adminNames(firmMembers)}.` : ""}`;
   const [cloudOpen, setCloudOpen] = useState(false);
   // True after a "Forgot password?" link is opened: the panel asks for a new password.
   const [pwRecovery, setPwRecovery] = useState(false);
@@ -526,6 +544,7 @@ export default function Home() {
   const setComps = guarded(setCompsRaw);
   const setPipeline = guarded(setPipelineRaw);
   const setGpPartners = guarded(setGpPartnersRaw);
+  const setWorkflows = guarded(setWorkflowsRaw);
   const setValuations = guarded(setValuationsRaw);
   // 1.2.20: a sold asset's valuations are locked too. A person's change to the marks passes guardValuations, which
   // puts a locked asset's marks back; the sample load keeps using setValuations (the sample material is the app's own).
@@ -687,7 +706,7 @@ export default function Home() {
         const firm = await loadFirm(userId);
         if (stop || dbLinkRef.current) return;
         if (!firm) {
-          setDbLink({ id: null, name: "", error: "You don't have access to the firm's data yet. Ask an administrator to add you (Setup → Firm data and people → Database and people → People with access)." });
+          setDbLink({ id: null, name: "", error: "You don't have access to the firm's data yet. Ask an Admin to add you (Setup → People)." });
           return;
         }
         // 1.1.36: only a firm saved record by record opens. One still in the old one-file format is not opened (it used to be, in a save mode that no longer exists).
@@ -791,7 +810,7 @@ export default function Home() {
       let schedule = false;
       if (dbLinkRef.current?.mode === "records") {
         // Phase Q: unsaved = any record that differs from its saved version.
-        const pending = recordItems(recBase.current, savableRecords({ deals, savedDeals, funds, baseCurve, anchorToLive, comps, pipeline, gpPartners, valuations, v: 1, app: "industrial-uw", importedFromVersion: importedRef.current })).length > 0;
+        const pending = recordItems(recBase.current, savableRecords({ deals, savedDeals, funds, baseCurve, anchorToLive, comps, pipeline, gpPartners, workflows, valuations, v: 1, app: "industrial-uw", importedFromVersion: importedRef.current })).length > 0;
         if (pending) {
           if (!dbLinkRef.current.dirty) {
             dbLinkRef.current = { ...dbLinkRef.current, dirty: true };
@@ -804,7 +823,7 @@ export default function Home() {
         auditLogRef.current = log;
         setAuditLog(log);
       }
-      latestData.current = { v: 1, app: "industrial-uw", deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog: log, importedFromVersion: importedRef.current };
+      latestData.current = { v: 1, app: "industrial-uw", deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, workflows, valuations, auditLog: log, importedFromVersion: importedRef.current };
       if (schedule) {
         // 1.1.12 (code review): the wait is counted from the first unsaved
         // edit, so continuous editing can't put the save off for ever.
@@ -817,13 +836,13 @@ export default function Home() {
     return () => clearTimeout(t);
     // auditLog/auditUser are read through refs/closure; changes to them alone don't need a save.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations]);
+  }, [deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, workflows, valuations]);
 
   // ── Export / import the workspace as a JSON file (a backup copy you keep,
   // or to load one into the open database workspace).
   function handleExportWorkspace() {
     const at = new Date().toISOString();
-    const data = { v: 1, app: "industrial-uw", exportedAt: at, savedAt: dbLink?.savedAt ?? at, deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog };
+    const data = { v: 1, app: "industrial-uw", exportedAt: at, savedAt: dbLink?.savedAt ?? at, deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, workflows, valuations, auditLog };
     downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), `baywise-data-${at.slice(0, 10)}.json`);
     setImportMsg({ ok: true, text: `Backup downloaded: ${plural(deals.length, "deal")}, ${plural(Object.keys(funds).length, "fund")} and ${plural(comps.comps?.length ?? 0, "comp")}.` });
   }
@@ -842,7 +861,7 @@ export default function Home() {
       return;
     }
     if (session && dbLink?.role !== "owner") {
-      setImportMsg({ ok: false, text: "Only an administrator can restore from a backup." });
+      setImportMsg({ ok: false, text: "Only an Admin can restore from a backup." });
       return;
     }
     if (!window.confirm(`Restore from ${file.name}? This replaces ALL of the firm's data, for everyone, with the backup (${plural(saved.deals.length, "deal")}). Anything not in the backup is removed from the app. A backup of the current data downloads first.`)) return;
@@ -867,6 +886,7 @@ export default function Home() {
     setCompsRaw({ ...DEFAULT_COMPS_STATE, ...(saved.comps ?? {}) });
     setPipelineRaw({ ...EMPTY_PIPELINE, ...(saved.pipeline ?? {}) });
     setGpPartnersRaw(gpPartnersOf(saved.gpPartners));
+    setWorkflowsRaw(workflowsOf(saved.workflows));
     setValuationsRaw(saved.valuations && typeof saved.valuations === "object" ? saved.valuations : {});
     // The loaded workspace brings its own change log; the load itself is logged.
     const loaded = Array.isArray(saved.auditLog) ? saved.auditLog : [];
@@ -928,6 +948,7 @@ export default function Home() {
       setCompsRaw({ ...DEFAULT_COMPS_STATE, ...(next.comps ?? {}) });
       setPipelineRaw({ ...EMPTY_PIPELINE, ...(next.pipeline ?? {}) });
       setGpPartnersRaw(gpPartnersOf(next.gpPartners));
+      setWorkflowsRaw(workflowsOf(next.workflows));
       if (next.baseCurve?.points?.length) setBaseCurveRaw(next.baseCurve);
       if (typeof next.anchorToLive === "boolean") setAnchorToLiveRaw(next.anchorToLive);
     }
@@ -1062,7 +1083,7 @@ export default function Home() {
 
 
 
-  const workspaceData = () => ({ v: 1, app: "industrial-uw", savedAt: new Date().toISOString(), deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, valuations, auditLog, importedFromVersion: importedRef.current });
+  const workspaceData = () => ({ v: 1, app: "industrial-uw", savedAt: new Date().toISOString(), deals, savedDeals, funds, baseCurve, anchorToLive, activeDealId, comps, pipeline, gpPartners, workflows, valuations, auditLog, importedFromVersion: importedRef.current });
 
 
 
@@ -1414,6 +1435,22 @@ export default function Home() {
   // "Working on": every tab below sees only the chosen fund (All funds = the firm).
   const workingOptions = useMemo(() => workingOnOptions(funds, firmFundDeals.map((d) => d.inputs.fundName)), [funds, firmFundDeals]);
   const scope = validWorkingOn(workingOn, workingOptions);
+  // 1.3.1: what a person may do on a workflow, and the steps waiting for them on Home.
+  const wfWho = useMemo(() => ({ email: session?.user?.email ?? "", role: appRole, members: firmMembers, todayISO: todayLocalISO(), fund: scope || "" }), [session, appRole, firmMembers, scope]);
+  const workflowItems = useMemo(() => homeItems(workflows, wfWho), [workflows, wfWho]);
+  const changeWorkflows = (next, note) => { if (next === workflows) return; setWorkflows(next); if (note) noteAudit(note); };
+  const workflowFor = (subject, opts = {}) => <WorkflowCard workflows={workflows} onChange={changeWorkflows} subject={subject} who={wfWho} {...opts} />;
+  // The checks Baywise does by itself: a step waiting on an issued IC memo or on the sold lock moves on when the records say so.
+  useEffect(() => {
+    if (appRole === "viewer" || !workflows.runs.some((r) => r.status === "open")) return;
+    const ctxOf = (run) => {
+      if (run.subject.kind === "deal") return { memos: (pipeline?.deals ?? []).find((r) => r.id === run.subject.id)?.icMemos ?? [] };
+      const owner = deals.find((d) => (d.inputs?.dispositions ?? []).some((x) => x.id === run.subject.id));
+      return { memos: (owner?.inputs?.dispositions ?? []).find((x) => x.id === run.subject.id)?.icMemos ?? [], locked: !!owner && lockInfo(owner.inputs).closedLocked };
+    };
+    const next = runChecks(workflows, ctxOf, { at: todayLocalISO() });
+    if (next !== workflows) setWorkflows(next);
+  }, [workflows, pipeline, deals, appRole]); // eslint-disable-line react-hooks/exhaustive-deps
   const fundDeals = useMemo(() => scopeDeals(firmFundDeals, scope, resolveFund), [firmFundDeals, scope, resolveFund]);
   const viewFunds = useMemo(() => scopeFunds(funds, scope), [funds, scope]);
   // Rent Delinquency: a portfolio's deals as they are now (the asset on screen included).
@@ -1614,6 +1651,8 @@ export default function Home() {
     ]);
     const sampleBm = withSampleBenchmarks(comps?.benchmarks, { todayISO });
     if (sampleBm !== comps?.benchmarks) setComps((c) => ({ ...c, benchmarks: withSampleBenchmarks(c?.benchmarks, { todayISO }) }));
+    // 1.3.1: a workflow in use on each sample pipeline deal and sample sale in progress, only where it has none.
+    setWorkflows((w) => withSampleWorkflows(w, { pipelineDeals: plRows, deals: built, todayISO }));
     // Make sure the fund has terms (a workspace saved before the rename
     // keeps the terms it had under the old name) and $100M of commitments
     // unless commitments were already entered.
@@ -1879,6 +1918,8 @@ export default function Home() {
       }
       // 1.2.21 (version 32): a planned refinance on one sample asset (Loan setup on the Debt tab), only where it has none.
       if (fromVersion < 32) setDealsOpen((prev) => (prev.some((d) => withSampleRefinance(d) !== d) ? prev.map(withSampleRefinance) : prev));
+      // 1.3.1 (version 33): a workflow in use on each sample pipeline deal and sample sale in progress, only where it has none.
+      if (fromVersion < 33) setWorkflows((w) => withSampleWorkflows(w, { pipelineDeals: [...(latestData.current?.pipeline?.deals ?? cur.pipeline?.deals ?? [])], deals: latestData.current?.deals ?? cur.deals, todayISO: todayLocalISO() }));
       // The marks an appraisal stands behind carry its source and appraiser (values unchanged).
       if (firstPass) setValuations((prev) => {
         const next = applySampleDocMarks(prev);
@@ -2191,7 +2232,7 @@ export default function Home() {
   // Setup & Maintenance (under Functions on every page, 11/24).
   const setupActions = [
       { label: "New asset", primary: true, disabled: locked, run: () => { handleAddDeal(); setPanelOpen(true); } },
-      { label: "New Portfolio Setup", disabled: locked, run: () => setFundEditor({ mode: "new" }) },
+      { label: "New Portfolio Setup", disabled: locked || !canNewPortfolio, reason: canNewPortfolio ? null : adminOnlyReason("set up a portfolio"), run: () => setFundEditor({ mode: "new" }) },
       { label: "Edit asset", kind: "select", placeholder: "Edit asset…", options: deals.filter((d) => !scope || d.inputs.fundName === scope).sort((x, y) => (x.inputs.propertyName || "").localeCompare(y.inputs.propertyName || "")).map((d) => ({ value: d.id, label: `${d.inputs.propertyName || "Unnamed deal"}${d.inputs.fundName ? ` · ${d.inputs.fundName}` : " · pipeline"}` })), run: (id) => { setActiveDealId(id); setPanelOpen(true); } },
       { label: "Edit portfolio", kind: "select", placeholder: "Edit portfolio…", options: Object.keys(funds).filter((n) => !scope || n === scope).sort().map((n) => ({ value: n, label: fundOptionLabel(n, funds) })), run: (name) => setFundEditor({ mode: "edit", name }) },
       { label: "Upload rent roll", section: "records", title: "Rent Roll tab: upload a rent roll for the asset", run: () => setActiveTab("units") },
@@ -2336,7 +2377,7 @@ export default function Home() {
   const needsChoice = !scope && ONE_PORTFOLIO_TABS.has(activeTab) && workingOptions.filter((o) => o.value).length > 1;
   const areaOf = (id) => TAB_GROUPS.find((g) => g.tabs.some((t) => t.id === id))?.label ?? "";
   const shownArea = openArea ?? areaOf(activeTab);
-  const isAdmin = !session || dbLink?.role === "owner"; // 1.2.4: the site administrator (the "owner" role in the database); signed out there is no firm, only this browser
+  const isAdmin = isAdminRole(appRole); // 1.2.4: the site administrator (the "owner" role in the database); signed out there is no firm, only this browser
   // 1.2.0: the bar's buttons. On a computer a row in the dark bar; on a phone full-width rows of the ☰ menu.
   const NAV_BTN = "flex items-center justify-between gap-1.5 whitespace-nowrap text-[13px] font-medium max-sm:text-[15px] max-sm:font-semibold transition-colors sm:h-8 sm:rounded-md sm:px-2 2xl:px-2.5 max-sm:h-11 max-sm:w-full max-sm:border-t max-sm:border-gray-200 max-sm:px-4";
   const NAV_ON = "sm:bg-white/15 sm:text-white max-sm:bg-primary-soft max-sm:text-primary";
@@ -2490,7 +2531,7 @@ export default function Home() {
             <span>
               <span className="font-semibold">View only.</span>{" "}
               {viewerOnly
-                ? `You have viewer access to ${dbLink.name}. Ask an administrator for editor access to make changes.`
+                ? `You have Read Only access to ${dbLink.name}. Ask an Admin for User access to make changes.`
                 : noWorkspace
                   ? dbLink?.error
                     ? `Couldn't open your firm's data: ${dbLink.error}`
@@ -2597,15 +2638,15 @@ export default function Home() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 max-sm:p-3">
             {activeTab === "manual" && <Manual />}
             {activeTab === "setup" && (
-              <SetupPage actions={setupActions} isAdmin={isAdmin} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} chat={<ChatSetup workspaceId={dbLink?.id} email={session?.user?.email ?? ""} onChanged={refreshChat} />} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
-                  {(!session || dbLink?.role === "owner") && (
+              <SetupPage actions={setupActions} isAdmin={isAdmin} role={appRole} workspaceId={dbLink?.id ?? null} myEmail={session?.user?.email ?? ""} onMembers={setFirmMembers} workflows={<SetupWorkflows workflows={workflows} onChange={changeWorkflows} members={firmMembers} email={session?.user?.email ?? ""} todayISO={todayLocalISO()} />} signedIn={!!session} hasFirm={!!(session && dbLink?.id)} onDatabase={() => setCloudOpen(true)} chat={<ChatSetup workspaceId={dbLink?.id} email={session?.user?.email ?? ""} onChanged={refreshChat} />} onBackup={handleExportWorkspace} onRestore={() => importRef.current?.click()}>
+                  {can(appRole, "diagnostics") && (
                     <div className="relative ml-auto" data-testid="sample-data-menu">{/* ml-auto: at the right of its row even when the row wraps, so the menu (which opens leftward) stays on the screen */}
                       <button
                         type="button"
                         aria-expanded={sampleOpen}
                         aria-haspopup="menu"
                         onClick={() => setSampleOpen((o) => !o)}
-                        title="Load or remove the fictional sample portfolios and test deals (administrators only when signed in)"
+                        title="Load or remove the fictional sample portfolios and test deals (Developers only when signed in)"
                         className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
                       >
                         Sample data (test) ▾
@@ -2672,6 +2713,7 @@ export default function Home() {
             ) : (<>
             {activeTab === "home" && (
               <HomeView
+                workflowItems={workflowItems}
                 pipeline={pipeline?.deals ?? []}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
                 done={comps?.actionsDone ?? {}}
@@ -2689,6 +2731,7 @@ export default function Home() {
             )}
             {["forsale", "offers", "trackrecord", "dispdocs"].includes(activeTab) && (
               <Dispositions
+                workflowFor={workflowFor}
                 key={`disp-${saleOpen ?? ""}`}
                 onMemo={(dealId, saleId) => openMemo({ side: "disp", dealId, saleId })}
                 initialOpen={saleOpen}
@@ -2994,7 +3037,7 @@ export default function Home() {
             })()}
             {/* 1.2.6: the IC memos of a purchase or a sale, opened from the deal */}
             {activeTab === "icmemo" && (
-              <IcMemoPage target={memoFor} pipeline={pipeline?.deals ?? []} deals={deals} funds={funds} firmComps={comps?.comps ?? []} fundDeals={firmFundDeals}
+              <IcMemoPage approvalsFor={(subject) => <WorkflowRecord workflows={workflows} subject={subject} />} target={memoFor} pipeline={pipeline?.deals ?? []} deals={deals} funds={funds} firmComps={comps?.comps ?? []} fundDeals={firmFundDeals}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)} todayISO={todayLocalISO()} canEdit={!locked} email={session?.user?.email ?? ""}
                 workspaceId={session && dbLink?.id ? dbLink.id : null} signedIn={!!session}
                 onRow={(rowId, fn) => { if (!requireEdit()) return; setPipeline((p) => ({ ...p, deals: (p?.deals ?? []).map((r) => (r.id === rowId ? fn(r) : r)) })); }}
@@ -3011,6 +3054,7 @@ export default function Home() {
             )}
             {activeTab === "pipeline" && (
               <Pipeline
+                workflowFor={workflowFor}
                 key={`pipeline-${scope}`}
                 workingOn={scope}
                 pipeline={pipeline}
@@ -3151,6 +3195,7 @@ export default function Home() {
                 funds={viewFunds}
                 onFundTermsChange={handleFundTermsChange}
                 onNewFund={() => setFundEditor({ mode: "new" })}
+                newFundReason={canNewPortfolio ? null : adminOnlyReason("set up a portfolio")}
                 onEditFund={(name) => setFundEditor({ mode: "edit", name })}
                 onDeleteFund={handleDeleteFund}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}

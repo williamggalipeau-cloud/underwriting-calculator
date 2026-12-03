@@ -27,7 +27,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
     let body = "[]";
     if (u.includes("/rpc/claim_invites")) body = "0";
     else if (u.includes("/auth/v1/user")) body = JSON.stringify(sess.user);
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   const p = await ctx.newPage();
@@ -69,10 +69,11 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check((await p.getByTestId("setup-buttons").count()) === 1 && (await p.locator("main").getByTestId("setup-page").getByTestId("setup-buttons").count()) === 1, "no toolbar row: setup is its own page, opened by the gear (1.2.4)");
   // 1.2.4 (user, 11/30): the ⋯ button is gone; its three functions are on the Setup page, for administrators.
   check((await p.getByRole("button", { name: "More", exact: true }).count()) === 0 && (await p.locator("header").getByRole("button", { name: /backup/i }).count()) === 0, "no ⋯ button, and no backup button in the bar");
+  await FX.setupTab(p, "firm"); // 1.3.1: Setup is in tabs
   const firm = p.getByTestId("setup-firm");
   const firmItems = await firm.getByRole("button").allInnerTexts();
-  check((await firm.getByRole("button", { name: "Download backup" }).count()) === 1 && (await firm.getByRole("button", { name: /Restore from backup/ }).count()) === 1 && (await firm.getByRole("button", { name: /Database and people/ }).count()) === 1 && /Administrators only/.test(await firm.innerText()), `Setup, Firm data and people (administrators only): Database and people, Download backup, Restore from backup (${firmItems.join(" | ")})`);
-  check(firmItems.findIndex((x) => /Database and people/.test(x)) < firmItems.findIndex((x) => /Download backup/.test(x)) && firmItems.findIndex((x) => /Download backup/.test(x)) < firmItems.findIndex((x) => /Restore from backup/.test(x)) && (await firm.getByTestId("sample-data-menu").count()) === 1, "in that order, Restore with its warning; the Sample data menu is in the same section");
+  check((await firm.getByRole("button", { name: "Download backup" }).count()) === 1 && (await firm.getByRole("button", { name: /Restore from backup/ }).count()) === 1 && (await firm.getByRole("button", { name: /Database/ }).count()) === 1 && /Admins only/.test(await firm.innerText()), `Setup, Firm data and people (administrators only): Database and people, Download backup, Restore from backup (${firmItems.join(" | ")})`);
+  check(firmItems.findIndex((x) => /Database/.test(x)) < firmItems.findIndex((x) => /Download backup/.test(x)) && firmItems.findIndex((x) => /Download backup/.test(x)) < firmItems.findIndex((x) => /Restore from backup/.test(x)) && (await firm.getByTestId("sample-data-menu").count()) === 1, "in that order, Restore with its warning; the Sample data menu is in the same section");
 
   // Sample data menu (11/23): one owner-only menu with a warning, not three loose buttons
   check((await p.getByRole("button", { name: /^(Load test scenario|Load Model Fund I|Clear test data)$/ }).count()) === 0, "sample-data buttons not loose in the header");

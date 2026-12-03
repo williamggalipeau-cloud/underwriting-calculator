@@ -36,7 +36,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
       if (req.method() === "PUT") { const d = JSON.parse(req.postData() || "{}"); metaPuts.push(d); sess.user.user_metadata = { ...sess.user.user_metadata, ...(d.data ?? {}) }; }
       body = JSON.stringify(sess.user);
     }
-    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", email: "t@example.com" }]);
+    else if (u.includes("/workspace_members")) body = JSON.stringify([{ workspace_id: "w1", role: "owner", developer: true, email: "t@example.com" }]);
     r.fulfill({ status: 200, contentType: "application/json", body });
   });
   await ctx.route("**/maps.google.com/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<html></html>" }));
