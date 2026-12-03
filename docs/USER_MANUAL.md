@@ -889,7 +889,7 @@ skill, agent or connector beyond the two Supabase tools noted above).
 - **1.3.1.1** — the same session (the night of 12/3). New in the record
   since the entry below (counted from the session record when this was
   written): `subscribe_pr_activity` once more (this patch's pull request,
-  #189). No other connector, no agent and no skill. The live database was
+  #189) and `send_later` once more (a check-in on its tests). No other connector, no agent and no skill. The live database was
   not read and not changed.
 - **1.3.1** — a new session (12/3). Counted from the session record when
   this was written: the cloud session's `subscribe_pr_activity` twice (the
