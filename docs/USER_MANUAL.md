@@ -878,9 +878,9 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.2.38** — built in the same session, while 1.2.37 was in GitHub's
   tests. New in the record since the entry below (counted from the
-  session record when this was written): `unsubscribe_pr_activity` once
-  (the 1.2.36 pull request), `subscribe_pr_activity` once (the 1.2.37
-  pull request) and `send_later` once. No agent and no skill. **The live
+  session record when this was written): `unsubscribe_pr_activity` twice
+  (the 1.2.36 and 1.2.37 pull requests), `subscribe_pr_activity` once
+  (the 1.2.37 pull request) and `send_later` twice. No agent and no skill. **The live
   database was not read or changed**, and this release has no database
   script. Nothing is deployed. The watch on this release's pull request
   was set after this was written.
@@ -8712,8 +8712,8 @@ Every future release is checked against these:
 | **1.2.33** | **Design step 3, second part: Valuation opens on the answer (you, 12/3: "Ok to merge then proceed as planned").** The portfolio's value, its change against cost and the appraisals' status; four figures; the appraisal schedule as a fold that opens when there is something to do. | Live 12/3 |
 | **1.2.34** | **Design step 3, third part: Distribution Analysis opens on the answer (you, 12/3: "Ok to merge then proceed").** The distributable cash and its split; four figures; the proposal box; then the cash boxes in two folds, the asset one open while a balance is projected. | Live 12/3 |
 | **1.2.35** | **Design step 3, fourth part: Stress Testing opens on the answer (you, 12/3: "published", after "ok to merge then proceed").** The IRR under the stress with its change and odds; four figures; the replay and the factors; then three folds for the odds, the risk-adjusted return and the portfolio. | Live 12/3 |
-| **1.2.36** | **Design step 3, fifth part: the Underwriter opens on the answer (you, 12/3: "published").** The IRR with the multiple, the profit and what needs a look; four figures; the inputs in four folds; returns by exit cap in view; three detail folds. | Built, in review |
-| **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Built, in review |
+| **1.2.36** | **Design step 3, fifth part: the Underwriter opens on the answer (you, 12/3: "published").** The IRR with the multiple, the profit and what needs a look; four figures; the inputs in four folds; returns by exit cap in view; three detail folds. | Live 12/3, PR #180 |
+| **1.2.37** | **Design step 3, sixth part: Leases and the Document Library open on the answer (you, 12/3: "do it!").** Leases: the count, the abstracts and the dates coming up, four figures, Add a lease in a fold. Document Library: the count and where, what awaits review, the counts to press, upload and filters in folds. | Live 12/3, PR #181 |
 | **1.2.38** | **Design step 3, seventh part: Market Data and Operator Economics open on the answer (you, 12/3: "Ok to build as recommended").** Market Data: the submarkets held, the latest quarter and the assets tagged; the quarterly table in a fold. Operator Economics: the fee revenue, its yield and what is outsourced; the four fees that make it up. | Built, in review |
 | **Design step 3, the rest** | **The answer first,** in the order you confirmed: Stress Testing; the Underwriter; Leases and the Document Library; Market Data and Operator Economics. With one asset picker and a start button on every empty page. | Planned |
 | **After the design steps** | **Upload where you work, the other documents (you, 12/1: "The documents should be uploaded in functional tab they are related to. It should be upload doc - read doc and nourish baywise - store the doc in the library.").** Loan documents (1.2.21) and offer letters (1.2.23) are read on their own pages. The rest follow: a lease on Leases, a rent roll on Rent Roll, an appraisal on Valuation, a closing statement, a rate cap confirmation, an insurance certificate, a portfolio agreement, an offering memo and a letter of intent to buy, each read where it is uploaded, used after you confirm, and filed in the library by itself. | Planned |
