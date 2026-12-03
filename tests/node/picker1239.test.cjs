@@ -44,7 +44,7 @@ check(/<table className="card-list w-full tabular-nums" data-testid="snda-table"
 // Labels and Home
 const chat = read("components/ChatPanel.jsx");
 check(/export const CHAT_LABEL = "Ask Baywise";/.test(chat) && /export const CHAT_PROMPT = "Ask a question or say what you want to do";/.test(chat) && /data-testid="chat-label"/.test(chat), "the chat box is labelled Ask Baywise");
-check(/data-testid="picker-label">Working on:<\/span>/.test(page) && /<select aria-label="Working on" data-testid="working-on"/.test(page) && !/Portfolio Picker</.test(page) && /title="Select the portfolio you want to work on/.test(page) && !/max-sm:sr-only">Select Portfolio/.test(page), "the portfolio list is labelled "Working on:", on a phone too, with its hint");
+check(/data-testid="picker-label">Working on:<\/span>/.test(page) && /<select data-view aria-label="Working on" data-testid="working-on"/.test(page) && !/Portfolio Picker</.test(page) && /title="Select the portfolio you want to work on/.test(page) && !/max-sm:sr-only">Select Portfolio/.test(page), "the portfolio list is labelled \"Working on:\", on a phone too, with its hint");
 check(/data-testid="home-scope"> · \{scopeName \|\| "All portfolios"\}/.test(read("components/Home.jsx")), "Home names All portfolios when that is chosen");
 
 // The notes of 12/3

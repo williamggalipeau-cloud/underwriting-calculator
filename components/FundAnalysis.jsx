@@ -764,16 +764,16 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           <h3 className="scroll-mt-16 flex items-center gap-2 text-sm font-semibold text-gray-900" data-index="Fund terms and returns">{fundName} <FundTypeBadge type={terms?.type} /></h3>
           <p className="text-xs text-gray-500 mt-0.5">{deals.length} asset{deals.length !== 1 ? "s" : ""} · {fmt(totalSF)} SF · {fmtM(totalPurchasePrice)} total purchase price</p>
           {/* 1.2.22 (user, 12/1: the Returns tab "doesn't flow at all"): what changes the portfolio is on the Capital tab only. */}
-          <span data-sub="capital" data-edit data-testid="fund-setup-links">
+          <span data-sub="capital" data-testid="fund-setup-links">
           <button
-            type="button"
+            type="button" data-edit
             onClick={() => onRemoveFund(deals.map((d) => d.id))}
             className="mt-1.5 text-xs text-gray-500 hover:text-red-500 transition-colors"
           >
             Remove fund
           </button>
-          <span className="mx-2 text-gray-300">·</span>
-          <button type="button" onClick={onEditTerms} className="mt-1.5 text-xs text-blue-600 hover:text-blue-700 font-medium">
+          <span data-edit className="mx-2 text-gray-300">·</span>
+          <button type="button" data-edit onClick={onEditTerms} className="mt-1.5 text-xs text-blue-600 hover:text-blue-700 font-medium">
             Edit all terms
           </button>
           <span className="mx-2 text-gray-300">·</span>

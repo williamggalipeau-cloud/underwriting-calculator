@@ -293,7 +293,7 @@ const editButtons = (p) => p.getByTestId("page-panel").evaluate((panel, [re, ok]
   ({ p, errs, ctx, DB } = await open(b, { width: 1440, height: 1000 }));
   const body = await p.locator("body").innerText();
   check(/Working on:/.test(body) && !/Portfolio Picker/i.test(body) && (await p.getByLabel("Working on", { exact: true }).count()) >= 1, 'the picker is labelled "Working on:" and nothing says Portfolio Picker');
-  const fonts = await p.evaluate(() => { const n = document.querySelector('[data-testid="firm-name-text"]'), m = document.querySelector('[data-testid="firm-mark"] text, [data-testid="firm-mark"]'); return [n ? getComputedStyle(n).fontFamily : "", m ? getComputedStyle(m).fontFamily : "", n?.textContent ?? ""]; });
+  const fonts = await p.evaluate(() => { const n = document.querySelector('[data-testid="firm-name-text"]'), m = document.querySelector('[data-testid="firm-mark"] text'); return [n ? getComputedStyle(n).fontFamily : "", m ? getComputedStyle(m).fontFamily : "", n?.textContent ?? ""]; });
   check(/^Georgia/.test(fonts[0]) && fonts[0] === fonts[1] && fonts[2] === FIRM, `the firm's name in the bar is in the mark's typeface (${fonts[0]} / ${fonts[1]})`);
   await p.locator("header").first().screenshot({ path: S + "/phone133_bar_computer.png" }).catch(() => {});
   check(!(await p.getByTestId("phone-menu-link").count()) && !(await p.getByTestId("phone-first").count()), "a computer has no phone line or link");
@@ -309,7 +309,7 @@ const editButtons = (p) => p.getByTestId("page-panel").evaluate((panel, [re, ok]
   await p.getByTestId("home-button").click();
   await p.waitForTimeout(700);
   const warn = p.getByTestId("reports-warning");
-  check((await shown(warn)) && /2 problem reports/i.test(await warn.innerText()), `Home shows the Admin 2 open reports (${await warn.innerText().catch(() => "not shown")})`);
+  check((await shown(warn)) && /^2 problems reported/i.test(await warn.innerText()), `Home shows the Admin 2 open reports (${await warn.innerText().catch(() => "not shown")})`);
   await warn.getByRole("button").click();
   await p.waitForTimeout(700);
   const firmList = p.locator("main").getByTestId("problem-reports");
