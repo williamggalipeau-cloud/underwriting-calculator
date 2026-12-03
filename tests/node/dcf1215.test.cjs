@@ -142,7 +142,7 @@ const held = deals.filter((d) => asset(d.id)?.byQuarter.has(Q1));
   const man = read("docs/USER_MANUAL.md");
   check(/What's in 1\.2\.15/.test(man) && /DCF \(10yr\)/.test(man) && /DCF \(Remaining Hold\)/.test(man), "the manual has the release and both names");
   const ver = j(R + "/lib/version.js"), patch = Number(ver.APP_VERSION.split(".")[2]);
-  check((/^1\.2\.\d+$/.test(ver.APP_VERSION) ? patch >= 15 : /^1\.([3-9]|\d\d)\.\d+$/.test(ver.APP_VERSION)) && JSON.parse(read("package.json")).version === ver.APP_VERSION, "the version is 1.2.15 or later, the same in both places");
+  check((/^1\.2\.\d+$/.test(ver.APP_VERSION) ? patch >= 15 : /^1\.([3-9]|\d\d)\.\d+(\.\d+)?$/.test(ver.APP_VERSION)) && JSON.parse(read("package.json")).version === ver.APP_VERSION, "the version is 1.2.15 or later, the same in both places");
 
   console.log(`dcf1215: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
