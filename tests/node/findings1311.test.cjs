@@ -29,7 +29,7 @@ check(/data-testid="docs-upload-top"/.test(read("components/Documents.jsx")), "9
 
 // The release's paper.
 const V = j(R + "/lib/version.js");
-check(V.APP_VERSION === "1.3.1.1" || /^1\.3\.([2-9]|\d\d)/.test(V.APP_VERSION) || /^1\.[4-9]/.test(V.APP_VERSION), `the version is 1.3.1.1 or later (${V.APP_VERSION})`);
+check(/^1\.3\.1\.[1-9]/.test(V.APP_VERSION) || /^1\.3\.([2-9]|\d\d)/.test(V.APP_VERSION) || /^1\.[4-9]/.test(V.APP_VERSION), `the version is 1.3.1.1 or later (${V.APP_VERSION})`);
 check(/What's in 1\.3\.1\.1/.test(read("docs/USER_MANUAL.md")) && /1\.3\.1\.1/.test(read("docs/DEAL_DOCUMENTS_PLAN.md")), "the manual and the plan describe 1.3.1.1");
 
 console.log(`${pass} passed, ${fail} failed`);
