@@ -78,7 +78,7 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
     const chip = main.getByTestId("leases-answer-dates"), st = await chip.getAttribute("data-status"), ct = (await chip.innerText()).trim();
     check(mm && ((Number(mm[2]) > 0 && st === "bad" && ct === `${mm[2]} date${mm[2] === "1" ? "" : "s"} past`) || (Number(mm[2]) === 0 && Number(mm[3]) > 0 && st === "warn" && ct === `${mm[3]} date${mm[3] === "1" ? "" : "s"} within 90 days`) || (Number(mm[2]) === 0 && Number(mm[3]) === 0 && st === "good" && ct === "No dates within 90 days")), `${name}, Leases: the answer says what is past or coming up ("${ct}")`);
     await main.getByRole("tab", { name: /^Leases \(/ }).click(); await p.waitForTimeout(400);
-    check(!(await add.evaluate((d) => d.open)) && (await main.getByTestId("leases-fold-add-summary").innerText()).trim() === "Upload the lease and say which units it covers", `${name}, Leases: Add a lease is a fold, closed when the asset has a lease`);
+    check(!(await add.evaluate((d) => d.open)) && (await main.getByTestId("leases-fold-add-summary").innerText()).trim() === "The lease's PDF and the units it covers", `${name}, Leases: Add a lease is a fold, closed when the asset has a lease`);
     await add.locator("summary").click(); await p.waitForTimeout(300);
     check(await main.getByRole("button", { name: /^Upload lease/ }).isVisible() && await main.getByPlaceholder("Tenant name").isVisible(), `${name}, Leases: Open shows the upload form, as before`);
     const ab = await la.boundingBox();

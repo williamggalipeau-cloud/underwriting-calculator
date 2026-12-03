@@ -863,7 +863,7 @@ export default function Leases({ workspace, signedIn, email, userId, canEdit, de
           )}
 
           {view === "leases" && scope === "asset" && canEdit && deal && (
-            <Fold testId="leases-fold-add" title={`Add a lease to ${deal.inputs.propertyName || "this asset"}`} summary="Upload the lease and say which units it covers" defaultOpen={leases !== null && shown.length === 0}>
+            <Fold testId="leases-fold-add" title={`Add a lease to ${deal.inputs.propertyName || "this asset"}`} summary="The lease's PDF and the units it covers" defaultOpen={leases !== null && shown.length === 0}>
             <form onSubmit={addLease} className="space-y-2 text-xs">
               <div className="flex flex-wrap gap-3">
                 <label className="flex flex-col gap-0.5">
