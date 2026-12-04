@@ -108,7 +108,7 @@ body {
    so a long portfolio or asset name pushed six pages wider than a phone. */
 select { max-width: min(100%, calc(100vw - 2rem)); } /* the screen too: a list in a box that grows with it (a label in a wrapping row) */
 /* A label that holds a list is no wider than its box either; on a phone the list may shrink beside its label's words. */
-label:has(> select) { max-width: 100%; }
+label:has(> select) { max-width: 100%; min-width: 0; }
 @media (max-width: 640px) { label > select { min-width: 0; flex-shrink: 1; } }
 
 /* 1.2.1 (the phone pass, mockup F): a list as a card per row on a phone
