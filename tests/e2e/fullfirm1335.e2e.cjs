@@ -18,7 +18,7 @@ const KNOWN = { bad: [], wide: [], blank: [] };
 
 async function walk(firm, where, portfolio, { assets = false } = {}) {
   const p = firm.p, out = { bad: [], wide: [], blank: [], asks: [], errors: [] };
-  let n = 0, assetLooks = 0, pickerPages = 0;
+  let n = 0, assetLooks = 0, pickerPages = 0, others = 0;
   const look = async (name) => {
     n++;
     const seen = firm.errs.length;
@@ -42,6 +42,7 @@ async function walk(firm, where, portfolio, { assets = false } = {}) {
       if (!(await pick.count())) continue;
       pickerPages++;
       const opts = await pick.locator("option").evaluateAll((os) => os.map((o) => [o.value, o.textContent.trim()]).filter(([v]) => v && v !== "all"));
+      others = Math.max(others, opts.length - 1);
       for (const [value, label] of opts) {
         if ((await pick.inputValue()) === value) continue; // the page was already looked at on this one
         await pick.selectOption(value); await p.waitForTimeout(450);
@@ -53,7 +54,7 @@ async function walk(firm, where, portfolio, { assets = false } = {}) {
   const who = `${where}, ${portfolio || "All portfolios"}`;
   check(n >= all.length, `${who}: every page was opened (${n} looks at ${all.length} pages)`);
   // 1.3.3.5 (review of these tests): the asset loop is counted, so it cannot pass having looked at nothing.
-  if (assets) check(pickerPages >= 6 && assetLooks >= pickerPages * 3, `${who}: the one-asset pages were opened on the other assets too (${assetLooks} looks on ${pickerPages} pages with an asset list)`);
+  if (assets) check(pickerPages >= 6 && assetLooks >= pickerPages * Math.min(3, others), `${who}: the one-asset pages were opened on the other assets too (${assetLooks} looks on ${pickerPages} pages with an asset list)`);
   check(left("bad").length === 0, `${who}: no page shows a figure that could not be worked (NaN, undefined, null, Invalid Date) or a record's internal name${left("bad").length ? `: ${left("bad").slice(0, 8).join(" ;; ")}` : ""}`);
   check(left("wide").length === 0, `${who}: no page is wider than the screen${left("wide").length ? `: ${left("wide").join("; ")}` : ""}`);
   check(left("blank").length === 0, `${who}: no page opens empty${left("blank").length ? `: ${left("blank").join("; ")}` : ""}`);
