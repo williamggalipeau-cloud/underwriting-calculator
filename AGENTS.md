@@ -60,6 +60,14 @@ The user is not the tester. What Claude asks of the user is decisions on busines
 - **No new features while figures are wrong.** The 1.3.3.5 series is finished first, and two review passes in a row must come back with no wrong figure before a new feature (the logo, or anything after it) is started.
 - **Say plainly what is not done.** A release is described to the user by what was verified and how, and what was not. No "built" for something not yet seen working.
 
+# Accounting review (user, 12/4: "I thought we were doing an accounting review in the end-to-end test. Seems like a pretty basic thing. Add it as a standing rule.")
+
+Every release that touches a figure, and every end-to-end test, includes an accounting review: one reviewer whose only job is whether each figure is worked the way the books would work it, not whether pages agree with each other.
+- It checks, on the loaded sample firm: cost basis (capital actually paid, not the plan's schedule; the user, 12/4: "That's the correct accounting treatment"), NAV and its roll-forward from the last quarter, capital accounts (commitments, called, distributed, unfunded; calls never above commitments), the credit line and dry powder, accruals and fees, realized against unrealized gain, sale proceeds and loan payoff, and that every statement ties to the one before it.
+- It works from the fund accounting checklists installed in the session (NAV tie-out, roll-forward, reconciliation, accruals, variance) where they are there, and by hand where they are not.
+- A treatment that is wrong is a defect of the release, fixed before the merge or listed on the open list with the release that fixes it. A treatment that is a choice between accepted methods goes to the user as a business-rule decision.
+- It is on top of the walk-throughs, the bug hunt and the test review, never in place of them.
+
 # Cost before intensive work (user, 12/4: "we should discuss the most cost efficient model to use before we start intensive tasks. I don't want to skimp on quality, but I don't want to use Fable time for tasks other, cheaper models could perform.")
 
 - Before starting an intensive task (several agents, a review round, a bug hunt, a long rewrite), Claude tells the user, unasked: what it is about to start, roughly what it costs, and which model it recommends for each part. The user says yes or changes it. Claude raises this itself; the user should not have to ask.
