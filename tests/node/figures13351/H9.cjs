@@ -8,7 +8,10 @@
 const { lib, ok, done, firm, TODAY } = require("./_e.cjs");
 const S = lib("stressPortfolio"), T = lib("fundTimeline"), C = lib("calculations");
 const F = firm();
-const src = F.of(F.MF)[0];
+// 1.3.3.5.2.1: the asset as bought (without the leases recorded since its real purchase date, lib/leaseHistory.js
+// inputsAtPurchase): moved to a 2023 purchase date, a lease recorded for 2026 would fall in hold year 4 of one copy and
+// nowhere in the other, and this proof is about the hold year only.
+const src0 = F.of(F.MF)[0], src = { ...src0, inputs: lib("leaseHistory").inputsAtPurchase(src0.inputs) };
 const terms = { ...F.funds[F.MF], finalClose: "2023-01-15" };
 const dated = { ...src, inputs: { ...src.inputs, acquisitionDate: "2023-01-15" } };
 const undated = { ...src, inputs: { ...src.inputs, acquisitionDate: "" } };

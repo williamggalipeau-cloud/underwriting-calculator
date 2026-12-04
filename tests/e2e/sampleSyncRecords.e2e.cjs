@@ -66,13 +66,13 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
         row.data = { ...row.data, inputs: { ...row.data.inputs, propertyName: "Renamed by a colleague", city: "Colleague City" } };
         row.updated_by_email = "colleague@example.com";
         status = 400;
-        body = JSON.stringify({ code: "40001", message: `conflict: ${c.kind}/${c.key} is at version ${row.version}`, details: null, hint: null });
+        body = JSON.stringify({ code: "PT409", message: `conflict: ${c.kind}/${c.key} is at version ${row.version}`, details: null, hint: null });
       } else if (p.items.some((i) => i.expected_version == null && findRow(i.kind, i.key) && !findRow(i.kind, i.key).deleted)) {
         // 1.1.15, as save_records does: a save with no version can't replace a live record.
         const i = p.items.find((x) => x.expected_version == null && findRow(x.kind, x.key) && !findRow(x.kind, x.key).deleted);
         blindSaves.push(`${i.kind}/${i.key}`);
         status = 400;
-        body = JSON.stringify({ code: "40001", message: `conflict: ${i.kind}/${i.key} is at version ${findRow(i.kind, i.key).version}`, details: null, hint: null });
+        body = JSON.stringify({ code: "PT409", message: `conflict: ${i.kind}/${i.key} is at version ${findRow(i.kind, i.key).version}`, details: null, hint: null });
       } else {
         saves.push({ at: Date.now(), ...p });
         body = JSON.stringify(p.items.map((i) => {
@@ -151,7 +151,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
     // 1.1.33 (version 17), on what is saved: the removal of superseded documents is recorded on its own; Model Fund I's capital activity is the sample's own rows, each the asset's equity; every sample actual's lines add up to its NOI to the cent.
     const mfInputs = rows.filter((r) => r.kind === "deal" && /^sample-deal-\d+$/.test(r.key)).map((r) => [r.key, r.data?.inputs ?? r.data]);
     const ca = fund?.data?.capitalActivity ?? [];
-    check(fund?.data?.sampleDocsRemovedFor === 35, `saved: the document removal is recorded for the current version (${fund?.data?.sampleDocsRemovedFor})`);
+    check(fund?.data?.sampleDocsRemovedFor === 36, `saved: the document removal is recorded for the current version (${fund?.data?.sampleDocsRemovedFor})`);
     // 1.3.3.5.2 (E31): the test scenario's assets (saved snapshots) have their entries too.
     const capInputs = [...mfInputs, ...rows.filter((r) => r.kind === "saved_deal" && /^test-/.test(r.key) && !r.deleted).map((r) => [r.key, r.data?.inputs ?? r.data])];
     check(ca.length === capInputs.length && ca.every((a) => /^sca-(sample-deal-\d+|test-.+)$/.test(a.id) && a.type === "draw" && a.amount > 0 && a.purpose === `acq:${a.id.slice(4)}` && capInputs.some(([k, i]) => k === a.id.slice(4) && i.acquisitionDate === a.date)), `1.1.33 saved: Model Fund I's capital activity is one sample line draw per purchase, on its purchase date, the test scenario's purchases too (${ca.length} of ${capInputs.length})`);
@@ -166,7 +166,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
     const runs = st.workflows?.runs ?? [];
     check(subs.length >= 3 && runs.length === subs.length && runs.every((r) => SW.isSampleRun(r) && r.status === "open" && subs.some((x) => x.subject.id === r.subject.id && x.workflowId === r.workflowId)), `1.3.1 saved: the sample workflows are in the firm's settings record (${runs.length} of ${subs.length})`);
   }
-  check(fund?.data?.sampleDataVersion === 35 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
+  check(fund?.data?.sampleDataVersion === 36 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
   {
     // 1.1.22: the fund-level sample records, in the saved fund record.
     const fd = fund?.data ?? {};

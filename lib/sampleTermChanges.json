@@ -28,8 +28,8 @@
   [
    "sample-deal-3",
    "sale.bovs.0.notes",
-   "Value range $9,850,000\u2013$10,450,000; list $10,450,000; $282/SF; ten weeks; BOV dated 2026-11-02",
-   "Value range $9,900,000\u2013$10,500,000; list $10,500,000; $283/SF; ten weeks; BOV dated 2026-11-02"
+   "Value range $9,850,000–$10,450,000; list $10,450,000; $282/SF; ten weeks; BOV dated 2026-11-02",
+   "Value range $9,900,000–$10,500,000; list $10,500,000; $283/SF; ten weeks; BOV dated 2026-11-02"
   ],
   [
    "sample-deal-3",
@@ -58,8 +58,8 @@
   [
    "sample-deal-6",
    "sale.bovs.0.notes",
-   "Value range $14,950,000\u2013$15,850,000; list $15,850,000; $308/SF; eight weeks; BOV dated 2026-11-02",
-   "Value range $15,000,000\u2013$15,900,000; list $15,900,000; $309/SF; eight weeks; BOV dated 2026-11-02"
+   "Value range $14,950,000–$15,850,000; list $15,850,000; $308/SF; eight weeks; BOV dated 2026-11-02",
+   "Value range $15,000,000–$15,900,000; list $15,900,000; $309/SF; eight weeks; BOV dated 2026-11-02"
   ],
   [
    "sample-deal-6",
@@ -228,6 +228,38 @@
    "sale.comps.startedAt",
    "2026-11-27",
    "2026-11-02"
+  ]
+ ],
+ "36": [
+  [
+   "sample-deal-3",
+   "sale.targetPrice",
+   10500000,
+   10400000
+  ],
+  [
+   "sample-deal-3",
+   "sale.bovs.0.price",
+   10200000,
+   10100000
+  ],
+  [
+   "sample-deal-3",
+   "sale.bovs.0.notes",
+   "Value range $9,900,000–$10,500,000; list $10,500,000; $283/SF; ten weeks; BOV dated 2026-11-02",
+   "Value range $9,800,000–$10,400,000; list $10,400,000; $281/SF; ten weeks; BOV dated 2026-11-02"
+  ],
+  [
+   "sample-deal-3",
+   "sale.offers.0.price",
+   10100000,
+   10000000
+  ],
+  [
+   "sample-deal-3",
+   "research.srs-3-bov.keyFigures",
+   "Most likely value $10,200,000; cap rate 6.4%",
+   "Most likely value $10,100,000; cap rate 6.4%"
   ]
  ]
 }

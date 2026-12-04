@@ -11,6 +11,7 @@ const R = path.resolve(__dirname, "..", "..");
 const j = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } });
 const { buildSampleFund, samplePropertyCompany } = j(R + "/lib/sampleFund.js");
 const { underwrite } = j(R + "/lib/calculations.js");
+const { inputsAtPurchase } = j(R + "/lib/leaseHistory.js");
 const { sampleMarketStat } = j(R + "/lib/sampleResearch.js");
 const SP = j(R + "/lib/samplePortfolio.js");
 const { DEFAULT_FUND_TERMS } = j(R + "/lib/fundTerms.js");
@@ -23,7 +24,9 @@ function fundJson() {
   const f = buildSampleFund({ todayISO: AS_OF, docTerms: false });
   const terms = { ...DEFAULT_FUND_TERMS, ...SP.SAMPLE_FUND_FEE_TERMS, name: SP.SAMPLE_FUND_NAME, targetEquity: SP.SAMPLE_FUND_COMMITMENTS };
   const assets = f.deals.map((d) => {
-    const a = d.inputs, r = underwrite(a), cf = r.annualCashFlows[0];
+    // 1.3.3.5.2.1: the closing documents are written from the model at closing (the rent roll at purchase), not from
+    // the leases recorded since (lib/leaseHistory.js inputsAtPurchase).
+    const a = d.inputs, r = underwrite(inputsAtPurchase(a)), cf = r.annualCashFlows[0];
     const closing = Object.values(a.closingCosts ?? {}).reduce((s, v) => s + (Number(v) || 0), 0);
     return {
       id: d.id, name: a.propertyName, address: a.address, city: a.city, state: a.state, zip: a.zip,
@@ -41,7 +44,7 @@ function fundJson() {
         capProvider: a.capProviders?.[1] ?? "", capStrikePct: r2((a.capStrikeRatesByYear?.[0] ?? a.capStrikeRatePct) - (Number(a.spreadPct) || 0)), /* the strike on SOFR: the model holds the all-in rate */ capPremium: a.capPremiumAmount, capTermYears: a.capTermYears,
       },
       model: {
-        equity: Math.round(r.debt.equityRequired), noi1: Math.round(cf.noi), goingInCapPct: r2((cf.noi / a.purchasePrice) * 100), irrPct: Math.round(r.returns.irr * 10) / 10,
+        equity: Math.round(r.debt.equityRequired), noi1: Math.round(cf.noi), noi1Now: Math.round(underwrite(a).annualCashFlows[0].noi), goingInCapPct: r2((cf.noi / a.purchasePrice) * 100), irrPct: Math.round(r.returns.irr * 10) / 10,
         multiple: r2(r.returns.equityMultiple), coc1Pct: Math.round(r.returns.yearOneCashOnCash * 10) / 10, totalCost: a.purchasePrice + closing + (a.capexBudget ?? 0),
       },
       propertyCompany: samplePropertyCompany(Number(d.id.replace("sample-deal-", "")) - 1),

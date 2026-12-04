@@ -33,7 +33,8 @@ import FundDebt from "@/components/FundDebt";
 import PropertyMgmt from "@/components/PropertyMgmt";
 import MarketData from "@/components/MarketData";
 import { importConstruction, parseInvoices, parseJobs } from "@/lib/construction";
-import { addSamplePlans, samplePlanFor } from "@/lib/samplePlans";
+import { addSamplePlans, sampleFundPlanFor } from "@/lib/samplePlans";
+import { withSampleEndedLeases } from "@/lib/sampleEndedLeases";
 import { addSampleLeasing, withSampleDocProspect, withSampleVacantSince } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { SAMPLE_SERVICE_FILE, keepSampleServiceWhole, withSampleService } from "@/lib/sampleDataService";
@@ -176,7 +177,7 @@ import MarketCheck from "@/components/MarketCheck";
 import { flagsOf, marketCheck } from "@/lib/marketCheck";
 import { clearLegacyBrowserData, clearLegacyExtras, isWorkspace } from "@/lib/workspace";
 import { FIGURE_DEFS, firmSummary, fmtAum } from "@/lib/enterprise";
-import { applyRecord, dataFromRecords, loadFirm, loadRecord, loadRecords, mergeData, recId, recordItems, sameData, savableRecords, saveRecords, subscribeRecords } from "@/lib/records";
+import { applyRecord, dataFromRecords, loadFirm, loadRecord, loadRecords, mergeData, recId, recordItems, resetSaveBrake, sameData, savableRecords, saveRecords, subscribeRecords } from "@/lib/records";
 import { todayLocalISO } from "@/lib/today";
 
 import { afterConvert, applySwap, assignFund, underwritingCards, convertOptions, convertPlan, copyUnderwritingDeal, currentUnderwriting, fundOfDeal, liveUnderwritings, modelInAction, savedAt, underwritingFor, underwritingsOf, withUnderwriting } from "@/lib/pipelineUnderwritings";
@@ -968,6 +969,7 @@ export default function Home() {
   // ── Database (Supabase) ──
   function linkDb(ws, extra = {}) {
     const link = { id: ws.id, name: ws.name, version: ws.version, role: ws.role, developer: !!ws.developer, savedAt: null, dirty: false, error: null, conflict: false, ...extra };
+    resetSaveBrake(); // 1.3.3.5.2.1 (R17): opening the firm again lets saving start again
     dbLinkRef.current = link;
     notesThrough.current = null;
     setDbLink(link);
@@ -1760,8 +1762,15 @@ export default function Home() {
       const next = { ...terms, ...sampleFundTermsPatch(terms), ...((terms.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency ? { delinquency: credit.delinquency } : {}), targetEquity: terms.targetEquity > 0 ? terms.targetEquity : SAMPLE_FUND_COMMITMENTS, ...(terms.feeModel ? {} : SAMPLE_FUND_FEE_TERMS), ...(terms.portfolioManager ? {} : { portfolioManager: SAMPLE_FUND_FEE_TERMS.portfolioManager }), rentRollModel: MTM_MODEL, testDataModel: TEST_DATA_MODEL, noiModel: NOI_MODEL, sicModel: SIC_MODEL, sizingModel: SIZING_MODEL };
       // 1.1.22: the fund-level sample records, only where the fund has none.
       let records = {};
-      try { records = sampleFundData(built, next, { todayISO, valuations: sf.valuations, curve: effectiveCurve(baseCurveRef.current, anchorToLive, live), candidates: screenedBy.get(SAMPLE_IMPACT_PIPELINE_ID) ? [screenedBy.get(SAMPLE_IMPACT_PIPELINE_ID)] : [samplePipelineCandidate(deals, plRows)].filter(Boolean), benchmarks: sampleBm }); } catch { /* the fund loads without them */ }
-      return { ...prev, [SAMPLE_FUND_NAME]: { ...next, ...records } };
+      const opts = { todayISO, valuations: sf.valuations, curve: effectiveCurve(baseCurveRef.current, anchorToLive, live), candidates: screenedBy.get(SAMPLE_IMPACT_PIPELINE_ID) ? [screenedBy.get(SAMPLE_IMPACT_PIPELINE_ID)] : [samplePipelineCandidate(deals, plRows)].filter(Boolean), benchmarks: sampleBm };
+      try { records = sampleFundData(built, next, opts); } catch { /* the fund loads without them */ }
+      let fund = { ...next, ...records };
+      // 1.3.3.5.2.1 (open list R14): the sample's own fund records the fund already held (made by the automatic load from
+      // the assets as they were) are made again from the assets just rebuilt, as the upgrade does (version 36 below);
+      // only the sample's own records, by id or author, so a record a person made is kept.
+      try { fund = refreshSampleFundRecords(fund, sampleFundData(built, withoutSampleRecords(next), opts)); } catch { /* the records stay as they are */ }
+      try { fund = withSampleCapitalRecord(fund, [...deals.filter((d) => !d.id.startsWith("sample-deal-")), ...built, ...savedDeals], { todayISO }); } catch { /* the record stays as it is */ }
+      return { ...prev, [SAMPLE_FUND_NAME]: fund };
     });
     // The fictional pipeline deals load with the sample fund too (1.1, user
     // 11/25); ones already there are kept as they are.
@@ -1985,7 +1994,7 @@ export default function Home() {
         inp = withSampleCapitalJobs(withSample1130(inp, d.id), d.id); // 1.1.30: the Capex Budget as capital projects (in the plan too), the sample capital jobs their spending is read from (only jobs the asset does not have), and a use and office SF on every unit with mix targets, each only where the asset has none
         // 1.1.33 (version 17): the one sample plan revision (its WALT target is now weighted by rent) and the sample actuals (lines that add up to the cent), each only where it is still the sample's own.
         if (fromVersion < 17 && inp.businessPlan && inp.acquisitionDate && inp.acquisitionDate <= todayISO) {
-          try { const fresh = samplePlanFor(inp, { todayISO, seed: Number(d.id.replace(/\D/g, "")) || 1 }); inp = refreshSampleActuals(refreshSamplePlan(inp, fresh), fresh); } catch { /* the plan stays as it is */ }
+          try { const fresh = sampleFundPlanFor(inp, d.id, { todayISO }); inp = refreshSampleActuals(refreshSamplePlan(inp, fresh), fresh); } catch { /* the plan stays as it is */ }
         }
         if (!String(inp.propertyManager ?? "").trim() && !inp.propertyManagementFirm) inp = { ...inp, ...samplePropertyManager(Number(d.id.replace("sample-deal-", "")) - 1) };
         const q = d.quick ? withSampleCmFeeBasis(d.quick, d.id) : d.quick; // the asset's screening copy follows, by the same rule
@@ -2013,13 +2022,28 @@ export default function Home() {
         // The listing date and sample tour the load had worked from the old start follow the new one (only where still the load's own).
         if (inp !== d.inputs && inp.dispositions) { const moved = withSampleSaleStartMoved(d.inputs.dispositions ?? [], inp.dispositions); if (moved !== inp.dispositions) inp = { ...inp, dispositions: moved }; }
         if (inp.businessPlan && inp.acquisitionDate && inp.acquisitionDate <= todayISO) {
-          try { inp = refreshSamplePlan(inp, samplePlanFor(inp, { todayISO, seed: Number(d.id.replace(/\D/g, "")) || 1 })); } catch { /* the plan stays as it is */ }
+          try { inp = refreshSamplePlan(inp, sampleFundPlanFor(inp, d.id, { todayISO })); } catch { /* the plan stays as it is */ }
         }
         inp = withSampleVacantSince(inp);
         inp = withSampleWithdrawnSale(inp, d.id, { valuations: marks35() });
         return inp === d.inputs ? d : { ...d, inputs: inp };
       };
-      const withDocs = (d0) => step35(withDocsCore(d0));
+      // 1.3.3.5.2.1 (version 36, open list E44): a sample lease that ended before today with nothing recorded after it
+      // gets what happened (a renewal, a new tenant or a move-out: lib/sampleEndedLeases.js, as a fresh load makes
+      // them), then the sample plan and its sample actuals are made again on the asset as it now is (R14, N9: as
+      // lib/sampleFund.js does at the end of a fresh build). Only units with nothing recorded after their lease; the
+      // plan and actuals only where still the sample's own. A sold asset is left as it is.
+      const load36 = fromVersion < 36;
+      const step36 = (d) => {
+        if (!load36 || !(d.id.startsWith("sample-deal-") || isSampleVentureDeal(d.id))) return d;
+        let v = withSampleEndedLeases(d.inputs, d.id, { todayISO });
+        try {
+          if (isSampleVentureDeal(d.id)) { const fresh = sampleVenturePlan(v, d.id, { todayISO }); v = refreshSampleActuals(refreshSamplePlan(v, fresh), fresh, { addMissing: true }); }
+          else if (v.businessPlan && v.acquisitionDate && v.acquisitionDate <= todayISO) { const fresh = sampleFundPlanFor(v, d.id, { todayISO }); v = refreshSampleActuals(refreshSamplePlan(v, fresh), fresh); }
+        } catch { /* the plan stays as it is */ }
+        return v === d.inputs ? d : { ...d, inputs: v };
+      };
+      const withDocs = (d0) => step36(step35(withDocsCore(d0)));
       const built = withLoad35(cur.deals).map(withDocs);
       noteAudit(`Model Fund I sample data updated automatically (tenant credit, aged rent, sample documents and the terms they state, property managers, legal entities, GP partners${load35 ? "; business plans, prospects, market data, valuations and pipeline deals where the firm had none" : ""})`);
       setDealsOpen((prev) => withLoad35(prev).map(withDocs));
@@ -2059,7 +2083,8 @@ export default function Home() {
       // 1.2.7 (version 26): the sold sample asset's lock history (one unlock for a correction, locked again), only where it has none.
       if (fromVersion < 26) setDealsOpen((prev) => prev.map(withSampleLockHistory));
       // 1.3.3.5.2 (version 35): the sample underwritings a firm made by pressing "Load Model Fund I" before 1.3.3.5.2 took the old 4.00% exit cap (B3b); the sample's 5.00%, only where still 4.00%.
-      if (fromVersion < 35) setDealsOpen((prev) => prev.map((d) => withSampleExitCap(d, sampleRemodel)));
+      // 1.3.3.5.2.1 (version 36, open list R19): and the joint venture's two sample pipeline deals, which Screen underwrote (they keep Screen's id), only where still 4.00%; a fresh load now makes them at 5.00%.
+      if (fromVersion < 36) setDealsOpen((prev) => prev.map((d) => withSampleExitCap(d, sampleRemodel)));
       // 1.2.11 (version 28): a valuation method on the sample assets (Value by method), only where the asset has none.
       if (fromVersion < 28) setDealsOpen((prev) => prev.map(withSampleValueMethod));
       // 1.2.14 (version 29): a made-up data service matched to the sample submarkets (Market Data: upload from a data service), only where the firm holds no file of that name.
@@ -2162,7 +2187,7 @@ export default function Home() {
       const benchmarksNow = vintage35(withSampleBenchmarks(now.comps?.benchmarks, { todayISO }));
       if (benchmarksNow !== now.comps?.benchmarks) setComps((c) => ({ ...c, benchmarks: withSampleBenchmarks(c?.benchmarks, { todayISO }) }));
       if (fromVersion < 35) setComps((c) => { const b = withSampleVintageRows(c?.benchmarks); return b === c?.benchmarks ? c : { ...c, benchmarks: b }; });
-      const cand = samplePipelineCandidate(fromVersion < 35 ? dealsNow.map((d) => withSampleExitCap(d, sampleRemodel)) : dealsNow, now.pipeline?.deals); // with the exit cap step above (version 35)
+      const cand = samplePipelineCandidate(fromVersion < 36 ? dealsNow.map((d) => withSampleExitCap(d, sampleRemodel)) : dealsNow, now.pipeline?.deals); // with the exit cap step above (version 35)
       const fundRecords = (t) => { try { return sampleFundData(dealsNow, t, { todayISO, valuations: applySampleDocMarks(now.valuations ?? {}), curve: effectiveCurve(baseCurveRef.current, anchorToLive, live), candidates: cand ? [cand] : [], benchmarks: benchmarksNow }); } catch { return {}; } };
       setFunds((prev) => {
         const t = { ...applyAgreements({ ...DEFAULT_FUND_TERMS, ...(prev[SAMPLE_FUND_NAME] ?? {}), name: SAMPLE_FUND_NAME }, SAMPLE_FUND_NAME, gp), ...sampleFundTermsPatch(prev[SAMPLE_FUND_NAME] ?? {}, { keepExisting: true, addMissing: fromVersion < SAMPLE_LIMITS_SINCE }), ...((prev[SAMPLE_FUND_NAME]?.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency && sameData(prev[SAMPLE_FUND_NAME]?.delinquency ?? null, terms.delinquency ?? null) ? { delinquency: credit.delinquency } : {}) }; // 1.1.31: the aged receivables only where they are still what they were at the start (a file uploaded during the load is kept)
@@ -2175,14 +2200,15 @@ export default function Home() {
           const was = load35 ? withSampleCommitments(prev[n], n) : prev[n];
           const withNew = { ...withSampleSetupTerms(was, n), ...sampleVentureFundData(n, dealsNow, was, { todayISO, curve: ventureCurve }) };
           // 1.3.3.5.2 (version 35): and again, for the commitments, the sold asset's hold and the plans rebuilt above.
-          return [n, load35 ? refreshSampleFundRecords(withNew, sampleVentureFundData(n, dealsNow, withoutSampleRecords(was), { todayISO, curve: ventureCurve })) : withNew];
+          return [n, load36 ? refreshSampleFundRecords(withNew, sampleVentureFundData(n, dealsNow, withoutSampleRecords(was), { todayISO, curve: ventureCurve })) : withNew]; // 1.3.3.5.2.1: and for version 36's leases
         } catch { return [n, prev[n]]; } }));
         let mf = { ...t, ...fundRecords(t) };
         // 1.1.33 (version 17): and for the figures 1.1.33 redefined (the gross multiple, the value of an asset held at cost, occupancy and WALT in the issued report).
         // 1.3.3.5.2 (version 35): and again (the stored sample issued report and Portfolio Impact scenario held figures from before 1.3.3.5.1 and 1.3.3.5.2);
         // then the sample capital record from the assets as they are now, the test scenario's too (E30, E31: lib/sampleFundData.js).
-        if (load35) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
-        if (load35) { try { mf = withSampleCapitalRecord(mf, [...dealsNow, ...(latestData.current?.savedDeals ?? cur.savedDeals ?? [])], { todayISO }); } catch { /* the record stays as it is */ } }
+        // 1.3.3.5.2.1 (version 36): and again, for the leases recorded and the plans made again above.
+        if (load36) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
+        if (load36) { try { mf = withSampleCapitalRecord(mf, [...dealsNow, ...(latestData.current?.savedDeals ?? cur.savedDeals ?? [])], { todayISO }); } catch { /* the record stays as it is */ } }
         // 1.1.37 (version 20): Rent Delinquency's sample status, next step and notes for each tenant past due in the three sample portfolios, only for a tenant with none.
         if (fromVersion < 20) {
           const dealsIn = (n) => dealsNow.filter((d) => d.inputs?.fundName === n);

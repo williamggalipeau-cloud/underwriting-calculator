@@ -138,7 +138,7 @@ for (const [name, terms] of Object.entries(v.funds)) {
   check(Object.keys(VD.sampleVentureFundData(V.SAMPLE_JV_NAME, deals, have, { todayISO: T })).length === 0, "a portfolio that has aged receivables and a proposal keeps its own");
   const full = VD.sampleVenturesFull({ deals: [], funds: {}, valuations: {}, gp: null, pipeline: [] }, { baseInputs: DEFAULT_INPUTS, todayISO: T }, V.sampleVenturesToAdd);
   check(full.deals.filter((d) => V.isSampleVentureDeal(d.id)).every((d) => d.inputs.businessPlan?.revisions?.length === 1) && Object.values(full.funds).every((t) => t.distributions?.proposals?.filter((x) => x.status === "proposed").length === 1 && Object.keys(t.delinquency?.months ?? {}).length === 2), "a firm that has neither portfolio gets them with all of this data");
-  check(SP.SAMPLE_DATA_VERSION === 35, "the sample data version is 35 (1.3.3.5.2 raised it)");
+  check(SP.SAMPLE_DATA_VERSION === 36, "the sample data version is 36 (1.3.3.5.2.1 raised it)");
   { // 1.3.3.5.1 (version 34): the step that gives a firm already holding the venture assets the setting a fresh load builds.
     const RF = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } })(R + "/lib/sampleRefresh.js");
     const fresh = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } })(R + "/lib/sampleVentures.js").buildSampleVentures({ todayISO: "2026-11-27" });

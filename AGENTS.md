@@ -49,6 +49,10 @@ The same thing looks and works the same on every page: headings, the "How this w
 - **The open list (`docs/OPEN_LIST.md`)** holds everything found and not fixed, each entry with the release that closes it. It is shown to the user with every release until it is empty. Nothing is parked "for the end-to-end review".
 - A new check is seen to fail once before it is trusted. A "known" list in a test only gets shorter.
 
+# What is at stake (user, 12/4: "Billions of dollars could be decided based on what this app will provide. It has to be accurate. I need you to keep that in the forefront of your mind all the time. While I want to move fast, I'm not willing to do that at the cost of quality.")
+
+Every figure this app shows may be the basis of an investment decision. A figure not proven right is not shipped. When speed and accuracy pull apart, accuracy wins, and Claude says so before it is asked.
+
 # Quality before speed (user, 12/4, after a night of rework: "I expect better quality than this"; "I just don't always want to be the quality control checker of your work"; "I'm also ok slowing down the development process if it helps us get everything right up front")
 
 The user is not the tester. What Claude asks of the user is decisions on business rules, never checking of Claude's work. These rules bind every session and come before speed.

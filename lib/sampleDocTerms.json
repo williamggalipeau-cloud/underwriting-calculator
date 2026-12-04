@@ -683,7 +683,7 @@
       "scope": "whole",
       "unitIds": [],
       "reason": "opportunistic",
-      "targetPrice": 10500000,
+      "targetPrice": 10400000,
       "targetCapPct": null,
       "targetClose": "",
       "stage": "offers",
@@ -692,10 +692,10 @@
        {
         "id": "sample-bov-3-1",
         "broker": "Sample Coastal Brokerage",
-        "price": 10200000,
+        "price": 10100000,
         "capPct": 6.4,
         "feePct": 1,
-        "notes": "Value range $9,900,000–$10,500,000; list $10,500,000; $283/SF; ten weeks; BOV dated 2026-11-02",
+        "notes": "Value range $9,800,000–$10,400,000; list $10,400,000; $281/SF; ten weeks; BOV dated 2026-11-02",
         "docId": null
        }
       ],
@@ -730,7 +730,7 @@
         "broker": "",
         "date": "2026-11-12",
         "round": "initial",
-        "price": 10100000,
+        "price": 10000000,
         "deposit": 200000,
         "ddDays": 45,
         "closingDays": 30,

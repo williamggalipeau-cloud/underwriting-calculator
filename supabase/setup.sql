@@ -186,7 +186,7 @@ begin
     raise exception 'not found';
   end if;
   if cur.version <> expected_version then
-    raise exception 'conflict: version %', cur.version using errcode = '40001';
+    raise exception 'conflict: version %', cur.version using errcode = 'PT409';
   end if;
   insert into public.workspace_versions (workspace_id, version, data, saved_by, saved_by_email, saved_at)
   values (ws, cur.version, cur.data, cur.updated_by, cur.updated_by_email, cur.updated_at);

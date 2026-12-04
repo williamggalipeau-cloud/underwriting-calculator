@@ -16,6 +16,7 @@ const R = path.resolve(__dirname, "..", "..");
 const j = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } });
 const { buildSampleFund, samplePropertyCompany } = j(R + "/lib/sampleFund.js");
 const { underwrite } = j(R + "/lib/calculations.js");
+const { inputsAtPurchase } = j(R + "/lib/leaseHistory.js");
 const { netEffective, rentCompStats } = j(R + "/lib/leasing.js");
 const { SAMPLE_DOC_PROSPECT_ID } = j(R + "/lib/sampleLeasing.js");
 const leases = require(R + "/docs/sample-leases/index.json");
@@ -60,7 +61,8 @@ function doc({ name, list, type, n, heading, sub, title, sections, table = "", a
 const tbl = (head, rows) => `<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
 
 // ── Airport Flex Park: what the documents read ──
-const rA = underwrite(A), cfA = rA.annualCashFlows[0];
+// 1.3.3.5.2.1: Airport's documents are its purchase documents (the broker's model, the IC presentation): the model at closing.
+const rA = underwrite(inputsAtPurchase(A)), cfA = rA.annualCashFlows[0];
 const loanA = Math.round(rA.debt.loanAmount), equityA = Math.round(rA.debt.equityRequired), noiA = Math.round(cfA.noi);
 const closingA = Object.values(A.closingCosts ?? {}).reduce((s, v) => s + (Number(v) || 0), 0);
 const occupied = (a) => (a.units ?? []).filter((u) => u.leaseStatus === "occupied");

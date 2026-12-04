@@ -1,7 +1,7 @@
 {
  "doc_type": "bov",
  "title": "Harbor Light Industrial BOV",
- "summary": "Sample Coastal Brokerage values Harbor Light Industrial at $9,900,000–$10,500,000, most likely $10,200,000, and recommends listing at $10,500,000.",
+ "summary": "Sample Coastal Brokerage values Harbor Light Industrial at $9,800,000–$10,400,000, most likely $10,100,000, and recommends listing at $10,400,000.",
  "fields": [
   {
    "key": "broker",
@@ -27,44 +27,44 @@
   },
   {
    "key": "value_low",
-   "value": "$9,900,000",
+   "value": "$9,800,000",
    "status": "found",
    "evidence": [
     {
-     "quote": "We estimate the market value of Harbor Light Industrial at between $9,900,000 and $10,500,000.",
+     "quote": "We estimate the market value of Harbor Light Industrial at between $9,800,000 and $10,400,000.",
      "page": 1
     }
    ]
   },
   {
    "key": "value_mid",
-   "value": "$10,200,000",
+   "value": "$10,100,000",
    "status": "found",
    "evidence": [
     {
-     "quote": "Our most likely value is $10,200,000.",
+     "quote": "Our most likely value is $10,100,000.",
      "page": 1
     }
    ]
   },
   {
    "key": "value_high",
-   "value": "$10,500,000",
+   "value": "$10,400,000",
    "status": "found",
    "evidence": [
     {
-     "quote": "We estimate the market value of Harbor Light Industrial at between $9,900,000 and $10,500,000.",
+     "quote": "We estimate the market value of Harbor Light Industrial at between $9,800,000 and $10,400,000.",
      "page": 1
     }
    ]
   },
   {
    "key": "price_psf",
-   "value": "283",
+   "value": "281",
    "status": "found",
    "evidence": [
     {
-     "quote": "That value is $283 per square foot.",
+     "quote": "That value is $281 per square foot.",
      "page": 1
     }
    ]
@@ -82,11 +82,11 @@
   },
   {
    "key": "list_price",
-   "value": "$10,500,000",
+   "value": "$10,400,000",
    "status": "found",
    "evidence": [
     {
-     "quote": "We recommend a list price of $10,500,000.",
+     "quote": "We recommend a list price of $10,400,000.",
      "page": 1
     }
    ]

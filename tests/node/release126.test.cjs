@@ -21,6 +21,12 @@ const check = (ok, msg) => { if (ok) pass++; else { fail++; console.log("FAIL", 
   check(SU.withSampleExitCap(typed, remodel) === typed, "an exit cap the user typed on a sample is left alone");
   const own = { id: "pl-abc", quick: { ...Q.QUICK_DEFAULTS } };
   check(SU.withSampleExitCap(own, remodel) === own, "an underwriting of the firm's own is never touched");
+  // 1.3.3.5.2.1 (open list R19): a sample pipeline deal underwritten by Screen before the samples had their own keeps
+  // the id Screen gave it (pl-...); it is a sample all the same (the joint venture's Ironworks and Prairie at 4.00%).
+  const screened = { id: "pl-1795827710865-2pp4v", linked: true, pipelineId: "sample-pl-jv-1", quick: { ...Q.QUICK_DEFAULTS } };
+  check(SU.withSampleExitCap(screened, remodel).quick.exitCapPct === 5, "a sample pipeline deal underwritten by Screen is moved to 5.00% too");
+  const ownRow = { id: "pl-1795827710865-xxxxx", linked: true, pipelineId: "pl-row-of-the-firm", quick: { ...Q.QUICK_DEFAULTS } };
+  check(SU.withSampleExitCap(ownRow, remodel) === ownRow, "a Screen underwriting of the firm's own pipeline deal is never touched");
   // A new sample underwriting is made on 5.00%.
   const rows = SP.samplePipelineDeals("2026-11-27");
   const plan = SU.sampleUnderwritingPlan(rows, [], { names: { fund: "Model Fund I", jv: "JV" }, has: () => true, today: "2026-11-27",

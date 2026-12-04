@@ -27,22 +27,31 @@ const near = (a, b, tol = 0.01) => Math.abs(a - b) <= tol;
 const T = "2026-11-27";
 const f = buildSampleFund({ todayISO: T });
 const terms = { ...DEFAULT_FUND_TERMS, name: "Model Fund I" };
+// 1.3.3.5.2.1: Airport Flex Park as bought (the sample's own records of its ended leases taken off), so the leases this
+// test records are the only ones.
+f.deals[0] = { ...f.deals[0], inputs: LH.inputsAtPurchase(f.deals[0].inputs) };
 const d0 = f.deals[0], A = d0.inputs; // Airport Flex Park, bought 2026-01-30
 const unit = (n) => A.units.find((u) => u.name === n);
 const NEW1 = "Example Robotics LLC", NEW12 = "Sample Bike Repair", NEW3 = "Fictional Pet Supply";
 
 // ── Nothing changes for a fund with no leases signed since purchase ──
+// 1.3.3.5.2.1: the sample now records what happened when a lease ended (lib/sampleEndedLeases.js), and a lease that
+// ended with nothing recorded is vacant (E44); this part is about a fund with neither, so it uses each asset as bought
+// (the rent roll at purchase) on a day before any of its leases ended (TD).
+const TD = "2026-07-29";
+const fp = { deals: f.deals.map((d) => ({ ...d, inputs: LH.inputsAtPurchase(d.inputs) })) };
+check(fp.deals.every((d) => (d.inputs.units ?? []).every((u) => u.leaseStatus !== "occupied" || !(d.inputs.acquisitionDate <= TD) || require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } })(R + "/lib/leases.js").leaseEndOf(u, d.inputs) >= TD)), `no lease of the assets bought by ${TD} has ended on that day`);
 const before = {
   credit: JSON.stringify(C.creditRows(f.deals, { asOf: T })), risk: JSON.stringify(RR.riskReport(f.deals, terms, { asOf: T }).tenants),
   snda: JSON.stringify(f.deals.map((d) => [S.sndaRows(d.inputs), S.sndaCoverage(d.inputs)])), vacant: JSON.stringify(H.vacantUnits(f.deals, { todayISO: T })),
 };
-check(JSON.stringify(f.deals.map((d) => [S.sndaRows(d.inputs, { todayISO: T }), S.sndaCoverage(d.inputs, { todayISO: T })])) === before.snda, "Model Fund I (no later leases): the SNDA list and coverage are the same with and without a date");
+check(JSON.stringify(fp.deals.map((d) => [S.sndaRows(d.inputs, { todayISO: TD }), S.sndaCoverage(d.inputs, { todayISO: TD })])) === JSON.stringify(fp.deals.map((d) => [S.sndaRows(d.inputs), S.sndaCoverage(d.inputs)])), "Model Fund I (no later leases): the SNDA list and coverage are the same with and without a date");
 // 1.1.33: with a date, an asset held at cost is valued at price plus capex spent by then (lower than the full budget until the holdback is drawn), so the value is left out of this comparison.
 // 1.3.3.5.1 (the user, 12/4, open list A9): with a date the loan is the balance owed then, not the whole loan with holdback not yet drawn.
 const noValue = (x) => JSON.stringify({ ...x, assets: x.assets.map((a) => ({ ...a, value: 0, loan: 0 })) });
-check(noValue(FL.limitInputs(f.deals, { todayISO: T })) === noValue(FL.limitInputs(f.deals)), "and the fund limit inputs are the same with and without a date (the value and the loan apart)");
+check(noValue(FL.limitInputs(fp.deals, { todayISO: TD })) === noValue(FL.limitInputs(fp.deals)), "and the fund limit inputs are the same with and without a date (the value and the loan apart)");
 { const a = FL.limitInputs(f.deals, { todayISO: T }).assets, b = FL.limitInputs(f.deals).assets; check(a.every((x, i) => x.loan <= b[i].loan + 1 && x.loan > b[i].loan * 0.8) && a.some((x, i) => x.loan < b[i].loan - 1000), "with a date each loan is the balance owed (never above the whole loan, and below it where holdback is undrawn)"); }
-check(f.deals.every((d) => LH.inputsToday(d.inputs, T) === d.inputs), "and every asset is read as it is (the same object)");
+check(fp.deals.every((d) => LH.inputsToday(d.inputs, TD) === d.inputs), "and every asset is read as it is (the same object)");
 
 // ── One asset with leases signed since purchase ──
 const add = (inp, name, lease) => { const r = LH.addLaterLease(inp, unit(name).id, lease, { by: "test", at: `${T}T00:00:00Z` }); if (r.error) throw new Error(r.error); return r.inputs; };
@@ -87,7 +96,9 @@ check(unit("001").snda?.status === "signed" && s1.tenant === NEW1 && s1.status =
 check(s2.signed && s2.formerTenant === false, "a renewal keeps its tenant's signed SNDA");
 check(s12?.tenant === NEW12 && s12.status === "required", "the new tenant in the unit vacant at purchase is on the list, required by the loan's rule (all leases)");
 const cov0 = S.sndaCoverage(A, { todayISO: T }), cov1 = S.sndaCoverage(B, { todayISO: T });
-check(cov1.leases === cov0.leases + 1 && cov1.signed === cov0.signed - 1 && cov1.outstanding === cov0.outstanding + 2 && cov1.outstandingTenants.includes(NEW1), `coverage follows: one more lease, one fewer signed, two more outstanding (${cov0.leases}/${cov0.signed}/${cov0.outstanding} → ${cov1.leases}/${cov1.signed}/${cov1.outstanding})`);
+// 1.3.3.5.2.1 (E44): before, units 001 and 002 are vacant (their leases ended with nothing recorded), so the three
+// leases recorded are three more leases: the renewal's SNDA is signed (the same tenant), the two new tenants' are not.
+check(cov1.leases === cov0.leases + 3 && cov1.signed === cov0.signed + 1 && cov1.outstanding === cov0.outstanding + 2 && cov1.outstandingTenants.includes(NEW1), `coverage follows: three more leases, one more signed, two more outstanding (${cov0.leases}/${cov0.signed}/${cov0.outstanding} → ${cov1.leases}/${cov1.signed}/${cov1.outstanding})`);
 const abs = { doc_type: "snda", tenant: NEW1, unit: "001", lender: A.lenderName, date: "2026-09-15" };
 const ap = S.applySndaDoc(B, abs, "doc-1", { todayISO: T });
 const s1b = S.sndaRows(ap.inputs, { todayISO: T }).find((r) => r.unit === "001");
@@ -97,7 +108,7 @@ check(S.sndaXlsx([{ id: d0.id, inputs: B }], { todayISO: T }).some((r) => r[2] =
 
 // Vacant Units
 const v0 = H.vacantUnits(f.deals, { todayISO: T }).filter((r) => r.dealId === d0.id), v1 = H.vacantUnits(deals, { todayISO: T }).filter((r) => r.dealId === d0.id);
-check(v0.length === 1 && v1.length === 0, `Vacant Units: the unit vacant at purchase is no longer listed once its lease is recorded (${v0.length} → ${v1.length})`);
+check(v0.length === 3 && v1.length === 0, `Vacant Units: the unit vacant at purchase and the two whose leases ended (1.3.3.5.2.1, E44) are no longer listed once their leases are recorded (${v0.length} → ${v1.length})`);
 const vGap = H.vacantUnits(deals, { todayISO: "2027-01-15" }).filter((r) => r.dealId === d0.id);
 check(vGap.length === 1 && JSON.stringify(vGap[0]).includes("2026-12-31"), "in the gap before the next lease the unit is listed, vacant since the day after its lease ended");
 
@@ -107,7 +118,7 @@ check(k1.occupancy > k0.occupancy && near(k1.occupancy, 100) && k1.walt > k0.wal
 check(JSON.stringify(BP.assetKpis(B, A.acquisitionDate)) === JSON.stringify(BP.assetKpis(A, A.acquisitionDate)), "on the purchase date the KPIs are the rent roll at purchase");
 const snap = (ds) => ds.map((d) => snapshotDeal(d.inputs, d.id));
 const ar0 = AR.buildAssetReport(snap(f.deals), terms, {}, { assetId: d0.id, qEnd: "2026-09-30", todayISO: T }), ar1 = AR.buildAssetReport(snap(deals), terms, {}, { assetId: d0.id, qEnd: "2026-09-30", todayISO: T });
-check(ar0.operations.vacantUnits === 1 && ar1.operations.vacantUnits === 0 && ar1.operations.occupancy > ar0.operations.occupancy, `the asset report at 9/30/2026 counts the unit leased since purchase as occupied (${ar0.operations.vacantUnits} → ${ar1.operations.vacantUnits} vacant)`);
+check(ar0.operations.vacantUnits === 2 && ar1.operations.vacantUnits === 0 && ar1.operations.occupancy > ar0.operations.occupancy, `the asset report at 9/30/2026 counts the units leased since purchase as occupied (unit 012, vacant at purchase, and unit 001, vacant from 7/31 when its lease ended: ${ar0.operations.vacantUnits} → ${ar1.operations.vacantUnits} vacant)`);
 check(ar0.operations.expiring.some((x) => x.unit === "003") && ar1.operations.expiring.some((x) => x.unit === "003" && x.tenant === old3) && !ar1.operations.expiring.some((x) => x.unit === "001"), "its leases expiring in 12 months are today's: unit 003's purchase lease still, unit 001's new lease not");
 
 // Aged rent

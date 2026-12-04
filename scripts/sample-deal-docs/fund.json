@@ -97,6 +97,7 @@
    "model": {
     "equity": 3134180,
     "noi1": 462412,
+    "noi1Now": 461703,
     "goingInCapPct": 6.42,
     "irrPct": 31.9,
     "multiple": 2.89,
@@ -730,6 +731,7 @@
    "model": {
     "equity": 5920451,
     "noi1": 763753,
+    "noi1Now": 777833,
     "goingInCapPct": 6.11,
     "irrPct": 34,
     "multiple": 3.09,
@@ -1369,6 +1371,7 @@
    "model": {
     "equity": 4257634,
     "noi1": 652674,
+    "noi1Now": 646744,
     "goingInCapPct": 6.66,
     "irrPct": 25.1,
     "multiple": 2.36,
@@ -1980,6 +1983,7 @@
    "model": {
     "equity": 3906543,
     "noi1": 500400,
+    "noi1Now": 500400,
     "goingInCapPct": 5.96,
     "irrPct": 40.7,
     "multiple": 3.75,
@@ -2551,6 +2555,7 @@
    "model": {
     "equity": 2375635,
     "noi1": 347090,
+    "noi1Now": 347090,
     "goingInCapPct": 6.43,
     "irrPct": 27.1,
     "multiple": 2.52,
@@ -3052,6 +3057,7 @@
    "model": {
     "equity": 7025814,
     "noi1": 915314,
+    "noi1Now": 915314,
     "goingInCapPct": 6.18,
     "irrPct": 32.2,
     "multiple": 2.94,
@@ -3747,6 +3753,7 @@
    "model": {
     "equity": 4282088,
     "noi1": 581301,
+    "noi1Now": 581301,
     "goingInCapPct": 6.39,
     "irrPct": 41.9,
     "multiple": 3.86,
@@ -4332,6 +4339,7 @@
    "model": {
     "equity": 3341634,
     "noi1": 494842,
+    "noi1Now": 494842,
     "goingInCapPct": 6.51,
     "irrPct": 30.8,
     "multiple": 2.81,
@@ -4875,6 +4883,7 @@
    "model": {
     "equity": 5466179,
     "noi1": 725063,
+    "noi1Now": 725063,
     "goingInCapPct": 6.25,
     "irrPct": 32,
     "multiple": 2.9,

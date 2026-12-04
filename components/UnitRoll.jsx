@@ -156,12 +156,12 @@ function SummaryStats({ units, inputs, la }) {
   const occupancyPct = totalUnitSF > 0 ? (occupiedSF / totalUnitSF) * 100 : 0;
   const sfMismatch   = Math.abs(totalUnitSF - propertySF) > 1;
   const mtm = la.markToMarketPct;
-  // 1.3.3.5.2 (open list E44): a lease past its end date with no lease recorded after it still counts as leased
-  // and occupied (the tenant is taken to be holding over). The tiles now say how many of those there are.
-  const today = todayISO();
-  const ended = inputsToday({ ...inputs, units }, today).units.filter((u) => u.leaseStatus === "occupied" && (() => { const e = leaseEndOf(u, inputs); return !!e && e < today; })());
-  const endedNote = ended.length ? `incl. ${ended.length} past ${ended.length === 1 ? "its" : "their"} end date` : "";
-  const endedTip = ended.length ? ` Includes ${ended.length} unit${ended.length === 1 ? "" : "s"} whose lease has ended with no lease recorded after it (unit ${ended.map((u) => u.name).join(", ")}): counted as occupied, holding over. Record the renewal, the new lease or the move-out in the unit's lease history.` : "";
+  // 1.3.3.5.2.1 (open list E44; the user, 12/4: "expired leases should be marked as vacant until the lease is renewed
+  // or the unit is rented to a new tenant"): a unit whose lease has ended with nothing recorded after it is vacant from
+  // the day after the end (lib/leaseHistory.js unitToday). The tiles say how many of the vacant units are those.
+  const ended = unitsToday.filter((u) => u.leaseStatus !== "occupied" && u.leaseTodayStatus === "ended");
+  const endedNote = ended.length ? `${ended.length} vacant: lease ended, nothing recorded` : "";
+  const endedTip = ended.length ? ` ${ended.length} unit${ended.length === 1 ? "" : "s"} (${ended.map((u) => u.name).join(", ")}) ${ended.length === 1 ? "is" : "are"} counted vacant because the lease ended with no renewal, new lease or move-out recorded after it. Record what happened in the unit's lease history (the arrow on the left of its row).` : "";
 
   const stats = [
     { label: "Units",     value: `${units.length}`, tip: "" },
@@ -219,7 +219,7 @@ function LeaseSummary({ la }) {
             ))}
           </tbody>
         </table>
-        <p className="px-3 py-1.5 text-xs text-gray-500">Leases already past their end date (holdover) are shown in the current year.</p>
+        <p className="px-3 py-1.5 text-xs text-gray-500">A lease that has ended with nothing recorded after it is not in this table: the unit counts as vacant.</p>
       </div>
       <div className="rounded-xl border border-gray-200 bg-white overflow-x-auto">
         <h3 className="border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700">Critical dates, next 12 months</h3>
@@ -620,7 +620,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                         const t = leaseToday(u, { ...inputs, units }, todayISO());
                         if (t.status === "purchase" || (t.status === "vacant" && !t.movedOut)) return null;
                         const cls = t.status === "ended" ? "bg-amber-100 text-amber-900" : t.status === "later" ? "bg-emerald-50 text-emerald-800" : "bg-gray-100 text-gray-700";
-                        return <span className={`mt-0.5 block whitespace-nowrap rounded px-1 text-xs font-medium ${cls}`} title={t.status === "ended" ? "This lease has ended and no newer lease is recorded. Open the unit (the arrow on the left) to add the lease signed since, or record that the tenant moved out; until then the model uses your rollover assumptions." : laterLeasesOf(u).length ? "A lease signed since purchase. Open the unit to see the history." : ""} data-testid="unit-lease-today">{t.status === "ended" ? "⚠ " : ""}{leaseTodayLabel(t)}</span>;
+                        return <span className={`mt-0.5 block whitespace-nowrap rounded px-1 text-xs font-medium ${cls}`} title={t.status === "ended" ? "This lease has ended and no newer lease is recorded, so the unit counts as vacant from the day after its end. Open the unit (the arrow on the left) to add the renewal or new lease signed since, or record that the tenant moved out. The cash flow model meanwhile uses your rollover assumptions." : laterLeasesOf(u).length ? "A lease signed since purchase. Open the unit to see the history." : ""} data-testid="unit-lease-today">{t.status === "ended" ? "⚠ " : ""}{leaseTodayLabel(t)}</span>;
                       })()}
                       {(() => {
                         const l = leases.find((x) => (x.unit_ids ?? []).includes(u.id));

@@ -35,7 +35,7 @@ const copy = (x) => JSON.parse(JSON.stringify(x));
   // 1. The plain firm, upgraded, against a fresh one.
   const up = await UP.load(b, copy(at34));
   const fresh = await UP.load(b, UP.read("firm-base.json.gz"));
-  check(up.versionSeen === 35 && fresh.versionSeen === 35 && up.errs.length + fresh.errs.length === 0, `both firms reach sample data version 35 with no page errors (${up.versionSeen}, ${fresh.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""}${fresh.errs[0] ? `; ${fresh.errs[0]}` : ""})`);
+  check(up.versionSeen === 36 && fresh.versionSeen === 36 && up.errs.length + fresh.errs.length === 0, `both firms reach sample data version 36 with no page errors (${up.versionSeen}, ${fresh.versionSeen}${up.errs[0] ? `; ${up.errs[0]}` : ""}${fresh.errs[0] ? `; ${fresh.errs[0]}` : ""})`);
   const U = byKey(up.rows), F = byKey(fresh.rows);
   const keys = [...F.keys()].filter((k) => /^(deal\/sample-|fund\/|valuation\/)/.test(k));
   check(keys.length >= 25 && keys.every((k) => U.has(k)), `the upgraded firm has every sample asset, portfolio and set of marks the fresh one has (${keys.length}; missing: ${keys.filter((k) => !U.has(k)).join(", ") || "none"})`);
@@ -67,7 +67,7 @@ const copy = (x) => JSON.parse(JSON.stringify(x));
     "control: the bare firm holds no sample plan, submarket, photo, prospect, market data or valuation");
   const bareUp = await UP.load(b, bare);
   const BU = byKey(bareUp.rows);
-  check(bareUp.versionSeen === 35 && bareUp.errs.length === 0, `the bare firm reaches version 35 with no page errors (${bareUp.versionSeen}${bareUp.errs[0] ? `; ${bareUp.errs[0]}` : ""})`);
+  check(bareUp.versionSeen === 36 && bareUp.errs.length === 0, `the bare firm reaches version 36 with no page errors (${bareUp.versionSeen}${bareUp.errs[0] ? `; ${bareUp.errs[0]}` : ""})`);
   // The months a plan has actuals for, by hand: each whole calendar month after the month of purchase and before this one (11/2026 on the tests' clock).
   const fullMonths = (acq) => { const [y, m] = acq.split("-").map(Number); return Math.max(0, (2026 - y) * 12 + (11 - m) - 1); };
   const bareAssets = [...BU.values()].filter((r) => r.kind === "deal" && /^sample-deal-\d+$/.test(r.key)).map((r) => ({ id: r.key, ...r.data }));
@@ -125,7 +125,7 @@ const copy = (x) => JSON.parse(JSON.stringify(x));
   row("fund", "Model Fund I").data.capitalActivity = myRows;                                     // a capital record that is the person's own
   const ed = await UP.load(b, mine);
   const E = byKey(ed.rows);
-  check(ed.versionSeen === 35 && ed.errs.length === 0, `the firm with the person's own work reaches version 35 with no page errors (${ed.versionSeen}${ed.errs[0] ? `; ${ed.errs[0]}` : ""})`);
+  check(ed.versionSeen === 36 && ed.errs.length === 0, `the firm with the person's own work reaches version 36 with no page errors (${ed.versionSeen}${ed.errs[0] ? `; ${ed.errs[0]}` : ""})`);
   check(E.get("fund/Sample Industrial Venture I").data.targetEquity === 90000000, "commitments the person entered on the joint venture are kept ($90M), not set to the sample's $85M");
   const d1 = E.get("deal/sample-deal-1").data.inputs.dispositions;
   check(d1.length === 1 && d1[0].id === "my-sale" && d1[0].targetPrice === 15000000, "the person's own sale on Airport Flex Park is kept and no withdrawn sample sale is added beside it");
@@ -139,7 +139,7 @@ const copy = (x) => JSON.parse(JSON.stringify(x));
   check(tests0.length === 3 && [...L0.values()].filter((r) => /^test-/.test(r.key)).every((r) => r.kind === "saved_deal") && !(L0.get("fund/Model Fund I").data.capitalActivity ?? []).some((a) => /^sca-test-/.test(a.id)), `control: at 34 the loaded firm holds the three test assets (${tests0.join(", ")}) and no capital entry for them (E31)`);
   const upL = await UP.load(b, copy(loaded));
   const L = byKey(upL.rows), caL = L.get("fund/Model Fund I").data.capitalActivity ?? [];
-  check(upL.versionSeen === 35 && upL.errs.length === 0, `the loaded firm reaches version 35 with no page errors (${upL.versionSeen}${upL.errs[0] ? `; ${upL.errs[0]}` : ""})`);
+  check(upL.versionSeen === 36 && upL.errs.length === 0, `the loaded firm reaches version 36 with no page errors (${upL.versionSeen}${upL.errs[0] ? `; ${upL.errs[0]}` : ""})`);
   check(tests0.every((id) => caL.some((a) => a.id === `sca-${id}` && a.type === "draw" && a.amount > 0 && a.purpose === `acq:${id}`)), `E31 saved: each test asset's purchase has its sub line draw in the capital record (${caL.filter((a) => /^sca-test-/.test(a.id)).map((a) => `${a.id} ${M(a.amount)}`).join(", ")})`);
   const plansL = [...L.values()].filter((r) => r.kind === "deal" && /^sample-deal-\d+$/.test(r.key)).map((r) => [r.key, JSON.stringify(r.data.inputs.businessPlan?.actuals ?? null) === JSON.stringify(L0.get(`deal/${r.key}`).data.inputs.businessPlan?.actuals ?? null), (r.data.inputs.leasing?.prospects ?? []).length === (L0.get(`deal/${r.key}`).data.inputs.leasing?.prospects ?? []).length]);
   check(plansL.every(([, a, p]) => a && p), `on the loaded firm the sample actuals and prospects it already held are left as they were (${plansL.filter(([, a, p]) => !(a && p)).map(([k]) => k).join(", ") || "all nine"})`);

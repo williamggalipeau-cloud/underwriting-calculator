@@ -102,7 +102,10 @@ const venDeals = ven?.deals ?? [];
 }
 
 // ── Active Leasing: what can be leased now ──
-const deals = SP.buildSampleDeals({ todayISO: T });
+// 1.3.3.5.2.1 (E44): the loaded firm has the sample's records of the leases ended by 11/27 (lib/sampleEndedLeases.js),
+// made by the load step from the built assets.
+const SE = j(R + "/lib/sampleEndedLeases.js");
+const deals = SP.buildSampleDeals({ todayISO: T }).map((d) => ({ ...d, inputs: SE.withSampleEndedLeases(d.inputs, d.id, { todayISO: T }) }));
 {
   const all = [...deals, ...venDeals];
   const vac = H.vacantUnits(all, { todayISO: T }), av = H.availableUnits(all, { todayISO: T });
@@ -111,16 +114,19 @@ const deals = SP.buildSampleDeals({ todayISO: T });
   check(av.sf === av.rows.reduce((s, r) => s + r.sf, 0) && av.rows.every((r) => !r.signed), "the SF is the rows' own; none has a signed lease waiting");
   check(!av.rows.some((r) => r.dealId === "sample-jv-1"), "a sold asset has nothing to lease");
   const fundOnly = H.availableUnits(deals, { todayISO: T });
-  check(fundOnly.rows.length === 13 && fundOnly.sf === 30450 && fundOnly.rows[0].asset === "Airport Flex Park" && fundOnly.rows[0].daysVacant === 301, `Model Fund I: 13 units, 30,450 SF, Airport Flex Park's first (${fundOnly.rows.length}, ${fundOnly.sf})`);
+  // 1.3.3.5.2.1: the 13 units and 30,450 SF before, and Harbor Light Industrial's unit 001, whose tenant did not renew
+  // when its lease ended on 10/30/2026 (2,250 SF, vacant 27 days on 11/27). Airport Flex Park's unit 002 has a new
+  // lease signed from 12/1/2026, so it is left out (one signed); the other ended leases were renewed.
+  check(fundOnly.rows.length === 14 && fundOnly.sf === 32700 && fundOnly.signed === 1 && fundOnly.rows[0].asset === "Airport Flex Park" && fundOnly.rows[0].daysVacant === 301 && fundOnly.rows.some((r) => r.asset === "Harbor Light Industrial" && r.unit === "001" && r.sf === 2250 && r.daysVacant === 27), `Model Fund I: 14 units, 32,700 SF (30,450 + Harbor Light 001's 2,250), one signed, Airport Flex Park's first (${fundOnly.rows.length}, ${fundOnly.sf})`);
   // A unit whose next lease is signed and has not started is left out.
-  const d0 = deals[0], v0 = vac.find((v) => v.dealId === d0.id);
+  const d0 = deals[0], v0 = vac.find((v) => v.dealId === d0.id && !d0.inputs.units.find((u) => u.id === v.unitId)?.laterLeases?.length); // a unit with no lease signed yet
   if (v0) {
     const LH = j(R + "/lib/leaseHistory.js");
     const r = LH.addLaterLease(d0.inputs, v0.unitId, { tenantName: "Future Tenant LLC", start: "2027-02-01", end: "2030-01-31", rentPSF: 15, kind: "new" }, { by: "test", at: `${T}T12:00:00Z` });
     check(!r.error, `a lease starting later can be added (${r.error ?? "ok"})`);
     if (!r.error) {
       const after = H.availableUnits([{ ...d0, inputs: r.inputs }, ...deals.slice(1)], { todayISO: T });
-      check(after.rows.length === fundOnly.rows.length - 1 && after.signed === 1 && !after.rows.some((x) => x.dealId === d0.id && x.unitId === v0.unitId), "a unit with a signed lease that has not started is left out and counted");
+      check(after.rows.length === fundOnly.rows.length - 1 && after.signed === fundOnly.signed + 1 && !after.rows.some((x) => x.dealId === d0.id && x.unitId === v0.unitId), "a unit with a signed lease that has not started is left out and counted");
       check(H.vacantUnits([{ ...d0, inputs: r.inputs }, ...deals.slice(1)], { todayISO: T }).length === vac.filter((v) => deals.some((d) => d.id === v.dealId)).length, "it is still vacant on the rent roll (Home's count is unchanged)");
     }
   }

@@ -74,9 +74,9 @@ function mockFirm(ws, { onSave = null, email = "t@example.com", chat = {}, ...op
     if (u.includes("/rpc/save_records")) {
       const p = JSON.parse(req.postData());
       const blind = (p.items ?? []).find((i) => i.expected_version == null && find(i.kind, i.key) && !find(i.kind, i.key).deleted);
-      if (blind) return json({ code: "40001", message: `conflict: ${blind.kind}/${blind.key} is at version ${find(blind.kind, blind.key).version}`, details: null, hint: null }, 400);
+      if (blind) return json({ code: "PT409", message: `conflict: ${blind.kind}/${blind.key} is at version ${find(blind.kind, blind.key).version}`, details: null, hint: null }, 400);
       const stale = (p.items ?? []).find((i) => i.expected_version != null && find(i.kind, i.key) && find(i.kind, i.key).version !== i.expected_version);
-      if (stale) return json({ code: "40001", message: `conflict: ${stale.kind}/${stale.key} is at version ${find(stale.kind, stale.key).version}`, details: null, hint: null }, 400);
+      if (stale) return json({ code: "PT409", message: `conflict: ${stale.kind}/${stale.key} is at version ${find(stale.kind, stale.key).version}`, details: null, hint: null }, 400);
       const out = (p.items ?? []).map((i) => {
         const row = find(i.kind, i.key);
         if (row) {

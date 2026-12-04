@@ -14,7 +14,7 @@ const PILL = {
 export function leaseTodayLabel(t) {
   if (t.status === "later") return `${laterLeaseKindLabel(t.kind)}, signed`;
   if (t.status === "purchase") return "At purchase";
-  if (t.status === "ended") return "Ended, no lease recorded";
+  if (t.status === "ended") return "Vacant, lease ended (nothing recorded)";
   if (t.status === "gap") return "Vacant, next lease recorded";
   if (t.movedOut) return "Vacant, tenant moved out";
   return "Vacant";
