@@ -87,7 +87,7 @@ for (const n of names) {
   }
   if (doc.doc_type === "ic_memo") {
     const tol = { money: 0.5, pct: 0.051, years: 0, number: 0.0051 };
-    const off = DA.icVariance(inp.icApproved, inp, underwrite(inp)).filter((r) => !(Math.abs(r.diff) <= (r.key === "multiple" ? 0.0051 : tol[r.kind] ?? 0.5)));
+    const off = DA.icVariance(inp.icApproved, inp, underwrite(j(R + "/lib/leaseHistory.js").inputsAtPurchase(inp))) /* 1.3.3.5.2.1: the IC approved the model at closing, before the leases recorded since */.filter((r) => !(Math.abs(r.diff) <= (r.key === "multiple" ? 0.0051 : tol[r.kind] ?? 0.5)));
     ok(off.length === 0, `${n}: the approved figures are the model's${off.length ? " — " + off.map((r) => `${r.label}: approved ${r.approved} / model ${r.current}`).join("; ") : ""}`);
     // 1.1.36: the memo lists the underwriting's capital projects, one line each, and their total.
     const html = fs.readFileSync(`${R}/docs/sample-deal-docs/deals/html/${n}.html`, "utf8");
@@ -313,8 +313,11 @@ for (const l of leaseIndex) {
   const SVM = j(R + "/lib/sampleValueMethod.js"); // 1.2.11: and the valuation method, which the load adds last (version 28)
   const SRF = j(R + "/lib/sampleRefinance.js"); // 1.2.21: and the planned refinance (version 32), worked out from the asset as it then is
   const before28 = (inp) => { const x = { ...inp }; delete x.valueMethod; delete x.refinance; return x; };
+  const SPL = j(R + "/lib/samplePlans.js"), SRFR = j(R + "/lib/sampleRefresh.js");
   const SSL = j(R + "/lib/sampleSales.js"); // 1.3.3.5.2 (S8): and the withdrawn sale, which the load adds last, from the asset's own valuation and price
-  const upgraded = bare.deals.map((d) => SRF.withSampleRefinance(SVM.withSampleValueMethod({ ...d, inputs: RX.withSampleResearchExtra(T.withSampleSaleComps(SL.withSampleRecourse(T.withSampleSale(T.applySampleDocTerms(before28(d.inputs), d.id, { keepExisting: true }), d.id), d.id)), d.id, { valuations: fund.valuations }) }))).map((d) => ({ ...d, inputs: SSL.withSampleWithdrawnSale(d.inputs, d.id, { valuations: fund.valuations }) }));
+  const upgraded = bare.deals.map((d) => SRF.withSampleRefinance(SVM.withSampleValueMethod({ ...d, inputs: RX.withSampleResearchExtra(T.withSampleSaleComps(SL.withSampleRecourse(T.withSampleSale(T.applySampleDocTerms(before28(d.inputs), d.id, { keepExisting: true }), d.id), d.id)), d.id, { valuations: fund.valuations }) }))).map((d) => ({ ...d, inputs: SSL.withSampleWithdrawnSale(d.inputs, d.id, { valuations: fund.valuations }) }))
+    // 1.3.3.5.2.1 (R14, version 36): last, the sample plan and its sample actuals made again on the finished asset, as the load's step does.
+    .map((d) => { const inp = d.inputs; if (!inp.businessPlan || !inp.acquisitionDate || inp.acquisitionDate > AS_OF) return d; const fresh = SPL.sampleFundPlanFor(inp, d.id, { todayISO: AS_OF }); return { ...d, inputs: SRFR.refreshSampleActuals(SRFR.refreshSamplePlan(inp, fresh), fresh) }; });
   const byId = (xs) => [...(xs ?? [])].sort((a, b) => (a.id < b.id ? -1 : 1)); // the order research items were added in does not matter
   const strip = (inp) => JSON.stringify({ ...inp, research: byId(inp.research), propertyManager: undefined, propertyManagementFirm: undefined }).replace(/mtm-[a-z0-9]+-/g, "mtm-"); // unit ids are made afresh on every build
   ok(upgraded.every((d, i) => strip(d.inputs) === strip(fund.deals[i].inputs)), "a fund saved before 1.1.13 gets exactly the document terms, lease terms and sales the app's own fund holds");

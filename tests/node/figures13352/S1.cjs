@@ -15,7 +15,16 @@ const isS = (d) => /^sample-deal-\d+$/.test(d.id);
 const fresh = SP.buildSampleDeals(DEFAULT_INPUTS, { todayISO: TODAY });
 console.log(`A new firm before the load: ${fresh.filter((d) => d.inputs.businessPlan).length} of 9 assets with a business plan, ${fresh.filter((d) => (d.inputs.leasing?.prospects ?? []).length).length} with prospects, ${fresh.filter((d) => d.inputs.submarketId).length} tagged to a submarket, ${fresh.filter((d) => (d.inputs.construction?.jobs ?? []).length).length} with construction jobs; the button's fund: ${button.deals.filter((d) => d.inputs.businessPlan).length}, ${button.deals.filter((d) => (d.inputs.leasing?.prospects ?? []).length).length}, ${button.deals.filter((d) => d.inputs.submarketId).length}, ${button.deals.filter((d) => (d.inputs.construction?.jobs ?? []).length).length}`);
 const mk = R.withSampleLoadMarket({ market: null, valuations: {}, deals: fresh, todayISO: TODAY });
-const loaded = R.withSampleLoadAssets(fresh, { todayISO: TODAY, tags: mk.tags });
+const loaded35 = R.withSampleLoadAssets(fresh, { todayISO: TODAY, tags: mk.tags });
+// 1.3.3.5.2.1 (version 36, app/page.jsx step36): then the sample records of the leases ended since purchase, and the sample
+// plan and actuals made again on the asset as it then is.
+const SE = lib("sampleEndedLeases"), SPN = lib("samplePlans");
+const loaded = loaded35.map((d) => {
+  if (!isS(d)) return d;
+  let v = SE.withSampleEndedLeases(d.inputs, d.id, { todayISO: TODAY });
+  if (v.businessPlan && v.acquisitionDate && v.acquisitionDate <= TODAY) { const f = SPN.sampleFundPlanFor(v, d.id, { todayISO: TODAY }); v = R.refreshSampleActuals(R.refreshSamplePlan(v, f), f); }
+  return v === d.inputs ? d : { ...d, inputs: v };
+});
 const by = (list, id) => list.find((d) => d.id === id);
 // Unit ids are made afresh at every build ("mtm-ab12cd-3"): compared by the unit's position.
 const norm = (x) => JSON.parse(JSON.stringify(x ?? null).replace(/mtm-[a-z0-9]+-(\d+)/g, "unit-$1"));

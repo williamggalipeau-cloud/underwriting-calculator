@@ -65,7 +65,8 @@ const later = buildSampleFund({ todayISO: "2027-03-15" }).deals[0].inputs.leasin
 check(JSON.stringify(later.map((c) => [c.id, c.rentPSF, c.address, c.tenant, c.sf])) === JSON.stringify(A.leasing.comps.map((c) => [c.id, c.rentPSF, c.address, c.tenant, c.sf])), "the comps the report lists do not change with the day (only their signing dates do, which the report leaves out)");
 
 // ── Acquisition documents ──
-const rA = underwrite(A), loan = Math.round(rA.debt.loanAmount), noi = Math.round(rA.annualCashFlows[0].noi);
+// 1.3.3.5.2.1: the purchase documents are the model at closing (lib/leaseHistory.js inputsAtPurchase), as more_docs.cjs writes them.
+const rA = underwrite(j(R + "/lib/leaseHistory.js").inputsAtPurchase(A)), loan = Math.round(rA.debt.loanAmount), noi = Math.round(rA.annualCashFlows[0].noi);
 check(val("airport-flex-loan-term-sheet", "lender") === A.lenderName && val("airport-flex-loan-term-sheet", "amount") === loan && val("airport-flex-loan-term-sheet", "term_years") === A.loanTermYears && val("airport-flex-loan-term-sheet", "dscr_min") === A.loanCovenants.dscrMin, "the loan term sheet is the asset's loan");
 check(val("airport-flex-ic-presentation", "price") === A.purchasePrice && val("airport-flex-ic-presentation", "loan") === loan && val("airport-flex-ic-presentation", "noi1") === noi && val("airport-flex-ic-presentation", "irr") === `${rA.returns.irr.toFixed(1)}%`, "the IC presentation is the model's price, loan, NOI and return");
 check(val("airport-flex-ic-presentation", "noi1") === A.icApproved.noi1, "and its NOI is the IC memo's");

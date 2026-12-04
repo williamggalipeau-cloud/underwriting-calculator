@@ -56,6 +56,10 @@
   "16": [
    "example-gateway-industrial-park-closing-disp.pdf",
    "example-gateway-industrial-park-distribution-notice.pdf"
+  ],
+  "36": [
+   "harbor-light-bov.pdf",
+   "harbor-light-loi.pdf"
   ]
  },
  "leases": {
@@ -95,5 +99,9 @@
  "35": [
   "sample-industrial-venture-i-jva.pdf",
   "sample-separate-account-a-sma.pdf"
+ ],
+ "36": [
+  "harbor-light-listing-agreement.pdf",
+  "harbor-light-offering-memo.pdf"
  ]
 }

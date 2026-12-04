@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.3.5.2** (2026-12-04). The version shows at the foot of Home
+Version: **1.3.3.5.2.1** (2026-12-04). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -935,6 +935,21 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.3.5.2.1** — two sessions (12/4). The save brake and the database
+  scripts were written in the session that finished 1.3.3.5.2 (its record
+  is not on this machine; the Supabase reads listed under 1.3.3.5.2 are that
+  session's). The record of the session that finished this release, counted
+  when this was written, shows **no agent and no skill run before the
+  review round** (the review round's agents are added here when it has
+  run), and one connector: **Supabase**, read only, at the user's report of
+  the database's CPU at 84% (12/4): `mcp__Supabase__list_projects` (1),
+  `mcp__Supabase__execute_sql` (9 read-only queries of the database's own
+  statistics: active queries, rollbacks, table and TOAST sizes) and
+  `mcp__Supabase__query_logs` (1). **The live database was not changed.**
+  The release has one optional script for the user to run,
+  `supabase/release_1_3_3_5_2_1_vacuum.sql` (VACUUM FULL of the firm
+  records table, to give back the space the refused-save loop left; it
+  changes no data).
 - **1.3.3.5.2** — two sessions (12/4). The record of the
   session that finished the release, counted when this was written, shows:
   **fourteen agents**: one general-purpose agent on a cheaper model, which
@@ -3284,16 +3299,37 @@ assumptions. A lease signed afterwards is added to its unit's history:
 - **Leases in effect today.** On an owned asset, once a lease has been added
   or a lease has ended, the Rent Roll shows a table above the rent roll with
   each unit's lease today: **At purchase**, **Renewal, signed**, **New
-  tenant, signed**, **Vacant, next lease recorded**, **Vacant**, or **Ended,
-  no lease recorded**. The lease expirations and weighted average lease term
+  tenant, signed**, **Vacant, next lease recorded**, **Vacant**, or **Vacant,
+  lease ended (nothing recorded)**. The lease expirations and weighted average lease term
   on the Rent Roll and Asset Summary use the lease today.
-- **A lease past its end date (since 1.3.3.5.2).** A unit whose lease has
-  ended, with no lease recorded after it, is still counted as leased and
-  occupied in this release (the tenant is taken to be holding over). The
-  Rent Roll now says so: under **Leased** and **Occupancy** a line reads
-  "incl. N past their end date", and the tile's hint names the units and says
-  to record the renewal, the new lease or the move-out in the unit's lease
-  history. The rule for these units changes in a later release.
+- **A lease past its end date (since 1.3.3.5.2.1).** A lease that has ended,
+  with no renewal, new lease or move-out recorded after it, leaves the unit
+  **vacant from the day after its end** until the renewal or new lease is
+  recorded. The unit counts as vacant in Leased, Occupancy, the weighted
+  average lease term, Active Leasing's units to lease, Home's vacant units and
+  the reports. Under **Leased** a line reads "N vacant: lease ended, nothing
+  recorded", and the tile's hint names the units. The unit's rent roll row is
+  flagged **⚠ Vacant, lease ended (nothing recorded)**. To clear it, open the
+  unit (▸) and add the renewal or new lease signed, or record that the tenant
+  moved out. The cash flow model is unchanged by this: until something is
+  recorded, it keeps using your rollover assumptions (renewal probability,
+  downtime, market rent) for the months after the end. (In 1.3.3.5.2 such a
+  unit still counted as leased, as a tenant holding over.) A lease with no end
+  date and no months left never ends.
+- **The sample firm's ended leases (since 1.3.3.5.2.1).** Each sample lease
+  that ended by 11/27/2026 has what happened recorded, as a person would
+  record it: about six in ten renewed by the same tenant from the day after
+  the end, three in ten let to a new tenant from the first of the month after
+  the unit's downtime, and one in ten a tenant that moved out. The new terms
+  are the unit's own (its new lease term, downtime, free rent, TI and
+  commission) at the asset's market rent grown to the start (98% of it on a
+  renewal). On Model Fund I: Airport Flex Park 001 renewed from 7/31/2026,
+  002 let to a new tenant from 12/1/2026; Route 9 Small Bay 001 and 002
+  renewed (9/17 and 11/17/2026); Harbor Light Industrial 001's tenant moved
+  out at its 10/30/2026 lease end. Two sample leases that end just after
+  (on the joint venture and the separate account, 11/28 and 11/30/2026)
+  show the rule: vacant, nothing recorded. The records are marked
+  "Sample data (fictional)" in the lease history.
 - **The model.** For the months a signed lease covers, the unit earns that
   lease's rent (its yearly increase compounds monthly from the lease's
   start; rent steps, when it has them, set each month). The time between
@@ -3303,8 +3339,8 @@ assumptions. A lease signed afterwards is added to its unit's history:
   assumptions (renewal probability, downtime, market rent) apply only when
   the last signed lease ends. A unit with no signed lease is modelled as
   before.
-- **Ended, no lease recorded.** A lease that has ended with nothing newer
-  recorded is flagged on its rent roll row, and Home lists one
+- **Vacant, lease ended (nothing recorded).** A lease that has ended with
+  nothing newer recorded is flagged on its rent roll row, and Home lists one
   action per asset ("N leases have ended with no newer lease recorded").
 - **Tenant moved out (1.1.27).** When a tenant leaves and no lease replaces
   it: Rent Roll → open the unit (▸) → **Tenant moved out**. Enter the
@@ -9892,6 +9928,7 @@ Every future release is checked against these:
 | **1.3.3.1** | **Who else is on this asset or portfolio (your "ok. Do that", 12/3; "Same asset or portfolio", "Ask before saving", "Yes, one script").** An amber badge beside "Working on:" names a colleague on the same asset or portfolio and their page; while it shows, a save waits for **Save anyway** (one answer holds for that asset and those people). Only who and where is sent, nothing is stored, and `supabase/release_1_3_3_1.sql` keeps the channel to your firm's people. §7.117, §12.12 | Live 12/3 |
 | **1.3.3.2** | **Reset on every page where figures are tried out (your question of 12/3; "All six", "Leave it out", "Ask first", "Replace both"), and Property Use Mix ("Use it everywhere").** One **Reset** button, the look of Return Stress Testing's, on Sell/Hold Analysis, Value by method, Portfolio Impact, the Refinance planner, Distribution Analysis and the Risk Report's TI scenario; it asks first where the figures are saved for the firm and never deletes a saved scenario or proposal. "Office and industrial mix" is renamed Property Use Mix. §7.118 | Live 12/3 |
 | **1.3.3.3** | **Three figures explained or fixed (your questions of 12/3).** Return Stress Testing lists the chosen asset once, so its factors move the Portfolio IRR; a line under Interest Rate Rise says when a rate cap (on SOFR only) or a swap keeps a rise from changing the return; Capital & dry powder lists the parts of "Commitments used incl. plans" as amounts. No return figure changed. §7.119. | Live 12/3 |
+| **1.3.3.5.2.1** | **Ended leases and the sample's records of them; the save brake (your 12/4: "expired leases should be marked as vacant until the lease is renewed or the unit is rented to a new tenant"; "a mix of lease re-ups (60%), vacancies (10%), and new leases (30)").** A lease ended with nothing recorded leaves the unit vacant from the next day; the sample firm records what happened to each lease ended by 11/27/2026; one sample plan rule on both load paths; the Screen sample deals on the 5.00% exit cap; a stale save is refused, not retried. One optional script (`supabase/release_1_3_3_5_2_1_vacuum.sql`). | Built 12/4 |
 | **1.3.3.5.2** | **The sample firm ties out, and the figures the reviewers of 1.3.3.5.1 found.** The sample loads everything by itself (plans, market data, valuations, prospects, photos, comps, pipeline deals: no button). One rule for which assets a portfolio has, one dry powder figure, one calculation for a closed sale, by-year tables shared by days, the budget table that adds up, and about forty more, each with a proof that failed first. Sample commitments $85M and $30M. Sample data version 35 loads by itself. Nothing to run in Supabase. Not in it (each on the open list): the sample assets priced from your market data, cost basis as capital paid with model validation, an expired lease reading vacant, the part sale. |
 | **1.3.3.5.1** | **Figures (your ten answers, 12/4: "yes to all except 8. Set the business plan as of acquisition close date.").** The figures on the open list that were wrong or did not tie, each with a proof that failed first: called capital on one sum, the aged rent report as of the quarter, the loan drawn so far in the leverage limit, Quick selling on the year after the sale, one going-in cap, the partner promote, the liquidation row, the rate cap on its executed terms, and more. Three controls that moved nothing are gone. Nothing to run in Supabase. |
 | **1.3.3.5** | **The testing overhaul (your "The whole point of the end-to-end test is to identify the user facing gaps", 12/4).** New checks on every pull request (every page on the fully loaded sample firm and on an awkward firm, every control, figures worked a second time, direction checks, the bug hunt's proofs); reviewers with only the manual, a bug hunt and a picture pass before each release (`docs/TESTING.md`); the open list (`docs/OPEN_LIST.md`). Fixed: six calculation defects (stress on rent-roll assets among them) and the page defects the new walks found. |
@@ -9922,6 +9959,20 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.3.5.2.1
+
+Ended leases, and a firm that cannot get stuck saving. Sample data version 36 loads by itself.
+
+- **A lease that has ended with nothing recorded now leaves the unit vacant** from the day after its end, on the Rent Roll, Leased and Occupancy, the weighted average lease term, Active Leasing, Home and the reports. The rent roll row says **⚠ Vacant, lease ended (nothing recorded)**. Record the renewal, the new lease or the move-out to clear it. The cash flow model is unchanged: until something is recorded it keeps using your rollover assumptions.
+- **The sample firm's ended leases are recorded** as a person would record them, about six in ten renewed, three in ten let to a new tenant and one in ten moved out. On Model Fund I: Airport Flex Park 001 renewed and 002 let to a new tenant from 12/1/2026; Route 9 Small Bay 001 and 002 renewed; Harbor Light Industrial 001's tenant moved out on 10/30/2026.
+- **Figures that move with them:**
+  - Harbor Light Industrial's broker opinion (dated 11/2/2026, after the move-out) is now $10,100,000 (was $10,200,000), its list price $10,400,000 (was $10,500,000) and the offer $10,000,000 (was $10,100,000). Its offering memo and listing agreement say so.
+  - The sample cash balances at 9/30/2026 for Airport Flex Park, Route 9 Small Bay and Harbor Light include the renewals and the move-out.
+  - The purchase documents (IC memo, IC presentation, broker model) stay the model at closing, before the leases recorded since.
+- **One sample plan rule on both paths.** "Load Model Fund I" and the automatic load now build each sample business plan the same way, from the finished asset. Before, the button could give a different fund plan, Portfolio Impact and distribution proposal. The plan's budget is the model at closing, and the capital spent is the construction invoices only.
+- **The two screened sample pipeline deals start on the sample's 5.00% exit cap** on a new firm, as on an upgraded one.
+- **A save that is refused is no longer retried** (from 12/3 to 12/4 one save was retried about 13 million times, which is what drove the database's CPU). The space it left behind can be given back with `supabase/release_1_3_3_5_2_1_vacuum.sql` (optional; it changes no data).
 
 ### What's in 1.3.3.5.2
 

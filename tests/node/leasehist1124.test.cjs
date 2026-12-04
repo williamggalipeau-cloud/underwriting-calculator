@@ -15,7 +15,9 @@ const check = (ok, msg) => { if (ok) pass++; else { fail++; console.log("FAIL", 
 const near = (a, b, tol = 0.5) => Math.abs(a - b) <= tol;
 const T = "2026-11-27";
 const f = buildSampleFund({ todayISO: T });
-const A = f.deals[0].inputs; // bought 2026-01-30, four-year hold
+// 1.3.3.5.2.1: the sample now records what happened when a lease ended (lib/sampleEndedLeases.js); this test is about
+// the rule itself, so it uses Airport Flex Park as bought (the rent roll at purchase).
+const A = LH.inputsAtPurchase(f.deals[0].inputs); // bought 2026-01-30, four-year hold
 const u0 = A.units.find((x) => x.name === "001"); // occupied, lease ends 2026-07-30
 const vac = A.units.find((x) => x.leaseStatus !== "occupied");
 // One unit on its own, so the yearly figures are that unit's.
@@ -28,7 +30,7 @@ const market = (m) => A.rentPerSF * Math.pow(1 + A.annualRentEscalationPct / 100
 // ── Nothing changes without later leases ──
 check(u0.monthsRemaining === 6 && u0.leaseEnd === "2026-07-30" && !u0.rentSteps?.length, `the test unit: 6 months left at purchase, no rent steps (${u0.monthsRemaining}, ${u0.leaseEnd})`);
 check(JSON.stringify(run(u0)) === JSON.stringify(run({ ...u0, laterLeases: [] })) && JSON.stringify(run(u0)) === JSON.stringify(run({ ...u0, laterLeases: [{ id: "bad", start: "", end: "", rentPSF: 20 }] })), "a unit with no later leases, or only an unusable one, is modelled exactly as before");
-check(f.deals.every((d) => d.inputs.units.every((x) => !(x.laterLeases ?? []).length)), "Model Fund I has no later leases, so none of its figures move");
+check(f.deals.every((d) => d.inputs.units.every((x) => (x.laterLeases ?? []).every((l) => l.addedBy === "Sample data (fictional)") && (!x.moveOut || x.moveOut.by === "Sample data (fictional)"))), "Model Fund I's only leases since purchase are the sample's own records of leases that ended (1.3.3.5.2.1)");
 const base = run(u0);
 
 // ── A renewal: the signed rent, no gap, no assumed rollover ──
@@ -77,9 +79,12 @@ check(today({ ...u0, laterLeases: [newT] }, "2026-09-15").status === "gap" && to
 check(today({ ...u0, laterLeases: [short] }, "2029-01-01").status === "ended" && today({ ...u0, laterLeases: [short] }, "2029-01-01").kind === "renewal", "after the last later lease: ended, nothing newer recorded");
 check(today(vac).status === "vacant" && today({ ...vac, laterLeases: [lv] }).status === "later" && today({ ...vac, laterLeases: [lv] }, "2026-03-01").status === "gap", "a unit vacant at purchase: vacant, then its recorded lease");
 const ut = LH.unitToday({ ...u0, laterLeases: [newT] }, A, T);
-check(ut.tenantName === "Sample Bike Repair" && ut.leaseEnd === "2031-10-31" && ut.currentRentPSF === 22 && ut.leaseStatus === "occupied" && LH.unitToday(u0, A, T) === u0, "the Rent Roll's view of a unit is the lease today; a unit with no later leases is returned as it is");
+check(ut.tenantName === "Sample Bike Repair" && ut.leaseEnd === "2031-10-31" && ut.currentRentPSF === 22 && ut.leaseStatus === "occupied" && LH.unitToday(u0, A, "2026-05-01") === u0, "the Rent Roll's view of a unit is the lease today; a unit with no later leases, its lease running, is returned as it is");
+// 1.3.3.5.2.1 (E44, the user 12/4: vacant from the end date): the same unit after its lease ended, nothing recorded.
+const ue = LH.unitToday(u0, A, T);
+check(ue.leaseStatus === "vacant" && ue.tenantName === "" && ue.vacantSince === "2026-07-31" && ue.leaseTodayStatus === "ended" && ue.endedTenant === u0.tenantName && LH.unitToday(u0, A, "2026-07-30").leaseStatus === "occupied", `a lease ended with nothing recorded: vacant from the day after its end, occupied on its last day (${ue.leaseStatus}, since ${ue.vacantSince})`);
 check(LH.unitToday({ ...u0, laterLeases: [newT] }, A, "2026-09-15").leaseStatus === "vacant", "in the gap, the unit reads as vacant");
-check(LH.inputsToday(A, T) === A, "an asset with no later leases is returned as it is");
+check(LH.inputsToday(A, "2026-05-01") === A && LH.inputsToday(A, T) !== A, "an asset with no later leases and no lease ended is returned as it is; with an ended lease it is read again");
 
 // ── Ended with nothing recorded (Rent Roll flag, Dashboard) ──
 const ended = LH.endedLeases(A, T);

@@ -30,7 +30,14 @@ for (const d of F.raw.filter((x) => x.id.startsWith("sample-deal-") && x.inputs.
   const occ = inp.units.filter((u) => u.leaseStatus === "occupied" && u.leaseEnd);
   const w = (u) => (u.currentRentPSF || 0) * (u.squareFeet || 0);
   const hand = occ.reduce((s, u) => s + w(u) * Math.max(0, days(close, u.leaseEnd)) / 365.25, 0) / occ.reduce((s, u) => s + w(u), 0);
-  const handToday = occ.reduce((s, u) => s + w(u) * Math.max(0, days(TODAY, u.leaseEnd)) / 365.25, 0) / occ.reduce((s, u) => s + w(u), 0);
+  // Today's, by hand from the unit's own records (1.3.3.5.2.1, E44): the lease recorded since purchase that covers today
+  // (its rent and end), else the lease at purchase while it runs; a unit with neither is vacant and not counted.
+  const inForce = inp.units.map((u) => {
+    const later = (u.laterLeases ?? []).find((x) => x.start <= TODAY && TODAY <= x.end);
+    if (later) return { w: (Number(later.rentPSF) || 0) * (u.squareFeet || 0), end: later.end };
+    return u.leaseStatus === "occupied" && u.leaseEnd && u.leaseEnd >= TODAY && !u.moveOut ? { w: w(u), end: u.leaseEnd } : null;
+  }).filter(Boolean);
+  const handToday = inForce.reduce((s, x) => s + x.w * days(TODAY, x.end) / 365.25, 0) / inForce.reduce((s, x) => s + x.w, 0);
   const target = inp.businessPlan.revisions[0].plan.kpis.find((k) => k.key === "walt").target;
   ok(near(target, hand, 0.1), `${inp.propertyName}: the plan's WALT target is the rent roll's WALT at the ${close} closing, ${hand.toFixed(2)} yrs by hand (today's is ${handToday.toFixed(2)}); the plan holds ${target}`);
   const v = fn(inp, TODAY);

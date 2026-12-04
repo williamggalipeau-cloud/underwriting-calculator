@@ -47,9 +47,12 @@ check(stepped === 9 && f.deals.every((d) => d.inputs.units.filter((u) => u.rentS
   const list = CH["8"];
   check(list.length === 11 && list.every(([id, field, from, to]) => f.deals.some((d) => d.id === id) && from !== to && typeof field === "string"), "eleven saved sample figures change in version 8");
   const get = (o, p) => p.split(".").reduce((x, k) => x?.[k], o);
-  check(list.every(([id, field, , to]) => { const a = f.deals.find((d) => d.id === id).inputs; return get(a, field.startsWith("sale.") ? `dispositions.0.${field.slice(5)}` : field) === to; }), "the fund as built holds each new value");
+  // A field changed again in a later version (1.3.3.5.2.1, version 36: Harbor Light's sale) holds that version's value.
+  const latest = new Map(Object.keys(CH).filter((v) => /^\d+$/.test(v) && Number(v) >= 8).sort((x, y) => x - y).flatMap((v) => CH[v]).map(([id, field, , to]) => [`${id} ${field}`, to]));
+  check(list.every(([id, field]) => { const a = f.deals.find((d) => d.id === id).inputs; return get(a, field.startsWith("sale.") ? `dispositions.0.${field.slice(5)}` : field) === latest.get(`${id} ${field}`); }), "the fund as built holds each new value (or a later version's)");
   const ic = JSON.parse(fs.readFileSync(R + "/docs/sample-deal-docs/deals/abstracts/airport-flex-ic-memo.json", "utf8"));
-  const noi1 = Math.round(underwrite(f.deals[0].inputs).annualCashFlows[0].noi);
+  // 1.3.3.5.2.1: the IC memo is the model at closing, before the leases recorded since (lib/leaseHistory.js inputsAtPurchase).
+  const noi1 = Math.round(underwrite(j(R + "/lib/leaseHistory.js").inputsAtPurchase(f.deals[0].inputs)).annualCashFlows[0].noi);
   check(JSON.stringify(ic).includes(`$${noi1.toLocaleString("en-US")}`) && f.deals[0].inputs.icApproved.noi1 === noi1, `Airport Flex Park: the IC memo's year-one NOI is the model's ($${noi1.toLocaleString("en-US")})`);
   for (const [id, slug] of [["sample-deal-3", "harbor-light"], ["sample-deal-6", "mill-creek"]]) {
     const sale = f.deals.find((d) => d.id === id).inputs.dispositions[0];
@@ -68,7 +71,7 @@ check(stepped === 9 && f.deals.every((d) => d.inputs.units.filter((u) => u.rentS
   const d3 = f.deals.find((x) => x.id === "sample-deal-3"), b3 = old(d3);
   const edited = { ...b3, dispositions: [{ ...b3.dispositions[0], targetPrice: 11000000, offers: [{ ...b3.dispositions[0].offers[0], price: 9990000 }, ...b3.dispositions[0].offers.slice(1)] }] };
   const e2 = DT.withSampleTermChanges(edited, "sample-deal-3", { fromVersion: 7 });
-  check(e2.dispositions[0].targetPrice === 11000000 && e2.dispositions[0].offers[0].price === 9990000 && e2.dispositions[0].bovs[0].price === 10200000, "a list price and an offer the user changed are kept; the untouched broker opinion is updated");
+  check(e2.dispositions[0].targetPrice === 11000000 && e2.dispositions[0].offers[0].price === 9990000 && e2.dispositions[0].bovs[0].price === 10100000, "a list price and an offer the user changed are kept; the untouched broker opinion is updated (to version 36's $10,100,000, through version 8's $10,200,000)");
   const mine = { ...b3, dispositions: [{ id: "mine", stage: "marketing", startedFrom: "Sell/Hold", targetPrice: 10450000 }] };
   check(DT.withSampleTermChanges(mine, "sample-deal-3", { fromVersion: 7 }) === mine && DT.withSampleTermChanges({ ...b3, dispositions: [] }, "sample-deal-3", { fromVersion: 7 }).dispositions.length === 0, "a sale the user started, or no sale at all, is left alone");
 }
@@ -85,7 +88,7 @@ check(stepped === 9 && f.deals.every((d) => d.inputs.units.filter((u) => u.rentS
     { id: "e", deal_id: "sample-deal-2", title: "[sale:s2] BOV: route9-bov.pdf", abstract: sample, files: [{ name: "route9-bov.pdf" }] },
   ];
   const gone = [...SD.supersededSampleDocs(stored, DOCS, { fromVersion: 7 }), ...SD.supersededSampleSaleDocs(stored, DOCS, { fromVersion: 7 })].map((x) => x.id).sort().join();
-  check(gone === "a,c" && SD.supersededSampleDocs(stored, DOCS, { fromVersion: 19 }).length + SD.supersededSampleSaleDocs(stored, DOCS, { fromVersion: 19 }).length === 0 && SD.supersededSampleDocs(stored, DOCS, { fromVersion: 18 }).map((x) => x.id).join() === "a" /* 1.1.36: version 19 rewrote the IC memo only */, `from version 7 the earlier IC memo and broker opinion are removed; a document read by Claude, an unchanged document and a firm at the latest version are not (${gone})`);
+  check(gone === "a,c" && SD.supersededSampleDocs(stored, DOCS, { fromVersion: 19 }).length === 0 && SD.supersededSampleSaleDocs(stored, DOCS, { fromVersion: 19 }).map((x) => x.id).join() === "c" /* 1.3.3.5.2.1: version 36 rewrote Harbor Light's broker opinion */ && SD.supersededSampleSaleDocs(stored, DOCS, { fromVersion: 36 }).length === 0 && SD.supersededSampleDocs(stored, DOCS, { fromVersion: 18 }).map((x) => x.id).join() === "a" /* 1.1.36: version 19 rewrote the IC memo only */, `from version 7 the earlier IC memo and broker opinion are removed; a document read by Claude, an unchanged document and a firm at the latest version are not (${gone})`);
   // 1.1.27 (version 12): the IC memo and IC presentation state the return on the new construction management fee basis.
   const v12 = SD.supersededSampleDocs([...stored, { id: "f", deal_id: "sample-deal-1", title: "[acq] IC presentation: airport-flex-ic-presentation.pdf", abstract: sample, files: [{ name: "airport-flex-ic-presentation.pdf" }] }], DOCS, { fromVersion: 11 }).map((x) => x.id).sort().join();
   check(v12 === "a,f", `from version 11 the IC memo and the IC presentation are replaced (${v12})`);

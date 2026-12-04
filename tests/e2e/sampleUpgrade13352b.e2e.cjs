@@ -46,7 +46,7 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
   const at34 = UP.read("firm-at-1.3.3.5.1.json.gz");
   const up = await UP.load(b, copy(at34));
   const fresh = await UP.load(b, UP.read("firm-base.json.gz"));
-  check(up.versionSeen === 35 && fresh.versionSeen === 35 && up.errs.length + fresh.errs.length === 0, `the upgraded and the fresh firm reach version 35 with no page errors (${up.versionSeen}, ${fresh.versionSeen})`);
+  check(up.versionSeen === 36 && fresh.versionSeen === 36 && up.errs.length + fresh.errs.length === 0, `the upgraded and the fresh firm reach version 36 with no page errors (${up.versionSeen}, ${fresh.versionSeen})`);
   const U = byKey(up.rows), F = byKey(fresh.rows);
 
   // 1. Every record, the settings included.
@@ -63,14 +63,32 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
   const pl = (st.pipeline?.deals ?? []).filter((r) => /^sample-pl-/.test(String(r.id)));
   check(pl.length >= 3, `saved: the sample pipeline deals are on the upgraded firm (${pl.length})`);
 
+  // 1.3.3.5.2.1 (version 36), read from what is SAVED on both firms. E44: the sample's records of the leases ended by
+  // 11/27/2026 (worked by hand in tests/node/endedLeases133521.test.cjs): Airport Flex Park 001 renewed from 7/31/2026 at
+  // $39.43, 002 to a new tenant from 12/1/2026 at $40.63, Route 9 Small Bay 001 and 002 renewed (9/17 and 11/17/2026),
+  // Harbor Light Industrial 001 moved out at its 10/30/2026 lease end. R19: the joint venture's two screened pipeline
+  // deals on 5.00%. Harbor Light's broker opinion of 11/2/2026 at $10,100,000 (after the move-out).
+  for (const [name, X] of [["upgraded", U], ["fresh", F]]) {
+    const unit = (id, n) => (X.get(`deal/${id}`)?.data?.inputs?.units ?? []).find((u) => u.name === n) ?? {};
+    const ll = (id, n) => (unit(id, n).laterLeases ?? []).map((l) => `${l.kind} ${l.start} ${l.rentPSF}`).join();
+    check(ll("sample-deal-1", "001") === "renewal 2026-07-31 39.43" && ll("sample-deal-1", "002") === "new 2026-12-01 40.63", `E44 saved on the ${name} firm: Airport Flex Park's renewal and new lease (${ll("sample-deal-1", "001")}; ${ll("sample-deal-1", "002")})`);
+    check(/^renewal 2026-09-17 /.test(ll("sample-deal-2", "001")) && /^renewal 2026-11-17 /.test(ll("sample-deal-2", "002")), `E44 saved on the ${name} firm: Route 9 Small Bay's two renewals (${ll("sample-deal-2", "001")}; ${ll("sample-deal-2", "002")})`);
+    const mo = unit("sample-deal-3", "001").moveOut;
+    check(mo?.date === "2026-10-30" && mo?.reason === "expired", `E44 saved on the ${name} firm: Harbor Light Industrial 001's move-out at its lease end (${JSON.stringify(mo)})`);
+    const scr = [...X.values()].filter((r) => r.kind === "deal" && !r.deleted && /^sample-pl-jv-[12]$/.test(r.data?.pipelineId ?? "") && r.data?.linked);
+    check(scr.length === 2 && scr.every((r) => r.data.quick?.exitCapPct === 5 && r.data.inputs?.exitCapRatePct === 5), `R19 saved on the ${name} firm: the joint venture's two screened deals on 5.00% (${scr.map((r) => `${r.data.quick?.exitCapPct}/${r.data.inputs?.exitCapRatePct}`).join(", ")})`);
+    const sale = (X.get("deal/sample-deal-3")?.data?.inputs?.dispositions ?? [])[0];
+    check(sale?.bovs?.[0]?.price === 10100000 && sale?.targetPrice === 10400000, `saved on the ${name} firm: Harbor Light's broker value $10,100,000 and list price $10,400,000 (${sale?.bovs?.[0]?.price}, ${sale?.targetPrice})`);
+  }
+
   // 2. The steps run again over their own result.
   const again = copy(up.rows);
   for (const r of again) if (r.kind === "fund" && r.data?.sampleDataVersion) r.data.sampleDataVersion = 34;
   const re = await UP.load(b, again);
   const R = byKey(re.rows);
   const d2 = differences(R, U, { allow: /^local_log\//, names: ["the firm loaded twice", "the firm loaded once"] });
-  check(re.versionSeen === 35 && re.errs.length === 0, `with its version put back to 34 the firm loads to 35 again with no page errors (${re.versionSeen}${re.errs[0] ? `; ${re.errs[0]}` : ""})`);
-  check(d2.length === 0, `the version 35 steps run a second time leave every record as it was: nothing is added twice (${show(d2)})`);
+  check(re.versionSeen === 36 && re.errs.length === 0, `with its version put back to 34 the firm loads to 36 again with no page errors (${re.versionSeen}${re.errs[0] ? `; ${re.errs[0]}` : ""})`);
+  check(d2.length === 0, `the version 35 and 36 steps run a second time leave every record as it was: nothing is added twice (${show(d2)})`);
 
   // 3. The user's firm (both buttons pressed at 1.3.3.5.1) against the buttons pressed on this version.
   let pressSeen = false;
@@ -96,7 +114,7 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
   // Opened again, as a person's firm is the next day: the automatic load tops up what the buttons left (as tests/e2e/fullFirm.cjs).
   const pressed1 = await UP.load(b, pressed0.rows, { maxMs: 300000 });
   const pressed = { ...pressed1, versionSeen: pressed0.versionSeen, errs: [...pressed0.errs, ...pressed1.errs] };
-  check(upL.versionSeen === 35 && pressed.versionSeen === 35 && upL.errs.length + pressed.errs.length === 0, `the user's firm upgraded, and a firm with both buttons pressed on this version, reach 35 with no page errors (${upL.versionSeen}, ${pressed.versionSeen}${upL.errs[0] ? `; ${upL.errs[0]}` : ""}${pressed.errs[0] ? `; ${pressed.errs[0]}` : ""})`);
+  check(upL.versionSeen === 36 && pressed.versionSeen === 36 && upL.errs.length + pressed.errs.length === 0, `the user's firm upgraded, and a firm with both buttons pressed on this version, reach 36 with no page errors (${upL.versionSeen}, ${pressed.versionSeen}${upL.errs[0] ? `; ${upL.errs[0]}` : ""}${pressed.errs[0] ? `; ${pressed.errs[0]}` : ""})`);
   check(pressSeen, "control: the press of Load Model Fund I said the fund was loaded");
   const L = byKey(upL.rows), P = byKey(pressed.rows);
   // What differs by a known cause, each on the open list with the release that closes it. Each entry must still match a

@@ -18,12 +18,12 @@
   },
   {
    "key": "list_price",
-   "value": 10500000,
+   "value": 10400000,
    "status": "found",
    "clause": "2.1",
    "evidence": [
     {
-     "quote": "The list price is $10,500,000.",
+     "quote": "The list price is $10,400,000.",
      "page": 1
     }
    ]

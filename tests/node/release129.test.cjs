@@ -50,8 +50,14 @@ check(RP.quarterStart(Q) === "2026-07-01" && RP.quarterStart("2026-12-31") === "
   const d0 = held[0], u0 = d0.inputs.units[0];
   const withLease = held.map((d) => (d === d0 ? { ...d, inputs: { ...d.inputs, units: d.inputs.units.map((u) => (u === u0 ? { ...u, laterLeases: [{ id: "l1", kind: "renewal", tenantName: "Placeholder Tenant", start: "2026-08-01", end: "2029-07-31", rentPSF: 21.5 }, { id: "l2", kind: "new", tenantName: "Later Tenant", start: "2029-10-01", end: "2032-09-30", rentPSF: 25 }] } : u)) } } : d));
   const ts = RP.operationsPart(withLease, terms, { qEnd: Q }).tables.find((x) => x.key === "signed");
-  check(ts.rows.length === 1 && ts.rows[0][col(ts, "Tenant")] === "Placeholder Tenant" && ts.rows[0][col(ts, "Kind")] === "Renewal" && ts.rows[0][col(ts, "Rent PSF")] === 21.5 && /1 lease: 1 renewal, 0 new/.test(ts.note), "a renewal starting in the quarter is listed; one starting later is not");
-  check(table(full, "operations", "signed").rows.length === 0 && /No renewal or new lease/.test(table(full, "operations", "signed").empty), "a table with nothing to show says so in words");
+  // 1.3.3.5.2.1 (E44): the sample fund's own renewals in the quarter are Airport Flex Park 001 (7/31/2026) and Route 9
+  // Small Bay 001 (9/17/2026). Here Airport Flex Park 001's leases are replaced by the two below.
+  const tsT = (k) => ts.rows.filter((r) => r[col(ts, "Tenant")] === k);
+  check(ts.rows.length === 2 && tsT("Placeholder Tenant").length === 1 && tsT("Placeholder Tenant")[0][col(ts, "Kind")] === "Renewal" && tsT("Placeholder Tenant")[0][col(ts, "Rent PSF")] === 21.5 && !tsT("Later Tenant").length && tsT("Pinnacle Electronics").length === 1 && /2 leases: 2 renewals, 0 new/.test(ts.note), "a renewal starting in the quarter is listed; one starting later is not");
+  const sq = table(full, "operations", "signed");
+  check(sq.rows.length === 2 && sq.rows.map((r) => `${r[col(sq, "Asset")]} ${r[col(sq, "Unit")]} ${r[col(sq, "Starts")]}`).join() === "Airport Flex Park 001 2026-07-31,Route 9 Small Bay 001 2026-09-17" && /2 leases: 2 renewals, 0 new\. 4,300 SF/.test(sq.note), "the sample fund's renewals in the quarter: Airport Flex Park 001 and Route 9 Small Bay 001 (2,000 + 2,300 = 4,300 SF)");
+  const q2 = RP.operationsPart(held, terms, { qEnd: "2026-06-30" }).tables.find((x) => x.key === "signed");
+  check(q2.rows.length === 0 && /No renewal or new lease/.test(q2.empty), "a table with nothing to show says so in words (the second quarter of 2026)");
 }
 {
   // Debt and risk: the short summary, pointing to the Risk Report.

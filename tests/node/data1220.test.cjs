@@ -96,7 +96,7 @@ const whole = SD.sampleServiceParsed(market, { todayISO: T, whole: true });
   check(SPL.withSampleZip(old).zip === rows[0].zip && SPL.withSampleZip(rows[0]) === rows[0] && SPL.withSampleZip({ id: "x" }).zip === undefined && same({ ...SPL.withSampleZip(old), zip: undefined }, { ...old, zip: undefined }), "the load step adds only the zip code, to a sample row that has none");
   const model = { id: "m", pipelineId: "sample-pl-1", inputs: { propertyName: "x" } };
   check(SPL.withSampleModelZip(model).inputs.zip === "89502" && SPL.withSampleModelZip({ ...model, inputs: { zip: "11111" } }).inputs.zip === "11111" && SPL.withSampleModelZip({ id: "n", inputs: {} }).inputs.zip === undefined, "… and to its sample underwriting, where there is none");
-  check(SP.SAMPLE_DATA_VERSION === 35 && /if \(fromVersion < 31\) \{\s*setPipeline\(/.test(read("app/page.jsx")) && /keepSampleServiceWhole\(dbLink\.id, comps\.market/.test(read("app/page.jsx")), "sample data version 32 now (31 added this step): the load step, and the sample service kept whole by itself");
+  check(SP.SAMPLE_DATA_VERSION === 36 && /if \(fromVersion < 31\) \{\s*setPipeline\(/.test(read("app/page.jsx")) && /keepSampleServiceWhole\(dbLink\.id, comps\.market/.test(read("app/page.jsx")), "sample data version 32 now (31 added this step): the load step, and the sample service kept whole by itself");
 }
 
 // ── E. An exit cap rate below the market's ──

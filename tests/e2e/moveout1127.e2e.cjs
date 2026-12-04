@@ -48,7 +48,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(800);
   const today = p.getByTestId("leases-today");
   const statuses = async () => today.getByTestId("lease-today-status").allInnerTexts();
-  check((await statuses()).join("|") === "Ended, no lease recorded|At purchase|Vacant", `before: each unit's lease today (${(await statuses()).join(" | ")})`);
+  check((await statuses()).join("|") === "Vacant, lease ended (nothing recorded)|At purchase|Vacant", `before: each unit's lease today (${(await statuses()).join(" | ")})`);
 
   // ── Unit 001: the tenant left when its lease ended ──
   await p.getByRole("button", { name: "Lease details for unit 001" }).click();

@@ -51,8 +51,8 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const today = p.getByTestId("leases-today");
   check((await today.count()) === 1 && /0 units on a lease signed since purchase/.test(await today.getByTestId("leases-today-summary").innerText()) && /1 lease has ended with no newer lease recorded/.test(await today.getByTestId("leases-today-summary").innerText()), "Leases in effect today: none signed since purchase, one ended with nothing recorded");
   const statuses = async () => today.getByTestId("lease-today-status").allInnerTexts();
-  check((await statuses()).join("|") === "Ended, no lease recorded|At purchase|Vacant", `each unit's lease today (${(await statuses()).join(" | ")})`);
-  check((await p.getByTestId("unit-lease-today").allInnerTexts()).join("|") === "⚠ Ended, no lease recorded", "the ended lease is flagged on its rent roll row");
+  check((await statuses()).join("|") === "Vacant, lease ended (nothing recorded)|At purchase|Vacant", `each unit's lease today (${(await statuses()).join(" | ")})`);
+  check((await p.getByTestId("unit-lease-today").allInnerTexts()).join("|") === "⚠ Vacant, lease ended (nothing recorded)", "the ended lease is flagged on its rent roll row");
 
   // ── Add a renewal on unit 001 ──
   await p.getByRole("button", { name: "Lease details for unit 001" }).click();
@@ -116,7 +116,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(300);
   await p.getByRole("button", { name: "Remove the lease starting 2026-07-01" }).click();
   await p.waitForTimeout(500);
-  check((await statuses())[0] === "Ended, no lease recorded", "removing the renewal brings the ended flag back");
+  check((await statuses())[0] === "Vacant, lease ended (nothing recorded)", "removing the renewal brings the ended flag back");
   check(errs.length === 0, `no page errors${errs.length ? ": " + errs.slice(0, 2).join(" / ") : ""}`);
   await b.close();
   console.log(fails ? `\n${fails} FAILED` : "\nALL PASS");

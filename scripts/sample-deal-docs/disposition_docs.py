@@ -80,8 +80,11 @@ def sale(name, slug, company, broker, buyer, fee, weeks, loi_date, dd, cl, fin, 
         mid, cap = int(marks[q]["value"]), float(marks[q]["capRate"])
     else:
         # No mark yet: year-1 NOI at a cap rate 25 basis points inside the going-in cap.
-        mid = r50(A["model"]["noi1"] / ((A["model"]["goingInCapPct"] - 0.25) / 100))
-        cap = round(A["model"]["noi1"] / mid * 100, 2)
+        # 1.3.3.5.2.1: the year-1 NOI as the asset is now (noi1Now: with the leases recorded since purchase, such as a
+        # tenant that moved out before the broker's opinion), at a cap 25 basis points inside the going-in cap.
+        noi = A["model"].get("noi1Now", A["model"]["noi1"])
+        mid = r50(noi / ((A["model"]["goingInCapPct"] - 0.25) / 100))
+        cap = round(noi / mid * 100, 2)
     offer = r50(mid * 0.99)
     d = dict(name=name, slug=slug, addr=f"{A['address']}, {A['city']}, {A['state']} {A['zip']}", sf=A["sf"], broker=broker, buyer=buyer,
              seller=f"Model Fund I — {company} LLC", low=r50(mid * 0.97), mid=mid, high=r50(mid * 1.03), cap=f"{cap:.2f}%", list_=r50(mid * 1.03),

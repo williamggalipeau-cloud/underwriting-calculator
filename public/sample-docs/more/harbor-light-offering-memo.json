@@ -6,12 +6,12 @@
  "fields": [
   {
    "key": "list_price",
-   "value": 10500000,
+   "value": 10400000,
    "status": "found",
    "clause": "1.1",
    "evidence": [
     {
-     "quote": "Harbor Light Industrial is offered at $10,500,000.",
+     "quote": "Harbor Light Industrial is offered at $10,400,000.",
      "page": 1
     }
    ]
@@ -54,12 +54,12 @@
   },
   {
    "key": "noi",
-   "value": 652674,
+   "value": 646744,
    "status": "found",
    "clause": "2.3",
    "evidence": [
     {
-     "quote": "Year-one net operating income is $652,674.",
+     "quote": "Year-one net operating income is $646,744.",
      "page": 1
     }
    ]

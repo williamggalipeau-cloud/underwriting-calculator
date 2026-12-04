@@ -113,17 +113,17 @@
    {
     "code": "mf1-01",
     "name": "Airport Flex Park",
-    "balance": 22905.67
+    "balance": 21430.43
    },
    {
     "code": "mf1-02",
     "name": "Route 9 Small Bay",
-    "balance": 25714.24
+    "balance": 35370.86
    },
    {
     "code": "mf1-03",
     "name": "Harbor Light Industrial",
-    "balance": 25885.73
+    "balance": 22030.96
    },
    {
     "code": "mf1-04",
@@ -146,7 +146,7 @@
     "balance": 252.44
    }
   ],
-  "total": 121379.45
+  "total": 125706.06
  },
  "construction": {
   "asOf": "2026-10-31",

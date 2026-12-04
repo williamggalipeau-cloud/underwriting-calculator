@@ -197,7 +197,7 @@ const removed = [], removedLeases = [];
     check(subs.length >= 3 && runs.length === subs.length && subs.every((x) => { const r = runs.find((y) => y.subject.kind === x.subject.kind && y.subject.id === x.subject.id); return r && r.workflowId === x.workflowId && SW.isSampleRun(r) && W.progress(r).done === Math.min(x.stepsDone, at(r) < 0 ? r.steps.length : at(r)) && r.steps.length === W.getWorkflow(W.EMPTY_WORKFLOWS, x.workflowId).stepCount; }) && !runs.some((r) => r.subject.id === "my-own-deal"),
       `1.3.1 saved: a workflow in use on each sample pipeline deal and sample sale in progress, as far along as its stage (${runs.length} of ${subs.length}: ${runs.map((r) => `${r.subject.name} step ${at(r) + 1}`).join(", ")})`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 35, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 36, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.2.14 (version 29), on what is saved: the made-up data service, brought in by the upload's own function and matched to the nine sample submarkets.
     const sv1214 = sd?.comps?.market?.services ?? {};
