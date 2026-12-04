@@ -31,7 +31,6 @@ const sNo = HY.holdYearShares(ACQ, 4);
 ok(sNo.length === 2 && Math.abs(sNo.find(([y]) => y === "2027")[1] - 165 / 365) < 1e-9, "control: with no sale date the fifth year runs to 6/15/2027 and 165 of its 365 days are in 2027 (the fault)");
 const und = C.underwrite({ ...inp, holdPeriodYears: 5 });
 const noi = und.annualCashFlows.slice(0, 5).map((c) => c.noi);
-const plan = FP.buildFundPlan ? null : null; void plan;
 const byYear = HY.addByCalendarYear({}, ACQ, noi, SOLD);
 ok(!(byYear["2027"] > 0) && Math.abs(Object.values(byYear).reduce((s, v) => s + v, 0) - noi.reduce((s, v) => s + v, 0)) < 0.01, `B3: none of the sold asset's NOI is in 2027, and the calendar years add to its hold years ($${Math.round(noi.reduce((s, v) => s + v, 0)).toLocaleString("en-US")})`);
 // 2026 by hand: 165/365 of year 4 plus all of the 15 days.
@@ -51,7 +50,16 @@ ok(fees27 > 0, "control: the 15 days carry a property management fee");
 const pmTotal = und.annualCashFlows.slice(0, 5).reduce((s, c) => s + Math.max(0, c.managementFee ?? 0), 0);
 const soldOnly = GE.fundGpEconomics(F.JV, [deal], terms, { todayISO: TODAY });
 ok(!(soldOnly.years.find((y) => String(y.year) === "2027")?.pm > 0.005) && Math.abs(soldOnly.years.reduce((s, y) => s + (y.pm ?? 0), 0) - pmTotal) < 0.01, `B3: with the sold asset alone, no property management fee is in 2027 and the years add to its fee over the hold ($${Math.round(pmTotal).toLocaleString("en-US")})`);
-ok(Math.abs((soldOnly.assets[0].pmToDate ?? soldOnly.feesToDate?.pm ?? pmTotal) - pmTotal) < 0.01 || soldOnly.assets[0].pmToDate == null, "B2: the fee earned to date is the whole fee (the sale is behind us)");
+ok(Math.abs((soldOnly.feesToDateByType?.pm ?? NaN) - pmTotal) < 0.01, `B2: the property management fee earned to date is the whole fee over the hold, the sale being behind us ($${Math.round(soldOnly.feesToDateByType?.pm ?? NaN).toLocaleString("en-US")} against $${Math.round(pmTotal).toLocaleString("en-US")})`); // follow-up review T2: the earlier check read fields that do not exist
+
+// B3 (fund plan, follow-up review T2): the fund projection ends the sold asset at its sale, not five years from
+// closing, and puts none of its NOI after the sale. By hand from the dates: exit 6/30/2026; its 2026 NOI is 165/365 of
+// year 4 plus the 15 days of year 5, as above; nothing in 2027.
+const proj = FP.fundProjection([deal], terms, { todayISO: TODAY });
+const pa = proj.assets.find((x) => x.id === "sample-jv-1");
+ok(pa?.exit === SOLD, `B3: the fund projection ends the sold asset at its sale (${pa?.exit}, expected ${SOLD})`);
+const p26 = proj.years.find((y) => String(y.year) === "2026")?.noi ?? NaN, p27 = proj.years.find((y) => String(y.year) === "2027")?.noi ?? 0;
+ok(Math.abs(p26 - (noi[3] * 165 / 365 + noi[4])) < 0.01 && !(p27 > 0.005), `B3: in the fund projection its 2026 NOI is $${Math.round(p26).toLocaleString("en-US")} (165/365 of year 4 plus the 15 days) and 2027 holds none ($${Math.round(p27)})`);
 
 // B4 / AC2 / F2: one project IRR on Asset Return. The waterfall is on the same dated flows as the asset's IRR.
 const mine = myXirr(deal.irrFlows.map((amount, i) => ({ date: dates[i], amount }))) * 100;
@@ -67,6 +75,12 @@ ok(un.waterfall && Math.abs(un.waterfall.projectIRR - C.calcIRR(un.irrFlows) * 1
 const ua = UA.underwrittenVsActual ? UA.underwrittenVsActual(raw.inputs, { todayISO: TODAY }) : null;
 const sc = UA.scenario(inp);
 ok(Array.isArray(sc.dates) && sc.dates.at(-1) === SOLD && Math.abs(sc.returns.irr - mine) < 0.01, `AC2: the model side of "Underwritten vs. actual" is dated (${sc.returns.irr.toFixed(2)}%)`); void ua;
+// AC2 (follow-up review T2): the actual-plus-projected side is dated too. Its own flows, XIRR'd here on the cash flow
+// dates (anniversaries and the sale), give its IRR; the equal-period answer would read the 15-day last year as a year.
+const app = UA.actualPlusProjected(inp, TODAY);
+const appFlows = [-app.model.returns.equity, ...app.years.map((y, i) => y.cashFlow + (i === app.years.length - 1 ? app.model.exitReversion : 0))];
+const appMine = myXirr(appFlows.map((amount, i) => ({ date: dates[i], amount }))) * 100;
+ok(appFlows.length === dates.length && Math.abs(app.returns.irr - appMine) < 0.01, `AC2: "Underwritten vs. actual", actual plus projected, is on the cash flows' dates (${app.returns.irr.toFixed(2)}% against ${appMine.toFixed(2)}% worked here)`);
 
 // B8: a part sale and a whole sale use one "under a year" rule: whole calendar years.
 const part = (date) => DSP.offerReturns({ ...inp, realizedSalePrice: 0, realizedSaleDate: "", dispositions: [] }, { scope: "partial", unitIds: [inp.units[0].id] }, { date, net: 390000 });

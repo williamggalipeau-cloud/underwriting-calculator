@@ -113,6 +113,7 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
     "^deal/sample-uw-[a-z0-9-]+: uwAt",
   ].join("|"));
   const d3 = differences(L, P, { allow: KNOWN3, names: ["the user's firm upgraded", "the firm pressed on this version"] });
+  if (process.env.DIFF_ALL) require("fs").writeFileSync(process.env.DIFF_ALL, differences(L, P, { allow: ALLOW1, names: ["upgraded", "pressed"] }).join("\n"));
   if (process.env.DIFF_OUT) {
     const get = (o, path) => path.split(".").reduce((v, k) => (v == null ? v : v[k]), o);
     const seen = new Map(), lines = [];
