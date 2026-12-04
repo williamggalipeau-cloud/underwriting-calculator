@@ -86,6 +86,14 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | B15 | Rate cap wording contradicts the yearly rates (strike 3.91%, year 2 uncapped at 6.08%) | B |
 | B17 | Pipeline report "for Model Fund I" counts deals underwritten only in the joint venture | B |
 | B21 | A deal covering its debt 1.75x is told "Equity must fund shortfalls" (the default construction management fee is 1.5% of value every year) | B |
+| D2 | Track Record: "UW IRR 150.8% · UW multiple 2.51x" for a whole sale that Offers showed as underwritten at 47.5% and 4.06x; Sell/Hold's base plan becomes "Sell end of year 1" | D |
+| D3 | Closing statement "Net ≈" ignores the selling costs and loan payoff typed in (the saved line is right) | D |
+| D4 | Loan payoff on a sale is below the loan on Debt and rises with the closing date (to confirm: the holdback being drawn) | D |
+| D5 | A sold asset is still analysed on Sell/Hold; after a part sale it still shows the full SF and loan | D |
+| D10 | Sell/Hold "Term (yrs)" changes nothing | D |
+| D12 | An offer with no price shows "—0" and Assets for Sale says "best net $-6,201,075" | D |
+| D15 | IC approval reads "12 d late" on Dispositions home and the calendar but "Approved" on the sale's workflow | D |
+| D20 | Sell/Hold "Change each hold by" counts from the base plan, not what is showing, and drops a refinance decision silently | D |
 
 ## Open: the sample firm ties out (1.3.3.5.2)
 
@@ -105,6 +113,10 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | C1 | Business plans missing on Model Fund I assets | C (recheck: seen on the thin test firm; the firm loaded like the user's has them) |
 | B3 | A new deal's first underwriting starts at 35% NOI growth and a 4% exit cap; sample deals show IRRs of 41% to 69% (sample realism, with P6) | B |
 | B23 | No sample acquisition documents, comps or submarket on the five pipeline deals | B |
+| D1 | Sample sales are priced at about half the app's own value (Route 9: value now $25.92M, contract $13.15M; the memo asks to approve a loss) | D (with P6) |
+| D6 | Choosing a "saved snapshot" in the asset list quietly adds it to the portfolio | D (with A11) |
+| D16 | Disposition Candidates and Track Record empty, taxes "no budget" on the sample fund | D (recheck: seen on the thin test firm) |
+| D26b | Sample details: every buyer a "Private investor", wrong counties in parcel notes, a $180,000 roof job against a $10,800 finding | D |
 
 ## Open: consistency and wording (1.3.3.5.3)
 
@@ -154,7 +166,19 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | B24 | Acquisitions home: the "LOI" tile opens Pipeline unfiltered; a row opens the list, not the deal | B |
 | B25 | Phone: Underwriter with a deal (484 px) and an IC memo (477 px) slide sideways; Pipeline stage and calendar chips cut off | B |
 | B26 | Smaller notes from walk-through B (negative multiples, stage filters and totals, manual 7.2 and 7.37) | B |
-
+| D7 | Rent Delinquency on All portfolios says "Choose a portfolio"; the manual promises a roll-up | D |
+| D9 | Offers at computer width hides Net proceeds, IRR, Multiple and Select behind "Scroll for 9 more columns" | D (with B12) |
+| D11 | No way to remove an offer or a sale started by mistake; a new offer opens with the first listing already chosen | D |
+| D13 | Stage → Withdrawn makes the sale vanish before its reason can be typed | D |
+| D14 | A contract price change asks for its reason twice, in a browser pop-up | D |
+| D17 | "Add to capital plan" refusal has no link, stays on screen for other assets, and is offered on done and $0 findings | D |
+| D19 | Sell/Hold for an asset outside a portfolio is a dead end | D |
+| D21 | Instructions with no link (Track Record, New offer, the capital plan message) | D (with B20, P5) |
+| D22 | A listing with no offers is not on the Offers page | D |
+| D23 | Dollar boxes without commas on the four Property Management pages and the broker opinion price | D (with A21) |
+| D24 | Rent Delinquency: "Trend (2.4%)" and "2.9 months of rent" do not say of what | D |
+| D25 | Phone: Sell/Hold assumptions box scrambled; Offers card cuts the buyer's name | D |
+| D27 | The sale memo's "Returns: sell now or hold" section has no hold figure | D |
 
 ## From the plan's parked notes (P)
 
