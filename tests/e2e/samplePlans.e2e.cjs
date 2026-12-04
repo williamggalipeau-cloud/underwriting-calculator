@@ -65,7 +65,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   const texts = await rows.allInnerTexts();
   check(texts.length === 2, `two assets on the Watch List (${texts.map((t) => t.split("\n")[0]).join(", ")})`);
   const r9 = texts.find((t) => /Route 9 Small Bay/.test(t)) ?? "", hl = texts.find((t) => /Harbor Light Industrial/.test(t)) ?? "";
-  check(/At Risk/.test(r9) && /-1\d\.\d%/.test(r9) && /milestone late/.test(r9), `Route 9: At Risk, NOI over 10% under plan, a late milestone: ${r9.replace(/\s+/g, " ")}`);
+  check(/At Risk/.test(r9) && /-1\d\.\d%/.test(r9) && /2 milestones late \(Lease unit 017; Lease unit 018\)/.test(r9), `Route 9: At Risk, NOI over 10% under plan, and the two lease-up milestones late (since 1.3.3.5.2 a milestone is done only for a lease signed; units 017 and 018 are vacant on the rent roll): ${r9.replace(/\s+/g, " ")}`);
   check(/Off Plan/.test(hl) && /-\d\.\d%/.test(hl) && /Capital .* budget/.test(hl), `Harbor Light: Off Plan, capital over budget: ${hl.replace(/\s+/g, " ")}`);
   await p.getByTestId("assets-watch").screenshot({ path: S + "/samplePlans_watch.png" });
 

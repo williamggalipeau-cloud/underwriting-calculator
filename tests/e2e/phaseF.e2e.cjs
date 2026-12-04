@@ -61,7 +61,8 @@ let fails = 0; const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   await FX.openTab(p, "Debt");
   await p.waitForTimeout(1200);
   const panel = main.getByTestId("loan-agreement");
-  check((await panel.innerText()).includes("Not applied yet: the loan agreement and 1 cap confirmation"), "Debt tab lists the documents not applied yet");
+  // 1.3.3.5.2 (open list E46, C9): the line says where the documents are and that they are not on the asset yet.
+  check(/In the Document Library and not applied to this asset yet: the loan document[^.]* and 1 cap confirmation\. Review and apply in the Document Library\./.test((await panel.innerText()).replace(/\s+/g, " ")), "Debt tab lists the documents not applied yet, and says where to apply them");
   // Upload a confirmation from the Debt tab
   await panel.getByLabel("Upload rate cap confirmation").setInputFiles(`${D}/airport-flex-cap-2026.pdf`);
   await p.waitForTimeout(1200);

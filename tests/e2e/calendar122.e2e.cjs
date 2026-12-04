@@ -193,7 +193,7 @@ const phoneTab = async (p, name) => {
   const savedDeals = (saved?.new_data ?? saved?.data)?.deals ?? data.deals;
   const g0name = (await g0.locator("p").first().innerText()).split(" Under contract")[0].split(" Offers")[0].trim();
   const sale0 = savedDeals.flatMap((d) => (d.inputs.dispositions ?? []).filter((s) => (s.offers ?? []).length && g0name.startsWith(d.inputs.propertyName)).map((s) => ({ d, s })))[0];
-  const want = j(R + "/lib/dispositions.js").offersCompared(sale0.d.inputs, sale0.s, { todayISO: TODAY, sort: false }).filter((o) => o.price).map((o) => `${o.irr.toFixed(1)}%`);
+  const want = j(R + "/lib/dispositions.js").offersCompared(sale0.d.inputs, sale0.s, { todayISO: TODAY, sort: false }).filter((o) => o.price).map((o) => (o.irr == null ? "n/m" : `${o.irr.toFixed(1)}%`)); // 1.3.3.5.2: no IRR is worked for a hold under a year
   check(want.every((w) => irrs.map((t) => t.trim()).includes(w)), `the screen's IRRs are the library's (${want.join(", ")} vs ${irrs.join(", ")}; ${await g0.locator("p").first().innerText()})`);
 
   // ── Sell/Hold: the charts are not cut off ──

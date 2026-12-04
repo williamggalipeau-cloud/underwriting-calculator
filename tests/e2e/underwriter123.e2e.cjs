@@ -107,7 +107,7 @@ const phoneTab = async (p, name) => {
   const noiCell = await main.locator("tr", { hasText: "NOI before property mgmt" }).first().locator("td").allInnerTexts();
   const noiVals = noiCell.filter((t) => /\$/.test(t)).map(num);
   check(noiVals.length === want.years.length && noiVals.every((v, i) => Math.abs(v - Math.round(want.years[i].noi)) <= 1), `the cash flow below uses the built-up NOI of each year (${noiCell.slice(1, 4).join(", ")})`);
-  check(await shown(main.getByTestId("uw-noi-from-detail")) && (await main.getByLabel("Yr 1 NOI (fwd 12m)").count()) === 0, "the typed NOI box is replaced by a note that it comes from Detailed");
+  check(await shown(main.getByTestId("uw-noi-from-detail")) && (await main.getByLabel("Yr 1 NOI before mgmt fee (fwd 12m)").count()) === 0, "the typed NOI box is replaced by a note that it comes from Detailed");
   check((await main.locator("tr", { hasText: "Leasing costs (TI and commissions)" }).count()) === 1, "leasing costs show as their own line in the cash flow");
   await p.screenshot({ path: S + "/uw123_summary.png", fullPage: true });
 
@@ -149,7 +149,7 @@ const phoneTab = async (p, name) => {
   // Quick and back.
   await card.getByTestId("uw-mode-quick").click();
   await p.waitForTimeout(300);
-  check((await main.getByLabel("Yr 1 NOI (fwd 12m)").inputValue()).replace(/,/g, "") === String(uwDeal.quick.detail.quickNoiYear1) && (await card.getByTestId("uw-detail-tabs").count()) === 0, "Quick: the NOI typed before comes back, and the sub-tabs go");
+  check((await main.getByLabel("Yr 1 NOI before mgmt fee (fwd 12m)").inputValue()).replace(/,/g, "") === String(uwDeal.quick.detail.quickNoiYear1) && (await card.getByTestId("uw-detail-tabs").count()) === 0, "Quick: the NOI typed before comes back, and the sub-tabs go");
   await card.getByTestId("uw-mode-detailed").click();
   await p.waitForTimeout(300);
   await FX.openFolds(p, "uw-input-folds"); await FX.openFolds(p, "uw-folds"); // 1.2.36: the inputs and the details are folds
@@ -168,10 +168,10 @@ const phoneTab = async (p, name) => {
   await p.waitForTimeout(1200);
   if (await shown(card)) {
     check((await card.getByTestId("uw-mode-quick").getAttribute("aria-selected")) === "true", "another deal opens in Quick, as before");
-    const noiBefore = await main.getByLabel("Yr 1 NOI (fwd 12m)").inputValue();
+    const noiBefore = await main.getByLabel("Yr 1 NOI before mgmt fee (fwd 12m)").inputValue();
     await card.getByTestId("uw-mode-detailed").click();
     await p.waitForTimeout(300);
-    check(/Add the rent roll/.test(await card.getByTestId("uw-mode-note").innerText()) && (await main.getByLabel("Yr 1 NOI (fwd 12m)").inputValue()) === noiBefore, "Detailed with no rent roll: it asks for one and the typed NOI still drives the model");
+    check(/Add the rent roll/.test(await card.getByTestId("uw-mode-note").innerText()) && (await main.getByLabel("Yr 1 NOI before mgmt fee (fwd 12m)").inputValue()) === noiBefore, "Detailed with no rent roll: it asks for one and the typed NOI still drives the model");
     await card.getByRole("tab", { name: "Property" }).click();
     check((await card.getByLabel("Total square feet").inputValue()) === "48000" && (await card.getByLabel("Number of units").inputValue()) === "5", "Property, before a rent roll: size and units are the pipeline deal's");
     await card.getByTestId("uw-mode-quick").click();

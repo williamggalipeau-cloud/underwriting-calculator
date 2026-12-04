@@ -134,7 +134,7 @@ Each has a proof in `tests/node/figures13352` (run by `tests/node/investigated13
 | E41 | Asset Business Plan market check compares the average of the renewal targets with market rent ("Target lease-up rent $20.85 against $38.49, -45.8% Below market"; the one lease-up target is $39.64), and disagrees with Valuation's market check on the same asset | The market check uses the plan's lease-up rows only |
 | E43 | Sample plans: milestones are "done" for leases never signed (Airport "Renew unit 001/002/003 done", "Lease unit 012 done" with 012 vacant); Active Leasing says 012 is vacant "since 8/29/2026" though it was vacant at purchase | A milestone is done only for a lease signed; "vacant since" is no later than the purchase |
 | E45 | Current Leases: sample leases read "Not linked to a rent roll unit" though the tenant is on the rent roll at that unit; "Apply to rent roll" opens on "+ New unit" | Each sample lease is linked to the unit its abstract names |
-| E46 | Debt: LTC is labelled "Loan / (purchase price + closing costs)" and worked with the capex in (Route 9 58.0% shown, 62.5% by the label); "Not applied yet: the loan agreement" beside "sized by Loan agreement"; the effective rate range ignores the cap in year 2 ( | The LTC label says the cost it uses; the rate range uses each year's cap; one basis for the loan constant. "Not applied yet" beside "sized by" stays open (C9, below) |
+| E46 | Debt: LTC is labelled "Loan / (purchase price + closing costs)" and worked with the capex in (Route 9 58.0% shown, 62.5% by the label); "Not applied yet: the loan agreement" beside "sized by Loan agreement"; the effective rate range ignores the cap in year 2 ( | The LTC label says the cost it uses; the rate range uses each year's cap; one basis for the loan constant. The "Not applied yet" line now says the documents are in the Document Library and not on the asset (C9) |
 | E47 | Quarter-end sub line balance on NAV, Cash flows and Distribution Analysis leaves out the fee and interest draws ($30.90M against the capital record's $32.56M at 9/30/2026); LP NAV is worked on $32.56M and labelled "after $30.90M sub line" | The quarter-end line balance includes the expense draws on all three pages |
 | E48 | The quarter list of the Risk Report and Performance Report offers quarters before the first purchase (2025 Q2 to Q4) and shows 2026 Q3's figures under them | The quarter list starts at the first purchase |
 | E49 | "By year" tables put a full first hold year in 2026 and nothing in 2030 (Plan vs. actual fund NOI 2026 $8.01M; Total Economics property management 2026 $0.46M against $0.16M to date); Portfolio Return's calendar years are right | A hold year is shared between the calendar years it crosses, by days |
@@ -155,6 +155,7 @@ Each has a proof in `tests/node/figures13352` (run by `tests/node/investigated13
 | E58 (part) | Portfolio Impact lists Crossroads twice under one label with different results; "$-12.02M" dry powder with "No new limit breaches" and no warning; "vs. owned assets only" changed nothing on two candidates | Crossroads is listed once |
 | E61 (part) | Offers and Track Record annualise an IRR for a hold under a year; Sell/Hold shows "n/m" for the same assets. Sell/Hold's fund table shows net IRR above gross with no explanation | Offers, Track Record and Sell/Hold read "n/m" under a year; Sell/Hold says why net can be above gross |
 | E62 (part) | Sample sales: all three lose money with the reason "Business plan complete" (Route 9 under contract at $13.15M, below its $14.00M basis and its $16.55M value); sample REIT and fund buyers typed "Private investor"; Ironworks has no workflow though the manual sa | Reasons and buyer types fixed (D26b) |
+| C9 | Debt says "Not applied yet: the loan agreement" beside "sized by Loan agreement" | With E46: the line says where the documents are and that the terms on the page are the asset's own |
 | W13 | Found on the pages of the full sample firm before the review: "1 assets" beside Portfolio Return and "1 of the 1 loans" on a one-asset portfolio, "1 of 1 assets tagged" on Market Data, an issued report line "NAV $0"; a firm at 1.3.3.5.1 kept its sample sales' old listing date and tour after the load | Fixed; a count of one in the plural now fails the every-page walk (`tests/e2e/fullFirm.cjs`) |
 
 ## Not a fault
@@ -198,7 +199,7 @@ Each has a proof in `tests/node/figures13352` (run by `tests/node/investigated13
 | N3 | The sample pipeline has the joint venture under contract for $52.5M with $2M of dry powder | the sample market data release |
 | N4 | A10 leftover: sample offers are dated 4 to 16 days after a broker opinion that says 8 to 10 weeks | the sample market data release |
 | N5 | Portfolio Debt's cushion uses the model's occupancy, not the rent roll's (as Sell/Hold did before E60) | the model validation release |
-| N6 | Sample loan and cap documents read "abstracted" while their terms are applied with no link to the document (Debt says "not applied yet"); with C9 | 1.3.3.5.3 |
+| N6 | Sample loan and cap documents read "abstracted" while their terms are applied with no link to the document (the Debt page's line now says so in words; the status itself is still to fix) | 1.3.3.5.3 |
 | N7 | Months held are floored: 1/30 to 9/30/2026 is 7.98 months, counted as 7, so Airport's month-8 capital draw is not in the 9/30 cost; with E42 | the model validation release |
 | N8 | The Debt sub-tab of the Underwriter has no project list; "inputs on the left" wording (with B18); the Pipeline report prints "psa" and ISO dates (with E64) | 1.3.3.5.3 |
 | N9 | A sample plan's stored budget is built before the document terms are applied (debt service $276,588 in the budget, $261,739 in the model on one asset) | the model validation release |
@@ -221,7 +222,6 @@ Each has a proof in `tests/node/figures13352` (run by `tests/node/investigated13
 | A20 | Setup: the hover box stays open | A |
 | A21 | "now 100000000" with no commas | A |
 | A22 | "Developer" and "Admin" used for the same thing | A |
-| C9 | Debt says "Not applied yet: the loan agreement" beside "sized by Loan agreement" | C |
 | C13 | Valuation: tapping a method to read its working makes it the asset's method, with no way back | C |
 | C14 | Valuation says "Appraisals 0 done" while two appraisals wait in the fold below | C |
 | C16 | Active Leasing opens on all assets while its first line names one asset | C |
