@@ -106,7 +106,20 @@ async function openTab(p, tabName, opts = {}) {
   }
 }
 module.exports.openArea = openArea;
-module.exports.openTab = openTab;
+// 1.3.3.4: Return Stress Testing opens on the whole portfolio. The suites written before it test one asset's stress,
+// so opening the tab puts the page on the asset chosen at the top of the app (where it opened until 1.3.3.4), as a
+// person would with the page's picker. A suite that tests the whole portfolio passes { portfolio: true }.
+const stressAsset = async (p) => {
+  const pick = p.getByTestId("stress-picker");
+  if (!(await pick.count())) return;
+  const id = await pick.getAttribute("data-chosen-asset");
+  if (id && (await pick.locator(`option[value="${id}"]`).count())) { await pick.selectOption(id); await p.waitForTimeout(400); }
+};
+module.exports.stressAsset = stressAsset;
+module.exports.openTab = async (p, label, opts = {}) => {
+  await openTab(p, label, opts);
+  if (label === "Return Stress Testing" && !opts.portfolio) await stressAsset(p);
+};
 // 1.2.35: open every fold (components/Fold.jsx) that is closed inside one container, by pressing it as a person would.
 async function openFolds(p, containerTestId) {
   const closed = p.locator(`[data-testid="${containerTestId}"] details:not([open]) > summary`);

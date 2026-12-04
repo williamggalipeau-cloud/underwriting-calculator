@@ -54,7 +54,7 @@ check(near(C.getEffectiveRate(room, 1) * 100, 5) && near(C.getEffectiveRate(ST.a
 // ── Return Stress Testing: the asset chosen at the top of the app is listed once ──
 const ui = read("components/StressTest.jsx"), page = read("app/page.jsx");
 check(/\{!activeInFund && <option value="active">/.test(ui) && /const activeInFund = !!activeId && savedDeals\.some\(\(d\) => d\.id === activeId\)/.test(ui), "the \"active\" entry is listed only when that asset is not one of the portfolio's");
-check(/: activeInFund \? activeId : "active";/.test(ui), "the page opens on that asset by its own id, so its factors reach the Portfolio IRR");
+check(/data-chosen-asset=\{activeInFund \? activeId : "active"\}/.test(ui) && /hasPortfolio \? PORTFOLIO_ID : "active";/.test(ui), "the asset is known by its own id, so its factors reach the Portfolio IRR (since 1.3.3.4 the page opens on the whole portfolio)");
 check(/savedDeals=\{fundDeals\}\s+activeId=\{activeDealId\}/.test(page), "the app tells the page which asset is chosen");
 check(/data-testid="rate-rise-note"/.test(ui) && /rateRiseNote\(selectedInputs\)/.test(ui), "the note sits under Interest Rate Rise, for the chosen asset");
 check(/Cap Strike \(all-in: SOFR strike \+ spread\)/.test(read("components/DealInputs.jsx")), "the detailed inputs name the strike they hold: all-in, SOFR strike + spread");
@@ -81,7 +81,7 @@ check(/data-testid="commitments-used-parts">\{commitmentsUsedParts\(capital\)\.m
 
 // ── How this works and the manual ──
 const HW = j(R + "/lib/howItWorks.js");
-check(j(R + "/lib/version.js").APP_VERSION === "1.3.3.3" && JSON.parse(read("package.json")).version === "1.3.3.3", "the version is 1.3.3.3");
+check(/^1\.3\.3\.[3-9]$|^1\.3\.[4-9]|^1\.[4-9]|^[2-9]\./.test(j(R + "/lib/version.js").APP_VERSION) && JSON.parse(read("package.json")).version === j(R + "/lib/version.js").APP_VERSION, "the version is 1.3.3.3 or later, the same in package.json");
 
 console.log(fail ? `${fail} FAILED` : "ALL PASS");
 process.exit(fail ? 1 : 0);

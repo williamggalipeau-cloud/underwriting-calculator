@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baywise 1.3.3.4 mockup: stress testing on a portfolio basis</title>
+<style>
+  /* The proposed palette and type scale (docs/review-1.1.30/review_design.md, part 2). */
+  :root { --ink:#0F2A43; --primary:#1D4ED8; --primary-soft:#EEF4FF; --pos:#0F7B4F; --pos-soft:#E8F5EE; --neg:#B42318; --neg-soft:#FEECEB; --warn:#B54708; --warn-soft:#FFF4E5; --page:#F6F7F9; --card:#fff; --subtle:#F2F4F7; --line:#E4E7EC; --line-strong:#D0D5DD; --t1:#101828; --t2:#475467; --t3:#667085; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/20px Geist, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--t1); background:#E9ECF1; -webkit-font-smoothing:antialiased; }
+  main.doc { max-width: 430px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1.doc { font-size: 20px; line-height: 26px; margin: 6px 0 4px; }
+  p.docsub { color: var(--t2); margin: 0 0 10px; }
+  section.screen { background:#fff; border:1px solid var(--line-strong); border-radius:12px; padding:12px; margin: 14px 0; }
+  .tag { display:inline-block; font-size:12px; line-height:16px; font-weight:600; color:#fff; background:var(--t1); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  section.screen > h2 { font-size:16px; line-height:22px; margin:0 0 2px; font-weight:600; }
+  .why { color:var(--t2); margin:0 0 10px; }
+  .why b { color:var(--t1); font-weight:600; }
+  .new { display:inline-block; background:var(--pos-soft); color:var(--pos); border-radius:999px; font-size:12px; line-height:16px; font-weight:500; padding:0 7px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .note { background:var(--warn-soft); color:#7A3306; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .note b { font-weight:600; }
+  .fict { color:var(--t3); font-size:12px; line-height:16px; margin-top:8px; }
+
+  /* The phone frame: what the app itself would look like. */
+  .phone { border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:var(--page); }
+  .top { background:var(--ink); color:#fff; display:flex; align-items:center; height:48px; padding:0 14px; gap:10px; }
+  .logo { width:26px; height:26px; border-radius:6px; background:#fff; color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .brand { font-weight:600; font-size:15px; }
+  .top .sp { flex:1; }
+  .burger { font-size:20px; line-height:1; padding:6px 4px; }
+  .pick { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:8px 14px; }
+  .sel { border:1px solid var(--line-strong); border-radius:6px; padding:0 30px 0 10px; height:40px; display:flex; align-items:center; background:#fff; position:relative; flex:1; font-weight:500; min-width:0; }
+  .sel::after { content:"▾"; position:absolute; right:10px; color:var(--t2); }
+  .sel.small { height:34px; flex:none; font-weight:400; }
+  .saved { color:var(--t3); font-size:12px; white-space:nowrap; }
+  .body { padding:14px; }
+  .chatph { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px 10px; }
+  .chatph .l { font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin-bottom:6px; }
+  .crumb { color:var(--t3); font-size:12px; line-height:16px; }
+  .title { font-size:22px; line-height:28px; font-weight:600; margin:0; }
+  .lede { color:var(--t2); margin:2px 0 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi .l { font-size:12px; line-height:16px; color:var(--t2); }
+  .kpi .v { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12px; line-height:16px; color:var(--t3); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .hd { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .hd h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+  .count { font-size:12px; color:var(--t2); }
+  .seg { display:flex; border-bottom:1px solid var(--line); background:#fff; overflow:hidden; }
+  .seg span { flex:1; text-align:center; padding:10px 4px; color:var(--t2); font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+  .seg span.on { color:var(--primary); border-bottom-color:var(--primary); }
+  .row { padding:12px 14px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .a { display:flex; justify-content:space-between; gap:8px; font-weight:500; align-items:flex-start; }
+  .row .w { margin:2px 0 6px; color:var(--t1); }
+  .row .f { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .muted { color:var(--t3); font-size:12px; line-height:16px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; font-weight:500; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .chip.neg { background:var(--neg-soft); color:var(--neg); } .chip.warn { background:var(--warn-soft); color:var(--warn); } .chip.neu { background:var(--subtle); color:var(--t2); } .chip.pos { background:var(--pos-soft); color:var(--pos); }
+  .go { color:var(--primary); font-weight:500; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--line-strong); background:#fff; color:var(--t1); font-weight:500; white-space:nowrap; }
+  .btn.p { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .btn.d { background:var(--neg); border-color:var(--neg); color:#fff; }
+  .btn.q { border-color:transparent; color:var(--primary); padding:0 6px; }
+  .btn.full { display:flex; width:100%; margin-top:8px; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .strip { background:var(--primary-soft); color:#1E3A8A; padding:8px 14px; font-size:12px; line-height:16px; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .strip b { font-weight:600; }
+  dl.kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin:8px 0 0; }
+  dl.kv div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px dotted var(--line); padding-bottom:3px; }
+  dl.kv dt { color:var(--t2); font-size:12px; } dl.kv dd { margin:0; font-variant-numeric:tabular-nums; font-weight:500; }
+  /* menu sheet */
+  .sheet { background:#fff; }
+  .mi { display:flex; align-items:center; justify-content:space-between; padding:0 14px; height:44px; border-top:1px solid var(--line); font-weight:500; }
+  .mi.on { background:var(--primary-soft); color:var(--primary); }
+  .mi .car { color:var(--t3); }
+  .grp { padding:6px 14px 10px 14px; border-top:1px solid var(--line); background:#FAFBFC; }
+  .grp .gl { font-size:12px; line-height:16px; color:var(--t3); font-weight:500; margin:8px 0 2px; }
+  .grp .t { display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 10px; border-radius:6px; }
+  .grp .t.on { background:var(--primary); color:#fff; font-weight:500; }
+  .badge { font-size:12px; color:var(--t2); background:var(--subtle); border-radius:999px; padding:1px 8px; }
+  /* table in a scroll box */
+  .scroll { position:relative; border-top:1px solid var(--line); }
+  .scroll::after { content:""; position:absolute; top:0; right:0; bottom:0; width:34px; background:linear-gradient(to right, rgba(255,255,255,0), #fff 75%); }
+  table.t { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.t th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 10px; white-space:nowrap; }
+  table.t td { text-align:right; padding:10px 10px; border-top:1px solid var(--line); white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; font-weight:500; border-right:1px solid var(--line-strong); }
+  .more { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(--line); color:var(--t2); font-size:12px; }
+  /* form */
+  label.fl { display:block; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); margin:10px 0 4px; }
+  .inp { display:flex; align-items:center; height:40px; border:1px solid var(--line-strong); border-radius:6px; background:#fff; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .inp .pre { background:var(--subtle); color:var(--t2); align-self:stretch; display:flex; align-items:center; padding:0 10px; border-right:1px solid var(--line-strong); }
+  .inp .val { padding:0 10px; flex:1; }
+  .inp .ph { padding:0 10px; flex:1; color:#98A2B3; }
+  .inp.old { border-style:dashed; color:var(--t2); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { border:1.5px dashed var(--line-strong); border-radius:8px; padding:18px 14px; text-align:center; background:#fff; }
+  .empty h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .empty p { margin:0 0 10px; color:var(--t2); }
+  .dim { background:rgba(16,24,40,.45); padding:26px 14px; }
+  .dialog { background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); }
+  .dialog h4 { margin:0 0 4px; font-size:16px; line-height:24px; font-weight:600; }
+  .dialog p { margin:0 0 6px; color:var(--t2); }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+  .sub3 { font-size:12px; line-height:16px; font-weight:600; color:var(--t2); margin:12px 0 4px; }
+  .was { color:var(--t3); text-decoration:line-through; }
+  ol.q { padding-left: 20px; margin: 6px 0 0; }
+  ol.q li { margin: 0 0 10px; }
+  .rec { color:var(--pos); font-weight:600; }
+  .negn { color:var(--neg); font-variant-numeric:tabular-nums; }
+
+  /* 1.2.2 mockup additions */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); background:#fff; }
+  .cal .dh { font-size:12px; line-height:16px; color:var(--t2); text-align:center; padding:4px 0; background:var(--subtle); border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cal .d { min-height:54px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:2px 3px; font-size:12px; line-height:14px; min-width:0; }
+  .cal .d .n { color:var(--t3); }
+  .cal .d.off { background:#FAFBFC; }
+  .cal .d.today .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 5px; }
+  .ev { display:block; border-radius:3px; padding:1px 3px; margin-top:2px; font-size:10px; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ev.buy { background:var(--primary-soft); color:#1E3A8A; }
+  .ev.sell { background:var(--pos-soft); color:var(--pos); }
+  .ev.hard { background:var(--neg-soft); color:var(--neg); font-weight:600; }
+  .lg { display:flex; gap:10px; flex-wrap:wrap; padding:8px 14px; font-size:12px; color:var(--t2); background:#fff; border-top:1px solid var(--line); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .day { padding:10px 14px; border-top:1px solid var(--line); display:grid; grid-template-columns:62px 1fr; gap:10px; }
+  .day .dt { font-weight:600; } .day .dt small { display:block; font-weight:400; color:var(--t3); font-size:12px; }
+  .day .it { margin-bottom:6px; } .day .it:last-child { margin-bottom:0; }
+  .pill { display:inline-block; border-radius:999px; font-size:12px; line-height:16px; padding:0 7px; font-weight:500; white-space:nowrap; }
+  .pill.buy { background:var(--primary-soft); color:#1E3A8A; } .pill.sell { background:var(--pos-soft); color:var(--pos); } .pill.g { background:var(--subtle); color:var(--t2); } .pill.w { background:var(--warn-soft); color:var(--warn); } .pill.r { background:var(--neg-soft); color:var(--neg); }
+  .ms { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:9px 14px; border-top:1px solid var(--line); align-items:center; }
+  .ms .done { color:var(--pos); } .ms .ex { color:var(--t3); font-size:12px; }
+  .gh { background:var(--subtle); color:var(--t2); font-size:12px; line-height:16px; font-weight:600; padding:6px 14px; border-top:1px solid var(--line); }
+  table.f { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.f th { text-align:right; font-size:12px; line-height:16px; font-weight:500; color:var(--t2); background:var(--subtle); padding:8px 8px; }
+  table.f td { text-align:right; padding:9px 8px; border-top:1px solid var(--line); }
+  table.f th:first-child, table.f td:first-child { text-align:left; }
+  table.f tr.tot td { font-weight:600; border-top:2px solid var(--line-strong); background:#FAFBFC; }
+  table.f td.sumc, table.f th.sumc { background:var(--primary-soft); font-weight:600; }
+  .tabsrow { display:flex; gap:6px; flex-wrap:wrap; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line); }
+  .tabsrow span { border-radius:6px; padding:6px 10px; font-weight:500; color:var(--t1); background:var(--subtle); white-space:nowrap; }
+  .tabsrow span.on { background:var(--primary); color:#fff; }
+
+  .opt { padding:9px 14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .opt:first-child { border-top:0; }
+  .part { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--t3); background:#F9FAFB; padding:5px 14px; border-top:1px solid var(--line); }
+  .tk { display:inline-block; border:1px solid var(--line-strong); border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; font-size:12px; background:#fff; }
+  .tk.on { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); font-weight:600; }
+  .fld { background:#fff; border:1px solid var(--line-strong); border-radius:6px; padding:7px 10px; display:flex; justify-content:space-between; margin-top:6px; }
+
+  .fr { padding:12px 14px; border-top:1px solid var(--line); }
+  .fr:first-child { border-top:0; }
+  .fr .top2 { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .fr .nm { font-weight:600; }
+  .fr .val { font-variant-numeric:tabular-nums; font-weight:600; }
+  .track { height:6px; background:var(--subtle); border-radius:999px; margin:8px 0 6px; position:relative; }
+  .track i { position:absolute; left:0; top:0; bottom:0; background:var(--primary); border-radius:999px; }
+  .track b { position:absolute; top:-5px; width:16px; height:16px; border-radius:50%; background:#fff; border:2px solid var(--primary); margin-left:-8px; }
+  .odds { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; line-height:16px; color:var(--t2); }
+  .odds b { color:var(--t1); font-weight:600; }
+  .big { font-size:22px; line-height:28px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .pad { padding:12px 14px; }
+  table.w { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12px; line-height:16px; }
+  table.w th { text-align:right; font-weight:500; color:var(--t2); background:var(--subtle); padding:6px 8px; }
+  table.w td { text-align:right; padding:7px 8px; border-top:1px solid var(--line); }
+  table.w th:first-child, table.w td:first-child { text-align:left; }
+
+  .ans { background:#fff; border:1.5px solid var(--t1); border-radius:10px; padding:10px 14px; margin-bottom:10px; }
+  .ans .k { font-size:11px; line-height:16px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--t2); }
+  .ans .v { font-size:26px; line-height:32px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .ans .s { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .opt.on { background:var(--primary-soft); color:var(--primary); font-weight:600; }
+  .al { display:grid; grid-template-columns:1fr auto auto; gap:2px 12px; padding:9px 14px; border-top:1px solid var(--line); align-items:baseline; font-variant-numeric:tabular-nums; }
+  .al .n { font-weight:500; min-width:0; } .al .b { color:var(--t3); font-size:12px; } .al .x { font-weight:600; min-width:52px; text-align:right; }
+  .al .m { grid-column:1 / -1; color:var(--t3); font-size:12px; line-height:16px; }
+  .yrs { display:flex; gap:6px; flex-wrap:wrap; padding:0 14px 12px; }
+  .yr { height:36px; padding:0 12px; border:1px solid var(--line-strong); border-radius:6px; display:inline-flex; align-items:center; font-weight:500; background:#fff; }
+  .yr.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .bars { display:flex; align-items:flex-end; gap:2px; height:56px; margin:10px 0 4px; }
+  .bars i { flex:1; background:#B2CCFF; border-radius:2px 2px 0 0; } .bars i.t { background:var(--neg); }
+</style></head><body><main class="doc">
+<h1 class="doc">Baywise 1.3.3.4 · mockup for your mark-up</h1>
+<p class="docsub">Return Stress Testing on the whole portfolio as well as one asset. The figures are worked from the sample fund, Model Fund I (fictional). Nothing is built until you have marked this up.</p>
+<section class="screen" id="A"><span class="tag">A · The whole portfolio</span><h2>One stress on every asset at once</h2><p class="why">The picker on the page gets a first line, <b>Whole portfolio</b>. Move a factor once and all nine assets take it. The answer at the top is the portfolio's IRR.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 9:14 AM</div></div><div class="body"><div class="crumb">Portfolio Management · Return Stress Testing</div><h3 class="title">Return Stress Testing</h3><p class="lede">Move a factor and see what it does to the return.</p>
+<label class="fl" style="margin-top:0">Stress <span class="new">New</span></label><div class="card"><div class="opt on"><span>Whole portfolio · 9 assets</span><span>✓</span></div><div class="opt"><span>Airport Flex Park</span></div><div class="opt"><span>Route 9 Small Bay</span></div><div class="opt"><span class="muted">7 more assets…</span></div></div>
+<div class="ans"><div class="k">Portfolio IRR under this stress · Model Fund I</div><div class="v">28.6%</div><div class="s"><span>34.0% in the plan, −5.4 points</span><span class="chip pos">Plausible: about 1 year in 4</span></div></div>
+<div class="kpis"><div class="kpi"><div class="l">Lowest asset IRR</div><div class="v">19.6%</div><div class="s">Harbor Light · 25.1% in the plan</div></div><div class="kpi"><div class="l">Lowest DSCR</div><div class="v">1.55x</div><div class="s">Lakeshore · 1.61x in the plan</div></div></div>
+<div class="card"><div class="hd"><h3>Risk factor adjustments</h3><span class="sp" style="flex:1"></span><span class="go">Reset</span></div>
+<div class="fr"><div class="top2"><span class="nm">Higher vacancy</span><span class="val">+3.0 pts</span></div><div class="track"><i style="width:60%"></i><b style="left:60%"></b></div><div class="odds">Every asset, on top of its own vacancy</div></div>
+<div class="fr"><div class="top2"><span class="nm">Interest rate</span><span class="val">+100 bp</span></div><div class="track"><i style="width:33%"></i><b style="left:33%"></b></div><div class="odds">Every loan · caps and swaps still apply</div></div>
+<div class="fr"><div class="top2"><span class="nm">Exit cap rate</span><span class="val">+0.50 pts</span></div><div class="track"><i style="width:25%"></i><b style="left:25%"></b></div><div class="odds">Every asset's sale</div></div>
+<div class="more"><span>Rent growth, opex, construction: not moved</span><span class="go">Show</span></div></div>
+<div class="card"><div class="hd"><h3>Each asset</h3><span class="count">plan → stressed IRR</span></div><div class="al"><span class="n">Airport Flex Park</span><span class="b">31.9%</span><span class="x">26.5%</span></div><div class="al"><span class="n">Route 9 Small Bay</span><span class="b">34.0%</span><span class="x">28.7%</span></div><div class="al"><span class="n">Harbor Light Industrial</span><span class="b">25.1%</span><span class="x">19.6%</span></div><div class="al"><span class="n">Ridgeway Trade Center</span><span class="b">40.7%</span><span class="x">35.4%</span></div><div class="al"><span class="n">Canal Street Workshops</span><span class="b">27.1%</span><span class="x">21.6%</span></div><div class="more"><span>4 more assets</span><span class="go">Show all</span></div></div>
+<p class="fict">Tap an asset to open it with this stress on it.</p></div></div>
+<p class="fict">Worked from the sample fund, Model Fund I (fictional): its nine assets with +3.0 points of vacancy, +100 bp and +0.50 on the exit cap.</p></section><section class="screen" id="B"><span class="tag">B · Replay a year</span><h2>A real year, on the whole portfolio</h2><p class="why">Each asset replays that year <b>from its own market's history</b>, so Houston's 2009 is not Las Vegas's 2009. Rates and costs are national.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 9:14 AM</div></div><div class="body"><div class="crumb">Portfolio Management · Return Stress Testing</div>
+<div class="ans"><div class="k">Portfolio IRR in a replay of 2009 · Model Fund I</div><div class="v">11.5%</div><div class="s"><span>34.0% in the plan, −22.5 points</span></div></div>
+<div class="card"><div class="hd"><h3>Replay a real year</h3></div><div class="yrs" style="padding-top:12px"><span class="yr">2005</span><span class="yr">2008</span><span class="yr on">2009</span><span class="yr">2020</span><span class="yr">Other ▾</span></div>
+<div class="gh">The same in every market</div><div class="al"><span class="n">Rent growth cut</span><span class="b"></span><span class="x">+16.0 pts</span></div><div class="al"><span class="n">Interest rate</span><span class="b"></span><span class="x">−9 bp</span></div><div class="al"><span class="n">Opex · Construction</span><span class="b"></span><span class="x">−1.8% · −8.4%</span></div>
+<div class="gh">Each asset's own market</div><div class="al"><span class="n">Vacancy</span><span class="b">from −1.7</span><span class="x">to +0.9 pts</span></div><div class="al"><span class="n">Exit cap</span><span class="b">from −1.3</span><span class="x">to +0.8 pts</span></div></div>
+<div class="card"><div class="hd"><h3>Each asset</h3><span class="count">plan → 2009 IRR</span></div><div class="al"><span class="n">Airport Flex Park</span><span class="b">31.9%</span><span class="x">14.0%</span><span class="m">Las Vegas's 2009</span></div><div class="al"><span class="n">Route 9 Small Bay</span><span class="b">34.0%</span><span class="x">10.7%</span><span class="m">Kent's 2009</span></div><div class="al"><span class="n">Harbor Light Industrial</span><span class="b">25.1%</span><span class="x">13.6%</span><span class="m">Long Beach's 2009</span></div><div class="al"><span class="n">Ridgeway Trade Center</span><span class="b">40.7%</span><span class="x">18.9%</span><span class="m">Fort Worth's 2009</span></div><div class="al"><span class="n">Canal Street Workshops</span><span class="b">27.1%</span><span class="x negn">−3.7%</span><span class="m">Houston's 2009</span></div><div class="al"><span class="n">Mill Creek Business Park</span><span class="b">32.2%</span><span class="x">6.1%</span><span class="m">Everett's 2009</span></div><div class="al"><span class="n">Southpoint Flex</span><span class="b">41.9%</span><span class="x">18.2%</span><span class="m">Henderson's 2009</span></div><div class="al"><span class="n">Granite Ave Industrial</span><span class="b">30.8%</span><span class="x">10.1%</span><span class="m">Fontana's 2009</span></div><div class="al"><span class="n">Lakeshore Service Center</span><span class="b">32.0%</span><span class="x">8.3%</span><span class="m">Dallas's 2009</span></div></div>
+</div></div><p class="fict">Worked from the sample fund and the sample market history (fictional).</p></section><section class="screen" id="C"><span class="tag">C · Odds and risk</span><h2>How unusual, for the portfolio</h2><p class="why">The same two boxes an asset has today, worked for the portfolio: the odds of a return this bad, and the return for the risk taken.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 9:14 AM</div></div><div class="body"><div class="crumb">Portfolio Management · Return Stress Testing</div>
+<div class="card"><div class="hd"><h3>How unusual is this stress?</h3></div><div class="pad"><div class="muted">A portfolio return this bad or worse (28.6%)</div><div class="big">About 1 year in 4</div><span class="chip pos">Plausible</span>
+<div class="bars"><i class="t" style="height:3%"></i><i class="t" style="height:5%"></i><i class="t" style="height:8%"></i><i class="t" style="height:14%"></i><i class="t" style="height:21%"></i><i class="t" style="height:32%"></i><i class="t" style="height:46%"></i><i class="" style="height:62%"></i><i class="" style="height:78%"></i><i class="" style="height:92%"></i><i class="" style="height:100%"></i><i class="" style="height:96%"></i><i class="" style="height:85%"></i><i class="" style="height:71%"></i><i class="" style="height:55%"></i><i class="" style="height:41%"></i><i class="" style="height:28%"></i><i class="" style="height:19%"></i><i class="" style="height:12%"></i><i class="" style="height:7%"></i><i class="" style="height:5%"></i><i class="" style="height:3%"></i></div><div class="muted" style="display:flex;justify-content:space-between"><span>Worst 5%: 20.7%</span><span>Middle: 35.2%</span><span>Best 5%: 50.9%</span></div>
+<p class="muted" style="margin:8px 0 0">1,000 simulated years. In each one every market gets the same draw, sized by that market's own history.</p></div></div>
+<div class="card"><div class="hd"><h3>Risk-adjusted return</h3><span class="new">Portfolio</span></div><div class="pad"><div class="kpis" style="margin-bottom:0"><div class="kpi"><div class="l">Expected IRR</div><div class="v">35.4%</div></div><div class="kpi"><div class="l">Spread of outcomes</div><div class="v">9.2 pts</div></div><div class="kpi"><div class="l">Sharpe</div><div class="v">3.39</div><div class="s">risk-free 4.35%</div></div><div class="kpi"><div class="l">Worst 5%</div><div class="v">20.7%</div></div></div></div></div>
+<div class="note"><b>Why question 4 matters.</b> If the nine markets moved independently instead, bad years would mostly cancel out: the spread falls from 9.2 to 3.3 points and the same stress reads "about 1 year in 71", Highly unlikely.</div>
+</div></div><p class="fict">Worked from the sample fund (fictional), same stress as picture A.</p></section><section class="screen" id="D"><span class="tag">D · One asset</span><h2>The portfolio's stress, plus the asset's own</h2><p class="why">Open an asset and it shows the portfolio's stress it is carrying. Its own sliders add to that, for a problem only this asset has.</p><div class="phone"><div class="top"><div class="logo">B</div><div class="brand">Baywise</div><div class="sp"></div><div class="burger">☰</div></div><div class="pick"><div class="sel">Model Fund I</div><div class="saved">Saved 9:14 AM</div></div><div class="body"><div class="crumb">Portfolio Management · Return Stress Testing</div>
+<label class="fl" style="margin-top:0">Stress</label><div class="sel" style="margin-bottom:10px">Harbor Light Industrial</div>
+<div class="ans"><div class="k">IRR under this stress · Harbor Light Industrial</div><div class="v">19.6%</div><div class="s"><span>25.1% in the plan, −5.5 points</span></div></div>
+<div class="strip" style="border-radius:8px;margin-bottom:10px"><span><b>From the whole portfolio:</b> vacancy +3.0 pts, rate +100 bp, exit cap +0.50</span><span class="go">Change</span></div>
+<div class="card"><div class="hd"><h3>This asset's own</h3><span class="sp" style="flex:1"></span><span class="go">Reset</span></div>
+<div class="fr"><div class="top2"><span class="nm">Higher vacancy</span><span class="val">+0.0 pts</span></div><div class="track"><b style="left:0"></b></div><div class="odds">+3.0 from the portfolio · total +3.0 pts</div></div>
+<div class="fr"><div class="top2"><span class="nm">Construction overrun</span><span class="val">0%</span></div><div class="track"><b style="left:0"></b></div><div class="odds">Not moved</div></div>
+<div class="more"><span>4 more factors</span><span class="go">Show</span></div></div>
+<p class="fict">On the whole-portfolio page, an asset with its own stress is marked "own stress" in the list.</p></div></div></section><section class="screen" id="Q"><span class="tag">Q · Questions for you</span><h2>Six choices</h2><p class="why">Each has my recommendation. "Yes to all" works, or name the ones to change.</p><ol class="q">
+<li><b>Where you choose.</b> "Whole portfolio" is the first line of the picker already on the page, and the page opens on it. <span class="rec">Recommended.</span> The other choice: two buttons, Portfolio and Asset, above the picker.</li>
+<li><b>The same move for every asset.</b> +3.0 points of vacancy means +3.0 on each asset. <span class="rec">Recommended.</span> The other choice: the same number of standard deviations, so a calmer market moves less.</li>
+<li><b>Replays use each asset's own market,</b> as in picture B. <span class="rec">Recommended.</span></li>
+<li><b>Odds assume the markets move together</b> (one draw a year for all, sized by each market's history). It is the cautious reading: about 1 year in 4, not 1 in 71. <span class="rec">Recommended.</span> A measured link between markets could come later.</li>
+<li><b>An asset's own stress adds to the portfolio's,</b> as in picture D. <span class="rec">Recommended.</span> The other choice: the asset's own replaces it.</li>
+<li><b>One portfolio at a time.</b> The page stays on the portfolio chosen at the top; a stress across every portfolio of the firm is a later release. <span class="rec">Recommended.</span></li>
+</ol><div class="note"><b>Not in 1.3.3.4:</b> saving a named scenario, and the portfolio stress in a report. Say so if either should be.</div></section></main></body></html>

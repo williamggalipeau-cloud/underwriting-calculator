@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.3.3** (2026-12-03). The version shows at the foot of Home
+Version: **1.3.3.4** (2026-12-04). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -459,6 +459,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
 **New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
+
+**New in 1.3.3.4.** **Stress testing on a portfolio basis (your "all scenarios should be able to run on an asset and portfolio basis", 12/3; "Yes to all six questions" on the mockup, 12/4).** Nothing to run in Supabase. **Return Stress Testing** now opens on **Whole portfolio**, the first line of the page's own picker. **One move, every asset:** a factor moved there is the same move on each asset of the portfolio, and the answer at the top is the **portfolio's IRR** under it, against the plan. Two figures sit under it: the **lowest asset IRR** and the **lowest DSCR**, each with whose it is. **Each asset** is listed with its IRR in the plan and under the stress; press one to open it. **Replay a year** on the whole portfolio and each asset replays that year from its own market's history. **The odds** of a portfolio return this bad, and the **risk-adjusted return** of the portfolio, come from 1,000 simulated years in which every market takes the same draw (the cautious reading). **On one asset:** a strip says what it carries from the whole portfolio, and its own factors add to that; an asset with a stress of its own is marked "own stress" in the portfolio's list. **Reset** puts back the factors of what is chosen; **Reset all** on the whole portfolio also clears every asset's own stress. One portfolio at a time: a stress across every portfolio of the firm is a later release. See §7.120.
 
 **New in 1.3.3.3.** **Three figures that looked wrong, explained or fixed (your questions of 12/3).** Nothing to run in Supabase. **Return Stress Testing, a fix:** the asset chosen at the top of the app was listed twice in the page's own list, and the page opened on the first entry, whose factors never reached the **Portfolio IRR**. It is now listed once, and the Portfolio IRR moves with its factors. **Return Stress Testing, Interest Rate Rise:** a rate cap is on SOFR only (your "Rate cap should be SOFR Only"): the borrower pays the lower of SOFR and the strike, plus the spread. The model already worked that way, so no return figure changes. Where SOFR in the plan is already at the cap, or the loan is swapped, a rise in rates does not reach the borrower, and a line under the factor now says so, with the strike. **Capital & dry powder:** "Commitments used incl. plans" now lists its parts as amounts (called to date, on the sub line and not yet repaid, purchases with no entry tagged, needs after today), so the sum can be checked on the card. No figure changed. Details in §7.119.
 
@@ -928,6 +930,18 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.3.4** — a new session (12/4). The session record, counted when
+  this was written, shows two cloud-session tools already in the table:
+  `subscribe_pr_activity` once (watching this release's pull request) and
+  `send_later` once (a check on its tests), and **one agent, new to this
+  list: pr-test-analyzer** (from the installed pr-review-toolkit plugin),
+  called once to read this release's tests and say what they would miss.
+  It was told to change nothing. No skill, no other connector. The plugin catalog was searched once with the session's own
+  search tool, which is not a connector, when you asked whether plugins
+  could help with testing; nothing was installed. The mockup's figures and
+  the release's were worked with the session's own file and command tools
+  from the sample fund. **The live database was not read or changed, and
+  the release has no database script.**
 - **1.3.3.3** — the same session (evening of 12/3). The session record,
   counted when this was written, shows one cloud-session tool already in the table:
   `subscribe_pr_activity` once (watching this release's pull request).
@@ -1405,8 +1419,12 @@ skill, agent or connector beyond the two Supabase tools noted above).
   tab, the data each one shows and every document type, and which of them
   Model Fund I has sample material for. It changed nothing.
 
-**Custom agents.** There are none. The four above are standard Claude Code
-agent types. The repository defines no agents, skills or commands of its own
+- **pr-test-analyzer (1.3.3.4)** — a read-only reviewer from the installed
+  pr-review-toolkit plugin, called once on the portfolio stress release to
+  find behaviour its tests do not really check. It changed nothing.
+
+**Custom agents.** There are none. The ones above are standard Claude Code
+agent types, or come from an installed plugin (pr-test-analyzer). The repository defines no agents, skills or commands of its own
 (`.claude/` holds only `settings.json`: the list of pre-approved Supabase
 read tools and, since 12/1 at your request, web search and read-only
 fetches of thirteen named public data hosts of the New York Fed, FRED, the
@@ -2977,6 +2995,11 @@ history up to the move, kept for reading. Nothing is kept in the browser.
   stamps who and when; the list of changed fields comes from the app.
 
 ### 7.18 Stress test and sensitivity
+
+**Whole portfolio or one asset (1.3.3.4).** The page opens on the whole
+portfolio; the sliders below then move every asset by the same amount. On
+one asset they move that asset only, on top of what it carries from the
+whole portfolio. §7.120 has the detail.
 
 **Stress sliders:**
 - **Vacancy +x pts:**
@@ -6613,15 +6636,18 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - Base case figures are in grey; stressed figures are in colour.
 - On an asset with a rent roll, added vacancy takes that many points of gross rent each year, on top of the vacancy its leases already produce; on an asset without one it is added to the vacancy rate, and renewals and downtime worsen to match.
 - A rate increase is a rise in SOFR on a floating loan, or in the rate of a fixed one. A rate cap limits SOFR, not the spread: where SOFR in the plan is already at the cap, or the loan is swapped, a rise does not change the return, and a line under the factor says so.
-- The asset chosen at the top of the app is listed once, and the page opens on it.
-- The portfolio effect reruns the stressed asset's cash flows inside its portfolio and recomputes the portfolio's IRR.
-- Reset puts every factor back to 0 for the asset. Reset all also puts back the typed standard deviations, the risk-free rate and the target.
+- The page opens on the whole portfolio, the first line of its picker. A factor moved there is the same move on every asset (+3 points of vacancy on each), and the answer is the portfolio's IRR, with each asset in the plan and under the stress listed below.
+- A year replayed on the whole portfolio uses each asset's own market's history, so one market's 2009 is not another's. Moves that were the same everywhere (rates, costs) show once; the others show their range.
+- Choose an asset in the picker, or press it in the list, to stress it alone. It carries the whole portfolio's stress, shown in a strip, and its own factors add to that. Each asset is listed once.
+- The portfolio's IRR is recomputed from every asset's stressed cash flows, dated as on Portfolio Return.
+- Reset puts every factor back to 0 for what is chosen. Reset all also puts back the typed standard deviations, the risk-free rate and the target, and on the whole portfolio every asset's own stress.
 
 **Return Stress Testing, "How unusual is this stress?"** (the full rules are in §7.47; 1.2.12). How likely a stress like this is in any one year.
 - Each factor you move shows the odds of a move that large or larger in one year, in the direction that hurts: its size is divided by that factor's standard deviation (a typical one-year move) and read off a bell curve.
 - Up to 1 standard deviation is Plausible (about 1 year in 6, or more often); over 1 and up to 2 is Unlikely (down to about 1 year in 44); over 2 is Highly unlikely.
 - A return this bad or worse: 2,000 years are simulated with the factors moving together as they tend to, the asset's model is run for each, and the odds are the share of those years whose IRR is as bad as the stressed case or worse. It is worked out again by itself when you move a factor.
 - These moves all together: the share of 100,000 simulated years in which every factor you moved is at least as far out as you set it. One move alone shows its own odds.
+- For the whole portfolio: 1,000 years are simulated, and in each one every market takes the same draw, sized by that market's own history, so a bad year is bad for every asset at once. That is the cautious reading; if the markets moved independently, bad years would partly cancel out and the same stress would look rarer. The risk-adjusted return of the portfolio is worked from the same 1,000 years.
 - The two answers often differ by a lot: the exact stress can be rare while many other mixes of moves do the same damage to the return.
 - A standard deviation comes from the best history there is: the asset's submarket in your Market Data, then its metro, then its market from a data service you have uploaded, then a national public series, then a default, blended by years of data (Market Data, History for stress testing). You can change any of them in the table.
 - The odds assume moves follow a bell curve. Property markets have bad years more often than that, so read them as a guide.
@@ -8081,6 +8107,32 @@ Only on a computer ("Computer"):
 **Property Use Mix.** Your words: "Property Use Mix. Use it everywhere." The box that was "Office and industrial mix" lists five uses (Industrial, Flex, Office, Retail, Other) and the office build-out; it has the new name on Portfolio Summary, Rent Roll and Asset Business Plan → Leasing. No figure changed (§7.67).
 
 **Tests.** `tests/node/reset1332.test.cjs` (the list, each page's "changed" and "back to default" on the sample fund's own assets, the pages' code, How this works, the new name). `tests/e2e/reset1332.e2e.cjs`: on the sample firm, each of the six pages has a figure changed and Reset pressed, the page and what is saved are read back, Cancel is tried where Reset asks, a saved Sell/Hold scenario survives, a Read Only person and a phone are checked. The consistency walk (`consistency132`) has a new rule: a page's Reset is named "Reset", looks the same everywhere and is not shown on a phone.
+
+### 7.120 Stress testing on a portfolio basis (`lib/stressPortfolio.js`, `components/StressTest.jsx`, version 1.3.3.4)
+
+**Why.** Your note of 12/3: "all scenarios should be able to run on an asset and portfolio basis. Right now the system just allows asset level testing." Scoped on a phone mockup (`docs/mockups/stress_1334_*.png`) with six questions; your answer on 12/4: "Yes to all six questions."
+
+**1. Where you choose.** The picker on Return Stress Testing has a first line, **Whole portfolio · N assets**, and the page opens on it. Under it each asset is listed once. An asset that is open but not in the portfolio is listed on its own and takes no part in the portfolio's stress.
+
+**2. One move, every asset.** A factor moved on the whole portfolio is the same move on each asset: +3 points of vacancy is +3 points on every asset, +100 bps is +100 bps on every loan (each loan's cap or swap still applies). Each asset is underwritten again under it by the same function as on its own page (`applyStress`, then `underwrite`). The **portfolio IRR** is then worked from every asset's stressed cash flows on quarterly dates, each from its acquisition date, as on Portfolio Return. With no factor moved it is Portfolio Return's own figure.
+
+**What the page shows.** The answer: the portfolio IRR under the stress, the plan's, the change in points, and the odds. Two figures: the **lowest asset IRR** and the **lowest DSCR**, each with the asset's name and its figure in the plan. An asset whose return cannot be worked under the stress (its equity is gone) is named as the lowest, with "no return under this stress". Under Interest Rate Rise a note says how many of the portfolio's loans have a rate cap or swap that keeps a rise from the borrower, which is why a rise in rates can move the answer very little. Then the replay, the factors, and **Each asset**: its IRR in the plan and under the stress. Press an asset to open it.
+
+**3. A year replayed.** On the whole portfolio each asset replays the year from its own market's history (the same ladder as on one asset: its submarket, its metro, its market from a data service, then the national series). A table lists the six factors: one figure where the move was the same in every market, a range where it was each market's own. The sliders sit at the average of the moves of the assets whose market has the history; moving one by hand ends the replay and carries on from there. If an asset's market has no history for a factor that other markets do, a note names the asset and the factor, and that factor is not moved for it.
+
+**4. The odds.** 1,000 years are simulated. In each, one set of moves is drawn (the six factors moving together as they tend to) and **every market takes that same draw**, sized by its own market's standard deviations; every asset is underwritten and the portfolio's IRR is worked for the year. The odds are the share of those years with a portfolio IRR as bad as the stress or worse, with the same words as on an asset (Plausible, Unlikely, Highly unlikely). This assumes the markets move together, which is the cautious reading: if they moved independently, bad years would partly cancel out and the same stress would look much rarer. A measured link between markets may come later. The work is done in steps, so the page shows "Working out the odds…" with a percentage for a few seconds. A single market's standard deviations and "Has the bell curve held up?" are shown on an asset's page, not on the whole portfolio's. A standard deviation typed on an asset's page is that asset's market's for its own odds; the portfolio's odds always use each market's own history. A simulated year in which the portfolio's return cannot be worked counts as worse than the stress. If the stressed return itself cannot be worked, the page says so and gives no odds.
+
+**Risk-adjusted return of the portfolio.** From the same 1,000 years: the expected IRR, the spread of outcomes, Sharpe, Sortino, the chance of missing the target, of a loss, and the worst 5%. The risk-free rate starts at the forward curve's average over the assets' average hold; the target starts at the plan's own portfolio IRR. Both can be typed over for the visit.
+
+**5. One asset.** An asset of the portfolio carries the whole portfolio's stress: a strip above the replay says what ("From the whole portfolio: vacancy +3.0 pts, rate +100 bp"), with **Change** to go back to it. Its own sliders start at 0 and **add** to that; each factor's line says how much is the portfolio's and the total. Its odds are for the total move. Back on the whole portfolio, the asset is marked **own stress** in the list and the portfolio IRR counts it.
+
+**Reset.** Reset puts back the factors of what is chosen (the whole portfolio's, or the asset's own). Reset all also puts back the typed standard deviations and the two rates, and on the whole portfolio it clears every asset's own stress.
+
+**6. One portfolio at a time.** The page works on the portfolio chosen at the top of the app. With "All portfolios" chosen there, the page is given every portfolio's assets, and the first line of the picker then reads **All portfolios · N assets**; choose one portfolio at the top to stress it alone. A stress across every portfolio of the firm is a later release. Not in this release either: saving a named scenario, and the portfolio stress in a report.
+
+**On a phone.** A phone views: the picker works, a year can be replayed on the whole portfolio or an asset, an asset opens from the list, and Reset is shown. The sliders are a computer's.
+
+**Nothing is saved.** As before, a stress lasts for the visit.
 
 ### 7.119 Three figures explained or fixed (`lib/stress.js`, `lib/capitalActivity.js`, `components/StressTest.jsx`, version 1.3.3.3)
 
@@ -9591,6 +9643,7 @@ Every future release is checked against these:
 | **1.3.3.1** | **Who else is on this asset or portfolio (your "ok. Do that", 12/3; "Same asset or portfolio", "Ask before saving", "Yes, one script").** An amber badge beside "Working on:" names a colleague on the same asset or portfolio and their page; while it shows, a save waits for **Save anyway** (one answer holds for that asset and those people). Only who and where is sent, nothing is stored, and `supabase/release_1_3_3_1.sql` keeps the channel to your firm's people. §7.117, §12.12 | Live 12/3 |
 | **1.3.3.2** | **Reset on every page where figures are tried out (your question of 12/3; "All six", "Leave it out", "Ask first", "Replace both"), and Property Use Mix ("Use it everywhere").** One **Reset** button, the look of Return Stress Testing's, on Sell/Hold Analysis, Value by method, Portfolio Impact, the Refinance planner, Distribution Analysis and the Risk Report's TI scenario; it asks first where the figures are saved for the firm and never deletes a saved scenario or proposal. "Office and industrial mix" is renamed Property Use Mix. §7.118 | Live 12/3 |
 | **1.3.3.3** | **Three figures explained or fixed (your questions of 12/3).** Return Stress Testing lists the chosen asset once, so its factors move the Portfolio IRR; a line under Interest Rate Rise says when a rate cap (on SOFR only) or a swap keeps a rise from changing the return; Capital & dry powder lists the parts of "Commitments used incl. plans" as amounts. No return figure changed. §7.119. | Live 12/3 |
+| **1.3.3.4** | **Stress testing on a portfolio basis (your "all scenarios should be able to run on an asset and portfolio basis", 12/3; "Yes to all six questions", 12/4).** Return Stress Testing opens on the whole portfolio: one move on every asset, the portfolio's IRR as the answer, each asset listed in the plan and under the stress, a year replayed from each asset's own market, and the odds and the risk-adjusted return for the portfolio (the markets assumed to move together). An asset carries the portfolio's stress and adds its own. Nothing to run in Supabase. See §7.120. |
 | **1.3.3** | **The phone "view and act" (your "The phone should be to view things and address items that need immediate attention only", 12/3), Report a problem, "Working on:" and your firm's name in Georgia.** One rule in one file decides what a phone may do: view everything, approve, complete a workflow step, mark an action done, ask Baywise, report a problem. Edit controls are not shown on a phone and one line says "Sorry - that task is only allowed on a computer". Report a problem is at the foot of every page; Admins get a red line on Home and a list in Setup → Firm (one script, `supabase/release_1_3_3.sql`). | Built 12/3 |
 | **1.3.2.2** | **Continue with Apple greyed out (your "Grey out the Apple Sign-in button for now", 12/3).** The button stays on the sign-in form, grey and marked "coming soon", and cannot be pressed until Apple sign-in is set up. Nothing to run in Supabase. |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
@@ -9617,6 +9670,18 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.3.4
+
+Stress testing on a portfolio basis. Nothing to run in Supabase.
+
+- **Return Stress Testing opens on the whole portfolio**, the first line of its picker.
+- **One move, every asset:** the answer is the portfolio's IRR under it, with the lowest asset IRR and the lowest DSCR beneath.
+- **Each asset** is listed with its IRR in the plan and under the stress. Press one to open it.
+- **Replay a year:** each asset replays it from its own market's history.
+- **Odds and risk-adjusted return for the portfolio**, from 1,000 simulated years in which the markets move together.
+- **On one asset:** it carries the portfolio's stress, and its own adds to it.
+- **Not changed:** every asset's own figures; nothing is saved from a stress.
 
 ### What's in 1.3.3.3
 
