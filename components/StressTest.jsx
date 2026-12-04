@@ -151,6 +151,9 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
   // opens on it. Its stress (`pf`: factors moved by hand, or a year replayed with each asset's own market) is carried
   // by every asset of the portfolio, and an asset's own stress adds to it.
   const hasPortfolio = savedDeals.length > 0;
+  // One portfolio at a time (choice 6). With "All portfolios" chosen at the top the page is given every portfolio's
+  // assets, so the first line of the picker says so rather than calling them one portfolio.
+  const manyFunds = new Set(savedDeals.map((d) => (d.inputs?.fundName ?? "").trim()).filter(Boolean)).size > 1;
   const [pickedId, setSelectedId] = useState(null);
   const pickedOk = pickedId === PORTFOLIO_ID ? hasPortfolio : pickedId === "active" ? !activeInFund : savedDeals.some((d) => d.id === pickedId);
   const selectedId = pickedId && pickedOk ? pickedId : hasPortfolio ? PORTFOLIO_ID : "active";
@@ -265,14 +268,14 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
   // starts at the plan's own portfolio IRR (a portfolio has no business plan target of its own).
   const pfHold = useMemo(() => Math.round(savedDeals.reduce((a, d) => a + (Number(d.inputs?.holdPeriodYears) || 5), 0) / (savedDeals.length || 1)), [savedDeals]);
   const rf0 = useMemo(() => defaultRiskFree(isPortfolio ? { holdPeriodYears: pfHold } : selectedInputs, { todayISO: todayLocalISO(), curve }), [selectedInputs, curve, isPortfolio, pfHold]);
-  const target0 = useMemo(() => (isPortfolio ? { pct: Number.isFinite(basePortfolioIRR) ? Math.round(basePortfolioIRR * 10) / 10 : NaN } : defaultTarget(selectedInputs, selectedBaseResults?.returns?.irr)), [selectedInputs, selectedBaseResults, isPortfolio, basePortfolioIRR]);
+  const target0 = useMemo(() => (isPortfolio ? { pct: Number.isFinite(basePortfolioIRR) ? Math.round(basePortfolioIRR * 10) / 10 : NaN, source: "the plan's own portfolio IRR" } : defaultTarget(selectedInputs, selectedBaseResults?.returns?.irr)), [selectedInputs, selectedBaseResults, isPortfolio, basePortfolioIRR]);
   const rfPct = riskEdits[selectedId]?.rf ?? rf0.pct, targetPct = riskEdits[selectedId]?.target ?? target0.pct;
 
   // The portfolio's simulation (lib/stressPortfolio.js): a thousand years, every market taking the same draw. It is
   // worked in steps so the page stays responsive, once for the portfolio as it is; a stress only moves where the
   // stressed IRR falls among those years.
   const volEditKey = JSON.stringify(volEdits);
-  const pfToken = useMemo(() => ({}), [savedDeals, market]);
+  const pfToken = useMemo(() => ({}), [savedDeals, market]); // eslint-disable-line react-hooks/exhaustive-deps -- a new token when the assets or the market data change
   const [pfSim, setPfSim] = useState(null);
   const [pfProgress, setPfProgress] = useState(0);
   useEffect(() => {
@@ -362,7 +365,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
             onChange={(e) => setSelectedId(e.target.value)}
             className="min-w-0 max-w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-700 outline-none focus:ring-2 focus:ring-blue-500"
           >
-            {hasPortfolio && <option value={PORTFOLIO_ID}>Whole portfolio · {assetWord}</option>}
+            {hasPortfolio && <option value={PORTFOLIO_ID}>{manyFunds ? "All portfolios" : "Whole portfolio"} · {assetWord}</option>}
             {!activeInFund && <option value="active">{inputs.propertyName || "Active Deal"}</option>}
             {savedDeals.map((d) => (
               <option key={d.id} value={d.id}>{d.inputs?.propertyName || "Unnamed"}</option>
@@ -373,7 +376,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
 
       {/* ── 1.2.35 (design step 3): the answer first ── */}
       <div className="rounded-xl border border-gray-900 bg-white px-4 py-3" data-testid="stress-answer">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">{isPortfolio ? (isBaseCase ? "Portfolio IRR, base case" : pf.year ? `Portfolio IRR in a replay of ${pf.year}` : "Portfolio IRR under this stress") : isBaseCase ? "IRR, base case" : "IRR under this stress"} · {isPortfolio ? `Whole portfolio, ${assetWord}` : selectedInputs.propertyName || "Unnamed"}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">{isPortfolio ? (isBaseCase ? "Portfolio IRR, base case" : pf.year ? `Portfolio IRR in a replay of ${pf.year}` : "Portfolio IRR under this stress") : isBaseCase ? "IRR, base case" : "IRR under this stress"} · {isPortfolio ? `${manyFunds ? "All portfolios" : "Whole portfolio"}, ${assetWord}` : selectedInputs.propertyName || "Unnamed"}</p>
         <p className="mt-0.5 text-[26px] font-bold leading-tight tabular-nums text-gray-900" data-testid="stress-answer-irr">{fmtPct(answerIrr)}</p>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
           <span data-testid="stress-answer-line">{isBaseCase ? "No factor is moved. Replay a year or move a factor below." : `${fmtPct(answerBase)} in the plan, ${answerDelta >= 0 ? "+" : ""}${isFinite(answerDelta) ? answerDelta.toFixed(1) : "—"} points`}</span>
@@ -421,7 +424,8 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
           ])
           .map(({ label, base, stressed, format, threshold, note }) => {
             const fmt_ = (v) => format === "pct" ? fmtPct(v) : format === "x" ? fmtX(v) : fmtM(v);
-            const delta = isFinite(stressed) && isFinite(base) ? stressed - base : NaN;
+            const rawDelta = isFinite(stressed) && isFinite(base) ? stressed - base : NaN;
+            const delta = Math.abs(rawDelta) < (format === "pct" ? 0.05 : 0.005) ? 0 : rawDelta; // a change that rounds to nothing is not shown as "-0.00x"
             const sign = delta >= 0 ? "+" : "";
             const deltaStr = format === "pct"
               ? `${sign}${isFinite(delta) ? delta.toFixed(1) : "—"}%`
@@ -438,7 +442,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
                       {fmt_(stressed)}
                     </p>
                   </div>
-                  {!isBaseCase && isFinite(delta) && (
+                  {!isBaseCase && isFinite(delta) && delta !== 0 && (
                     <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${
                       worsened ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-600"
                     }`}>
@@ -446,7 +450,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
                     </span>
                   )}
                 </div>
-                {note && <p className="mt-0.5 truncate text-xs text-gray-500" data-testid="stress-tile-note">{note}</p>}
+                {note && <p className="mt-0.5 break-words text-xs text-gray-500" data-testid="stress-tile-note">{note}</p>}
               </div>
             );
           })}
@@ -484,12 +488,12 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
           <div data-testid="replay-result">
             <p className="text-sm font-semibold text-gray-900">{pf.year}, as it happened in each asset&apos;s market</p>
             <div className="overflow-x-auto"><table className="mt-1 w-full text-xs tabular-nums">
-              <thead className="text-gray-500"><tr><th className="text-left font-medium">Factor</th><th className="text-right font-medium">Move</th><th className="pl-3 text-left font-medium">Across the {assetWord}</th></tr></thead>
+              <thead className="text-gray-500"><tr><th className="text-left font-medium">Factor</th><th className="text-right font-medium">Move</th><th className="hidden pl-3 text-left font-medium sm:table-cell">Across the {assetWord}</th></tr></thead>
               <tbody>{pf.rows.map((r) => (
                 <tr key={r.factor} className="border-t border-gray-100 align-top" data-testid="replay-row">
                   <td className="py-1 pr-2">{r.label}</td>
-                  <td className={`py-1 text-right ${r.moved ? "font-semibold text-gray-900" : "text-gray-500"}`}>{!r.moved ? "not moved" : r.same ? moveText(r.factor, r.value) : `${moveText(r.factor, r.min)} to ${moveText(r.factor, r.max)}`}</td>
-                  <td className="whitespace-normal py-1 pl-3 text-gray-500">{!r.moved ? "No history for the year" : r.same ? "the same in every market" : "each asset's own market"}</td>
+                  <td className={`whitespace-normal py-1 text-right ${r.moved ? "font-semibold text-gray-900" : "text-gray-500"}`}>{!r.moved ? "not moved" : r.same ? moveText(r.factor, r.value) : `${moveText(r.factor, r.min)} to ${moveText(r.factor, r.max)}`}<div className="font-normal text-gray-500 sm:hidden">{!r.moved ? "no history for the year" : r.same ? "the same in every market" : "each asset's own market"}</div></td>
+                  <td className="hidden whitespace-normal py-1 pl-3 text-gray-500 sm:table-cell">{!r.moved ? "No history for the year" : r.same ? "the same in every market" : "each asset's own market"}</td>
                 </tr>
               ))}</tbody>
             </table></div>
@@ -741,9 +745,9 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
             </div>
             <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
               <tbody>
-                <tr className="border-t border-gray-100"><td className="py-1.5 pr-2">Chance of missing the {fmtPct(ra.targetPct)} target</td><td className="py-1.5 text-right font-semibold text-gray-900" data-testid="ra-miss">{fmt(ra.missPct, 0)}%</td></tr>
-                <tr className="border-t border-gray-100"><td className="py-1.5 pr-2">Chance of losing money</td><td className="py-1.5 text-right" data-testid="ra-loss">{fmt(ra.lossPct, 0)}%</td></tr>
-                <tr className="border-t border-gray-100"><td className="py-1.5 pr-2">IRR in the worst 5% of outcomes</td><td className="py-1.5 text-right font-semibold text-gray-900" data-testid="ra-p5">{fmtPct(ra.p5)}</td></tr>
+                <tr className="border-t border-gray-100"><td className="whitespace-normal py-1.5 pr-2">Chance of missing the {fmtPct(ra.targetPct)} target</td><td className="py-1.5 text-right font-semibold text-gray-900" data-testid="ra-miss">{fmt(ra.missPct, 0)}%</td></tr>
+                <tr className="border-t border-gray-100"><td className="whitespace-normal py-1.5 pr-2">Chance of losing money</td><td className="py-1.5 text-right" data-testid="ra-loss">{fmt(ra.lossPct, 0)}%</td></tr>
+                <tr className="border-t border-gray-100"><td className="whitespace-normal py-1.5 pr-2">IRR in the worst 5% of outcomes</td><td className="py-1.5 text-right font-semibold text-gray-900" data-testid="ra-p5">{fmtPct(ra.p5)}</td></tr>
               </tbody>
             </table></div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600">
@@ -759,7 +763,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
       {hasPortfolio && (
         <Fold title="Portfolio impact" summary={`${savedDeals.length} asset${savedDeals.length !== 1 ? "s" : ""} · portfolio IRR ${fmtPct(basePortfolioIRR)}${isBaseCase ? "" : `, ${fmtPct(stressedPortfolioIRR)} stressed`}`} testId="stress-fold-portfolio">
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-sm font-semibold text-gray-700">
               Portfolio Impact
               <span className="ml-2 text-xs font-normal text-gray-500">({savedDeals.length} saved asset{savedDeals.length !== 1 ? "s" : ""})</span>

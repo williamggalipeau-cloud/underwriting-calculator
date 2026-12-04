@@ -8128,7 +8128,7 @@ Only on a computer ("Computer"):
 
 **Reset.** Reset puts back the factors of what is chosen (the whole portfolio's, or the asset's own). Reset all also puts back the typed standard deviations and the two rates, and on the whole portfolio it clears every asset's own stress.
 
-**6. One portfolio at a time.** The page works on the portfolio chosen at the top of the app. A stress across every portfolio of the firm is a later release. Not in this release either: saving a named scenario, and the portfolio stress in a report.
+**6. One portfolio at a time.** The page works on the portfolio chosen at the top of the app. With "All portfolios" chosen there, the page is given every portfolio's assets, and the first line of the picker then reads **All portfolios · N assets**; choose one portfolio at the top to stress it alone. A stress across every portfolio of the firm is a later release. Not in this release either: saving a named scenario, and the portfolio stress in a report.
 
 **On a phone.** A phone views: the picker works, a year can be replayed on the whole portfolio or an asset, an asset opens from the list, and Reset is shown. The sliders are a computer's.
 

@@ -158,6 +158,7 @@ check(P.factorsText({ ...Z, vacancyDelta: -2, rateDelta: -50, opexDelta: 5 }) ==
 {
   const src = read("components/StressTest.jsx");
   check(/portfolioSimulator\(savedDeals, \{ market \}\)/.test(src) && /data-testid="pf-rate-note"/.test(src) && /data-testid="replay-partial"/.test(src) && /data-testid="odds-none"/.test(src), "the page simulates with each market's own standard deviations, and has the rate note, the partial-history note and the no-odds line");
+  check(/manyFunds \? "All portfolios" : "Whole portfolio"/.test(src), "with every portfolio's assets on the page the picker says All portfolios, not one portfolio");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
