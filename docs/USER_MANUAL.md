@@ -937,17 +937,23 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.3.3.5.2** — two sessions (12/4). The record of the
   session that finished the release, counted when this was written, shows:
-  **ten agents**: one general-purpose agent on a cheaper model, which
+  **fourteen agents**: one general-purpose agent on a cheaper model, which
   brought this manual's sections up to date with the release (it edited
-  this file only), and the **nine reviewers** of the review round (each
+  this file only); the **nine reviewers** of the review round (each
   wrote only its report, `docs/review-1.3.3.5.2/round1/`): five
   general-purpose walk-through and picture reviewers and one
   `pr-review-toolkit:pr-test-analyzer` (the test review) on a cheaper
   model, and three general-purpose reviewers on Opus (the bug hunt, the
-  accounting review and the financial review). One tool of the cloud
-  session's own connector was called, once:
-  `mcp__claude-code-remote__subscribe_pr_activity`, to watch the pull
-  request. No other connector was called and no skill was run. The **five fix agents**
+  accounting review and the financial review); and the **three reviewers
+  of the follow-up review of the fixes** (each wrote only its report):
+  one general-purpose number reviewer on Opus, one general-purpose page
+  reviewer and one `pr-review-toolkit:pr-test-analyzer` on a cheaper
+  model; and one general-purpose agent on Opus, a bug hunt on the two
+  part-year fixes that review led to (it wrote only its report). Two tools
+  of the cloud session's own connector were called, once
+  each: `mcp__claude-code-remote__subscribe_pr_activity`, to watch the pull
+  request, and `mcp__claude-code-remote__send_later`, a reminder to look at
+  the database again an hour later. No skill was run. The **five fix agents**
   that wrote most of the fixes (capital and fund figures; sales; the
   Underwriter, lists, calendar and debt; plans, leases and documents; the
   sample load and market data) ran in the session before, at the end of
@@ -955,7 +961,23 @@ skill, agent or connector beyond the two Supabase tools noted above).
   finished the release, so they are listed from its hand-over file and
   their five reports (`docs/review-1.3.3.5.2/`), not counted from a record.
   The pull request was updated with the `gh` command line. **The live
-  database was not read or changed; the release has no database script.**
+  database:** at the user's question about the database's CPU (12/4), the
+  **Supabase** connector was used to read it, never to change it:
+  `mcp__Supabase__execute_sql` (43 read-only queries of the database's own
+  statistics, its connections, its logs' settings, the save functions'
+  text and the firm's record versions), `mcp__Supabase__query_logs` (25),
+  `mcp__Supabase__list_projects` (1) and `mcp__Supabase__get_advisors` (1).
+  **Changes made to the live database by the user, at Claude's
+  suggestion, in the Supabase SQL editor (12/4):** every session signed
+  out (`delete from auth.sessions`); a check before each request that its
+  sign-in is still live (`public.require_live_session`, set as the API
+  layer's pre-request; it turned out not to be needed and is harmless);
+  the stuck connection closed (`pg_terminate_backend`); and the save
+  functions' refusal of a stale save given a code the API layer does not
+  retry (40001 to PT409 in `save_records` and `save_workspace`), which
+  stopped the loop at 5:59am Pacific. Claude wrote nothing to the
+  database. This release has no database script; the scripts are saved
+  in 1.3.3.5.2.1 (`supabase/release_1_3_3_5_2_1*.sql`).
 - **1.3.3.5.1** — the same session (12/4). The session record, counted
   when this was written, shows for this release: **nine general-purpose
   agents** (a second review, a third review and a short fourth check of
@@ -2744,9 +2766,9 @@ The commitments are $85,000,000 and $30,000,000 since 1.3.3.5.2 (they were $80,0
   | Asset | Portfolio | Bought | Units | Price | Story |
   |---|---|---|---|---|---|
   | Example Gateway Industrial Park, Phoenix | Joint venture | 6/15/2022 | 72 | $49,500,000 | Sold 6/30/2026 for $85,650,000 (Track Record): 21.8% IRR on the dates of its cash flows, against 19.0% underwritten |
-  | Example Summit Business Center, Las Vegas | Joint venture | 2/28/2023 | 64 | $51,000,000 | On plan: 18.1% against 15.9% underwritten |
-  | Example Foundry Flex Park, Salt Lake City | Joint venture | 11/15/2023 | 78 | $48,000,000 | Behind plan: bought 68% leased to reach about 92%, now 74% leased; −11.9% against 18.4% underwritten; marked $47,650,000 against a cost of $51,500,000; one tenant moved out with no replacement (1.1.27) |
-  | Example Orchard Commerce Center, Denver | Separate account | 6/30/2023 | 68 | $50,500,000 | On plan: 18.0% against 15.4% underwritten |
+  | Example Summit Business Center, Las Vegas | Joint venture | 2/28/2023 | 64 | $51,000,000 | On plan: 18.1% against 15.4% underwritten |
+  | Example Foundry Flex Park, Salt Lake City | Joint venture | 11/15/2023 | 78 | $48,000,000 | Behind plan: bought 68% leased to reach about 92%, now 74% leased; −11.9% against 17.2% underwritten; marked $47,650,000 against a cost of $51,500,000; one tenant moved out with no replacement (1.1.27) |
+  | Example Orchard Commerce Center, Denver | Separate account | 6/30/2023 | 68 | $50,500,000 | On plan: 17.2% against 14.9% underwritten |
 
 - **How each is built.** First as it was underwritten at purchase, which is
   kept as the asset's underwriting baseline (the closing model). Then what
@@ -4046,7 +4068,9 @@ so the baseline always runs through the same model as today.
 **Actual + projected.** For each hold year (year 1 starts in the acquisition
 month): NOI from the Asset Business Plan's actuals for the months that have
 them, and today's model for the rest (status actual, partial or projected).
-Cash flow moves with NOI; capital and debt service come from the model (the
+A sold asset's last year is only as long as it was held (Gateway's is 15
+days): a month of actuals in it makes it actual, with nothing added from the
+model (1.3.3.5.2). Cash flow moves with NOI; capital and debt service come from the model (the
 income statement import has none). Occupancy for the current year is the
 rent roll's today. Returns: levered IRR and multiple on these cash flows
 with today's model's exit; unlevered IRR on NOI less TI and leasing, with
@@ -9920,13 +9944,18 @@ The sample firm ties out. Nothing to run in Supabase. Sample data version 35 loa
 - **New budget lines to look at (the labels are a choice):** see §7.30. Tell Claude if you want other names.
 - **Found on the pages before the review, and fixed:** "1 assets" and "1 of the 1 loans" on a one-asset portfolio; an issued report line that read "NAV $0"; a firm upgraded from 1.3.3.5.1 kept its sample sales' old listing date.
 - **Found by the review of this release (nine reviewers), and fixed before it was shown:**
-  - The sold asset's last year is a part year (15 days) everywhere: Distribution Analysis, GP Economics, Fund Plan and the business plan stop at the sale date. GP Economics' 2026 row and the plan's June 2026 budget month were out by that part year (June read $18,564 of budget against $452,041).
+  - The sold asset's last year is a part year (15 days) everywhere: Distribution Analysis, GP Economics, Fund Plan and the business plan stop at the sale date. GP Economics' 2026 row and the plan's June 2026 budget month were out by that part year (June read $18,564 of budget). June 2026 now holds the 15 days, $222,772, so the plan's months add up to the model's years.
   - The waterfall of a sold asset is worked on the dates of its cash flows, so the LP, GP and project IRRs on Asset Return agree with Track Record (21.8%).
   - Track Record's "vs. last valuation" compares with the last mark before the sale (+8.5%, was +6.1% against a mark after it).
   - A sale under a year after purchase is found by the dates, not the hold years.
   - The Capital Activity record: with no call or draw entered, the running called, line and dry powder columns show "—" and a note says the figures above it are the model's, so they no longer disagree with the card.
   - Rent Roll's Leased and Occupancy tiles count the leases as of today, as Sell/Hold does (Foundry 74%, Summit 87%, Orchard 88%).
   - This manual's sample asset table (above) carried figures from before this release.
+- **Found by the follow-up review of those fixes (three reviewers), and fixed before it was shown:**
+  - The sold asset's June 2026 on its business plan: the expense and recovery lines were a whole year's in one month (taxes $730,500 against $30,000 in May); they are now the 15 days' ($14,784).
+  - "Underwritten vs. actual + projected" counted the sold asset's 15-day last year as twelve months (22.01%); it now reads 21.8% with every other page.
+  - A sold asset's last year on the business plan has the months from its anniversary month to the sale month (one to thirteen). A bug hunt on other sale dates found a month too many or too few when the sale fell on a different day of its month than the purchase; the plan's months now always add up to the model's years.
+  - This manual's sample asset table: the underwritten IRRs of Summit, Foundry and Orchard, and Orchard's current IRR, are the ones the pages show.
 - **Not in this release** (each is on the open list with its release): the sample assets taking rents, growth and cap rates from your uploaded market data, and the sample sale prices with it; cost basis as capital actually paid, with the model validation tests; an expired lease reading vacant from its end date (it is labelled on the rent roll for now); the part sale of an asset; one dry powder figure with and without a capital record.
 
 ### What's in 1.3.3.5.1

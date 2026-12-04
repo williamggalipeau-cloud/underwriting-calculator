@@ -51,8 +51,8 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
 
   // 1. Every record, the settings included.
   const ALLOW1 = new RegExp([
-    "quick\\.forwardCurve",          // the rate curve an asset was last screened with: the screening's own, not a sample figure
-    "sampleDocsRemovedFor",          // the marker of a clean-up an older version ran; a fresh firm never needed it
+    "^deal/[^:]+: quick\\.forwardCurve(\\.|\\[| |$)", // the rate curve an asset was last screened with: the screening's own, not a sample figure
+    "^fund/[^:]+: sampleDocsRemovedFor( |$)",       // the marker of a clean-up an older version ran; a fresh firm never needed it
     "^local_log/",                   // the log of what was done on this device
   ].join("|"));
   const d1 = differences(U, F, { allow: ALLOW1, names: ["the upgraded firm", "the fresh firm"] });
@@ -99,20 +99,27 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
   check(upL.versionSeen === 35 && pressed.versionSeen === 35 && upL.errs.length + pressed.errs.length === 0, `the user's firm upgraded, and a firm with both buttons pressed on this version, reach 35 with no page errors (${upL.versionSeen}, ${pressed.versionSeen}${upL.errs[0] ? `; ${upL.errs[0]}` : ""}${pressed.errs[0] ? `; ${pressed.errs[0]}` : ""})`);
   check(pressSeen, "control: the press of Load Model Fund I said the fund was loaded");
   const L = byKey(upL.rows), P = byKey(pressed.rows);
-  // What differs by a known cause, each on the open list with the release that closes it. This list only gets shorter.
-  const KNOWN3 = new RegExp([
-    ALLOW1.source,
+  // What differs by a known cause, each on the open list with the release that closes it. Each entry must still match a
+  // difference (so the list only gets shorter), and the number they allow may only go down.
+  const KNOWN3 = [
     // R14: "Load Model Fund I" pressed on a firm already at this version builds the sample plans before the asset's document
     // terms (the loan amount, the capital projects), and freezes the fund plan and the issued report from them; the
     // upgrade rebuilds them from the finished asset (what the pages of the user's firm show). With N9.
-    "^deal/sample-deal-\\d+: inputs\\.businessPlan\\.revisions\\.",
-    "^fund/Model Fund I: (fundPlan|fundPlanTargets|reports\\.issued|distributions\\.proposals|impactScenarios\\.\\d+\\.versions\\.\\d+\\.result)",
-    // R15: the detailed sample underwriting a firm made at 1.3.3.5.1 keeps that version's inputs (NOI, capex, reserves);
-    // the step adds them only where blank. The date an underwriting was made (uwAt) is kept from 1.3.3.5.2 on.
-    "^deal/sample-uw-sample-pl-2: (inputs|quick)\\.",
-    "^deal/sample-uw-[a-z0-9-]+: uwAt",
-  ].join("|"));
-  const d3 = differences(L, P, { allow: KNOWN3, names: ["the user's firm upgraded", "the firm pressed on this version"] });
+    "^deal/sample-deal-\\d+: inputs\\.businessPlan\\.revisions\\.\\d+\\.(plan|model|budget)\\.",
+    "^fund/Model Fund I: (fundPlan\\.versions\\.|fundPlanTargets\\.(grossIrrPct|netIrrPct|netMultiple)$|reports\\.issued\\.\\d+\\.report\\.|distributions\\.proposals\\.|impactScenarios\\.\\d+\\.versions\\.\\d+\\.result\\.)",
+    // R15: the detailed sample underwriting a firm made at 1.3.3.5.1 keeps that version's inputs (NOI, capex, reserves,
+    // loan terms); the step adds them only where blank. Its exit cap is not among them (R16, fixed). The date an
+    // underwriting was made (uwAt) is kept from 1.3.3.5.2 on.
+    "^deal/sample-uw-sample-pl-2: (inputs|quick)\\.(noiYear1|noiGrowthPct|detail|noiByYear|noiByYearGrowthPct|leasingCostsByYear|closingCosts\\.loanOrigination(Pct)?|loanSizingConstraints\\.(minDSCREnabled|minDebtYieldEnabled)|capexBudget|capexLenderAmount|capitalProjects|capitalReserveAnnual)( \\(only in .*\\))?$",
+    "^deal/sample-uw-sample-pl-[123]: uwAt \\(only in .*\\)$",
+  ].map((x) => new RegExp(x));
+  const KNOWN3_MAX = 341; // the differences the entries allowed when the list was made (12/4); only ever lowered
+  const raw3 = differences(L, P, { allow: ALLOW1, names: ["the user's firm upgraded", "the firm pressed on this version"] });
+  const d3 = raw3.filter((x) => !KNOWN3.some((k) => k.test(x)));
+  const allowed3 = raw3.length - d3.length;
+  const dead3 = KNOWN3.filter((k) => !raw3.some((x) => k.test(x)));
+  check(dead3.length === 0 && allowed3 <= KNOWN3_MAX, `the known differences are all still there and no more of them than when listed (${allowed3} of at most ${KNOWN3_MAX}${dead3.length ? `; no longer needed, take off the list: ${dead3.map(String).join(" ")}` : ""})`);
+  if (process.env.DIFF_ALL) require("fs").writeFileSync(process.env.DIFF_ALL, raw3.join("\n"));
   if (process.env.DIFF_OUT) {
     const get = (o, path) => path.split(".").reduce((v, k) => (v == null ? v : v[k]), o);
     const seen = new Map(), lines = [];

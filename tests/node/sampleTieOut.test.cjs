@@ -433,7 +433,7 @@ for (const l of leaseIndex) {
     const bp = d.inputs.businessPlan, uw = underwrite(d.inputs.uwBaseline.inputs), now = underwrite(v.deals.find((x) => x.id === d.id).inputs), months = Object.keys(bp.actuals), start = bp.revisions[0].budget.start;
     const yr = (m) => Math.floor((Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - Number(start.slice(0, 4)) * 12 - Number(start.slice(5, 7))) / 12);
     if (!bp.revisions[0].budget.years.every((y, k) => Math.abs(y.lines.noi - uw.annualCashFlows[k].noi) < 0.01)) off.push(`${d.inputs.propertyName}: budget`);
-    if (!months.every((m) => Math.abs(bp.actuals[m].noi - now.annualCashFlows[yr(m)].noi / (12 * (now.annualCashFlows[yr(m)].partYear ?? 1))) < 0.01 /* a sold asset's part year: at a yearly rate (review of 1.3.3.5.2, B9) */)) off.push(`${d.inputs.propertyName}: actuals`);
+    if (!months.every((m) => Math.abs(bp.actuals[m].noi - now.annualCashFlows[yr(m)].noi / (now.annualCashFlows[yr(m)].partYear ? Math.max(1, Math.ceil(12 * now.annualCashFlows[yr(m)].partYear - 1e-9)) : 12)) < 0.01 /* a sold asset's part year: its months hold its dollars (review of 1.3.3.5.2, B9, N2-6) */)) off.push(`${d.inputs.propertyName}: actuals`);
     const pm = d.inputs.propertyMgmt;
     if (pm && pm.policies.reduce((s, p) => s + p.premium, 0) !== Math.round(d.inputs.insurancePSF * d.inputs.squareFootage)) off.push(`${d.inputs.propertyName}: insurance`);
   }

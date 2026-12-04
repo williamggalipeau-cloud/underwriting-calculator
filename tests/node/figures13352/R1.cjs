@@ -31,7 +31,6 @@ const sNo = HY.holdYearShares(ACQ, 4);
 ok(sNo.length === 2 && Math.abs(sNo.find(([y]) => y === "2027")[1] - 165 / 365) < 1e-9, "control: with no sale date the fifth year runs to 6/15/2027 and 165 of its 365 days are in 2027 (the fault)");
 const und = C.underwrite({ ...inp, holdPeriodYears: 5 });
 const noi = und.annualCashFlows.slice(0, 5).map((c) => c.noi);
-const plan = FP.buildFundPlan ? null : null; void plan;
 const byYear = HY.addByCalendarYear({}, ACQ, noi, SOLD);
 ok(!(byYear["2027"] > 0) && Math.abs(Object.values(byYear).reduce((s, v) => s + v, 0) - noi.reduce((s, v) => s + v, 0)) < 0.01, `B3: none of the sold asset's NOI is in 2027, and the calendar years add to its hold years ($${Math.round(noi.reduce((s, v) => s + v, 0)).toLocaleString("en-US")})`);
 // 2026 by hand: 165/365 of year 4 plus all of the 15 days.
@@ -51,7 +50,16 @@ ok(fees27 > 0, "control: the 15 days carry a property management fee");
 const pmTotal = und.annualCashFlows.slice(0, 5).reduce((s, c) => s + Math.max(0, c.managementFee ?? 0), 0);
 const soldOnly = GE.fundGpEconomics(F.JV, [deal], terms, { todayISO: TODAY });
 ok(!(soldOnly.years.find((y) => String(y.year) === "2027")?.pm > 0.005) && Math.abs(soldOnly.years.reduce((s, y) => s + (y.pm ?? 0), 0) - pmTotal) < 0.01, `B3: with the sold asset alone, no property management fee is in 2027 and the years add to its fee over the hold ($${Math.round(pmTotal).toLocaleString("en-US")})`);
-ok(Math.abs((soldOnly.assets[0].pmToDate ?? soldOnly.feesToDate?.pm ?? pmTotal) - pmTotal) < 0.01 || soldOnly.assets[0].pmToDate == null, "B2: the fee earned to date is the whole fee (the sale is behind us)");
+ok(Math.abs((soldOnly.feesToDateByType?.pm ?? NaN) - pmTotal) < 0.01, `B2: the property management fee earned to date is the whole fee over the hold, the sale being behind us ($${Math.round(soldOnly.feesToDateByType?.pm ?? NaN).toLocaleString("en-US")} against $${Math.round(pmTotal).toLocaleString("en-US")})`); // follow-up review T2: the earlier check read fields that do not exist
+
+// B3 (fund plan, follow-up review T2): the fund projection ends the sold asset at its sale, not five years from
+// closing, and puts none of its NOI after the sale. By hand from the dates: exit 6/30/2026; its 2026 NOI is 165/365 of
+// year 4 plus the 15 days of year 5, as above; nothing in 2027.
+const proj = FP.fundProjection([deal], terms, { todayISO: TODAY });
+const pa = proj.assets.find((x) => x.id === "sample-jv-1");
+ok(pa?.exit === SOLD, `B3: the fund projection ends the sold asset at its sale (${pa?.exit}, expected ${SOLD})`);
+const p26 = proj.years.find((y) => String(y.year) === "2026")?.noi ?? NaN, p27 = proj.years.find((y) => String(y.year) === "2027")?.noi ?? 0;
+ok(Math.abs(p26 - (noi[3] * 165 / 365 + noi[4])) < 0.01 && !(p27 > 0.005), `B3: in the fund projection its 2026 NOI is $${Math.round(p26).toLocaleString("en-US")} (165/365 of year 4 plus the 15 days) and 2027 holds none ($${Math.round(p27)})`);
 
 // B4 / AC2 / F2: one project IRR on Asset Return. The waterfall is on the same dated flows as the asset's IRR.
 const mine = myXirr(deal.irrFlows.map((amount, i) => ({ date: dates[i], amount }))) * 100;
@@ -67,6 +75,17 @@ ok(un.waterfall && Math.abs(un.waterfall.projectIRR - C.calcIRR(un.irrFlows) * 1
 const ua = UA.underwrittenVsActual ? UA.underwrittenVsActual(raw.inputs, { todayISO: TODAY }) : null;
 const sc = UA.scenario(inp);
 ok(Array.isArray(sc.dates) && sc.dates.at(-1) === SOLD && Math.abs(sc.returns.irr - mine) < 0.01, `AC2: the model side of "Underwritten vs. actual" is dated (${sc.returns.irr.toFixed(2)}%)`); void ua;
+// AC2 (follow-up review T2): the actual-plus-projected side is dated too. Its own flows, XIRR'd here on the cash flow
+// dates (anniversaries and the sale), give its IRR; the equal-period answer would read the 15-day last year as a year.
+const app = UA.actualPlusProjected(inp, TODAY);
+const appFlows = [-app.model.returns.equity, ...app.years.map((y, i) => y.cashFlow + (i === app.years.length - 1 ? app.model.exitReversion : 0))];
+const appMine = myXirr(appFlows.map((amount, i) => ({ date: dates[i], amount }))) * 100;
+ok(appFlows.length === dates.length && Math.abs(app.returns.irr - appMine) < 0.01, `AC2: "Underwritten vs. actual", actual plus projected, is on the cash flows' dates (${app.returns.irr.toFixed(2)}% against ${appMine.toFixed(2)}% worked here)`);
+// Follow-up review P2: the sold asset's 15-day last year, with June's actuals in, is all actual. Its NOI is June's
+// actual NOI as saved on the asset (read here from the asset's own actuals), not June plus 11/12 of the model's 15 days.
+const juneActual = Number(inp.businessPlan?.actuals?.["2026-06"]?.noi);
+const y5 = app.years[4];
+ok(Number.isFinite(juneActual) && y5.status === "actual" && Math.abs(y5.noi - juneActual) < 0.01, `P2: the sold asset's part year is all actual, at June's actual NOI ($${Math.round(y5.noi).toLocaleString("en-US")} ${y5.status}; June's actual $${Math.round(juneActual).toLocaleString("en-US")})`);
 
 // B8: a part sale and a whole sale use one "under a year" rule: whole calendar years.
 const part = (date) => DSP.offerReturns({ ...inp, realizedSalePrice: 0, realizedSaleDate: "", dispositions: [] }, { scope: "partial", unitIds: [inp.units[0].id] }, { date, net: 390000 });
@@ -74,14 +93,44 @@ const onAnn = part("2023-06-15"), dayBefore = part("2023-06-14");
 ok(onAnn && onAnn.underOneYear === false && onAnn.irr != null, `B8: a part sale on the first anniversary is one year held: an IRR is shown (${onAnn?.irr?.toFixed(1)}%)`);
 ok(dayBefore && dayBefore.underOneYear === true && dayBefore.irr === null, "B8: the day before the anniversary it is under a year: n/m");
 
-// B9: the sale month's budget and sample actual are a month's worth. By hand: the 15 days' NOI at a yearly rate, / 12.
+// B9 (follow-up review N2-1, N2-6): the sale month holds the part year the asset was held, so the budget's months add
+// up to the model's years. By hand: June 2026 is the 15 days' NOI ($222,772 = noi[4]); every month from closing to the
+// sale adds to the five hold years' NOI; the grossed-up taxes in June are the year's taxes x 15/365, under May's.
 const budget = BP.budgetFromModel(inp, { label: "t", at: `${TODAY}T12:00:00.000Z` });
-const share = (day(SOLD) - day("2026-06-15")) / 365.25;
 const june = BP.budgetMonth(budget, "2026-06"), may = BP.budgetMonth(budget, "2026-05");
-ok(june && Math.abs(june.noi - noi[4] / share / 12) < 1 && june.noi > 0.8 * may.noi && june.noi < 1.25 * may.noi, `B9: June 2026 budget NOI is the 15 days' NOI at a yearly rate over 12 ($${Math.round(june?.noi).toLocaleString("en-US")}; May $${Math.round(may.noi).toLocaleString("en-US")}; it was $${Math.round(noi[4] / 12).toLocaleString("en-US")})`);
+ok(june && Math.abs(june.noi - noi[4]) < 1, `B9: June 2026 budget NOI is the 15 days held ($${Math.round(june?.noi).toLocaleString("en-US")}; the part year $${Math.round(noi[4]).toLocaleString("en-US")}; May $${Math.round(may.noi).toLocaleString("en-US")})`);
+let monthSum = 0;
+for (let k = 0; k < 60; k++) { const m = BP.budgetMonth(budget, BP.addMonths(ACQ.slice(0, 7), k)); if (m) monthSum += m.noi; }
+ok(Math.abs(monthSum - noi.reduce((t, v) => t + v, 0)) < 1, `B9: the budget's months from closing to the sale add up to the five hold years' NOI ($${Math.round(monthSum).toLocaleString("en-US")})`);
+const taxYear = (Number(inp.realEstateTaxPSF) || 0) * (Number(inp.squareFootage) || 0);
+ok(taxYear > 0 && Math.abs(-june.taxes - taxYear * 15 / 365) < taxYear * 0.002 && -june.taxes < -may.taxes, `B9: June's taxes are the year's for the 15 days ($${Math.round(-june.taxes).toLocaleString("en-US")}; $${Math.round(taxYear).toLocaleString("en-US")} x 15/365 = $${Math.round(taxYear * 15 / 365).toLocaleString("en-US")}; May $${Math.round(-may.taxes).toLocaleString("en-US")}), not 24 months' worth`);
 ok(BP.budgetMonth(budget, "2026-07") === null, "B9: there is no budget month after the sale");
 const acts = SVD.sampleVentureActuals(inp, { todayISO: TODAY });
-ok(acts["2026-06"] && !acts["2026-07"] && acts["2026-06"].noi > 0.8 * acts["2026-05"].noi, `B9: the sample actual for June 2026 is a month's NOI ($${Math.round(acts["2026-06"]?.noi).toLocaleString("en-US")} against May's $${Math.round(acts["2026-05"].noi).toLocaleString("en-US")}), and there is none after the sale`);
+ok(acts["2026-06"] && !acts["2026-07"] && Math.abs(acts["2026-06"].noi - noi[4]) < 1, `B9: the sample actual for June 2026 is the 15 days held ($${Math.round(acts["2026-06"]?.noi).toLocaleString("en-US")}), and there is none after the sale`);
+// H3 (follow-up bug hunt): other sale dates. A sold asset's last year takes the business plan's month slots from its
+// anniversary month to the sale month, both counted. By hand for each case: the months with a budget, and that the
+// months add up to the hold years' NOI.
+const caseOf = (acq, sold) => { const t = C.realizedSaleTiming({ ...inp, acquisitionDate: acq, realizedSaleDate: sold }); const x = { ...inp, acquisitionDate: acq, realizedSaleDate: sold, holdPeriodYears: t.modelYears }; const r = C.underwrite(x); return { x, r, b: BP.budgetFromModel(x, { label: "t", at: `${TODAY}T12:00:00.000Z`, results: r }) }; };
+const slots = (b, from, n) => Array.from({ length: n }, (_, k) => BP.addMonths(from, k)).filter((m) => BP.budgetMonth(b, m));
+const sumTies = (c) => { let t = 0; for (let k = 0; k < 72; k++) { const m = BP.budgetMonth(c.b, BP.addMonths(c.x.acquisitionDate.slice(0, 7), k)); if (m) t += m.noi; } return Math.abs(t - c.r.annualCashFlows.slice(0, c.x.holdPeriodYears).reduce((s2, cf) => s2 + cf.noi, 0)) < 1; };
+for (const [acq, sold, first, last, n] of [
+  ["2022-06-15", "2026-01-24", "2025-06", "2026-01", 8],  // the sale later in its month than the purchase day
+  ["2022-06-01", "2026-01-31", "2025-06", "2026-01", 8],  // bought on the 1st: eight months held, not nine
+  ["2022-06-15", "2026-01-10", "2025-06", "2026-01", 8],  // the sale earlier in its month: January still has a budget
+  ["2022-06-15", "2026-06-10", "2025-06", "2026-06", 13], // five days short of the anniversary: thirteen slots
+]) {
+  const c = caseOf(acq, sold), got = slots(c.b, "2025-01", 24);
+  ok(got.filter((m) => m >= first)[0] === first && got.at(-1) === last && got.filter((m) => m >= first).length === n && sumTies(c), `H3: bought ${acq}, sold ${sold}: the last year's budget months run ${first} to ${last} (${n}; got ${got.filter((m) => m >= first)[0]} to ${got.at(-1)}, ${got.filter((m) => m >= first).length}), and the months add up to the hold years' NOI`);
+}
+// H3-1: actual plus projected, with actuals equal to the budget through December 2025 (seven of the last year's eight
+// months), gives the model's last-year NOI: by hand, 7/8 of it actual and 1/8 from the model.
+{
+  const c = caseOf("2022-06-15", "2026-01-24");
+  const acts2 = {}; for (let k = 0; k < 72; k++) { const m = BP.addMonths("2022-07", k); if (m > "2025-12") break; const bm = BP.budgetMonth(c.b, m); if (bm) acts2[m] = bm; }
+  const ap = UA.actualPlusProjected({ ...c.x, businessPlan: { ...(c.x.businessPlan ?? {}), actuals: acts2 } }, "2025-12-31");
+  const lastModel = c.r.annualCashFlows[c.x.holdPeriodYears - 1].noi;
+  ok(Math.abs(ap.years.at(-1).noi - lastModel) < 1, `H3: actual plus projected with actuals on budget gives the model's last-year NOI ($${Math.round(ap.years.at(-1).noi).toLocaleString("en-US")} against $${Math.round(lastModel).toLocaleString("en-US")})`);
+}
 const full = BP.budgetFromModel(un.annualCashFlows ? { ...inp, realizedSalePrice: 0, realizedSaleDate: "", dispositions: [] } : inp, { label: "t", at: `${TODAY}T12:00:00.000Z` });
 ok(Math.abs(BP.budgetMonth(full, "2026-06").noi * 12 - full.years[4].lines.noi) < 1, "control: a whole year's month is still the year over 12");
 
