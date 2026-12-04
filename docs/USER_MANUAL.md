@@ -929,10 +929,10 @@ skill, agent or connector beyond the two Supabase tools noted above).
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
 - **1.3.3.3** — the same session (evening of 12/3). The session record,
-  counted when this was written, shows no connector, skill or agent call
-  for this release beyond those listed under 1.3.3.2: the code was read
-  and the figures were tried with the session's own file and command
-  tools. **The live database was not read or changed, and the release
+  counted when this was written, shows one cloud-session tool already in the table:
+  `subscribe_pr_activity` once (watching this release's pull request).
+  No skill, no agent, no other connector: the code was read and the
+  figures were tried with the session's own file and command tools. **The live database was not read or changed, and the release
   has no database script.**
 - **1.3.3.2** — a new session (late afternoon of 12/3). The session
   record, counted when this was written, shows: one **Explore** agent
