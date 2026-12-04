@@ -75,7 +75,6 @@ notes parked in the plan before 1.3.3.5.
 | D3 | Closing statement "Net ≈" ignores the selling costs and loan payoff typed in (the saved line is right) The form's net and the saved closing are one sum. | D |
 | D12 | An offer with no price shows "—0" and Assets for Sale says "best net $-6,201,075" An offer with no price has no net and ranks last. | D |
 | C6 | The lease apply screen's "Months remaining" and WALT count from today, as the Rent Roll does | C |
-| D2 | Track Record quotes the underwriting on the planned hold after a whole sale closes (47.5% / 4.06x stays) | D |
 | D5 | A sold asset is no longer analysed on Sell/Hold | D |
 
 ## Open: figures (1.3.3.5.1)
@@ -98,7 +97,7 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | B9 | Underwriter: "Capex funded by" Lender / Equity and "SOFR (flat / spot)" change nothing Waiting on your answer (question 7). | B |
 | B15 | Rate cap wording contradicts the yearly rates (strike 3.91%, year 2 uncapped at 6.08%) Found: the figures are right; wording only, in 1.3.3.5.3. | B |
 | B21 | A deal covering its debt 1.75x is told "Equity must fund shortfalls" (the default construction management fee is 1.5% of value every year) Found: the start is 1.5% of price every year. With B3b in 1.3.3.5.2. | B |
-| D2 | Left from D2 (a sale closed on Assets for Sale now keeps the planned hold, 1.3.3.5.1): a sale applied from a closing statement in Documents still cuts the hold without keeping the planned one | D |
+| D2 | Track Record: "UW IRR 150.8% · UW multiple 2.51x" for a whole sale that Offers showed as underwritten at 47.5% and 4.06x. Found: closing a sale cuts the hold and the underwriting is then re-run on the cut hold. The fix keeps the planned hold on the asset, which the sold sample asset needs through a load step, so it goes with 1.3.3.5.2 (a first try in 1.3.3.5.1 left an upgraded firm one field short and was taken out) | D |
 | D4 | Loan payoff on a sale is below the loan on Debt and rises with the closing date (to confirm: the holdback being drawn) Found: the rise is the holdback being drawn (right); the balance between anniversaries is a straight line where Debt draws monthly ($117k apart). The fix moves the sample sale documents, so with 1.3.3.5.2. | D |
 | D5 | Left from D5 (a sold asset now reads "Sold" on Sell/Hold, 1.3.3.5.1): after a part sale the asset still shows the full SF and loan. Needs a design decision: apply the part sale to the asset at closing, or have each page subtract | D |
 | D10 | Sell/Hold "Term (yrs)" changes nothing Waiting on your answer (question 7). | D |

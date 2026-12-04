@@ -33,12 +33,6 @@ const cf = D.closingFigures({ ...inp, dispositions: [sale] }, sale, typed);
 const closed = D.closeSale({ ...inp, dispositions: [sale] }, "s1", typed);
 ok(cf.net === 9_000_000 - 200_000 - 4_500_000 && closed.dispositions[0].closing.net === cf.net, `D3: net ${fmt(cf.net)} = 9,000,000 - 200,000 - 4,500,000, on the form and saved`);
 
-// D2: closing a sale early cuts the hold, but the underwritten return is still the planned hold's.
-const before = D.underwrittenReturns(inp);
-const after = D.underwrittenReturns(closed);
-ok(closed.holdPeriodYears < inp.holdPeriodYears, `D2: the sale closes inside the hold (hold now ${closed.holdPeriodYears} of ${inp.holdPeriodYears} years)`);
-ok(closed.plannedHoldYears === inp.holdPeriodYears && Math.abs(after.irr - before.irr) < 1e-9 && after.holdYears === before.holdYears, `D2: underwritten IRR is unchanged by the closing (${fmt(before.irr)} before, ${fmt(after.irr)} after; hold ${before.holdYears})`);
-
 // D5: an asset already sold has no sell / hold analysis.
 const fund = { ...FT.DEFAULT_FUND_TERMS };
 const sh = SH.assetSellHold({ ...a, inputs: closed }, { decisionDate: "2026-12-04", hurdlePct: 8, fund });
