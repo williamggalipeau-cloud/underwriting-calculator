@@ -81,6 +81,11 @@ const app = UA.actualPlusProjected(inp, TODAY);
 const appFlows = [-app.model.returns.equity, ...app.years.map((y, i) => y.cashFlow + (i === app.years.length - 1 ? app.model.exitReversion : 0))];
 const appMine = myXirr(appFlows.map((amount, i) => ({ date: dates[i], amount }))) * 100;
 ok(appFlows.length === dates.length && Math.abs(app.returns.irr - appMine) < 0.01, `AC2: "Underwritten vs. actual", actual plus projected, is on the cash flows' dates (${app.returns.irr.toFixed(2)}% against ${appMine.toFixed(2)}% worked here)`);
+// Follow-up review P2: the sold asset's 15-day last year, with June's actuals in, is all actual. Its NOI is June's
+// actual NOI as saved on the asset (read here from the asset's own actuals), not June plus 11/12 of the model's 15 days.
+const juneActual = Number(inp.businessPlan?.actuals?.["2026-06"]?.noi);
+const y5 = app.years[4];
+ok(Number.isFinite(juneActual) && y5.status === "actual" && Math.abs(y5.noi - juneActual) < 0.01, `P2: the sold asset's part year is all actual, at June's actual NOI ($${Math.round(y5.noi).toLocaleString("en-US")} ${y5.status}; June's actual $${Math.round(juneActual).toLocaleString("en-US")})`);
 
 // B8: a part sale and a whole sale use one "under a year" rule: whole calendar years.
 const part = (date) => DSP.offerReturns({ ...inp, realizedSalePrice: 0, realizedSaleDate: "", dispositions: [] }, { scope: "partial", unitIds: [inp.units[0].id] }, { date, net: 390000 });

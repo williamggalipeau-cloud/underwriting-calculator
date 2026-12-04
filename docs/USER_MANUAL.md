@@ -4046,7 +4046,9 @@ so the baseline always runs through the same model as today.
 **Actual + projected.** For each hold year (year 1 starts in the acquisition
 month): NOI from the Asset Business Plan's actuals for the months that have
 them, and today's model for the rest (status actual, partial or projected).
-Cash flow moves with NOI; capital and debt service come from the model (the
+A sold asset's last year is only as long as it was held (Gateway's is 15
+days): a month of actuals in it makes it actual, with nothing added from the
+model (1.3.3.5.2). Cash flow moves with NOI; capital and debt service come from the model (the
 income statement import has none). Occupancy for the current year is the
 rent roll's today. Returns: levered IRR and multiple on these cash flows
 with today's model's exit; unlevered IRR on NOI less TI and leasing, with
