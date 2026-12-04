@@ -21,6 +21,7 @@ const DA = j(R + "/lib/dealDocApply.js");
 const LA = j(R + "/lib/leaseApply.js");
 const DP = j(R + "/lib/dispositionApply.js");
 const DS = j(R + "/lib/dispositions.js");
+const DT = j(R + "/lib/dealDocTypes.js");
 const { underwrite } = j(R + "/lib/calculations.js");
 const SP = j(R + "/lib/samplePortfolio.js");
 const { DEFAULT_FUND_TERMS } = j(R + "/lib/fundTerms.js");
@@ -111,8 +112,13 @@ function computeTerms() {
     const deal = base.deals.find((d) => d.inputs.propertyName === asset);
     const n = deal.id.replace(/\D/g, "");
     const saleId = `sample-sale-${n}`;
-    let inputs = { ...deals[deal.id], dispositions: [{ ...DS.makeSale({ reason: "plan_complete" }), id: saleId, stage: "marketing", startedFrom: "Sample sale (fictional)", createdAt: stamp }] };
     const read = (kind) => { const f = path.join(dispDir, `${slug}-${kind}.json`); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null; };
+    // 1.3.3.5.2 (A10): the sale is started on the day of its first document (the broker's opinion), so its dates run
+    // in order: started, offer, contract. It was stamped with the day the sample was made, after its own contract.
+    // (E62): an opportunistic sale; it was "Business plan complete" a few months after the purchase.
+    const first = [["bov", "bov_date"], ["loi", "loi_date"], ["psa", "psa_date"]].map(([kind, key]) => { const abs = read(kind); return abs ? DT.fieldValue(abs, abs.doc_type, key) : null; }).filter(Boolean).sort()[0];
+    if (!first) problems.push(`${slug}: no dated sale document to start the sale from`);
+    let inputs = { ...deals[deal.id], dispositions: [{ ...DS.makeSale({ reason: "opportunistic" }), id: saleId, stage: "marketing", startedFrom: "Sample sale (fictional)", createdAt: `${first ?? AS_OF}T12:00:00.000Z` }] };
     const tidy = (inp) => ({ ...inp, dispositions: inp.dispositions.map((s) => ({ ...s,
       bovs: (s.bovs ?? []).map((b, i) => ({ ...b, id: `sample-bov-${n}-${i + 1}` })),
       offers: (s.offers ?? []).map((o, i) => ({ ...o, id: `sample-offer-${n}-${i + 1}` })),

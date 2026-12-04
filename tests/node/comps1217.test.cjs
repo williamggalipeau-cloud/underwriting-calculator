@@ -86,7 +86,8 @@ for (const d of f.deals) {
   check(same(SC.heldFor(up), SC.heldFor(market)) && DS.servicesOf(up).files.length === 1 && SD.withSampleService(up, { todayISO: T }) === up && SP.SAMPLE_DATA_VERSION >= 30, "sample data version 30: a firm holding the earlier sample file gets the comps and local cap rates, once");
   const mine = { ...market, services: { ...sv, tables: { ...sv.tables, sales: { ...sv.tables.sales, file: "my-own.xlsx" } } } };
   check(SD.withSampleService(mine, { todayISO: T }) === mine, "a firm that has brought in sales comps of its own keeps them");
-  check(/if \(fromVersion < 30\) setComps\(\(c\) => \{ const m = withSampleService\(/.test(read("app/page.jsx")), "the load step runs for a firm below version 30");
+  // 1.3.3.5.2 (open list S7): the same step now runs below version 35 (the sample file gained an NOI growth series).
+  check(/if \(fromVersion < (30|35)\) setComps\(\(c\) => \{ const m = withSampleService\(/.test(read("app/page.jsx")), "the load step runs for a firm below version 30 (35 since the NOI growth series)");
   // A sale copied into the deal's own comps.
   const c = SC.salesComps(market, { marketName: "Las Vegas" })[0];
   const SCx = read("components/ServiceComps.jsx");

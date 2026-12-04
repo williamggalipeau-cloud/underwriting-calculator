@@ -30,7 +30,7 @@ ok(row(v, "vacancy").status === "ok" && C.statusText(row(v, "vacancy")) === "In 
 ok(v.worst === "amber", "worst flag: amber");
 
 // Business plan: exit cap 80 bp above (red past 75 = 1.5 × 50)
-const p = C.marketCheck({ ...inputs, businessPlan: { revisions: [{ plan: { leasing: [{ targetRentPSF: mRent * 0.975 }, { targetRentPSF: mRent * 0.975 }] } }] } }, market, { mode: "plan" });
+const p = C.marketCheck({ ...inputs, businessPlan: { revisions: [{ plan: { leasing: [{ action: "Lease up", targetRentPSF: mRent * 0.975 }, { action: "Lease up", targetRentPSF: mRent * 0.975 }, { action: "Renew", targetRentPSF: mRent * 0.5 }] } }] } }, market, { mode: "plan" }); // 1.3.3.5.2 (open list E41): only the "Lease up" rows count; the renewal at half the market rent must not move the figure
 ok(close(row(p, "cap").gap, 80, 1e-6) && row(p, "cap").status === "red" && p.worst === "red", "plan exit cap +80 bp: red (past 1.5 × 50 bp)");
 ok(close(row(p, "rent").gap, -2.5, 1e-6) && row(p, "rent").status === "ok" && /lease-up/.test(row(p, "rent").label), "plan lease-up rent −2.5%: in line");
 

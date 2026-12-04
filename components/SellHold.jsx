@@ -9,7 +9,8 @@ import { DECISIONS, DEFAULT_REFI, allHoldDecisions, assetSellHold, fundScenario,
 import { downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { actualNoi, valueAtCap } from "@/lib/assetMedia";
-import { allInBasis, assetSF, breakEvenOccupancy, perSF } from "@/lib/assetMetrics";
+import { allInBasis, assetSF, perSF } from "@/lib/assetMetrics";
+import { breakEvenToday } from "@/lib/dispositionCandidates";
 import { todayLocalISO } from "@/lib/today";
 
 const pct = (v, d = 1) => (isFinite(v) ? `${v.toFixed(d)}%` : "n/m");
@@ -276,6 +277,12 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
               </table>
             </div>
           )}
+          {/* 1.3.3.5.2 (E61): a net fund IRR above the gross one, with the reason, in the words Portfolio Return uses. */}
+          {baseRes && scenRes && [baseRes, scenRes].some((r) => isFinite(r.netFundIrr) && isFinite(r.grossIrr) && r.netFundIrr > r.grossIrr) && (
+            <p className="max-w-3xl text-xs text-gray-600" data-testid="sh-net-above-gross">
+              Where the net fund IRR is above the gross IRR, it is because the subscription line pays for purchases first and investors&apos; money is called later, so their money is out for less time. The multiples show the cost of the fund: {x(scenRes.netFundMultiple)} net against {x(scenRes.grossMultiple)} gross in the scenario.
+            </p>
+          )}
 
           <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-xs">
             <h4 className="mb-1 font-semibold text-gray-700">Saved scenarios</h4>
@@ -344,7 +351,7 @@ function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi,
 
       {/* 1.1.16: price per SF next to basis per SF, and break-even occupancy */}
       {(() => {
-        const sf = assetSF(inputs), basis = allInBasis(inputs), be = breakEvenOccupancy(inputs, { todayISO: todayLocalISO() });
+        const sf = assetSF(inputs), basis = allInBasis(inputs), be = breakEvenToday(inputs, { todayISO: todayLocalISO() }); // 1.3.3.5.2 (E60): the rent roll's occupancy, as on Disposition Candidates
         const vPsf = perSF(a.valueNow, sf), bPsf = perSF(basis, sf);
         const f0 = (v) => (v == null ? "—" : `$${v.toFixed(0)} / SF`);
         return (
@@ -352,7 +359,7 @@ function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi,
             <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-price-psf"><p className="text-xs text-gray-500">Sale value per SF</p><p className="text-sm font-bold tabular-nums">{f0(vPsf)}</p><p className="text-xs text-gray-500">{m(a.valueNow)} over {Math.round(sf).toLocaleString("en-US")} SF</p></div>
             <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-basis-psf"><p className="text-xs text-gray-500">Basis per SF</p><p className={`text-sm font-bold tabular-nums ${vPsf != null && bPsf != null && vPsf < bPsf ? "text-amber-700" : ""}`}>{f0(bPsf)}</p><p className="text-xs text-gray-500">{m(basis)}: price + closing costs + capital plan{vPsf != null && bPsf != null && vPsf < bPsf ? " · the sale value is below basis" : ""}</p></div>
             <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-break-even"><p className="text-xs text-gray-500">Break-even occupancy</p><p className="text-sm font-bold tabular-nums">{be ? pct(be.breakEvenPct, 1) : "—"}</p><p className="text-xs text-gray-500">(operating expenses + the current loan&apos;s debt service) ÷ potential gross income{be ? `, hold year ${be.year}` : ""}</p></div>
-            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-cushion"><p className="text-xs text-gray-500">Occupancy cushion</p><p className={`text-sm font-bold tabular-nums ${be?.status === "red" ? "text-red-700" : be?.status === "amber" ? "text-amber-700" : ""}`}>{be ? `${be.cushionPts.toFixed(1)} pts` : "—"}</p><p className="text-xs text-gray-500">{be ? `Occupancy ${pct(be.occupancyPct, 1)} · ${be.label}` : ""}</p></div>
+            <div className="rounded-lg border border-gray-200 bg-white px-3 py-2" data-testid="sh-cushion"><p className="text-xs text-gray-500">Occupancy cushion</p><p className={`text-sm font-bold tabular-nums ${be?.status === "red" ? "text-red-700" : be?.status === "amber" ? "text-amber-700" : ""}`}>{be ? `${be.cushionPts.toFixed(1)} pts` : "—"}</p><p className="text-xs text-gray-500">{be ? `Occupancy ${pct(be.occupancyPct, 1)}${be.occupancyFrom === "rent roll" ? " (leased SF on the rent roll today)" : " (the model's, no rent roll)"} less the break-even · ${be.label}` : ""}</p></div>
           </div>
         );
       })()}

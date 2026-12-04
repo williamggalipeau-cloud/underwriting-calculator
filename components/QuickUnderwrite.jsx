@@ -4,7 +4,7 @@ import Fold from "@/components/Fold";
 import HowThisWorks from "@/components/HowThisWorks";
 import MoneyInput from "@/components/MoneyInput";
 import { usDate } from "@/lib/format";
-import { assetSF, breakEvenOccupancy } from "@/lib/assetMetrics";
+import { assetSF, breakEvenOccupancy, underwriterBasis, underwriterBreakEven } from "@/lib/assetMetrics";
 import { useMemo, useState } from "react";
 import { capStrikeByYear, exitCapTable, quickUnderwrite, sofrForYear } from "@/lib/quickUnderwrite";
 import { RELAY_NOTE, fetchSofrCurve } from "@/lib/sofr";
@@ -405,11 +405,11 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           {/* 1.3.3.5.1 (the user, 12/4): "Capex funded by" changed no figure since 1.1.32 (the capex is held back inside the loan either way) and is gone. */}
         </Group>
 
-        <Group title="Operations & exit" testId="uw-fold-ops" open={startOpen} summary={`Yr 1 NOI ${usd(r.years[0]?.noi ?? 0)} · ${inputs.holdYears}-yr hold · exit cap ${Number(inputs.exitCapPct ?? 0).toFixed(2)}%`}>
+        <Group title="Operations & exit" testId="uw-fold-ops" open={startOpen} summary={`Yr 1 NOI after the management fee ${usd(r.years[0]?.noi ?? 0)} · ${inputs.holdYears}-yr hold · exit cap ${Number(inputs.exitCapPct ?? 0).toFixed(2)}%`}>
           {detailed ? (
-            <div className="col-span-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900" data-testid="uw-noi-from-detail">Yr 1 NOI <b>{usd(inputs.noiYear1)}</b>, then by year from the Detailed build-up above (about {pct(inputs.noiGrowthPct, 1)} a year). Switch to Quick to type one NOI and a growth rate.</div>
+            <div className="col-span-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900" data-testid="uw-noi-from-detail">Yr 1 NOI before the property management fee <b>{usd(inputs.noiYear1)}</b> ({usd(r.years[0]?.noi ?? 0)} after it), then by year from the Detailed build-up above (about {pct(inputs.noiGrowthPct, 1)} a year). Switch to Quick to type one NOI and a growth rate.</div>
           ) : (<>
-            <NumField label="Yr 1 NOI (fwd 12m)" prefix="$" step={10000} value={inputs.noiYear1} onChange={set("noiYear1")} />
+            <NumField label="Yr 1 NOI before mgmt fee (fwd 12m)" prefix="$" step={10000} value={inputs.noiYear1} onChange={set("noiYear1")} />
             <NumField label="NOI growth yr 2+" suffix="%" step={1} value={inputs.noiGrowthPct} onChange={set("noiGrowthPct")} />
             {/* 1.3.3.5.1: where the starting figure came from, while it is still the starting figure. */}
             {noiGrowthStart && Number(inputs.noiGrowthPct) === noiGrowthStart.pct && <p className="col-span-2 text-xs text-gray-500" data-testid="noi-growth-source">NOI growth: {noiGrowthStart.note}</p>}
@@ -508,15 +508,15 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
       {/* 1.1.16: price per SF and break-even occupancy (the SF and the rent roll are the asset's) */}
       {asset && (() => {
         const sf = assetSF(asset);
-        const basis = (inputs.purchasePrice ?? 0) + (inputs.closingCosts ?? 0) + (inputs.capex ?? 0);
-        const be = breakEvenOccupancy(asset, { year: 1 });
+        const basis = underwriterBasis(inputs, r); // 1.3.3.5.2 (E56): the capex the model uses (the capital plan when there is one), not the Quick Capex box
+        const be = underwriterBreakEven(inputs, r) ?? breakEvenOccupancy(asset, { year: 1 }); // 1.3.3.5.2 (E60): in Detailed, the Exit sub-tab's own figure
         const psf = (v) => (sf > 0 ? `$${(v / sf).toFixed(0)} / SF` : "—");
         return (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="screener-metrics">
             <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-price-psf"><div className="text-xs text-gray-500">Purchase price per SF</div><div className="text-lg font-bold tabular-nums">{psf(inputs.purchasePrice ?? 0)}</div><div className="text-xs text-gray-500">{sf > 0 ? `${usd(inputs.purchasePrice)} over ${Math.round(sf).toLocaleString("en-US")} SF` : "Enter the asset's SF in asset setup"}</div></div>
-            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-basis-psf"><div className="text-xs text-gray-500">All-in basis per SF</div><div className="text-lg font-bold tabular-nums">{psf(basis)}</div><div className="text-xs text-gray-500">{usd(basis)}: price + closing costs + capital plan</div></div>
-            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-break-even"><div className="text-xs text-gray-500">Break-even occupancy</div><div className="text-lg font-bold tabular-nums">{be ? `${be.breakEvenPct.toFixed(1)}%` : "—"}</div><div className="text-xs text-gray-500">{be ? "(operating expenses + debt service) ÷ potential gross income, year 1" : "Needs the asset's rent roll"}</div></div>
-            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-cushion"><div className="text-xs text-gray-500">Occupancy cushion</div><div className={`text-lg font-bold tabular-nums ${be?.status === "red" ? "text-red-600" : be?.status === "amber" ? "text-amber-700" : "text-gray-900"}`}>{be ? `${be.cushionPts.toFixed(1)} pts` : "—"}</div><div className="text-xs text-gray-500">{be ? `Occupancy ${be.occupancyPct.toFixed(1)}% · ${be.label}` : ""}</div></div>
+            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-basis-psf"><div className="text-xs text-gray-500">All-in basis per SF</div><div className="text-lg font-bold tabular-nums">{psf(basis)}</div><div className="text-xs text-gray-500">{usd(basis)}: price + closing costs + {hasPlan ? `the capital plan (${usd(r.capex)})` : `capex (${usd(r.capex)})`}</div></div>
+            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-break-even"><div className="text-xs text-gray-500">Break-even occupancy</div><div className="text-lg font-bold tabular-nums">{be ? `${be.breakEvenPct.toFixed(1)}%` : "—"}</div><div className="text-xs text-gray-500">{be?.detailed ? "(operating expenses + management fee + debt service) ÷ full income, year 1, from the Detailed rent roll" : be ? "(operating expenses + debt service) ÷ potential gross income, year 1" : "Needs a rent roll: switch to Detailed and add the units"}</div></div>
+            <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3" data-testid="screener-cushion"><div className="text-xs text-gray-500">Occupancy cushion</div><div className={`text-lg font-bold tabular-nums ${be?.status === "red" ? "text-red-600" : be?.status === "amber" ? "text-amber-700" : "text-gray-900"}`}>{be ? `${be.cushionPts.toFixed(1)} pts` : "—"}</div><div className="text-xs text-gray-500">{be ? `${be.detailed ? "Year 1 occupancy by income" : "Occupancy"} ${be.occupancyPct.toFixed(1)}% · ${be.label}` : ""}</div></div>
           </div>
         );
       })()}

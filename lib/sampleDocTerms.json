@@ -594,7 +594,7 @@
       "id": "sample-sale-2",
       "scope": "whole",
       "unitIds": [],
-      "reason": "plan_complete",
+      "reason": "opportunistic",
       "targetPrice": 13700000,
       "targetCapPct": null,
       "targetClose": "",
@@ -639,7 +639,7 @@
        {
         "id": "sample-offer-2-1",
         "buyer": "Example Logistics REIT",
-        "buyerType": "Private investor",
+        "buyerType": "REIT",
         "broker": "",
         "date": "2026-11-06",
         "round": "initial",
@@ -669,7 +669,7 @@
        }
       ],
       "startedFrom": "Sample sale (fictional)",
-      "createdAt": "2026-11-27T12:00:00.000Z"
+      "createdAt": "2026-11-02T12:00:00.000Z"
      }
     ]
    ]
@@ -682,7 +682,7 @@
       "id": "sample-sale-3",
       "scope": "whole",
       "unitIds": [],
-      "reason": "plan_complete",
+      "reason": "opportunistic",
       "targetPrice": 10500000,
       "targetCapPct": null,
       "targetClose": "",
@@ -726,7 +726,7 @@
        {
         "id": "sample-offer-3-1",
         "buyer": "Fictional Pacific Industrial Fund II",
-        "buyerType": "Private investor",
+        "buyerType": "Institutional fund",
         "broker": "",
         "date": "2026-11-12",
         "round": "initial",
@@ -760,7 +760,7 @@
        }
       ],
       "startedFrom": "Sample sale (fictional)",
-      "createdAt": "2026-11-27T12:00:00.000Z"
+      "createdAt": "2026-11-02T12:00:00.000Z"
      }
     ]
    ]
@@ -773,7 +773,7 @@
       "id": "sample-sale-6",
       "scope": "whole",
       "unitIds": [],
-      "reason": "plan_complete",
+      "reason": "opportunistic",
       "targetPrice": 15900000,
       "targetCapPct": null,
       "targetClose": "",
@@ -847,7 +847,7 @@
        }
       ],
       "startedFrom": "Sample sale (fictional)",
-      "createdAt": "2026-11-27T12:00:00.000Z"
+      "createdAt": "2026-11-02T12:00:00.000Z"
      }
     ]
    ]

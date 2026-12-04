@@ -258,7 +258,7 @@ const fig = (topic, extra = {}, c = ctx) => CT.getFigures({ topic, portfolio: nu
   }
   {
     const o = fig("portfolio_summary");
-    check(o.portfolio === FUND && o.screen === "Reports" && o.lp_nav.end_of_quarter === rep.nav.end && o.gross_asset_value === rep.nav.gav && o.property_debt === rep.debt.total && near(o.loan_to_value_pct, rep.debt.ltv, 0.006) && near(o.returns_since_inception.gross_irr_pct, rep.returns.grossIrr, 0.006) && o.assets === rep.fund.assets && o.square_feet === rep.fund.sf && o.as_of.includes(QE),
+    check(o.portfolio === FUND && o.screen === "Reports" && o.lp_nav.end_of_quarter === rep.nav.end && o.gross_asset_value === rep.nav.gav && o.property_debt === rep.debt.total && near(o.loan_to_value_pct, rep.debt.ltv, 0.006) && (rep.returns.grossIrr == null ? o.returns_since_inception.gross_irr_pct == null : near(o.returns_since_inception.gross_irr_pct, rep.returns.grossIrr, 0.006)) /* 1.3.3.5.2 (E50): under a year since the first investment the report carries no IRR, as NAV shows n/m; the answer then has none either */ && o.assets === rep.fund.assets && o.square_feet === rep.fund.sf && o.as_of.includes(QE),
       `portfolio_summary is the Performance Report's (gross asset value ${Math.round(rep.nav.gav)}, debt ${Math.round(rep.debt.total)}, ${rep.fund.assets} assets, at ${QE})`);
     // The sample fund buys on its credit line, so no LP capital is called by this quarter. With a call entered, the LP's figures too.
     const ft = { ...terms, capitalActivity: [...(terms.capitalActivity ?? []), { id: "t-call", date: "2026-06-15", type: "call", amount: 20000000, purpose: "other", notes: "" }] };

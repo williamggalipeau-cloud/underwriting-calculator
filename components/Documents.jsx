@@ -7,7 +7,7 @@ import { applyDoc, applyRentRoll, appraisalMark, billingCheck, camCheck, capChec
 import { fundType } from "@/lib/fundTypes";
 import { createDealDocWithFallback, dealFileLink, dealFileLinks, deleteDealDoc, listDealDocs, saveDealAbstract, updateDealDoc } from "@/lib/dealDocs";
 import { listLeases, PROJECT_REF, fmtBytes, MAX_FILE_MB, fileLink as leaseFileLink } from "@/lib/leaseDocs";
-import { WORKFLOWS, attachesTo, filterRows, groupRows, libraryCounts, libraryRows, workflowOfType, STATUS_LABEL as LIB_STATUS } from "@/lib/docLibrary";
+import { WORKFLOWS, attachesTo, filterRows, groupRows, libraryCounts, libraryRows, workflowOfType, STATUS_LABEL as LIB_STATUS, docDisplayName } from "@/lib/docLibrary";
 const LEASE_STATUS = { uploaded: "Uploaded", abstracted: "Abstracted – review", applied: "Applied to rent roll" };
 import { newUnit } from "@/components/UnitRoll";
 import { underwrite } from "@/lib/calculations";
@@ -356,7 +356,7 @@ function DocCard({ doc, assetName, inputs, terms, units, leaseAbs, leases, marks
     <div className="rounded-xl border border-gray-200 bg-white p-3 text-xs" data-testid="doc-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold">{t.label}{doc.title ? ` · ${doc.title}` : ""}</h3>
+          <h3 className="text-sm font-semibold">{t.label}{doc.title ? ` · ${docDisplayName(doc.title)}` : ""}</h3>
           {canEdit && !doc.deal_id && t.scope === "fund" && (fundList ?? []).length > 1 && (
             <label className="mt-0.5 flex items-center gap-1 text-gray-600">Fund
               <select value={doc.fund_name} disabled={busy} aria-label="Move to fund" data-testid="doc-card-fund" className="rounded border border-gray-300 bg-white px-1 py-0.5"

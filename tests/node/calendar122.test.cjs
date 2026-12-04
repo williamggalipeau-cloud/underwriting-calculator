@@ -139,7 +139,10 @@ check(j(R + "/lib/propertyManager.js").pmFirmLabel({}) === "This firm (operator)
   const sale = { ...D.makeSale({ targetClose: "2027-01-20" }), stage: "offers", offers: [D.makeOffer({ buyer: "A", price: d0.inputs.purchasePrice * 1.3 }), D.makeOffer({ buyer: "B", price: d0.inputs.purchasePrice * 1.1 }), D.makeOffer({ buyer: "C" })] };
   const list = D.offersCompared(d0.inputs, sale, { todayISO: T, sort: false });
   const [a, b, c] = list;
-  check(a.irr != null && a.multiple > b.multiple && a.irr > b.irr && c.irr === null && c.multiple === null, "each priced offer has an IRR and a multiple; the higher price gives the higher return; no price, no return");
+  // 1.3.3.5.2 (E61): this sale would close under a year after the purchase, where an IRR is not meaningful (the
+  // app's rule: "n/m"). The check used to ask for an IRR here; it now asks for one on a closing over a year out.
+  const [a2, b2] = D.offersCompared(d0.inputs, { ...sale, targetClose: "2028-01-20" }, { todayISO: T, sort: false });
+  check(a.underOneYear === true && a.irr === null && b.irr === null && a.multiple > b.multiple && a2.underOneYear === false && a2.irr != null && a2.multiple > b2.multiple && a2.irr > b2.irr && c.irr === null && c.multiple === null, "each priced offer has a multiple, and an IRR once the hold is a year or more (n/m before); the higher price gives the higher return; no price, no return");
   // The same figures the sale would show on Track Record if it closed on those terms.
   const closedInputs = D.closeSale({ ...d0.inputs, dispositions: [sale] }, sale.id, { date: "2027-01-20", price: a.price });
   const tr = D.trackRecord([{ id: d0.id, inputs: closedInputs }])[0];

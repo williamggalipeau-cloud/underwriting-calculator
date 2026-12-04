@@ -5,8 +5,8 @@ import HowThisWorks from "@/components/HowThisWorks";
 import { useRef, useState } from "react";
 import { TiByUnitTable } from "@/components/TiSpend";
 import {
-  LINES, PERIODS, addRevision, budgetFromModel, budgetRows, diffPlans, fundVariance, kpiActuals, matchProperties,
-  milestoneStatus, modelChanges, modelFingerprint, parseIncomeStatement, periodKey, seedPlan, varianceReport, varianceRows,
+  PERIODS, addRevision, budgetFromModel, budgetRows, diffPlans, fundVariance, kpiActuals, matchProperties,
+  milestoneStatus, modelChanges, modelFingerprint, parseIncomeStatement, periodKey, seedPlan, varianceReport, varianceRows, waltVsPlan,
 } from "@/lib/businessPlan";
 import { PROJECT_STATUS, PROJECT_TYPES, capitalTieOut } from "@/lib/capitalProjects";
 import { MixCompare } from "@/components/UnitMix";
@@ -100,6 +100,8 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
   const end = period.end && months.includes(period.end) ? period.end : months[months.length - 1] ?? "";
   const rep = end ? varianceReport(bp, { kind: period.kind, end, sf: inputs.squareFootage }) : null;
   const k = kpiActuals(inputs);
+  // WALT against the plan (the owner's rule, 12/4): the target at closing, what it expects today, today's actual.
+  const wv = waltVsPlan({ ...inputs, businessPlan: { revisions: [{ plan: p }] } });
   const units = inputs.units ?? [];
   const set = (path, v) => setDraft((d) => { const n = structuredClone(d); let o = n; for (const s of path.slice(0, -1)) o = o[s]; o[path[path.length - 1]] = v; return n; });
   const field = (path, type = "text", w = "w-full") => {
@@ -208,8 +210,10 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
         <Table testid="plan-kpis" head={["KPI", "Target", "Actual"]} rows={(p.kpis ?? []).map((x, i) => {
           const a = k[x.key];
           const show = x.key === "noi" ? (isFinite(a) ? `${money(a)} (annualized from ${k.noiMonths} mo)` : "—") : x.unit === "$" ? money(a) : isFinite(a) ? `${a.toFixed(x.key === "walt" ? 1 : 2)} ${x.unit}` : "—";
-          return <tr key={x.key} className="border-t border-gray-100"><td className="px-2 py-1">{x.label}</td><td className="px-2 py-1">{editing ? <input type="number" value={x.target} onChange={(e) => set(["kpis", i, "target"], Number(e.target.value))} className={`${inp} w-28`} aria-label={`${x.label} target`} /> : x.unit === "$" ? money(x.target) : `${x.target} ${x.unit}`}</td><td className="px-2 py-1">{show}</td></tr>;
+          const walt = x.key === "walt" && wv ? wv : null;
+          return <tr key={x.key} className="border-t border-gray-100" data-kpi={x.key}><td className="px-2 py-1">{x.label}</td><td className="px-2 py-1">{editing ? <input type="number" value={x.target} onChange={(e) => set(["kpis", i, "target"], Number(e.target.value))} className={`${inp} w-28`} aria-label={`${x.label} target`} /> : x.unit === "$" ? money(x.target) : `${x.target} ${x.unit}`}{walt && <span className="text-gray-500" data-testid="plan-walt-expected"> at closing · {walt.expected.toFixed(1)} yrs expected today</span>}</td><td className="px-2 py-1">{show}{walt?.status && <span className={walt.status === "behind" ? "text-red-700" : "text-gray-500"} data-testid="plan-walt-status"> · {walt.status === "on plan" ? "on plan" : `${walt.status} of plan`}</span>}</td></tr>;
         })} />
+        {wv && <p className="mt-1 text-xs text-gray-500" data-testid="plan-walt-how">WALT expected today: {wv.how} = {wv.expected.toFixed(1)} yrs. Leases run down a day a day, so the plan expects the WALT at closing less the time since; today&apos;s WALT is compared with that.</p>}
       </Section>
 
       <Section sub="leasing" title="Leasing plan (unit by unit)">
@@ -336,7 +340,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
           <Table testid="plan-revisions" head={["Rev.", "Date", "By", "Reason", "Note", "Changes", "Budget"]} rows={[...revs].reverse().map((r) => <tr key={r.n} className="border-t border-gray-100"><td className="px-2 py-1">{r.n}</td><td className="px-2 py-1">{r.at.slice(0, 10)}</td><td className="px-2 py-1">{r.by}</td><td className="px-2 py-1">{r.reason}</td><td className="px-2 py-1">{r.note}</td><td className="px-2 py-1">{r.changes?.length ?? 0}</td><td className="px-2 py-1">{r.budget?.label}</td></tr>)} />
         </Section>
       )}
-      <p data-sub="plan" className="text-xs text-gray-500">Budget lines follow the model by hold year (÷ 12 a month); on NNN deals recoverable expenses are grossed up as both an expense and a recovery so they compare with an income statement. {LINES.length} lines.</p>
+      <p data-sub="plan" className="text-xs text-gray-500">Budget lines follow the model by hold year (÷ 12 a month); on NNN deals recoverable expenses are grossed up as both an expense and a recovery so they compare with an income statement. Cash flow is NOI less the lines shown below it; rate caps, extension fees and the fees charged below NOI each have a line when the asset has them.</p>
     </div>
   );
 }

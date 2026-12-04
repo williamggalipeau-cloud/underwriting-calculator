@@ -152,12 +152,18 @@ function SummaryStats({ units, inputs, la }) {
   const occupancyPct = totalUnitSF > 0 ? (occupiedSF / totalUnitSF) * 100 : 0;
   const sfMismatch   = Math.abs(totalUnitSF - propertySF) > 1;
   const mtm = la.markToMarketPct;
+  // 1.3.3.5.2 (open list E44): a lease past its end date with no lease recorded after it still counts as leased
+  // and occupied (the tenant is taken to be holding over). The tiles now say how many of those there are.
+  const today = todayISO();
+  const ended = inputsToday({ ...inputs, units }, today).units.filter((u) => u.leaseStatus === "occupied" && (() => { const e = leaseEndOf(u, inputs); return !!e && e < today; })());
+  const endedNote = ended.length ? `incl. ${ended.length} past ${ended.length === 1 ? "its" : "their"} end date` : "";
+  const endedTip = ended.length ? ` Includes ${ended.length} unit${ended.length === 1 ? "" : "s"} whose lease has ended with no lease recorded after it (unit ${ended.map((u) => u.name).join(", ")}): counted as occupied, holding over. Record the renewal, the new lease or the move-out in the unit's lease history.` : "";
 
   const stats = [
     { label: "Units",     value: `${units.length}`, tip: "" },
-    { label: "Leased",    value: `${occupied.length} of ${units.length}`, tip: "" },
+    { label: "Leased",    value: `${occupied.length} of ${units.length}`, tip: `Units with a tenant.${endedTip}`, sub: endedNote },
     { label: "Total SF",  value: totalUnitSF.toLocaleString(), tip: "" },
-    { label: "Occupancy", value: `${occupancyPct.toFixed(0)}%`, tip: "Leased SF ÷ total SF" },
+    { label: "Occupancy", value: `${occupancyPct.toFixed(0)}%`, tip: `Leased SF ÷ total SF.${endedTip}`, sub: endedNote },
     { label: "WALT",      value: isFinite(la.walt) ? `${la.walt.toFixed(1)} yrs` : "—", tip: "Weighted average lease term remaining from today, weighted by annual rent" },
     { label: "In-place rent", value: isFinite(la.inPlaceRentPSF) ? `$${la.inPlaceRentPSF.toFixed(2)}/SF` : "—", tip: "Annual contract rent ÷ leased SF" },
     { label: "Market rent", value: `$${(inputs.rentPerSF ?? 0).toFixed(2)}/SF`, tip: "Market rent from the deal inputs" },
@@ -168,10 +174,11 @@ function SummaryStats({ units, inputs, la }) {
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-testid="rr-stats">
-        {stats.map(({ label, value, tip }) => (
+        {stats.map(({ label, value, tip, sub }) => (
           <div key={label} title={tip} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5">
             <p className="text-xs text-gray-500">{label}</p>
             <p className="text-sm font-semibold text-gray-900">{value}</p>
+            {sub && <p className="text-xs text-amber-700" data-testid="rr-ended-note">{sub}</p>}
           </div>
         ))}
       </div>
@@ -837,7 +844,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
           collapsed, each with its one-line headline. */}
       {la.leases > 0 && (
         <details className="rounded-xl border border-gray-200 bg-white" data-testid="rr-leases-section">
-          <summary className="cursor-pointer px-3 py-2 text-sm"><b>Lease expirations and critical dates</b><span className="text-gray-600"> · {(() => { const top = [...(la.expirations ?? [])].sort((a, b) => b.pctRent - a.pctRent)[0]; const next = la.criticalDates?.[0]; return [top ? `most in ${top.year}: ${top.leases} lease${top.leases === 1 ? "" : "s"}, ${top.pctRent.toFixed(1)}% of rent` : null, next ? `next: ${fmtDate(next.date)} ${next.kind.toLowerCase()} (unit ${next.unit})` : null].filter(Boolean).join(" · "); })()}</span></summary>
+          <summary className="cursor-pointer px-3 py-2 text-sm"><b>Lease expirations and critical dates</b><span className="text-gray-600"> · {(() => { const top = [...(la.expirations ?? [])].sort((a, b) => b.pctRent - a.pctRent)[0]; const past = (la.criticalDates ?? []).filter((d) => d.days < 0), next = (la.criticalDates ?? []).find((d) => d.days >= 0); /* 1.3.3.5.2 (E44): "next" is the first date still to come; dates that have passed are said to be past */ return [top ? `most in ${top.year}: ${top.leases} lease${top.leases === 1 ? "" : "s"}, ${top.pctRent.toFixed(1)}% of rent` : null, past.length ? `${past.length} date${past.length === 1 ? "" : "s"} passed in the last 30 days` : null, next ? `next: ${fmtDate(next.date)} ${next.kind.toLowerCase()} (unit ${next.unit})` : null].filter(Boolean).join(" · "); })()}</span></summary>
           <div className="p-3 pt-0"><LeaseSummary la={la} /></div>
         </details>
       )}

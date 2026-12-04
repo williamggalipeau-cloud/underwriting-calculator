@@ -14,7 +14,7 @@ import { RANKS, pipelineReport, pipelineReportPdf, pipelineReportXlsx } from "@/
 import {
   ACTIVE_STAGES,
   PIPELINE_FIELDS,
-  STAGE_PROBABILITY,
+  probabilityOnStageChange,
   STAGES,
   derived,
   detectPipelineMapping,
@@ -83,7 +83,10 @@ function PipelineReport({ pipeline, deals, funds, curve, canEdit, email, onChang
   );
 }
 
-export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, email, onScreen, onConvert, onSendToFundImpact, deals: allDeals = [], funds = {}, curve, workingOn = "", onMemo = null, workflowFor = null }) {
+// portfolioDeals (1.3.3.5.2, A11): the firm's portfolio assets by the one rule (lib/portfolioAssets.js). The report's
+// portfolio is then its open deals and its saved snapshots, as every other page counts it.
+export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, email, onScreen, onConvert, onSendToFundImpact, deals: openDeals = [], portfolioDeals = null, funds = {}, curve, workingOn = "", onMemo = null, workflowFor = null }) {
+  const allDeals = useMemo(() => (portfolioDeals ? [...openDeals, ...portfolioDeals.filter((d) => !d.live && !openDeals.some((x) => x.id === d.id))] : openDeals), [openDeals, portfolioDeals]);
   const deals = pipeline?.deals ?? [];
   const [openDetails, setOpenDetails] = useState(() => new Set()); // 1.2.3: the deals whose property details are open
   const [f, setF] = useState({ stage: "active", fund: "", market: "", owner: "" }); // 1.1.35: every deal shows, whatever portfolio is selected in the header
@@ -215,7 +218,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                     <td className={`${td} text-right`}>{x.psf ? `$${x.psf.toFixed(0)}` : "—"}</td>
                     <td data-card="Cap rate" className={`${td} text-right`}>{x.cap ? `${x.cap.toFixed(2)}%` : "—"}</td>
                     <td data-card="Stage" className={td}>
-                      <select aria-label={`Stage ${d.name}`} disabled={!canEdit} value={d.stage} onChange={(e) => update(d.id, { stage: e.target.value, probabilityPct: STAGE_PROBABILITY[e.target.value], stageDate: today })} className={`rounded px-1 py-0.5 text-xs font-medium ${STAGE_CLS[d.stage]}`}>
+                      <select aria-label={`Stage ${d.name}`} disabled={!canEdit} value={d.stage} onChange={(e) => update(d.id, { stage: e.target.value, probabilityPct: probabilityOnStageChange(d, e.target.value), stageDate: today })} className={`rounded px-1 py-0.5 text-xs font-medium ${STAGE_CLS[d.stage]}`}>
                         {STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                       </select>
                       {d.stage === "passed" && <input aria-label={`Pass reason ${d.name}`} disabled={!canEdit} defaultValue={d.passReason} placeholder="Reason" onBlur={(e) => e.target.value !== d.passReason && update(d.id, { passReason: e.target.value })} className={`${inp} mt-1`} />}
@@ -249,7 +252,7 @@ export default function Pipeline({ pipeline, onChange, fundNames = [], canEdit, 
                       {canEdit && (
                         <div className="flex flex-col items-start gap-0.5 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-2">
                           {/* 1.2.1 (mockup F): on a phone the button that moves the deal forward is on its card. */}
-                          {nextStage(d.stage) && <button type="button" data-testid="pipeline-move" onClick={() => update(d.id, { stage: nextStage(d.stage), probabilityPct: STAGE_PROBABILITY[nextStage(d.stage)], stageDate: today })} className="order-last rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white sm:hidden">Move to {stageLabel(nextStage(d.stage))}</button>}
+                          {nextStage(d.stage) && <button type="button" data-testid="pipeline-move" onClick={() => update(d.id, { stage: nextStage(d.stage), probabilityPct: probabilityOnStageChange(d, nextStage(d.stage)), stageDate: today })} className="order-last rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white sm:hidden">Move to {stageLabel(nextStage(d.stage))}</button>}
                           {ACTIVE_STAGES.includes(d.stage) && <button type="button" onClick={() => onScreen?.(d)} className="font-medium text-blue-700 hover:underline">Underwrite</button>}
                           {/* 1.2.6: the deal's IC memos (and its loan quotes) */}
                           {onMemo && d.stage !== "passed" && <button type="button" onClick={() => onMemo(d)} data-testid="pipeline-memo" className="text-blue-700 hover:underline">IC memo{(d.icMemos ?? []).length ? ` (${d.icMemos.length})` : ""}</button>}

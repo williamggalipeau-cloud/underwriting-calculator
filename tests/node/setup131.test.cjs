@@ -133,7 +133,8 @@ check(W.runActions(lt, { email: "a@x.example", role: "owner", members, todayISO:
   const stopped = W.stopRun(sw, sw.runs[0].id, { by: "a@x.example", at: T });
   check(SW.withSampleWorkflows(stopped, { pipelineDeals: rows, deals: sf.deals, todayISO: T }) === stopped, "a sample workflow a person stopped does not come back");
   const page = read("app/page.jsx");
-  check(j(R + "/lib/samplePortfolio.js").SAMPLE_DATA_VERSION === 34 && /if \(fromVersion < 33\) setWorkflows\(\(w\) => withSampleWorkflows\(w, /.test(page) && /setWorkflows\(\(w\) => withSampleWorkflows\(w, \{ pipelineDeals: plRows, deals: built, todayISO \}\)\);/.test(page), "sample data version 33: the load step, and the same step when the sample portfolio is first loaded");
+  // 1.3.3.5.2 (open list S1): the step also runs in the load that adds the sample pipeline deals themselves (version 35).
+  check(j(R + "/lib/samplePortfolio.js").SAMPLE_DATA_VERSION === 34 && /if \(fromVersion < 33 \|\| pipelineAdded35\) setWorkflows\(\(w\) => withSampleWorkflows\(w, /.test(page) && /setWorkflows\(\(w\) => withSampleWorkflows\(w, \{ pipelineDeals: plRows, deals: built, todayISO \}\)\);/.test(page), "sample data version 33: the load step, and the same step when the sample portfolio is first loaded");
   const home = W.homeItems(sw, { email: "a@x.example", role: "owner", members: [{ email: "a@x.example", role: "owner" }], todayISO: T });
   check(home.length >= 2 && home.every((x) => x.kind === "workflow" && x.text && x.asset) && home.some((x) => /^Approve: /.test(x.text) && x.tab === "pipeline") && home.some((x) => x.tab === "forsale"), "an Admin's Home lists the sample steps that wait for them, each opening its own page");
 }

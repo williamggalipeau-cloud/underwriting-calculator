@@ -12,7 +12,8 @@ import { sicLabel } from "@/lib/sicCodes";
 import { useMemo, useState } from "react";
 import MoneyInput from "@/components/MoneyInput";
 import { PROPERTY_FACTS } from "@/lib/pipeline";
-import { DEFAULT_CAPITAL, DEFAULT_DEBT, DEFAULT_EXIT, DEFAULT_TAX, DETAIL_TABS, LEASE_TYPES, blendedRoll, breakEvenOccupancy, detailReady, detailSchedule, detailTerms, expenseForYear, makeExpense, makeProject, makeUnit, newDetail, propertyStats, rolloverByYear, setDetailEnabled, withDetail } from "@/lib/underwriterDetail";
+import { underwriterBreakEven } from "@/lib/assetMetrics";
+import { DEFAULT_CAPITAL, DEFAULT_DEBT, DEFAULT_EXIT, DEFAULT_TAX, DETAIL_TABS, LEASE_TYPES, blendedRoll, detailReady, detailSchedule, detailTerms, expenseForYear, makeExpense, makeProject, makeUnit, newDetail, propertyStats, rolloverByYear, setDetailEnabled, withDetail } from "@/lib/underwriterDetail";
 import { exitCapForIrr } from "@/lib/quickUnderwrite";
 import { PROJECT_TYPES } from "@/lib/capitalProjects";
 import { todayLocalISO } from "@/lib/today";
@@ -110,10 +111,10 @@ export default function UnderwriterDetail({ inputs, onChange, result, pipelineRo
                 </>)}
                 <GH>By year</GH>
                 <div className="overflow-x-auto"><table className="w-full text-sm tabular-nums" data-testid="uw-years">
-                  <thead className="bg-gray-50 text-xs text-gray-600"><tr>{["Year", "Base rent", "Recoveries", "Expenses", "NOI before PM", "Leasing costs", "Occupancy"].map((h, i) => <th key={h} className={`px-2 py-1.5 font-medium ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
-                  <tbody>{sched.years.map((r) => <tr key={r.year} className="border-t border-gray-100" data-testid="uw-year-row"><td className="px-2 py-1.5">{r.year}</td><td className="px-2 py-1.5 text-right">{usd(r.baseRent - r.freeRent)}</td><td className="px-2 py-1.5 text-right">{usd(r.recoveries)}</td><td className="px-2 py-1.5 text-right">{neg(r.opex)}</td><td className="px-2 py-1.5 text-right font-semibold">{usd(r.noi - r.generalVacancy * 0)}</td><td className="px-2 py-1.5 text-right">{neg(r.leasingCosts)}</td><td className="px-2 py-1.5 text-right">{pct(r.occupancyPct, 0)}</td></tr>)}</tbody>
+                  <thead className="bg-gray-50 text-xs text-gray-600"><tr>{["Year", "Base rent", "Recoveries", "General vacancy", "Expenses", "NOI before PM", "Leasing costs", "Occupancy"].map((h, i) => <th key={h} className={`px-2 py-1.5 font-medium ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>
+                  <tbody>{sched.years.map((r) => <tr key={r.year} className="border-t border-gray-100" data-testid="uw-year-row"><td className="px-2 py-1.5">{r.year}</td><td className="px-2 py-1.5 text-right">{usd(r.baseRent - r.freeRent)}</td><td className="px-2 py-1.5 text-right">{usd(r.recoveries)}</td><td className="px-2 py-1.5 text-right" data-testid="uw-year-vacancy">{neg(r.generalVacancy)}</td><td className="px-2 py-1.5 text-right">{neg(r.opex)}</td><td className="px-2 py-1.5 text-right font-semibold">{usd(r.noi)}</td><td className="px-2 py-1.5 text-right">{neg(r.leasingCosts)}</td><td className="px-2 py-1.5 text-right">{pct(r.occupancyPct, 0)}</td></tr>)}</tbody>
                 </table></div>
-                <p className="border-t border-gray-100 px-3 py-2 text-xs text-gray-500">Base rent is after free rent. Leasing costs are tenant improvements and commissions, taken from cash flow below NOI in the year a lease starts. These years feed the cash flow and returns below.</p>
+                <p className="border-t border-gray-100 px-3 py-2 text-xs text-gray-500">Base rent is after free rent. General vacancy is the allowance on full income, less the empty space already in the rent roll. Each year: base rent + recoveries − general vacancy − expenses = NOI before the property management fee. Leasing costs are tenant improvements and commissions, taken from cash flow below NOI in the year a lease starts. These years feed the cash flow and returns below.</p>
               </>)}
             </div>
           )}
@@ -284,7 +285,7 @@ export default function UnderwriterDetail({ inputs, onChange, result, pipelineRo
             </div>
           ); })()}
 
-          {tab === "exit" && (() => { const ex = { ...DEFAULT_EXIT, forwardNoi: !!d.exit?.forwardNoi, ...(d.exit ?? {}) }; const last = result?.years?.at(-1); const y1r = result?.years?.[0]; const be = y1 ? breakEvenOccupancy(y1, { pmFee: pm1, debtService: y1r?.debtService ?? 0 }) : null; const target = Number(ex.targetIrrPct) || 10; const beCap = result ? exitCapForIrr(inputs, target) : null; return (
+          {tab === "exit" && (() => { const ex = { ...DEFAULT_EXIT, forwardNoi: !!d.exit?.forwardNoi, ...(d.exit ?? {}) }; const last = result?.years?.at(-1); const be = underwriterBreakEven(inputs, result)?.breakEvenPct ?? null; /* 1.3.3.5.2 (E60): the one function, also behind the "Loan and equity figures" fold */ const target = Number(ex.targetIrrPct) || 10; const beCap = result ? exitCapForIrr(inputs, target) : null; return (
             <div data-testid="uw-exit">
               <GH>Sale</GH>
               <Num label="Hold" value={inputs.holdYears} onChange={(v) => onChange((prev) => ({ ...prev, holdYears: Math.max(1, Math.round(v || 1)) }))} disabled={!canEdit} suffix="years" step="1" />

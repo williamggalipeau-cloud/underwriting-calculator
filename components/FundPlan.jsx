@@ -19,6 +19,7 @@ import {
   fundProjection,
   planAttribution,
   planCompare,
+  planNoiYears,
   planQuarters,
 } from "@/lib/fundPlan";
 import FundTypeBadge from "@/components/FundTypeBadge";
@@ -131,6 +132,7 @@ export default function FundPlan({ deals, funds = {}, marks = {}, curve, canEdit
   const setTarget = (k, v) => canEdit && onFundTermsChange(fundName, { fundPlanTargets: { ...targets, [k]: v === "" ? null : Number(v) } });
 
   const cmp = plan ? planCompare(plan, current, actual, asOf, tgt) : null;
+  const planYears = plan ? planNoiYears(plan, current) : { years: [], startYearBasis: false };
   const qRows = plan ? planQuarters(plan, current, actualQs) : [];
   const attr = plan ? planAttribution(plan, current) : null;
   const fileBase = `${safeFileName(fundName)}-fund-plan`;
@@ -298,8 +300,8 @@ export default function FundPlan({ deals, funds = {}, marks = {}, curve, canEdit
                 <tr>{["Year", "Fund NOI plan", "Fund NOI forecast", "LP cash yield plan", "LP cash yield forecast"].map((h, i) => <th key={h} className={`${th} ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr>
               </thead>
               <tbody>
-                {[...new Set([...plan.years.map((y) => y.year), ...current.years.map((y) => y.year)])].sort().map((y) => {
-                  const p = plan.years.find((r) => r.year === y), c = current.years.find((r) => r.year === y);
+                {[...new Set([...planYears.years.map((y) => y.year), ...current.years.map((y) => y.year)])].sort().map((y) => {
+                  const p = planYears.years.find((r) => r.year === y), c = current.years.find((r) => r.year === y);
                   return (
                     <tr key={y} className="border-t border-gray-100">
                       <td className={td}>{y}</td>
@@ -312,6 +314,8 @@ export default function FundPlan({ deals, funds = {}, marks = {}, curve, canEdit
                 })}
               </tbody>
             </table>
+            {/* 1.3.3.5.2 (open list E49): NOI is by calendar year; a hold year is shared between the years it crosses. */}
+            <p className="border-t border-gray-100 px-3 py-1.5 text-xs text-gray-500" data-testid="plan-years-note">Fund NOI by calendar year: each asset&apos;s hold year runs from its purchase day, and its NOI is shared between the calendar years it crosses, by days.{planYears.startYearBasis ? " This plan was saved before that and its assets have changed since: its NOI column still puts each hold year in the calendar year it starts." : ""}</p>
           </div>
 
           <div className="rounded-xl border border-gray-200">

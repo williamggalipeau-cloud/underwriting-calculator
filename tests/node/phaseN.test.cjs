@@ -31,7 +31,9 @@ const eq = held.reduce((s, d) => s + underwrite(d.inputs).debt.equityRequired, 0
 ok(close(cap.deployed, eq, 1) && cap.assets === held.length && cap.calledSource.startsWith("model"), `deployed: ${held.length} assets, $${(eq / 1e6).toFixed(1)}M equity (model, no capital activity)`);
 ok(close(cap.dryPowder, 100e6 - cap.called - cap.lineDrawn, 1) && close(cap.pctCalled, (cap.called / 100e6) * 100) && cap.lineSize === 80e6 && cap.called + cap.lineDrawn >= eq - 1, "% called, sub line capacity; the purchases are called or on the sub line (1.3.3.5.1: Portfolio Return's figures)");
 const withAct = N.capitalSummary({ ...terms, capitalActivity: [{ date: "2026-03-01", type: "call", amount: 20e6 }, { date: "2026-04-01", type: "draw", amount: 5e6 }] }, deals, TODAY);
-// The $20M call and $5M draw are not tagged to a purchase, so the purchases' equity is still to be funded (as Portfolio Return counts it).
+// The $20M call and $5M draw are not tagged to a purchase. 1.3.3.5.2 (E33, the rule the user agreed on 12/4): they count
+// against the purchases no entry is tagged to first, so only the purchases' equity above $25M is still to be funded.
+// (This check pinned the old rule, which took off the $25M AND the whole of the purchases.)
 // 1.3.3.5.1 (review of the tests): the line is pinned to its parts, summed here from the dated entries: the $5M
 // entered plus the automatic draws that paid fund expenses to date (lib/fundFlows.js autoActivity).
 const FT = j(R + "/lib/fundTimeline.js"), FFl = j(R + "/lib/fundFlows.js"), FPl = j(R + "/lib/fundPlan.js");
@@ -41,7 +43,7 @@ const evs = snap.flatMap((d) => FT.assetQuarterlyEvents(d, actTerms, FPl.distPol
 const auto = (FFl.fundLpEvents(evs, actTerms, { todayISO: TODAY, investmentPeriodEnd: FT.fundDates(actTerms).investmentPeriodEnd }).autoActivity ?? []).filter((x) => x.date <= TODAY);
 const autoNet = auto.filter((x) => x.type === "draw").reduce((t, x) => t + x.amount, 0) - auto.filter((x) => x.type === "repay").reduce((t, x) => t + x.amount, 0);
 console.log(`line: $5,000,000 entered + ${Math.round(autoNet).toLocaleString()} automatic expense draws; shown ${Math.round(withAct.lineDrawn).toLocaleString()}; purchases ${Math.round(eq).toLocaleString()}; dry powder ${Math.round(withAct.dryPowder).toLocaleString()}`);
-ok(withAct.called === 20e6 && autoNet > 0 && close(withAct.lineDrawn, 5e6 + autoNet, 1) && close(withAct.dryPowder, 100e6 - 20e6 - (5e6 + autoNet) - eq, 1) && withAct.calledSource === "capital activity", "with capital activity: called $20M, the line is the $5M drawn plus the automatic expense draws, and dry powder is less the purchases not yet matched to a call (docs/OPEN_LIST.md E33 asks whether an untagged call should count against them)");
+ok(withAct.called === 20e6 && autoNet > 0 && close(withAct.lineDrawn, 5e6 + autoNet, 1) && close(withAct.dryPowder, 100e6 - 20e6 - (5e6 + autoNet) - (eq - 25e6), 1) && withAct.calledSource === "capital activity", "with capital activity: called $20M, the line is the $5M drawn plus the automatic expense draws, and dry powder is less the purchases the untagged $20M call and $5M draw do not cover (1.3.3.5.2, E33, the user 12/4)");
 
 // ── Entities ──
 ok(N.einLast4("12-3456789") === "6789" && N.einLast4("••••4321") === "4321", "EIN: only the last 4 digits");

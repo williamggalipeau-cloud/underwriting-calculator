@@ -14,6 +14,7 @@ import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
 import { lastCompletedQuarterEnd, quarterLabel } from "@/lib/valuations";
+import { reportQuarters } from "@/lib/portfolioAssets";
 import { writeXlsx } from "@/lib/xlsx";
 import { buildQuarterlyReport, issueReport, quarterSummary, reportXlsx, summaryChange, summaryValue } from "@/lib/quarterlyReport";
 import { riskReport } from "@/lib/riskReport";
@@ -114,7 +115,10 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   const allPortfolios = useMemo(() => fundNames.map((n) => ({ name: n, deals: deals.filter((d) => d.inputs.fundName?.trim() === n), terms: { ...DEFAULT_FUND_TERMS, ...(funds[n] ?? {}), name: n } })), [fundNames, deals, funds]);
   const t0 = todayLocalISO();
   const lastQ = lastCompletedQuarterEnd(t0);
-  const qs = useMemo(() => { const o = []; let q = lastQ; for (let i = 0; i < 6; i++) { o.push(q); q = prevQ(q); } return o; }, [lastQ]);
+  // 1.3.3.5.2 (E48): only the quarters the portfolio has owned an asset in (lib/portfolioAssets.js reportQuarters).
+  // The list was the last six quarters whatever the portfolio's age, and a quarter before the first purchase showed
+  // the latest quarter's figures under its name. A portfolio with nothing bought by the last quarter end keeps that one.
+  const qs = useMemo(() => { const o = reportQuarters(fundDeals, terms, t0); return o.length ? o : [lastQ]; }, [fundDeals, terms, t0, lastQ]);
   const [qPick, setQPick] = useState(initial?.qEnd ?? null);
   const qEnd = qs.includes(qPick) ? qPick : lastQ;
   // Internal only (user, 11/25, 1.1.8): Baywise is used inside the firm and

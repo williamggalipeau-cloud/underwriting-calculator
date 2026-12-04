@@ -36,7 +36,7 @@ export function impactRows(uw, fundName, funds, fundDeals, { todayISO, curve }) 
   if (!uw?.linked || !fundName || !funds?.[fundName]) return null;
   try {
     const terms = { ...DEFAULT_FUND_TERMS, ...funds[fundName], name: fundName };
-    const r = fundImpact(fundDeals.filter((d) => d.live && d.inputs?.fundName === fundName), terms, [uw], { todayISO, curve, base: "all" }); // the firm's own assets, as Portfolio Impact and the Underwriter read them: not the saved snapshots
+    const r = fundImpact(fundDeals.filter((d) => d.inputs?.fundName === fundName), terms, [uw], { todayISO, curve, base: "all" }); // 1.3.3.5.2 (A11, E59): every asset of the portfolio by the one rule (lib/portfolioAssets.js), saved snapshots included, as Home, Portfolio Impact and the Underwriter count them (it left the saved snapshots out: "Assets 9 → 10" beside Home's 12)
     const p = (v) => (v == null ? "n/a" : pct(v));
     return [
       { label: "Assets", before: String(r.without.assets), after: String(r.with.assets) },

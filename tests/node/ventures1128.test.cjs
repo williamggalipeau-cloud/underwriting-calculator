@@ -40,7 +40,15 @@ for (const d of deals) {
   const itd = (id) => { const bp = by(id).businessPlan, m = Object.keys(bp.actuals).sort(); return BP.varianceReport(bp, { kind: "itd", end: m.at(-1), sf: by(id).squareFootage }).rows.find((r) => r.key === "noi"); };
   check(itd("sample-jv-3").variancePct < -30 && ["sample-jv-1", "sample-jv-2", "sample-sma-1"].every((id) => itd(id).variancePct > 0 && itd(id).variancePct < 6), `since closing, the asset behind plan is far under its budget (${itd("sample-jv-3").variancePct.toFixed(0)}%) and the other three are a little ahead`);
   const plan = (id) => by(id).businessPlan.revisions[0].plan, open = (id) => plan(id).milestones.filter((m) => m.status !== "done" && m.due && m.due < T).length;
-  check(open("sample-jv-3") > 10 && open("sample-jv-2") === 0 && open("sample-sma-1") === 0 && open("sample-jv-1") === 0 && plan("sample-jv-3").risks.length === 1, `only the asset behind plan has late milestones (${open("sample-jv-3")}) and a risk noted`);
+  // 1.3.3.5.2 (open list E43): this pinned "only the asset behind plan has late milestones", which held because every
+  // milestone that was due was written "done", signed lease or not. The rule now: a leasing milestone is done only
+  // when the rent roll holds a lease signed on that unit since purchase; the rest stay open and read late. The asset
+  // behind plan still has the most, and the only risk noted.
+  const signed = (id, m) => { const u = by(id).units.find((x) => x.id === m.unitId); return !!u && (u.laterLeases ?? []).some((l) => l.start <= T); };
+  const ids = ["sample-jv-1", "sample-jv-2", "sample-jv-3", "sample-sma-1"];
+  const wrong = ids.flatMap((id) => plan(id).milestones.filter((m) => m.unitId && m.due && m.due < T && (m.status === "done") !== signed(id, m)).map((m) => `${id} ${m.label}`));
+  check(wrong.length === 0, `a leasing milestone that was due is done exactly when its unit has a lease signed since purchase${wrong.length ? " (" + wrong.slice(0, 3).join("; ") + ")" : ""}`);
+  check(open("sample-jv-3") > 10 && ids.every((id) => id === "sample-jv-3" || open(id) < open("sample-jv-3")) && plan("sample-jv-3").risks.length === 1 && ids.every((id) => id === "sample-jv-3" || (plan(id).risks ?? []).length === 0), `the asset behind plan has the most late milestones (${open("sample-jv-3")}; the others ${ids.filter((id) => id !== "sample-jv-3").map(open).join(", ")}) and the only risk noted`);
   check(deals.every((d) => plan(d.id).capital.every((c) => c.spent === Math.round(c.budget))), "each capital plan is spent on budget");
 }
 

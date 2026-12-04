@@ -28,9 +28,10 @@ const book = async (sheets, name = "x.xlsx", opts = { today: TODAY }) => DS.read
   const parsed = SD.sampleServiceParsed(f.market, { todayISO: TODAY });
   const back = await book(SD.sampleServiceWorkbook(parsed), SD.SAMPLE_SERVICE_FILE);
   check(back.kind === "history" && back.service === SD.SAMPLE_SERVICE && back.asOf === "2026-09-30" && !back.asOfAssumed && back.markets.length === 9, "the file is recognised: a history download, its service named on the contents sheet, its \"as of\" date, nine markets");
-  check(JSON.stringify(back.series.map((s) => [s.key, s.freq, s.markets])) === JSON.stringify(parsed.series.map((s) => [s.key, s.freq, s.markets])), "every figure of every series comes back exactly as written (four series, stacked blocks on one sheet and a sheet of their own)");
+  check(JSON.stringify(back.series.map((s) => [s.key, s.freq, s.markets])) === JSON.stringify(parsed.series.map((s) => [s.key, s.freq, s.markets])), "every figure of every series comes back exactly as written (five series since 1.3.3.5.2, stacked blocks on one sheet and a sheet of their own)");
   const items = DS.describeFile(back);
-  check(items.length === 5 && items[0].label === "Cap rates" && items[0].years === 22 && /9 markets · every quarter, 2005 to 2026 · and 4 forecast quarters, kept apart/.test(items[0].detail) && /yearly, 2001 to 2025 · and 3 forecast years, kept apart/.test(items[2].detail) && items[4].label === "Market grades" && items[4].detail === "9 rows",
+  // 1.3.3.5.2 (open list S7): the sample file gained a made-up NOI growth series, so it holds five series and the grades table.
+  check(items.length === 6 && items[4].label === "NOI growth" && items[0].label === "Cap rates" && items[0].years === 22 && /9 markets · every quarter, 2005 to 2026 · and 4 forecast quarters, kept apart/.test(items[0].detail) && /yearly, 2001 to 2025 · and 3 forecast years, kept apart/.test(items[2].detail) && items[5].label === "Market grades" && items[5].detail === "9 rows",
     "what the file holds is said in words: each series with its years of history and its forecast periods counted apart, and the grades table");
 
   // ── Scenarios, quarter-on-quarter series, a file with no date, and tables ──
@@ -106,7 +107,7 @@ const book = async (sheets, name = "x.xlsx", opts = { today: TODAY }) => DS.read
   check(SD.withSampleService(f.market, { todayISO: TODAY }) === f.market && SD.withSampleService({ submarkets: [], stats: [] }, { todayISO: TODAY }).services === undefined && JSON.stringify(SD.withSampleService(base, { todayISO: TODAY }).services) === JSON.stringify(f.market.services),
     "the load changes nothing where the file is already held or there are no sample submarkets, and it is made by the function the screen calls");
   const page = read("app/page.jsx");
-  check(/if \(fromVersion < (29|30)\) setComps\(\(c\) => \{ const m = withSampleService\(c\?\.market, \{ todayISO: todayLocalISO\(\) \}\); return m === c\?\.market \? c : \{ \.\.\.c, market: m \}; \}\);/.test(page) && /withSampleService\(nextMarket, \{ todayISO \}\)/.test(read("lib/sampleMarket.js")), "the automatic load has the version 29 step, and a fresh sample fund gets the same");
+  check(/if \(fromVersion < (29|30|35)\) setComps\(\(c\) => \{ const m = withSampleService\(c\?\.market, \{ todayISO: todayLocalISO\(\) \}\); return m === c\?\.market \? c : \{ \.\.\.c, market: m \}; \}\);/.test(page) && /withSampleService\(nextMarket, \{ todayISO \}\)/.test(read("lib/sampleMarket.js")), "the automatic load has the version 29 step, and a fresh sample fund gets the same");
   check(f.market.services.files[0].service === SD.SAMPLE_SERVICE && /fictional/.test(SD.SAMPLE_SERVICE) && !JSON.stringify(f.market.services).includes("Green Street"), "the sample service is named as made up, and nothing in it claims to be Green Street's");
 
   // ── The source data export carries the service's figures, worked again from the cells as received ──

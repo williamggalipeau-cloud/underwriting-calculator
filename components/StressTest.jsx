@@ -10,7 +10,7 @@ import { xirr } from "@/lib/fundTimeline";
 import { allHistoryOdds, factorHistories, heldUp, moveText, replay, replayYears, yearsWithHistory, HISTORY_MIN_YEARS } from "@/lib/backtest";
 import { todayLocalISO } from "@/lib/today";
 import { defaultRiskFree, defaultTarget, riskAdjusted } from "@/lib/riskAdjusted";
-import { PORTFOLIO_ID, ZERO_FACTORS, addFactors, distribution, factorsText, isZero, portfolioFactorsFor, portfolioReplay, portfolioSimulator, portfolioYears, savedPortfolioIrr, stressedDeal, stressedEvents, summarise } from "@/lib/stressPortfolio";
+import { PORTFOLIO_ID, ZERO_FACTORS, addFactors, baseDeals, changeTone, signedChange, distribution, factorsText, isZero, portfolioFactorsFor, portfolioReplay, portfolioSimulator, portfolioYears, savedPortfolioIrr, stressedDeal, stressedEvents, summarise } from "@/lib/stressPortfolio";
 import { DEFAULT_CORR, FACTORS, FACTOR_LABELS, bandOfProb, combinedSigma, factorOdds, jointOdds, oddsText, oneInText, sigmas, simulate, volatility } from "@/lib/stressSigma";
 
 // ── Formatting helpers ────────────────────────────────────────────────────────
@@ -94,24 +94,25 @@ function FactorRow({ label, sublabel, value, onChange, min, max, step = 1, suffi
 // ── Delta badge ───────────────────────────────────────────────────────────────
 function Delta({ base, stressed, format = "pct", higherIsBetter = true }) {
   const delta = isFinite(stressed) && isFinite(base) ? stressed - base : NaN;
-  const isGood = higherIsBetter ? delta >= 0 : delta <= 0;
-  const sign = delta >= 0 ? "+" : "";
+  // 1.3.3.5.2 (open list E53): the change at the precision shown; one that rounds to zero has no sign and no colour.
+  const dp = format === "pct" ? 1 : 2;
+  const tone = format === "$" ? (delta === 0 ? "same" : (delta > 0) === higherIsBetter ? "better" : "worse") : changeTone(base, stressed, higherIsBetter, dp);
   const display = format === "pct"
-    ? `${sign}${isFinite(delta) ? delta.toFixed(1) : "—"}%`
+    ? `${signedChange(delta, 1)}%`
     : format === "x"
-    ? `${sign}${isFinite(delta) ? delta.toFixed(2) : "—"}x`
-    : `${sign}${isFinite(delta) ? fmtM(delta) : "—"}`;
+    ? `${signedChange(delta, 2)}x`
+    : `${delta > 0 ? "+" : ""}${fmtM(delta)}`;
 
   if (!isFinite(delta)) return <span className="text-gray-300">—</span>;
   return (
-    <span className={`text-xs font-medium ${delta === 0 ? "text-gray-500" : isGood ? "text-emerald-600" : "text-red-600"}`}>
+    <span className={`text-xs font-medium ${tone === "same" ? "text-gray-500" : tone === "better" ? "text-emerald-600" : "text-red-600"}`}>
       {display}
     </span>
   );
 }
 
 // ── Metric cell ───────────────────────────────────────────────────────────────
-function MetricPair({ base, stressed, format = "pct", threshold, higherIsBetter = true }) {
+function MetricPair({ base, stressed, format = "pct", higherIsBetter = true }) {
   const formatVal = (v) => {
     if (!isFinite(v)) return "—";
     if (format === "pct") return `${v.toFixed(1)}%`;
@@ -119,12 +120,15 @@ function MetricPair({ base, stressed, format = "pct", threshold, higherIsBetter 
     if (format === "$") return fmtM(v);
     return v;
   };
-  const good = isFinite(stressed) && (higherIsBetter ? stressed >= threshold : stressed <= threshold);
+  // 1.3.3.5.2 (open list E53): the stressed figure is coloured by which way it moved from the base (red worse,
+  // green better, plain when it did not move), as the change under it is. It used to be red below a fixed level,
+  // so a cash yield that rose under the stress still printed in red.
+  const tone = changeTone(base, stressed, higherIsBetter, format === "pct" ? 1 : format === "x" ? 2 : 0);
   return (
     <td className="px-3 py-2.5 text-right tabular-nums">
       <div className="flex flex-col items-end gap-0.5">
         <span className="text-xs text-gray-500">{formatVal(base)}</span>
-        <span className={`text-sm font-semibold ${isFinite(stressed) ? (good ? "text-emerald-700" : "text-red-600") : "text-gray-500"}`}>
+        <span className={`text-sm font-semibold ${!isFinite(stressed) ? "text-gray-500" : tone === "better" ? "text-emerald-700" : tone === "worse" ? "text-red-600" : "text-gray-900"}`} data-tone={tone}>
           {formatVal(stressed)}
         </span>
         <Delta base={base} stressed={stressed} format={format} higherIsBetter={higherIsBetter} />
@@ -326,7 +330,9 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
     [stressedSavedDeals, fundTerms]
   );
   // The whole portfolio's page: each asset in the plan and under the stress, the lowest IRR and the lowest DSCR.
-  const pfBase = useMemo(() => summarise(savedDeals.map((d) => stressedDeal(d, ZERO_FACTORS, todayLocalISO(), fundTerms)), fundTerms), [savedDeals, fundTerms]);
+  // Each asset with no factor moved: the base of the whole portfolio's page and of the per-asset table (1.3.3.5.2, E53).
+  const baseSavedDeals = useMemo(() => baseDeals(savedDeals, todayLocalISO(), fundTerms), [savedDeals, fundTerms]);
+  const pfBase = useMemo(() => summarise(baseSavedDeals, fundTerms), [baseSavedDeals, fundTerms]);
   const pfNow = useMemo(() => summarise(stressedSavedDeals, fundTerms), [stressedSavedDeals, fundTerms]);
   const pfDist = useMemo(() => (pfSimNow?.outcomes ? distribution(pfSimNow.outcomes, stressedPortfolioIRR, pfSimNow.unworkable) : null), [pfSimNow, stressedPortfolioIRR]);
 
@@ -377,7 +383,7 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
         <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">{isPortfolio ? (isBaseCase ? "Portfolio IRR, base case" : pf.year ? `Portfolio IRR in a replay of ${pf.year}` : "Portfolio IRR under this stress") : isBaseCase ? "IRR, base case" : "IRR under this stress"} · {isPortfolio ? `${manyFunds ? "All portfolios" : "Whole portfolio"}, ${assetWord}` : selectedInputs.propertyName || "Unnamed"}</p>
         <p className="mt-0.5 text-[26px] font-bold leading-tight tabular-nums text-gray-900" data-testid="stress-answer-irr">{fmtPct(answerIrr)}</p>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
-          <span data-testid="stress-answer-line">{isBaseCase ? "No factor is moved. Replay a year or move a factor below." : `${fmtPct(answerBase)} in the plan, ${answerDelta >= 0 ? "+" : ""}${isFinite(answerDelta) ? answerDelta.toFixed(1) : "—"} points`}</span>
+          <span data-testid="stress-answer-line">{isBaseCase ? "No factor is moved. Replay a year or move a factor below." : `${fmtPct(answerBase)} in the plan, ${signedChange(answerDelta, 1)} points`}</span>
           <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${answerBand ? BAND_CLS[answerBand.id] : "bg-gray-100 text-gray-700"}`} data-testid="stress-answer-odds" data-status={isBaseCase ? "base" : answerBand ? answerBand.id : "working"}>
             {isBaseCase ? "Base case" : answerSim?.error || noOdds ? "Odds not available" : !answerSim ? working : `${answerBand.label}: ${oddsText(answerSim.probWorse, { draws: answerSim.paths })}`}
           </span>
@@ -424,10 +430,7 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
             const fmt_ = (v) => format === "pct" ? fmtPct(v) : format === "x" ? fmtX(v) : fmtM(v);
             const rawDelta = isFinite(stressed) && isFinite(base) ? stressed - base : NaN;
             const delta = Math.abs(rawDelta) < (format === "pct" ? 0.05 : 0.005) ? 0 : rawDelta; // a change that rounds to nothing is not shown as "-0.00x"
-            const sign = delta >= 0 ? "+" : "";
-            const deltaStr = format === "pct"
-              ? `${sign}${isFinite(delta) ? delta.toFixed(1) : "—"}%`
-              : `${sign}${isFinite(delta) ? delta.toFixed(2) : "—"}x`;
+            const deltaStr = format === "pct" ? `${signedChange(delta, 1)}%` : `${signedChange(delta, 2)}x`;
             const good = isFinite(stressed) && stressed >= threshold;
             const worsened = isFinite(delta) && delta < 0;
             return (
@@ -785,10 +788,9 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
                   <div className="w-px h-8 bg-gray-200" />
                   <div className="text-right">
                     <p className="text-xs text-gray-500">Portfolio IRR Impact</p>
-                    <p className={`text-base font-bold tabular-nums ${stressedPortfolioIRR >= basePortfolioIRR ? "text-emerald-700" : "text-red-600"}`}>
+                    <p className={`text-base font-bold tabular-nums ${{ better: "text-emerald-700", worse: "text-red-600" }[changeTone(basePortfolioIRR, stressedPortfolioIRR, true, 1)] ?? "text-gray-900"}`}>
                       {(() => {
-                        const d = stressedPortfolioIRR - basePortfolioIRR;
-                        return `${d >= 0 ? "+" : ""}${d.toFixed(1)}%`;
+                        return `${signedChange(stressedPortfolioIRR - basePortfolioIRR, 1)}%`;
                       })()}
                     </p>
                   </div>
@@ -812,7 +814,7 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {stressedSavedDeals.map((deal) => {
-                  const b = deal.metrics;
+                  const b = baseSavedDeals.find((x) => x.id === deal.id)?.stressedMetrics ?? {};
                   const s = deal.stressedMetrics;
                   return (
                     <tr key={deal.id} className="hover:bg-gray-50 transition-colors">
@@ -822,11 +824,11 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
                           <p className="text-xs text-gray-500">{deal.inputs.fundName}</p>
                         )}
                       </td>
-                      <MetricPair base={b.irr} stressed={s.irr} format="pct" threshold={14} />
-                      <MetricPair base={b.equityMultiple} stressed={s.equityMultiple} format="x" threshold={2} />
-                      <MetricPair base={b.yearOneCashOnCash} stressed={s.yearOneCashOnCash} format="pct" threshold={7} />
-                      <MetricPair base={b.dscr ?? NaN} stressed={s.dscr} format="x" threshold={1.25} />
-                      <MetricPair base={b.equityRequired} stressed={s.equityRequired} format="$" threshold={0} higherIsBetter={false} />
+                      <MetricPair base={b.irr} stressed={s.irr} format="pct" />
+                      <MetricPair base={b.equityMultiple} stressed={s.equityMultiple} format="x" />
+                      <MetricPair base={b.yearOneCashOnCash} stressed={s.yearOneCashOnCash} format="pct" />
+                      <MetricPair base={b.dscr ?? NaN} stressed={s.dscr} format="x" />
+                      <MetricPair base={b.equityRequired} stressed={s.equityRequired} format="$" higherIsBetter={false} />
                     </tr>
                   );
                 })}

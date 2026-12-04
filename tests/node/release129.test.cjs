@@ -76,8 +76,14 @@ check(RP.quarterStart(Q) === "2026-07-01" && RP.quarterStart("2026-12-31") === "
   // A sale closed in the quarter shows with the Track Record's result.
   const d0 = held[0];
   const sold = held.map((d) => (d === d0 ? { ...d, inputs: D.closeSale({ ...d.inputs, dispositions: [{ ...D.makeSale(), id: "s1" }] }, "s1", { date: "2026-09-15", price: 9_000_000 }) } : d));
+  const sameIrr = (cell, irr) => (irr == null ? cell == null || cell === "" : near(cell, irr, 1e-6));
   const tr = D.trackRecord(sold, f.valuations)[0], tsd = RP.activityPart(sold, terms, { qEnd: Q, valuations: f.valuations }).tables.find((x) => x.key === "sold");
-  check(tsd.rows.length === 1 && tsd.rows[0][col(tsd, "Price")] === 9_000_000 && near(tsd.rows[0][col(tsd, "IRR")], tr.irr, 1e-6) && near(tsd.rows[0][col(tsd, "Net proceeds")], tr.netProceeds), "a sale closed in the quarter carries the Track Record's price, proceeds and IRR");
+  check(tsd.rows.length === 1 && tsd.rows[0][col(tsd, "Price")] === 9_000_000 && sameIrr(tsd.rows[0][col(tsd, "IRR")], tr.irr) && near(tsd.rows[0][col(tsd, "Multiple")], tr.multiple, 1e-9) && near(tsd.rows[0][col(tsd, "Net proceeds")], tr.netProceeds), "a sale closed in the quarter carries the Track Record's price, proceeds, multiple and IRR (none when held under a year)");
+  // 1.3.3.5.2 (E61): this asset is sold under a year after its purchase, where Track Record gives no IRR ("n/m");
+  // the report must then show none either. Sold a year later, both show the same IRR.
+  const sold2 = held.map((d) => (d === d0 ? { ...d, inputs: D.closeSale({ ...d.inputs, dispositions: [{ ...D.makeSale(), id: "s1" }] }, "s1", { date: "2027-09-15", price: 9_000_000 }) } : d));
+  const tr2 = D.trackRecord(sold2, f.valuations)[0], tsd2 = RP.activityPart(sold2, terms, { qEnd: "2027-09-30", valuations: f.valuations }).tables.find((x) => x.key === "sold");
+  check(tr.underOneYear === true && tr.irr === null && tr2.irr != null && tsd2.rows.length === 1 && near(tsd2.rows[0][col(tsd2, "IRR")], tr2.irr, 1e-6), "held under a year: no IRR; held over a year: the report's IRR is Track Record's");
   // An IC memo made in the quarter.
   const withMemo = pipeline.map((r, i) => (i === 0 ? { ...r, icMemos: [{ id: "m1", type: "prelim_acq", status: "issued", createdAt: "2026-08-10T10:00:00Z", issuedAt: "2026-08-12T10:00:00Z", decision: { result: "approved", date: "2026-08-20" } }, { id: "m2", type: "final_acq", status: "draft", createdAt: "2026-11-02T10:00:00Z" }] } : r));
   const tm = RP.activityPart(held, terms, { qEnd: Q, pipeline: withMemo }).tables.find((x) => x.key === "memos");

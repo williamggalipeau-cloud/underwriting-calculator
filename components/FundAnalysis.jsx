@@ -5,7 +5,7 @@ import { moneyShort } from "@/lib/format";
 import { useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { FUND_TYPES, filterFundsByType } from "@/lib/fundTypes";
-import { grossMultipleOf, linePeakOf, waterfallConfig } from "@/lib/fundPlan";
+import { fundCapitalFrom, grossMultipleOf, linePeakOf, waterfallConfig } from "@/lib/fundPlan";
 import {
   acquisitionDate,
   assetQuarterlyEvents,
@@ -21,7 +21,7 @@ import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName, termsToCSV, termsToXlsx
 import { fundLpEvents } from "@/lib/fundFlows";
 import { fundCashYield } from "@/lib/cashYield";
 import { FundCashYield } from "@/components/CashYield";
-import { actualCapital, commitmentsUsedParts } from "@/lib/capitalActivity";
+import { commitmentsUsedParts } from "@/lib/capitalActivity";
 import { gpEconomics } from "@/lib/assetFees";
 import CapitalActivity from "@/components/CapitalActivity";
 import { DEFAULT_CURVE } from "@/lib/forwardCurve";
@@ -672,55 +672,13 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
   const netFundMultiple = netFundIn > 0 ? (fundWf.lpTotalDistributions + fundWf.gpTotalDistributions) / netFundIn : NaN;
 
   // ── Capital called & dry powder ──
-  // Capital calls from the waterfall ledger (purchases, later shortfall calls
-  // and fund-fee calls), LP + GP, by date.
-  const calls = modelWf.ledger
-    .filter((r) => r.kind === "call" || r.kind === "fee")
-    .map((r) => ({ date: r.date, amount: -(r.lp + r.gp) }))
-    .filter((c) => c.amount > 0);
-  const calledBy = (iso) => calls.filter((c) => c.date <= iso).reduce((s, c) => s + c.amount, 0);
+  // 1.3.3.5.2: the page reads lib/fundPlan fundCapitalFrom, the one function Portfolio Summary, Home, the Pipeline
+  // report and Portfolio Impact read (through fundCapital); no copy of its rules is kept here. It is given the flows
+  // already worked above. `capital.model` is the fund with no capital activity entered.
   const commitments = terms.targetEquity ?? 0;
-  const calledToDate = calledBy(todayISO);
-  const calledThroughIP = calledBy(fd.investmentPeriodEnd);
-  const projectedCalls = calls.reduce((s, c) => s + c.amount, 0);
-  // Sub line draws are repaid from future LP calls, so the outstanding
-  // balance is already spoken for: dry powder = commitments − LP capital
-  // called − line outstanding.
-  const lineAt = (iso) => (modelSub.stats ? modelSub.stats.balanceAt(iso) : 0);
-  const modelCapital = {
-    commitments,
-    calledToDate,
-    dryPowderToday: commitments - calledToDate - lineAt(todayISO),
-    projectedCalls,
-    uncommitted: commitments - projectedCalls,
-    dryPowderAtIPEnd: commitments - calledThroughIP - lineAt(fd.investmentPeriodEnd),
-    pctCalledToDate: commitments > 0 ? (calledToDate / commitments) * 100 : NaN,
-    ipOpen: todayISO <= fd.investmentPeriodEnd,
-    lineToday: lineAt(todayISO),
-  };
-  // Actual capital activity (calls, line draws / repayments) replaces the
-  // model up to today; only needs after today come from the model: asset
-  // capital needs before the sub line (purchases, shortfalls) and fund fees.
   const activity = terms.capitalActivity ?? [];
-  const modelNeeds = [
-    ...waterfallEvents
-      .filter((e) => e.kind === "call" && e.amount < 0)
-      .map((e) => ({ date: e.date, amount: -e.amount, dealId: e.dealId, purchase: e.purchase })),
-    // Fund expense calls (management fee, sub line costs, cash top-ups).
-    ...modelSub.events.filter((e) => e.fundExpense && e.amount < 0).map((e) => ({ date: e.date, amount: -e.amount })),
-  ];
-  // Automatic fund-expense entries count as activity alongside manual ones.
-  const manualActivity = activity.filter((a) => !a.auto);
-  const enteredActual = manualActivity.some((a) => a.type !== "distribution" && a.type !== "expense" && a.date && Number(a.amount) > 0); // 1.3.3.5.1: as lib/fundPlan fundCapital
-  const actual = actualCapital(enteredActual ? [...manualActivity, ...(flows.autoActivity ?? [])] : manualActivity, {
-    todayISO,
-    ipEndISO: fd.investmentPeriodEnd,
-    commitments,
-    modelCalls: modelNeeds,
-  });
-  const capital = actual.hasActuals
-    ? { ...actual, commitments, ipOpen: modelCapital.ipOpen, actual: true }
-    : modelCapital;
+  const capital = fundCapitalFrom({ waterfallEvents, modelFlows, flows, modelWf }, terms, { todayISO });
+  const modelCapital = capital.model;
   // The line's highest balance with the fund expense draws on it (they are on the same facility), never below today's.
   const linePeak = linePeakOf(line, capital, flows);
   const outsideIP = deals.filter((d) => {
@@ -1042,19 +1000,24 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           line && (
             <p className="mt-2 text-xs text-gray-500">
               Modelled: every purchase is drawn on the sub line and repaid by a call after {fmt(terms.subLineMaxDays, 0)} days. Sub line
-              outstanding today: <span className="font-semibold text-gray-800">{fmtM(capital.lineToday)}</span>. Enter your actual capital
+              outstanding today, with the fund expenses drawn on it: <span className="font-semibold text-gray-800">{fmtM(capital.lineToday)}</span>. Enter your actual capital
               calls below to replace this with what happened.
             </p>
           )
         )}
         {capital.actual && capital.untaggedPast.length > 0 && (
-          <p className="mt-2 text-xs text-amber-700">
+          <p className="mt-2 text-xs text-amber-700" data-testid="untagged-purchases-note">
             No capital activity is tagged to{" "}
             {capital.untaggedPast
               .map((c) => `${deals.find((d) => d.id === c.dealId)?.inputs.propertyName ?? "an asset"} (bought ${fmtDate(c.date)})`)
               .join(", ")}
-            . Until it is, its equity ({fmtM(capital.untaggedAmount)} in total) is assumed called on the model date, in dry powder and in
-            fund returns. If it was funded by a call or line draw entered under another purpose, set that entry&apos;s purpose to the
+            {capital.untaggedCovered > 0.5
+              ? `: ${fmtM(capital.untaggedTotal)} of purchases. Your calls and line draws with no asset, fee or repayment as their purpose are counted against them first (${fmtM(capital.untaggedCovered)}). `
+              : ". "}
+            {capital.untaggedAmount > 0.5
+              ? `Until an entry is tagged, the ${capital.untaggedCovered > 0.5 ? "rest" : "equity"} (${fmtM(capital.untaggedAmount)}) is assumed called on the model date, in dry powder and in fund returns. `
+              : "Nothing more is taken off dry powder for them. "}
+            If a purchase was funded by a call or line draw entered under another purpose, set that entry&apos;s purpose to the
             asset. If it hasn&apos;t closed yet, move its acquisition date to the expected closing date.
           </p>
         )}
@@ -1121,7 +1084,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
 
       {/* Fund-level waterfall */}
       <div data-sub="cash" className="border-t border-gray-200 pt-5">
-        <FundWaterfall wf={fundWf} yearTotals={yearTotals} terms={terms} lineBalanceAt={line || usingActuals ? flows.lineAt : undefined} />
+        <FundWaterfall wf={fundWf} yearTotals={yearTotals} terms={terms} lineBalanceAt={line || usingActuals ? flows.lineWithExpensesAt : undefined} />
         <p className="text-xs text-gray-500 mt-2">
           Fund terms: {fmt(gpCommitPct, 1)}% GP commitment, {fmt(prefPct, 1)}% pref, {fmt(terms.catchUpGpPct, 0)}% GP catch-up,
           tiers {terms.tiers.map((t) => `${t.irrThreshold == null ? "above" : `≤${t.irrThreshold}%`} ${t.lpSplit}/${t.gpSplit}`).join(" · ")}
