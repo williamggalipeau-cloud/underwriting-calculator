@@ -17,4 +17,17 @@ ok(Math.abs(row.uw.irr - before.irr) < 1e-9 && Math.abs(row.uw.multiple - before
 // A sale closed before this fix kept nothing: the model as the sale left it is not the underwriting, so nothing shows.
 const old = { ...closed, dispositions: closed.dispositions.map((s) => ({ ...s, closing: { ...s.closing, uw: undefined } })) };
 ok(D.trackRecord([{ id: d.id, inputs: old }], {})[0].uw == null, "a closing with no underwriting kept and no baseline shows no underwritten figure, not a one-year hold");
+// The second review: the figure is also worked here without underwrittenReturns, from the model before the sale.
+const m0 = lib("calculations").underwrite({ ...d.inputs, realizedSalePrice: 0, realizedSaleDate: "" }).returns;
+ok(Math.abs(row.uw.irr - m0.irr) < 1e-9 && Math.abs(row.uw.multiple - m0.equityMultiple) < 1e-9, `and equals the asset's model before the sale (${m0.irr.toFixed(1)}%, ${m0.equityMultiple.toFixed(2)}x)`);
+// Closing the same sale again (its closing statement applied from Documents) keeps what was kept, and an older
+// closing with nothing kept does not pick up the one-year hold.
+const again = D.closeSale(closed, sale.id, { date, price: d.inputs.purchasePrice });
+ok(Math.abs(D.trackRecord([{ id: d.id, inputs: again }], {})[0].uw.irr - before.irr) < 1e-9, "closing it a second time keeps the underwriting kept the first time");
+ok(D.trackRecord([{ id: d.id, inputs: D.closeSale(old, sale.id, { date, price: d.inputs.purchasePrice }) }], {})[0].uw == null, "an older closing with nothing kept, closed again, still shows none (not a one-year hold)");
+// A baseline frozen after the sale does not replace what was kept at the closing.
+ok(Math.abs(D.trackRecord([{ id: d.id, inputs: { ...closed, uwBaseline: { inputs: closed } } }], {})[0].uw.irr - before.irr) < 1e-9, "a baseline frozen after the sale does not replace the underwriting kept at the closing");
+// Loan sizing room: under the test reads as room, over it reads as over (it read "+-9.1% room"). By hand: 11.0 / 10.0 - 1 = 10.0% over; 11.0 / 10.0 - 1 = 10.0% room.
+const AS = lib("assetSummary");
+ok(AS.sizingRoomText(11_000_000, 10_000_000) === "+10.0% room" && AS.sizingRoomText(10_000_000, 11_000_000) === "10.0% over this test", `sizing room: 11.0M test on a 10.0M loan is "${AS.sizingRoomText(11_000_000, 10_000_000)}"; 10.0M test on an 11.0M loan is "${AS.sizingRoomText(10_000_000, 11_000_000)}"`);
 done();

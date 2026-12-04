@@ -60,6 +60,40 @@ The user is not the tester. What Claude asks of the user is decisions on busines
 - **No new features while figures are wrong.** The 1.3.3.5 series is finished first, and two review passes in a row must come back with no wrong figure before a new feature (the logo, or anything after it) is started.
 - **Say plainly what is not done.** A release is described to the user by what was verified and how, and what was not. No "built" for something not yet seen working.
 
+# Accounting review (user, 12/4: "I thought we were doing an accounting review in the end-to-end test. Seems like a pretty basic thing. Add it as a standing rule.")
+
+Every release that touches a figure, and every end-to-end test, includes an accounting review: one reviewer whose only job is whether each figure is worked the way the books would work it, not whether pages agree with each other.
+- It checks, on the loaded sample firm: cost basis (capital actually paid, not the plan's schedule; the user, 12/4: "That's the correct accounting treatment"), NAV and its roll-forward from the last quarter, capital accounts (commitments, called, distributed, unfunded; calls never above commitments), the credit line and dry powder, accruals and fees, realized against unrealized gain, sale proceeds and loan payoff, and that every statement ties to the one before it.
+- It works from the fund accounting checklists installed in the session (NAV tie-out, roll-forward, reconciliation, accruals, variance) where they are there, and by hand where they are not.
+- A treatment that is wrong is a defect of the release, fixed before the merge or listed on the open list with the release that fixes it. A treatment that is a choice between accepted methods goes to the user as a business-rule decision.
+- It is on top of the walk-throughs, the bug hunt and the test review, never in place of them.
+
+# Model validation (user, 12/4: "This is a financial analysis app - the financial and accounting treatments have to be correct."; "Please make that a standing rule for all future releases that have financial modeling changes.")
+
+Every release that changes a financial model (returns, performance, stress testing, debt, the waterfall, valuations) adds model validation tests for what it changes, in the same pull request. Pages agreeing with each other is not enough: a treatment wrong everywhere the same way passes every tie-out.
+- The expected answer is worked outside the app: by hand, with a textbook formula, or as a spreadsheet would work it. The person or agent writing the expected answer does not read the function under test.
+- Returns: IRR, equity multiple and the promote split (preferred return, catch-up, carried interest) on known-answer cases; loan amortization against the formula; sources equal uses; cash in equals cash out in every period.
+- Performance: the NAV roll-forward (opening + contributions - distributions + gain = closing), capital accounts summing to the fund, realized against unrealized gain, fees and accruals recomputed.
+- Stress: a zero shock returns the base case exactly; a worse input never improves a return; one scenario with a hand-worked result.
+- Also part of the set (user, 12/4: "we have to be very thorough that every number ties out, the accounting treatment is correct, and financial modeling is proper"):
+  - As-of dates: a report for a past date uses only what existed on that date.
+  - Source documents: each sample lease, loan agreement and closing statement traced into the model (rent roll to lease, loan terms to agreement, cost basis to closing statement).
+  - Footing after rounding: every table foots on the page, the PDF and the Excel; shares add to 100%.
+  - Awkward cases: no debt, negative NOI, a sale inside the first year, a part sale, a refinance, calls above commitments, an IRR with no sign change.
+  - Agreement terms: fees and the promote as the fund agreement says (fee basis after the investment period, compounding of the preferred return, clawback); covenants as the loan agreement defines them.
+  - Day count and timing: the interest accrual convention, stub periods, leap years, quarter ends, an evening in Pacific time against the next day in UTC.
+  - A second model: one asset and the fund rebuilt independently, the way a spreadsheet would, and compared with the app.
+  - Reference figures: the sample firm's headline figures are pinned; a release that moves one says why in its notes.
+  - Old data: a firm saved by an earlier version gives the same figures after the upgrade.
+- The tests live in `tests/node/modelValidation/` and run with every test run. The first release of this rule starts with an inventory: for each model, which of these it has. A model or a kind of test that is missing is listed on the open list with the release that adds it.
+
+# Cost before intensive work (user, 12/4: "we should discuss the most cost efficient model to use before we start intensive tasks. I don't want to skimp on quality, but I don't want to use Fable time for tasks other, cheaper models could perform.")
+
+- Before starting an intensive task (several agents, a review round, a bug hunt, a long rewrite), Claude tells the user, unasked: what it is about to start, roughly what it costs, and which model it recommends for each part. The user says yes or changes it. Claude raises this itself; the user should not have to ask.
+- Use the cheapest model that does the part well. Walk-throughs of the app with the manual, picture passes, searches and routine checks go to a cheaper model. The top model is kept for what needs it: tracing a wrong figure to its cause, calculation fixes, the bug hunt on calculation code, and putting the work together.
+- Test runs and builds cost nothing from the allowance; they are never a reason to wait.
+- Quality rules above still hold: a cheaper model is not a reason to skip a review.
+
 # Working rules (user, across sessions)
 
 - **Check before claiming.** Nothing is reported as done or correct until a test or a read of the live data confirms it.

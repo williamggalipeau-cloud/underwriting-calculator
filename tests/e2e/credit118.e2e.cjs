@@ -160,7 +160,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await p.waitForTimeout(2500);
   const rk = rp.getByTestId("risk-report");
   const cr = await rk.getByTestId("risk-credit").innerText();
-  check(/Airport Flex Park/.test(cr) && /Ridgeway Trade Center/.test(cr) && /Own assessment: Weak/.test(cr) && /Filed for Chapter 11/.test(cr), `risk report Tenant Credit: the flagged tenants, with why (${cr.replace(/\s+/g, " ").slice(0, 700)})`);
+  // 1.3.3.5.1 (bug hunt): the report is for the last quarter end (9/30/2026). It lists the tenants flagged as of that
+  // date with why; the flag set a few lines above is dated today, after the quarter, so it is not in this report.
+  check(/Desert Sky Print Shop/.test(cr) && /Weak/.test(cr) && /Rent 60\+ days late/.test(cr) && !/Filed for Chapter 11/.test(cr), `risk report Tenant Credit: the tenants flagged as of the quarter end, with why, and not a flag dated after it (${cr.replace(/\s+/g, " ").slice(0, 700)})`);
   const ag = await rk.getByTestId("risk-aged").innerText();
   check(/Harbor Light Industrial/.test(ag) && /Southpoint Flex/.test(ag) && !/Granite Ave Industrial/.test(ag) && /Model Fund I/.test(ag), "Aged Rent: the tenants past due at assets held at the quarter end (Granite Ave, bought after it, isn't in this quarter's report), and the fund total");
   // 1.3.3.5.1 (the user, 12/4): a report for a past quarter reads the aged report as of that quarter end (one tenant
