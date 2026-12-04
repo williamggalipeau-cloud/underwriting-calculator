@@ -932,9 +932,12 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.3.3.5** — a new session (12/4, the testing overhaul). The session
   record, counted when this was written, shows: the **Supabase connector's
-  `execute_sql`** three times, each a read (the shape of your firm's sample
-  data: how many assets, units, plans and documents, so the test firm could
-  be made to match it; no figure of yours was copied into the repository);
+  `execute_sql`** seven times, each a read (three for the shape of your
+  firm's sample data: how many assets, units, plans and documents, so the
+  test firm could be made to match it; four to find where your uploaded
+  market data files are kept, for the next patch, one of which asked for a
+  column that does not exist and read nothing; no figure of yours was
+  copied into the repository);
   `subscribe_pr_activity` once (watching this release's pull request); the
   **QA Bug Hunter skill** twice (the plugin you added: `qa-bug-hunter:hunt`
   and the skill it starts), on the calculation files; and **six agents**:

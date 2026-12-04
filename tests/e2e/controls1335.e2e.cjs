@@ -37,13 +37,21 @@ const print = (p, index, sel) => p.evaluate(([sel, index]) => {
   return [shown.join("|"), fields, state].join("§");
 }, [sel, index]);
 
+// The page is looked at for up to three seconds after a control is used: a list that sorts a long table, or a fold
+// that works its figures when opened, takes a moment, more so on a busy machine (one look after 350 ms called 16
+// pages' lists dead that were not).
+const SEL = "main select, main input[type=range], main input[type=checkbox], main input[type=radio], main summary, main [role=tab]";
+async function moved(p, i, before) {
+  for (let t = 0; t < 8; t++) { await p.waitForTimeout(t ? 400 : 200); if ((await print(p, i, SEL)) !== before) return true; }
+  return false;
+}
+
 (async () => {
   const b = await chromium.launch();
   const first = await FF.open(b, { width: 1280 });
   check(first.state.pressed && first.errs.length === 0, `the sample firm loaded (${first.docs.length} documents)${first.errs.length ? `: ${first.errs[0]}` : ""}`);
   const state = first.state;
   await first.ctx.close();
-  const SEL = "main select, main input[type=range], main input[type=checkbox], main input[type=radio], main summary, main [role=tab]";
   let used = 0, sliders = 0;
   const only = process.env.CONTROLS_ONLY ? new RegExp(process.env.CONTROLS_ONLY) : null; // one page, when working on it
   for (const pg of FF.pages()) {
@@ -69,11 +77,11 @@ const print = (p, index, sel) => p.evaluate(([sel, index]) => {
         if (info.tag === "SELECT") {
           const others = info.opts.filter((v) => v !== info.val).slice(0, 3);
           if (!others.length) continue;
-          for (const v of others) { await el.selectOption(v, { timeout: 2000 }); await p.waitForTimeout(350); if ((await print(p, i, SEL)) !== before) { changed = true; break; } }
+          for (const v of others) { await el.selectOption(v, { timeout: 2000 }); if (await moved(p, i, before)) { changed = true; break; } }
         } else if (slider) {
           await el.focus();
-          for (const key of ["ArrowRight", "ArrowLeft"]) { for (let k = 0; k < 3; k++) await p.keyboard.press(key); await p.waitForTimeout(400); if ((await print(p, i, SEL)) !== before) { changed = true; break; } for (let k = 0; k < 3; k++) await p.keyboard.press(key === "ArrowRight" ? "ArrowLeft" : "ArrowRight"); }
-        } else { await el.click({ timeout: 2000 }); for (let t = 0; t < 8 && !changed; t++) { await p.waitForTimeout(400); changed = (await print(p, i, SEL)) !== before; } } // a fold that works its figures when opened takes a moment
+          for (const key of ["ArrowRight", "ArrowLeft"]) { for (let k = 0; k < 3; k++) await p.keyboard.press(key); if (await moved(p, i, before)) { changed = true; break; } for (let k = 0; k < 3; k++) await p.keyboard.press(key === "ArrowRight" ? "ArrowLeft" : "ArrowRight"); }
+        } else { await el.click({ timeout: 2000 }); changed = await moved(p, i, before); }
       } catch (e) { dead.push(`${what}: ${e.message.split("\n")[0].slice(0, 80)}`); tried++; continue; }
       tried++;
       if (!changed && !isKnown(name, what)) dead.push(what);
