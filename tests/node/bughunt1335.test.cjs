@@ -14,9 +14,12 @@ const FIXED = {
   "11-distribution-blank-amount": "an empty distribution amount is $0, not $100",
   "13-monthly-payment-infinity": "the monthly payment of a loan with no amortization is its interest, not Infinity",
 };
+const FIXED_13351 = {
+  "02-split-sale-proceeds-quarter": "the split of sale proceeds counts the calls made in the two months before the sale's quarter",
+};
+Object.assign(FIXED, FIXED_13351);
 const OPEN = {
   "01-linecost-before-final-close": ["1.3.3.5.1", "sub line interest and unused fees before final close are charged to nobody"],
-  "02-split-sale-proceeds-quarter": ["1.3.3.5.1", "the split of sale proceeds drops calls made in the two months before the sale"],
   "03-held-income-never-paid": ["1.3.3.5.1", "income held by the waterfall is never paid when no later capital event comes"],
   "07-nav-lender-capex-after-year-one": ["1.3.3.5.1", "NAV is high by lender-funded capital drawn after year 1 until the next anniversary"],
   "08-gp-loss-does-not-tie": ["1.3.3.5.1", "a GP co-invest loss on a portfolio of losses is in no asset, no year and not in the firm total"],
