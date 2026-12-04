@@ -2058,6 +2058,8 @@ export default function Home() {
       }
       // 1.2.7 (version 26): the sold sample asset's lock history (one unlock for a correction, locked again), only where it has none.
       if (fromVersion < 26) setDealsOpen((prev) => prev.map(withSampleLockHistory));
+      // 1.3.3.5.2 (version 35): the sample underwritings a firm made by pressing "Load Model Fund I" before 1.3.3.5.2 took the old 4.00% exit cap (B3b); the sample's 5.00%, only where still 4.00%.
+      if (fromVersion < 35) setDealsOpen((prev) => prev.map((d) => withSampleExitCap(d, sampleRemodel)));
       // 1.2.11 (version 28): a valuation method on the sample assets (Value by method), only where the asset has none.
       if (fromVersion < 28) setDealsOpen((prev) => prev.map(withSampleValueMethod));
       // 1.2.14 (version 29): a made-up data service matched to the sample submarkets (Market Data: upload from a data service), only where the firm holds no file of that name.
@@ -2160,7 +2162,7 @@ export default function Home() {
       const benchmarksNow = vintage35(withSampleBenchmarks(now.comps?.benchmarks, { todayISO }));
       if (benchmarksNow !== now.comps?.benchmarks) setComps((c) => ({ ...c, benchmarks: withSampleBenchmarks(c?.benchmarks, { todayISO }) }));
       if (fromVersion < 35) setComps((c) => { const b = withSampleVintageRows(c?.benchmarks); return b === c?.benchmarks ? c : { ...c, benchmarks: b }; });
-      const cand = samplePipelineCandidate(dealsNow, now.pipeline?.deals);
+      const cand = samplePipelineCandidate(fromVersion < 35 ? dealsNow.map((d) => withSampleExitCap(d, sampleRemodel)) : dealsNow, now.pipeline?.deals); // with the exit cap step above (version 35)
       const fundRecords = (t) => { try { return sampleFundData(dealsNow, t, { todayISO, valuations: applySampleDocMarks(now.valuations ?? {}), curve: effectiveCurve(baseCurveRef.current, anchorToLive, live), candidates: cand ? [cand] : [], benchmarks: benchmarksNow }); } catch { return {}; } };
       setFunds((prev) => {
         const t = { ...applyAgreements({ ...DEFAULT_FUND_TERMS, ...(prev[SAMPLE_FUND_NAME] ?? {}), name: SAMPLE_FUND_NAME }, SAMPLE_FUND_NAME, gp), ...sampleFundTermsPatch(prev[SAMPLE_FUND_NAME] ?? {}, { keepExisting: true, addMissing: fromVersion < SAMPLE_LIMITS_SINCE }), ...((prev[SAMPLE_FUND_NAME]?.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency && sameData(prev[SAMPLE_FUND_NAME]?.delinquency ?? null, terms.delinquency ?? null) ? { delinquency: credit.delinquency } : {}) }; // 1.1.31: the aged receivables only where they are still what they were at the start (a file uploaded during the load is kept)

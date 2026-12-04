@@ -11,7 +11,11 @@ const UP = require("./upgradeFirm.cjs");
 const FX = require("./fixture.cjs");
 let fails = 0;
 const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
-const byKey = (rows) => new Map(rows.filter((r) => !r.deleted).map((r) => [`${r.kind}/${r.key}`, r]));
+// A deal made from a pipeline deal has an id made at random ("pl-<time>-<random>"): it is known by its pipeline deal.
+const keyOf = (r) => (r.kind === "deal" && /^pl-\d+-[a-z0-9]+$/.test(r.key) ? `deal/pl-*-${r.data?.pipelineId ?? r.data?.inputs?.propertyName ?? r.data?.name}`
+  : r.kind === "saved_deal" && /^test-\d+-[a-z0-9]+$/.test(r.key) ? `saved_deal/test-*-${r.data?.inputs?.propertyName ?? r.data?.name}` // a test scenario asset's snapshot: its id is made at random
+  : `${r.kind}/${r.key}`);
+const byKey = (rows) => new Map(rows.filter((r) => !r.deleted).map((r) => [keyOf(r), r]));
 const copy = (x) => JSON.parse(JSON.stringify(x));
 // Differences between two firms over every record (or those matching `only`), less what differs by run.
 // `allow`: differences that are a rule of the load, each with its reason beside it where it is passed.
@@ -88,11 +92,27 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
   const loaded = UP.read("firm-at-1.3.3.5.1-loaded.json.gz");
   const L0 = byKey(copy(loaded));
   const upL = await UP.load(b, copy(loaded));
-  const pressed = await UP.load(b, UP.read("firm-base.json.gz"), { act: press, maxMs: 400000 });
+  const pressed0 = await UP.load(b, UP.read("firm-base.json.gz"), { act: press, maxMs: 400000 });
+  // Opened again, as a person's firm is the next day: the automatic load tops up what the buttons left (as tests/e2e/fullFirm.cjs).
+  const pressed1 = await UP.load(b, pressed0.rows, { maxMs: 300000 });
+  const pressed = { ...pressed1, versionSeen: pressed0.versionSeen, errs: [...pressed0.errs, ...pressed1.errs] };
   check(upL.versionSeen === 35 && pressed.versionSeen === 35 && upL.errs.length + pressed.errs.length === 0, `the user's firm upgraded, and a firm with both buttons pressed on this version, reach 35 with no page errors (${upL.versionSeen}, ${pressed.versionSeen}${upL.errs[0] ? `; ${upL.errs[0]}` : ""}${pressed.errs[0] ? `; ${pressed.errs[0]}` : ""})`);
   check(pressSeen, "control: the press of Load Model Fund I said the fund was loaded");
   const L = byKey(upL.rows), P = byKey(pressed.rows);
-  const d3 = differences(L, P, { allow: ALLOW1, names: ["the user's firm upgraded", "the firm pressed on this version"] });
+  // What differs by a known cause, each on the open list with the release that closes it. This list only gets shorter.
+  const KNOWN3 = new RegExp([
+    ALLOW1.source,
+    // R14: "Load Model Fund I" pressed on a firm already at this version builds the sample plans before the asset's document
+    // terms (the loan amount, the capital projects), and freezes the fund plan and the issued report from them; the
+    // upgrade rebuilds them from the finished asset (what the pages of the user's firm show). With N9.
+    "^deal/sample-deal-\\d+: inputs\\.businessPlan\\.revisions\\.",
+    "^fund/Model Fund I: (fundPlan|fundPlanTargets|reports\\.issued|distributions\\.proposals|impactScenarios\\.\\d+\\.versions\\.\\d+\\.result)",
+    // R15: the detailed sample underwriting a firm made at 1.3.3.5.1 keeps that version's inputs (NOI, capex, reserves);
+    // the step adds them only where blank. The date an underwriting was made (uwAt) is kept from 1.3.3.5.2 on.
+    "^deal/sample-uw-sample-pl-2: (inputs|quick)\\.",
+    "^deal/sample-uw-[a-z0-9-]+: uwAt",
+  ].join("|"));
+  const d3 = differences(L, P, { allow: KNOWN3, names: ["the user's firm upgraded", "the firm pressed on this version"] });
   if (process.env.DIFF_OUT) {
     const get = (o, path) => path.split(".").reduce((v, k) => (v == null ? v : v[k]), o);
     const seen = new Map(), lines = [];
@@ -107,7 +127,7 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
   // WALT at the 1/30/2026 closing by hand: each occupied unit's remaining years from closing, weighted by its rent.
   const closing = Date.parse(`${a1.acquisitionDate}T00:00:00Z`);
   let num = 0, den = 0;
-  for (const u of a1.units ?? []) { const end = u.leaseEnd ? Date.parse(`${u.leaseEnd}T00:00:00Z`) : NaN; const rent = Number(u.sf) * Number(u.rentPerSF ?? u.rent ?? 0); if (!(end > closing) || !(rent > 0) || (u.leaseStart && Date.parse(`${u.leaseStart}T00:00:00Z`) > closing)) continue; num += rent * (end - closing) / 864e5 / 365.25; den += rent; }
+  for (const u of a1.units ?? []) { const end = u.leaseEnd ? Date.parse(`${u.leaseEnd}T00:00:00Z`) : NaN; const rent = Number(u.squareFeet) * Number(u.currentRentPSF ?? 0); if (u.leaseStatus !== "occupied" || !(end > closing) || !(rent > 0) || (u.leaseStart && Date.parse(`${u.leaseStart}T00:00:00Z`) > closing)) continue; num += rent * (end - closing) / 864e5 / 365.25; den += rent; }
   const handWalt = den ? num / den : null;
   check(waltOf(rev(a0)) !== null && waltOf(rev(a1)) !== null && Math.abs(waltOf(rev(a0)) - 0.8) < 0.051, `control: at 34 the user's Airport Flex Park plan holds the stale WALT target (${waltOf(rev(a0))})`);
   check(handWalt != null && Math.abs(waltOf(rev(a1)) - handWalt) < 0.06, `E38 saved: after the upgrade its WALT target is the rent roll's WALT at closing, worked here by hand (${waltOf(rev(a1))} against ${handWalt?.toFixed(2)})`);
