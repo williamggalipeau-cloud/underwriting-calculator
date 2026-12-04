@@ -107,6 +107,30 @@ ok(taxYear > 0 && Math.abs(-june.taxes - taxYear * 15 / 365) < taxYear * 0.002 &
 ok(BP.budgetMonth(budget, "2026-07") === null, "B9: there is no budget month after the sale");
 const acts = SVD.sampleVentureActuals(inp, { todayISO: TODAY });
 ok(acts["2026-06"] && !acts["2026-07"] && Math.abs(acts["2026-06"].noi - noi[4]) < 1, `B9: the sample actual for June 2026 is the 15 days held ($${Math.round(acts["2026-06"]?.noi).toLocaleString("en-US")}), and there is none after the sale`);
+// H3 (follow-up bug hunt): other sale dates. A sold asset's last year takes the business plan's month slots from its
+// anniversary month to the sale month, both counted. By hand for each case: the months with a budget, and that the
+// months add up to the hold years' NOI.
+const caseOf = (acq, sold) => { const t = C.realizedSaleTiming({ ...inp, acquisitionDate: acq, realizedSaleDate: sold }); const x = { ...inp, acquisitionDate: acq, realizedSaleDate: sold, holdPeriodYears: t.modelYears }; const r = C.underwrite(x); return { x, r, b: BP.budgetFromModel(x, { label: "t", at: `${TODAY}T12:00:00.000Z`, results: r }) }; };
+const slots = (b, from, n) => Array.from({ length: n }, (_, k) => BP.addMonths(from, k)).filter((m) => BP.budgetMonth(b, m));
+const sumTies = (c) => { let t = 0; for (let k = 0; k < 72; k++) { const m = BP.budgetMonth(c.b, BP.addMonths(c.x.acquisitionDate.slice(0, 7), k)); if (m) t += m.noi; } return Math.abs(t - c.r.annualCashFlows.slice(0, c.x.holdPeriodYears).reduce((s2, cf) => s2 + cf.noi, 0)) < 1; };
+for (const [acq, sold, first, last, n] of [
+  ["2022-06-15", "2026-01-24", "2025-06", "2026-01", 8],  // the sale later in its month than the purchase day
+  ["2022-06-01", "2026-01-31", "2025-06", "2026-01", 8],  // bought on the 1st: eight months held, not nine
+  ["2022-06-15", "2026-01-10", "2025-06", "2026-01", 8],  // the sale earlier in its month: January still has a budget
+  ["2022-06-15", "2026-06-10", "2025-06", "2026-06", 13], // five days short of the anniversary: thirteen slots
+]) {
+  const c = caseOf(acq, sold), got = slots(c.b, "2025-01", 24);
+  ok(got.filter((m) => m >= first)[0] === first && got.at(-1) === last && got.filter((m) => m >= first).length === n && sumTies(c), `H3: bought ${acq}, sold ${sold}: the last year's budget months run ${first} to ${last} (${n}; got ${got.filter((m) => m >= first)[0]} to ${got.at(-1)}, ${got.filter((m) => m >= first).length}), and the months add up to the hold years' NOI`);
+}
+// H3-1: actual plus projected, with actuals equal to the budget through December 2025 (seven of the last year's eight
+// months), gives the model's last-year NOI: by hand, 7/8 of it actual and 1/8 from the model.
+{
+  const c = caseOf("2022-06-15", "2026-01-24");
+  const acts2 = {}; for (let k = 0; k < 72; k++) { const m = BP.addMonths("2022-07", k); if (m > "2025-12") break; const bm = BP.budgetMonth(c.b, m); if (bm) acts2[m] = bm; }
+  const ap = UA.actualPlusProjected({ ...c.x, businessPlan: { ...(c.x.businessPlan ?? {}), actuals: acts2 } }, "2025-12-31");
+  const lastModel = c.r.annualCashFlows[c.x.holdPeriodYears - 1].noi;
+  ok(Math.abs(ap.years.at(-1).noi - lastModel) < 1, `H3: actual plus projected with actuals on budget gives the model's last-year NOI ($${Math.round(ap.years.at(-1).noi).toLocaleString("en-US")} against $${Math.round(lastModel).toLocaleString("en-US")})`);
+}
 const full = BP.budgetFromModel(un.annualCashFlows ? { ...inp, realizedSalePrice: 0, realizedSaleDate: "", dispositions: [] } : inp, { label: "t", at: `${TODAY}T12:00:00.000Z` });
 ok(Math.abs(BP.budgetMonth(full, "2026-06").noi * 12 - full.years[4].lines.noi) < 1, "control: a whole year's month is still the year over 12");
 
