@@ -105,6 +105,35 @@ check(SE.ENDED_CYCLE.filter((x) => x === "R").length === 6 && SE.ENDED_CYCLE.fil
   check(hb.model.noi1Now === noiNow && Math.abs(bov.capPct - (noiNow / bov.price) * 100) < 0.006 && bov.price === 10100000, `Harbor Light's broker value, $10,100,000, is today's year-1 NOI ($${noiNow.toLocaleString("en-US")}) at its 6.40% cap`);
 }
 
+// A firm at version 35 holding the earlier sample values of Harbor Light's sale and its broker-opinion research item is
+// brought to these by the load (lib/sampleTermChanges.json "36"); a value a person changed is kept.
+{
+  const DT = j(R + "/lib/sampleDocTerms.js"), CH = require(R + "/lib/sampleTermChanges.json");
+  const d3 = f.deals.find((d) => d.id === "sample-deal-3").inputs;
+  const sale = d3.dispositions.findIndex((x) => x.startedFrom === "Sample sale (fictional)"), ri = d3.research.findIndex((x) => x.id === "srs-3-bov");
+  const at35 = JSON.parse(JSON.stringify(d3));
+  Object.assign(at35.dispositions[sale], { targetPrice: 10500000 }); at35.dispositions[sale].bovs[0].price = 10200000; at35.dispositions[sale].offers[0].price = 10100000;
+  at35.dispositions[sale].bovs[0].notes = CH["36"].find((x) => x[1] === "sale.bovs.0.notes")[2]; at35.research[ri].keyFigures = "Most likely value $10,200,000; cap rate 6.4%";
+  const up = DT.withSampleTermChanges(at35, "sample-deal-3", { fromVersion: 35 });
+  check(JSON.stringify(up) === JSON.stringify(d3), "a firm at version 35 with Harbor Light's earlier sample sale and research figures is brought to version 36's");
+  check(up.research[ri].keyFigures === "Most likely value $10,100,000; cap rate 6.4%", "Harbor Light's broker-opinion research item reads $10,100,000");
+  const mine = JSON.parse(JSON.stringify(at35)); mine.research[ri].keyFigures = "My own note";
+  check(DT.withSampleTermChanges(mine, "sample-deal-3", { fromVersion: 35 }).research[ri].keyFigures === "My own note", "a research figure a person changed is kept");
+}
+
+// The sample Custom Report's filed run is made again from the fund as it is (its IRRs move with the leases recorded);
+// a run a person filed is kept.
+{
+  const SRF = j(R + "/lib/sampleRefresh.js");
+  const run = (id, by, irr) => ({ id, reportId: "custom-sample-1", name: "x", v: 1, by, at: "2026-10-31T12:00:00.000Z", result: { to: "2026-09-30", rows: [{ values: { irr } }] } });
+  const prev = { reports: { custom: [{ id: "custom-sample-1" }], customRuns: [run("run-custom-sample-1-2026-09-30-1", "Sample data (fictional)", 0.11), run("run-mine", "someone@example.com", 0.2)] } };
+  const fresh = { reports: { customRuns: [run("run-custom-sample-1-2026-09-30-1", "Sample data (fictional)", 0.12)] } };
+  const out = SRF.refreshSampleFundRecords(prev, fresh);
+  check(out.reports.customRuns[0].result.rows[0].values.irr === 0.12 && out.reports.customRuns[1].result.rows[0].values.irr === 0.2 && out.reports.custom === prev.reports.custom, "the sample report run is made again; a person's run and the saved reports are kept");
+  check(SRF.refreshSampleFundRecords(out, fresh) === out, "a second refresh changes nothing");
+  check(JSON.stringify(SRF.withoutSampleRecords({ reports: { custom: [1], customRuns: [1], issued: [1] } }).reports) === JSON.stringify({ custom: [], customRuns: [], issued: [] }), "the fresh build makes the sample reports and run afresh");
+}
+
 // ── R14: the plan made on the finished asset; the plan's capital carries no spent of its own on Model Fund I ──
 {
   const SPN = j(R + "/lib/samplePlans.js"), SRF = j(R + "/lib/sampleRefresh.js"), CP = j(R + "/lib/capitalProjects.js");

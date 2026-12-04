@@ -71,7 +71,14 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
   for (const [name, X] of [["upgraded", U], ["fresh", F]]) {
     const unit = (id, n) => (X.get(`deal/${id}`)?.data?.inputs?.units ?? []).find((u) => u.name === n) ?? {};
     const ll = (id, n) => (unit(id, n).laterLeases ?? []).map((l) => `${l.kind} ${l.start} ${l.rentPSF}`).join();
-    check(ll("sample-deal-1", "001") === "renewal 2026-07-31 39.43" && ll("sample-deal-1", "002") === "new 2026-12-01 40.63", `E44 saved on the ${name} firm: Airport Flex Park's renewal and new lease (${ll("sample-deal-1", "001")}; ${ll("sample-deal-1", "002")})`);
+    // The rent by hand from the saved asset's own market rent (in the app it is the firm's market data, not the node
+    // default of tests/node/endedLeases133521.test.cjs): grown at its yearly rent growth from the closing to the lease's
+    // start (whole months, plus the days over 30), 98% of it on a renewal.
+    const a1i = X.get("deal/sample-deal-1")?.data?.inputs ?? {};
+    const mo2 = (s) => { const [y1, m1, d1] = a1i.acquisitionDate.split("-").map(Number), [y2, m2, d2] = s.split("-").map(Number); return (y2 - y1) * 12 + (m2 - m1) + (d2 - d1) / 30; };
+    const mkt = (s) => Number(a1i.rentPerSF) * Math.pow(1 + Number(a1i.annualRentEscalationPct) / 100, mo2(s) / 12);
+    const want = `renewal 2026-07-31 ${(Math.round(mkt("2026-07-31") * 0.98 * 100) / 100)}`, want2 = `new 2026-12-01 ${Math.round(mkt("2026-12-01") * 100) / 100}`;
+    check(Number(a1i.rentPerSF) > 0 && ll("sample-deal-1", "001") === want && ll("sample-deal-1", "002") === want2, `E44 saved on the ${name} firm: Airport Flex Park's renewal and new lease, at its market rent by hand (${ll("sample-deal-1", "001")}; ${ll("sample-deal-1", "002")}; by hand ${want}; ${want2})`);
     check(/^renewal 2026-09-17 /.test(ll("sample-deal-2", "001")) && /^renewal 2026-11-17 /.test(ll("sample-deal-2", "002")), `E44 saved on the ${name} firm: Route 9 Small Bay's two renewals (${ll("sample-deal-2", "001")}; ${ll("sample-deal-2", "002")})`);
     const mo = unit("sample-deal-3", "001").moveOut;
     check(mo?.date === "2026-10-30" && mo?.reason === "expired", `E44 saved on the ${name} firm: Harbor Light Industrial 001's move-out at its lease end (${JSON.stringify(mo)})`);
@@ -123,7 +130,6 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
     // R14: "Load Model Fund I" pressed on a firm already at this version builds the sample plans before the asset's document
     // terms (the loan amount, the capital projects), and freezes the fund plan and the issued report from them; the
     // upgrade rebuilds them from the finished asset (what the pages of the user's firm show). With N9.
-    "^deal/sample-deal-\\d+: inputs\\.businessPlan\\.revisions\\.\\d+\\.(plan|model|budget)\\.",
     "^fund/Model Fund I: (fundPlan\\.versions\\.|fundPlanTargets\\.(grossIrrPct|netIrrPct|netMultiple)$|reports\\.issued\\.\\d+\\.report\\.|distributions\\.proposals\\.|impactScenarios\\.\\d+\\.versions\\.\\d+\\.result\\.)",
     // R15: the detailed sample underwriting a firm made at 1.3.3.5.1 keeps that version's inputs (NOI, capex, reserves,
     // loan terms); the step adds them only where blank. Its exit cap is not among them (R16, fixed). The date an
@@ -131,7 +137,7 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
     "^deal/sample-uw-sample-pl-2: (inputs|quick)\\.(noiYear1|noiGrowthPct|detail|noiByYear|noiByYearGrowthPct|leasingCostsByYear|closingCosts\\.loanOrigination(Pct)?|loanSizingConstraints\\.(minDSCREnabled|minDebtYieldEnabled)|capexBudget|capexLenderAmount|capitalProjects|capitalReserveAnnual)( \\(only in .*\\))?$",
     "^deal/sample-uw-sample-pl-[123]: uwAt \\(only in .*\\)$",
   ].map((x) => new RegExp(x));
-  const KNOWN3_MAX = 341; // the differences the entries allowed when the list was made (12/4); only ever lowered
+  const KNOWN3_MAX = 282; // the differences the entries allowed when the list was made (12/4); only ever lowered
   const raw3 = differences(L, P, { allow: ALLOW1, names: ["the user's firm upgraded", "the firm pressed on this version"] });
   const d3 = raw3.filter((x) => !KNOWN3.some((k) => k.test(x)));
   const allowed3 = raw3.length - d3.length;
