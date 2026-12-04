@@ -110,6 +110,7 @@ import { fundOptionLabel, fundType } from "@/lib/fundTypes";
 import Valuations from "@/components/Valuations";
 import AssetSummary from "@/components/AssetSummary";
 import { QUICK_DEFAULTS, capEngineFields, capSettingsFor, toMainInputs } from "@/lib/quickUnderwrite";
+import { noiGrowthStart, quickDefaultsFor } from "@/lib/dealDefaults";
 import { withSampleMedia } from "@/lib/sampleMedia";
 import { ACTIVE_STAGES as PIPELINE_ACTIVE, EMPTY_PIPELINE, makePipelineDeal, toQuickInputs } from "@/lib/pipeline";
 import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPartners, removeAgreement, saveAgreement } from "@/lib/gpPartners";
@@ -403,6 +404,8 @@ export default function Home() {
   const [funds, setFundsRaw] = useState(initialFunds);
   const [fundEditor, setFundEditor] = useState(null); // null | { mode: "new" } | { mode: "edit", name }
   const [comps, setCompsRaw] = useState(DEFAULT_COMPS_STATE);
+  // 1.3.3.5.1: a deal not underwritten yet starts from the firm's market data for its market (lib/dealDefaults.js).
+  const quickBase = (d) => quickDefaultsFor(comps?.market ?? null, d?.inputs?.submarketId ?? null);
   const [pipeline, setPipelineRaw] = useState(EMPTY_PIPELINE);
   const [gpPartners, setGpPartnersRaw] = useState(EMPTY_GP_PARTNERS); // 1.1.10: Finance → GP Partners
   const [workflows, setWorkflowsRaw] = useState(EMPTY_WORKFLOWS); // 1.3.1: Setup → Workflows, and the workflows in use
@@ -521,7 +524,7 @@ export default function Home() {
     setDeals((prev) =>
       prev.map((d) => {
         if (d.id !== activeDealId) return d;
-        const current = d.quick ?? QUICK_DEFAULTS;
+        const current = d.quick ?? quickBase(d);
         const quick = typeof updater === "function" ? updater(current) : updater;
         return { ...d, ...uwStamp(d), quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs };
       })
@@ -536,7 +539,7 @@ export default function Home() {
     setDeals((prev) =>
       prev.map((d) => {
         if (d.id !== activeDealId) return d;
-        const quick = { ...(d.quick ?? QUICK_DEFAULTS), ...patch };
+        const quick = { ...(d.quick ?? quickBase(d)), ...patch };
         if (d.linked) return { ...d, quick, inputs: toMainInputs(quick, d.inputs) };
         const loan = underwrite(d.inputs).debt.loanAmount;
         // Executed caps (applied confirmations) keep their actual terms.
@@ -1192,7 +1195,7 @@ export default function Home() {
               ...d,
               linked,
               inputs: linked
-                ? toMainInputs(d.quick ?? QUICK_DEFAULTS, d.inputs)
+                ? toMainInputs(d.quick ?? quickBase(d), d.inputs)
                 : { ...d.inputs, noiOverrideEnabled: d.inputs.noiOverrideEnabled },
             }
           : d
@@ -1306,7 +1309,7 @@ export default function Home() {
     // No expected close: the end of the quarter about three months out.
     const d0 = new Date();
     const close = pl.expectedClose || new Date(Date.UTC(d0.getUTCFullYear(), Math.floor((d0.getUTCMonth() + 3) / 3) * 3 + 3, 0)).toISOString().slice(0, 10);
-    const quick = { ...QUICK_DEFAULTS, ...toQuickInputs(pl), acquisitionDate: close };
+    const quick = { ...quickBase({ inputs: { submarketId: pl.submarketId ?? null } }), ...toQuickInputs(pl), acquisitionDate: close };
     const base = { ...DEFAULT_INPUTS, propertyName: pl.name || "Pipeline deal", address: pl.address, city: pl.city, state: pl.state, ...(pl.zip ? { zip: String(pl.zip) } : {}), ...(pl.sf ? { squareFootage: pl.sf } : {}), fundName: "", units: [] };
     return { id: `pl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, linked: true, quick, inputs: toMainInputs(quick, base), pipelineId: pl.id };
   }
@@ -1895,7 +1898,7 @@ export default function Home() {
       has: (n) => !!fundsNow?.[n],
       today: todayLocalISO(),
       makeDeal: pipelineToDeal,
-      remodel: (d, patch) => { const quick = { ...(d.quick ?? QUICK_DEFAULTS), ...patch }; return { ...d, quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs }; },
+      remodel: (d, patch) => { const quick = { ...(d.quick ?? quickBase(d)), ...patch }; return { ...d, quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs }; },
     });
     if (!plan.changed) return plan;
     // 1.2.3: the sample deal with a detailed underwriting gets it as its underwriting is made.
@@ -3189,7 +3192,8 @@ export default function Home() {
                     <fieldset disabled={passed} className={`min-w-0 space-y-4 ${passed ? "opacity-60" : ""}`} data-testid={passed ? "screener-readonly" : undefined}>
                       <ScreenerFundImpact activeDeal={activeDeal} deals={deals} funds={row ? funds : viewFunds /* 1.1.35: a pipeline deal can be modelled in any portfolio, whatever the header selects */} todayISO={today} curve={effectiveCurve(baseCurve, anchorToLive, live)} defaultFund={row ? fundOfDeal(pipeline.deals ?? [], activeDeal.id) : ""} requireFund={!!row} onOpenImpact={(f) => { preloadImpact(activeDeal.id, f); setActiveTab("impact"); }} />
                       <QuickUnderwrite
-                        inputs={activeDeal.quick ?? QUICK_DEFAULTS}
+                        inputs={activeDeal.quick ?? quickBase(activeDeal)}
+                        noiGrowthStart={noiGrowthStart(comps?.market ?? null, activeDeal.inputs?.submarketId ?? null)}
                         onChange={passed ? () => {} : setQuick}
                         linked={!!activeDeal.linked}
                         onLinkChange={passed ? () => {} : setLinked}
@@ -3207,7 +3211,7 @@ export default function Home() {
                       key={`uw-${activeDeal.id}`}
                       variant="underwriter"
                       inputs={activeDeal.inputs}
-                      quick={activeDeal.quick ?? QUICK_DEFAULTS}
+                      quick={activeDeal.quick ?? quickBase(activeDeal)}
                       onQuickChange={setQuick}
                       workspaceId={session && dbLink?.id ? dbLink.id : null}
                       dealId={activeDeal.id}
@@ -3298,6 +3302,7 @@ export default function Home() {
                 inputs={inputs}
                 results={results}
                 savedDeals={fundDeals}
+                fundTerms={funds[resolveFund(inputs.fundName)] ?? null}
                 activeId={activeDealId}
               />
             )}

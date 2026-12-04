@@ -10,7 +10,7 @@ import { downloadBlob } from "@/lib/fundTerms";
 import { SIC_CODES, sicLabel, sicTitle, suggestSic } from "@/lib/sicCodes";
 import { LeasesToday, UnitLeaseHistory, leaseTodayLabel } from "@/components/LeaseHistory";
 import { inputsToday, laterLeasesOf, leaseToday } from "@/lib/leaseHistory";
-import { LEASE_FIELDS, leaseAnalytics, leaseEndOf, monthsRemainingFor, parseRentRollRows, rentRollRows, todayISO } from "@/lib/leases";
+import { LEASE_FIELDS, leaseAnalytics, leaseEndOf, monthsLeftShown, monthsRemainingFor, monthsRemainingFromShown, parseRentRollRows, rentRollRows, todayISO } from "@/lib/leases";
 import { readXlsxGrid, writeXlsx } from "@/lib/xlsx";
 import { leaseMismatches, showValue } from "@/lib/leaseApply";
 import { listLeases } from "@/lib/leaseDocs";
@@ -321,7 +321,7 @@ const COL_HEADERS = [
   { key: "utils",     label: "Utils",     width: "w-16", tip: "Utilities ($/SF/yr) — dimmed when tenant-paid" },
   { key: "maint",     label: "Maint",     width: "w-16", tip: "Maintenance ($/SF/yr) — dimmed when tenant-paid" },
   { key: "janit",     label: "Janit",     width: "w-16", tip: "Janitorial ($/SF/yr) — dimmed when tenant-paid" },
-  { key: "moLeft",    label: "Mo. Left",  width: "w-16", tip: "Months remaining on current lease, from the analysis start (acquisition date)" },
+  { key: "moLeft",    label: "Mo. Left",  width: "w-16", tip: "Months left on the current lease, from today (from the purchase date for an asset not bought yet)" },
   { key: "leaseEnd",  label: "Lease End", width: "w-28", tip: "Lease end date. Entering it sets months remaining; grey means calculated from months remaining" },
   { key: "newTerm",   label: "New Term",  width: "w-16", tip: "Months for next lease" },
   { key: "renew",     label: "Renew %",   width: "w-16", tip: "Renewal probability" },
@@ -738,7 +738,7 @@ export default function UnitRoll({ serviceLine = "", units, inputs, onChange, on
                       </td>
                     ))}
                     <td className={`px-2 py-1.5 ${!isOccupied ? "opacity-30 pointer-events-none" : ""}`}>
-                      <NumCell label="Months remaining" value={u.monthsRemaining} step={1} suffix="mo" onChange={(v) => onChange(units.map((x) => (x.id === u.id ? { ...x, monthsRemaining: v, leaseEnd: "" } : x)))} />
+                      <NumCell label="Months remaining" value={isOccupied ? monthsLeftShown(u, inputs, todayISO()) : u.monthsRemaining} step={1} suffix="mo" onChange={(v) => onChange(units.map((x) => (x.id === u.id ? { ...x, monthsRemaining: monthsRemainingFromShown(v, inputs, todayISO()), leaseEnd: "" } : x)))} />
                     </td>
                     <td data-card="Lease ends" data-card-wide="" className={`px-2 py-1.5 ${!isOccupied ? "opacity-30 pointer-events-none" : ""}`}>
                       <input

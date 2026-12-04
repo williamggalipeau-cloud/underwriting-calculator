@@ -55,7 +55,7 @@ check(near(C.getEffectiveRate(room, 1) * 100, 5) && near(C.getEffectiveRate(ST.a
 const ui = read("components/StressTest.jsx"), page = read("app/page.jsx");
 check(/\{!activeInFund && <option value="active">/.test(ui) && /const activeInFund = !!activeId && savedDeals\.some\(\(d\) => d\.id === activeId\)/.test(ui), "the \"active\" entry is listed only when that asset is not one of the portfolio's");
 check(/data-chosen-asset=\{activeInFund \? activeId : "active"\}/.test(ui) && /hasPortfolio \? PORTFOLIO_ID : "active";/.test(ui), "the asset is known by its own id, so its factors reach the Portfolio IRR (since 1.3.3.4 the page opens on the whole portfolio)");
-check(/savedDeals=\{fundDeals\}\s+activeId=\{activeDealId\}/.test(page), "the app tells the page which asset is chosen");
+check(/savedDeals=\{fundDeals\}\s+(fundTerms=\{[^\n]+\}\s+)?activeId=\{activeDealId\}/.test(page), "the app tells the page which asset is chosen");
 check(/data-testid="rate-rise-note"/.test(ui) && /rateRiseNote\(selectedInputs\)/.test(ui), "the note sits under Interest Rate Rise, for the chosen asset");
 check(/Cap Strike \(all-in: SOFR strike \+ spread\)/.test(read("components/DealInputs.jsx")), "the detailed inputs name the strike they hold: all-in, SOFR strike + spread");
 

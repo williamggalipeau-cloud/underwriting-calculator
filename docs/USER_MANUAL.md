@@ -3040,8 +3040,10 @@ whole portfolio. §7.120 has the detail.
     rent-roll asset does not read when its units carry their own settings,
     so the slider, and the Risk Report's "Vacancy +10 pts" line, left the
     return unchanged.
-  - Asset without units: vacancy % + x, renewal probability − 2x, downtime
-    + 0.15x months.
+  - Asset without units: vacancy % + x and renewal probability − 2x. Its
+    vacancy % already stands for the time between leases, so there is no
+    separate downtime to lengthen (corrected in 1.3.3.5.1: this line listed
+    a downtime move that such an asset does not have).
   - Direct NOI: year-1 NOI × (1 − x%).
 - **Rent / NOI growth −x pts** (Lower Rent Increases, 0–15%): cuts market
   rent growth (or NOI growth on direct-NOI deals); a cut larger than the base
