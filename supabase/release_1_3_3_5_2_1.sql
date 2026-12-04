@@ -11,6 +11,10 @@
 -- Signing in again works as before. It costs one look-up by id per request.
 --
 -- Run it once in the Supabase SQL editor (as the postgres user). To undo it, run the two lines at the end.
+--
+-- Found later the same morning: this was not the cause. The retries came from the API layer itself, on the code the
+-- save refused with (40001), not from a browser; release_1_3_3_5_2_1_conflict.sql is the fix that stopped them. The
+-- user ran this script on 12/4 at about 5:50am Pacific; it does no harm and costs one look-up per request.
 
 create or replace function public.require_live_session()
 returns void
