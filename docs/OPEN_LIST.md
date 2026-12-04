@@ -1,0 +1,146 @@
+# The open list
+
+Started with 1.3.3.5, the testing overhaul (the user, 12/4: "The whole point of the end-to-end test is to identify
+the user facing gaps."). Everything a test, a reviewer or the user has found that is not yet fixed is on this
+list, with the release that closes it. It is shown to the user with every release until it is empty. Nothing is
+parked anywhere else ("for the end-to-end review" notes in the plan were moved here).
+
+Rules:
+- A finding leaves the list only when it is fixed and a test or a second look confirms it.
+- Each entry names the release that closes it. A release that slips an entry says so in its notes.
+- "Recheck" means the reviewer saw it on the older, thinner test firm; it is looked at again on the firm loaded like
+  the user's before it is called a defect.
+
+Where each finding came from: **A** to **E** are the five job walk-throughs of 12/4 (reviewers with only the manual:
+A Home, Setup and Library; B Acquisitions; C Asset Management; D Property Management and Dispositions; E Portfolio
+Management and Finance), **H** is the bug hunt on the calculation files, **W** the new every-page walks, **P** the
+notes parked in the plan before 1.3.3.5.
+
+## Fixed in 1.3.3.5
+
+| # | What | Found by |
+|---|---|---|
+| W1 | Disposition Documents listed another portfolio's sale documents under an internal name ("sample-jv-1 removed sale") | W |
+| W2 | GP Partners wider than a phone | W, E23 |
+| W3 | Six pages wider than a phone when a name is long (Pipeline, Portfolio Impact, IC Memos, Acquisition Documents, Portfolio Debt, Reports) | W |
+| W4 | "$-0.28" on the business plan's budget table and "$-1.00" on Return Sensitivity (the sign belongs before the $) | W, C11 |
+| W5 | Track Record totals wider than a phone on a joint venture | W |
+| H3 | Stress: "Operating expenses" and "Construction / TI" changed nothing on an asset with a rent roll | H |
+| H2 | An investment period of 2.5 years was read as 2 years (management fee basis changed half a year early) | H |
+| H11 | A stress draw could take vacancy below 0% and renewals above 100% | H |
+| H12 | A 0% exit cap showed an IRR of 1,000% | H |
+| H13 | Monthly payment of a loan with no amortization showed Infinity | H |
+| H14 | An empty distribution amount was read as $100 | H |
+| E1 | Net fund IRR above gross with nothing to say why: the reason is now written under the figures | E, the user |
+| E29a | "1 assets" (Portfolio Summary, Total Economics, the asset question) | E |
+| C21 | Old page names in instructions ("Leases →", "Documents tab", "Capital tab") | A18, C21, C18 |
+
+## Open: figures (1.3.3.5.1)
+
+Figures that are wrong or do not tie. Each gets a proof that fails first, then the fix.
+
+| # | What | Found by |
+|---|---|---|
+| H1 | Sub line interest and unused fees for the months before final close are charged to nobody ($750,606 on the sample fund), so net returns are a little high | H |
+| H4 | NAV is high by lender-funded capital drawn after year 1, until the loan's next anniversary | H |
+| H5 | The split of sale proceeds drops capital calls made in the two months before the sale | H |
+| H6 | Portfolio stress leaves out the portfolio's acquisition and disposition fees (does not tie to Portfolio Return when they are set) | H |
+| H7 | A GP co-invest loss on a portfolio of losses is in no asset, no year and not in the firm total | H |
+| H8 | Income held by the waterfall is never paid when no later capital event comes | H |
+| H9 | GP parties whose promote shares add to more than 100% are each paid in full | H |
+| H10 | The sub line cost of the last part month is not charged | H |
+| H15 | The vacancy stress's longer downtime is not read on an asset with no rent roll (or the manual is wrong) | H |
+| H16 | The asset waterfall counts leap days from 2001 (pref off by a few hundred dollars) | H |
+| E2 | Benchmarking shows a net IRR of -88.7% for Model Fund I where Portfolio Return shows "n/m" | E |
+| E3 | Benchmarking, separate account: the public market table shows 42.6% vs 14.7% on every index (the two sides look swapped) | E |
+| E5 | "Called" and "dry powder" differ between Portfolio Summary and Portfolio Return on all three sample portfolios | E |
+| E6 | Realized promote on the joint venture: $1.40M, $0.35M and $0 on three pages | E |
+| E7 | GP Economics' "both GP and operator" total ($68.22M) is above Total Economics ($37.86M) | E |
+| E8 | "By year" tables put a full first year in the purchase year and nothing in the last year | E |
+| E10 | Distribution Analysis 2026 Q2 pays LPs $0 with LP capital outstanding | E (recheck) |
+| E11 | Performance Attribution does not add to its total on the joint venture and the separate account | E |
+| E15 | Plan vs. actual quotes "model only" returns where Portfolio Return quotes returns with actual calls | E |
+| E16 | Sub line "peak balance" is below today's balance | E |
+| E17 | Operator Economics, all portfolios: 0.90% a year is below each portfolio's own figure | E |
+| E18 | Three DSCRs for one asset (loans table, certificate, stress) with no labels to tell them apart | E |
+| C3 | Debt, rate protection (two amortizing sample assets): premium on the fold differs from the schedule's total; "all-in strike 9.50%" where strike + spread is 6.41% | C (recheck) |
+| C4 | Debt: loan constant and monthly payment are on the full loan, annual debt service on the drawn balance; the labels do not say so | C |
+| C5 | Two "year 1 debt yields" (18.38% and 18.58%) and two LTVs on one page | C |
+| C6 | Rent Roll "Mo. Left" counts from the purchase date, not today; WALT 3.0 years on one page and 3.79 on another | C |
+| C8 | Debt, rate cap inputs mix what is typed with the executed cap in one table | C |
+| C10 | Asset Return's yearly row does not add up (construction management fees are left out of the row) | C |
+| C11 | Business plan budget (joint venture): the plan column does not add to its cash flow ($5,613) | C |
+| C24 | Cash Flow: unlevered multiple quoted on a basis that differs from price + closing costs on an amortizing asset | C |
+| A7 | An issued report's line reads "NAV $0" beside "LP NAV $4.45M" | A |
+| A8 | "60+ days late" counts disagree between pages | A |
+| A9 | Leverage 59.7% on one page, 63.1% on another; limit 30% vs 35 | A |
+| A1 | Home's "Actions needed" count is 127, then 135 once the leases are read | A |
+
+## Open: the sample firm ties out (1.3.3.5.2)
+
+| # | What | Found by |
+|---|---|---|
+| S1 | A new firm gets market data, valuations, business plans, prospects, photos and comps only when "Load Model Fund I" is pressed; the automatic load does not add them (the "no manual loading" rule) | Claude |
+| C2 | The sample lease for a tenant does not tie to the rent roll (Blue Mesa Fulfillment: abstract ends 4/30/2027 at $17.94; rent roll ends 6/27/2029 at $42.07) | A5, C2 |
+| A10 | Sample sale dates are out of order | A |
+| A12 | "Example Crossroads Logistics" is in the underwriting list twice (also on the live firm) | A |
+| A11 | Asset lists disagree on how many assets a portfolio has (saved deals counted on some pages, not others) | A11, C7, C26, E4 |
+| A14 | Pipeline deals are labelled "(portfolio)" in a list | A |
+| A15 | Internal tags show as document names ("[fact:phase2] ...", "[sale:sample-sale-2] BOV: ...") | A |
+| A16 | "Filed from" is blank for GP agreements | A |
+| E21 | Replaying 2008 on Model Fund I improves the return (no vacancy or exit cap history for 2008 in the sample market data) | E |
+| E2b | Model Fund I has no peer row for its vintage, so Benchmarking shows no quartile | E |
+| C15 | The manual's mark-to-market figures for the sample rent rolls (86–195%) do not match the screen (+34.0%) | C |
+| C1 | Business plans missing on Model Fund I assets | C (recheck: seen on the thin test firm; the firm loaded like the user's has them) |
+
+## Open: consistency and wording (1.3.3.5.3)
+
+| # | What | Found by |
+|---|---|---|
+| K1 | Dates in six formats ("1/30/2026", "2029-01-30", "09/30/2026", "1/30/26", "April 30, 2027", "(2026-11-21)") | A17, C20 |
+| K2 | Negative money two ways: "($1,500)" and "−$175,647" | Claude |
+| K3 | Number formats on the business plan ("91.67 %", "39.89 $/SF", "SOFR + 2%") | C22 |
+| K4 | Two opening sentences under the heading on some pages, one on others | A19, E29 |
+| K5 | "the fund" used for a joint venture and a separate account | E29 |
+| K6 | Export file names: some carry the portfolio's name, some do not | E29 |
+| A3 | Reports: an earlier quarter still shows 2026 Q3 | A |
+| A4 | New asset: "Done" saves an "Unnamed deal"; there is no Cancel | A |
+| A20 | Setup: the hover box stays open | A |
+| A21 | "now 100000000" with no commas | A |
+| A22 | "Developer" and "Admin" used for the same thing | A |
+| C9 | Debt says "Not applied yet: the loan agreement" beside "sized by Loan agreement" | C |
+| C13 | Valuation: tapping a method to read its working makes it the asset's method, with no way back | C |
+| C14 | Valuation says "Appraisals 0 done" while two appraisals wait in the fold below | C |
+| C16 | Active Leasing opens on all assets while its first line names one asset | C |
+| C17 | Debt labels that do not match their figures (LTC, covenant occupancy 98.1% vs rent roll 92%) | C |
+| C19 | Cash Flow's statement starts at one expense line and NOI: no revenue or expense lines to check NOI | C |
+| C23 | "Occupancy 88% · Vacancy 13%" (rounding adds to 101%) | C |
+| C25 | Valuation: value − loans ≠ NAV on the top row (reserves are only in the small print) | C |
+| C27 | Phone: Rent Roll and Debt rate cap fields look and act editable | C27, E30 |
+| E9 | Distribution Analysis proposes more than the cash it projects (one asset's overdraft is floored at $0) | E |
+| E12 | Net cash yield above gross with no note | E |
+| E13 | Waterfall "LP yield (ann.)" of 22,353.9% | E |
+| E14 | Waterfall rows cannot be added across (GP capital in "return of capital"; GP profit in no column) | E |
+| E19 | Portfolio Debt: original and current loan amounts on one page with no labels | E |
+| E20 | Stress, portfolio impact fold: DSCR column shows no base and no change | E |
+| E22 | GP Partners: a firm-wide count in one portfolio's row | E |
+| E24 | Portfolio Debt caps table: headings run together at computer width ("NotionalStrike") | E |
+| E25 | Distribution Analysis: Reset puts back only the %; a paid distribution still shows as proposed | E |
+| E26 | Separate account: "capital call needed for fund expenses" beside distributable cash of $603,517 | E |
+| E27 | Finance type filter with one portfolio chosen gives an empty page | E |
+| E28 | Manual and app disagree (§7.120 all portfolios on stress; key dates empty; Return Sensitivity lists five inputs, the page three) | C15, E28 |
+| A23 | Smaller wording and cosmetic notes from walk-through A (A13, A23 to A28) | A |
+
+## From the plan's parked notes (P)
+
+The seven notes the plan had parked "for the end-to-end review", each now with a release.
+
+| # | What | Closes in |
+|---|---|---|
+| P1 | Market rent growth by market is far more volatile than the default; should the rent growth factor be measured on something closer to in-place rents? | 1.3.3.5.2 (a question for the user, with a worked example) |
+| P2 | A national cost index understates what one project can overrun by (a 5% overrun reads as "Highly unlikely"); a floor or a stated margin. The sample market history should move like a real one | 1.3.3.5.2 |
+| P3 | The interest rate stress barely moves the sample assets (floating loans with a cap renewed each year at the same strike; replacement caps are not repriced under the stress) | 1.3.3.5.1 |
+| P4 | Design: one upload control for the whole app (39 counted, 8 bare file inputs), label sizes and colours, Loan setup's layout as the pattern | 1.3.3.5.3 (mockup first) |
+| P5 | "Start it where you work": every screen that sends a person to another page to begin something (Offers, portfolio limits and terms, the loan agreement card, Track Record) | 1.3.3.5.3 |
+| P6 | The sample assets' market rent is about twice their passing rent, so worked values are far above the sample appraisals | 1.3.3.5.2 |
+| P7 | The Performance Report at 2026 Q3 shows no LP capital called, an LP NAV of $0 and a gross IRR near -24.5% on the sample portfolio | 1.3.3.5.1 |

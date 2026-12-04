@@ -12,6 +12,7 @@ says what is checked now, by what, and what Claude does by hand before every rel
 | Node suites | `npm test` (`tests/node`) | mostly the app's own functions; the tie-out tests compare one screen's figure with another's |
 | **Figures worked a second time** (1.3.3.5) | `tests/node/independent1335.test.cjs` | NOT the app: NOI, the loan payment, DSCR, debt yield, sale value, equity, the cash flows and the IRR are worked in the test from the manual's formulas, pinned to figures worked by hand |
 | **Direction** (1.3.3.5) | the same file | a worse input (price, exit cap, vacancy, rent, credit loss, fees, the loan rate) must give a worse return on the nine sample assets |
+| **The bug hunt's proofs** (1.3.3.5) | `tests/node/bughunt1335.test.cjs` | sixteen small proofs from the bug hunt, each with the figure expected from the manual or plain arithmetic: the fixed ones must pass; the open ones are named with their release and must still fail, so the list cannot go stale |
 | Regression | `npm run test:regression` | last release's model figures |
 | Browser suites | `npm run test:e2e` (`tests/e2e`), eight machines | each feature's own behaviour, on a fixture firm |
 | Consistency walk | `tests/e2e/consistency132.e2e.cjs` | the rules every page shares (heading, footer, cards on a phone, the phone rule) |
@@ -37,7 +38,7 @@ A release is not offered for merging until each of these is done and its result 
 3. **An independent review of the tests** (the pr-review-toolkit test analyzer and silent-failure hunter) on the
    change, asking whether the new tests could fail.
 4. **The bug hunt** (QA Bug Hunter) on the calculation files the release touches.
-5. **The open list** (the plan, "Open list") is shown to the user with the release: what was found and fixed,
+5. **The open list** (`docs/OPEN_LIST.md`) is shown to the user with the release: what was found and fixed,
    what was found and left, with the release that will close it. Nothing is parked "for the end-to-end review".
 
 ## 3. Rules for a new test
