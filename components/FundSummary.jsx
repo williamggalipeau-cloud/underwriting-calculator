@@ -120,7 +120,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
           <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs tabular-nums">
             <dt className="text-gray-500">Raised (commitments)</dt><dd>{fmtM(cap.commitments)}</dd>
             <dt className="text-gray-500">Called</dt><dd>{fmtM(cap.called)} {cap.pctCalled != null && <span className="text-gray-500">({cap.pctCalled.toFixed(1)}% of commitments)</span>} <span className="text-xs text-gray-500">{cap.calledSource}</span></dd>
-            <dt className="text-gray-500">Deployed in assets</dt><dd>{fmtM(cap.deployed)} <span className="text-gray-500">({cap.assets} assets)</span></dd>
+            <dt className="text-gray-500">Deployed in assets</dt><dd>{fmtM(cap.deployed)} <span className="text-gray-500">({cap.assets} {cap.assets === 1 ? "asset" : "assets"})</span></dd>
             <dt className="text-gray-500">Available (dry powder)</dt><dd>{fmtM(cap.dryPowder)}</dd>
             <dt className="text-gray-500">After fund reserves</dt><dd>{fmtM(cap.dryPowderAfterReserves)}</dd>
             <dt className="text-gray-500">Sub line drawn / capacity</dt><dd>{cap.lineDrawn != null ? fmtM(cap.lineDrawn) : "—"} / {fmtM(cap.lineSize)}</dd>

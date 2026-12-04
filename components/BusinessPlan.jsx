@@ -284,7 +284,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
             </tr>
           );
         })} />
-        <p className="text-xs text-gray-500">Open milestones also appear on Leases → Critical dates.</p>
+        <p className="text-xs text-gray-500">Open milestones also appear on Current Leases → Critical dates.</p>
       </Section>
 
       <Section title="Risks and mitigants" right={editing && <button type="button" className={`${btn} border-gray-300`} onClick={() => addRow("risks", { risk: "", mitigant: "" })}>Add risk</button>}>

@@ -786,6 +786,12 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           </button>
           </span>
         </div>
+        {/* 1.3.3.5 (the user, 12/4: net fund IRR 60.5% above gross 49.0% with nothing to say why): the reason, in words. */}
+        {isFinite(netFundIRR) && isFinite(fundIRR) && netFundIRR > fundIRR && (
+          <p className="mb-2 max-w-3xl text-xs text-gray-600" data-testid="net-above-gross">
+            The net fund IRR is above the gross IRR because the subscription line pays for purchases first and investors&apos; money is called later, so their money is out for less time. The multiple shows the cost of the fund: {fmtX(netFundMultiple)} net against {fmtX(grossMultiple)} gross.
+          </p>
+        )}
         <div className="flex flex-wrap items-start gap-3">
           {[
             { label: "Gross", irr: fundIRR, mult: grossMultiple, note: "Assets, before fund fees & promote", irrGood: 14 },

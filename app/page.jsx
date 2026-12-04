@@ -2934,7 +2934,7 @@ export default function Home() {
                 <h2 className="text-[22px] leading-7 font-semibold text-gray-900">{TABS.find((t) => t.id === activeTab)?.label}</h2>
                 <div className="mt-4 rounded-lg border-2 border-dashed border-gray-300 p-5">
                   <h3 className="text-base font-semibold text-gray-900">Choose an asset</h3>
-                  <p className="mt-1 text-sm text-gray-600">This screen shows one asset at a time.{scope ? ` ${scopeLabel(scope, funds)} has ${viewDeals.length} assets.` : ""}</p>
+                  <p className="mt-1 text-sm text-gray-600">This screen shows one asset at a time.{scope ? ` ${scopeLabel(scope, funds)} has ${viewDeals.length} ${viewDeals.length === 1 ? "asset" : "assets"}.` : ""}</p>
                   <div className="mt-3 space-y-2">
                     {viewDeals.map((d) => (
                       <button key={d.id} type="button" onClick={() => setActiveDealId(d.id)} data-testid="choose-asset-option" data-current={d.id === activeDealId ? "true" : undefined} className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50">
