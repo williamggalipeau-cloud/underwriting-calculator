@@ -211,7 +211,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           <p className="text-xs text-gray-500">Choose the report, the portfolio or one asset, and the quarter. Every figure is the app&apos;s own. Issue a report to freeze its figures; the app never sends anything.</p>
           <HowThisWorks tab="reports" />
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs">
           <label className="flex items-center gap-1 text-gray-600">Report
             <select data-view aria-label="Report" data-testid="report-kind" value={view === "risk" && !canEdit ? "performance" : view} onChange={(e) => { setView(e.target.value); setRunPick(""); }} className="rounded-lg border border-gray-300 px-2 py-1.5 font-medium text-gray-900">
               <option value="performance">Performance Report</option>
