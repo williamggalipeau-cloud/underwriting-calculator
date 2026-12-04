@@ -937,7 +937,7 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.3.3.5.2** — two sessions (12/4). The record of the
   session that finished the release, counted when this was written, shows:
-  **thirteen agents**: one general-purpose agent on a cheaper model, which
+  **fourteen agents**: one general-purpose agent on a cheaper model, which
   brought this manual's sections up to date with the release (it edited
   this file only); the **nine reviewers** of the review round (each
   wrote only its report, `docs/review-1.3.3.5.2/round1/`): five
@@ -948,7 +948,9 @@ skill, agent or connector beyond the two Supabase tools noted above).
   of the follow-up review of the fixes** (each wrote only its report):
   one general-purpose number reviewer on Opus, one general-purpose page
   reviewer and one `pr-review-toolkit:pr-test-analyzer` on a cheaper
-  model. Two tools of the cloud session's own connector were called, once
+  model; and one general-purpose agent on Opus, a bug hunt on the two
+  part-year fixes that review led to (it wrote only its report). Two tools
+  of the cloud session's own connector were called, once
   each: `mcp__claude-code-remote__subscribe_pr_activity`, to watch the pull
   request, and `mcp__claude-code-remote__send_later`, a reminder to look at
   the database again an hour later. No skill was run. The **five fix agents**
@@ -961,13 +963,21 @@ skill, agent or connector beyond the two Supabase tools noted above).
   The pull request was updated with the `gh` command line. **The live
   database:** at the user's question about the database's CPU (12/4), the
   **Supabase** connector was used to read it, never to change it:
-  `mcp__Supabase__execute_sql` (27 read-only queries of the database's own
-  statistics, its connections and the firm's record versions),
-  `mcp__Supabase__query_logs` (20), `mcp__Supabase__list_projects` (1) and
-  `mcp__Supabase__get_advisors` (1). The user signed every session out
-  themselves (12/4, `delete from auth.sessions`, run by the user in the
-  Supabase SQL editor). Nothing was written to the database by Claude; the
-  release has no database script.
+  `mcp__Supabase__execute_sql` (43 read-only queries of the database's own
+  statistics, its connections, its logs' settings, the save functions'
+  text and the firm's record versions), `mcp__Supabase__query_logs` (25),
+  `mcp__Supabase__list_projects` (1) and `mcp__Supabase__get_advisors` (1).
+  **Changes made to the live database by the user, at Claude's
+  suggestion, in the Supabase SQL editor (12/4):** every session signed
+  out (`delete from auth.sessions`); a check before each request that its
+  sign-in is still live (`public.require_live_session`, set as the API
+  layer's pre-request; it turned out not to be needed and is harmless);
+  the stuck connection closed (`pg_terminate_backend`); and the save
+  functions' refusal of a stale save given a code the API layer does not
+  retry (40001 to PT409 in `save_records` and `save_workspace`), which
+  stopped the loop at 5:59am Pacific. Claude wrote nothing to the
+  database. This release has no database script; the scripts are saved
+  in 1.3.3.5.2.1 (`supabase/release_1_3_3_5_2_1*.sql`).
 - **1.3.3.5.1** — the same session (12/4). The session record, counted
   when this was written, shows for this release: **nine general-purpose
   agents** (a second review, a third review and a short fourth check of
