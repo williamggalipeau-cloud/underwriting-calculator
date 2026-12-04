@@ -17,7 +17,8 @@ export default function MarketCheck({ check, title = "Market check", valueLabel 
   return (
     <div className="space-y-1.5 rounded-xl border border-gray-200 bg-white p-3 text-xs" data-testid={testId}>
       <p className="font-semibold text-gray-900">{title} <span className="font-normal text-gray-500">· vs. {check.submarket.name}{check.quarter ? `, ${check.quarter.replace("-", " ")}` : ""}{check.source ? ` (${check.source}${check.sourceDate ? `, ${check.sourceDate}` : ""})` : ""}</span></p>
-      <table className="w-full tabular-nums">
+      {/* 1.3.3.5: six columns do not fit a phone; the table slides in its own box, the page does not. */}
+      <div className="overflow-x-auto"><table className="w-full tabular-nums">
         <thead className="text-xs text-gray-500"><tr><th className="py-1 text-left">Assumption</th><th className="text-right">{valueLabel}</th><th className="text-right">Market</th><th className="text-right">Difference</th><th className="text-right">Flag at</th><th className="pl-2 text-left">Status</th></tr></thead>
         <tbody>{check.rows.map((r) => (
           <tr key={r.kind} className="border-t border-gray-100" data-testid="market-check-row">
@@ -29,7 +30,7 @@ export default function MarketCheck({ check, title = "Market check", valueLabel 
             <td className="pl-2"><StatusChip r={r} /></td>
           </tr>
         ))}</tbody>
-      </table>
+      </table></div>
       <p className="text-xs text-gray-500">Amber past the portfolio&apos;s flag level, red past {check.redMultiple ?? 1.5}× it. The levels are on the portfolio&apos;s terms (Edit Portfolio → step 5, Market check flag levels).</p>
     </div>
   );

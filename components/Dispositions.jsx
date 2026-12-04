@@ -282,7 +282,9 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
   const [docFilter, setDocFilter] = useState({ asset: "", type: "" });
   const reload = () => (workspaceId ? listDealDocs(workspaceId).then(setAllDocs).catch(() => {}) : Promise.resolve());
   useEffect(() => { reload(); }, [workspaceId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dDocs = useMemo(() => dispositionDocs(allDocs, deals), [allDocs, deals]);
+  // 1.3.3.5: only the documents of the assets being worked on. The store holds the whole firm's, so with one portfolio
+  // chosen a sale document of another portfolio's asset was listed under its record id as a "removed sale".
+  const dDocs = useMemo(() => { const mine = new Set(deals.map((d) => d.id)); return dispositionDocs(allDocs, deals).filter((d) => mine.has(d.dealId)); }, [allDocs, deals]);
   const [docOpen, setDocOpen] = useState(null);
   const docCtx = workspaceId ? { canEdit, email, userId, todayISO, reload, onUpdate, inputsOf: (id) => deals.find((x) => x.id === id)?.inputs ?? null, upload: async (a) => { await uploadDispDoc(workspaceId, a, email); await reload(); } } : null;
   // 1.2.23: a letter read on New offer is filed under the sale before its offer exists; the offer carries the document's id (docId).
@@ -350,8 +352,8 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                 </tr>
               ))}</tbody>
             </table></div>
-            <table className="text-xs tabular-nums" data-testid="track-totals"><thead className="text-gray-500"><tr>{["", "Sales", "Purchase", "Sale", "Net proceeds", "Profit"].map((h) => <th key={h} className="px-2 py-1 text-left font-medium">{h}</th>)}</tr></thead>
-              <tbody>{trackTotals(rows).map((t) => <tr key={t.key} className={t.key === "Firm" ? "font-semibold" : ""}><td className="px-2 py-1">{t.key}</td><td className="px-2 py-1">{t.sales}</td><td className="px-2 py-1">{money(t.purchase)}</td><td className="px-2 py-1">{money(t.sale)}</td><td className="px-2 py-1">{money(t.net)}</td><td className="px-2 py-1">{money(t.profit)}</td></tr>)}</tbody></table>
+            <div className="overflow-x-auto"><table className="text-xs tabular-nums" data-testid="track-totals"><thead className="text-gray-500"><tr>{["", "Sales", "Purchase", "Sale", "Net proceeds", "Profit"].map((h) => <th key={h} className="px-2 py-1 text-left font-medium">{h}</th>)}</tr></thead>
+              <tbody>{trackTotals(rows).map((t) => <tr key={t.key} className={t.key === "Firm" ? "font-semibold" : ""}><td className="px-2 py-1">{t.key}</td><td className="px-2 py-1">{t.sales}</td><td className="px-2 py-1">{money(t.purchase)}</td><td className="px-2 py-1">{money(t.sale)}</td><td className="px-2 py-1">{money(t.net)}</td><td className="px-2 py-1">{money(t.profit)}</td></tr>)}</tbody></table></div>
             <p className="text-xs text-gray-500">IRR, multiple and profit for a whole sale run through the asset&apos;s model with the realized sale; for a partial sale they cover the part sold (its share of equity in, its net proceeds out). UW = the frozen acquisition underwriting when there is one, else the model without the sale.</p>
           </>
         )}

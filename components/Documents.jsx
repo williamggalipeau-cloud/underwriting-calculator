@@ -75,7 +75,7 @@ export function DocViewer({ doc, onOpen }) {
         </div>
       )}
       {(a.critical_dates ?? []).length > 0 && (
-        <p className="text-xs text-gray-600"><span className="font-medium">Dates</span> (shown on Leases → Critical dates): {a.critical_dates.map((d) => `${d.date} ${d.label}`).join(" · ")}</p>
+        <p className="text-xs text-gray-600"><span className="font-medium">Dates</span> (shown on Current Leases → Critical dates): {a.critical_dates.map((d) => `${d.date} ${d.label}`).join(" · ")}</p>
       )}
     </div>
   );

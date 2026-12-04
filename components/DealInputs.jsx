@@ -1209,7 +1209,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
         {/* Loan covenants */}
         <div className="mt-3 pt-3 border-t border-gray-100">
           <p className="text-xs font-semibold text-gray-600 mb-1">Loan Covenants</p>
-          <p className="text-xs text-gray-500 mb-2">Year-by-year compliance is shown in the Capital tab.</p>
+          <p className="text-xs text-gray-500 mb-2">Year-by-year compliance is shown on Debt, under Covenant compliance.</p>
           {[
             { label: "Min DSCR",       enabledField: "dscrEnabled",      valueField: "dscrMin",        suffix: "x",   step: 0.05, defaultVal: 1.25 },
             { label: "Min Debt Yield", enabledField: "debtYieldEnabled", valueField: "debtYieldMin",   suffix: "%",   step: 0.25, defaultVal: 8.0 },

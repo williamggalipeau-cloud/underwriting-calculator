@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.3.4** (2026-12-04). The version shows at the foot of Home
+Version: **1.3.3.5** (2026-12-04). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -930,6 +930,33 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.3.5** — a new session (12/4, the testing overhaul). The session
+  record, counted when this was written, shows: the **Supabase connector's
+  `execute_sql`** nine times, each a read (three for the shape of your
+  firm's sample data: how many assets, units, plans and documents, so the
+  test firm could be made to match it; four to find where your uploaded
+  market data files are kept, for the next patch, one of which asked for a
+  column that does not exist and read nothing; two to see that the NOI
+  growth series is in your upload, also for the next patch; no figure of
+  yours was copied into the repository);
+  `subscribe_pr_activity` once (watching this release's pull request); the
+  **QA Bug Hunter skill** twice (the plugin you added: `qa-bug-hunter:hunt`
+  and the skill it starts), on the calculation files; and **nine general-purpose agents**:
+  five as reviewers who were given only this manual
+  and the running app (Home, Setup and Library; Acquisitions; Asset
+  Management; Property Management and Dispositions; Portfolio Management
+  and Finance), one that ran the bug hunt, and three that traced the
+  reviewers' figure faults to their causes for the next patch (1.3.3.5.1);
+  and **two agents from the pr-review-toolkit
+  plugin, once each: pr-test-analyzer** (could the new tests fail?) and
+  **silent-failure-hunter, new to this list** (do the fixes hide a wrong
+  figure?). All eleven were told to change
+  nothing in the repository; the bug hunt wrote its proofs in its own
+  folder, which Claude then copied into the tests. Snagly and QA My App
+  were not called (they are for the next patch's picture checks). **The
+  live database was read nine times (one of them read nothing) and not
+  changed; the release has no
+  database script.**
 - **1.3.3.4** — a new session (12/4). The session record, counted when
   this was written, shows two cloud-session tools already in the table:
   `subscribe_pr_activity` once (watching this release's pull request) and
@@ -1423,8 +1450,17 @@ skill, agent or connector beyond the two Supabase tools noted above).
   pr-review-toolkit plugin, called once on the portfolio stress release to
   find behaviour its tests do not really check. It changed nothing.
 
+- **Job reviewers and the bug hunter (1.3.3.5)** — five general-purpose
+  agents that did each function's jobs in the browser with only this manual,
+  and one that ran the QA Bug Hunter skill on the calculation files. They
+  changed nothing in the app; what they found is in `docs/OPEN_LIST.md`.
+
+- **silent-failure-hunter (1.3.3.5)** — a read-only reviewer from the
+  pr-review-toolkit plugin, called once on this release's calculation fixes.
+  It changed nothing.
+
 **Custom agents.** There are none. The ones above are standard Claude Code
-agent types, or come from an installed plugin (pr-test-analyzer). The repository defines no agents, skills or commands of its own
+agent types, or come from an installed plugin (pr-test-analyzer, silent-failure-hunter). The repository defines no agents, skills or commands of its own
 (`.claude/` holds only `settings.json`: the list of pre-approved Supabase
 read tools and, since 12/1 at your request, web search and read-only
 fetches of thirteen named public data hosts of the New York Fed, FRED, the
@@ -3020,7 +3056,7 @@ whole portfolio. §7.120 has the detail.
   unchanged.
 - **Rate +x bp:** added to the spread (floating) or the fixed rate.
 - **Exit cap +x pts.**
-- **Opex +x%:** scales each expense line and the management %.
+- **Opex +x%:** scales each expense line and the management %. Since 1.3.3.5 this reaches an asset with a rent roll too (each unit's own expenses are scaled); before, it changed nothing there. The same for Construction / TI.
 - **Construction / TI / capex +x%.**
 - The portfolio impact re-runs the stressed asset's quarterly flows and
   recomputes the portfolio XIRR.
@@ -9643,6 +9679,7 @@ Every future release is checked against these:
 | **1.3.3.1** | **Who else is on this asset or portfolio (your "ok. Do that", 12/3; "Same asset or portfolio", "Ask before saving", "Yes, one script").** An amber badge beside "Working on:" names a colleague on the same asset or portfolio and their page; while it shows, a save waits for **Save anyway** (one answer holds for that asset and those people). Only who and where is sent, nothing is stored, and `supabase/release_1_3_3_1.sql` keeps the channel to your firm's people. §7.117, §12.12 | Live 12/3 |
 | **1.3.3.2** | **Reset on every page where figures are tried out (your question of 12/3; "All six", "Leave it out", "Ask first", "Replace both"), and Property Use Mix ("Use it everywhere").** One **Reset** button, the look of Return Stress Testing's, on Sell/Hold Analysis, Value by method, Portfolio Impact, the Refinance planner, Distribution Analysis and the Risk Report's TI scenario; it asks first where the figures are saved for the firm and never deletes a saved scenario or proposal. "Office and industrial mix" is renamed Property Use Mix. §7.118 | Live 12/3 |
 | **1.3.3.3** | **Three figures explained or fixed (your questions of 12/3).** Return Stress Testing lists the chosen asset once, so its factors move the Portfolio IRR; a line under Interest Rate Rise says when a rate cap (on SOFR only) or a swap keeps a rise from changing the return; Capital & dry powder lists the parts of "Commitments used incl. plans" as amounts. No return figure changed. §7.119. | Live 12/3 |
+| **1.3.3.5** | **The testing overhaul (your "The whole point of the end-to-end test is to identify the user facing gaps", 12/4).** New checks on every pull request (every page on the fully loaded sample firm and on an awkward firm, every control, figures worked a second time, direction checks, the bug hunt's proofs); reviewers with only the manual, a bug hunt and a picture pass before each release (`docs/TESTING.md`); the open list (`docs/OPEN_LIST.md`). Fixed: six calculation defects (stress on rent-roll assets among them) and the page defects the new walks found. |
 | **1.3.3.4** | **Stress testing on a portfolio basis (your "all scenarios should be able to run on an asset and portfolio basis", 12/3; "Yes to all six questions", 12/4).** Return Stress Testing opens on the whole portfolio: one move on every asset, the portfolio's IRR as the answer, each asset listed in the plan and under the stress, a year replayed from each asset's own market, and the odds and the risk-adjusted return for the portfolio (the markets assumed to move together). An asset carries the portfolio's stress and adds its own. Nothing to run in Supabase. See §7.120. |
 | **1.3.3** | **The phone "view and act" (your "The phone should be to view things and address items that need immediate attention only", 12/3), Report a problem, "Working on:" and your firm's name in Georgia.** One rule in one file decides what a phone may do: view everything, approve, complete a workflow step, mark an action done, ask Baywise, report a problem. Edit controls are not shown on a phone and one line says "Sorry - that task is only allowed on a computer". Report a problem is at the foot of every page; Admins get a red line on Home and a list in Setup → Firm (one script, `supabase/release_1_3_3.sql`). | Built 12/3 |
 | **1.3.2.2** | **Continue with Apple greyed out (your "Grey out the Apple Sign-in button for now", 12/3).** The button stays on the sign-in form, grey and marked "coming soon", and cannot be pressed until Apple sign-in is set up. Nothing to run in Supabase. |
@@ -9670,6 +9707,17 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.3.5
+
+The testing overhaul. Nothing to run in Supabase.
+
+- **Why:** you kept finding errors the tests should have found.
+- **New checks on every pull request:** every page opened on the fully loaded sample firm (all three portfolios, every asset, phone and computer); an awkward firm of hard cases; every list, slider, tick box and tab must change the page; core figures worked a second time without the app; a worse input must give a worse return.
+- **Before each release, by hand:** reviewers who have only this manual do each job; a bug hunt on the calculations; pictures of every page compared with the last release.
+- **Found and fixed here:** the stress sliders for expenses and construction did nothing on an asset with a rent roll; a 2.5-year investment period was read as 2; a 0% exit cap showed a 1,000% IRR; pages wider than a phone; "$-0.28"; another portfolio's sale documents listed under an internal name.
+- **Net fund IRR above gross:** not an error (the credit line delays the calls). The page now says so.
+- **The open list** (`docs/OPEN_LIST.md`): everything found and not yet fixed, each with the patch that closes it. You see it with every release until it is empty.
 
 ### What's in 1.3.3.4
 

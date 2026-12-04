@@ -41,6 +41,14 @@ The same thing looks and works the same on every page: headings, the "How this w
 - A consistency rule that can be checked by a test is added to the tests, so it fails on the next page that breaks it.
 - A new page or box follows the pattern of the ones already there; a new pattern is agreed with the user first.
 
+# Testing finds what the user would find (user, 12/4: "The whole point of the end-to-end test is to identify the user facing gaps"; "Pushing it all back on me is not a good response")
+
+`docs/TESTING.md` says how; these are the rules.
+- A figure is checked against something that is not the function that made it (a hand-worked number, a second method, a sum of its parts, the direction it must move). A page is checked on the fully loaded sample firm (`tests/e2e/fullFirm.cjs`), not the cut-down fixture.
+- Before asking for the OK to merge a release: job walk-throughs by reviewer agents that have only the manual, on the functions the release touches (all of them when figures change); the picture pass; an independent review of the new tests; a bug hunt on the calculation files touched.
+- **The open list (`docs/OPEN_LIST.md`)** holds everything found and not fixed, each entry with the release that closes it. It is shown to the user with every release until it is empty. Nothing is parked "for the end-to-end review".
+- A new check is seen to fail once before it is trusted. A "known" list in a test only gets shorter.
+
 # Working rules (user, across sessions)
 
 - **Check before claiming.** Nothing is reported as done or correct until a test or a read of the live data confirms it.

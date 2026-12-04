@@ -94,7 +94,7 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
 
       {view === "portfolio" && (<>
         <T testId="fe-by-portfolio" right={[3, 4, 5, 6, 7, 8, 9, 10]} head={["Portfolio", "Type", "Outside GP partner", "Firm equity", "Fees", "Promote", "Co-invest profit", "Total", "ROE*", "IRR*", "Multiple*"]}
-          rows={fe.rows.map((r) => [<span key="n" className="font-medium">{r.fund} <span className="font-normal text-gray-500">· {r.assetsCount} assets</span></span>, <FundTypeBadge key="b" type={r.type} />, r.outsideGp.length ? `${r.outsideGp.join(", ")} (firm ${pct(r.capShare, 0)} of GP capital)` : "None", fmtM(r.equity), fmtM(r.fees), fmtM(r.promote), fmtM(r.coinvest), fmtM(r.total), pct(r.roe, 0), pct(r.irr, 1), mult(r.multiple)])}
+          rows={fe.rows.map((r) => [<span key="n" className="font-medium">{r.fund} <span className="font-normal text-gray-500">· {r.assetsCount} {r.assetsCount === 1 ? "asset" : "assets"}</span></span>, <FundTypeBadge key="b" type={r.type} />, r.outsideGp.length ? `${r.outsideGp.join(", ")} (firm ${pct(r.capShare, 0)} of GP capital)` : "None", fmtM(r.equity), fmtM(r.fees), fmtM(r.promote), fmtM(r.coinvest), fmtM(r.total), pct(r.roe, 0), pct(r.irr, 1), mult(r.multiple)])}
           foot={[`Total (${fe.rows.length} portfolio${fe.rows.length === 1 ? "" : "s"})`, "", "", fmtM(t.equity), fmtM(t.fees), fmtM(t.promote), fmtM(t.coinvest), fmtM(t.total), pct(t.roe, 0), pct(t.irr, 1), mult(t.multiple)]} />
         <p className="text-xs text-gray-500">*capital only. Revenue Yield basis: {fe.rows.map((r) => `${r.fund} ${ryBasisLabel(r.revenueYield, r.type)}`).join("; ")}.</p>
       </>)}

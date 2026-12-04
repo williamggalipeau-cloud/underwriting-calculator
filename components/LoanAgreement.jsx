@@ -42,7 +42,7 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
     setBusy(true);
     try {
       await createDealDoc(workspaceId, { dealId: deal.id, fundName, docType: "rate_cap", title: file.name.replace(/\.pdf$/i, ""), files: [file] }, email);
-      setMsg(`Uploaded ${file.name}. Review it with Claude and apply it on the Documents tab.`);
+      setMsg(`Uploaded ${file.name}. Review it with Claude and apply it in the Document Library.`);
     } catch (e) {
       setMsg(e.message || String(e));
     } finally {
@@ -63,13 +63,13 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
               <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className={`${btn} border-gray-300 bg-white text-gray-700`}>{busy ? "Uploading…" : "Upload cap confirmation"}</button>
             </>
           )}
-          <button type="button" onClick={onOpenDocuments} className={`${btn} border-blue-200 bg-blue-50 text-blue-700`}>Documents tab</button>
+          <button type="button" onClick={onOpenDocuments} className={`${btn} border-blue-200 bg-blue-50 text-blue-700`}>Document Library</button>
         </div>
       </div>
       {msg && <p className="text-gray-600">{msg}</p>}
       {(pendingLoan || pendingCaps.length > 0) && (
         <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-800">
-          Not applied yet: {[pendingLoan && "the loan agreement", pendingCaps.length && `${pendingCaps.length} cap confirmation${pendingCaps.length === 1 ? "" : "s"}`].filter(Boolean).join(" and ")}. Review and apply on the Documents tab.
+          Not applied yet: {[pendingLoan && "the loan agreement", pendingCaps.length && `${pendingCaps.length} cap confirmation${pendingCaps.length === 1 ? "" : "s"}`].filter(Boolean).join(" and ")}. Review and apply in the Document Library.
         </p>
       )}
 
@@ -85,7 +85,7 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
           {lt.reporting && <p>Reporting: {lt.reporting}</p>}
         </div>
       ) : (
-        <p className="text-gray-500">No loan agreement applied. Upload it on the Documents tab (type Loan agreement), review it with Claude (validated by the CREparser connector) and apply the terms you want: loan amount, spread, term and extensions, IO and amortization, covenants and the rate cap requirement.</p>
+        <p className="text-gray-500">No loan agreement applied. Upload it in the Document Library (type Loan agreement), review it with Claude (validated by the CREparser connector) and apply the terms you want: loan amount, spread, term and extensions, IO and amortization, covenants and the rate cap requirement.</p>
       )}
 
       {cov && (
