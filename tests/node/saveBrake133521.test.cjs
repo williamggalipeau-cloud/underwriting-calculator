@@ -77,6 +77,21 @@ let fail = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); i
   ok(/export async function saveRecords[\s\S]{0,600}await beforeSave\(\)[\s\S]{0,400}afterSave\(/.test(lib), "every save goes through the brake");
   ok((lib.match(/rpc\("save_records"/g) ?? []).length === 1 && !/rpc\("save_records"/.test(page), "save_records is called in one place only");
 
+  // 8. The cause of 12/3-12/4: save_records refused a stale save with code 40001, which the API layer (PostgREST)
+  // retries without end (as it does 40P01). No database script may refuse with either code; the refusal is PT409
+  // (HTTP 409, answered once). The fix script the user ran is the one place 40001 is named, to replace it.
+  const sqlDir = R + "/supabase";
+  const retried = fs.readdirSync(sqlDir).filter((f) => f.endsWith(".sql")).filter((f) => /errcode\s*=\s*'(40001|40P01)'/i.test(fs.readFileSync(`${sqlDir}/${f}`, "utf8")));
+  ok(retried.length === 0, `no database script refuses with a code the API layer retries (40001, 40P01)${retried.length ? ": " + retried.join(", ") : ""}`);
+  const setup = fs.readFileSync(`${sqlDir}/setup.sql`, "utf8") + fs.readFileSync(`${sqlDir}/firm_records.sql`, "utf8");
+  ok((setup.match(/raise exception 'conflict:[^;]*errcode = 'PT409'/g) ?? []).length >= 4, "a new firm's scripts refuse a stale save with PT409");
+  const fix = fs.readFileSync(`${sqlDir}/release_1_3_3_5_2_1_conflict.sql`, "utf8");
+  ok(/save_records\(uuid,jsonb,jsonb\)/.test(fix) && /save_workspace\(uuid,integer,jsonb,jsonb,text\)/.test(fix) && /replace\(d, 'errcode = ''40001''', 'errcode = ''PT409'''\)/.test(fix), "the live firm's fix script moves both save functions to PT409");
+  // The app still knows a conflict by either code and by the message (a firm that has not run the script yet).
+  ok(/error\.code === "PT409"/.test(lib) && /error\.code === "40001"/.test(lib) && /\/conflict:\/\.test\(error\.message\)/.test(lib), "the app reads PT409, 40001 and the message as a conflict");
+  const mock = fs.readFileSync(R + "/tests/e2e/mockFirm.cjs", "utf8");
+  ok(/code: "PT409", message: `conflict:/.test(mock) && !/code: "40001"/.test(mock), "the browser tests' database refuses with PT409, as the live one now does");
+
   if (fail) { console.log(`${fail} failed`); process.exit(1); }
   console.log("all passed");
 })();

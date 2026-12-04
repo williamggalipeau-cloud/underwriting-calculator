@@ -53,7 +53,7 @@ grant select on public.firm_records to authenticated;
 
 -- items: [{ kind, key, data, sort?, deleted?, expected_version (null = new) }]
 -- changes: [{ area, item, field, path, from, to, note }] for audit_log
--- Returns [{ kind, key, version }]. A version mismatch raises 40001
+-- Returns [{ kind, key, version }]. A version mismatch raises PT409 (HTTP 409; 40001 before 1.3.3.5.2.1, which the API layer retried without end)
 -- 'conflict: <kind>/<key> is at version n' and nothing is saved.
 create or replace function public.save_records(ws uuid, items jsonb, changes jsonb default '[]'::jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -75,7 +75,7 @@ begin
      where workspace_id = ws and kind = it ->> 'kind' and key = it ->> 'key' for update;
     if cur.workspace_id is null then
       if it ? 'expected_version' and it -> 'expected_version' <> 'null'::jsonb then
-        raise exception 'conflict: %/% no longer exists', it ->> 'kind', it ->> 'key' using errcode = '40001';
+        raise exception 'conflict: %/% no longer exists', it ->> 'kind', it ->> 'key' using errcode = 'PT409';
       end if;
       insert into public.firm_records (workspace_id, kind, key, sort, data, deleted)
       values (ws, it ->> 'kind', it ->> 'key', coalesce((it ->> 'sort')::integer, 0), coalesce(it -> 'data', '{}'::jsonb), coalesce((it ->> 'deleted')::boolean, false));
@@ -85,11 +85,11 @@ begin
       -- while a live record exists is a conflict too; it used to replace it.
       -- A deleted record may still be saved back without a version.
       if ((it -> 'expected_version') is null or it -> 'expected_version' = 'null'::jsonb) and not cur.deleted then
-        raise exception 'conflict: %/% is at version %', cur.kind, cur.key, cur.version using errcode = '40001';
+        raise exception 'conflict: %/% is at version %', cur.kind, cur.key, cur.version using errcode = 'PT409';
       end if;
       if (it -> 'expected_version') is not null and it -> 'expected_version' <> 'null'::jsonb
          and (it ->> 'expected_version')::integer <> cur.version then
-        raise exception 'conflict: %/% is at version %', cur.kind, cur.key, cur.version using errcode = '40001';
+        raise exception 'conflict: %/% is at version %', cur.kind, cur.key, cur.version using errcode = 'PT409';
       end if;
       newv := cur.version + 1;
       update public.firm_records

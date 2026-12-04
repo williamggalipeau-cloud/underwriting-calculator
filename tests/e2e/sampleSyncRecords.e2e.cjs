@@ -66,13 +66,13 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
         row.data = { ...row.data, inputs: { ...row.data.inputs, propertyName: "Renamed by a colleague", city: "Colleague City" } };
         row.updated_by_email = "colleague@example.com";
         status = 400;
-        body = JSON.stringify({ code: "40001", message: `conflict: ${c.kind}/${c.key} is at version ${row.version}`, details: null, hint: null });
+        body = JSON.stringify({ code: "PT409", message: `conflict: ${c.kind}/${c.key} is at version ${row.version}`, details: null, hint: null });
       } else if (p.items.some((i) => i.expected_version == null && findRow(i.kind, i.key) && !findRow(i.kind, i.key).deleted)) {
         // 1.1.15, as save_records does: a save with no version can't replace a live record.
         const i = p.items.find((x) => x.expected_version == null && findRow(x.kind, x.key) && !findRow(x.kind, x.key).deleted);
         blindSaves.push(`${i.kind}/${i.key}`);
         status = 400;
-        body = JSON.stringify({ code: "40001", message: `conflict: ${i.kind}/${i.key} is at version ${findRow(i.kind, i.key).version}`, details: null, hint: null });
+        body = JSON.stringify({ code: "PT409", message: `conflict: ${i.kind}/${i.key} is at version ${findRow(i.kind, i.key).version}`, details: null, hint: null });
       } else {
         saves.push({ at: Date.now(), ...p });
         body = JSON.stringify(p.items.map((i) => {
