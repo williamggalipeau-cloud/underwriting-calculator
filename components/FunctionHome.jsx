@@ -46,7 +46,7 @@ const Row = ({ left, right, red = false, onClick, testId }) => (
 );
 const None = ({ children }) => <p className="text-xs text-gray-500">{children}</p>;
 
-export default function FunctionHome({ label, deals = [], funds = {}, valuations = {}, pipeline = [], done = {}, workflowItems = [], workspaceId = null, hideTab = () => false, onOpenTab, onOpenDeal }) {
+export default function FunctionHome({ label, deals = [], funds = {}, valuations = {}, pipeline = [], done = {}, workflowItems = [], workspaceId = null, refresh = 0, hideTab = () => false, onOpenTab, onOpenDeal }) {
   const todayISO = todayLocalISO();
   const group = TAB_GROUPS.find((g) => g.label === label);
   const parts = FUNCTION_SUMMARY[label] ?? [];
@@ -59,7 +59,7 @@ export default function FunctionHome({ label, deals = [], funds = {}, valuations
     listLeases(workspaceId).then((l) => live && setLeases(l)).catch(() => {});
     listDealDocs(workspaceId).then((l) => live && setDealDocs(l.filter((x) => x.doc_type === "insurance_cert"))).catch(() => {});
     return () => { live = false; };
-  }, [workspaceId]);
+  }, [workspaceId, refresh]); // 1.3.3.5.1: read again when a sample load ends (the count was short until Home was opened again)
   const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done, extra: workflowItems }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, done, workflowItems]);
   const actions = useMemo(() => actionsOfFunction(ac.actions, label), [ac.actions, label]);
   const [allActions, setAllActions] = useState(false);

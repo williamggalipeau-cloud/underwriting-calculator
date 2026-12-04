@@ -36,7 +36,7 @@ export function impactRows(uw, fundName, funds, fundDeals, { todayISO, curve }) 
   if (!uw?.linked || !fundName || !funds?.[fundName]) return null;
   try {
     const terms = { ...DEFAULT_FUND_TERMS, ...funds[fundName], name: fundName };
-    const r = fundImpact(fundDeals.filter((d) => d.inputs?.fundName === fundName), terms, [uw], { todayISO, curve, base: "all" });
+    const r = fundImpact(fundDeals.filter((d) => d.live && d.inputs?.fundName === fundName), terms, [uw], { todayISO, curve, base: "all" }); // the firm's own assets, as Portfolio Impact and the Underwriter read them: not the saved snapshots
     const p = (v) => (v == null ? "n/a" : pct(v));
     return [
       { label: "Assets", before: String(r.without.assets), after: String(r.with.assets) },
@@ -44,8 +44,8 @@ export function impactRows(uw, fundName, funds, fundDeals, { todayISO, curve }) 
       { label: "Gross IRR", before: p(r.without.returns.grossIrr), after: p(r.with.returns.grossIrr) },
       { label: "Net IRR to investors", before: p(r.without.returns.netLpIrr), after: p(r.with.returns.netLpIrr) },
       { label: "Net multiple to investors", before: mult(r.without.returns.netLpTvpi), after: mult(r.with.returns.netLpTvpi) },
-      { label: "Loan to value", before: p(r.without.conc.ltv), after: p(r.with.conc.ltv) },
-      { label: "Largest tenant", before: p(r.without.conc.tenant), after: p(r.with.conc.tenant) },
+      { label: "Loan to value", before: p(r.without.conc.ltv?.value), after: p(r.with.conc.ltv?.value) },
+      { label: "Largest tenant", before: p(r.without.conc.tenant?.value), after: p(r.with.conc.tenant?.value) },
       { label: "New limit breaches", before: "", after: r.newBreaches.length ? r.newBreaches.map((l) => l.label ?? l.key).join(", ") : "None" },
     ];
   } catch { return null; }

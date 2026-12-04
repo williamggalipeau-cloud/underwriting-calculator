@@ -166,7 +166,7 @@ export default function CashFlowAnalysis({ inputs, results }) {
       {/* Headline */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Stat label="Levered IRR" value={pct(s.levered.irr)} sub={`${mult(s.levered.multiple)} on ${usdM(s.levered.invested)} equity`} />
-        <Stat label="Unlevered IRR" value={pct(s.unlevered.irr)} sub={`${mult(s.unlevered.multiple)} on ${usdM(s.unlevered.invested)} all-cash`} />
+        <Stat label="Unlevered IRR" value={pct(s.unlevered.irr)} sub={`${mult(s.unlevered.multiple)} on ${usdM(s.unlevered.invested)} all-cash${s.unlevered.loanCostsLeftOut > 0 ? ` (price, closing costs and capex, without ${usdM(s.unlevered.loanCostsLeftOut)} of loan costs)` : ""}`} />
         <Stat label="Peak equity" value={usdM(s.peakEquity)} sub="Most cash out at any point" />
         <Stat
           label="Payback"
@@ -274,7 +274,7 @@ export default function CashFlowAnalysis({ inputs, results }) {
           <table className="w-full text-xs tabular-nums">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                {["Year", "Interest rate", "DSCR", "Debt yield", "Cash-on-cash"].map((h) => (
+                {["Year", "Interest rate", "DSCR", "Debt yield (year-end balance)", "Cash-on-cash"].map((h) => (
                   <th key={h} className="px-3 py-2 text-right first:text-left font-semibold text-gray-500">{h}</th>
                 ))}
               </tr>

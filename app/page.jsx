@@ -109,7 +109,7 @@ import { FundUwTable } from "@/components/UwVsActual";
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
 import Valuations from "@/components/Valuations";
 import AssetSummary from "@/components/AssetSummary";
-import { QUICK_DEFAULTS, capEngineFields, capSettingsFor, toMainInputs } from "@/lib/quickUnderwrite";
+import { QUICK_DEFAULTS, capEngineFields, capSettingsFor, capSettingsFromModel, toMainInputs } from "@/lib/quickUnderwrite";
 import { noiGrowthStart, quickDefaultsFor } from "@/lib/dealDefaults";
 import { withSampleMedia } from "@/lib/sampleMedia";
 import { ACTIVE_STAGES as PIPELINE_ACTIVE, EMPTY_PIPELINE, makePipelineDeal, toQuickInputs } from "@/lib/pipeline";
@@ -539,11 +539,12 @@ export default function Home() {
     setDeals((prev) =>
       prev.map((d) => {
         if (d.id !== activeDealId) return d;
-        const quick = { ...(d.quick ?? quickBase(d)), ...patch };
-        if (d.linked) return { ...d, quick, inputs: toMainInputs(quick, d.inputs) };
+        if (d.linked) { const quick = { ...(d.quick ?? quickBase(d)), ...patch }; return { ...d, quick, inputs: toMainInputs(quick, d.inputs) }; }
         const loan = underwrite(d.inputs).debt.loanAmount;
+        // 1.3.3.5.1: the first edit of a cap typed in the asset model starts from that cap, not from the defaults.
+        const quick = { ...(d.quick ?? { ...quickBase(d), ...(capSettingsFromModel(d.inputs, loan) ?? {}) }), ...patch };
         // Executed caps (applied confirmations) keep their actual terms.
-        const modeled = { ...d.inputs, ...capEngineFields(capSettingsFor(quick, d.inputs), loan) };
+        const modeled = { ...d.inputs, ...capEngineFields(capSettingsFor(quick, d.inputs, loan), loan) };
         return { ...d, quick, inputs: (d.inputs.executedCaps ?? []).reduce(applyExecutedCap, modeled) };
       })
     );
@@ -2964,6 +2965,7 @@ export default function Home() {
             )}
             {isFunctionHome(activeTab) && functionOfHome(activeTab) && (
               <FunctionHome
+                refresh={sampleDocMsg ? 1 : 0}
                 label={functionOfHome(activeTab)}
                 deals={firmFundDeals} funds={funds} valuations={valuations} pipeline={pipeline?.deals ?? []}
                 done={comps?.actionsDone ?? {}} workflowItems={workflowItems} workspaceId={session && dbLink?.id ? dbLink.id : null}
@@ -2974,6 +2976,7 @@ export default function Home() {
             )}
             {activeTab === "home" && (
               <HomeView
+                refresh={sampleDocMsg ? 1 : 0}
                 workflowItems={workflowItems}
                 pipeline={pipeline?.deals ?? []}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
@@ -3266,7 +3269,7 @@ export default function Home() {
                 debt={debt}
                 cashFlows={annualCashFlows}
                 inputs={inputs}
-                cap={capSettingsFor(activeDeal.quick, inputs)}
+                cap={capSettingsFor(activeDeal.quick, inputs, debt.loanAmount)}
                 onCapChange={setCap}
               />
             )}
@@ -3719,7 +3722,7 @@ export default function Home() {
                   price: inputs.purchasePrice,
                   sf: inputs.squareFootage,
                   noi1: annualCashFlows[0]?.noi ?? 0,
-                  exitNOI: annualCashFlows[(inputs.holdPeriodYears ?? annualCashFlows.length) - 1]?.noi ?? 0,
+                  exitNOI: returns.exitNOI ?? annualCashFlows[(inputs.holdPeriodYears ?? annualCashFlows.length) - 1]?.noi ?? 0, exitNoiYear: returns.exitNoiYear ?? null,
                   exitValue: returns.exitValue,
                   exitCap: returns.exitCapRate,
                   holdYears: inputs.holdPeriodYears,

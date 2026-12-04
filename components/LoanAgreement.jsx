@@ -92,7 +92,7 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
         <div className="overflow-x-auto rounded-lg border border-gray-100" data-testid="covenant-tests">
           <p className="px-2.5 pt-1.5 font-semibold">Covenant tests (model, by year){cov.testing ? ` · tested ${cov.testing}` : ""}</p>
           <table className="w-full tabular-nums">
-            <thead className="text-gray-500"><tr>{["Year", `DSCR (min ${isFinite(cov.dscr) ? x(cov.dscr) : "—"})`, `Debt yield (min ${pct(cov.debtYieldPct)})`, `LTV on price (max ${pct(cov.ltvPct, 0)})`].map((h) => <th key={h} className="px-2.5 py-1 text-right font-medium first:text-left">{h}</th>)}</tr></thead>
+            <thead className="text-gray-500"><tr>{["Year", `DSCR (min ${isFinite(cov.dscr) ? x(cov.dscr) : "—"})`, `Debt yield on the year-end balance (min ${pct(cov.debtYieldPct)})`, `Loan ÷ cost to date (max ${pct(cov.ltvPct, 0)})`].map((h) => <th key={h} className="px-2.5 py-1 text-right font-medium first:text-left">{h}</th>)}</tr></thead>
             <tbody>
               {tests.map((t) => (
                 <tr key={t.year} className="border-t border-gray-100">

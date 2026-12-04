@@ -10,7 +10,7 @@ import { CONTRACT_DATES } from "@/lib/contractDates";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
   ACTIVE_SALE_STAGES, BUYER_TYPES, ROUNDS, SALE_REASONS, SALE_STAGES, activeSales, allSales, changeContractPrice, closeSale, makeBov, makeSale,
-  netProceeds, offersCompared, reasonLabel, saleDistribution, saleSubject, salesXlsx, selectOffer, stageLabel, trackRecord, trackTotals, trackXlsx, underwrittenReturns,
+  closingFigures, netProceeds, offersCompared, reasonLabel, saleDistribution, saleSubject, salesXlsx, selectOffer, stageLabel, trackRecord, trackTotals, trackXlsx, underwrittenReturns,
 } from "@/lib/dispositions";
 import { CLOSED_DOC_TYPES, DISP_DOC_TYPES, OFFER_DOC_TYPES, SALE_DOC_TYPES, dispTypeLabel, dispositionDocs, uploadDispDoc } from "@/lib/dispositionDocs";
 import { dealFileLink, listDealDocs, updateDealDoc } from "@/lib/dealDocs";
@@ -239,7 +239,7 @@ function SaleCard({ x, sales, canEdit, onUpdateSale, onClose, todayISO, docs = [
             <Field label="Sale price"><MoneyInput aria-label="Sale price" type="number" value={closing.price} onChange={(e) => setClosing({ ...closing, price: e.target.value })} className={`${inp} w-28`} /></Field>
             <Field label="Selling costs (blank = model)"><MoneyInput aria-label="Selling costs" type="number" value={closing.costs} onChange={(e) => setClosing({ ...closing, costs: e.target.value })} className={`${inp} w-28`} /></Field>
             <Field label="Loan payoff (blank = model)"><MoneyInput aria-label="Loan payoff" type="number" value={closing.payoff} onChange={(e) => setClosing({ ...closing, payoff: e.target.value })} className={`${inp} w-28`} /></Field>
-            {closing.date && closing.price && <span className="pb-1 text-gray-600">Net ≈ {money(netProceeds(x.inputs, s, Number(closing.price), closing.date).net)}</span>}
+            {closing.date && closing.price && <span className="pb-1 text-gray-600">Net ≈ {money(closingFigures(x.inputs, s, { date: closing.date, price: Number(closing.price), costs: num(closing.costs), loanPayoff: num(closing.payoff) }).net)}</span>}
             <button type="button" disabled={!closing.date || !closing.price} onClick={() => { onClose({ date: closing.date, price: Number(closing.price), costs: num(closing.costs), loanPayoff: num(closing.payoff) }); setClosing(null); }} className={`${btn} border-blue-700 bg-blue-700 text-white disabled:opacity-40`}>Record closing</button>
             <button type="button" onClick={() => setClosing(null)} className="text-gray-500 hover:underline">Cancel</button>
           </div>
@@ -402,7 +402,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                   <td data-card="Notes" className="px-1"><input aria-label="Offer notes" value={o.notes} disabled={!canEdit} onChange={(e) => setOffer(x, o.id, { notes: e.target.value })} className={`${inp} w-36`} /></td>
                   {/* 1.2.2 (user, 11/30): the buyer's offer document has its own column (it was a small button under Notes). */}
                   <td data-card="Offer document" className="px-1 min-w-[9rem]" data-testid="offer-doc">{docCtx ? <DocBox compact docs={docsFor(x.sale.id, o.id, o.docId)} types={OFFER_DOC_TYPES} docCtx={{ ...docCtx, at: { dealId: x.dealId, saleId: x.sale.id, offerId: o.id } }} /> : <span className="text-gray-500">Sign in to upload</span>}</td>
-                  <td data-card="Net proceeds" className="px-1 font-semibold" data-testid="offer-net">{o.price ? money(o.net) : "—"}{o.price && o.net === best && list.filter((z) => z.price).length > 1 && <span className="ml-1 rounded bg-emerald-50 px-1 text-xs text-emerald-700">best</span>}</td>
+                  <td data-card="Net proceeds" className="px-1 font-semibold" data-testid="offer-net">{o.price ? money(o.net) : "—"}{o.price > 0 && o.net === best && list.filter((z) => z.price).length > 1 && <span className="ml-1 rounded bg-emerald-50 px-1 text-xs text-emerald-700">best</span>}</td>
                   {/* 1.2.2 (user, 11/30): the asset's return if this offer closed, beside the underwriting. */}
                   <td data-card="IRR if it closes" className="px-1 whitespace-nowrap" data-testid="offer-irr">{o.irr != null ? pct(o.irr) : "—"}</td>
                   <td data-card="Multiple" className="px-1 whitespace-nowrap" data-testid="offer-multiple">{o.multiple != null ? `${o.multiple.toFixed(2)}x` : "—"}</td>
@@ -463,7 +463,7 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                   <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${STAGE_CLS[x.sale.stage]}`}>{stageLabel(x.sale.stage)}</span>
                   <span className="text-gray-500">{reasonLabel(x.sale.reason)}</span>
                   <span className="text-gray-600">Target {money(x.sale.targetPrice)}{x.sale.targetClose ? ` by ${usDate(x.sale.targetClose)}` : ""}</span>
-                  <span className="ml-auto text-gray-600">{(x.sale.offers ?? []).length} offer{(x.sale.offers ?? []).length === 1 ? "" : "s"}{best ? ` · best net ${money(best.net)}` : ""}</span>
+                  <span className="ml-auto text-gray-600">{(x.sale.offers ?? []).length} offer{(x.sale.offers ?? []).length === 1 ? "" : "s"}{best?.net != null ? ` · best net ${money(best.net)}` : ""}</span>
                 </button>
                 {open === x.sale.id && <div className="border-t border-gray-100 p-2"><SaleCard workflowFor={workflowFor} onMemo={onMemo} onOffers={onOffers} crossed={crossedOnSale(deals.find((d) => d.id === x.dealId) ?? { id: x.dealId, inputs: {} }, deals)} x={x} sales={sales} canEdit={canEdit} todayISO={todayISO} docs={docsFor(x.sale.id)} docCtx={docCtx} split={splitFor(x)} onUpdateSale={updateSale(x.dealId, x.sale.id)} onClose={(c) => onUpdate(x.dealId, (inp) => closeSale(inp, x.sale.id, c))} /></div>}
               </div>

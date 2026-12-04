@@ -208,7 +208,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                 <tr data-card-row="plain" className="border-t-2 border-gray-200 font-semibold text-gray-800">
                   <td className="px-1.5 py-1.5" colSpan={2}>Total ({sorted.length} entr{sorted.length === 1 ? "y" : "ies"})</td>
                   <td className="px-1.5 py-1.5 text-right text-xs font-normal text-gray-500" colSpan={3}>
-                    calls {fmtM(total(activity, "call"))} · draws {fmtM(total(activity, "draw"))} · repayments {fmtM(total(activity, "repay"))}
+                    calls {fmtM(total(sorted, "call"))} · draws {fmtM(total(sorted, "draw"))} · repayments {fmtM(total(sorted, "repay"))}
                   </td>
                   <td className="border-l border-gray-100 px-1.5 py-1.5 text-right">{fmtM(last.called)}</td>
                   {runCell(last.line, last.line < 0)}

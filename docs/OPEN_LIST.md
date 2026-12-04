@@ -52,6 +52,31 @@ notes parked in the plan before 1.3.3.5.
 | H16 | The asset waterfall counts leap days from 2001 (pref off by a few hundred dollars) | H |
 | B3 | A new deal's first underwriting starts at 35% NOI growth and a 4% exit cap; sample deals show IRRs of 41% to 69% (sample realism, with P6) The start is now the firm's market data for the deal's market (a plain 3% with none), with its source shown; the sample deals' own figures follow in 1.3.3.5.2. | B |
 | T7 | An open bug hunt proof counted as "still failing" for any failure. Closed another way: no proof is open any more, all sixteen must pass | review |
+| E2 | Benchmarking shows a net IRR of -88.7% for Model Fund I where Portfolio Return shows "n/m" Benchmarking shows "n/m" under one year, as Portfolio Return does. | E |
+| E3 | Benchmarking, separate account: the public market table shows 42.6% vs 14.7% on every index (the two sides look swapped) The closing value was counted twice; the separate account now reads 14.7% against each index's own figure. | E |
+| E6 | Realized promote on the joint venture: $1.40M, $0.35M and $0 on three pages An outside partner's realized promote is its share of what the waterfall has paid. The by-year and by-asset tables keep their documented convention. | E |
+| E7 | GP Economics' "both GP and operator" total ($68.22M) is above Total Economics ($37.86M) The sentence uses the firm's own share of the GP side. | E |
+| E10 | Distribution Analysis 2026 Q2 pays LPs $0 with LP capital outstanding Capital called during the quarter is in the split. | E (recheck) |
+| E11 | Performance Attribution does not add to its total on the joint venture and the separate account A row nets a later capital call, as the total does. | E |
+| E16 | Sub line "peak balance" is below today's balance The peak includes the fund expense draws; the table's total sums the rows it lists. | E |
+| E17 | Operator Economics, all portfolios: 0.90% a year is below each portfolio's own figure The combined yield is the parts' yearly fees over the commitments (1.31% on the sample firm, by hand). | E |
+| C3 | Debt, rate protection (two amortizing sample assets): premium on the fold differs from the schedule's total; "all-in strike 9.50%" where strike + spread is 6.41% The cap table shows the cap the deal has (typed in the asset model), not the default cap. | C (recheck) |
+| C4 | Debt: loan constant and monthly payment are on the full loan, annual debt service on the drawn balance; the labels do not say so Labels now say which basis each figure is on. | C |
+| C5 | Two "year 1 debt yields" (18.38% and 18.58%) and two LTVs on one page Labels now say which balance; "LTV on price" renamed "Loan ÷ cost to date". | C |
+| C8 | Debt, rate cap inputs mix what is typed with the executed cap in one table An executed cap is the first cap, for its own term; the next cap is bought when it ends. | C |
+| C10 | Asset Return's yearly row does not add up (construction management fees are left out of the row) The column is now "Caps, fees, other" and the row adds up. | C |
+| C24 | Cash Flow: unlevered multiple quoted on a basis that differs from price + closing costs on an amortizing asset The line says the loan's own costs are left out of an all-cash basis. | C |
+| A1 | Home's "Actions needed" count is 127, then 135 once the leases are read Home reads the leases again when the sample load ends. Still to be seen in the browser test of the load (T14). | A |
+| B1 | The IC memo's "Portfolio impact" section does not match the Portfolio Impact page (equity $52.5M vs $39.7M, gross IRR 48.4% vs 53.7%) The memo reads the same assets as Portfolio Impact and prints the two concentration figures. | B |
+| B4 | "Break-even occupancy" shows two figures on one page (95% and 152.0%) An asset on a typed NOI shows no break-even occupancy from the model. | B |
+| B5 | Comps: the exit value shown before "Apply to deal" is not the one applied on a Detailed deal ($7.19M vs $7.70M) The preview uses the NOI the sale is priced on. | B |
+| B13 | Impossible inputs are accepted (price 0 gives "Infinity%", price -5, LTV 150%, hold 0) No cap rate without a price; the loan is held between 0 and the price; warnings name the input. | B |
+| B17 | Pipeline report "for Model Fund I" counts deals underwritten only in the joint venture Totals, closings and the effect on the portfolio count only its own deals and deals not yet underwritten. | B |
+| D3 | Closing statement "Net ≈" ignores the selling costs and loan payoff typed in (the saved line is right) The form's net and the saved closing are one sum. | D |
+| D12 | An offer with no price shows "—0" and Assets for Sale says "best net $-6,201,075" An offer with no price has no net and ranks last. | D |
+| C6 | The lease apply screen's "Months remaining" and WALT count from today, as the Rent Roll does | C |
+| D2 | Track Record quotes the underwriting on the planned hold after a whole sale closes (47.5% / 4.06x stays) | D |
+| D5 | A sold asset is no longer analysed on Sell/Hold | D |
 
 ## Open: figures (1.3.3.5.1)
 
@@ -59,48 +84,26 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 
 | # | What | Found by |
 |---|---|---|
-| E2 | Benchmarking shows a net IRR of -88.7% for Model Fund I where Portfolio Return shows "n/m" | E |
-| E3 | Benchmarking, separate account: the public market table shows 42.6% vs 14.7% on every index (the two sides look swapped) | E |
-| E5 | "Called" and "dry powder" differ between Portfolio Summary and Portfolio Return on all three sample portfolios | E |
-| E6 | Realized promote on the joint venture: $1.40M, $0.35M and $0 on three pages | E |
-| E7 | GP Economics' "both GP and operator" total ($68.22M) is above Total Economics ($37.86M) | E |
-| E8 | "By year" tables put a full first year in the purchase year and nothing in the last year | E |
-| E10 | Distribution Analysis 2026 Q2 pays LPs $0 with LP capital outstanding | E (recheck) |
-| E11 | Performance Attribution does not add to its total on the joint venture and the separate account | E |
-| E15 | Plan vs. actual quotes "model only" returns where Portfolio Return quotes returns with actual calls | E |
-| E16 | Sub line "peak balance" is below today's balance | E |
-| E17 | Operator Economics, all portfolios: 0.90% a year is below each portfolio's own figure | E |
-| E18 | Three DSCRs for one asset (loans table, certificate, stress) with no labels to tell them apart | E |
-| C3 | Debt, rate protection (two amortizing sample assets): premium on the fold differs from the schedule's total; "all-in strike 9.50%" where strike + spread is 6.41% | C (recheck) |
-| C4 | Debt: loan constant and monthly payment are on the full loan, annual debt service on the drawn balance; the labels do not say so | C |
-| C5 | Two "year 1 debt yields" (18.38% and 18.58%) and two LTVs on one page | C |
-| C6 | (Rent Roll "Mo. Left" now counts from today, 1.3.3.5.1.) Still open: the lease apply screen's "Months remaining" and WALT 3.0 years on one page and 3.79 on another | C |
-| C8 | Debt, rate cap inputs mix what is typed with the executed cap in one table | C |
-| C10 | Asset Return's yearly row does not add up (construction management fees are left out of the row) | C |
-| C11 | Business plan budget (joint venture): the plan column does not add to its cash flow ($5,613) | C |
-| C24 | Cash Flow: unlevered multiple quoted on a basis that differs from price + closing costs on an amortizing asset | C |
-| A7 | An issued report's line reads "NAV $0" beside "LP NAV $4.45M" | A |
-| A8 | "60+ days late" counts disagree between pages | A |
-| A9 | Leverage 59.7% on one page, 63.1% on another; limit 30% vs 35 | A |
-| A1 | Home's "Actions needed" count is 127, then 135 once the leases are read | A |
-| B1 | The IC memo's "Portfolio impact" section does not match the Portfolio Impact page (equity $52.5M vs $39.7M, gross IRR 48.4% vs 53.7%) | B |
-| B2 | Underwriter: pressing "Detailed" changes the return with nothing typed (41.6% to 55.0%: Detailed sells on year-5 NOI, Quick on year 4) | B |
-| B4 | "Break-even occupancy" shows two figures on one page (95% and 152.0%) | B |
-| B5 | Comps: the exit value shown before "Apply to deal" is not the one applied on a Detailed deal ($7.19M vs $7.70M) | B |
-| B6 | "Going-in cap" differs by page for one deal (6.80%, 6.46%, 6.14%, 6.1%) with no label saying which NOI | B |
-| B9 | Underwriter: "Capex funded by" Lender / Equity and "SOFR (flat / spot)" change nothing | B |
-| B13 | Impossible inputs are accepted (price 0 gives "Infinity%", price -5, LTV 150%, hold 0) | B |
-| B15 | Rate cap wording contradicts the yearly rates (strike 3.91%, year 2 uncapped at 6.08%) | B |
-| B17 | Pipeline report "for Model Fund I" counts deals underwritten only in the joint venture | B |
-| B21 | A deal covering its debt 1.75x is told "Equity must fund shortfalls" (the default construction management fee is 1.5% of value every year) | B |
-| D2 | Track Record: "UW IRR 150.8% · UW multiple 2.51x" for a whole sale that Offers showed as underwritten at 47.5% and 4.06x; Sell/Hold's base plan becomes "Sell end of year 1" | D |
-| D3 | Closing statement "Net ≈" ignores the selling costs and loan payoff typed in (the saved line is right) | D |
-| D4 | Loan payoff on a sale is below the loan on Debt and rises with the closing date (to confirm: the holdback being drawn) | D |
-| D5 | A sold asset is still analysed on Sell/Hold; after a part sale it still shows the full SF and loan | D |
-| D10 | Sell/Hold "Term (yrs)" changes nothing | D |
-| D12 | An offer with no price shows "—0" and Assets for Sale says "best net $-6,201,075" | D |
-| D15 | IC approval reads "12 d late" on Dispositions home and the calendar but "Approved" on the sale's workflow | D |
-| D20 | Sell/Hold "Change each hold by" counts from the base plan, not what is showing, and drops a refinance decision silently | D |
+| E5 | "Called" and "dry powder" differ between Portfolio Summary and Portfolio Return on all three sample portfolios Found: Portfolio Summary and Home do their own capital sums. Waiting on your answer (question 1). | E |
+| E8 | "By year" tables put a full first year in the purchase year and nothing in the last year Found: a whole hold year is put in the calendar year it starts. The fix moves saved plans, so it goes with the sample load step in 1.3.3.5.2. | E |
+| E15 | Plan vs. actual quotes "model only" returns where Portfolio Return quotes returns with actual calls Found: two honest bases; wording only, in 1.3.3.5.3. | E |
+| E18 | Three DSCRs for one asset (loans table, certificate, stress) with no labels to tell them apart Found: each is right for the year it reads. Waiting on your answer (question 5). | E |
+| C6 | Left from C6 (the lease apply screen now counts from today, 1.3.3.5.1): a business plan made in the app sets its WALT target and milestone dates as of the purchase date, so a plan made today starts with a target already missed (3.79 against 3.0). Waiting on your answer: plan as of today, or label it "at purchase" | C |
+| C11 | Business plan budget (joint venture): the plan column does not add to its cash flow ($5,613) Found: fees below NOI are in no line. Saved sample budgets need a load step, so with 1.3.3.5.2. | C |
+| A7 | An issued report's line reads "NAV $0" beside "LP NAV $4.45M" Found: the issued sample report covers 9 of the fund's 12 assets. With 1.3.3.5.2 (the sample firm ties out). | A |
+| A8 | "60+ days late" counts disagree between pages Found: the Risk Report for a past quarter reads the newest aged report. Waiting on your answer (question 2). | A |
+| A9 | Leverage 59.7% on one page, 63.1% on another; limit 30% vs 35 Found: the limit counts loan money not yet drawn. Waiting on your answer (question 3). | A |
+| B2 | Underwriter: pressing "Detailed" changes the return with nothing typed (41.6% to 55.0%: Detailed sells on year-5 NOI, Quick on year 4) Waiting on your answer (question 4). | B |
+| B6 | "Going-in cap" differs by page for one deal (6.80%, 6.46%, 6.14%, 6.1%) with no label saying which NOI Found: three bases (seller's, before the management fee, after it). Waiting on your answer (question 6). | B |
+| B9 | Underwriter: "Capex funded by" Lender / Equity and "SOFR (flat / spot)" change nothing Waiting on your answer (question 7). | B |
+| B15 | Rate cap wording contradicts the yearly rates (strike 3.91%, year 2 uncapped at 6.08%) Found: the figures are right; wording only, in 1.3.3.5.3. | B |
+| B21 | A deal covering its debt 1.75x is told "Equity must fund shortfalls" (the default construction management fee is 1.5% of value every year) Found: the start is 1.5% of price every year. With B3b in 1.3.3.5.2. | B |
+| D2 | Left from D2 (a sale closed on Assets for Sale now keeps the planned hold, 1.3.3.5.1): a sale applied from a closing statement in Documents still cuts the hold without keeping the planned one | D |
+| D4 | Loan payoff on a sale is below the loan on Debt and rises with the closing date (to confirm: the holdback being drawn) Found: the rise is the holdback being drawn (right); the balance between anniversaries is a straight line where Debt draws monthly ($117k apart). The fix moves the sample sale documents, so with 1.3.3.5.2. | D |
+| D5 | Left from D5 (a sold asset now reads "Sold" on Sell/Hold, 1.3.3.5.1): after a part sale the asset still shows the full SF and loan. Needs a design decision: apply the part sale to the asset at closing, or have each page subtract | D |
+| D10 | Sell/Hold "Term (yrs)" changes nothing Waiting on your answer (question 7). | D |
+| D15 | IC approval reads "12 d late" on Dispositions home and the calendar but "Approved" on the sale's workflow Found: two unlinked records. Waiting on your answer (question 8). | D |
+| D20 | Sell/Hold "Change each hold by" counts from the base plan, not what is showing, and drops a refinance decision silently Found: +0 is as the manual says; the dropped refinance is not. Waiting on your answer (question 8). | D |
 
 ## Open: the sample firm ties out (1.3.3.5.2)
 
@@ -203,6 +206,7 @@ From the independent review of 1.3.3.5's new tests and fixes (12/4). The other p
 | S4 | A part-year loan, cap or swap term now moves the maturity by months on Home, Portfolio Debt and the risk report while the cash flow model works in whole years | review |
 | S5 | Simulated years with no IRR are dropped from the odds without a count | review |
 | S6 | A sale document whose asset was deleted is no longer listed anywhere on Dispositions | review |
+| T14 | The fixes of 1.3.3.5.1 that are on a screen only (B1, B17 on the loaded firm, A1, C4, C5, C24 labels, the "Sold" line) have node proofs or none; each needs a look in the browser tests before the release | Claude |
 
 ## From the plan's parked notes (P)
 

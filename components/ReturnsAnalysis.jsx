@@ -2,6 +2,7 @@
 
 import HowThisWorks from "@/components/HowThisWorks";
 import { moneyShort } from "@/lib/format";
+import { belowNoiOther } from "@/lib/cashFlowStatement";
 import { gpEconomics } from "@/lib/assetFees";
 
 function fmt(n, decimals = 0) {
@@ -180,7 +181,7 @@ export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs,
           <table className="w-full text-xs">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                {["Year", "Gross Rev.", "Vacancy", "Credit Loss", "EGR", "Op. Exp.", "NOI", "TI + LC", "Adj. NOI", "Debt Svc.", "Ext. Fee", "Caps / AM Fee", "Pre-Tax CF"].map((h) => (
+                {["Year", "Gross Rev.", "Vacancy", "Credit Loss", "EGR", "Op. Exp.", "NOI", "TI + LC", "Adj. NOI", "Debt Svc.", "Ext. Fee", "Caps, fees, other", "Pre-Tax CF"].map((h) => (
                   <th key={h} className="px-3 py-2 text-right first:text-left font-semibold text-gray-500 whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -202,8 +203,8 @@ export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs,
                     {cf.extensionFee > 0 ? `(${fmtM(cf.extensionFee)})` : "—"}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums text-orange-500">
-                    {(cf.capReplacement ?? 0) + (cf.belowLineAMFees ?? 0) > 0
-                      ? `(${fmtM((cf.capReplacement ?? 0) + (cf.belowLineAMFees ?? 0))})`
+                    {Math.abs(belowNoiOther(cf)) > 0.5
+                      ? belowNoiOther(cf) > 0 ? `(${fmtM(belowNoiOther(cf))})` : fmtM(-belowNoiOther(cf))
                       : "—"}
                   </td>
                   <td className={`px-3 py-2 text-right tabular-nums font-semibold ${cf.pretaxCashFlow >= 0 ? "text-emerald-700" : "text-red-700"}`}>
@@ -216,8 +217,8 @@ export default function ReturnsAnalysis({ returns, cashFlows, waterfall, inputs,
         </div>
         <p className="text-xs text-gray-500 mt-2">
           {cfs[0]?.noiOverride
-            ? "Direct NOI mode: NOI is entered directly, so revenue and expense build-up columns are not used. Caps / AM Fee = replacement rate caps plus asset-management fees charged below NOI."
-            : "TI + LC = normalized tenant improvements & leasing commissions. Op. Exp. reflects landlord-paid costs per lease type. Caps / AM Fee = replacement rate caps."}
+            ? "Direct NOI mode: NOI is entered directly, so revenue and expense build-up columns are not used. Caps, fees, other = replacement rate caps, asset and construction management fees and the capital reserve below NOI, less TI paid from the lender's reserve and refinance proceeds; each is a line on Cash Flow."
+            : "TI + LC = normalized tenant improvements & leasing commissions. Op. Exp. reflects landlord-paid costs per lease type. Caps, fees, other = replacement rate caps, asset and construction management fees and the capital reserve below NOI, less TI paid from the lender's reserve and refinance proceeds; each is a line on Cash Flow."}
         </p>
       </div>
 

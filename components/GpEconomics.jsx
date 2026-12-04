@@ -145,7 +145,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
           <Card testId="gp-fees" label="Fee revenue (life of portfolios)" value={fmtM(t.fees)} sub={t.thirdFees ? `${fmtM(t.thirdFees)} outsourced, not counted` : "asset, property and construction management, acq. / disp."} />
           <Card testId="sp-outsourced" label="Outsourced fees" value={fmtM(t.thirdFees)} sub="paid to third parties: an asset expense, nobody's revenue" />
           <Card testId="gp-revenue-yield" tone="accent" label="Revenue Yield" value={pct(t.revenueYield?.pct, 2)}
-            sub={<>{pct(t.revenueYield?.perYearPct, 2)} a year{t.revenueYield?.lifeYears ? ` over ${t.revenueYield.lifeYears.toFixed(1)} years` : ""} · {fmtM(t.fees)} fees ÷ {fmtC(t.revenueYield)} committed<br /><b>To date:</b> {pct(t.revenueYield?.toDatePct, 2)} ({fmtM(t.revenueYield?.feesToDate)} earned)</>} />
+            sub={<>{pct(t.revenueYield?.perYearPct, 2)} a year{firm.count > 1 ? " (each portfolio over its own life)" : t.revenueYield?.lifeYears ? ` over ${t.revenueYield.lifeYears.toFixed(1)} years` : ""} · {fmtM(t.fees)} fees ÷ {fmtC(t.revenueYield)} committed<br /><b>To date:</b> {pct(t.revenueYield?.toDatePct, 2)} ({fmtM(t.revenueYield?.feesToDate)} earned)</>} />
         </div>
       )}
       {isGp && firm.byParty.length > 0 && (
@@ -157,7 +157,7 @@ export default function GpEconomics({ deals = [], funds = {}, curve, scopeName =
           <p className="text-xs text-gray-500">Each GP party&apos;s co-invest follows its share of the GP capital; its promote follows its share of the promote (the GP earns no fees), as set on each portfolio&apos;s terms. This firm&apos;s share: {fmtM(t.firmShare)}.</p>
         </div>
       )}
-      {both && isGp && <p className="text-xs text-gray-500" data-testid="firm-both-total">Where this firm is both GP and operator, its total is {fmtM(t.total + other.totals.total)} (GP {fmtM(t.total)} + operator {fmtM(other.totals.total)}, fees and promote; see Total Economics).</p>}
+      {both && isGp && <p className="text-xs text-gray-500" data-testid="firm-both-total">Where this firm is both GP and operator, its total is {fmtM(t.firmShare + other.totals.total)} (GP {fmtM(t.firmShare)} + operator {fmtM(other.totals.total)}, fees and promote; see Total Economics).</p>}
 
       <div role="tablist" aria-label={`${name} view`} className="tog-group">{isGp ? <>{tab("consolidated", "Consolidated")}{tab("firm", "By year")}{tab("fund", "By portfolio")}{tab("asset", "By asset")}</> : <>{tab("fund", "By portfolio")}{tab("firm", "By year")}{tab("asset", "By asset")}{tab("consolidated", "By portfolio type")}</>}</div>
 

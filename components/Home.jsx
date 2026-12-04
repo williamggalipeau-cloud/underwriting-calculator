@@ -79,7 +79,7 @@ const StatusCell = ({ a, onMarkDone }) => {
 };
 const monthLabel = (iso) => new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
-export default function Home({ figures = [], deals = [], funds = {}, valuations = {}, curve, scopeName = "", tabLabels = {}, onOpenTab, onOpenDeal, actions = [], pipeline = [], workspaceId = null, done = {}, onMarkDone = null, workflowItems = [] }) {
+export default function Home({ figures = [], deals = [], funds = {}, valuations = {}, curve, scopeName = "", tabLabels = {}, onOpenTab, onOpenDeal, actions = [], pipeline = [], workspaceId = null, refresh = 0, done = {}, onMarkDone = null, workflowItems = [] }) {
   const todayISO = todayLocalISO();
   // Lease abstracts (critical dates) when signed in to the firm's workspace.
   const [leases, setLeases] = useState(null);
@@ -90,7 +90,7 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
     listLeases(workspaceId).then((l) => live && setLeases(l)).catch(() => {});
     listDealDocs(workspaceId).then((l) => live && setDealDocs(l.filter((x) => x.doc_type === "insurance_cert"))).catch(() => {});
     return () => { live = false; };
-  }, [workspaceId]);
+  }, [workspaceId, refresh]); // 1.3.3.5.1: read again when a sample load ends (the count was short until Home was opened again)
   const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done, extra: workflowItems }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, done, workflowItems]);
   const execCal = useMemo(() => executiveEvents(ac.calendar), [ac.calendar]); // 1.2.23: executive-level dates only
   const pastItems = execCal.filter((x) => x.days < 0);

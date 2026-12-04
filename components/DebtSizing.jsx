@@ -199,7 +199,7 @@ function CovenantCompliance({ cashFlows, inputs }) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-gray-500">LTV estimated as loan balance ÷ (NOI ÷ exit cap rate). Occupancy = (scheduled − vacancy) ÷ scheduled.</p>
+      <p className="text-xs text-gray-500">Each year is tested on the loan balance at the year end, so year 1 can differ from the figures at the top of the page, which are on the full loan. LTV estimated as loan balance ÷ (NOI ÷ exit cap rate). Occupancy = (scheduled − vacancy) ÷ scheduled.</p>
     </div>
   );
 }
@@ -309,7 +309,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
         <p className="mt-0.5 text-[13px] text-gray-700">{fmtPct(debt.ltv, 0)} of the price · sized by {binding} · <span data-testid="debt-answer-tests" data-status={worst} className={`inline-block rounded-full px-2 text-xs font-semibold ${worst === "bad" ? "bg-neg-soft text-neg" : worst === "warn" ? "bg-warn-soft text-amber-900" : "bg-pos-soft text-pos"}`}>{worst === "good" ? "All tests pass" : [ds.status !== "good" && `DSCR ${ds.label.toLowerCase()}`, ls.status !== "good" && `LTV ${ls.label.toLowerCase()}`].filter(Boolean).join(" · ")}</span></p>
       </div>
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="debt-tiles">
-        {[["DSCR", `${fmt(dscr, 2)}x`, ds.label], ["LTV", fmtPct(debt.ltv, 1), ls.label], ["Debt yield", fmtPct(debt.debtYield, 2), "Year 1 NOI ÷ loan"], ["Rate", fmtPct(debt.effectiveRate, 2), "effective"]].map(([l, v, sub]) => (
+        {[["DSCR", `${fmt(dscr, 2)}x`, ds.label], ["LTV", fmtPct(debt.ltv, 1), ls.label], ["Debt yield", fmtPct(debt.debtYield, 2), "Year 1 NOI ÷ full loan"], ["Rate", fmtPct(debt.effectiveRate, 2), "effective"]].map(([l, v, sub]) => (
           <div key={l} className="rounded-xl border border-gray-200 bg-white px-3 py-2">
             <p className="text-xs text-gray-600">{l}</p>
             <p className="text-lg font-bold text-gray-900 tabular-nums">{v}</p>
@@ -357,11 +357,11 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
           sub="Price, closing costs and any capex the loan does not fund, less the loan funded at closing"
           value={fmtDollar(debt.equityRequired)}
         />
-        <MetricRow label="Annual Debt Service" value={fmtDollar(debt.annualDebtService)} />
-        <MetricRow label="Monthly Payment" value={fmtDollar(debt.monthlyPayment)} />
+        <MetricRow label="Annual Debt Service" sub={debt.initialFunding < debt.loanAmount ? "Year 1, on the loan drawn so far (the holdback is drawn as the work is done)" : "Year 1"} value={fmtDollar(debt.annualDebtService)} />
+        <MetricRow label="Monthly Payment" sub={debt.initialFunding < debt.loanAmount ? "On the full loan, once the holdback is drawn" : undefined} value={fmtDollar(debt.monthlyPayment)} />
         <MetricRow
           label="Loan Constant"
-          sub="Annual debt service ÷ loan amount"
+          sub="A year of payments on the full loan ÷ loan amount"
           value={fmtPct(debt.loanConstant, 2)}
         />
         <MetricRow

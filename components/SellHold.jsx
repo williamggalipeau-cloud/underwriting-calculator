@@ -150,6 +150,8 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
           <p className="text-xs text-gray-500">This asset isn&apos;t in {fundName}.</p>
         ) : a?.status === "pipeline" ? (
           <p className="text-xs text-gray-500">Not yet acquired on the decision date ({fmtDate(a.acq)}).</p>
+        ) : a?.status === "sold" ? (
+          <p className="text-xs text-gray-500" data-testid="sh-sold">This asset was sold on {fmtDate(a.soldOn)}; there is no sell or hold decision left to make.</p>
         ) : a?.status === "past-term" ? (
           <p className="text-xs text-gray-500">The decision date is past the fund&apos;s final extended term; the asset must be sold.</p>
         ) : a?.status === "ok" ? (
@@ -179,7 +181,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
                       <td className="px-2.5 py-1.5 font-medium">{d.inputs.propertyName}</td>
                       <td className="px-2.5 py-1.5 text-right">{ok ? m(ad.valueNow) : "—"}</td>
                       <td className="px-2.5 py-1.5 text-right">{ok ? m(ad.proceedsNow) : "—"}</td>
-                      <td className="px-2.5 py-1.5">{ok ? ad.best.label : ad?.status === "pipeline" ? "Not yet acquired" : "—"}</td>
+                      <td className="px-2.5 py-1.5">{ok ? ad.best.label : ad?.status === "pipeline" ? "Not yet acquired" : ad?.status === "sold" ? "Sold" : "—"}</td>
                       <td className="px-2.5 py-1.5 text-right">{ok ? m(ad.best.npv) : "—"}</td>
                       <td className="px-2.5 py-1.5">
                         <select value={decValue(decisions[d.id])} disabled={!canEdit || !ok} onChange={(e) => setDecision(d.id, e.target.value)} className="rounded border border-gray-300 bg-white px-1.5 py-1">
