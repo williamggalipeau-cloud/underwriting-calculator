@@ -9,9 +9,28 @@ const FF = require("./fullFirm.cjs");
 let pass = 0, fail = 0;
 const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); c ? pass++ : fail++; };
 const KNOWN = [
-  // page › control: why it may change nothing
+  // page › control: why it may change nothing. Each was replayed by hand on 12/4 with every choice tried.
+  // A choice on a form: it is used when the form's button is pressed or a file is chosen (each form's own suite presses it).
+  'Acquisitions › Pipeline › list "Upload source"',
+  'Acquisitions › Acquisition Documents › list "Upload for deal"',
+  'Acquisitions › Acquisition Documents › list "Upload type"',
+  'Asset Management › Asset Business Plan › list "Unit to place"',
+  'Dispositions › Assets for Sale › list "Sale asset"',
+  'Dispositions › Assets for Sale › list "Sale reason"',
+  'Portfolio Management › Distribution Analysis › list "Distribution basis"', // % or $ for the box beside it
+  // Picks what the buttons beside it open; nothing else shows until one is pressed (docs/OPEN_LIST.md K27).
+  'Acquisitions › IC Memos › list "Memo deal"',
+  'Dispositions › IC Memos › list "Memo sale"',
+  // The two bases are the same until another pipeline asset is ticked.
+  'Acquisitions › Portfolio Impact › list "Compare against"',
+  // The sample firm has no closed or withdrawn sale to show (docs/OPEN_LIST.md S8, closes in 1.3.3.5.2).
+  'Dispositions › Assets for Sale › tick box "Include closed and withdrawn"',
+  'Dispositions › Offers › tick box "Include closed and withdrawn"',
+  // Model Fund I has no outside GP; the box matters on "All portfolios" (docs/OPEN_LIST.md T15).
+  'Finance › GP Economics › tick box "Show portfolios with an outside GP',
 ];
 const isKnown = (page, what) => KNOWN.some((k) => `${page} › ${what}`.includes(k));
+const knownUsed = new Set();
 
 // The page as a person sees it, WITHOUT the control being used and its own row: the change must be somewhere else.
 // (Review of this test, 12/4: with the control's own value in the print, a tick box that ticks and does nothing
@@ -72,7 +91,7 @@ async function moved(p, i, before) {
       const what = `${info.tag === "SELECT" ? "list" : info.type === "range" ? "slider" : info.type === "checkbox" ? "tick box" : info.type === "radio" ? "choice" : info.tag === "SUMMARY" ? "fold" : "tab"} "${info.text}"`;
       const slider = info.type === "range";
       const before = await print(p, i, SEL);
-      let changed = false;
+      let changed = false, back = null;
       try {
         if (info.tag === "SELECT") {
           const others = info.opts.filter((v) => v !== info.val).slice(0, 3);
@@ -80,20 +99,30 @@ async function moved(p, i, before) {
           for (const v of others) { await el.selectOption(v, { timeout: 2000 }); if (await moved(p, i, before)) { changed = true; break; } }
         } else if (slider) {
           await el.focus();
-          for (const key of ["ArrowRight", "ArrowLeft"]) { for (let k = 0; k < 3; k++) await p.keyboard.press(key); if (await moved(p, i, before)) { changed = true; break; } for (let k = 0; k < 3; k++) await p.keyboard.press(key === "ArrowRight" ? "ArrowLeft" : "ArrowRight"); }
+          for (const key of ["ArrowRight", "ArrowLeft"]) { for (let k = 0; k < 3; k++) await p.keyboard.press(key); if (await moved(p, i, before)) { changed = true; back = key === "ArrowRight" ? "ArrowLeft" : "ArrowRight"; break; } for (let k = 0; k < 3; k++) await p.keyboard.press(key === "ArrowRight" ? "ArrowLeft" : "ArrowRight"); }
         } else { await el.click({ timeout: 2000 }); changed = await moved(p, i, before); }
       } catch (e) { dead.push(`${what}: ${e.message.split("\n")[0].slice(0, 80)}`); tried++; continue; }
       tried++;
       if (!changed && !isKnown(name, what)) dead.push(what);
+      // A control on the list that does change the page comes off the list: the list only gets shorter.
+      { const k = KNOWN.find((x) => `${name} › ${what}`.includes(x)); if (k) knownUsed.add(k); if (k && changed) dead.push(`${what} is on the KNOWN list but changes the page: take it off`); }
       // What the change brought on screen (an opened fold, another tab) is read too.
       if (changed) { const r = await FF.scanPage(p); if (r.bad.length) dead.push(`${what} shows: ${r.bad.slice(0, 2).join(" | ")}`); if (info.type === "range") sliders++; }
-      // Back to the page as it was, so the next control is the same one a person would see.
-      if (changed) { await p.keyboard.press("Escape").catch(() => {}); if ((await p.locator(SEL).count()) !== total) await go().catch(() => {}); }
+      // Back to the page as it was, so the next control is the same one a person would see: a list goes back to its
+      // first choice, a tick box and a fold are clicked again, a slider is moved back. (12/4: a stage filter left on
+      // "watching" showed one row, and every filter after it was called dead.)
+      try {
+        if (info.tag === "SELECT") { if ((await el.inputValue()) !== info.val) await el.selectOption(info.val, { timeout: 2000 }); }
+        else if (slider && back) { await el.focus(); for (let k = 0; k < 3; k++) await p.keyboard.press(back); }
+        else if (changed && (info.type === "checkbox" || info.tag === "SUMMARY")) await el.click({ timeout: 2000 });
+      } catch { /* the control left the page with the change; the page is opened again below */ }
+      if (changed) { await p.keyboard.press("Escape").catch(() => {}); await p.waitForTimeout(150); if ((await p.locator(SEL).count()) !== total) await go().catch(() => {}); }
     }
     used += tried;
     check(dead.length === 0 && f.errs.length === 0 && !(total > 0 && tried === 0), `${name}: each of its ${tried} lists, sliders, tick boxes, tabs and folds changes the page${dead.length ? `; nothing happened on: ${[...new Set(dead)].join("; ")}` : ""}${f.errs.length ? `; error: ${f.errs[0]}` : ""}`);
     await f.ctx.close();
   }
+  if (!only) check(knownUsed.size === KNOWN.length, `every entry of the KNOWN list is still a control on its page${knownUsed.size === KNOWN.length ? "" : `; not found: ${KNOWN.filter((k) => !knownUsed.has(k)).join("; ")}`}`);
   if (!only) check(used > 150 && sliders >= 6, `controls were found and used (${used}), the stress sliders among them (${sliders} sliders moved the page)`);
   await b.close();
   console.log(`\n${pass} passed, ${fail} failed`);
