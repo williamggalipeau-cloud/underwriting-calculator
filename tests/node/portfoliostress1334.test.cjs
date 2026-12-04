@@ -94,7 +94,7 @@ check(P.factorsText(move) === "vacancy +3.0 pts, rate +100 bp, exit cap +0.50 pt
 
 // ── The page ──
 const page = read("components/StressTest.jsx");
-check(/<option value=\{PORTFOLIO_ID\}>Whole portfolio/.test(page) && page.indexOf("<option value={PORTFOLIO_ID}>") < page.indexOf('<option value="active">'), "choice 1: Whole portfolio is the first line of the page's picker");
+check(/<option value=\{PORTFOLIO_ID\}>\{manyFunds \? "All portfolios" : "Whole portfolio"\}/.test(page) && page.indexOf("<option value={PORTFOLIO_ID}>") < page.indexOf('<option value="active">'), "choice 1: Whole portfolio is the first line of the page's picker");
 check(/hasPortfolio \? PORTFOLIO_ID : "active"/.test(page), "choice 1: the page opens on the whole portfolio when there is one");
 check(/addFactors\(portfolioFactorsFor\(pf, deal\.id\), factorsById\[deal\.id\]/.test(page), "choice 5: each asset is stressed by the portfolio's factors plus its own");
 check(/data-testid="pf-carried"/.test(page) && /data-testid="pf-assets"/.test(page) && /data-testid="pf-odds"/.test(page), "the page has the strip on an asset, the list of assets and the portfolio's odds");
