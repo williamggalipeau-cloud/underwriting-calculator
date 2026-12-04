@@ -51,6 +51,7 @@ notes parked in the plan before 1.3.3.5.
 | H15 | The vacancy stress's longer downtime is not read on an asset with no rent roll (or the manual is wrong) Fixed in the manual: such an asset has no downtime of its own. | H |
 | H16 | The asset waterfall counts leap days from 2001 (pref off by a few hundred dollars) | H |
 | B3 | A new deal's first underwriting starts at 35% NOI growth and a 4% exit cap; sample deals show IRRs of 41% to 69% (sample realism, with P6) The start is now the firm's market data for the deal's market (a plain 3% with none), with its source shown; the sample deals' own figures follow in 1.3.3.5.2. | B |
+| T7 | An open bug hunt proof counted as "still failing" for any failure. Closed another way: no proof is open any more, all sixteen must pass | review |
 
 ## Open: figures (1.3.3.5.1)
 
@@ -105,6 +106,7 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 
 | # | What | Found by |
 |---|---|---|
+| S7 | The made-up sample market data service has no NOI growth series, so a firm using only the sample shows the plain 3% start; add the series (with its load step) so the market-data start is seen on the sample firm | Claude |
 | B3b | Left from B3: a new deal still starts at a 4% exit cap (to be read from the firm's market data cap rates), and the sample deals carry NOI growth of 20% to 35% a year, so they show IRRs of 41% to 69% | B |
 | S1 | A new firm gets market data, valuations, business plans, prospects, photos and comps only when "Load Model Fund I" is pressed; the automatic load does not add them (the "no manual loading" rule) | Claude |
 | C2 | The sample lease for a tenant does not tie to the rent roll (Blue Mesa Fulfillment: abstract ends 4/30/2027 at $17.94; rent roll ends 6/27/2029 at $42.07) | A5, C2 |
@@ -194,8 +196,7 @@ From the independent review of 1.3.3.5's new tests and fixes (12/4). The other p
 |---|---|---|
 | T3 | A figure that cannot be worked prints as "—", which the page walk does not count; a page of dashes passes. Count dashes per page on the full sample firm against a recorded number that only goes down | review |
 | T6 | The walk's list of internal record names is short; build it from every id in the firm's data (and the awkward firm's) | review |
-| T7 | An open bug hunt proof counts as "still failing" for any failure; name the exact line that must fail | review |
-| T8 | The figures worked a second time cover a deal with no rent roll and a fixed loan; add a hand-worked two-unit deal with a lease expiring, and a hand-worked waterfall | review |
+| T8 | (A hand-worked waterfall, with and without catch-up, was added in 1.3.3.5.1.) Still open: a hand-worked two-unit deal with a lease expiring | review |
 | T11 | The awkward firm is not shown to be on screen (the long name on a page, the asset count in the list) | review |
 | T13 | The control check passes a slider that moves anything outside its own row; on Stress it should require the answer (the IRR) to move | Claude |
 | S2 | A missing or 0% exit cap now shows on the stress page as "no return under this stress", and the portfolio's IRR is worked without that asset's sale; it should say the exit cap is missing | review |

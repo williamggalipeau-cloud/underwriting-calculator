@@ -144,5 +144,20 @@ const m = C.underwrite(plain);
   ok(wrong.length === 0, `on each of the nine sample assets the parts add up and the IRR is found a second way${wrong.length ? `: ${wrong.slice(0, 6).join("; ")}` : ""}`);
 }
 
+// 1.3.3.5.1 (test gap T8): a waterfall worked by hand. $10,000,000 in, $15,000,000 back four years later, an 8%
+// compound pref, then 80 / 20.
+//   Capital and pref to the investors: 10,000,000 x 1.08^4 = 13,604,889.60 (pref 3,604,889.60).
+//   No catch-up: the promote is 20% of what is left: 0.2 x (15,000,000 - 13,604,889.60) = 279,022.08.
+//   Full catch-up: the GP takes every dollar until it has 20% of the profit paid: x = 0.2 x (3,604,889.60 + x), so
+//   x = 901,222.40; the last 493,888.00 splits 80 / 20, so 98,777.60 more. Promote 1,000,000.00, which is 20% of the
+//   whole $5,000,000 profit, as a full catch-up must give.
+{
+  const wf = (catchUpGpPct) => C.computeWaterfall([-10_000_000, 0, 0, 0, 15_000_000], 10_000_000, { lpEquityPct: 100, preferredReturnPct: 8, catchUpGpPct, tiers: [{ irrThreshold: null, lpSplit: 80, gpSplit: 20 }] });
+  const none = wf(0), full = wf(100);
+  ok(near(none.gpCarry, 279_022.08, 0.5) && near(none.lpTotalDistributions, 15_000_000 - 279_022.08, 0.5), `waterfall by hand, no catch-up: promote $279,022 and the investors the rest (got ${money(none.gpCarry)} and ${money(none.lpTotalDistributions)})`);
+  ok(near(full.gpCarry, 1_000_000, 0.5) && near(full.lpTotalDistributions, 14_000_000, 0.5), `waterfall by hand, full catch-up: promote $1,000,000, 20% of the profit (got ${money(full.gpCarry)} and ${money(full.lpTotalDistributions)})`);
+  ok(near(full.lpIRR, (Math.pow(1.4, 0.25) - 1) * 100, 0.01), `the investors' IRR on $14,000,000 back after four years is 1.4^(1/4) - 1 = ${((Math.pow(1.4, 0.25) - 1) * 100).toFixed(2)}% (got ${full.lpIRR.toFixed(2)}%)`);
+}
+
 console.log(`${fail ? "FAILED" : "ok"}: ${fail} failed`);
 process.exit(fail ? 1 : 0);
