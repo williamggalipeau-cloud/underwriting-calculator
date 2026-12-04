@@ -127,10 +127,8 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
   // What differs by a known cause, each on the open list with the release that closes it. Each entry must still match a
   // difference (so the list only gets shorter), and the number they allow may only go down.
   const KNOWN3 = [
-    // R14: "Load Model Fund I" pressed on a firm already at this version builds the sample plans before the asset's document
-    // terms (the loan amount, the capital projects), and freezes the fund plan and the issued report from them; the
-    // upgrade rebuilds them from the finished asset (what the pages of the user's firm show). With N9.
-    "^fund/Model Fund I: (fundPlan\\.versions\\.|fundPlanTargets\\.(grossIrrPct|netIrrPct|netMultiple)$|reports\\.issued\\.\\d+\\.report\\.|distributions\\.proposals\\.|impactScenarios\\.\\d+\\.versions\\.\\d+\\.result\\.)",
+    // R14 (fixed in 1.3.3.5.2.1): no entry; the button now makes the sample's own fund records again from the assets it
+    // rebuilds, as the upgrade does, so the two firms' fund plan, issued report, report run and scenario agree.
     // R15: the detailed sample underwriting a firm made at 1.3.3.5.1 keeps that version's inputs (NOI, capex, reserves,
     // loan terms); the step adds them only where blank. Its exit cap is not among them (R16, fixed). The date an
     // underwriting was made (uwAt) is kept from 1.3.3.5.2 on.
@@ -147,7 +145,7 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
   if (process.env.DIFF_OUT) {
     const get = (o, path) => path.split(".").reduce((v, k) => (v == null ? v : v[k]), o);
     const seen = new Map(), lines = [];
-    for (const x of d3) { const kind = kinds([x])[0]; const n = seen.get(kind) ?? 0; seen.set(kind, n + 1); if (n >= 3) continue; const [k, path] = x.split(": "); const clean = (path ?? "").replace(/ \(only.*$/, "").replace(/\[length.*$/, ""); lines.push(`${x}\n    upgraded: ${JSON.stringify(get(norm(L.get(k)?.data), clean))?.slice(0, 300)}\n    pressed:  ${JSON.stringify(get(norm(P.get(k)?.data), clean))?.slice(0, 300)}`); }
+    for (const x of (process.env.DIFF_RAW ? raw3 : d3)) { const kind = kinds([x])[0]; const n = seen.get(kind) ?? 0; seen.set(kind, n + 1); if (n >= 3) continue; const [k, path] = x.split(": "); const clean = (path ?? "").replace(/ \(only.*$/, "").replace(/\[length.*$/, ""); lines.push(`${x}\n    upgraded: ${JSON.stringify(get(norm(L.get(k)?.data), clean))?.slice(0, 300)}\n    pressed:  ${JSON.stringify(get(norm(P.get(k)?.data), clean))?.slice(0, 300)}`); }
     require("fs").writeFileSync(process.env.DIFF_OUT, lines.join("\n"));
   }
   check(d3.length === 0, `no saved record of the user's firm, upgraded, differs from a firm loaded with the buttons on this version (${show(d3, 40)})`);

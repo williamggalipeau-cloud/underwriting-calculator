@@ -1762,8 +1762,15 @@ export default function Home() {
       const next = { ...terms, ...sampleFundTermsPatch(terms), ...((terms.entities ?? []).length ? {} : { entities: sampleEntities() }), ...(credit.delinquency ? { delinquency: credit.delinquency } : {}), targetEquity: terms.targetEquity > 0 ? terms.targetEquity : SAMPLE_FUND_COMMITMENTS, ...(terms.feeModel ? {} : SAMPLE_FUND_FEE_TERMS), ...(terms.portfolioManager ? {} : { portfolioManager: SAMPLE_FUND_FEE_TERMS.portfolioManager }), rentRollModel: MTM_MODEL, testDataModel: TEST_DATA_MODEL, noiModel: NOI_MODEL, sicModel: SIC_MODEL, sizingModel: SIZING_MODEL };
       // 1.1.22: the fund-level sample records, only where the fund has none.
       let records = {};
-      try { records = sampleFundData(built, next, { todayISO, valuations: sf.valuations, curve: effectiveCurve(baseCurveRef.current, anchorToLive, live), candidates: screenedBy.get(SAMPLE_IMPACT_PIPELINE_ID) ? [screenedBy.get(SAMPLE_IMPACT_PIPELINE_ID)] : [samplePipelineCandidate(deals, plRows)].filter(Boolean), benchmarks: sampleBm }); } catch { /* the fund loads without them */ }
-      return { ...prev, [SAMPLE_FUND_NAME]: { ...next, ...records } };
+      const opts = { todayISO, valuations: sf.valuations, curve: effectiveCurve(baseCurveRef.current, anchorToLive, live), candidates: screenedBy.get(SAMPLE_IMPACT_PIPELINE_ID) ? [screenedBy.get(SAMPLE_IMPACT_PIPELINE_ID)] : [samplePipelineCandidate(deals, plRows)].filter(Boolean), benchmarks: sampleBm };
+      try { records = sampleFundData(built, next, opts); } catch { /* the fund loads without them */ }
+      let fund = { ...next, ...records };
+      // 1.3.3.5.2.1 (open list R14): the sample's own fund records the fund already held (made by the automatic load from
+      // the assets as they were) are made again from the assets just rebuilt, as the upgrade does (version 36 below);
+      // only the sample's own records, by id or author, so a record a person made is kept.
+      try { fund = refreshSampleFundRecords(fund, sampleFundData(built, withoutSampleRecords(next), opts)); } catch { /* the records stay as they are */ }
+      try { fund = withSampleCapitalRecord(fund, [...deals.filter((d) => !d.id.startsWith("sample-deal-")), ...built, ...savedDeals], { todayISO }); } catch { /* the record stays as it is */ }
+      return { ...prev, [SAMPLE_FUND_NAME]: fund };
     });
     // The fictional pipeline deals load with the sample fund too (1.1, user
     // 11/25); ones already there are kept as they are.
