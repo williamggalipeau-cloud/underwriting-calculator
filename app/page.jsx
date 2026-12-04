@@ -176,7 +176,7 @@ import MarketCheck from "@/components/MarketCheck";
 import { flagsOf, marketCheck } from "@/lib/marketCheck";
 import { clearLegacyBrowserData, clearLegacyExtras, isWorkspace } from "@/lib/workspace";
 import { FIGURE_DEFS, firmSummary, fmtAum } from "@/lib/enterprise";
-import { applyRecord, dataFromRecords, loadFirm, loadRecord, loadRecords, mergeData, recId, recordItems, sameData, savableRecords, saveRecords, subscribeRecords } from "@/lib/records";
+import { applyRecord, dataFromRecords, loadFirm, loadRecord, loadRecords, mergeData, recId, recordItems, resetSaveBrake, sameData, savableRecords, saveRecords, subscribeRecords } from "@/lib/records";
 import { todayLocalISO } from "@/lib/today";
 
 import { afterConvert, applySwap, assignFund, underwritingCards, convertOptions, convertPlan, copyUnderwritingDeal, currentUnderwriting, fundOfDeal, liveUnderwritings, modelInAction, savedAt, underwritingFor, underwritingsOf, withUnderwriting } from "@/lib/pipelineUnderwritings";
@@ -968,6 +968,7 @@ export default function Home() {
   // ── Database (Supabase) ──
   function linkDb(ws, extra = {}) {
     const link = { id: ws.id, name: ws.name, version: ws.version, role: ws.role, developer: !!ws.developer, savedAt: null, dirty: false, error: null, conflict: false, ...extra };
+    resetSaveBrake(); // 1.3.3.5.2.1 (R17): opening the firm again lets saving start again
     dbLinkRef.current = link;
     notesThrough.current = null;
     setDbLink(link);
