@@ -937,17 +937,21 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.3.3.5.2** — two sessions (12/4). The record of the
   session that finished the release, counted when this was written, shows:
-  **ten agents**: one general-purpose agent on a cheaper model, which
+  **thirteen agents**: one general-purpose agent on a cheaper model, which
   brought this manual's sections up to date with the release (it edited
-  this file only), and the **nine reviewers** of the review round (each
+  this file only); the **nine reviewers** of the review round (each
   wrote only its report, `docs/review-1.3.3.5.2/round1/`): five
   general-purpose walk-through and picture reviewers and one
   `pr-review-toolkit:pr-test-analyzer` (the test review) on a cheaper
   model, and three general-purpose reviewers on Opus (the bug hunt, the
-  accounting review and the financial review). One tool of the cloud
-  session's own connector was called, once:
-  `mcp__claude-code-remote__subscribe_pr_activity`, to watch the pull
-  request. No other connector was called and no skill was run. The **five fix agents**
+  accounting review and the financial review); and the **three reviewers
+  of the follow-up review of the fixes** (each wrote only its report):
+  one general-purpose number reviewer on Opus, one general-purpose page
+  reviewer and one `pr-review-toolkit:pr-test-analyzer` on a cheaper
+  model. Two tools of the cloud session's own connector were called, once
+  each: `mcp__claude-code-remote__subscribe_pr_activity`, to watch the pull
+  request, and `mcp__claude-code-remote__send_later`, a reminder to look at
+  the database again an hour later. No skill was run. The **five fix agents**
   that wrote most of the fixes (capital and fund figures; sales; the
   Underwriter, lists, calendar and debt; plans, leases and documents; the
   sample load and market data) ran in the session before, at the end of
@@ -955,7 +959,15 @@ skill, agent or connector beyond the two Supabase tools noted above).
   finished the release, so they are listed from its hand-over file and
   their five reports (`docs/review-1.3.3.5.2/`), not counted from a record.
   The pull request was updated with the `gh` command line. **The live
-  database was not read or changed; the release has no database script.**
+  database:** at the user's question about the database's CPU (12/4), the
+  **Supabase** connector was used to read it, never to change it:
+  `mcp__Supabase__execute_sql` (27 read-only queries of the database's own
+  statistics, its connections and the firm's record versions),
+  `mcp__Supabase__query_logs` (20), `mcp__Supabase__list_projects` (1) and
+  `mcp__Supabase__get_advisors` (1). The user signed every session out
+  themselves (12/4, `delete from auth.sessions`, run by the user in the
+  Supabase SQL editor). Nothing was written to the database by Claude; the
+  release has no database script.
 - **1.3.3.5.1** — the same session (12/4). The session record, counted
   when this was written, shows for this release: **nine general-purpose
   agents** (a second review, a third review and a short fourth check of
