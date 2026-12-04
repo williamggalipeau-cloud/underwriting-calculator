@@ -60,6 +60,13 @@ The user is not the tester. What Claude asks of the user is decisions on busines
 - **No new features while figures are wrong.** The 1.3.3.5 series is finished first, and two review passes in a row must come back with no wrong figure before a new feature (the logo, or anything after it) is started.
 - **Say plainly what is not done.** A release is described to the user by what was verified and how, and what was not. No "built" for something not yet seen working.
 
+# Cost before intensive work (user, 12/4: "we should discuss the most cost efficient model to use before we start intensive tasks. I don't want to skimp on quality, but I don't want to use Fable time for tasks other, cheaper models could perform.")
+
+- Before starting an intensive task (several agents, a review round, a bug hunt, a long rewrite), Claude tells the user, unasked: what it is about to start, roughly what it costs, and which model it recommends for each part. The user says yes or changes it. Claude raises this itself; the user should not have to ask.
+- Use the cheapest model that does the part well. Walk-throughs of the app with the manual, picture passes, searches and routine checks go to a cheaper model. The top model is kept for what needs it: tracing a wrong figure to its cause, calculation fixes, the bug hunt on calculation code, and putting the work together.
+- Test runs and builds cost nothing from the allowance; they are never a reason to wait.
+- Quality rules above still hold: a cheaper model is not a reason to skip a review.
+
 # Working rules (user, across sessions)
 
 - **Check before claiming.** Nothing is reported as done or correct until a test or a read of the live data confirms it.
