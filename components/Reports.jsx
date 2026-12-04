@@ -312,9 +312,9 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
         <Stat label="Net LP IRR" value={r.returns.note ? "n/m" : pct(r.returns.netIrr)} />
         <Stat label="TVPI" value={x2(r.returns.tvpi)} />
         <Stat label="DPI" value={x2(r.returns.dpi)} />
-        <Stat label="LP NAV" value={fmtM(r.nav.end)} />
+        <Stat label="LP NAV" value={r.returns.note && !(Math.abs(r.nav.end) > 0.005) ? "n/m" : fmtM(r.nav.end)} />
         <Stat label="LP called" value={`${fmtM(r.capital.called)} (${pct(r.capital.pctCalled)})`} />
-        <Stat label="Gross IRR" value={pct(r.returns.grossIrr)} />
+        <Stat label="Gross IRR" value={r.returns.irrNote && r.returns.grossIrr == null ? "n/m" : pct(r.returns.grossIrr)} />
       </div>
       {r.returns.note && <p className="text-xs text-amber-800">Net returns not yet meaningful: {r.returns.note}.</p>}
 
@@ -354,6 +354,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           deals={fundDeals.filter((d) => r.portfolio.some((x) => x.id === d.id))}
           values={Object.fromEntries(r.portfolio.map((x) => [x.id, x.value]))}
           lineBalance={r.nav.lineBalance}
+          todayISO={r.qEnd /* 1.3.3.5.2 (E50): the limits on the report's quarter end, as its debt section, not on today */}
           pipeline={pipeline}
           canEdit={canEdit}
           onFundTermsChange={onFundTermsChange}
@@ -368,7 +369,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           <ul className="space-y-1.5">
             {issued.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="issued-report">
-                <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Performance Report"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · NAV {fmtM(x.report.nav.end)}</span></span>
+                <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Performance Report"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · LP NAV {x.report.returns?.note && !(Math.abs(x.report.nav.end) > 0.005) ? "n/m" : fmtM(x.report.nav.end)}</span></span>
                 <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { notes: x.notes, issued: x, summary: x.summary ?? null }, `${safeFileName(fundName)}-${x.quarter}-${x.kind}-report-v${x.v}.pdf`)}>Export PDF</button>
               </li>
             ))}

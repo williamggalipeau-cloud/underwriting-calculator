@@ -84,7 +84,7 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
         <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600">Market data held</p>
         <p className="mt-0.5 text-[26px] font-bold leading-tight tabular-nums text-gray-900" data-testid="market-answer-count">{market.submarkets.length} submarket{market.submarkets.length === 1 ? "" : "s"}</p>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
-          <span data-testid="market-answer-line">{latestQ ? `Statistics to ${quarterLabel(latestQ)} · ${tagged} of ${deals.length} assets tagged to a submarket` : "No statistics yet. Upload a market report, or add a submarket and a quarter."}</span>
+          <span data-testid="market-answer-line">{latestQ ? `Statistics to ${quarterLabel(latestQ)} · ${tagged} of ${deals.length} ${deals.length === 1 ? "asset" : "assets"} tagged to a submarket` : "No statistics yet. Upload a market report, or add a submarket and a quarter."}</span>
           <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${answerStatus === "good" ? "bg-pos-soft text-pos" : answerStatus === "warn" ? "bg-warn-soft text-amber-900" : "bg-neg-soft text-neg"}`} data-testid="market-answer-tagged" data-status={answerStatus}>
             {answerStatus === "bad" ? "Nothing to compare against yet" : answerStatus === "warn" ? `${untagged} asset${untagged === 1 ? "" : "s"} not tagged` : "Every asset tagged"}
           </span>
@@ -156,7 +156,7 @@ export default function MarketData({ comps, onChange, deals = [], canEdit = fals
             return (
               <tr key={d.id} className="border-t border-gray-100" data-testid="market-asset-row">
                 <td className="px-1.5 py-1 font-medium">{d.inputs.propertyName}<span className="block text-xs text-gray-500">{d.inputs.city}{d.inputs.state ? `, ${d.inputs.state}` : ""}</span></td>
-                <td className="px-1.5 py-1"><select aria-label={`Submarket for ${d.inputs.propertyName}`} value={d.inputs.submarketId ?? ""} disabled={!canEdit} onChange={(e) => onUpdateDeal(d.id, (c) => ({ ...c, submarketId: e.target.value || null }))} className={inp}><option value="">—</option>{market.submarkets.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></td>
+                <td className="px-1.5 py-1"><select aria-label={`Submarket for ${d.inputs.propertyName}`} value={d.inputs.submarketId ?? ""} disabled={!canEdit || d.saved} title={d.saved ? "A saved snapshot: open it from the asset list to change its submarket" : undefined} onChange={(e) => onUpdateDeal(d.id, (c) => ({ ...c, submarketId: e.target.value || null }))} className={inp}><option value="">—</option>{market.submarkets.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></td>
                 <td className="px-1.5 py-1">{cell("rent", "psf")}</td><td className="px-1.5 py-1">{cell("growth", "pct")}</td><td className="px-1.5 py-1">{cell("vacancy", "pct")}</td><td className="px-1.5 py-1">{cell("exitCap", "pct")}</td>
               </tr>
             );

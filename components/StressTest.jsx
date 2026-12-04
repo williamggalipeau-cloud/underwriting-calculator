@@ -236,7 +236,7 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
   const pfRateNote = useMemo(() => {
     const notes = savedDeals.map((d) => rateRiseNote(d.inputs)).filter(Boolean), full = notes.filter((x) => x.full).length, some = notes.length - full;
     if (!notes.length) return null;
-    const loans = (k) => `${k} of the ${savedDeals.length} loans`;
+    const loans = (k) => (savedDeals.length === 1 ? "The portfolio's one loan" : `${k} of the ${savedDeals.length} loans`);
     return `${[full ? `${loans(full)} ${full === 1 ? "has" : "have"} a rate cap or swap that keeps a rise in rates from the borrower in every year` : null, some ? `${loans(some)} ${some === 1 ? "is" : "are"} protected in some years` : null].filter(Boolean).join(", and ")}, so a rise in rates moves the portfolio's return less than it would on unhedged loans. Open an asset to see its loan.`;
   }, [savedDeals]);
   const baseExitCap = selectedInputs.exitCapRatePct ?? 0;

@@ -12,7 +12,7 @@ const fmtM = (v) => moneyShort(v);
 const total = (rows, type) => rows.filter((a) => a.type === type).reduce((s, a) => s + (Number(a.amount) || 0), 0);
 
 // Ledger of actual capital calls and sub line draws / repayments for a fund.
-export default function CapitalActivity({ fundName, activity = [], autoActivity = [], deals, otherAssets = [], commitments = 0, onChange }) {
+export default function CapitalActivity({ fundName, activity = [], autoActivity = [], deals, otherAssets = [], commitments = 0, purchases = null, onChange }) {
   // Every property in the workspace can be tagged: this fund's assets first,
   // then the rest (other funds, deals without a fund, saved copies).
   const allAssets = [...deals, ...otherAssets.filter((a) => !deals.some((d) => d.id === a.id))];
@@ -24,7 +24,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
   const today = todayLocalISO();
   // Automatic fund-expense entries (lib/fundExpenses) are shown with the
   // manual ones; "Keep" turns a quarter's automatic entries into manual ones.
-  const sorted = withRunningTotals([...activity, ...autoActivity], commitments);
+  const sorted = withRunningTotals([...activity, ...autoActivity], commitments, { purchases }); // 1.3.3.5.2: the purchases no entry is tagged to come off the running dry powder, as on the card above
   const quarterOf = (iso) => `${iso.slice(0, 4)}-Q${Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1}`;
   const keepQuarter = (q) =>
     onChange([

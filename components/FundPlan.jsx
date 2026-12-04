@@ -150,7 +150,7 @@ export default function FundPlan({ deals, funds = {}, marks = {}, curve, canEdit
             </h2>
           )}
           <p className="text-xs text-gray-500">
-            The fund&apos;s plan, frozen from the fund model, against what the fund has done (actuals through {quarterLabel(asOf)}, from capital activity and the Valuation tab) and the current forecast (the fund model today).
+            The fund&apos;s plan, frozen from the fund model, against what the fund has done (actuals through {quarterLabel(asOf)}, from capital activity and the Valuation tab) and the current forecast (the fund model today, on its own: where the capital calls entered differ from the model, Portfolio Return, which uses the calls entered to date, will differ from this forecast).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">

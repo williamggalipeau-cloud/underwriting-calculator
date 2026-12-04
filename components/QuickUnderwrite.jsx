@@ -289,7 +289,7 @@ function ForwardCurve({ inputs, onChange, onCurveImport }) {
   );
 }
 
-export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked = false, onLinkChange, onCurveImport, asset = null, pipelineRow = null, onRowChange = null, canEdit = true, mid = null, noiGrowthStart = null }) {
+export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked = false, onLinkChange, onCurveImport, asset = null, pipelineRow = null, onRowChange = null, canEdit = true, mid = null, noiGrowthStart = null, exitCapStart = null }) {
   // 1.2.3: with Detailed on, every change re-runs the build-up (the price moves the reassessed tax; the hold and the date move the years).
   const onChange = (u) => onChangeRaw((prev) => { const next = typeof u === "function" ? u(prev) : u; return next?.detail?.enabled ? withDetail(next) : next; });
   const detailed = !!inputs.detail?.enabled && detailReady(inputs.detail);
@@ -413,6 +413,7 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
             <NumField label="NOI growth yr 2+" suffix="%" step={1} value={inputs.noiGrowthPct} onChange={set("noiGrowthPct")} />
             {/* 1.3.3.5.1: where the starting figure came from, while it is still the starting figure. */}
             {noiGrowthStart && Number(inputs.noiGrowthPct) === noiGrowthStart.pct && <p className="col-span-2 text-xs text-gray-500" data-testid="noi-growth-source">NOI growth: {noiGrowthStart.note}</p>}
+            {exitCapStart && Number(inputs.exitCapPct) === exitCapStart.pct && <p className="col-span-2 text-xs text-gray-500" data-testid="exit-cap-source">Exit cap rate: {exitCapStart.note}</p>}
           </>)}
           <NumField label="Hold" suffix="yrs" step={1} value={inputs.holdYears} onChange={set("holdYears")} />
           <NumField label="Exit cap" suffix="%" step={0.25} value={inputs.exitCapPct} onChange={set("exitCapPct")} />

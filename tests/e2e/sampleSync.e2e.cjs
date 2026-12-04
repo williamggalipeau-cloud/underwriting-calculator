@@ -110,7 +110,12 @@ const removed = [], removedLeases = [];
   const dlp = (saved?.new_data ?? saved?.data)?.deals?.find((d) => d.id === "sample-deal-1")?.inputs?.leasing?.prospects?.filter((x) => x.id === "sample-dlp-airport-flex-park-1") ?? [];
   check(acqDocs.length === 9 && acqDocs.every((d) => d.abstract && d.deal_id === "sample-deal-1") && billDocs.length === 1 && billDocs[0].abstract?.charges?.length === 2, `1.1.23: 9 acquisition documents and the tenant billing on Airport Flex Park, each with its abstract (${acqDocs.length}, ${billDocs.length})`);
   check(dlp.length === 1 && dlp[0].stage === "leaseout" && lsgDocs.length === 5 && lsgDocs.every((d) => d.title.startsWith("[leasing:sample-dlp-airport-flex-park-1] ") && d.abstract), `1.1.23: the prospect with fixed terms is saved once, with its 5 documents; no rent comp report, because this firm has no rent comps (${dlp.length} prospect, ${lsgDocs.length} documents)`);
-  check(credit.length === 8 && gpa.length >= 1 && facts.length === 16 && facts.every((d) => d.abstract) && mfDocs.length === 18 + 10 + credit.length + gpa.length + facts.length + pmDocs.length + rsDocs.length + acqDocs.length + lsgDocs.length + billDocs.length + 2, `18 fund and asset documents, 10 sale documents, 8 credit reports, ${gpa.length} GP agreement(s), 16 asset documents and SNDAs (1.1.17, each with its abstract) and 1.1.23's, with the user's 2, among ${mfDocs.length} documents (the sample LOI is skipped: the user already has a document of that name)`);
+  // 1.3.3.5.2 (S1): the automatic load now adds the sample prospects, so the credit screening report of each prospect
+  // that has one is filed too, on the asset whose saved prospect it names.
+  const scrDocs = mfDocs.filter((d) => /^\[leasing:sample-lp-[^\]]+\] Credit screening report: /.test(d.title ?? ""));
+  const prospectIds = (saved?.new_data ?? saved?.data)?.deals?.flatMap((d) => (d.inputs?.leasing?.prospects ?? []).map((x) => `${d.id}|${x.id}`)) ?? [];
+  check(scrDocs.length === 3 && scrDocs.every((d) => prospectIds.includes(`${d.deal_id}|${/^\[leasing:([^\]]+)\]/.exec(d.title)[1]}`)), `1.3.3.5.2: a credit screening report on each of the 3 screened sample prospects the load added, each on a prospect the asset holds (${scrDocs.length})`);
+  check(credit.length === 8 && gpa.length >= 1 && facts.length === 16 && facts.every((d) => d.abstract) && mfDocs.length === 18 + 10 + credit.length + gpa.length + facts.length + pmDocs.length + rsDocs.length + acqDocs.length + lsgDocs.length + billDocs.length + scrDocs.length + 2, `18 fund and asset documents, 10 sale documents, 8 credit reports, ${gpa.length} GP agreement(s), 16 asset documents and SNDAs (1.1.17, each with its abstract) and 1.1.23's, with the user's 2, among ${mfDocs.length} documents [credit ${credit.length}, GP ${gpa.length}, facts ${facts.length}, PM ${pmDocs.length}, research ${rsDocs.length}, acquisition ${acqDocs.length}, leasing ${lsgDocs.length}, billing ${billDocs.length}, prospect screening ${scrDocs.length}] (the sample LOI is skipped: the user already has a document of that name)`);
   const names = (d) => (d.files ?? []).map((f) => f.name);
   check(removed.map((d) => d.id).sort().join() === "old-icmemo,old-jva,old-om,old-r9sale,old-sale-doc" && docs.some((d) => d.id === "mine-1") && docs.some((d) => d.id === "mine-2"), `the earlier sample copies were removed; the user's own documents were kept (removed: ${removed.map((d) => d.id).join(", ")})`);
   check(docs.filter((d) => d.deal_id === "sample-deal-1" && names(d).includes("airport-flex-om.pdf")).length === 1 && !docs.some((d) => !/^\[sale:/.test(d.title ?? "") && names(d).includes("route9-closing-disp.pdf")), "the rewritten offering memo is there once; the retired Route 9 test sale statement is gone");
@@ -192,7 +197,7 @@ const removed = [], removedLeases = [];
     check(subs.length >= 3 && runs.length === subs.length && subs.every((x) => { const r = runs.find((y) => y.subject.kind === x.subject.kind && y.subject.id === x.subject.id); return r && r.workflowId === x.workflowId && SW.isSampleRun(r) && W.progress(r).done === Math.min(x.stepsDone, at(r) < 0 ? r.steps.length : at(r)) && r.steps.length === W.getWorkflow(W.EMPTY_WORKFLOWS, x.workflowId).stepCount; }) && !runs.some((r) => r.subject.id === "my-own-deal"),
       `1.3.1 saved: a workflow in use on each sample pipeline deal and sample sale in progress, as far along as its stage (${runs.length} of ${subs.length}: ${runs.map((r) => `${r.subject.name} step ${at(r) + 1}`).join(", ")})`);
   }
-  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 34, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
+  check(sd?.funds?.["Model Fund I"]?.sampleDataVersion === 35, `the fund records the sample data version, saved without a click (${sd?.funds?.["Model Fund I"]?.sampleDataVersion})`);
   {
     // 1.2.14 (version 29), on what is saved: the made-up data service, brought in by the upload's own function and matched to the nine sample submarkets.
     const sv1214 = sd?.comps?.market?.services ?? {};
@@ -290,8 +295,8 @@ const removed = [], removedLeases = [];
   {
     // 1.1.26: the sample joint venture and separate account, as actually saved.
     const jv = sd?.funds?.["Sample Industrial Venture I"], sma = sd?.funds?.["Sample Separate Account A"];
-    check(jv?.type === "Joint Venture" && jv.partnerName === "Example Pension Fund" && jv.targetEquity === 80_000_000 && jv.mgmtFeePct === 0.75 && jv.prefPct === 8 && jv.gpCommitPct === 10 && JSON.stringify(jv.tiers.map((t) => [t.irrThreshold, t.gpSplit])) === "[[14,20],[null,30]]", `saved: the joint venture with its terms (${jv?.type}, ${jv?.targetEquity}, fee ${jv?.mgmtFeePct})`);
-    check(sma?.type === "Separate Account" && sma.clientName === "Fictional Insurance Company" && sma.targetEquity === 25_000_000 && sma.mgmtFeePct === 1.25 && sma.prefPct === 8, `saved: the separate account with its terms (${sma?.type}, fee ${sma?.mgmtFeePct})`);
+    check(jv?.type === "Joint Venture" && jv.partnerName === "Example Pension Fund" && jv.targetEquity === 85_000_000 && jv.mgmtFeePct === 0.75 && jv.prefPct === 8 && jv.gpCommitPct === 10 && JSON.stringify(jv.tiers.map((t) => [t.irrThreshold, t.gpSplit])) === "[[14,20],[null,30]]", `saved: the joint venture with its terms (${jv?.type}, ${jv?.targetEquity}, fee ${jv?.mgmtFeePct})`);
+    check(sma?.type === "Separate Account" && sma.clientName === "Fictional Insurance Company" && sma.targetEquity === 30_000_000 && sma.mgmtFeePct === 1.25 && sma.prefPct === 8, `saved: the separate account with its terms (${sma?.type}, fee ${sma?.mgmtFeePct})`);
     const party = (t) => (t?.gpParties ?? []).find((g) => g.who === "external");
     check(party(jv)?.name === "Placeholder Capital Partners LP" && party(jv).capitalPct === 50 && party(jv).promotePct === 25 && party(sma)?.name === "Demo Holdings Family Office" && party(sma).capitalPct === 50 && party(sma).promotePct === 25, "saved: each portfolio's outside GP partner funds half the GP capital and takes a quarter of the promote");
     const gpSaved = sd?.gpPartners ?? sd?.settings?.gpPartners;
@@ -322,9 +327,9 @@ const removed = [], removedLeases = [];
   }
   {
     // 1.1.22: the fund-level sample records, as actually saved.
-    const mf9 = sd?.funds?.["Model Fund I"] ?? {}, own = (sd?.deals ?? []).filter((d) => String(d.id).startsWith("sample-deal-") && d.inputs?.acquisitionDate <= new Date().toISOString().slice(0, 10));
+    const mf9 = sd?.funds?.["Model Fund I"] ?? {}, own = [...(sd?.deals ?? []), ...(sd?.savedDeals ?? [])].filter((d) => /^(sample-deal-|test-)/.test(String(d.id)) && d.inputs?.fundName === "Model Fund I" && d.inputs?.acquisitionDate <= new Date().toISOString().slice(0, 10)); // 1.3.3.5.2 (E31): the test scenario's assets too
     const ca = mf9.capitalActivity ?? [];
-    check(ca.length === own.length && ca.every((a) => a.type === "draw" && a.amount > 0 && own.some((d) => a.purpose === `acq:${d.id}` && a.date === d.inputs.acquisitionDate)), `1.1.22: one sub line draw per purchase is saved (${ca.length} of ${own.length})`);
+    check(ca.length === own.length && ca.every((a) => a.type === "draw" && a.amount > 0 && own.some((d) => a.purpose === `acq:${d.id}` && a.date === d.inputs.acquisitionDate)), `1.1.22: one sub line draw per purchase is saved, the test scenario's purchases too (${ca.length} of ${own.length})`);
     const selling = (sd?.deals ?? []).filter((d) => (d.inputs?.dispositions ?? []).some((x) => ["preparing", "marketing", "offers", "contract"].includes(x.stage))).map((d) => d.id).sort();
     check(JSON.stringify(Object.keys(mf9.sellHold?.decisions ?? {}).sort()) === JSON.stringify(selling) && selling.length > 0, `1.1.22: Sell now is saved on the assets being sold (${Object.keys(mf9.sellHold?.decisions ?? {})})`);
     const pv = mf9.fundPlan?.versions ?? [];

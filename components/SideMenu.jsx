@@ -26,7 +26,7 @@ export default function SideMenu({
         {/* A number beside a page says what it counts (1.2.0, D17). */}
         {tab.id === "units" && unitCount > 0 && <span className={cls} title="Units on this asset's rent roll">{unitCount}<span aria-hidden="true"> units</span></span>}
         {tabCounts[tab.id] > 0 && <span data-testid={`tab-count-${tab.id}`} title={TAB_COUNT_TITLES[tab.id]} className={cls}>{tabCounts[tab.id]}<span aria-hidden="true"> {TAB_COUNT_WORDS[tab.id]}</span></span>}
-        {tab.id === "fund" && fundAssetCount > 0 && <span className={cls} title="Assets in this portfolio">{fundAssetCount}<span aria-hidden="true"> assets</span></span>}
+        {tab.id === "fund" && fundAssetCount > 0 && <span className={cls} title="Assets in this portfolio">{fundAssetCount}<span aria-hidden="true">{fundAssetCount === 1 ? " asset" : " assets"}</span></span>}
       </>
     );
   };

@@ -26,8 +26,8 @@ const by = (id) => v.deals.find((d) => d.id === id).inputs;
 const jv = v.funds[V.SAMPLE_JV_NAME], sma = v.funds[V.SAMPLE_SMA_NAME];
 
 // ── Terms (user, 11/27) ──
-check(jv.type === "Joint Venture" && jv.partnerName === "Example Pension Fund" && jv.targetEquity === 80_000_000 && jv.finalClose.startsWith("2022"), "the joint venture: Example Pension Fund, $80,000,000, set up 2022");
-check(sma.type === "Separate Account" && sma.clientName === "Fictional Insurance Company" && sma.targetEquity === 25_000_000 && sma.finalClose.startsWith("2023"), "the separate account: Fictional Insurance Company, $25,000,000, set up 2023");
+check(jv.type === "Joint Venture" && jv.partnerName === "Example Pension Fund" && jv.targetEquity === 85_000_000 && jv.finalClose.startsWith("2022"), "the joint venture: Example Pension Fund, $85,000,000 (1.3.3.5.2, E32: it was $80,000,000 and called more), set up 2022");
+check(sma.type === "Separate Account" && sma.clientName === "Fictional Insurance Company" && sma.targetEquity === 30_000_000 && sma.finalClose.startsWith("2023"), "the separate account: Fictional Insurance Company, $30,000,000 (1.3.3.5.2, E32: it was $25,000,000), set up 2023");
 check(jv.mgmtFeePct === 0.75 && sma.mgmtFeePct === 1.25 && [jv, sma].every((t) => t.mgmtFeeBasis === "invested"), "asset management 0.75% (joint venture) and 1.25% (separate account), on invested equity");
 check(v.deals.every((d) => d.inputs.managementFeePct === 5 && d.quick.pmFeePct === 5 && d.quick.cmFeePct === 1.5 && d.quick.amFeePct === 0 && !(d.inputs.amFeeItems ?? []).some((x) => Number(x.value) > 0)), "property management 5.0% and construction management 1.5% on every asset; no second asset management fee at the asset level");
 const tiers = (t) => JSON.stringify(t.tiers.map((x) => [x.irrThreshold, x.lpSplit, x.gpSplit]));

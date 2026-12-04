@@ -1024,7 +1024,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
         {!(capital.commitments > 0) && (
           <p className="mt-2 text-xs text-gray-500">Enter the fund&apos;s total commitments to see dry powder.</p>
         )}
-        <CapitalActivity fundName={fundName} activity={activity} autoActivity={flows.autoActivity ?? []} deals={deals} otherAssets={otherAssets} commitments={terms.targetEquity ?? 0} onChange={(next) => onTermsChange({ capitalActivity: next })} />
+        <CapitalActivity fundName={fundName} activity={activity} autoActivity={flows.autoActivity ?? []} deals={deals} otherAssets={otherAssets} commitments={terms.targetEquity ?? 0} purchases={waterfallEvents.filter((e) => e.kind === "call" && e.purchase && e.amount < 0).map((e) => ({ date: e.date, amount: -e.amount, dealId: e.dealId }))} onChange={(next) => onTermsChange({ capitalActivity: next })} />
       </div>
 
       <div data-sub="cash"><FundTimeline deals={deals} fund={fund} /></div>

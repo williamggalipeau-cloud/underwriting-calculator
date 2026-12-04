@@ -34,7 +34,7 @@ import PropertyMgmt from "@/components/PropertyMgmt";
 import MarketData from "@/components/MarketData";
 import { importConstruction, parseInvoices, parseJobs } from "@/lib/construction";
 import { addSamplePlans, samplePlanFor } from "@/lib/samplePlans";
-import { addSampleLeasing, withSampleDocProspect } from "@/lib/sampleLeasing";
+import { addSampleLeasing, withSampleDocProspect, withSampleVacantSince } from "@/lib/sampleLeasing";
 import { addSampleMarketAndMarks } from "@/lib/sampleMarket";
 import { SAMPLE_SERVICE_FILE, keepSampleServiceWhole, withSampleService } from "@/lib/sampleDataService";
 import LogoMark from "@/components/LogoMark";
@@ -116,7 +116,7 @@ import { ACTIVE_STAGES as PIPELINE_ACTIVE, EMPTY_PIPELINE, makePipelineDeal, toQ
 import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPartners, removeAgreement, saveAgreement } from "@/lib/gpPartners";
 import Pipeline from "@/components/Pipeline";
 import ClosingCalendar from "@/components/ClosingCalendar";
-import { makeEvent, withSampleEvent, withSampleMilestones, withSampleSaleEvent, withSampleSaleMilestones } from "@/lib/closingCalendar";
+import { makeEvent, withSampleEvent, withSampleMilestones, withSampleSaleEvent, withSampleSaleMilestones, withSampleSaleStartMoved } from "@/lib/closingCalendar";
 import { withUnderwrittenRentRoll } from "@/lib/underwriterHandover";
 import { withSampleRecourse } from "@/lib/sampleLoans";
 import { withSampleDetail, withSamplePart2, withSamplePropertyFacts } from "@/lib/sampleUnderwriterDetail";
@@ -134,8 +134,9 @@ import SideMenu from "@/components/SideMenu";
 import { usDate } from "@/lib/format";
 import FunctionHome from "@/components/FunctionHome";
 import { functionHomeId, functionOfPage, functionOfTab, isFunctionHome, functionOfHome } from "@/lib/navHome";
-import { sampleFundData, samplePipelineCandidate, withSampleBenchmarks, SAMPLE_IMPACT_PIPELINE_ID } from "@/lib/sampleFundData";
-import { isSampleVentureDeal, sampleVenturesToAdd, withSampleMoveOut, withSampleSetupTerms, withSampleVentureFacts, SAMPLE_VENTURE_NAMES } from "@/lib/sampleVentures";
+import { sampleFundData, samplePipelineCandidate, withSampleBenchmarks, withSampleCapitalRecord, SAMPLE_IMPACT_PIPELINE_ID } from "@/lib/sampleFundData";
+import { withSampleSoldAsClosed, withSampleWithdrawnSale } from "@/lib/sampleSales";
+import { isSampleVentureDeal, sampleVenturesToAdd, withSampleCommitments, withSampleMoveOut, withSampleSetupTerms, withSampleVentureFacts, SAMPLE_VENTURE_NAMES } from "@/lib/sampleVentures";
 import { withSampleTenantInsurance } from "@/lib/sampleTenantInsurance";
 import { sampleVentureFundData, sampleVenturePlan, sampleVenturesFull, withSampleVentureData } from "@/lib/sampleVentureData";
 import { withSampleForwardExit, withSampleLoadAssets, withSampleLoadMarket, withSampleLoadPipeline, withSampleVintageRows, refreshSampleActuals, refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
@@ -144,6 +145,7 @@ import { DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { anchorCurveToLive, fetchNyFedRates } from "@/lib/nyfed";
 import { DEFAULT_FUND_TERMS, downloadBlob, parseCSV } from "@/lib/fundTerms";
 import { fundNameResolver, mergeFundTerms, withCanonicalFund } from "@/lib/fundNames";
+import { portfolioAssets, assetCountText } from "@/lib/portfolioAssets";
 import { appendChanges, auditSnapshot, BULK_LIMIT, diffWorkspace, linesToSend } from "@/lib/audit";
 import { applyExecutedCap } from "@/lib/dealDocApply";
 import { dealFileLink, listDealDocs } from "@/lib/dealDocs";
@@ -1496,17 +1498,9 @@ export default function Home() {
   // One spelling per fund (see lib/fundNames), so every tab groups the same
   // assets together even if a Fund field was typed differently.
   const resolveFund = useMemo(() => fundNameResolver(funds, deals, savedDeals), [funds, deals, savedDeals]);
-  const liveFundDeals = useMemo(
-    () =>
-      deals
-        .filter((d) => d.inputs.fundName?.trim())
-        .map((d) => ({ ...snapshotDeal({ ...d.inputs, fundName: resolveFund(d.inputs.fundName) }, d.id), live: true })),
-    [deals, resolveFund]
-  );
-  const firmFundDeals = useMemo(
-    () => [...liveFundDeals, ...savedDeals.map((d) => withCanonicalFund(d, resolveFund))],
-    [liveFundDeals, savedDeals, resolveFund]
-  );
+  // 1.3.3.5.2 (A11, E59): the firm's portfolio assets by the one rule (lib/portfolioAssets.js): every open deal that
+  // names a portfolio and every saved snapshot that is not also open, each as the model of its own inputs.
+  const firmFundDeals = useMemo(() => portfolioAssets(deals, savedDeals, resolveFund), [deals, savedDeals, resolveFund]);
   // "Working on": every tab below sees only the chosen fund (All funds = the firm).
   const workingOptions = useMemo(() => workingOnOptions(funds, firmFundDeals.map((d) => d.inputs.fundName)), [funds, firmFundDeals]);
   const scope = validWorkingOn(workingOn, workingOptions);
@@ -1710,6 +1704,10 @@ export default function Home() {
     });
     setActiveDealId((prev) => (prev.startsWith("test-") ? deals.find((d) => !d.id.startsWith("test-"))?.id ?? "deal-1" : prev));
     setSavedDeals((prev) => [...prev.filter((d) => !d.id.startsWith("test-")), ...testDeals]);
+    // 1.3.3.5.2 (E30, E31): the sample capital record is rebuilt from the assets whenever sample data loads, so each test
+    // asset's purchase has its entry (only the sample's own rows; a record a person keeps is left as it is).
+    const todayISO = todayLocalISO(), after = [...deals.filter((d) => !d.id.startsWith("test-")), ...savedDeals.filter((d) => !d.id.startsWith("test-")), ...testDeals];
+    setFunds((prev) => { const t = prev[SAMPLE_FUND_NAME], next = t ? withSampleCapitalRecord(t, after, { todayISO }) : t; return next === t ? prev : { ...prev, [SAMPLE_FUND_NAME]: next }; });
     setActiveTab("fund");
   }
 
@@ -1957,7 +1955,7 @@ export default function Home() {
       }
       // The sample tenant credit, worked out on the assets with the prospects just added (their screenings are part of it, as on the button's path).
       const credit = addSampleCredit(withLoad35(cur.deals), { todayISO, funds: cur.funds, fundName: SAMPLE_FUND_NAME });
-      const withDocs = (d0) => {
+      const withDocsCore = (d0) => {
         // 1.3.3.5.1 (version 34): the sample venture assets price their sale on the NOI of the year after it, as a fresh load does.
         let d = d0;
         if (fromVersion < 34 && isSampleVentureDeal(d.id)) { const v = withSampleForwardExit(d.inputs); if (v !== d.inputs) d = { ...d, inputs: v }; }
@@ -1993,6 +1991,35 @@ export default function Home() {
         const q = d.quick ? withSampleCmFeeBasis(d.quick, d.id) : d.quick; // the asset's screening copy follows, by the same rule
         return inp === d.inputs && q === d.quick ? d : { ...d, inputs: inp, ...(q !== d.quick ? { quick: q } : {}) };
       };
+      // 1.3.3.5.2 (version 35): each step changes only its own fields, on the asset as it is now, after the steps above
+      // (on a fund past version 17 those return the asset untouched, so this is the asset as the firm holds it).
+      const marks35 = () => applySampleDocMarks(mk35?.valuations ?? latestData.current?.valuations ?? cur.valuations ?? {});
+      const step35 = (d) => {
+        if (!load35) return d;
+        // The joint venture's and separate account's assets: the sold asset's closing payoff from the model as it is now,
+        // then its hold as the year the sale fell in (E55), the one sample plan revision rebuilt (E38, E40, E43), and the
+        // sample actuals where they are still the sample's own (the sold asset gains the month of its sale).
+        if (isSampleVentureDeal(d.id)) {
+          let v = d.inputs;
+          try { v = withSampleSoldAsClosed(refreshSampleClosedSale(v, d.id), d.id); const fresh = sampleVenturePlan(v, d.id, { todayISO }); v = refreshSampleActuals(refreshSamplePlan(v, fresh), fresh, { addMissing: true }); } catch { v = d.inputs; }
+          return v === d.inputs ? d : { ...d, inputs: v };
+        }
+        if (!d.id.startsWith("sample-deal-")) return d;
+        // Model Fund I's assets: the sample sales as opportunistic sales started on the day of their broker opinion
+        // (lib/sampleTermChanges.json "35", only where the sale still holds the earlier sample value); the one sample plan
+        // revision rebuilt; "Vacant since" no later than the purchase on a unit vacant at purchase (E43); and last the
+        // withdrawn sale (S8), on the asset with no sale, from its own valuation.
+        let inp = withSampleTermChanges(d.inputs, d.id, { fromVersion: Math.max(fromVersion, 34) });
+        // The listing date and sample tour the load had worked from the old start follow the new one (only where still the load's own).
+        if (inp !== d.inputs && inp.dispositions) { const moved = withSampleSaleStartMoved(d.inputs.dispositions ?? [], inp.dispositions); if (moved !== inp.dispositions) inp = { ...inp, dispositions: moved }; }
+        if (inp.businessPlan && inp.acquisitionDate && inp.acquisitionDate <= todayISO) {
+          try { inp = refreshSamplePlan(inp, samplePlanFor(inp, { todayISO, seed: Number(d.id.replace(/\D/g, "")) || 1 })); } catch { /* the plan stays as it is */ }
+        }
+        inp = withSampleVacantSince(inp);
+        inp = withSampleWithdrawnSale(inp, d.id, { valuations: marks35() });
+        return inp === d.inputs ? d : { ...d, inputs: inp };
+      };
+      const withDocs = (d0) => step35(withDocsCore(d0));
       const built = withLoad35(cur.deals).map(withDocs);
       noteAudit(`Model Fund I sample data updated automatically (tenant credit, aged rent, sample documents and the terms they state, property managers, legal entities, GP partners${load35 ? "; business plans, prospects, market data, valuations and pipeline deals where the firm had none" : ""})`);
       setDealsOpen((prev) => withLoad35(prev).map(withDocs));
@@ -2142,12 +2169,18 @@ export default function Home() {
         // 1.1.32 (version 16): sample records saved with the old loan figures (capital activity, the original plan and its targets, the issued report, distribution proposals) are rebuilt by the same builders; only the sample's own records, by id or author.
         const ventureCurve = effectiveCurve(baseCurveRef.current, anchorToLive, live);
         const venRecords = Object.fromEntries(SAMPLE_VENTURE_NAMES.filter((n) => prev[n]).map((n) => { try {
-          const withNew = { ...withSampleSetupTerms(prev[n], n), ...sampleVentureFundData(n, dealsNow, prev[n], { todayISO, curve: ventureCurve }) };
-          return [n, fromVersion < 17 ? refreshSampleFundRecords(withNew, sampleVentureFundData(n, dealsNow, withoutSampleRecords(prev[n]), { todayISO, curve: ventureCurve })) : withNew];
+          // 1.3.3.5.2 (version 35, E32): the commitments the regenerated sample agreements state ($85M and $30M), only where the portfolio still holds the earlier sample figure.
+          const was = load35 ? withSampleCommitments(prev[n], n) : prev[n];
+          const withNew = { ...withSampleSetupTerms(was, n), ...sampleVentureFundData(n, dealsNow, was, { todayISO, curve: ventureCurve }) };
+          // 1.3.3.5.2 (version 35): and again, for the commitments, the sold asset's hold and the plans rebuilt above.
+          return [n, load35 ? refreshSampleFundRecords(withNew, sampleVentureFundData(n, dealsNow, withoutSampleRecords(was), { todayISO, curve: ventureCurve })) : withNew];
         } catch { return [n, prev[n]]; } }));
         let mf = { ...t, ...fundRecords(t) };
         // 1.1.33 (version 17): and for the figures 1.1.33 redefined (the gross multiple, the value of an asset held at cost, occupancy and WALT in the issued report).
-        if (fromVersion < 17) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
+        // 1.3.3.5.2 (version 35): and again (the stored sample issued report and Portfolio Impact scenario held figures from before 1.3.3.5.1 and 1.3.3.5.2);
+        // then the sample capital record from the assets as they are now, the test scenario's too (E30, E31: lib/sampleFundData.js).
+        if (load35) { try { mf = refreshSampleFundRecords(mf, fundRecords(withoutSampleRecords(t))); } catch { /* the records stay as they are */ } }
+        if (load35) { try { mf = withSampleCapitalRecord(mf, [...dealsNow, ...(latestData.current?.savedDeals ?? cur.savedDeals ?? [])], { todayISO }); } catch { /* the record stays as it is */ } }
         // 1.1.37 (version 20): Rent Delinquency's sample status, next step and notes for each tenant past due in the three sample portfolios, only for a tenant with none.
         if (fromVersion < 20) {
           const dealsIn = (n) => dealsNow.filter((d) => d.inputs?.fundName === n);
@@ -2288,6 +2321,9 @@ export default function Home() {
     });
     setActiveDealId((prev) => (prev.startsWith("test-") || prev.startsWith("sample-deal-") ? deals.find((d) => !d.id.startsWith("test-") && !d.id.startsWith("sample-deal-"))?.id ?? "deal-1" : prev));
     setSavedDeals((prev) => prev.filter((d) => !d.id.startsWith("test-") && !d.id.startsWith("sample-")));
+    // 1.3.3.5.2 (E31): with the test and sample assets gone, their rows leave the sample capital record (only the sample's own rows).
+    const todayISO = todayLocalISO(), left = [...deals, ...savedDeals].filter((d) => !d.id.startsWith("test-") && !d.id.startsWith("sample-"));
+    setFunds((prev) => { const t = prev[SAMPLE_FUND_NAME], next = t ? withSampleCapitalRecord(t, left, { todayISO }) : t; return next === t ? prev : { ...prev, [SAMPLE_FUND_NAME]: next }; });
   }
 
   // Firm-wide header strip (consolidated; owned assets only).
@@ -3061,7 +3097,7 @@ export default function Home() {
                   : ALL_TABS.has(activeTab) ? { label: `All assets${scope ? ` in ${scopeLabel(scope, funds)}` : ""}`, active: allHere, onPick: () => setAllHere(true) } : null}
                 onOpenSnapshot={handleOpenSnapshot}
                 onEdit={phoneLock ? null : () => setPanelOpen(true)}
-                label={`${viewDeals.length} asset${viewDeals.length === 1 ? "" : "s"}${scope ? ` in ${scope}` : ""}${savedDeals.length ? ` · ${savedDeals.length} saved snapshot${savedDeals.length === 1 ? "" : "s"}` : ""}`}
+                label={assetCountText(fundDeals, { scope, underwritings: viewDeals.filter((d) => !d.inputs.fundName?.trim()).length })}
               />
             )}
             {DEAL_TABS.has(activeTab) && activeTab !== "quick" && !(activeTab === "leasing" && leasingAll) && !(ALL_TABS.has(activeTab) && allHere) && activeDeal && (
@@ -3102,7 +3138,7 @@ export default function Home() {
               />
             )}
             {activeTab === "market" && (
-              <MarketData workspaceId={session && dbLink?.id ? dbLink.id : null} isOwner={dbLink?.role === "owner"} comps={comps} onChange={setComps} deals={viewDeals.filter((d) => d.inputs.fundName?.trim())} canEdit={!locked} onUpdateDeal={updateDealInputs} email={session?.user?.email ?? ""} />
+              <MarketData workspaceId={session && dbLink?.id ? dbLink.id : null} isOwner={dbLink?.role === "owner"} comps={comps} onChange={setComps} deals={fundDeals} canEdit={!locked} onUpdateDeal={updateDealInputs} email={session?.user?.email ?? ""} />
             )}
             {activeTab === "funddebt" && (
               <FundDebt onOpenLoan={async (id) => { if (!deals.some((d) => d.id === id) || !(await confirmLeave())) return; setActiveDealId(id); setActiveTab("debt"); }} deals={viewDeals.filter((d) => d.inputs.fundName?.trim()).map((d) => ({ ...d, inputs: { ...d.inputs, fundName: resolveFund(d.inputs.fundName) } }))} funds={viewFunds} marks={valuations} />
@@ -3219,7 +3255,7 @@ export default function Home() {
                   {!owned && (
                     // Passed / lost: decided, so read-only (user, 11/25).
                     <fieldset disabled={passed} className={`min-w-0 space-y-4 ${passed ? "opacity-60" : ""}`} data-testid={passed ? "screener-readonly" : undefined}>
-                      <ScreenerFundImpact activeDeal={activeDeal} deals={deals} funds={row ? funds : viewFunds /* 1.1.35: a pipeline deal can be modelled in any portfolio, whatever the header selects */} todayISO={today} curve={effectiveCurve(baseCurve, anchorToLive, live)} defaultFund={row ? fundOfDeal(pipeline.deals ?? [], activeDeal.id) : ""} requireFund={!!row} onOpenImpact={(f) => { preloadImpact(activeDeal.id, f); setActiveTab("impact"); }} />
+                      <ScreenerFundImpact activeDeal={activeDeal} deals={deals} portfolioDeals={firmFundDeals} funds={row ? funds : viewFunds /* 1.1.35: a pipeline deal can be modelled in any portfolio, whatever the header selects */} todayISO={today} curve={effectiveCurve(baseCurve, anchorToLive, live)} defaultFund={row ? fundOfDeal(pipeline.deals ?? [], activeDeal.id) : ""} requireFund={!!row} onOpenImpact={(f) => { preloadImpact(activeDeal.id, f); setActiveTab("impact"); }} />
                       <QuickUnderwrite
                         inputs={activeDeal.quick ?? quickBase(activeDeal)}
                         noiGrowthStart={noiGrowthStart(comps?.market ?? null, activeDeal.inputs?.submarketId ?? null)}
@@ -3372,6 +3408,7 @@ export default function Home() {
                 onSendToFundImpact={handleSendToFundImpact}
                 onMemo={(d) => openMemo({ side: "acq", rowId: d.id })}
                 deals={deals}
+                portfolioDeals={firmFundDeals}
                 funds={viewFunds}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}
               />
@@ -3380,6 +3417,8 @@ export default function Home() {
               <FundImpact
                 key={`${impactPreselect.join(",")}|${impactFund}`}
                 deals={deals}
+                portfolioDeals={firmFundDeals}
+                rows={pipeline?.deals ?? []}
                 funds={viewFunds}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}
                 canEdit={!locked}
