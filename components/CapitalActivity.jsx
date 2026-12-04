@@ -24,7 +24,12 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
   const today = todayLocalISO();
   // Automatic fund-expense entries (lib/fundExpenses) are shown with the
   // manual ones; "Keep" turns a quarter's automatic entries into manual ones.
-  const sorted = withRunningTotals([...activity, ...autoActivity], commitments, { purchases }); // 1.3.3.5.2: the purchases no entry is tagged to come off the running dry powder, as on the card above
+  // Review of 1.3.3.5.2 (bug hunt B12, walk-through C1): the figures above the table switch to this record only once a
+  // call, draw or repayment has been entered (lib/fundPlan.js fundCapitalFrom). Until then they are the model's, so
+  // running totals worked from this record alone would disagree with them (the joint venture's table read dry powder
+  // $12.80M under a card reading $2.09M): the running columns are left blank and a line under the table says why.
+  const entered = activity.some((x) => !x.auto && x.type !== "distribution" && x.type !== "expense" && x.date && Number(x.amount) > 0);
+  const sorted = withRunningTotals([...activity, ...autoActivity], commitments, { purchases }).map((x) => (entered ? x : { ...x, run: { called: null, line: null, dryPowder: null } })); // 1.3.3.5.2: the purchases no entry is tagged to come off the running dry powder, as on the card above
   const quarterOf = (iso) => `${iso.slice(0, 4)}-Q${Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1}`;
   const keepQuarter = (q) =>
     onChange([
@@ -130,7 +135,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                     <td data-card="chip" className="px-1.5 py-1 whitespace-nowrap">
                       <span className="cursor-help rounded bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-700" title={a.notes}>Automatic</span>
                     </td>
-                    <td data-card="Called to date" className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{fmtM(a.run.called)}</td>
+                    <td data-card="Called to date" className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{a.run.called == null ? "—" : fmtM(a.run.called)}</td>
                     {runCell(a.run.line, a.run.line < 0, "Line balance")}
                     {commitments > 0 && runCell(a.run.dryPowder, a.run.dryPowder < 0, "Dry powder")}
                     <td data-card="actions" className="px-1.5 py-1 text-right">
@@ -193,7 +198,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                       {a.source === "kept" ? "Automatic, kept" : a.source === "import" ? "User imported" : "User added"}
                     </span>
                   </td>
-                  <td data-card="Called to date" className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{fmtM(a.run.called)}</td>
+                  <td data-card="Called to date" className="border-l border-gray-100 px-1.5 py-1 text-right whitespace-nowrap text-gray-700">{a.run.called == null ? "—" : fmtM(a.run.called)}</td>
                   {runCell(a.run.line, a.run.line < 0, "Line balance")}
                   {commitments > 0 && runCell(a.run.dryPowder, a.run.dryPowder < 0, "Dry powder")}
                   <td data-card="actions" className="px-1.5 py-1 text-right">
@@ -210,7 +215,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
                   <td className="px-1.5 py-1.5 text-right text-xs font-normal text-gray-500" colSpan={3}>
                     calls {fmtM(total(sorted, "call"))} · draws {fmtM(total(sorted, "draw"))} · repayments {fmtM(total(sorted, "repay"))}
                   </td>
-                  <td className="border-l border-gray-100 px-1.5 py-1.5 text-right">{fmtM(last.called)}</td>
+                  <td className="border-l border-gray-100 px-1.5 py-1.5 text-right">{last.called == null ? "—" : fmtM(last.called)}</td>
                   {runCell(last.line, last.line < 0)}
                   {commitments > 0 && runCell(last.dryPowder, last.dryPowder < 0)}
                   <td />
@@ -218,6 +223,7 @@ export default function CapitalActivity({ fundName, activity = [], autoActivity 
               </tfoot>
             )}
           </table>
+          {!entered && sorted.length > 0 && <p className="mt-1 text-xs text-gray-500" data-testid="capital-running-note">No capital call or sub line draw is entered yet, so called capital, the sub line and dry powder above are the model&apos;s. The running columns fill in from the first call or draw entered.</p>}
           <p className="mt-1 text-xs text-gray-500">
             The Source column shows how each entry was created: <span className="font-medium text-emerald-800">User added</span> (typed
             in), <span className="font-medium">User imported</span> (from a file), <span className="font-medium text-gray-700">Automatic</span> or{" "}

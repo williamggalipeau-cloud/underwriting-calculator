@@ -147,7 +147,11 @@ function SummaryStats({ units, inputs, la }) {
   if (units.length === 0) return null;
   const propertySF = inputs.squareFootage;
   const totalUnitSF  = units.reduce((s, u) => s + u.squareFeet, 0);
-  const occupied     = units.filter((u) => u.leaseStatus === "occupied");
+  // Review of 1.3.3.5.2 (walk-throughs B1, D1): the tiles count the units as they stand today, as the table under
+  // them, Asset Summary and Sell/Hold do. They counted the stored status, so a unit whose next lease has not started
+  // read as leased here and vacant below (Example Foundry Flex Park: 68% here, 74% everywhere else).
+  const unitsToday   = inputsToday({ ...inputs, units }, todayISO()).units;
+  const occupied     = unitsToday.filter((u) => u.leaseStatus === "occupied");
   const occupiedSF   = occupied.reduce((s, u) => s + u.squareFeet, 0);
   const occupancyPct = totalUnitSF > 0 ? (occupiedSF / totalUnitSF) * 100 : 0;
   const sfMismatch   = Math.abs(totalUnitSF - propertySF) > 1;

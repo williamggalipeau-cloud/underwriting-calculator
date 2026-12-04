@@ -937,9 +937,17 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.3.3.5.2** — two sessions (12/4). The record of the
   session that finished the release, counted when this was written, shows:
-  **one general-purpose agent**, on a cheaper model, which brought this
-  manual's sections up to date with the release (it edited this file only).
-  No connector was called and no skill was run. The **five fix agents**
+  **ten agents**: one general-purpose agent on a cheaper model, which
+  brought this manual's sections up to date with the release (it edited
+  this file only), and the **nine reviewers** of the review round (each
+  wrote only its report, `docs/review-1.3.3.5.2/round1/`): five
+  general-purpose walk-through and picture reviewers and one
+  `pr-review-toolkit:pr-test-analyzer` (the test review) on a cheaper
+  model, and three general-purpose reviewers on Opus (the bug hunt, the
+  accounting review and the financial review). One tool of the cloud
+  session's own connector was called, once:
+  `mcp__claude-code-remote__subscribe_pr_activity`, to watch the pull
+  request. No other connector was called and no skill was run. The **five fix agents**
   that wrote most of the fixes (capital and fund figures; sales; the
   Underwriter, lists, calendar and debt; plans, leases and documents; the
   sample load and market data) ran in the session before, at the end of
@@ -2735,9 +2743,9 @@ The commitments are $85,000,000 and $30,000,000 since 1.3.3.5.2 (they were $80,0
 
   | Asset | Portfolio | Bought | Units | Price | Story |
   |---|---|---|---|---|---|
-  | Example Gateway Industrial Park, Phoenix | Joint venture | 6/15/2022 | 72 | $49,500,000 | Sold 6/30/2026 for $85,650,000 (Track Record): 23.6% IRR against 20.2% underwritten |
-  | Example Summit Business Center, Las Vegas | Joint venture | 2/28/2023 | 64 | $51,000,000 | On plan: 18.8% against 15.9% underwritten |
-  | Example Foundry Flex Park, Salt Lake City | Joint venture | 11/15/2023 | 78 | $48,000,000 | Behind plan: bought 68% leased to reach about 92%, now about 76%; −15.3% against 18.4% underwritten; marked $47,650,000 against a cost of $51,500,000; one tenant moved out with no replacement (1.1.27) |
+  | Example Gateway Industrial Park, Phoenix | Joint venture | 6/15/2022 | 72 | $49,500,000 | Sold 6/30/2026 for $85,650,000 (Track Record): 21.8% IRR on the dates of its cash flows, against 19.0% underwritten |
+  | Example Summit Business Center, Las Vegas | Joint venture | 2/28/2023 | 64 | $51,000,000 | On plan: 18.1% against 15.9% underwritten |
+  | Example Foundry Flex Park, Salt Lake City | Joint venture | 11/15/2023 | 78 | $48,000,000 | Behind plan: bought 68% leased to reach about 92%, now 74% leased; −11.9% against 18.4% underwritten; marked $47,650,000 against a cost of $51,500,000; one tenant moved out with no replacement (1.1.27) |
   | Example Orchard Commerce Center, Denver | Separate account | 6/30/2023 | 68 | $50,500,000 | On plan: 18.0% against 15.4% underwritten |
 
 - **How each is built.** First as it was underwritten at purchase, which is
@@ -6475,11 +6483,10 @@ Every screen's short-money format now comes from this file. Not yet moved
 print the same figures but still differ in how they show a blank.
 
 **Not changed, and worth knowing.**
-- A sold asset's return on Asset Summary and in the portfolio's flows is
-  the annual model's, which books the sale at the end of a whole hold year
-  with the model's own loan payoff. Track Record shows the return on the
-  actual sale date with the recorded proceeds. For the sample sale the two
-  read 22.1% and 21.7%.
+- Since 1.3.3.5.2 a sold asset's model runs to the sale date (its last
+  year is a part year), and its return is worked on the dates of its cash
+  flows. Asset Summary, Cash Flow, Asset Return and Track Record all read
+  21.8% for the sample sale.
 - An asset's IRR on Portfolio Plan uses dated quarterly flows; on Asset
   Summary it is the annual model's. They differ by a fraction of a point.
 - The Debt tab's LTV by year is a projection on the model's implied value
@@ -9912,6 +9919,14 @@ The sample firm ties out. Nothing to run in Supabase. Sample data version 35 loa
 - **Sample data:** leases linked to their rent roll units; plan milestones done only for leases signed; a 2008 to 2010 downturn and NOI growth in the made-up data service; peer rows for the 2025 and 2026 vintages; one withdrawn sale; buyer types read from the buyer's name; sample sales start the day of their first document.
 - **New budget lines to look at (the labels are a choice):** see §7.30. Tell Claude if you want other names.
 - **Found on the pages before the review, and fixed:** "1 assets" and "1 of the 1 loans" on a one-asset portfolio; an issued report line that read "NAV $0"; a firm upgraded from 1.3.3.5.1 kept its sample sales' old listing date.
+- **Found by the review of this release (nine reviewers), and fixed before it was shown:**
+  - The sold asset's last year is a part year (15 days) everywhere: Distribution Analysis, GP Economics, Fund Plan and the business plan stop at the sale date. GP Economics' 2026 row and the plan's June 2026 budget month were out by that part year (June read $18,564 of budget against $452,041).
+  - The waterfall of a sold asset is worked on the dates of its cash flows, so the LP, GP and project IRRs on Asset Return agree with Track Record (21.8%).
+  - Track Record's "vs. last valuation" compares with the last mark before the sale (+8.5%, was +6.1% against a mark after it).
+  - A sale under a year after purchase is found by the dates, not the hold years.
+  - The Capital Activity record: with no call or draw entered, the running called, line and dry powder columns show "—" and a note says the figures above it are the model's, so they no longer disagree with the card.
+  - Rent Roll's Leased and Occupancy tiles count the leases as of today, as Sell/Hold does (Foundry 74%, Summit 87%, Orchard 88%).
+  - This manual's sample asset table (above) carried figures from before this release.
 - **Not in this release** (each is on the open list with its release): the sample assets taking rents, growth and cap rates from your uploaded market data, and the sample sale prices with it; cost basis as capital actually paid, with the model validation tests; an expired lease reading vacant from its end date (it is labelled on the rent roll for now); the part sale of an asset; one dry powder figure with and without a capital record.
 
 ### What's in 1.3.3.5.1
