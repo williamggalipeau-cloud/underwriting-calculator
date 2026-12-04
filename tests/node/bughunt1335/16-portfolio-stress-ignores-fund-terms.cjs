@@ -9,7 +9,7 @@ const grossIrr = (terms) => T.xirr(deals.flatMap((d) => T.assetQuarterlyEvents(d
 const plain = sampleTerms();
 ok(Math.abs(SPo.savedPortfolioIrr(deals) - grossIrr(plain)) < 1e-6 && Math.abs(SPo.portfolioStress(deals).irr - grossIrr(plain)) < 1e-6, `control, no acquisition or disposition fee: both pages agree (${grossIrr(plain).toFixed(3)}%)`);
 const withFees = { ...plain, acqFeePct: 1, dispFeePct: 1 };
-const pr = grossIrr(withFees), st = SPo.portfolioStress(deals).irr, saved = SPo.savedPortfolioIrr(deals);
+const pr = grossIrr(withFees), st = SPo.portfolioStress(deals, undefined, withFees).irr, saved = SPo.savedPortfolioIrr(deals, withFees); // 1.3.3.5.1: the page now hands the portfolio's terms in
 console.log(`portfolio with a 1% acquisition fee and a 1% disposition fee: Portfolio Return gross IRR ${pr.toFixed(3)}%; stress page, plan ${saved.toFixed(3)}%, no factor moved ${st.toFixed(3)}%`);
 ok(Math.abs(st - pr) < 1e-6, `with no factor moved the stress page's portfolio IRR is Portfolio Return's (${st.toFixed(3)}% vs ${pr.toFixed(3)}%)`);
 done();

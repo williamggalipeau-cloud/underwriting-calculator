@@ -23,7 +23,7 @@ import {
 import { STATUS_TEXT, abstractIndustry, abstractPrompt, documentTitle, fieldLabel, groupedFields, missingFields, parseAbstract } from "@/lib/leaseAbstract";
 import { sicLabel } from "@/lib/sicCodes";
 import { abstractUnitValues, applyAbstract, compareWithUnit, leaseMismatches, showValue } from "@/lib/leaseApply";
-import { leaseAnalytics, unitStats } from "@/lib/leases";
+import { rollStats } from "@/lib/leaseApply";
 import { newUnit } from "@/components/UnitRoll";
 import { CriticalDatesView, RiskFlagsView } from "@/components/LeaseViews";
 import { criticalDates, riskFlags, upcomingDates } from "@/lib/leaseViews";
@@ -434,11 +434,7 @@ function FilePicker({ files, onChange, disabled }) {
 }
 
 // Rent roll effect of a change: occupancy, WALT and mark to market.
-function rollStats(units, inputs) {
-  const st = unitStats({ ...inputs, units });
-  const la = leaseAnalytics({ ...inputs, units }, inputs.acquisitionDate && /^\d{4}-\d{2}-\d{2}$/.test(inputs.acquisitionDate) ? inputs.acquisitionDate : undefined);
-  return { units: st.units, vacant: st.vacant, occ: st.occupancyPct, walt: la.walt, mtm: la.markToMarketPct, inPlace: la.inPlaceRentPSF };
-}
+// rollStats is lib/leaseApply's (on the leases in effect today, as the Rent Roll works its tiles; 1.3.3.5.1).
 const pct1 = (n) => (isFinite(n) ? `${n.toFixed(1)}%` : "—");
 const yrs = (n) => (isFinite(n) ? `${n.toFixed(2)} yrs` : "—");
 

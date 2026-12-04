@@ -58,9 +58,22 @@ check(JSON.stringify(before.quarters) === JSON.stringify(withLedger.quarters), "
 // line, which is what the fund model and the quarterly report already say.
 // Deployed capital and dry powder are the same either way.
 const sa = capitalSummary(terms, snaps, T), sb = capitalSummary({ ...terms, capitalActivity: ca }, snaps, T);
-check(sa.calledSource.startsWith("model") && near(sa.called, sa.deployed), "without the ledger, called is the model's purchase equity to date");
-check(sb.calledSource === "capital activity" && sb.called === 0 && near(sb.lineDrawn, sa.deployed, 0.05), `with it, nothing is called and the purchase equity is on the sub line (${sb.lineDrawn} vs ${sa.deployed})`);
-check(near(sb.deployed, sa.deployed) && near(sb.dryPowder, sa.dryPowder, 0.05) && near(sb.dryPowderAfterReserves, sa.dryPowderAfterReserves, 0.05) && sb.assets === sa.assets, "deployed capital and dry powder are unchanged");
+// 1.3.3.5.1 (the user, 12/4, open list E5): Portfolio Summary shows Portfolio Return's figures. With a sub line the
+// purchases are drawn on it, so nothing is called with or without the ledger; the line also carries the fund expenses.
+// Worked here, not by capitalSummary: the line is the draws entered less the repayments, plus the automatic draws that
+// paid the fund's expenses to date (lib/fundFlows fundLpEvents autoActivity, as tests/node/figures13351/E5.cjs), to the dollar.
+const FT = j(R + "/lib/fundTimeline.js"), FF = j(R + "/lib/fundFlows.js");
+const wfEvents = snaps.flatMap((d) => FT.assetQuarterlyEvents(d, terms, FP.distPolicy(terms)).events);
+const autoRows = (FF.fundLpEvents(wfEvents, { ...terms, capitalActivity: ca }, { todayISO: T, investmentPeriodEnd: FT.fundDates(terms).investmentPeriodEnd }).autoActivity ?? []).filter((a) => a.date <= T);
+const amtOf = (rows, type) => rows.filter((a) => a.type === type && a.date <= T).reduce((s, a) => s + (Number(a.amount) || 0), 0);
+const enteredLine = amtOf(ca, "draw") - amtOf(ca, "repay"), autoLine = amtOf(autoRows, "draw") - amtOf(autoRows, "repay"), calledEntered = amtOf(ca, "call");
+check(near(enteredLine, sa.deployed, 1) && autoLine > 100000, `the draws entered are the purchase equity (${enteredLine} vs ${sa.deployed}) and the fund's expenses to date were drawn on the line (${autoLine})`);
+check(sb.calledSource === "capital activity" && sb.called === calledEntered && calledEntered === 0, `with the ledger, called is the calls entered: none (${sb.called})`);
+check(near(sb.lineDrawn, enteredLine + autoLine, 1), `with the ledger, the sub line is the draws entered less repayments plus the automatic expense draws to date (${sb.lineDrawn} vs ${enteredLine} + ${autoLine})`);
+check(near(sb.dryPowder, SP.SAMPLE_FUND_COMMITMENTS - calledEntered - enteredLine - autoLine, 1), `with the ledger, dry powder is the commitments less the calls and the line summed here (${sb.dryPowder} vs ${SP.SAMPLE_FUND_COMMITMENTS - calledEntered - enteredLine - autoLine})`);
+// Without the ledger the model draws each purchase on the line, so nothing is called and the line holds at least the purchase equity.
+check(sa.calledSource.startsWith("model") && sa.called === 0 && sa.lineDrawn >= sa.deployed - 1 && sa.lineDrawn <= sb.lineDrawn + 1, `without the ledger, nothing is called and the purchase equity is on the sub line (${sa.lineDrawn} vs ${sa.deployed})`);
+check(near(sa.dryPowder, SP.SAMPLE_FUND_COMMITMENTS - sa.lineDrawn, 1) && near(sb.deployed, sa.deployed) && sb.assets === sa.assets, `without the ledger, dry powder is the commitments less the line (${sa.dryPowder}); deployed capital is the same either way`);
 check(sb.lineDrawn <= sb.lineSize, "the draws fit the subscription line");
 
 // ── Fund plan: the projection, frozen; targets are its returns ──

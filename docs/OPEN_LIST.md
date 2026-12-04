@@ -36,9 +36,7 @@ notes parked in the plan before 1.3.3.5.
 | C21 | Old page names in instructions ("Leases →", "Documents tab", "Capital tab") | A18, C21, C18 |
 | W6 | Property Condition "Remaining $-13,248", Market Data "($-1.46)", and the business plan's market check wider than a phone (found once the test firm was loaded like the user's) | W |
 
-## Open: figures (1.3.3.5.1)
-
-Figures that are wrong or do not tie. Each gets a proof that fails first, then the fix.
+## Fixed in 1.3.3.5.1 (so far)
 
 | # | What | Found by |
 |---|---|---|
@@ -50,55 +48,80 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | H8 | Income held by the waterfall is never paid when no later capital event comes | H |
 | H9 | GP parties whose promote shares add to more than 100% are each paid in full | H |
 | H10 | The sub line cost of the last part month is not charged | H |
-| H15 | The vacancy stress's longer downtime is not read on an asset with no rent roll (or the manual is wrong) | H |
+| H15 | The vacancy stress's longer downtime is not read on an asset with no rent roll (or the manual is wrong) Fixed in the manual: such an asset has no downtime of its own. | H |
 | H16 | The asset waterfall counts leap days from 2001 (pref off by a few hundred dollars) | H |
-| E2 | Benchmarking shows a net IRR of -88.7% for Model Fund I where Portfolio Return shows "n/m" | E |
-| E3 | Benchmarking, separate account: the public market table shows 42.6% vs 14.7% on every index (the two sides look swapped) | E |
-| E5 | "Called" and "dry powder" differ between Portfolio Summary and Portfolio Return on all three sample portfolios | E |
-| E6 | Realized promote on the joint venture: $1.40M, $0.35M and $0 on three pages | E |
-| E7 | GP Economics' "both GP and operator" total ($68.22M) is above Total Economics ($37.86M) | E |
-| E8 | "By year" tables put a full first year in the purchase year and nothing in the last year | E |
-| E10 | Distribution Analysis 2026 Q2 pays LPs $0 with LP capital outstanding | E (recheck) |
-| E11 | Performance Attribution does not add to its total on the joint venture and the separate account | E |
-| E15 | Plan vs. actual quotes "model only" returns where Portfolio Return quotes returns with actual calls | E |
-| E16 | Sub line "peak balance" is below today's balance | E |
-| E17 | Operator Economics, all portfolios: 0.90% a year is below each portfolio's own figure | E |
-| E18 | Three DSCRs for one asset (loans table, certificate, stress) with no labels to tell them apart | E |
-| C3 | Debt, rate protection (two amortizing sample assets): premium on the fold differs from the schedule's total; "all-in strike 9.50%" where strike + spread is 6.41% | C (recheck) |
-| C4 | Debt: loan constant and monthly payment are on the full loan, annual debt service on the drawn balance; the labels do not say so | C |
-| C5 | Two "year 1 debt yields" (18.38% and 18.58%) and two LTVs on one page | C |
-| C6 | Rent Roll "Mo. Left" counts from the purchase date, not today; WALT 3.0 years on one page and 3.79 on another | C |
-| C8 | Debt, rate cap inputs mix what is typed with the executed cap in one table | C |
-| C10 | Asset Return's yearly row does not add up (construction management fees are left out of the row) | C |
-| C11 | Business plan budget (joint venture): the plan column does not add to its cash flow ($5,613) | C |
-| C24 | Cash Flow: unlevered multiple quoted on a basis that differs from price + closing costs on an amortizing asset | C |
-| A7 | An issued report's line reads "NAV $0" beside "LP NAV $4.45M" | A |
-| A8 | "60+ days late" counts disagree between pages | A |
-| A9 | Leverage 59.7% on one page, 63.1% on another; limit 30% vs 35 | A |
-| A1 | Home's "Actions needed" count is 127, then 135 once the leases are read | A |
-| B1 | The IC memo's "Portfolio impact" section does not match the Portfolio Impact page (equity $52.5M vs $39.7M, gross IRR 48.4% vs 53.7%) | B |
-| B2 | Underwriter: pressing "Detailed" changes the return with nothing typed (41.6% to 55.0%: Detailed sells on year-5 NOI, Quick on year 4) | B |
-| B4 | "Break-even occupancy" shows two figures on one page (95% and 152.0%) | B |
-| B5 | Comps: the exit value shown before "Apply to deal" is not the one applied on a Detailed deal ($7.19M vs $7.70M) | B |
-| B6 | "Going-in cap" differs by page for one deal (6.80%, 6.46%, 6.14%, 6.1%) with no label saying which NOI | B |
-| B9 | Underwriter: "Capex funded by" Lender / Equity and "SOFR (flat / spot)" change nothing | B |
-| B13 | Impossible inputs are accepted (price 0 gives "Infinity%", price -5, LTV 150%, hold 0) | B |
-| B15 | Rate cap wording contradicts the yearly rates (strike 3.91%, year 2 uncapped at 6.08%) | B |
-| B17 | Pipeline report "for Model Fund I" counts deals underwritten only in the joint venture | B |
-| B21 | A deal covering its debt 1.75x is told "Equity must fund shortfalls" (the default construction management fee is 1.5% of value every year) | B |
-| D2 | Track Record: "UW IRR 150.8% · UW multiple 2.51x" for a whole sale that Offers showed as underwritten at 47.5% and 4.06x; Sell/Hold's base plan becomes "Sell end of year 1" | D |
-| D3 | Closing statement "Net ≈" ignores the selling costs and loan payoff typed in (the saved line is right) | D |
-| D4 | Loan payoff on a sale is below the loan on Debt and rises with the closing date (to confirm: the holdback being drawn) | D |
-| D5 | A sold asset is still analysed on Sell/Hold; after a part sale it still shows the full SF and loan | D |
-| D10 | Sell/Hold "Term (yrs)" changes nothing | D |
-| D12 | An offer with no price shows "—0" and Assets for Sale says "best net $-6,201,075" | D |
-| D15 | IC approval reads "12 d late" on Dispositions home and the calendar but "Approved" on the sale's workflow | D |
-| D20 | Sell/Hold "Change each hold by" counts from the base plan, not what is showing, and drops a refinance decision silently | D |
+| B3 | A new deal's first underwriting starts at 35% NOI growth and a 4% exit cap; sample deals show IRRs of 41% to 69% (sample realism, with P6) The start is now the firm's market data for the deal's market (a plain 3% with none), with its source shown; the sample deals' own figures follow in 1.3.3.5.2. | B |
+| T7 | An open bug hunt proof counted as "still failing" for any failure. Closed another way: no proof is open any more, all sixteen must pass | review |
+| E2 | Benchmarking shows a net IRR of -88.7% for Model Fund I where Portfolio Return shows "n/m" Benchmarking shows "n/m" under one year, as Portfolio Return does. | E |
+| E3 | Benchmarking, separate account: the public market table shows 42.6% vs 14.7% on every index (the two sides look swapped) The closing value was counted twice; the separate account now reads 14.7% against each index's own figure. | E |
+| E6 | Realized promote on the joint venture: $1.40M, $0.35M and $0 on three pages An outside partner's realized promote is its share of what the waterfall has paid. The by-year and by-asset tables keep their documented convention. | E |
+| E7 | GP Economics' "both GP and operator" total ($68.22M) is above Total Economics ($37.86M) The sentence uses the firm's own share of the GP side. | E |
+| E10 | Distribution Analysis 2026 Q2 pays LPs $0 with LP capital outstanding Capital called during the quarter is in the split. | E (recheck) |
+| E11 | Performance Attribution does not add to its total on the joint venture and the separate account A row nets a later capital call, as the total does. | E |
+| E16 | Sub line "peak balance" is below today's balance The peak includes the fund expense draws; the table's total sums the rows it lists. | E |
+| E17 | Operator Economics, all portfolios: 0.90% a year is below each portfolio's own figure The combined yield is the parts' yearly fees over the commitments (1.31% on the sample firm, by hand). | E |
+| C3 | Debt, rate protection (two amortizing sample assets): premium on the fold differs from the schedule's total; "all-in strike 9.50%" where strike + spread is 6.41% The cap table shows the cap the deal has (typed in the asset model), not the default cap. | C (recheck) |
+| C4 | Debt: loan constant and monthly payment are on the full loan, annual debt service on the drawn balance; the labels do not say so Labels now say which basis each figure is on. | C |
+| C5 | Two "year 1 debt yields" (18.38% and 18.58%) and two LTVs on one page Labels now say which balance; "LTV on price" renamed "Loan ÷ cost to date". | C |
+| C8 | Debt, rate cap inputs mix what is typed with the executed cap in one table An executed cap is the first cap, for its own term; the next cap is bought when it ends. | C |
+| C10 | Asset Return's yearly row does not add up (construction management fees are left out of the row) The column is now "Caps, fees, other" and the row adds up. | C |
+| C24 | Cash Flow: unlevered multiple quoted on a basis that differs from price + closing costs on an amortizing asset The line says the loan's own costs are left out of an all-cash basis. | C |
+| A1 | Home's "Actions needed" count is 127, then 135 once the leases are read Home reads the leases again when the sample load ends. Still to be seen in the browser test of the load (T14). | A |
+| B1 | The IC memo's "Portfolio impact" section does not match the Portfolio Impact page (equity $52.5M vs $39.7M, gross IRR 48.4% vs 53.7%) The memo reads the same assets as Portfolio Impact and prints the two concentration figures. | B |
+| B4 | "Break-even occupancy" shows two figures on one page (95% and 152.0%) An asset on a typed NOI shows no break-even occupancy from the model. | B |
+| B5 | Comps: the exit value shown before "Apply to deal" is not the one applied on a Detailed deal ($7.19M vs $7.70M) The preview uses the NOI the sale is priced on. | B |
+| B13 | Impossible inputs are accepted (price 0 gives "Infinity%", price -5, LTV 150%, hold 0) No cap rate without a price; the loan is held between 0 and the price; warnings name the input. | B |
+| B17 | Pipeline report "for Model Fund I" counts deals underwritten only in the joint venture Totals, closings and the effect on the portfolio count only its own deals and deals not yet underwritten. | B |
+| D3 | Closing statement "Net ≈" ignores the selling costs and loan payoff typed in (the saved line is right) The form's net and the saved closing are one sum. | D |
+| D12 | An offer with no price shows "—0" and Assets for Sale says "best net $-6,201,075" An offer with no price has no net and ranks last. | D |
+| C6 | The lease apply screen's "Months remaining" and WALT count from today, as the Rent Roll does | C |
+| D5 | A sold asset is no longer analysed on Sell/Hold | D |
+| E5 | Portfolio Summary and Home take "called", the line and dry powder from the same sum as Portfolio Return (your answer 1). Model Fund I: nothing called, purchases on the line | E |
+| E18 | Stress test "lowest DSCR" reads the hold year today falls in, and says which (your answer 5) | E |
+| C6 | Decided (your answer 8: "Set the business plan as of acquisition close date"): the first plan stays as of the acquisition closing date, and the page now says so above its targets | C |
+| A8 | A Risk Report for a past quarter reads the aged rent report as of that quarter end (your answer 2) | A |
+| A9 | The leverage limit counts the loan drawn so far, so it agrees with the report's own "loans / value" line (your answer 3) | A |
+| B2 | Quick prices the sale on the NOI of the year after the sale, as Detailed does: pressing "Detailed" with nothing typed no longer moves the return (your answer 4) | B |
+| B6 | Going-in cap is the first year's NOI after the management fee over the price, on every page (your answer 6) | B |
+| B9 | Underwriter: "Capex funded by" is gone (it moved no figure there); the flat SOFR box shows only when no forward curve is in use (your answer 7) | B |
+| D10 | Sell/Hold "Term (yrs)" is gone: it moved no figure (your answer 7) | D |
+| D15 | An approval on the deal's or the sale's workflow marks the calendar's IC approval done (your answer 9) | D |
+| D20 | Sell/Hold "Change each hold by" counts from what is showing and keeps a refinance decision (your answer 10) | D |
+| W1 | Portfolio Summary read 9 of Model Fund I's 12 assets: line $42.04M and dry powder $57.96M against Portfolio Return's figures. Both read the same 12 | review of 1.3.3.5.1 |
+| W2 | The credit line's peak balance missed a draw made inside a quarter | review of 1.3.3.5.1 |
+| W3 | The Pipeline report's sentence, stage table and totals counted another portfolio's deals | review of 1.3.3.5.1 |
+| W4 | Asset Summary loan sizing room "+467999900.0%" | review of 1.3.3.5.1 |
+| W5 | A past quarter's credit report included records dated after the quarter end | bug hunt of 1.3.3.5.1 |
+| W6 | The calendar's IC approval was marked done on one yes of two, after "Not approved", or after a reopened approval; not shown on a line with no date; Home still said "Due now" | bug hunt and reviewers of 1.3.3.5.1 |
+| W7 | Sell/Hold "Change each hold by" turned "Sell now" into a hold; 1.5 years left every multiple blank; the "Adjusted" note stayed after a later change | bug hunt and reviewers of 1.3.3.5.1 |
+| W8 | Track Record "UW IRR" and "UW multiple" for a sale closed with no saved baseline were a one-year hold (-48.2%, 0.52x against 34.0%, 3.09x) | reviewers of 1.3.3.5.1 |
+| W9 | A capital row with no date or amount counted as entered; a stress on an asset with no purchase date used the wrong hold year | bug hunt of 1.3.3.5.1 |
+| W10 | The four sample venture assets lacked the new sale-pricing setting in a firm upgraded from an older sample (sample data version 34) | GitHub's upgrade tests |
+| W11 | Second review of the fixes above: an evening assessment hidden until the next day; a flag cleared after a past quarter not shown as open then; the line peak on a purchase day; Portfolio Summary's PDF and Excel not footing; a deal in no portfolio in nobody's Pipeline totals; Home "Past Due" for an approved deal not yet on the calendar; an approved date that could not be unticked with no word why; re-closing a sale storing a one-year underwriting; "+-9.1% room"; a test pinned to sample version 33 | second review of 1.3.3.5.1 |
+| W12 | Third review: loan sizing read "9.1% over this test" where the loan was 10.0% over; Track Record's note on UW said the opposite of the page; four fixes of the second review had no test that fails without them (proof W2, `tests/e2e/approved13351.e2e.cjs`) | third review of 1.3.3.5.1 |
+
+## Open: figures (1.3.3.5.1)
+
+Figures that are wrong or do not tie. Each gets a proof that fails first, then the fix.
+
+| # | What | Found by |
+|---|---|---|
+| E8 | "By year" tables put a full first year in the purchase year and nothing in the last year Found: a whole hold year is put in the calendar year it starts. The fix moves saved plans, so it goes with the sample load step in 1.3.3.5.2. | E |
+| E15 | Plan vs. actual quotes "model only" returns where Portfolio Return quotes returns with actual calls Found: two honest bases; wording only, in 1.3.3.5.3. | E |
+| C11 | Business plan budget (joint venture): the plan column does not add to its cash flow ($5,613) Found: fees below NOI are in no line. Saved sample budgets need a load step, so with 1.3.3.5.2. | C |
+| A7 | An issued report's line reads "NAV $0" beside "LP NAV $4.45M" Found: the issued sample report covers 9 of the fund's 12 assets. With 1.3.3.5.2 (the sample firm ties out). | A |
+| B15 | Rate cap wording contradicts the yearly rates (strike 3.91%, year 2 uncapped at 6.08%) Found: the figures are right; wording only, in 1.3.3.5.3. | B |
+| B21 | A deal covering its debt 1.75x is told "Equity must fund shortfalls" (the default construction management fee is 1.5% of value every year) Found: the start is 1.5% of price every year. With B3b in 1.3.3.5.2. | B |
+| D2 | Track Record: "UW IRR 150.8% · UW multiple 2.51x" for a whole sale that Offers showed as underwritten at 47.5% and 4.06x. Found: closing a sale cuts the hold and the underwriting is then re-run on the cut hold. The fix keeps the planned hold on the asset, which the sold sample asset needs through a load step, so it goes with 1.3.3.5.2 (a first try in 1.3.3.5.1 left an upgraded firm one field short and was taken out) | D |
+| D4 | Loan payoff on a sale is below the loan on Debt and rises with the closing date (to confirm: the holdback being drawn) Found: the rise is the holdback being drawn (right); the balance between anniversaries is a straight line where Debt draws monthly ($117k apart). The fix moves the sample sale documents, so with 1.3.3.5.2. | D |
+| D5 | Left from D5 (a sold asset now reads "Sold" on Sell/Hold, 1.3.3.5.1): after a part sale the asset still shows the full SF and loan. Needs a design decision: apply the part sale to the asset at closing, or have each page subtract | D |
 
 ## Open: the sample firm ties out (1.3.3.5.2)
 
 | # | What | Found by |
 |---|---|---|
+| S7 | The made-up sample market data service has no NOI growth series, so a firm using only the sample shows the plain 3% start; add the series (with its load step) so the market-data start is seen on the sample firm | Claude |
+| B3b | Left from B3: a new deal still starts at a 4% exit cap (to be read from the firm's market data cap rates), and the sample deals carry NOI growth of 20% to 35% a year, so they show IRRs of 41% to 69% | B |
 | S1 | A new firm gets market data, valuations, business plans, prospects, photos and comps only when "Load Model Fund I" is pressed; the automatic load does not add them (the "no manual loading" rule) | Claude |
 | C2 | The sample lease for a tenant does not tie to the rent roll (Blue Mesa Fulfillment: abstract ends 4/30/2027 at $17.94; rent roll ends 6/27/2029 at $42.07) | A5, C2 |
 | A10 | Sample sale dates are out of order | A |
@@ -111,13 +134,52 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | E2b | Model Fund I has no peer row for its vintage, so Benchmarking shows no quartile | E |
 | C15 | The manual's mark-to-market figures for the sample rent rolls (86–195%) do not match the screen (+34.0%) | C |
 | C1 | Business plans missing on Model Fund I assets | C (recheck: seen on the thin test firm; the firm loaded like the user's has them) |
-| B3 | A new deal's first underwriting starts at 35% NOI growth and a 4% exit cap; sample deals show IRRs of 41% to 69% (sample realism, with P6) | B |
 | B23 | No sample acquisition documents, comps or submarket on the five pipeline deals | B |
 | D1 | Sample sales are priced at about half the app's own value (Route 9: value now $25.92M, contract $13.15M; the memo asks to approve a loss) | D (with P6) |
 | D6 | Choosing a "saved snapshot" in the asset list quietly adds it to the portfolio | D (with A11) |
 | D16 | Disposition Candidates and Track Record empty, taxes "no budget" on the sample fund | D (recheck: seen on the thin test firm) |
 | D26b | Sample details: every buyer a "Private investor", wrong counties in parcel notes, a $180,000 roof job against a $10,800 finding | D |
 | S8 | The sample firm has no closed or withdrawn sale, so "Include closed and withdrawn" on Assets for Sale and Offers shows nothing | control check |
+| E30 | Model Fund I's line of credit peaks at $39.71M with no entered capital record and $42.04M with the sample one (fund expenses drawn on the line are added). Both are worked; the sample should carry one figure | 1.3.3.5.1 work |
+| E31 | On the loaded sample firm, Portfolio Summary says "Called $0" at the top and "LP capital called, actual $7.89M" in its plan table (Portfolio Return's TVPI tile says $7.89M called too). Found in the browser, 12/4: the test scenario buys two assets a quarter earlier, the sample capital record still draws for them on the old dates, and the valuation reads the gap as called capital. The sample capital record must be rebuilt from the assets as they are when the scenario loads | 1.3.3.5.1 browser check |
+| E32 | Sample data: the two smaller sample portfolios have called more than their commitments. Sample Industrial Venture I: purchases $72.20M + later asset calls $9.38M + fund expense calls $1.24M = $82.81M called on $80M (dry powder -$2.81M); Sample Separate Account A: $28.01M on $25M (-$3.01M). Found by the test review of 1.3.3.5.1. Fix the sample commitments or assets, see whether $9.38M of later calls in the first year is right, and add the rule "called is never above commitments" to the tie-out test | 1.3.3.5.1 test review |
+| E33 | Answered 12/4 ("I agree with you"): an untagged call counts against the untagged purchases first, in 1.3.3.5.2; the cash-based dry powder and "liquidity available now" come with 1.3.8 Treasury (plan, "Dry powder, agreed 12/4"). The question was: With capital calls entered but not tagged to a purchase, dry powder takes off the calls AND the purchases no entry is tagged to (commitments $100M, $20M called, $5.34M on the line, $49.43M of purchases: dry powder $25.24M). Should an untagged call count against the untagged purchases first? (lib/capitalActivity.js actualCapital, the rule since 1.1.x; pinned as it stands in tests/node/phaseN.test.cjs) | 1.3.3.5.1 test review |
+| E34 | The Pipeline report and Portfolio Impact work dry powder their own way (commitments less purchase equity, sold assets included): Model Fund I $60.29M against Portfolio Summary's $57.96M; the joint venture $7.80M against -$2.82M (lib/pipelineReport.js:91, lib/fundImpact.js:31). One figure everywhere, with the dry powder rule agreed 12/4 | 1.3.3.5.1 bug hunt |
+| E35 | With no capital record entered, the credit line and dry powder leave out the fund expenses the model drew on the line ($39.71M and $60.29M, against $42.04M and $57.96M with the sample record): the cause of E30 (lib/fundPlan.js fundCapital, model branch; components/FundAnalysis.jsx) | 1.3.3.5.1 bug hunt |
+| E36 | Rent Roll "Mo. Left": typing 10 can show 11 (the months are rounded once to store and once to show), when today's day of the month is about 15 from the purchase day (lib/leases.js:52) | 1.3.3.5.1 bug hunt |
+| E37 | Suspected, not reproduced: on a quarter end that is a purchase anniversary, the loan drawn so far misses the month-12 holdback draw by a day (lib/valuations.js:187, lib/fundLimits.js:58; sample asset 1 on 1/30/2027: $4,574,000, a day later $4,630,000) | 1.3.3.5.1 bug hunt |
+| E38 | Sample business plans: the WALT target is lowered to today's actual (lib/samplePlans.js:92), so it is not "as of the closing date" as the page now says (Airport Flex Park shows 0.8 yrs; counted from closing it is 1.6). A plan a person makes is seeded as of closing. To decide with it: how a WALT target fixed at closing reads as leases burn off (it is always "behind" without renewals) | 1.3.3.5.1 reviewers |
+| E39 | Opening a saved snapshot from the asset list changes the portfolio's NAV with nothing edited ($35.98M to $36.10M on Eastside; the counter goes from "12 assets, 3 saved snapshots" to "13 assets, 2 saved snapshots") | 1.3.3.5.1 reviewers |
+| E40 | Asset Business Plan, Budget vs. plan vs. actual: "Cash flow" is not NOI less the two lines above it (Airport $68,157 shown, $72,009 by the lines): the construction management fee has no line, and "TI, leasing and capital" holds the replacement rate caps | 1.3.3.5.1 reviewers |
+| E41 | Asset Business Plan market check compares the average of the renewal targets with market rent ("Target lease-up rent $20.85 against $38.49, -45.8% Below market"; the one lease-up target is $39.64), and disagrees with Valuation's market check on the same asset | 1.3.3.5.1 reviewers |
+| E42 | Valuation: unrealized gain against cost uses the whole capex budget on one asset and none on another (Route 9 cost $13.50M with "Spent $546,000 of $1,000,000"; Airport $7.20M with $129,500 spent); the notes say "price + capex budget", the manual "budget spent by the quarter end" | 1.3.3.5.1 reviewers |
+| E43 | Sample plans: milestones are "done" for leases never signed (Airport "Renew unit 001/002/003 done", "Lease unit 012 done" with 012 vacant); Active Leasing says 012 is vacant "since 8/29/2026" though it was vacant at purchase | 1.3.3.5.1 reviewers |
+| E44 | Rent Roll: a lease that has ended with none recorded after it still counts as leased and occupied with no label (Airport "Leased 11 of 12"); a fold header gives a "next" date that has passed | 1.3.3.5.1 reviewers |
+| E45 | Current Leases: sample leases read "Not linked to a rent roll unit" though the tenant is on the rent roll at that unit; "Apply to rent roll" opens on "+ New unit" | 1.3.3.5.1 reviewers |
+| E46 | Debt: LTC is labelled "Loan / (purchase price + closing costs)" and worked with the capex in (Route 9 58.0% shown, 62.5% by the label); "Not applied yet: the loan agreement" beside "sized by Loan agreement"; the effective rate range ignores the cap in year 2 (6.21% against 6.03% capped); "loan constant 5.66%" beside a debt service that is 5.42% of the loan | 1.3.3.5.1 reviewers |
+| E47 | Quarter-end sub line balance on NAV, Cash flows and Distribution Analysis leaves out the fee and interest draws ($30.90M against the capital record's $32.56M at 9/30/2026); LP NAV is worked on $32.56M and labelled "after $30.90M sub line" | 1.3.3.5.1 reviewers |
+| E48 | The quarter list of the Risk Report and Performance Report offers quarters before the first purchase (2025 Q2 to Q4) and shows 2026 Q3's figures under them | 1.3.3.5.1 reviewers |
+| E49 | "By year" tables put a full first hold year in 2026 and nothing in 2030 (Plan vs. actual fund NOI 2026 $8.01M; Total Economics property management 2026 $0.46M against $0.16M to date); Portfolio Return's calendar years are right | 1.3.3.5.1 reviewers |
+| E50 | Performance Report: "Net LP IRR -97.0%" and "Gross IRR -24.1%" where NAV says "n/m" for the same quarter; the issued line reads "NAV $0"; leverage 60.3% in its limits table and 59.6% in its debt section | 1.3.3.5.1 reviewers |
+| E51 | Plan vs. actual "Forecast" (net LP 30.3%, 2.19x) differs from Portfolio Return and GP Economics (28.0%, 2.21x) without saying it is the model-only forecast | 1.3.3.5.1 reviewers |
+| E52 | GP Partners, All portfolios: "Unfunded $2.38M" where committed less invested is $2.01M; two partners invested above their commitment; "No agreement yet" beside "1 checked" | 1.3.3.5.1 reviewers |
+| E53 | Stress Testing, Portfolio impact: base DSCR is blank for every asset; a cash yield that rose is printed in red; "-0.0 points". Distribution Analysis: proposes $104,124 to LPs with fund cash $1.92M under its minimum, a different minimum from Portfolio Return ($1.84M), and a sample proposal of $0 for the same quarter | 1.3.3.5.1 reviewers |
+| E54 | Wording, format and phone items from the two reviewers: an internal tag "[sale:sample-sale-2]" in critical dates; "$462,412.09 | +$0.09" and "31.90% | 31.91%" in IC approved vs current; KPI targets cut off, not rounded; "Showing all 9 assets" beside "12 assets"; Return Sensitivity offers 3 inputs, the manual lists 5; Valuation heading and "acquisition quarter" wording; mixed "$930,868" and "$1.03M" in one column; phone: Cash Flow opens on Year 0 only, Return Sensitivity shows 1 of 5 columns, the Portfolio Return header card is squeezed; sample tax notes name the wrong county; Home shows no called capital, line or dry powder | 1.3.3.5.1 reviewers |
+| E55 | A closed sale does not tie between Track Record and the asset's Cash Flow and Asset Return: Route 9 reads (27.3%), 0.76x, loss $1,406,921 on Track Record (right by hand) and (25.9%), 0.74x, loss $1,535,684 on Cash Flow, which pays off the whole loan instead of the closing statement's payoff, counts the whole year's cash and treats 310 days as a year | 1.3.3.5.1 reviewers |
+| E56 | Underwriter, Detailed: "All-in basis per SF" adds the Quick Capex box ($800,000) instead of the capital plan ($455,000): Canyon Flex shows $224 / SF, should be $214 | 1.3.3.5.1 reviewers |
+| E57 | Detailed Summary "By year" does not foot: rent + recoveries less expenses is above the NOI shown by $5,865, $9,976 and $19,348 in years 2 to 4 (no vacancy column). Two figures both labelled "Yr 1 NOI" in one fold (before and after the management fee) | 1.3.3.5.1 reviewers |
+| E58 | Portfolio Impact lists Crossroads twice under one label with different results; "$-12.02M" dry powder with "No new limit breaches" and no warning; "vs. owned assets only" changed nothing on two candidates | 1.3.3.5.1 reviewers |
+| E59 | Model Fund I asset count: Home 12, the IC memo's portfolio impact "9 to 10", Market Data "9 of 9 assets tagged", Sell/Hold 12 (the three assets with a sale in process are left out on some pages, unsaid). The Pipeline report's "equity needed" for Model Fund I includes the joint venture's deals | 1.3.3.5.1 reviewers |
+| E60 | Break-even occupancy: the Exit sub-tab says 61%, the "Loan and equity figures" fold says it needs the rent roll. Sell/Hold "Occupancy 92.3%" for Route 9 against a rent roll 87.6% let | 1.3.3.5.1 reviewers |
+| E61 | Offers and Track Record annualise an IRR for a hold under a year; Sell/Hold shows "n/m" for the same assets. Sell/Hold's fund table shows net IRR above gross with no explanation | 1.3.3.5.1 reviewers |
+| E62 | Sample sales: all three lose money with the reason "Business plan complete" (Route 9 under contract at $13.15M, below its $14.00M basis and its $16.55M value); sample REIT and fund buyers typed "Private investor"; Ironworks has no workflow though the manual says each sample purchase has one | 1.3.3.5.1 reviewers |
+| E63 | Closing Calendar: List and Month views do not show Done; Month entries are cut so the deal cannot be told. A stage change on Pipeline overwrites a typed probability | 1.3.3.5.1 reviewers |
+| E64 | Wording, format and layout from the last two reviewers: losses as "$-1,406,921" on Track Record; "$6.85M" shown as "$6.8M" in three places; the sale memo says "No comparable sales on file" beside 6 comps; one BOV with two unlabelled cap rates; "If accepted:" names the best offer after another is selected; Market Data's blank "(9 rows)" item, a duplicate line and an unrounded difference; "under contract (psa)", "loi" and "2027-01-21" in the Pipeline report; stale "left panel", "Debt below" and "market view below" wording; Offers and Pipeline answer columns off the screen at 1280; phone: Portfolio Impact shows nothing, a minus sign wraps on the Underwriter | 1.3.3.5.1 reviewers |
+| E65 | Suspected by the second review, not reproduced: the first completed approval step of any workflow on a deal counts as its IC approval (a custom approval, or the preliminary vote before the final one); the credit line's peak after an expense repayment is low by the interest folded in at each repayment (small); the manual's sample sale reads "23.6% IRR against 20.2% underwritten" where the app gives 21.8% against 19.0% | second review of 1.3.3.5.1 |
+| E66 | The chat's calendar does not know a date ticked Done or an approval given on a workflow (`lib/chatTools.js` calls the calendar with neither), so it can say "not done" beside a page that says done | third review of 1.3.3.5.1 | 1.3.3.5.2 |
+| E67 | Home's "Completed" for an approval given on a workflow does not say it is undone on the workflow (the calendar does); a sale closed after a sale date was typed on the model keeps no underwriting for Track Record; a hand-entered line draw for a fund expense can be counted twice in the line's peak | third review of 1.3.3.5.1 | 1.3.3.5.2 |
+| E68 | Track Record's note on "UW" is not true for a part sale: nothing is kept at the closing of a part sale, so its UW is read from the baseline or the model as they are today and moves when the model is edited after the sale. To settle with the part-sale rule. Also: a loan $1 over a test reads "0.0% over this test"; Home's "approved on the workflow" words have no browser check | fourth check of 1.3.3.5.1 | 1.3.3.5.2 (with the part-sale rule) |
+| MV1 | Model validation (the standing rule of 12/4): an inventory of each model (returns, the promote, debt, NAV and capital accounts, stress) against the rule's list, then the missing tests, with answers worked outside the app | the user, 12/4 | right after 1.3.3.5.2, with the cost basis fix (E42) |
 
 ## Open: consistency and wording (1.3.3.5.3)
 
@@ -190,14 +252,14 @@ From the independent review of 1.3.3.5's new tests and fixes (12/4). The other p
 |---|---|---|
 | T3 | A figure that cannot be worked prints as "—", which the page walk does not count; a page of dashes passes. Count dashes per page on the full sample firm against a recorded number that only goes down | review |
 | T6 | The walk's list of internal record names is short; build it from every id in the firm's data (and the awkward firm's) | review |
-| T7 | An open bug hunt proof counts as "still failing" for any failure; name the exact line that must fail | review |
-| T8 | The figures worked a second time cover a deal with no rent roll and a fixed loan; add a hand-worked two-unit deal with a lease expiring, and a hand-worked waterfall | review |
+| T8 | (A hand-worked waterfall, with and without catch-up, was added in 1.3.3.5.1.) Still open: a hand-worked two-unit deal with a lease expiring | review |
 | T11 | The awkward firm is not shown to be on screen (the long name on a page, the asset count in the list) | review |
 | T13 | The control check passes a slider that moves anything outside its own row; on Stress it should require the answer (the IRR) to move | Claude |
 | S2 | A missing or 0% exit cap now shows on the stress page as "no return under this stress", and the portfolio's IRR is worked without that asset's sale; it should say the exit cap is missing | review |
 | S4 | A part-year loan, cap or swap term now moves the maturity by months on Home, Portfolio Debt and the risk report while the cash flow model works in whole years | review |
 | S5 | Simulated years with no IRR are dropped from the odds without a count | review |
 | S6 | A sale document whose asset was deleted is no longer listed anywhere on Dispositions | review |
+| T14 | The fixes of 1.3.3.5.1 that are on a screen only (B1, B17 on the loaded firm, A1, C4, C5, C24 labels, the "Sold" line) have node proofs or none; each needs a look in the browser tests before the release | Claude |
 | T15 | The control check uses each page in Model Fund I only; the GP Economics box "Show portfolios with an outside GP" needs "All portfolios" | control check |
 
 ## From the plan's parked notes (P)

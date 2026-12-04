@@ -141,7 +141,7 @@ export default function RateCapSchedule({ cap, inputs, loanAmount, onChange, rea
         </span>
       </div>
       <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Num label="Initial strike (SOFR, 0 = none)" suffix="%" step={0.05} value={cap.capStrikePct} onChange={set("capStrikePct")} readOnly={readOnly} />
+        <Num label={executed.has(1) ? "Initial strike (SOFR): the executed cap's" : "Initial strike (SOFR, 0 = none)"} suffix="%" step={0.05} value={cap.capStrikePct} onChange={set("capStrikePct")} readOnly={readOnly || executed.has(1)} />
         <Num label="Cap term" suffix="yrs" step={1} value={cap.capTermYears} onChange={set("capTermYears")} readOnly={readOnly} />
         <Toggle label="Renewal strike" value={cap.capRenewalStrike ?? "reset"} options={[["reset", "Reset to market"], ["same", "Same as initial"]]} onChange={set("capRenewalStrike")} readOnly={readOnly} />
         <Toggle label="Cap pricing" value={cap.capPricing ?? "market"} options={[["market", "Market"], ["manual", "Manual quotes"]]} onChange={set("capPricing")} readOnly={readOnly} />

@@ -289,7 +289,7 @@ function ForwardCurve({ inputs, onChange, onCurveImport }) {
   );
 }
 
-export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked = false, onLinkChange, onCurveImport, asset = null, pipelineRow = null, onRowChange = null, canEdit = true, mid = null }) {
+export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked = false, onLinkChange, onCurveImport, asset = null, pipelineRow = null, onRowChange = null, canEdit = true, mid = null, noiGrowthStart = null }) {
   // 1.2.3: with Detailed on, every change re-runs the build-up (the price moves the reassessed tax; the hold and the date move the years).
   const onChange = (u) => onChangeRaw((prev) => { const next = typeof u === "function" ? u(prev) : u; return next?.detail?.enabled ? withDetail(next) : next; });
   const detailed = !!inputs.detail?.enabled && detailReady(inputs.detail);
@@ -324,7 +324,7 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
         <h2 className="text-[22px] leading-7 font-semibold text-gray-900">Underwriter</h2>
         <p className="text-xs text-gray-500 mt-0.5">
           NOI-driven model: forward 12-month NOI, annual growth, floating-rate loan with rate caps, sale at
-          final-year NOI ÷ exit cap. Independent of the rent-roll inputs on the left.
+          the NOI of the year after the sale ÷ exit cap (as Detailed does). Independent of the rent-roll inputs on the left.
         </p>
         <HowThisWorks tab="quick" />
       </div>
@@ -402,17 +402,7 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           {hasPlan
             ? <div className="col-span-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900" data-testid="uw-capex-from-detail">Capital plan <b>{usd(r.capex)}</b>, of which the loan funds <b>{usd(r.capexHoldback)}</b>: from the projects on the Detailed card&apos;s Capital sub-tab.</div>
             : <NumField label="Capex" prefix="$" step={10000} value={inputs.capex} onChange={set("capex")} />}
-          <div className={`flex flex-col gap-1 ${hasPlan ? "hidden" : ""}`}>
-            <label className="text-xs font-medium text-gray-500">Capex funded by</label>
-            <select
-              value={inputs.capexLenderFunded ? "lender" : "equity"}
-              onChange={(e) => set("capexLenderFunded")(e.target.value === "lender")}
-              className="border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm bg-white"
-            >
-              <option value="lender">Lender (held back in the loan)</option>
-              <option value="equity">Equity</option>
-            </select>
-          </div>
+          {/* 1.3.3.5.1 (the user, 12/4): "Capex funded by" changed no figure since 1.1.32 (the capex is held back inside the loan either way) and is gone. */}
         </Group>
 
         <Group title="Operations & exit" testId="uw-fold-ops" open={startOpen} summary={`Yr 1 NOI ${usd(r.years[0]?.noi ?? 0)} · ${inputs.holdYears}-yr hold · exit cap ${Number(inputs.exitCapPct ?? 0).toFixed(2)}%`}>
@@ -421,6 +411,8 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
           ) : (<>
             <NumField label="Yr 1 NOI (fwd 12m)" prefix="$" step={10000} value={inputs.noiYear1} onChange={set("noiYear1")} />
             <NumField label="NOI growth yr 2+" suffix="%" step={1} value={inputs.noiGrowthPct} onChange={set("noiGrowthPct")} />
+            {/* 1.3.3.5.1: where the starting figure came from, while it is still the starting figure. */}
+            {noiGrowthStart && Number(inputs.noiGrowthPct) === noiGrowthStart.pct && <p className="col-span-2 text-xs text-gray-500" data-testid="noi-growth-source">NOI growth: {noiGrowthStart.note}</p>}
           </>)}
           <NumField label="Hold" suffix="yrs" step={1} value={inputs.holdYears} onChange={set("holdYears")} />
           <NumField label="Exit cap" suffix="%" step={0.25} value={inputs.exitCapPct} onChange={set("exitCapPct")} />
@@ -451,7 +443,8 @@ export default function QuickUnderwrite({ inputs, onChange: onChangeRaw, linked 
         <Group title="Loan" testId="uw-fold-loan" open={startOpen} summary={`${inputs.ltvPct}% LTV · ${usd(r.loan)} · ${rateText}`}>
           <NumField label="LTV (of price)" suffix="%" step={1} value={inputs.ltvPct} onChange={set("ltvPct")} />
           <NumField label="Amortization" suffix="yrs" step={5} value={inputs.amortYears} onChange={set("amortYears")} />
-          <NumField label="SOFR (flat / spot)" suffix="%" step={0.05} value={inputs.sofrPct} onChange={set("sofrPct")} />
+          {/* 1.3.3.5.1: the flat SOFR is read only when no forward curve is in use, so it is shown only then. */}
+          {inputs.sofrCurveSource !== "pensford" && <NumField label="SOFR (flat, for years the curve below leaves blank)" suffix="%" step={0.05} value={inputs.sofrPct} onChange={set("sofrPct")} />}
           <NumField label="Spread" suffix="%" step={0.05} value={inputs.spreadPct} onChange={set("spreadPct")} />
           <NumField label="Initial term" suffix="yrs" step={1} value={inputs.initialTermYears} onChange={set("initialTermYears")} />
           <NumField label="Extensions (count)" step={1} value={inputs.extensionCount} onChange={set("extensionCount")} />

@@ -88,7 +88,7 @@ const strip = (r) => JSON.stringify({ ...r, annualCashFlows: r.annualCashFlows.m
     const mine = { id: SRF.SAMPLE_REFI_DEAL, inputs: { ...inp, refinance: { ...rf, loanAmount: 1 } } };
     check(SRF.withSampleRefinance(mine) === mine && SRF.withSampleRefinance({ id: "other", inputs: { ...inp, refinance: null } }).inputs.refinance == null, "a refinance already on the asset is left alone; no other asset gets one");
     const page = read("app/page.jsx");
-    check(SP.SAMPLE_DATA_VERSION === 33 && /if \(fromVersion < 32\) setDealsOpen\(\(prev\) => \(prev\.some\(\(d\) => withSampleRefinance\(d\) !== d\) \? prev\.map\(withSampleRefinance\) : prev\)\);/.test(page) && /built = built\.map\(withSampleRefinance\)/.test(read("lib/sampleFund.js")), "sample data version 32: the load step, and the same step in the fund a new firm gets");
+    check(SP.SAMPLE_DATA_VERSION === 34 && /if \(fromVersion < 32\) setDealsOpen\(\(prev\) => \(prev\.some\(\(d\) => withSampleRefinance\(d\) !== d\) \? prev\.map\(withSampleRefinance\) : prev\)\);/.test(page) && /built = built\.map\(withSampleRefinance\)/.test(read("lib/sampleFund.js")), "sample data version 32: the load step, and the same step in the fund a new firm gets");
   }
 
   // ── D. The function that reads a loan document ──

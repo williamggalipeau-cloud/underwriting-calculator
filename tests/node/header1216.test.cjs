@@ -87,7 +87,7 @@ check(H.headerLine({ created: "2026-12-01" }) === "Created 12/1/2026" && H.heade
   const man = read("docs/USER_MANUAL.md");
   check(/What's in 1\.2\.16/.test(man) && man.includes("CRE Intelligence and Analysis") && /lib\/pdfHeader\.js/.test(man), "the manual has the release, the subtitle and the header");
   const ver = j(R + "/lib/version.js"), patch = Number(ver.APP_VERSION.split(".")[2]);
-  check((/^1\.2\.\d+$/.test(ver.APP_VERSION) ? patch >= 16 : /^1\.([3-9]|\d\d)\.\d+(\.\d+)?$/.test(ver.APP_VERSION)) && JSON.parse(read("package.json")).version === ver.APP_VERSION, "the version is 1.2.16 or later, the same in both places");
+  check((/^1\.2\.\d+$/.test(ver.APP_VERSION) ? patch >= 16 : /^1\.([3-9]|\d\d)\.\d+(\.\d+)*$/.test(ver.APP_VERSION)) && JSON.parse(read("package.json")).version === ver.APP_VERSION, "the version is 1.2.16 or later, the same in both places");
 }
 console.log(`header1216: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

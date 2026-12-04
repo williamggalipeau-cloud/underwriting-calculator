@@ -6,11 +6,11 @@ import { moneyShort } from "@/lib/format";
 import { useEffect, useMemo, useState } from "react";
 import { applyStress, rateRiseNote } from "@/lib/stress";
 import { underwrite } from "@/lib/calculations";
-import { assetQuarterlyEvents, xirr } from "@/lib/fundTimeline";
+import { xirr } from "@/lib/fundTimeline";
 import { allHistoryOdds, factorHistories, heldUp, moveText, replay, replayYears, yearsWithHistory, HISTORY_MIN_YEARS } from "@/lib/backtest";
 import { todayLocalISO } from "@/lib/today";
 import { defaultRiskFree, defaultTarget, riskAdjusted } from "@/lib/riskAdjusted";
-import { PORTFOLIO_ID, ZERO_FACTORS, addFactors, distribution, factorsText, isZero, portfolioFactorsFor, portfolioReplay, portfolioSimulator, portfolioYears, stressedDeal, summarise } from "@/lib/stressPortfolio";
+import { PORTFOLIO_ID, ZERO_FACTORS, addFactors, distribution, factorsText, isZero, portfolioFactorsFor, portfolioReplay, portfolioSimulator, portfolioYears, savedPortfolioIrr, stressedDeal, stressedEvents, summarise } from "@/lib/stressPortfolio";
 import { DEFAULT_CORR, FACTORS, FACTOR_LABELS, bandOfProb, combinedSigma, factorOdds, jointOdds, oddsText, oneInText, sigmas, simulate, volatility } from "@/lib/stressSigma";
 
 // ── Formatting helpers ────────────────────────────────────────────────────────
@@ -140,7 +140,7 @@ const DEFAULT_FACTORS = {
   exitCapDelta: 0, opexDelta: 0, constructionDelta: 0,
 };
 
-export default function StressTest({ inputs, results, savedDeals, activeId = null, onStressedDealsChange, market = null, curve = undefined }) {
+export default function StressTest({ inputs, results, savedDeals, fundTerms = null, activeId = null, onStressedDealsChange, market = null, curve = undefined }) {
   // 1.3.3.3 (the user, 12/3: "the IRR doesn't change regardless of what risk factor adjustment I make"): the asset chosen
   // at the top of the app is listed ONCE. Until now it was listed first as "active" and again among the portfolio's
   // assets, and factors kept under "active" never reached the Portfolio IRR. When it is one of the portfolio's assets
@@ -261,8 +261,8 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
   const [riskEdits, setRiskEdits] = useState({}); // { [asset]: { rf, target } }: typed here, for this visit
   // Portfolio IRR on quarterly dated flows (each asset from its acquisition date), matching Portfolio Return.
   const basePortfolioIRR = useMemo(
-    () => xirr(savedDeals.flatMap((d) => assetQuarterlyEvents(d).gross)) * 100,
-    [savedDeals]
+    () => savedPortfolioIrr(savedDeals, fundTerms),
+    [savedDeals, fundTerms]
   );
   // For the whole portfolio the risk-free rate is the forward curve over the assets' average hold, and the target
   // starts at the plan's own portfolio IRR (a portfolio has no business plan target of its own).
@@ -275,13 +275,13 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
   // worked in steps so the page stays responsive, once for the portfolio as it is; a stress only moves where the
   // stressed IRR falls among those years.
   const volEditKey = JSON.stringify(volEdits);
-  const pfToken = useMemo(() => ({}), [savedDeals, market]); // eslint-disable-line react-hooks/exhaustive-deps -- a new token when the assets or the market data change
+  const pfToken = useMemo(() => ({}), [savedDeals, market, fundTerms]); // eslint-disable-line react-hooks/exhaustive-deps -- a new token when the assets or the market data change
   const [pfSim, setPfSim] = useState(null);
   const [pfProgress, setPfProgress] = useState(0);
   useEffect(() => {
     if (!isPortfolio || pfSim?.token === pfToken) return undefined;
     let stop = false, runner;
-    try { runner = portfolioSimulator(savedDeals, { market }); } catch (e) { setPfSim({ token: pfToken, error: e.message }); return undefined; }
+    try { runner = portfolioSimulator(savedDeals, { market, terms: fundTerms }); } catch (e) { setPfSim({ token: pfToken, error: e.message }); return undefined; }
     const tick = () => {
       if (stop) return;
       if (runner.step(25)) { setPfSim({ token: pfToken, outcomes: runner.outcomes(), unworkable: runner.unworkable() }); return; }
@@ -315,21 +315,19 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
 
   // ── Stress each asset of the portfolio: what it carries from the whole portfolio, plus its own ──
   const stressedSavedDeals = useMemo(
-    () => savedDeals.map((deal) => stressedDeal(deal, addFactors(portfolioFactorsFor(pf, deal.id), factorsById[deal.id] ?? DEFAULT_FACTORS))),
+    () => savedDeals.map((deal) => stressedDeal(deal, addFactors(portfolioFactorsFor(pf, deal.id), factorsById[deal.id] ?? DEFAULT_FACTORS), todayLocalISO(), fundTerms)),
     [savedDeals, factorsById, pf]
   );
   const stressedPortfolioIRR = useMemo(
     () =>
       xirr(
-        stressedSavedDeals.flatMap(
-          (d) => assetQuarterlyEvents({ ...d, irrFlows: d.stressedIrrFlows, opFlows: d.stressedOpFlows, reversion: d.stressedReversion, reserveBasis: d.stressedReserveBasis }).gross
-        )
+        stressedSavedDeals.flatMap((d) => stressedEvents(d, fundTerms))
       ) * 100,
-    [stressedSavedDeals]
+    [stressedSavedDeals, fundTerms]
   );
   // The whole portfolio's page: each asset in the plan and under the stress, the lowest IRR and the lowest DSCR.
-  const pfBase = useMemo(() => summarise(savedDeals.map((d) => stressedDeal(d, ZERO_FACTORS))), [savedDeals]);
-  const pfNow = useMemo(() => summarise(stressedSavedDeals), [stressedSavedDeals]);
+  const pfBase = useMemo(() => summarise(savedDeals.map((d) => stressedDeal(d, ZERO_FACTORS, todayLocalISO(), fundTerms)), fundTerms), [savedDeals, fundTerms]);
+  const pfNow = useMemo(() => summarise(stressedSavedDeals, fundTerms), [stressedSavedDeals, fundTerms]);
   const pfDist = useMemo(() => (pfSimNow?.outcomes ? distribution(pfSimNow.outcomes, stressedPortfolioIRR, pfSimNow.unworkable) : null), [pfSimNow, stressedPortfolioIRR]);
 
   // 1.2.35: the answer at the top: the stressed IRR, its change against the plan, and the odds of a return this bad.
@@ -391,7 +389,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(isPortfolio ? [
             { label: "Lowest asset IRR", base: pfBase.rows.find((r) => r.id === pfNow.lowestIrr?.id)?.irr ?? NaN, stressed: pfNow.lowestIrr?.irr ?? NaN, format: "pct", threshold: 14, note: pfNow.lowestIrr ? `${pfNow.lowestIrr.name}${Number.isFinite(pfNow.lowestIrr.irr) ? "" : ": no return under this stress"}` : undefined },
-            { label: "Lowest DSCR", base: pfBase.rows.find((r) => r.id === pfNow.lowestDscr?.id)?.dscr ?? NaN, stressed: pfNow.lowestDscr?.dscr ?? NaN, format: "x", threshold: 1.25, note: pfNow.lowestDscr?.name },
+            { label: "Lowest DSCR", base: pfBase.rows.find((r) => r.id === pfNow.lowestDscr?.id)?.dscr ?? NaN, stressed: pfNow.lowestDscr?.dscr ?? NaN, format: "x", threshold: 1.25, note: pfNow.lowestDscr ? `${pfNow.lowestDscr.name} · hold year ${pfNow.lowestDscr.dscrYear ?? 1}` : undefined },
           ] : [
             {
               label: "Eq. Multiple",

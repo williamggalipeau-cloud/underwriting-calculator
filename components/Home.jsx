@@ -67,7 +67,7 @@ const Head = () => (
 // Status (user, 11/24): the Done button is gone; choosing Completed marks the
 // item done (it leaves Actions Needed); choosing its open status again undoes it.
 const StatusCell = ({ a, onMarkDone }) => {
-  if (!onMarkDone || a.resolved || a.state === "past") return <Status s={a.status} />;
+  if (!onMarkDone || a.resolved || a.state === "past" || a.done?.workflow) return <Status s={a.done?.workflow ? "Completed" : a.status} />; // approved on the workflow: undone there, not here
   const open = a.date && a.days < 0 ? "Past Due" : a.days != null && a.days > 30 ? "Upcoming" : "Due now";
   const cur = a.done ? "Completed" : a.status;
   return (
@@ -79,7 +79,7 @@ const StatusCell = ({ a, onMarkDone }) => {
 };
 const monthLabel = (iso) => new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
-export default function Home({ figures = [], deals = [], funds = {}, valuations = {}, curve, scopeName = "", tabLabels = {}, onOpenTab, onOpenDeal, actions = [], pipeline = [], workspaceId = null, done = {}, onMarkDone = null, workflowItems = [] }) {
+export default function Home({ figures = [], deals = [], funds = {}, valuations = {}, curve, scopeName = "", tabLabels = {}, onOpenTab, onOpenDeal, actions = [], pipeline = [], workspaceId = null, refresh = 0, workflows = null, done = {}, onMarkDone = null, workflowItems = [] }) {
   const todayISO = todayLocalISO();
   // Lease abstracts (critical dates) when signed in to the firm's workspace.
   const [leases, setLeases] = useState(null);
@@ -90,8 +90,10 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
     listLeases(workspaceId).then((l) => live && setLeases(l)).catch(() => {});
     listDealDocs(workspaceId).then((l) => live && setDealDocs(l.filter((x) => x.doc_type === "insurance_cert"))).catch(() => {});
     return () => { live = false; };
-  }, [workspaceId]);
-  const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done, extra: workflowItems }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, done, workflowItems]);
+  }, [workspaceId, refresh]); // 1.3.3.5.1: read again when a sample load ends (the count was short until Home was opened again)
+  // 1.2.2: deals in process, the Closing Calendar's own rows.
+  const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO, workflows }), [pipeline, deals, todayISO, workflows]);
+  const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done, extra: workflowItems, workflows }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, done, workflowItems, workflows]);
   const execCal = useMemo(() => executiveEvents(ac.calendar), [ac.calendar]); // 1.2.23: executive-level dates only
   const pastItems = execCal.filter((x) => x.days < 0);
   // Default view: the next three months (user, 11/24); Show all goes to a year out.
@@ -122,8 +124,6 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
   const listed = calItems.filter((x) => !isClosed(x.date.slice(0, 7))); // the events on the screen
   const calIndex = new Map(listed.map((x, i) => [x, i])); // each listed event's place (a phone shows the first 5)
   const attention = ac.actions;
-  // 1.2.2: deals in process, the Closing Calendar's own rows.
-  const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO }), [pipeline, deals, todayISO]);
   const buyRows = inProcess.filter((r) => r.kind === "purchase"), sellRows = inProcess.filter((r) => r.kind === "sale");
   const watch = useMemo(() => planWatchList(deals, funds, valuations, { todayISO, calendar: ac.calendar }), [deals, funds, valuations, todayISO, ac.calendar]);
   const [allWatch, setAllWatch] = useState(false);
@@ -357,7 +357,7 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
                         <tr key={`${a.key}-${i}`} data-testid="calendar-item" data-state={a.state} data-days={a.days} data-phone-more={!phoneAllCal && calIndex.get(a) >= 5 ? "true" : undefined} className="align-top">
                           <td className={`px-2 py-1.5 font-medium ${a.state === "done" || a.state === "past" ? "text-gray-500" : ""}`} data-testid="cell-asset">{a.asset || "—"}</td>
                           <td className={`whitespace-nowrap px-2 py-1.5 tabular-nums ${cls}`}>{usDate(a.date)}<span className="block text-xs text-gray-500">{a.days < 0 ? `${-a.days} d ago` : `${a.days} d`}</span></td>
-                          <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={cls}>{shortText(a)}{a.state === "done" && a.done && <span className="ml-1 text-emerald-700">✓ done {usDate(String(a.done.at).slice(0, 10))}{a.done.by ? ` by ${a.done.by}` : ""}</span>}</span></div></td>
+                          <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={cls}>{shortText(a)}{a.state === "done" && a.done && <span className="ml-1 text-emerald-700">✓ {a.done.workflow ? "approved on the workflow" : "done"}{a.done.at ? ` ${usDate(String(a.done.at).slice(0, 10))}` : ""}{a.done.by ? ` by ${a.done.by}` : ""}</span>}</span></div></td>
                           <td className="whitespace-nowrap px-2 py-1.5" data-testid="cell-owner"><Owner o={a.owner} /></td>
                           <td className="px-2 py-1.5"><StatusCell a={a} onMarkDone={onMarkDone} /></td>
                           <td className="whitespace-nowrap px-2 py-1.5 text-right">

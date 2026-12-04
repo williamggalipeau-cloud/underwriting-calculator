@@ -197,7 +197,7 @@ function world({ files, secret = "s".repeat(64), refused = [], admin = true } = 
   // 9. The release's own records.
   const V = j(R + "/lib/version.js");
   const manual = read("docs/USER_MANUAL.md"), plan = read("docs/DEAL_DOCUMENTS_PLAN.md");
-  check(/^1\.3\.\d+(\.\d+)?$/.test(V.APP_VERSION ?? V.VERSION ?? V.default ?? ""), "the version is 1.3.1.2 or later");
+  check(/^1\.3\.\d+(\.\d+)*$/.test(V.APP_VERSION ?? V.VERSION ?? V.default ?? ""), "the version is 1.3.1.2 or later");
   check(/### What's in 1\.3\.1\.2/.test(manual) && /New in 1\.3\.1\.2\./.test(manual) && /\| \*\*1\.3\.1\.2\*\* \|/.test(manual), "the manual has the release's notes and its roadmap row");
   check(/Restoring a file from the backup folder/.test(manual) && /Download all files/.test(manual) && !/GCS_BACKUP_KEY|Storage Object Creator/.test(manual), "the manual has the setup steps, the download and how to restore a file, and no Google step");
   check(/\| 1\.3\.1\.2 \|/.test(plan) && /Go with option 2/.test(plan) && /do it in supabase/.test(plan), "the plan has the release's row and the user's decisions");

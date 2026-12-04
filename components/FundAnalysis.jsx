@@ -5,7 +5,7 @@ import { moneyShort } from "@/lib/format";
 import { useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { FUND_TYPES, filterFundsByType } from "@/lib/fundTypes";
-import { grossMultipleOf, waterfallConfig } from "@/lib/fundPlan";
+import { grossMultipleOf, linePeakOf, waterfallConfig } from "@/lib/fundPlan";
 import {
   acquisitionDate,
   assetQuarterlyEvents,
@@ -304,7 +304,7 @@ function PerformanceAttribution({ deals, fundIRR, totalEquity, totalDistribution
     const equity    = d.metrics.equityRequired ?? 0;
     const equityWt  = totalEquity > 0 ? equity / totalEquity : 0;
     const assetIRR  = d.metrics.irr;
-    const assetDist = d.irrFlows.slice(1).reduce((s, v) => s + Math.max(v, 0), 0);
+    const assetDist = d.irrFlows.slice(1).reduce((s, v) => s + v, 0); // net of a negative year, as the Fund Total and the EM beside it
     const distWt    = totalDistributions > 0 ? assetDist / totalDistributions : 0;
     const irrSpread = isFinite(assetIRR) && isFinite(fundIRR) ? assetIRR - fundIRR : NaN;
     const wtdContrib = isFinite(assetIRR) ? equityWt * assetIRR : NaN; // equity-weighted IRR contribution
@@ -711,7 +711,8 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
   ];
   // Automatic fund-expense entries count as activity alongside manual ones.
   const manualActivity = activity.filter((a) => !a.auto);
-  const actual = actualCapital(manualActivity.length ? [...manualActivity, ...(flows.autoActivity ?? [])] : manualActivity, {
+  const enteredActual = manualActivity.some((a) => a.type !== "distribution" && a.type !== "expense" && a.date && Number(a.amount) > 0); // 1.3.3.5.1: as lib/fundPlan fundCapital
+  const actual = actualCapital(enteredActual ? [...manualActivity, ...(flows.autoActivity ?? [])] : manualActivity, {
     todayISO,
     ipEndISO: fd.investmentPeriodEnd,
     commitments,
@@ -720,6 +721,8 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
   const capital = actual.hasActuals
     ? { ...actual, commitments, ipOpen: modelCapital.ipOpen, actual: true }
     : modelCapital;
+  // The line's highest balance with the fund expense draws on it (they are on the same facility), never below today's.
+  const linePeak = linePeakOf(line, capital, flows);
   const outsideIP = deals.filter((d) => {
     const acq = acquisitionDate(d, fund);
     return acq <= fund.finalClose || acq > fd.investmentPeriodEnd;
@@ -959,7 +962,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
             {[
-              ["Peak balance", fmtM(line.peak), `${fmtPct((line.peak / line.size) * 100, 0)} of facility`],
+              ["Peak balance", fmtM(linePeak), `${fmtPct((linePeak / line.size) * 100, 0)} of facility`],
               ["Interest", fmtM(line.interest), `Avg draw outstanding ${fmt(line.avgDays, 0)} days`],
               ["Unused fees", fmtM(line.unusedFees), `Through ${fmtDate(line.endDate)}`],
               ["Net LP IRR", `${fmtPct(fundWf.lpIRR)}`, usingActuals ? `${fmtPct(modelWf.lpIRR)} model only` : `${fmtPct(fundWfNoLine.lpIRR)} without the line`],

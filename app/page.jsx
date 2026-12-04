@@ -109,7 +109,8 @@ import { FundUwTable } from "@/components/UwVsActual";
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
 import Valuations from "@/components/Valuations";
 import AssetSummary from "@/components/AssetSummary";
-import { QUICK_DEFAULTS, capEngineFields, capSettingsFor, toMainInputs } from "@/lib/quickUnderwrite";
+import { QUICK_DEFAULTS, capEngineFields, capSettingsFor, capSettingsFromModel, toMainInputs } from "@/lib/quickUnderwrite";
+import { noiGrowthStart, quickDefaultsFor } from "@/lib/dealDefaults";
 import { withSampleMedia } from "@/lib/sampleMedia";
 import { ACTIVE_STAGES as PIPELINE_ACTIVE, EMPTY_PIPELINE, makePipelineDeal, toQuickInputs } from "@/lib/pipeline";
 import { EMPTY_GP_PARTNERS, addPartner, applyAgreements, gpPartnersOf, mergeGpPartners, removeAgreement, saveAgreement } from "@/lib/gpPartners";
@@ -137,7 +138,7 @@ import { sampleFundData, samplePipelineCandidate, withSampleBenchmarks, SAMPLE_I
 import { isSampleVentureDeal, sampleVenturesToAdd, withSampleMoveOut, withSampleSetupTerms, withSampleVentureFacts, SAMPLE_VENTURE_NAMES } from "@/lib/sampleVentures";
 import { withSampleTenantInsurance } from "@/lib/sampleTenantInsurance";
 import { sampleVentureFundData, sampleVenturePlan, sampleVenturesFull, withSampleVentureData } from "@/lib/sampleVentureData";
-import { refreshSampleActuals, refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
+import { withSampleForwardExit, refreshSampleActuals, refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
 import { buildSampleDeals, currentSampleDate, currentSampleHold, sampleUnitCount, snapshotDeal, withSizingConstraints, SAMPLE_FUND_NAME, OLD_SAMPLE_FUND_NAME, SAMPLE_FUND_COMMITMENTS, SAMPLE_FUND_FEE_TERMS, SAMPLE_DATA_VERSION, withSampleCmFeeBasis } from "@/lib/samplePortfolio";
 import { DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { anchorCurveToLive, fetchNyFedRates } from "@/lib/nyfed";
@@ -403,6 +404,8 @@ export default function Home() {
   const [funds, setFundsRaw] = useState(initialFunds);
   const [fundEditor, setFundEditor] = useState(null); // null | { mode: "new" } | { mode: "edit", name }
   const [comps, setCompsRaw] = useState(DEFAULT_COMPS_STATE);
+  // 1.3.3.5.1: a deal not underwritten yet starts from the firm's market data for its market (lib/dealDefaults.js).
+  const quickBase = (d) => quickDefaultsFor(comps?.market ?? null, d?.inputs?.submarketId ?? null);
   const [pipeline, setPipelineRaw] = useState(EMPTY_PIPELINE);
   const [gpPartners, setGpPartnersRaw] = useState(EMPTY_GP_PARTNERS); // 1.1.10: Finance → GP Partners
   const [workflows, setWorkflowsRaw] = useState(EMPTY_WORKFLOWS); // 1.3.1: Setup → Workflows, and the workflows in use
@@ -521,7 +524,7 @@ export default function Home() {
     setDeals((prev) =>
       prev.map((d) => {
         if (d.id !== activeDealId) return d;
-        const current = d.quick ?? QUICK_DEFAULTS;
+        const current = d.quick ?? quickBase(d);
         const quick = typeof updater === "function" ? updater(current) : updater;
         return { ...d, ...uwStamp(d), quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs };
       })
@@ -536,11 +539,12 @@ export default function Home() {
     setDeals((prev) =>
       prev.map((d) => {
         if (d.id !== activeDealId) return d;
-        const quick = { ...(d.quick ?? QUICK_DEFAULTS), ...patch };
-        if (d.linked) return { ...d, quick, inputs: toMainInputs(quick, d.inputs) };
+        if (d.linked) { const quick = { ...(d.quick ?? quickBase(d)), ...patch }; return { ...d, quick, inputs: toMainInputs(quick, d.inputs) }; }
         const loan = underwrite(d.inputs).debt.loanAmount;
+        // 1.3.3.5.1: the first edit of a cap typed in the asset model starts from that cap, not from the defaults.
+        const quick = { ...(d.quick ?? { ...quickBase(d), ...(capSettingsFromModel(d.inputs, loan) ?? {}) }), ...patch };
         // Executed caps (applied confirmations) keep their actual terms.
-        const modeled = { ...d.inputs, ...capEngineFields(capSettingsFor(quick, d.inputs), loan) };
+        const modeled = { ...d.inputs, ...capEngineFields(capSettingsFor(quick, d.inputs, loan), loan) };
         return { ...d, quick, inputs: (d.inputs.executedCaps ?? []).reduce(applyExecutedCap, modeled) };
       })
     );
@@ -1192,7 +1196,7 @@ export default function Home() {
               ...d,
               linked,
               inputs: linked
-                ? toMainInputs(d.quick ?? QUICK_DEFAULTS, d.inputs)
+                ? toMainInputs(d.quick ?? quickBase(d), d.inputs)
                 : { ...d.inputs, noiOverrideEnabled: d.inputs.noiOverrideEnabled },
             }
           : d
@@ -1306,7 +1310,7 @@ export default function Home() {
     // No expected close: the end of the quarter about three months out.
     const d0 = new Date();
     const close = pl.expectedClose || new Date(Date.UTC(d0.getUTCFullYear(), Math.floor((d0.getUTCMonth() + 3) / 3) * 3 + 3, 0)).toISOString().slice(0, 10);
-    const quick = { ...QUICK_DEFAULTS, ...toQuickInputs(pl), acquisitionDate: close };
+    const quick = { ...quickBase({ inputs: { submarketId: pl.submarketId ?? null } }), ...toQuickInputs(pl), acquisitionDate: close };
     const base = { ...DEFAULT_INPUTS, propertyName: pl.name || "Pipeline deal", address: pl.address, city: pl.city, state: pl.state, ...(pl.zip ? { zip: String(pl.zip) } : {}), ...(pl.sf ? { squareFootage: pl.sf } : {}), fundName: "", units: [] };
     return { id: `pl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, linked: true, quick, inputs: toMainInputs(quick, base), pipelineId: pl.id };
   }
@@ -1895,7 +1899,7 @@ export default function Home() {
       has: (n) => !!fundsNow?.[n],
       today: todayLocalISO(),
       makeDeal: pipelineToDeal,
-      remodel: (d, patch) => { const quick = { ...(d.quick ?? QUICK_DEFAULTS), ...patch }; return { ...d, quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs }; },
+      remodel: (d, patch) => { const quick = { ...(d.quick ?? quickBase(d)), ...patch }; return { ...d, quick, inputs: d.linked ? toMainInputs(quick, d.inputs) : d.inputs }; },
     });
     if (!plan.changed) return plan;
     // 1.2.3: the sample deal with a detailed underwriting gets it as its underwriting is made.
@@ -1935,7 +1939,10 @@ export default function Home() {
       // record, Property Management section or prospect came back each time. They now run only on a fund that has
       // not been through this release (version 17); a later release gates its own new step on its own version.
       const SAMPLE_LIMITS_SINCE = 17, firstPass = fromVersion < 17;
-      const withDocs = (d) => {
+      const withDocs = (d0) => {
+        // 1.3.3.5.1 (version 34): the sample venture assets price their sale on the NOI of the year after it, as a fresh load does.
+        let d = d0;
+        if (fromVersion < 34 && isSampleVentureDeal(d.id)) { const v = withSampleForwardExit(d.inputs); if (v !== d.inputs) d = { ...d, inputs: v }; }
         if (!firstPass) return d; // 1.1.33: the steps below have run on this fund; a later release puts its own step, gated on its own version, above this line
         // 1.1.27: the joint venture's and separate account's assets: building and site facts (only where none) and the tenant that moved out (only where the asset has no move-out).
         if (isSampleVentureDeal(d.id)) {
@@ -2961,6 +2968,7 @@ export default function Home() {
             )}
             {isFunctionHome(activeTab) && functionOfHome(activeTab) && (
               <FunctionHome
+                refresh={sampleDocMsg ? 1 : 0} workflows={workflows}
                 label={functionOfHome(activeTab)}
                 deals={firmFundDeals} funds={funds} valuations={valuations} pipeline={pipeline?.deals ?? []}
                 done={comps?.actionsDone ?? {}} workflowItems={workflowItems} workspaceId={session && dbLink?.id ? dbLink.id : null}
@@ -2971,6 +2979,7 @@ export default function Home() {
             )}
             {activeTab === "home" && (
               <HomeView
+                refresh={sampleDocMsg ? 1 : 0} workflows={workflows}
                 workflowItems={workflowItems}
                 pipeline={pipeline?.deals ?? []}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
@@ -3189,7 +3198,8 @@ export default function Home() {
                     <fieldset disabled={passed} className={`min-w-0 space-y-4 ${passed ? "opacity-60" : ""}`} data-testid={passed ? "screener-readonly" : undefined}>
                       <ScreenerFundImpact activeDeal={activeDeal} deals={deals} funds={row ? funds : viewFunds /* 1.1.35: a pipeline deal can be modelled in any portfolio, whatever the header selects */} todayISO={today} curve={effectiveCurve(baseCurve, anchorToLive, live)} defaultFund={row ? fundOfDeal(pipeline.deals ?? [], activeDeal.id) : ""} requireFund={!!row} onOpenImpact={(f) => { preloadImpact(activeDeal.id, f); setActiveTab("impact"); }} />
                       <QuickUnderwrite
-                        inputs={activeDeal.quick ?? QUICK_DEFAULTS}
+                        inputs={activeDeal.quick ?? quickBase(activeDeal)}
+                        noiGrowthStart={noiGrowthStart(comps?.market ?? null, activeDeal.inputs?.submarketId ?? null)}
                         onChange={passed ? () => {} : setQuick}
                         linked={!!activeDeal.linked}
                         onLinkChange={passed ? () => {} : setLinked}
@@ -3207,7 +3217,7 @@ export default function Home() {
                       key={`uw-${activeDeal.id}`}
                       variant="underwriter"
                       inputs={activeDeal.inputs}
-                      quick={activeDeal.quick ?? QUICK_DEFAULTS}
+                      quick={activeDeal.quick ?? quickBase(activeDeal)}
                       onQuickChange={setQuick}
                       workspaceId={session && dbLink?.id ? dbLink.id : null}
                       dealId={activeDeal.id}
@@ -3262,7 +3272,7 @@ export default function Home() {
                 debt={debt}
                 cashFlows={annualCashFlows}
                 inputs={inputs}
-                cap={capSettingsFor(activeDeal.quick, inputs)}
+                cap={capSettingsFor(activeDeal.quick, inputs, debt.loanAmount)}
                 onCapChange={setCap}
               />
             )}
@@ -3298,6 +3308,7 @@ export default function Home() {
                 inputs={inputs}
                 results={results}
                 savedDeals={fundDeals}
+                fundTerms={funds[resolveFund(inputs.fundName)] ?? null}
                 activeId={activeDealId}
               />
             )}
@@ -3316,7 +3327,7 @@ export default function Home() {
                 onBack={() => setActiveTab(memoFor?.from && memoFor.from !== "icmemo" ? memoFor.from : memoFor?.side === "disp" ? "forsale" : "pipeline")} />
             )}
             {(activeTab === "calendar" || activeTab === "dispcalendar") && (
-              <ClosingCalendar key={activeTab} pageTab={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
+              <ClosingCalendar key={activeTab} pageTab={activeTab} workflows={workflows} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
                 onMarkDone={roleLocked ? null : (item, undo) => phoneAct(() => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) })))}
                 onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
                 onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}
@@ -3386,7 +3397,8 @@ export default function Home() {
             )}
             {activeTab === "fundsummary" && (
               <FundSummary
-                deals={deals}
+                deals={fundDeals /* 1.3.3.5.1: every asset of the portfolio, as Portfolio Return and Asset Summary count them (it was the assets open on screen: 9 of 12 on the sample firm) */}
+                curve={effectiveCurve(baseCurve, anchorToLive, live)}
                 funds={viewFunds}
                 canEdit={!locked}
                 email={session?.user?.email ?? null}
@@ -3714,7 +3726,7 @@ export default function Home() {
                   price: inputs.purchasePrice,
                   sf: inputs.squareFootage,
                   noi1: annualCashFlows[0]?.noi ?? 0,
-                  exitNOI: annualCashFlows[(inputs.holdPeriodYears ?? annualCashFlows.length) - 1]?.noi ?? 0,
+                  exitNOI: returns.exitNOI ?? annualCashFlows[(inputs.holdPeriodYears ?? annualCashFlows.length) - 1]?.noi ?? 0, exitNoiYear: returns.exitNoiYear ?? null,
                   exitValue: returns.exitValue,
                   exitCap: returns.exitCapRate,
                   holdYears: inputs.holdPeriodYears,

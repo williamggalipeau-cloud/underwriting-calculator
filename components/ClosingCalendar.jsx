@@ -31,9 +31,9 @@ const Legend = () => (
 // 1.2.5 (user, 11/30): "On calendar add an option for a user to create a new event. Require the event to be
 // assigned to a purchase or sale." And a Done tick on each date: a date that has passed is past due only while it is
 // still open. The tick and Home's "Completed" are the same record (done / onMarkDone).
-export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal, done = {}, onMarkDone = null, onAddEvent = null, onRemoveEvent = null, startOn = "all", pageTab = "calendar" }) {
+export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal, done = {}, workflows = null, onMarkDone = null, onAddEvent = null, onRemoveEvent = null, startOn = "all", pageTab = "calendar" }) {
   const today = todayLocalISO();
-  const allRows = useMemo(() => calendarDeals({ pipeline, deals, today, done }), [pipeline, deals, today, done]);
+  const allRows = useMemo(() => calendarDeals({ pipeline, deals, today, done, workflows }), [pipeline, deals, today, done, workflows]);
   // 1.2.6 (user, 11/30): the calendar is a tab of Acquisitions and of Dispositions. It is one calendar: it opens on
   // purchases in one and on sales in the other, and All is one tap away.
   const [kind, setKind] = useState(startOn);
@@ -183,10 +183,11 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
                         <div key={m.key} data-testid="cal-milestone" data-key={m.key} className="flex items-center justify-between gap-2 border-t border-gray-100 px-3 py-1.5 text-sm">
                           <span className={m.date ? (m.done ? "text-gray-500 line-through" : "") : "text-gray-500"}>{m.label}{m.custom && onRemoveEvent && <button type="button" aria-label={`Remove ${m.label}`} onClick={() => onRemoveEvent(r, m.eventId)} className="ml-2 text-xs text-red-700 no-underline hover:underline">Remove</button>}</span>
                           <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
-                            {m.date ? usDate(m.date) : <span className="text-xs text-gray-500">No date yet</span>}
+                            {m.date ? usDate(m.date) : !m.approved && <span className="text-xs text-gray-500">No date yet</span>}
+                            {m.approved && <span data-testid="cal-approved" className="text-xs text-pos">✓ Approved on the workflow</span>}
                             {m.open && <span data-testid="cal-past-due" className="rounded-full bg-neg-soft px-1.5 text-xs font-medium text-neg">past due</span>}
                             {m.date && !m.done && n >= 0 && n <= 30 && <span className={`rounded-full px-1.5 text-xs font-medium ${m.risk ? "bg-neg-soft text-neg" : "bg-warn-soft text-warn"}`}>{n === 0 ? "today" : `${n} day${n === 1 ? "" : "s"}`}</span>}
-                            {m.date && (onMarkDone
+                            {m.date && !m.approved && (onMarkDone
                               ? <label className="flex items-center gap-1 text-xs text-gray-600"><input type="checkbox" data-testid="cal-done" aria-label={`Done: ${m.label}, ${r.name}`} checked={m.done} onChange={(e) => onMarkDone({ key: m.actionKey, text: m.actionText }, !e.target.checked)} />Done</label>
                               : m.done && <span className="text-pos" aria-label="done">✓ Done</span>)}
                           </span>

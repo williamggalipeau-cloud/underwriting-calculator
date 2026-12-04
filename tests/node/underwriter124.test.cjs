@@ -23,11 +23,18 @@ const main = (q) => C.underwrite(Q.toMainInputs(q, { ...DEFAULT_INPUTS, units: [
 check(U.detailTerms(BASE) === null && U.detailTerms({ ...BASE, detail: { ...U.newDetail(), enabled: false } }) === null, "Quick mode has no detailed terms");
 const r0 = Q.quickUnderwrite(BASE);
 check(r0.loan === 6_500_000 && r0.sizing.binding === "ltv" && r0.equity === 10_000_000 - 6_500_000 + 200_000 && near(r0.years[0].debtService, 390_000) && r0.years.every((y) => y.reserve === 0 && y.capexDraw === 0), "Quick: the loan is the loan-to-value, interest-only at 6%");
-check(near(r0.years[4].salePrice, (700_000 * Math.pow(1.03, 4)) / 0.06), "Quick: the sale is on the final year's NOI");
+// 1.3.3.5.1 (the user, 12/4): Quick prices the sale on the NOI of the year after the sale, as Detailed does.
+check(near(r0.years[4].salePrice, (700_000 * Math.pow(1.03, 5)) / 0.06), "Quick: the sale is on the NOI of the year after the sale");
 // A deal detailed in 1.2.3 (no capital, debt or exit) reads as before.
 const old = { ...BASE, capex: 500_000, capexLenderFunded: true, detail: { enabled: true, units: [], expenses: [], leasing: {} } };
 const rOld = Q.quickUnderwrite(old), rOldQuick = Q.quickUnderwrite({ ...BASE, capex: 500_000, capexLenderFunded: true });
-check(near(rOld.irr, rOldQuick.irr, 1e-9) && rOld.equity === rOldQuick.equity && U.detailTerms(old).forwardExit === false && !U.detailTerms(old).hasProjects, "a deal detailed before 1.2.4 gives the figures it gave");
+check(near(rOld.years[4].salePrice, (700_000 * Math.pow(1.03, 4)) / 0.06) && rOld.irr < rOldQuick.irr && rOld.equity === rOldQuick.equity && U.detailTerms(old).forwardExit === false && !U.detailTerms(old).hasProjects, "a deal detailed before 1.2.4 gives the figures it gave");
+
+// The two differ by one year of NOI growth in the sale price and nothing else, worked by hand: 700,000 x (1.03^5 - 1.03^4)
+// = 700,000 x (1.1592740743 - 1.12550881) = 23,635.68 of NOI, at the 6% exit cap = 393,928.08.
+const saleGap = rOldQuick.years[4].salePrice - rOld.years[4].salePrice;
+check(near(saleGap, (700_000 * (Math.pow(1.03, 5) - Math.pow(1.03, 4))) / 0.06, 1) && near(saleGap, 393_928.08, 1), `Quick's sale price is above the pre-1.2.4 detailed deal's by one year of growth at the exit cap, $393,928 (got ${saleGap})`);
+check(rOld.irr < rOldQuick.irr && near(rOldQuick.years[4].netCF - rOld.years[4].netCF, 393_928.08 * (1 - 0.02), 1), `and the last year's cash flow is higher by that less the 2% cost of sale, $386,050 (got ${rOldQuick.years[4].netCF - rOld.years[4].netCF})`);
 
 // ── Capital: projects by year, lender-funded or equity-funded ──
 const qc = withTerms((d) => { d.capital.projects = [U.makeProject({ id: "p1", project: "Roof", year: 1, budget: 300_000 }), U.makeProject({ id: "p2", project: "Lighting", year: 2, budget: 100_000 }), U.makeProject({ id: "p3", project: "Paving", year: 1, budget: 200_000, lenderFunded: false }), U.makeProject({ id: "p4", project: "", budget: null })]; });
@@ -107,7 +114,7 @@ check(near(qd.noiGrowthPct, 2, 1e-4) && near(qd0.noiGrowthPct, 2, 1e-4), "the gr
 // ── The exit cap table (user, 11/30) ──
 const t = Q.exitCapTable(BASE);
 check(t.map((x) => x.cap).join() === "4,4.5,5,5.5,6,6.5,7" && t.filter((x) => x.isBase).length === 1 && t.find((x) => x.isBase).cap === 6, "the table: 4.0% to 7.0% in steps of 0.5, the deal's own exit cap marked");
-check(t.every((x) => near(x.irr, Q.quickUnderwrite({ ...BASE, exitCapPct: x.cap }).irr, 1e-12) && near(x.salePrice, (700_000 * Math.pow(1.03, 4)) / (x.cap / 100), 0.01)) && t.every((x, i) => i === 0 || x.irr < t[i - 1].irr), "each row is the model run at that cap: the sale price, IRR, multiple and profit; a higher cap, a lower return");
+check(t.every((x) => near(x.irr, Q.quickUnderwrite({ ...BASE, exitCapPct: x.cap }).irr, 1e-12) && near(x.salePrice, (700_000 * Math.pow(1.03, 5)) / (x.cap / 100), 0.01)) && t.every((x, i) => i === 0 || x.irr < t[i - 1].irr), "each row is the model run at that cap: the sale price, IRR, multiple and profit; a higher cap, a lower return");
 const t2 = Q.exitCapTable({ ...BASE, exitCapPct: 6.75 });
 check(t2.length === 8 && t2[6].cap === 6.75 && t2[6].isBase && t2.filter((x) => x.isBase).length === 1, "a deal at 6.75% gets its own row, in order, marked as the base case");
 check(Q.exitCapTable({ ...BASE, exitCapPct: 8 }).at(-1).cap === 8 && Q.exitCapTable({ ...BASE, exitCapPct: 8 }).at(-1).isBase, "and so does one outside the range");

@@ -56,7 +56,7 @@ const mfDeals = fund.deals.map((d) => snap(d));
   const before = FS.capitalSummary(mfTerms, mfDeals, T);
   const act = [{ id: "a1", date: "2026-10-20", type: "distribution", amount: 250000, purpose: "other" }, { id: "a2", date: "2026-10-21", type: "expense", amount: 1000, purpose: "other" }];
   const after = FS.capitalSummary({ ...mfTerms, capitalActivity: act }, mfDeals, T);
-  check(before.called > 0 && after.called === before.called && !/capital activity/.test(after.calledSource), `capital called is unchanged by a recorded distribution: ${Math.round(after.called)} (was read as 0)`);
+  check(before.called + (before.lineDrawn ?? 0) > 0 && after.called === before.called && after.lineDrawn === before.lineDrawn && !/capital activity/.test(after.calledSource), `capital called is unchanged by a recorded distribution: ${Math.round(after.called)} called, ${Math.round(before.lineDrawn ?? 0)} on the sub line (1.3.3.5.1: Portfolio Return's figures)`);
   check(FE.hasCapitalActivity({ capitalActivity: act }) === false && CA.actualCapital(act, { todayISO: T, ipEndISO: "2030-01-01", commitments: 1e8, modelCalls: [] }).hasActuals === false, "the two rules for 'has capital activity' agree");
   const call = CA.actualCapital([...act, { id: "a3", date: "2026-03-01", type: "call", amount: 5e6, purpose: "other" }], { todayISO: T, ipEndISO: "2030-01-01", commitments: 1e8, modelCalls: [] });
   check(call.hasActuals === true && call.calledToDate === 5e6, "a recorded call does switch to the ledger");

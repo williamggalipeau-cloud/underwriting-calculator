@@ -10,7 +10,7 @@ import { gridFromFile } from "@/lib/comps";
 import { downloadBlob } from "@/lib/fundTerms";
 import { writeXlsx } from "@/lib/xlsx";
 import { DEFAULT_FUND_TERMS, safeFileName } from "@/lib/fundTerms";
-import { RANKS, pipelineReport, pipelineReportPdf, pipelineReportXlsx } from "@/lib/pipelineReport";
+import { RANKS, elsewhereNote, pipelineReport, pipelineReportPdf, pipelineReportXlsx } from "@/lib/pipelineReport";
 import {
   ACTIVE_STAGES,
   PIPELINE_FIELDS,
@@ -69,7 +69,7 @@ function PipelineReport({ pipeline, deals, funds, curve, canEdit, email, onChang
       </div>
       {rep && (
         <div className="space-y-1" data-testid="pipeline-report-preview">
-          <p>{rep.totals.count} active deals for {fund}: {fmtM(rep.totals.price)} ({fmtM(rep.totals.weightedPrice)} probability-weighted), {fmtM(rep.totals.equity)} of equity needed against {fmtM(rep.dryPowder)} of dry powder.{rep.closings.some((q) => q.enough === false) ? <span className="font-semibold text-red-700"> Not enough dry powder for every expected closing.</span> : ""}</p>
+          <p>{rep.totals.count} active deals for {fund}: {fmtM(rep.totals.price)} ({fmtM(rep.totals.weightedPrice)} probability-weighted), {fmtM(rep.totals.equity)} of equity needed against {fmtM(rep.dryPowder)} of dry powder.{elsewhereNote(rep) ? ` ${elsewhereNote(rep)}.` : ""}{rep.closings.some((q) => q.enough === false) ? <span className="font-semibold text-red-700"> Not enough dry powder for every expected closing.</span> : ""}</p>
           {rep.combined && <p>Whole pipeline (screened deals): fund net LP IRR {rep.combined.without.returns.netLpIrr?.toFixed(1)}% → {rep.combined.with.returns.netLpIrr?.toFixed(1)}%{rep.combined.newBreaches.length ? <span className="font-semibold text-red-700"> · would breach {rep.combined.newBreaches.map((l) => l.label).join(", ")}</span> : ""}.</p>}
           <ol className="list-decimal pl-5">{rep.top.map((r) => <li key={r.id}>{r.summary}</li>)}</ol>
         </div>

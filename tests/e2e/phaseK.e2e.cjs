@@ -112,7 +112,13 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await ah.getByRole("button", { name: "Apply to all" }).click();
   await p.waitForTimeout(1500);
   const irrRow0 = (await fi.locator("tbody tr").filter({ hasText: "Net LP IRR" }).first().locator("td").allInnerTexts()).map((s) => s.trim());
-  check(irrRow0[1] === irrRow0[2], "+0 years puts every asset back on the base plan");
+  // 1.3.3.5.1 (the user, 12/4, answer 10): a change counts from the hold each asset is showing, so +0 changes nothing
+  // (it used to count from the base plan, and so put every asset back). Reset is what goes back to the base plan.
+  check(irrRow0[2] === irrRow[2] && irrRow0[1] !== irrRow0[2], `+0 years leaves every asset on the hold it shows (after: ${irrRow0[2]}, as before the +0: ${irrRow[2]})`);
+  await main.getByRole("button", { name: /^Reset/ }).first().click();
+  await p.waitForTimeout(1500);
+  const irrRowR = (await fi.locator("tbody tr").filter({ hasText: "Net LP IRR" }).first().locator("td").allInnerTexts()).map((s) => s.trim());
+  check(irrRowR[1] === irrRowR[2], "Reset puts every asset back on the base plan");
   await p.screenshot({ path: S + "/phaseK_sellhold.png", fullPage: true });
 
   // Saved to the fund's record

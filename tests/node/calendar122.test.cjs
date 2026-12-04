@@ -92,7 +92,7 @@ check(missS.length === 0, `and the sale's dates ${missS.map((e) => e.label).join
 
 // ── The screens ──
 const home_ = read("components/Home.jsx"), cal = read("components/ClosingCalendar.jsx"), page = read("app/page.jsx");
-check(/calendarDeals\(\{ pipeline, deals, today: todayISO \}\)/.test(home_) && /calendarDeals\(\{ pipeline, deals, today, done \}\)/.test(cal), "Home's deals in process and the Closing Calendar read the same rows");
+check(/calendarDeals\(\{ pipeline, deals, today: todayISO, workflows \}\)/.test(home_) && /calendarDeals\(\{ pipeline, deals, today, done, workflows \}\)/.test(cal), "Home's deals in process and the Closing Calendar read the same rows");
 check(home_.indexOf('bg-white p-4" data-testid="attention"') < home_.indexOf('data-testid="deals-in-process"') && home_.indexOf('data-testid="deals-in-process"') < home_.indexOf('bg-white p-4" data-testid="calendar"'), "Deals in process sits under Actions Needed, above Upcoming Events");
 check(/max-width: 639px\)"\)\.matches \? "list" : "month"/.test(cal) && ["month", "list", "deal"].every((k) => cal.includes(`tab("${k}"`)), "three views; a phone opens on List, a computer on Month");
 check(/activeTab === "dispcalendar"\) && \(\s*<ClosingCalendar [^>]{0,160}pipeline=\{pipeline\?\.deals \?\? \[\]\} deals=\{fundDeals\}/.test(page) && /pipeline=\{pipeline\?\.deals \?\? \[\]\}[\s\S]{0,400}deals=\{fundDeals\}/.test(page), "the tab is given the same deals as Home");
@@ -146,7 +146,7 @@ check(j(R + "/lib/propertyManager.js").pmFirmLabel({}) === "This firm (operator)
   check(Math.abs(tr.netProceeds - a.net) < 1 && Math.abs(tr.irr - a.irr) < 0.01 && Math.abs(tr.multiple - a.multiple) < 1e-6, `an offer's net proceeds, IRR and multiple are what Track Record shows once it closes on those terms (${a.irr?.toFixed(2)} vs ${tr.irr?.toFixed(2)})`);
   const u = D.underwrittenReturns(d0.inputs);
   const r0u = j(R + "/lib/calculations.js").underwrite({ ...(d0.inputs.uwBaseline?.inputs ?? d0.inputs), realizedSalePrice: 0, realizedSaleDate: "" }).returns;
-  check(u && Math.abs(u.irr - r0u.irr) < 1e-9 && Math.abs(u.multiple - r0u.equityMultiple) < 1e-9 && Math.abs(D.underwrittenReturns(closedInputs).irr - tr.uw.irr) < 1e-9, "the underwritten return beside the offers is the asset's underwriting, by the function Track Record uses");
+  check(u && Math.abs(u.irr - r0u.irr) < 1e-9 && Math.abs(u.multiple - r0u.equityMultiple) < 1e-9 && Math.abs(u.irr - tr.uw.irr) < 1e-9 && Math.abs(u.multiple - tr.uw.multiple) < 1e-9, "the underwritten return beside the offers is the asset's underwriting, and Track Record shows the same once the sale closes (1.3.3.5.1: it showed a one-year hold)");
   const part = { ...sale, scope: "partial", unitIds: [d0.inputs.units[0].id] };
   const pl2 = D.offersCompared(d0.inputs, part, { todayISO: T, sort: false })[0];
   check(pl2.multiple != null && Math.abs(pl2.multiple - pl2.net / (pl2.net - pl2.profit)) < 1e-9, "a part sale's offer is measured on its share of the equity");
@@ -160,7 +160,7 @@ check(/minHeight: 132/.test(read("components/SellHold.jsx")) && !/style=\{\{ hei
 {
   const manual = read("docs/USER_MANUAL.md"), plan = read("docs/DEAL_DOCUMENTS_PLAN.md"), V = j(R + "/lib/version.js");
   check(V.APP_VERSION === JSON.parse(read("package.json")).version && V.APP_VERSION.localeCompare("1.2.2", undefined, { numeric: true }) >= 0, "version 1.2.2 or later, the same in lib/version.js and package.json");
-  check(/Version: \*\*1\.\d+\.\d+(\.\d+)?\*\*/.test(manual) && manual.includes("### What's in 1.2.2") && manual.includes("| **1.2.2** |") && manual.includes("### 7.71 Closing Calendar"), "the manual: version line, What's in 1.2.2, the roadmap row and the Closing Calendar section");
+  check(/Version: \*\*1\.\d+\.\d+(\.\d+)*\*\*/.test(manual) && manual.includes("### What's in 1.2.2") && manual.includes("| **1.2.2** |") && manual.includes("### 7.71 Closing Calendar"), "the manual: version line, What's in 1.2.2, the roadmap row and the Closing Calendar section");
   check(plan.includes("version 1.2.2, the closing calendar") && plan.includes("| 1.2.2 | **The closing calendar"), "the plan: the 1.2.2 entry and its row in Releases");
 }
 

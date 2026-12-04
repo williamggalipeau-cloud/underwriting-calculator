@@ -9,7 +9,7 @@ import FundTypeBadge from "@/components/FundTypeBadge";
 import { fundOptionLabel } from "@/lib/fundTypes";
 import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
-import { assetSummary, assetSummaryXlsx } from "@/lib/assetSummary";
+import { assetSummary, assetSummaryXlsx, sizingRoomText } from "@/lib/assetSummary";
 import { quarterLabel } from "@/lib/valuations";
 import { listLeases } from "@/lib/leaseDocs";
 import { leaseSummaryByDeal } from "@/lib/leaseViews";
@@ -257,7 +257,7 @@ function AssetDetail({ row, onOpenDeal, onOpenLeases, onClose, canEdit, email, o
               key={t.name}
               label={`${t.name} ${t.target}`}
               value={t.on && t.amount > 0 ? fmtM(t.amount) : "off"}
-              sub={t.name === row.sizing.binding ? "sets the loan" : t.on && t.amount > 0 && debt.loanAmount > 0 ? `+${fmtPct((t.amount / (row.sizing.tests.find((x) => x.name === row.sizing.binding)?.amount || 1) - 1) * 100)} room` : ""}
+              sub={t.name === row.sizing.binding ? "sets the loan" : t.on && t.amount > 0 && debt.loanAmount > 0 ? sizingRoomText(t.amount, debt.loanAmount) : ""}
             />
           ))}
         </div>

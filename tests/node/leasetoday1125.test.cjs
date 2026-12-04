@@ -38,8 +38,10 @@ const before = {
 };
 check(JSON.stringify(f.deals.map((d) => [S.sndaRows(d.inputs, { todayISO: T }), S.sndaCoverage(d.inputs, { todayISO: T })])) === before.snda, "Model Fund I (no later leases): the SNDA list and coverage are the same with and without a date");
 // 1.1.33: with a date, an asset held at cost is valued at price plus capex spent by then (lower than the full budget until the holdback is drawn), so the value is left out of this comparison.
-const noValue = (x) => JSON.stringify({ ...x, assets: x.assets.map((a) => ({ ...a, value: 0 })) });
-check(noValue(FL.limitInputs(f.deals, { todayISO: T })) === noValue(FL.limitInputs(f.deals)), "and the fund limit inputs are the same with and without a date (the value apart)");
+// 1.3.3.5.1 (the user, 12/4, open list A9): with a date the loan is the balance owed then, not the whole loan with holdback not yet drawn.
+const noValue = (x) => JSON.stringify({ ...x, assets: x.assets.map((a) => ({ ...a, value: 0, loan: 0 })) });
+check(noValue(FL.limitInputs(f.deals, { todayISO: T })) === noValue(FL.limitInputs(f.deals)), "and the fund limit inputs are the same with and without a date (the value and the loan apart)");
+{ const a = FL.limitInputs(f.deals, { todayISO: T }).assets, b = FL.limitInputs(f.deals).assets; check(a.every((x, i) => x.loan <= b[i].loan + 1 && x.loan > b[i].loan * 0.8) && a.some((x, i) => x.loan < b[i].loan - 1000), "with a date each loan is the balance owed (never above the whole loan, and below it where holdback is undrawn)"); }
 check(f.deals.every((d) => LH.inputsToday(d.inputs, T) === d.inputs), "and every asset is read as it is (the same object)");
 
 // ── One asset with leases signed since purchase ──
@@ -76,7 +78,7 @@ check(JSON.stringify(r1.tenants) !== before.risk, "and the tenant concentration 
 // Fund limits
 const li = FL.limitInputs(deals, { todayISO: T }).assets.find((a) => a.id === d0.id), liOld = FL.limitInputs(deals).assets.find((a) => a.id === d0.id);
 check(near(li.tenants[NEW1], 22 * sf1) && li.tenants[old1] === undefined && liOld.tenants[old1] > 0, "the fund limits' largest-tenant figures use today's tenants when given a date (and the rent roll at purchase without one)");
-check(JSON.stringify({ ...li, tenants: 0, rent: 0, units: 0, value: 0 }) === JSON.stringify({ ...liOld, tenants: 0, rent: 0, units: 0, value: 0 }) && li.value <= liOld.value && li.rent > liOld.rent, "only the tenants and their total rent move (equity, loan and value are from the asset as it is)");
+check(JSON.stringify({ ...li, tenants: 0, rent: 0, units: 0, value: 0, loan: 0 }) === JSON.stringify({ ...liOld, tenants: 0, rent: 0, units: 0, value: 0, loan: 0 }) && li.loan <= liOld.loan + 1 && li.value <= liOld.value && li.rent > liOld.rent, "only the tenants and their total rent move (equity, loan and value are from the asset as it is)");
 
 // SNDAs
 const sr = S.sndaRows(B, { todayISO: T });

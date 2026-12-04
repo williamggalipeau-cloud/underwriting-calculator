@@ -86,7 +86,7 @@ export default function FirmEconomics({ deals = [], funds = {}, curve, scopeName
         <Card testId="fe-roe" label="Return on equity (capital only)" value={pct(t.roe, 0)} sub={`(promote + co-invest profit) ÷ firm equity · with fees: ${pct(t.roeWithFees, 0)}`} />
         <Card testId="fe-irr" label="IRR (capital only)" value={pct(t.irr, 1)} sub="firm equity in at each acquisition, back with its promote and co-invest profit at each sale" />
         <Card testId="fe-multiple" label="Equity multiple (capital only)" value={mult(t.multiple)} sub={`with fees: ${mult(t.multipleWithFees)}`} />
-        <Card testId="fe-ry" label="Revenue Yield" value={`${pct(ry.perYearPct, 2)} / yr`} sub={`${pct(ry.pct, 2)} over ${ry.lifeYears ? ry.lifeYears.toFixed(1) : "—"} years · ${pct(ry.toDatePct, 2)} to date · firm fees ÷ ${fmtM(ry.committed)} committed${ry.anyFallback ? "*" : ""}`} />
+        <Card testId="fe-ry" label="Revenue Yield" value={`${pct(ry.perYearPct, 2)} / yr`} sub={`${pct(ry.pct, 2)} over ${fe.rows.length > 1 ? "the portfolios' lives (a year: each over its own life)" : `${ry.lifeYears ? ry.lifeYears.toFixed(1) : "—"} years`} · ${pct(ry.toDatePct, 2)} to date · firm fees ÷ ${fmtM(ry.committed)} committed${ry.anyFallback ? "*" : ""}`} />
       </div>
       <p className="text-xs text-gray-500">ROE, IRR and multiple are on capital only: fees need almost no capital, so with fees the IRR can&apos;t be measured and ROE loses its meaning. Fees are measured by Revenue Yield.{ry.anyFallback ? " * total equity where no commitments are entered." : ""}</p>
 
