@@ -101,5 +101,64 @@ check(/data-testid="pf-carried"/.test(page) && /data-testid="pf-assets"/.test(pa
 const how = j(R + "/lib/howItWorks.js");
 check(/whole portfolio/i.test(JSON.stringify(how.HOW_IT_WORKS?.stress ?? how.default?.stress ?? how)), "How this works says the stress can be run on the whole portfolio");
 
+// ── Added after an independent review of this release's tests (12/4): checks that do not use the code as its own yardstick ──
+// Pinned figures of the sample fund (the mockup the user agreed, docs/mockups/stress_1334_*.png).
+check(base.irr.toFixed(1) === "34.0" && all.irr.toFixed(1) === "28.6", `pinned: the plan is 34.0% and +3 pts vacancy, +100 bp, +0.50 exit cap on all nine is 28.6% (${base.irr.toFixed(1)}%, ${all.irr.toFixed(1)}%)`);
+check(P.portfolioStress(deals, (d) => P.portfolioReplay(deals, f.market, 2009).byId[d.id]).irr.toFixed(1) === "11.5", "pinned: a replay of 2009 is 11.5%");
+// Every factor does something on its own, in the right direction, and by a sensible amount (points of portfolio IRR).
+for (const [k, v, atLeast] of [["vacancyDelta", 3, 1], ["rentEscDelta", 1, 0.5], ["rateDelta", 100, 0.01], ["exitCapDelta", 0.5, 2], ["opexDelta", 5, 0.1], ["constructionDelta", 10, 0.3]]) {
+  const one = P.portfolioStress(deals, () => ({ ...Z, [k]: v }));
+  check(base.irr - one.irr > atLeast && one.rows.every((r, i) => r.irr <= base.rows[i].irr + 1e-9) && one.rows.some((r, i) => r.irr < base.rows[i].irr - 1e-6), `${k} +${v} alone lowers the portfolio IRR by more than ${atLeast} pts (${(base.irr - one.irr).toFixed(2)})`);
+}
+check(P.portfolioStress(deals, () => ({ ...Z, rateDelta: -100 })).irr > base.irr + 0.5, "a fall in rates raises the portfolio IRR (the caps hold a rise back, not a fall)");
+// Adding is the same as one move of the total, worked without addFactors.
+check(near(P.portfolioStress(deals, (d) => (d.id === deals[2].id ? P.addFactors({ ...Z, vacancyDelta: 3 }, { ...Z, vacancyDelta: 2 }) : Z)).rows[2].irr, C.underwrite(ST.applyStress(deals[2].inputs, { ...Z, vacancyDelta: 5 })).returns.irr), "portfolio +3 and own +2 on an asset is that asset at +5");
+// An asset whose return cannot be worked is the lowest, not left out.
+{
+  const wipe = { ...Z, vacancyDelta: 60, exitCapDelta: 6, rateDelta: 600 };
+  const w = P.portfolioStress(deals, () => wipe), gone = w.rows.filter((r) => !Number.isFinite(r.irr));
+  check(gone.length > 0 && !Number.isFinite(w.lowestIrr.irr) && w.lowestIrr.id === gone[0].id && w.noReturn.length === gone.length && base.noReturn.length === 0, `under a wipe-out stress an asset with no return is named as the lowest (${gone.length} of 9 have none)`);
+}
+// The odds: no odds for a return that cannot be worked; years that cannot be worked count as worse; edges.
+{
+  const o = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  check(P.distribution(o, NaN).probWorse === null && P.distribution(o, -5).probWorse === 0 && P.distribution(o, 5).probWorse === 0.5 && P.distribution(o, 99).probWorse === 1, "odds: none for a return that cannot be worked, 0 below every year, a half at the middle, 1 above every year");
+  const u = P.distribution(o, 5, 10);
+  check(u.paths === 20 && u.unworkable === 10 && u.probWorse === 0.75, "simulated years that cannot be worked count as worse than the stress (5 + 10 of 20)");
+  const flat = P.distribution([4, 4, 4], 4), single = P.distribution([4], 3);
+  check(flat.probWorse === 1 && flat.histogram.reduce((a, h) => a + h.count, 0) === 3 && single.probWorse === 0 && single.p50 === 4 && P.distribution([], 4) === null, "odds: all-equal years, a single year and no years are handled");
+  const s = P.portfolioSimulator(deals.slice(0, 2), { market: f.market, paths: 5 }); s.step(5);
+  check(s.outcomes().length + s.unworkable() === 5, "every simulated year is either an outcome or counted as unworkable");
+}
+// A replay with history for only some assets says which, and the sliders average only the assets that have it.
+{
+  const noSub = deals.map((d, i) => (i === 0 ? { ...d, inputs: { ...d.inputs, submarketId: undefined } } : d));
+  const full = P.portfolioReplay(deals, f.market, 2009), r = P.portfolioReplay(noSub, f.market, 2009);
+  const unmoved = SG.FACTORS.filter((k) => full.byId[deals[0].id][k] !== 0 && r.byId[deals[0].id][k] === 0);
+  check(full.partial.length === 0, "2009: every sample asset's market has the history, so nothing is flagged");
+  check(unmoved.length === 0 || (r.partial.length === 1 && r.partial[0].id === deals[0].id && r.partial[0].labels.length >= unmoved.length && r.missing.length === full.missing.length), `an asset with no market of its own is named with the factors not moved for it (${r.partial[0]?.labels.join(", ") ?? "none: the national series covers it"})`);
+  check(unmoved.every((k) => { const vs = deals.slice(1).map((d) => r.byId[d.id][k]); return Math.abs(r.mean[k] - vs.reduce((a, b) => a + b, 0) / vs.length) <= 0.05 + 1e-9; }), "and its zeros do not pull the sliders' average down");
+  const none = P.portfolioReplay([], f.market, 2009);
+  check(none.rows.every((x) => Number.isFinite(x.min) && Number.isFinite(x.max) && !x.moved) && !Number.isFinite(P.portfolioStress([]).irr) && P.portfolioStress([]).lowestIrr === null, "an empty portfolio gives no moves and no return, without an error");
+}
+check(P.factorsText({ ...Z, vacancyDelta: -2, rateDelta: -50, opexDelta: 5 }) === "vacancy −2.0 pts, rate −50 bp, opex +5%" && P.factorsText(Z) === "", "the stress in words shows falls with a minus and nothing for no stress");
+// The common draw is the cautious reading: the same markets drawn independently spread the portfolio's return less.
+{
+  const N = 120, L = SG.cholesky(SG.DEFAULT_CORR), vols = deals.map((d) => SG.volatility(f.market, d.inputs.submarketId).vol);
+  const together = P.simulatePortfolio(deals, { market: f.market, paths: N, seed: 11 });
+  const norms = deals.map((_, i) => SG.rng(100 + i)), apart = [];
+  for (let n = 0; n < N; n++) {
+    const v = P.portfolioIrr(deals.map((d, i) => { const e = SG.FACTORS.map(() => norms[i]()); const z = SG.FACTORS.map((_, a) => L[a].reduce((t, l, k) => t + l * e[k], 0)); return P.stressedDeal(d, Object.fromEntries(SG.FACTORS.map((k, a) => [k, z[a] * vols[i][k]]))); }));
+    if (Number.isFinite(v)) apart.push(v);
+  }
+  const spread = (xs) => { const m = xs.reduce((a, b) => a + b, 0) / xs.length; return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length); };
+  check(spread(together) > spread(apart) * 1.3, `markets moving together spread the portfolio's return more than markets drawn apart (${spread(together).toFixed(1)} against ${spread(apart).toFixed(1)} pts)`);
+}
+// The page: the typed standard deviations of one market are not carried to the others, and the rate note is shown.
+{
+  const src = read("components/StressTest.jsx");
+  check(/portfolioSimulator\(savedDeals, \{ market \}\)/.test(src) && /data-testid="pf-rate-note"/.test(src) && /data-testid="replay-partial"/.test(src) && /data-testid="odds-none"/.test(src), "the page simulates with each market's own standard deviations, and has the rate note, the partial-history note and the no-odds line");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

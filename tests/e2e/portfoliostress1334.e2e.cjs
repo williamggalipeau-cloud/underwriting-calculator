@@ -47,7 +47,7 @@ const open = async (b, { viewport = { width: 1280, height: 900 }, role = "owner"
 const tab = async (p, name, opts) => { await FX.showMenu(p); await FX.openTab(p, name, opts); await p.waitForTimeout(1200); };
 const save = async (p) => { await FX.saveLoadUpgrade(p); await p.waitForTimeout(800); };
 const sd = (ws) => saved?.new_data ?? saved?.data ?? ws.data;
-const LABEL = { vacancyDelta: "Higher Unit Vacancy", rateDelta: "Interest Rate Rise" };
+const LABEL = { vacancyDelta: "Higher Unit Vacancy", rentEscDelta: "Lower Rent Increases", rateDelta: "Interest Rate Rise", exitCapDelta: "Exit Cap Rate Expansion", opexDelta: "Operating Expense Overrun", constructionDelta: "Construction / TI Overrun" };
 const row = (p, k) => p.locator("div", { has: p.locator(`> div.flex.items-center.gap-4:has-text("${LABEL[k]}")`) }).last();
 const setFactor = async (p, k, v) => { await row(p, k).locator("input[type=number]").fill(String(v)); await p.waitForTimeout(500); };
 
@@ -60,9 +60,15 @@ const Z = P.ZERO_FACTORS;
   const b = await chromium.launch();
   {
     const { p, errs, ctx, ws } = await open(b);
+    // Independent of this page: the IRR that Portfolio Return itself shows, read off its screen first.
+    await tab(p, "Portfolio Return");
+    const returnPage = await p.locator("main").innerText();
     await tab(p, "Return Stress Testing", { portfolio: true });
     // The portfolio's assets as the app holds them, worked here by the same functions (none of these figures is typed in).
-    const deals = ws.data.deals.filter((d) => d.inputs.fundName === FUND).map((d) => ({ ...d, ...SP.snapshotDeal(d.inputs, d.id) }));
+    // (The test firm's portfolio is the nine sample assets and three saved ones; the sample fund's own figures, 34.0%
+    // and the rest, are pinned in tests/node/portfoliostress1334.test.cjs.)
+    const firm = sd(ws);
+    const deals = [...firm.deals.filter((d) => d.inputs.fundName === FUND).map((d) => ({ ...d, ...SP.snapshotDeal(d.inputs, d.id) })), ...(firm.savedDeals ?? []).filter((d) => d.inputs.fundName === FUND)];
     const pick = p.getByTestId("stress-picker"), irr = p.getByTestId("stress-answer-irr"), label = p.getByTestId("stress-answer").locator("p").first();
     const rows = p.getByTestId("pf-asset-row");
     const shown = async () => rows.evaluateAll((els) => els.map((e) => [e.getAttribute("data-id"), e.querySelector('[data-testid="pf-asset-base"]').textContent.trim(), e.querySelector('[data-testid="pf-asset-irr"]').textContent.trim()]));
@@ -73,6 +79,18 @@ const Z = P.ZERO_FACTORS;
     check(new Set(opts).size === opts.length && opts.length === deals.length + 1, "each asset is listed once under it");
     const base = P.portfolioStress(deals);
     check(/PORTFOLIO IRR, BASE CASE/i.test(await label.innerText()) && (await irr.innerText()).trim() === pct(base.irr), `the answer is the portfolio's IRR with no factor moved (${await irr.innerText()} = ${pct(base.irr)})`);
+    const plan = (await irr.innerText()).trim(), planN = Number(plan.replace("%", ""));
+    check(/^\d+\.\d%$/.test(plan) && returnPage.includes(plan), `tied: the plan's IRR here is a figure Portfolio Return shows on its own page (${plan})`);
+    check(Math.abs(P.savedPortfolioIrr(deals) - base.irr) < 0.05, `the plan from the saved cash flows and from the assets underwritten again agree, so the first touch of a factor does not jump (${P.savedPortfolioIrr(deals).toFixed(2)}% and ${base.irr.toFixed(2)}%)`);
+    // Every factor does something on its own, and in the right direction (read off the screen, not from the functions).
+    for (const [k, v] of [["vacancyDelta", 3], ["rentEscDelta", 1], ["rateDelta", 100], ["exitCapDelta", 0.5], ["opexDelta", 5], ["constructionDelta", 10]]) {
+      await setFactor(p, k, v);
+      const line = (await p.getByTestId("stress-answer-line").innerText()).replace(/\s+/g, " ");
+      const now = Number((await irr.innerText()).replace("%", ""));
+      check(now <= planN && !/No factor is moved/.test(line) && (k === "rateDelta" || now < planN), `${LABEL[k]} +${v} alone moves the answer down (${plan} to ${now.toFixed(1)}%)`);
+      if (k === "rateDelta") check(/of the \d+ loans/.test(await p.getByTestId("pf-rate-note").innerText()), "and a note says how many loans have a cap or swap, so a small move from rates is explained");
+      await p.getByTestId("stress-reset").click(); await p.waitForTimeout(400);
+    }
     let list = await shown();
     check(list.length === deals.length && list.every(([id, b0, s0], i) => id === deals[i].id && b0 === pct(base.rows[i].irr) && s0 === b0), "each asset is listed with its own IRR in the plan");
     check((await p.getByTestId("factor-odds").count()) === 0 && (await p.getByTestId("rate-rise-note").count()) === 0, "the factors show no single market's odds on the whole portfolio");
@@ -93,13 +111,14 @@ const Z = P.ZERO_FACTORS;
     // ── Choice 4: the odds, and the return for the risk, for the portfolio ──
     check(await oddsDone(p), "the odds are worked out (a thousand simulated years)");
     const chip = (await p.getByTestId("stress-answer-odds").innerText()).trim();
-    check(/^(Plausible|Unlikely|Highly unlikely): /.test(chip), `the answer carries the odds of a portfolio return this bad ("${chip}")`);
+    const inN = Number(/1 year in (\d+)/.exec(chip)?.[1]);
+    check(/^Plausible: /.test(chip) && inN >= 2 && inN <= 10, `the answer carries the odds of a portfolio return this bad, a plausible year as on the agreed mockup ("${chip}")`);
     await FX.openFolds(p, "stress-folds"); await p.waitForTimeout(500);
     const fig = (await p.getByTestId("odds-return-figure").innerText()).trim();
     check(chip.toLowerCase().endsWith(fig.toLowerCase()) && (await p.getByTestId("pf-odds").getByTestId("sim-result").count()) === 1 && /every market takes the same draw/.test(await p.getByTestId("pf-odds-note").innerText()), `the fold gives the same odds, the simulated years and how they were drawn ("${fig}")`);
     check((await p.getByTestId("stress-sigma").count()) === 0, "one market's standard deviations are not shown for the whole portfolio");
     const mean = (await p.getByTestId("ra-mean").innerText()).trim(), sharpe = (await p.getByTestId("ra-sharpe").innerText()).trim();
-    check(/^\d+\.\d%$/.test(mean) && /^-?\d+\.\d\d$/.test(sharpe) && /The whole portfolio/.test(await p.getByTestId("stress-risk-adjusted").innerText()), `the risk-adjusted return is the portfolio's (expected IRR ${mean}, Sharpe ${sharpe})`);
+    check(Math.abs(Number(mean.replace("%", "")) - planN) < 8 && Number(sharpe) > 0 && Number(sharpe) < 10 && /The whole portfolio/.test(await p.getByTestId("stress-risk-adjusted").innerText()), `the risk-adjusted return is the portfolio's (expected IRR ${mean}, Sharpe ${sharpe})`);
     const meanBefore = mean;
 
     // ── Choice 5: an asset carries the portfolio's stress, and its own adds to it ──
@@ -115,6 +134,10 @@ const Z = P.ZERO_FACTORS;
     const sum = P.addFactors(move, { ...Z, vacancyDelta: 2 });
     check((await irr.innerText()).trim() === pct(u(sum)), `+2 points of its own vacancy adds to the portfolio's +3 (${await irr.innerText()}, the asset under +5)`);
     check(/\+3\.0 pts from the whole portfolio, \+5\.0 pts in total/.test(await row(p, "vacancyDelta").innerText()), "the factor says how much is the portfolio's and the total");
+    // Reset all on an asset clears its own stress and keeps what it carries from the whole portfolio.
+    await p.getByTestId("stress-reset-all").click(); await p.waitForTimeout(700);
+    check((await irr.innerText()).trim() === pct(u(move)) && (await strip.count()) === 1, "Reset all on an asset clears its own stress and keeps the whole portfolio's");
+    await setFactor(p, "vacancyDelta", 2);
     await p.getByTestId("pf-carried-change").click(); await p.waitForTimeout(900);
     const withOwn = P.portfolioStress(deals, (d) => (d.id === third.id ? sum : move));
     check((await pick.inputValue()) === "portfolio" && (await irr.innerText()).trim() === pct(withOwn.irr), `back on the whole portfolio, its IRR counts that asset's own stress (${await irr.innerText()})`);
@@ -133,6 +156,7 @@ const Z = P.ZERO_FACTORS;
     check(/PORTFOLIO IRR IN A REPLAY OF 2009/i.test(await label.innerText()) && (await p.getByTestId("replay-2009").getAttribute("aria-pressed")) === "true", "replaying 2009 names the year in the answer");
     check((await res.getByTestId("replay-row").count()) === 6 && /2009, as it happened in each asset's market/.test(await res.innerText()), "the replay lists the six factors as they moved across the assets' markets");
     const replayed = (await irr.innerText()).trim();
+    check(replayed === pct(P.portfolioStress(deals, (d) => P.portfolioReplay(deals, firm.market ?? firm.comps?.market ?? null, 2009).byId[d.id]).irr) && Number(replayed.replace("%", "")) < planN - 5, `a replay of 2009 is a hard year: well below the plan, and the figure worked here (${replayed})`);
     list = await shown();
     check(replayed !== pct(base.irr) && list.some(([, b0, s0]) => b0 !== s0), `the replay moves the portfolio's IRR and the assets' (${pct(base.irr)} to ${replayed})`);
     await rows.first().click(); await p.waitForTimeout(800);
@@ -141,6 +165,13 @@ const Z = P.ZERO_FACTORS;
     await setFactor(p, "opexDelta", 5);
     check((await p.getByTestId("replay-2009").getAttribute("aria-pressed")) !== "true" && (await res.count()) === 0 && /UNDER THIS STRESS/i.test(await label.innerText()), "moving a factor by hand ends the replay");
     await p.getByTestId("stress-reset-all").click(); await p.waitForTimeout(500);
+    // Portfolio +3 and own +2 reads the same as the asset at +5 on its own (two routes to one figure, off the screen).
+    await setFactor(p, "vacancyDelta", 3); await rows.nth(2).click(); await p.waitForTimeout(800); await setFactor(p, "vacancyDelta", 2);
+    const viaBoth = (await irr.innerText()).trim();
+    await pick.selectOption("portfolio"); await p.waitForTimeout(600); await p.getByTestId("stress-reset-all").click(); await p.waitForTimeout(600);
+    await rows.nth(2).click(); await p.waitForTimeout(800); await setFactor(p, "vacancyDelta", 5);
+    check((await irr.innerText()).trim() === viaBoth && (await p.getByTestId("pf-carried").count()) === 0, `portfolio +3 with own +2 is the asset at +5 alone (${viaBoth})`);
+    await p.getByTestId("stress-reset-all").click(); await p.waitForTimeout(400); await pick.selectOption("portfolio"); await p.waitForTimeout(600);
     check(await oddsDone(p), "settled");
     check((await p.getByTestId("ra-mean").innerText()).trim() === meanBefore, "the portfolio's risk-adjusted return does not move with the stress");
     check(await noSideScroll(p), "no side scroll");

@@ -225,6 +225,13 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
   }, [selectedId, selectedInputs, results]);
 
   const rateNote = useMemo(() => rateRiseNote(selectedInputs), [selectedInputs]);
+  // 1.3.3.4: the same explanation for the whole portfolio, so a rate rise that barely moves the answer is not a puzzle.
+  const pfRateNote = useMemo(() => {
+    const notes = savedDeals.map((d) => rateRiseNote(d.inputs)).filter(Boolean), full = notes.filter((x) => x.full).length, some = notes.length - full;
+    if (!notes.length) return null;
+    const loans = (k) => `${k} of the ${savedDeals.length} loans`;
+    return `${[full ? `${loans(full)} ${full === 1 ? "has" : "have"} a rate cap or swap that keeps a rise in rates from the borrower in every year` : null, some ? `${loans(some)} ${some === 1 ? "is" : "are"} protected in some years` : null].filter(Boolean).join(", and ")}, so a rise in rates moves the portfolio's return less than it would on unhedged loans. Open an asset to see its loan.`;
+  }, [savedDeals]);
   const baseExitCap = selectedInputs.exitCapRatePct ?? 0;
 
   // 1.2.12 (your choice 4): the simulation runs by itself a moment after a factor, a volatility or the asset changes.
@@ -265,16 +272,16 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
   // worked in steps so the page stays responsive, once for the portfolio as it is; a stress only moves where the
   // stressed IRR falls among those years.
   const volEditKey = JSON.stringify(volEdits);
-  const pfToken = useMemo(() => ({}), [savedDeals, market, volEditKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pfToken = useMemo(() => ({}), [savedDeals, market]);
   const [pfSim, setPfSim] = useState(null);
   const [pfProgress, setPfProgress] = useState(0);
   useEffect(() => {
     if (!isPortfolio || pfSim?.token === pfToken) return undefined;
     let stop = false, runner;
-    try { runner = portfolioSimulator(savedDeals, { market, volEdits }); } catch (e) { setPfSim({ token: pfToken, error: e.message }); return undefined; }
+    try { runner = portfolioSimulator(savedDeals, { market }); } catch (e) { setPfSim({ token: pfToken, error: e.message }); return undefined; }
     const tick = () => {
       if (stop) return;
-      if (runner.step(25)) { setPfSim({ token: pfToken, outcomes: runner.outcomes() }); return; }
+      if (runner.step(25)) { setPfSim({ token: pfToken, outcomes: runner.outcomes(), unworkable: runner.unworkable() }); return; }
       setPfProgress(runner.progress());
       setTimeout(tick, 0);
     };
@@ -320,7 +327,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
   // The whole portfolio's page: each asset in the plan and under the stress, the lowest IRR and the lowest DSCR.
   const pfBase = useMemo(() => summarise(savedDeals.map((d) => stressedDeal(d, ZERO_FACTORS))), [savedDeals]);
   const pfNow = useMemo(() => summarise(stressedSavedDeals), [stressedSavedDeals]);
-  const pfDist = useMemo(() => (pfSimNow?.outcomes ? distribution(pfSimNow.outcomes, stressedPortfolioIRR) : null), [pfSimNow, stressedPortfolioIRR]);
+  const pfDist = useMemo(() => (pfSimNow?.outcomes ? distribution(pfSimNow.outcomes, stressedPortfolioIRR, pfSimNow.unworkable) : null), [pfSimNow, stressedPortfolioIRR]);
 
   // 1.2.35: the answer at the top: the stressed IRR, its change against the plan, and the odds of a return this bad.
   const answerIrr = isPortfolio ? (isBaseCase ? basePortfolioIRR : stressedPortfolioIRR) : stressedSelectedResults.returns.irr;
@@ -328,7 +335,8 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
   const answerDelta = answerIrr - answerBase;
   // The odds of a return this bad or worse: the asset's simulation, or the portfolio's.
   const answerSim = isPortfolio ? (pfSimNow?.error ? pfSimNow : pfDist) : simNow;
-  const answerBand = !isBaseCase && answerSim && !answerSim.error ? bandOfProb(answerSim.probWorse) : null;
+  const noOdds = !!answerSim && !answerSim.error && answerSim.probWorse == null; // the stressed return cannot be worked
+  const answerBand = !isBaseCase && answerSim && !answerSim.error && !noOdds ? bandOfProb(answerSim.probWorse) : null;
   const working = isPortfolio && pfProgress > 0 ? `Working out the odds… ${Math.round(pfProgress * 100)}%` : "Working out the odds…";
   const assetWord = `${savedDeals.length} asset${savedDeals.length !== 1 ? "s" : ""}`;
   // A factor's line under its name. On the whole portfolio it says who takes the move; on an asset that carries a
@@ -370,7 +378,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-gray-700">
           <span data-testid="stress-answer-line">{isBaseCase ? "No factor is moved. Replay a year or move a factor below." : `${fmtPct(answerBase)} in the plan, ${answerDelta >= 0 ? "+" : ""}${isFinite(answerDelta) ? answerDelta.toFixed(1) : "—"} points`}</span>
           <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${answerBand ? BAND_CLS[answerBand.id] : "bg-gray-100 text-gray-700"}`} data-testid="stress-answer-odds" data-status={isBaseCase ? "base" : answerBand ? answerBand.id : "working"}>
-            {isBaseCase ? "Base case" : answerSim?.error ? "Odds not available" : !answerSim ? working : `${answerBand.label}: ${oddsText(answerSim.probWorse, { draws: answerSim.paths })}`}
+            {isBaseCase ? "Base case" : answerSim?.error || noOdds ? "Odds not available" : !answerSim ? working : `${answerBand.label}: ${oddsText(answerSim.probWorse, { draws: answerSim.paths })}`}
           </span>
         </p>
       </div>
@@ -379,7 +387,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
       <div data-testid="stress-tiles">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(isPortfolio ? [
-            { label: "Lowest asset IRR", base: pfBase.rows.find((r) => r.id === pfNow.lowestIrr?.id)?.irr ?? NaN, stressed: pfNow.lowestIrr?.irr ?? NaN, format: "pct", threshold: 14, note: pfNow.lowestIrr?.name },
+            { label: "Lowest asset IRR", base: pfBase.rows.find((r) => r.id === pfNow.lowestIrr?.id)?.irr ?? NaN, stressed: pfNow.lowestIrr?.irr ?? NaN, format: "pct", threshold: 14, note: pfNow.lowestIrr ? `${pfNow.lowestIrr.name}${Number.isFinite(pfNow.lowestIrr.irr) ? "" : ": no return under this stress"}` : undefined },
             { label: "Lowest DSCR", base: pfBase.rows.find((r) => r.id === pfNow.lowestDscr?.id)?.dscr ?? NaN, stressed: pfNow.lowestDscr?.dscr ?? NaN, format: "x", threshold: 1.25, note: pfNow.lowestDscr?.name },
           ] : [
             {
@@ -485,6 +493,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
                 </tr>
               ))}</tbody>
             </table></div>
+            {(pf.partial ?? []).length > 0 && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="replay-partial">Not every asset&apos;s market has history for {pf.year}: {pf.partial.map((x) => `${x.name} (${x.labels.join(", ")})`).join("; ")}. Those factors are not moved for those assets.</p>}
             {pf.missing.length > 0 && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="replay-missing">A replay is only as complete as the history behind it. {pf.missing.join(", ")}: no history for {pf.year}, so {pf.missing.length === 1 ? "it is" : "they are"} not moved. Upload that history on Market Data and the replay uses it.</p>}
           </div>
         )}
@@ -543,6 +552,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
           min={0} max={300} step={25} suffix=" bps"
         />
         {rateNote && !isPortfolio && <p data-testid="rate-rise-note" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{rateNote.text}</p>}
+        {isPortfolio && pfRateNote && <p data-testid="pf-rate-note" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{pfRateNote}</p>}
         <div className="border-t border-gray-200" />
         <FactorRow
           label="Exit Cap Rate Expansion"
@@ -598,7 +608,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
       )}
 
       <div className="space-y-2" data-testid="stress-folds">
-      <Fold title="How unusual is this stress?" summary={isBaseCase ? "Base case: no factor is moved" : isPortfolio ? (pfDist ? `A portfolio return this bad or worse: ${oddsText(pfDist.probWorse, { draws: pfDist.paths })}` : "Working it out…") : combined != null ? `All shocks together: ${combined.toFixed(1)}σ from the base case` : "The odds of these moves, and the standard deviations behind them"} testId="stress-fold-odds">
+      <Fold title="How unusual is this stress?" summary={isBaseCase ? "Base case: no factor is moved" : isPortfolio ? (pfDist ? (pfDist.probWorse == null ? "The portfolio's return cannot be worked under this stress" : `A portfolio return this bad or worse: ${oddsText(pfDist.probWorse, { draws: pfDist.paths })}`) : "Working it out…") : combined != null ? `All shocks together: ${combined.toFixed(1)}σ from the base case` : "The odds of these moves, and the standard deviations behind them"} testId="stress-fold-odds">
       {isPortfolio ? (
       <div className="space-y-3" data-testid="pf-odds">
         <HowThisWorks tab="stressodds" className="max-w-4xl" />
@@ -607,6 +617,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
           {isBaseCase ? <p className="mt-1 text-sm text-gray-600">Move a factor or replay a year to see the odds.</p>
             : pfSimNow?.error ? <p className="mt-1 text-sm text-red-700">{pfSimNow.error}</p>
             : !pfDist ? <p className="mt-1 text-sm text-gray-600" data-testid="odds-working">{working}</p>
+            : pfDist.probWorse == null ? <p className="mt-1 text-sm text-gray-600" data-testid="odds-none">The portfolio&apos;s return cannot be worked under this stress (the equity is gone), so there are no odds to give.</p>
             : <>
               <p className="mt-0.5 text-xl font-semibold text-gray-900 first-letter:uppercase" data-testid="odds-return-figure">{oddsText(pfDist.probWorse, { draws: pfDist.paths })}</p>
               <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-gray-600"><OddsTag band={bandOfProb(pfDist.probWorse)} /><span>Portfolio IRR {fmtPct(stressedPortfolioIRR)} against {fmtPct(basePortfolioIRR)} in the plan</span></p>
@@ -728,13 +739,13 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
               </div>
               <div className="mt-1 flex justify-between text-[11px] text-gray-500"><span>{fmtPct(ra.min)}</span><span>red: a loss · amber: below the target</span><span>{fmtPct(ra.max)}</span></div>
             </div>
-            <table className="w-full text-xs tabular-nums">
+            <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
               <tbody>
                 <tr className="border-t border-gray-100"><td className="py-1.5 pr-2">Chance of missing the {fmtPct(ra.targetPct)} target</td><td className="py-1.5 text-right font-semibold text-gray-900" data-testid="ra-miss">{fmt(ra.missPct, 0)}%</td></tr>
                 <tr className="border-t border-gray-100"><td className="py-1.5 pr-2">Chance of losing money</td><td className="py-1.5 text-right" data-testid="ra-loss">{fmt(ra.lossPct, 0)}%</td></tr>
                 <tr className="border-t border-gray-100"><td className="py-1.5 pr-2">IRR in the worst 5% of outcomes</td><td className="py-1.5 text-right font-semibold text-gray-900" data-testid="ra-p5">{fmtPct(ra.p5)}</td></tr>
               </tbody>
-            </table>
+            </table></div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600">
               <label className="flex items-center gap-1.5">Risk-free rate <input aria-label="Risk-free rate" type="number" step="0.05" value={rfPct} onChange={(e) => setRisk("rf", e.target.value)} className="w-20 rounded border border-gray-300 px-1.5 py-1 text-right" />%</label>
               <label className="flex items-center gap-1.5">Target IRR <input aria-label="Target IRR" type="number" step="0.5" value={Number.isFinite(targetPct) ? targetPct : ""} onChange={(e) => setRisk("target", e.target.value)} className="w-20 rounded border border-gray-300 px-1.5 py-1 text-right" />%</label>

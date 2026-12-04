@@ -118,8 +118,8 @@ check(mild.probWorse > sim.probWorse && S.bandOfProb(mild.probWorse).label === "
 // ── How this works, for the section (user, 12/1) ──
 {
   const HW = j(R + "/lib/howItWorks.js"), h = HW.HOW_IT_WORKS.stressodds, manual = read("docs/USER_MANUAL.md");
-  check(h && h.manual === "7.47" && h.points.length === 7 && manual.includes(h.short) && h.points.every((p) => manual.includes(p)) && /<HowThisWorks tab="stressodds"/.test(read("components/StressTest.jsx")), "the \"How unusual is this stress?\" section has its own How this works note, carried word for word in the manual");
-  check(/1 year in 6/.test(h.points[1]) && /1 year in 44/.test(h.points[1]) && /2,000 years/.test(h.points[2]) && /100,000 simulated years/.test(h.points[3]) && /bell curve/.test(h.points[6]) && HW.HOW_IT_WORKS.stress.points.some((p) => /points of gross rent each year/.test(p)), "it gives the bands, how each of the two answers is worked out, where a standard deviation comes from and the caution; the tab's own note states the new vacancy rule");
+  check(h && h.manual === "7.47" && h.points.length === 8 && manual.includes(h.short) && h.points.every((p) => manual.includes(p)) && /<HowThisWorks tab="stressodds"/.test(read("components/StressTest.jsx")), "the \"How unusual is this stress?\" section has its own How this works note, carried word for word in the manual");
+  check(/1 year in 6/.test(h.points[1]) && /1 year in 44/.test(h.points[1]) && /2,000 years/.test(h.points[2]) && /100,000 simulated years/.test(h.points[3]) && /bell curve/.test(h.points[7]) && /For the whole portfolio: 1,000 years/.test(h.points.join(" ")) && HW.HOW_IT_WORKS.stress.points.some((p) => /points of gross rent each year/.test(p)), "it gives the bands, how each of the two answers is worked out, where a standard deviation comes from and the caution; the tab's own note states the new vacancy rule");
 }
 
 // ── Wiring ──
