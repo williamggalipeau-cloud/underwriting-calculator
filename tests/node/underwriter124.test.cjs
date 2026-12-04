@@ -30,6 +30,12 @@ const old = { ...BASE, capex: 500_000, capexLenderFunded: true, detail: { enable
 const rOld = Q.quickUnderwrite(old), rOldQuick = Q.quickUnderwrite({ ...BASE, capex: 500_000, capexLenderFunded: true });
 check(near(rOld.years[4].salePrice, (700_000 * Math.pow(1.03, 4)) / 0.06) && rOld.irr < rOldQuick.irr && rOld.equity === rOldQuick.equity && U.detailTerms(old).forwardExit === false && !U.detailTerms(old).hasProjects, "a deal detailed before 1.2.4 gives the figures it gave");
 
+// The two differ by one year of NOI growth in the sale price and nothing else, worked by hand: 700,000 x (1.03^5 - 1.03^4)
+// = 700,000 x (1.1592740743 - 1.12550881) = 23,635.68 of NOI, at the 6% exit cap = 393,928.08.
+const saleGap = rOldQuick.years[4].salePrice - rOld.years[4].salePrice;
+check(near(saleGap, (700_000 * (Math.pow(1.03, 5) - Math.pow(1.03, 4))) / 0.06, 1) && near(saleGap, 393_928.08, 1), `Quick's sale price is above the pre-1.2.4 detailed deal's by one year of growth at the exit cap, $393,928 (got ${saleGap})`);
+check(rOld.irr < rOldQuick.irr && near(rOldQuick.years[4].netCF - rOld.years[4].netCF, 393_928.08 * (1 - 0.02), 1), `and the last year's cash flow is higher by that less the 2% cost of sale, $386,050 (got ${rOldQuick.years[4].netCF - rOld.years[4].netCF})`);
+
 // ── Capital: projects by year, lender-funded or equity-funded ──
 const qc = withTerms((d) => { d.capital.projects = [U.makeProject({ id: "p1", project: "Roof", year: 1, budget: 300_000 }), U.makeProject({ id: "p2", project: "Lighting", year: 2, budget: 100_000 }), U.makeProject({ id: "p3", project: "Paving", year: 1, budget: 200_000, lenderFunded: false }), U.makeProject({ id: "p4", project: "", budget: null })]; });
 const Xc = U.detailTerms(qc);

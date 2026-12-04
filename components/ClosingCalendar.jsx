@@ -183,7 +183,7 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
                         <div key={m.key} data-testid="cal-milestone" data-key={m.key} className="flex items-center justify-between gap-2 border-t border-gray-100 px-3 py-1.5 text-sm">
                           <span className={m.date ? (m.done ? "text-gray-500 line-through" : "") : "text-gray-500"}>{m.label}{m.custom && onRemoveEvent && <button type="button" aria-label={`Remove ${m.label}`} onClick={() => onRemoveEvent(r, m.eventId)} className="ml-2 text-xs text-red-700 no-underline hover:underline">Remove</button>}</span>
                           <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
-                            {m.date ? usDate(m.date) : <span className="text-xs text-gray-500">No date yet</span>}
+                            {m.date ? usDate(m.date) : m.approved ? <span data-testid="cal-approved" className="text-xs text-pos">Approved on the workflow</span> : <span className="text-xs text-gray-500">No date yet</span>}
                             {m.open && <span data-testid="cal-past-due" className="rounded-full bg-neg-soft px-1.5 text-xs font-medium text-neg">past due</span>}
                             {m.date && !m.done && n >= 0 && n <= 30 && <span className={`rounded-full px-1.5 text-xs font-medium ${m.risk ? "bg-neg-soft text-neg" : "bg-warn-soft text-warn"}`}>{n === 0 ? "today" : `${n} day${n === 1 ? "" : "s"}`}</span>}
                             {m.date && (onMarkDone

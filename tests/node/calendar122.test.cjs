@@ -146,7 +146,7 @@ check(j(R + "/lib/propertyManager.js").pmFirmLabel({}) === "This firm (operator)
   check(Math.abs(tr.netProceeds - a.net) < 1 && Math.abs(tr.irr - a.irr) < 0.01 && Math.abs(tr.multiple - a.multiple) < 1e-6, `an offer's net proceeds, IRR and multiple are what Track Record shows once it closes on those terms (${a.irr?.toFixed(2)} vs ${tr.irr?.toFixed(2)})`);
   const u = D.underwrittenReturns(d0.inputs);
   const r0u = j(R + "/lib/calculations.js").underwrite({ ...(d0.inputs.uwBaseline?.inputs ?? d0.inputs), realizedSalePrice: 0, realizedSaleDate: "" }).returns;
-  check(u && Math.abs(u.irr - r0u.irr) < 1e-9 && Math.abs(u.multiple - r0u.equityMultiple) < 1e-9 && Math.abs(D.underwrittenReturns(closedInputs).irr - tr.uw.irr) < 1e-9, "the underwritten return beside the offers is the asset's underwriting, by the function Track Record uses");
+  check(u && Math.abs(u.irr - r0u.irr) < 1e-9 && Math.abs(u.multiple - r0u.equityMultiple) < 1e-9 && Math.abs(u.irr - tr.uw.irr) < 1e-9 && Math.abs(u.multiple - tr.uw.multiple) < 1e-9, "the underwritten return beside the offers is the asset's underwriting, and Track Record shows the same once the sale closes (1.3.3.5.1: it showed a one-year hold)");
   const part = { ...sale, scope: "partial", unitIds: [d0.inputs.units[0].id] };
   const pl2 = D.offersCompared(d0.inputs, part, { todayISO: T, sort: false })[0];
   check(pl2.multiple != null && Math.abs(pl2.multiple - pl2.net / (pl2.net - pl2.profit)) < 1e-9, "a part sale's offer is measured on its share of the equity");

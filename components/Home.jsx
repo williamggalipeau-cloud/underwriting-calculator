@@ -13,7 +13,7 @@ import { listLeases } from "@/lib/leaseDocs";
 import { listDealDocs } from "@/lib/dealDocs";
 import { todayLocalISO } from "@/lib/today";
 import { groupByAsset } from "@/lib/navHome";
-import { calendarDeals, nextOf } from "@/lib/closingCalendar";
+import { calendarDeals, doneWithApprovals, nextOf } from "@/lib/closingCalendar";
 
 import { moneyShort, usDate as usDateOf } from "@/lib/format";
 const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
@@ -91,7 +91,10 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
     listDealDocs(workspaceId).then((l) => live && setDealDocs(l.filter((x) => x.doc_type === "insurance_cert"))).catch(() => {});
     return () => { live = false; };
   }, [workspaceId, refresh]); // 1.3.3.5.1: read again when a sample load ends (the count was short until Home was opened again)
-  const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done, extra: workflowItems }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, done, workflowItems]);
+  // 1.2.2: deals in process, the Closing Calendar's own rows.
+  const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO, workflows }), [pipeline, deals, todayISO, workflows]);
+  const doneAll = useMemo(() => doneWithApprovals(done, inProcess), [done, inProcess]);
+  const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done: doneAll, extra: workflowItems }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, doneAll, workflowItems]);
   const execCal = useMemo(() => executiveEvents(ac.calendar), [ac.calendar]); // 1.2.23: executive-level dates only
   const pastItems = execCal.filter((x) => x.days < 0);
   // Default view: the next three months (user, 11/24); Show all goes to a year out.
@@ -122,8 +125,6 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
   const listed = calItems.filter((x) => !isClosed(x.date.slice(0, 7))); // the events on the screen
   const calIndex = new Map(listed.map((x, i) => [x, i])); // each listed event's place (a phone shows the first 5)
   const attention = ac.actions;
-  // 1.2.2: deals in process, the Closing Calendar's own rows.
-  const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO, workflows }), [pipeline, deals, todayISO, workflows]);
   const buyRows = inProcess.filter((r) => r.kind === "purchase"), sellRows = inProcess.filter((r) => r.kind === "sale");
   const watch = useMemo(() => planWatchList(deals, funds, valuations, { todayISO, calendar: ac.calendar }), [deals, funds, valuations, todayISO, ac.calendar]);
   const [allWatch, setAllWatch] = useState(false);
@@ -357,7 +358,7 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
                         <tr key={`${a.key}-${i}`} data-testid="calendar-item" data-state={a.state} data-days={a.days} data-phone-more={!phoneAllCal && calIndex.get(a) >= 5 ? "true" : undefined} className="align-top">
                           <td className={`px-2 py-1.5 font-medium ${a.state === "done" || a.state === "past" ? "text-gray-500" : ""}`} data-testid="cell-asset">{a.asset || "—"}</td>
                           <td className={`whitespace-nowrap px-2 py-1.5 tabular-nums ${cls}`}>{usDate(a.date)}<span className="block text-xs text-gray-500">{a.days < 0 ? `${-a.days} d ago` : `${a.days} d`}</span></td>
-                          <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={cls}>{shortText(a)}{a.state === "done" && a.done && <span className="ml-1 text-emerald-700">✓ done {usDate(String(a.done.at).slice(0, 10))}{a.done.by ? ` by ${a.done.by}` : ""}</span>}</span></div></td>
+                          <td className="px-2 py-1.5"><div className="flex items-start gap-2"><Kind k={a.kind} /><span className={cls}>{shortText(a)}{a.state === "done" && a.done && <span className="ml-1 text-emerald-700">✓ {a.done.workflow ? "approved on the workflow" : "done"}{a.done.at ? ` ${usDate(String(a.done.at).slice(0, 10))}` : ""}{a.done.by ? ` by ${a.done.by}` : ""}</span>}</span></div></td>
                           <td className="whitespace-nowrap px-2 py-1.5" data-testid="cell-owner"><Owner o={a.owner} /></td>
                           <td className="px-2 py-1.5"><StatusCell a={a} onMarkDone={onMarkDone} /></td>
                           <td className="whitespace-nowrap px-2 py-1.5 text-right">

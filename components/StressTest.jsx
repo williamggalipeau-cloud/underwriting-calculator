@@ -315,7 +315,7 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
 
   // ── Stress each asset of the portfolio: what it carries from the whole portfolio, plus its own ──
   const stressedSavedDeals = useMemo(
-    () => savedDeals.map((deal) => stressedDeal(deal, addFactors(portfolioFactorsFor(pf, deal.id), factorsById[deal.id] ?? DEFAULT_FACTORS), todayLocalISO())),
+    () => savedDeals.map((deal) => stressedDeal(deal, addFactors(portfolioFactorsFor(pf, deal.id), factorsById[deal.id] ?? DEFAULT_FACTORS), todayLocalISO(), fundTerms)),
     [savedDeals, factorsById, pf]
   );
   const stressedPortfolioIRR = useMemo(
@@ -326,7 +326,7 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
     [stressedSavedDeals, fundTerms]
   );
   // The whole portfolio's page: each asset in the plan and under the stress, the lowest IRR and the lowest DSCR.
-  const pfBase = useMemo(() => summarise(savedDeals.map((d) => stressedDeal(d, ZERO_FACTORS, todayLocalISO())), fundTerms), [savedDeals, fundTerms]);
+  const pfBase = useMemo(() => summarise(savedDeals.map((d) => stressedDeal(d, ZERO_FACTORS, todayLocalISO(), fundTerms)), fundTerms), [savedDeals, fundTerms]);
   const pfNow = useMemo(() => summarise(stressedSavedDeals, fundTerms), [stressedSavedDeals, fundTerms]);
   const pfDist = useMemo(() => (pfSimNow?.outcomes ? distribution(pfSimNow.outcomes, stressedPortfolioIRR, pfSimNow.unworkable) : null), [pfSimNow, stressedPortfolioIRR]);
 

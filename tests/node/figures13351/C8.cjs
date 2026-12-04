@@ -23,5 +23,6 @@ console.log(`spread ${inp.spreadPct}%; table year 1: SOFR strike ${sofr[0]}%, al
 ok(Math.abs(sofr[0] - 3.91) < 0.005, `year 1's SOFR strike is the executed cap's, 3.91% (got ${sofr[0]}%)`);
 ok(Math.abs(sofr[0] + inp.spreadPct - allIn[0]) < 0.005, `year 1: SOFR strike + spread = all-in strike, 3.91 + 2.00 = 5.91% (got ${sofr[0]} + ${inp.spreadPct} beside ${allIn[0]})`);
 const cappedInYear2 = allIn[1] > 0 && allIn[1] < uncapped2 - 0.005;
+ok(cappedInYear2, `control: the typed 2-year cap does lower year 2's rate (${allIn[1]}% against ${uncapped2.toFixed(2)}% uncapped), so the next check is not passed by there being no cap at all`);
 ok(!cappedInYear2 || cost1 > 0, `the executed cap ends 1/30/2027, so a cap that lowers year 2's rate (${allIn[1]}% against ${uncapped2.toFixed(2)}% uncapped) was bought and paid for (cost in the cash flows: ${fmt(cost1)})`);
 done();

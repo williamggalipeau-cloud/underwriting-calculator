@@ -5,7 +5,7 @@ import { moneyShort } from "@/lib/format";
 import { useState } from "react";
 import FundTypeBadge from "@/components/FundTypeBadge";
 import { FUND_TYPES, filterFundsByType } from "@/lib/fundTypes";
-import { grossMultipleOf, waterfallConfig } from "@/lib/fundPlan";
+import { grossMultipleOf, linePeakOf, waterfallConfig } from "@/lib/fundPlan";
 import {
   acquisitionDate,
   assetQuarterlyEvents,
@@ -711,7 +711,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
   ];
   // Automatic fund-expense entries count as activity alongside manual ones.
   const manualActivity = activity.filter((a) => !a.auto);
-  const enteredActual = manualActivity.some((a) => a.type !== "distribution" && a.type !== "expense"); // 1.3.3.5.1: as lib/fundPlan fundCapital
+  const enteredActual = manualActivity.some((a) => a.type !== "distribution" && a.type !== "expense" && a.date && Number(a.amount) > 0); // 1.3.3.5.1: as lib/fundPlan fundCapital
   const actual = actualCapital(enteredActual ? [...manualActivity, ...(flows.autoActivity ?? [])] : manualActivity, {
     todayISO,
     ipEndISO: fd.investmentPeriodEnd,
@@ -722,8 +722,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
     ? { ...actual, commitments, ipOpen: modelCapital.ipOpen, actual: true }
     : modelCapital;
   // The line's highest balance with the fund expense draws on it (they are on the same facility), never below today's.
-  const quarterEndOf = (iso) => new Date(Date.UTC(Number(iso.slice(0, 4)), Math.floor((Number(iso.slice(5, 7)) - 1) / 3) * 3 + 3, 0)).toISOString().slice(0, 10);
-  const linePeak = line ? Math.max(line.peak, capital.lineToday ?? 0, ...(flows.expenses?.periods ?? []).map((q) => flows.lineAt(quarterEndOf(q.quarter)) + (q.bridgeEnd ?? 0))) : 0;
+  const linePeak = linePeakOf(line, capital, flows);
   const outsideIP = deals.filter((d) => {
     const acq = acquisitionDate(d, fund);
     return acq <= fund.finalClose || acq > fd.investmentPeriodEnd;

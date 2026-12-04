@@ -27,4 +27,23 @@ console.log(`GP Partners: ${partner.name} promote ${M(partner.promote)}, realize
 const share = partner.promote / f.promote.total;
 ok(Math.abs(partner.realized - paid * share) < 1, `the partner's realized promote is its ${(share * 100).toFixed(0)}% of what was paid, ${M(paid * share)} (GP Partners shows ${M(partner.realized)})`);
 ok(Math.abs(sum(ps.rows.map((r) => r.realized)) - paid) < 1, `the Realized column adds to the promote paid to date, ${M(paid)} (it adds to ${M(sum(ps.rows.map((r) => r.realized)))})`);
+// The same three figures on a day when promote HAS been paid (every expected figure above is $0, which a function
+// that returned nothing at all would also meet). At 6/30/2029 the waterfall's own rows are summed again.
+{
+  const LATER = "2029-06-30";
+  const flows2 = FF.fundLpEvents(events, terms, { todayISO: LATER, investmentPeriodEnd: fd.investmentPeriodEnd });
+  const wf2 = T.computeDatedWaterfall(flows2.events, { ...FP.waterfallConfig(terms), feeAfterISO: flows2.feeAfterISO });
+  const past2 = wf2.ledger.filter((r) => r.date <= LATER);
+  const paid2 = sum(past2.map((r) => (r.catchUp ?? 0) + (r.splitGp ?? 0)));
+  console.log(`waterfall to ${LATER}: catch-up ${M(sum(past2.map((r) => r.catchUp ?? 0)))} + GP split ${M(sum(past2.map((r) => r.splitGp ?? 0)))} = promote paid ${M(paid2)}; promote over the whole life ${M(wf2.gpCarry)}`);
+  ok(paid2 > 100000 && paid2 <= wf2.gpCarry + 1, `control: by ${LATER} the waterfall has paid promote, ${M(paid2)}, no more than the whole life's ${M(wf2.gpCarry)}`);
+  const f2 = G.fundGpEconomics(F.JV, deals, terms, { todayISO: LATER });
+  ok(Math.abs(f2.promote.realized - paid2) < 1, `${LATER}: the portfolio's realized promote is what the waterfall paid, ${M(paid2)} (GP Economics: ${M(f2.promote.realized)})`);
+  const ps2 = GP.partnerSummary([f2], F.funds, F.gp, { todayISO: LATER });
+  const partner2 = ps2.rows.find((r) => !r.firm && r.promote > 0), us2 = ps2.rows.find((r) => r.firm);
+  const share2 = partner2.promote / f2.promote.total;
+  console.log(`GP Partners at ${LATER}: ${partner2.name} realized ${M(partner2.realized)}; this firm realized ${M(us2.realized)}`);
+  ok(share2 > 0 && share2 < 1 && Math.abs(partner2.realized - paid2 * share2) < 1, `${LATER}: the partner's realized promote is its ${(share2 * 100).toFixed(0)}% of what was paid, ${M(paid2 * share2)} (GP Partners shows ${M(partner2.realized)})`);
+  ok(us2.realized > 0 && Math.abs(sum(ps2.rows.map((r) => r.realized)) - paid2) < 1, `${LATER}: the Realized column adds to the promote paid to date, ${M(paid2)} (it adds to ${M(sum(ps2.rows.map((r) => r.realized)))})`);
+}
 done();

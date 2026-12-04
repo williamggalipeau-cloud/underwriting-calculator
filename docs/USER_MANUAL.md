@@ -930,6 +930,15 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.3.5.1** — the same session (12/4). The session record, counted
+  when this was written, shows for this release: **six general-purpose
+  agents** (four reviewers who were given only this manual and the running
+  app: Acquisitions; Asset Management; Portfolio Management and Finance;
+  Dispositions and Library; one that ran the bug hunt on the calculation
+  files this release changed; and one that made the release's tests harder
+  to pass, which edited test files only), and **pr-test-analyzer** once
+  (could the new tests fail?). No connector was called. **The live database
+  was not read or changed; the release has no database script.**
 - **1.3.3.5** — a new session (12/4, the testing overhaul). The session
   record, counted when this was written, shows: the **Supabase connector's
   `execute_sql`** nine times, each a read (three for the shape of your
@@ -9714,8 +9723,9 @@ Every future release is checked against these:
 
 ### What's in 1.3.3.5.1
 
-Figures. Nothing to run in Supabase.
+Figures. Nothing to run in Supabase. Sample data version 34 loads by itself.
 
+- **Sample data (version 34):** the four sample joint venture and separate account assets carry the new sale-pricing setting, in a firm that already holds them as in one loaded fresh. No figure of theirs moves. Found by GitHub's upgrade tests, which compare an earlier firm after the load with a fresh one.
 - **Why:** the reviewers and the bug hunt of 1.3.3.5 found figures that were wrong or did not agree between pages. Each was traced to its cause and has a proof that failed before the fix.
 - **Your ten answers, built:**
   - Portfolio Summary and Home show the same called capital, line and dry powder as Portfolio Return. Model Fund I: nothing called yet, purchases on the credit line.
@@ -9729,7 +9739,17 @@ Figures. Nothing to run in Supabase.
   - An approval on a deal's or sale's workflow marks the calendar's IC approval done.
   - Sell/Hold "Change each hold by" counts from what is showing and keeps a refinance.
 - **Also fixed:** a partner's realized promote; the liquidation row counted twice; the rate cap shown on its executed strike and term; Benchmarking under a year reads "n/m"; a distribution's "before" figure; negative years on Portfolio Return; the closing figures of a sale; unpriced offers sorted last; the lease apply screen counts months from today.
-- **Still open:** see `docs/OPEN_LIST.md` (the sample firm's tie-outs are 1.3.3.5.2; wording is 1.3.3.5.3).
+- **Found by the review of this release, and fixed before it was shown:**
+  - Portfolio Summary read 9 of Model Fund I's 12 assets, so its line and dry powder differed from Portfolio Return. Both now read the same 12.
+  - The credit line's peak balance missed a draw made inside a quarter.
+  - The Pipeline report counted another portfolio's deals in its totals. It counts its own, and the page says how many listed deals belong elsewhere.
+  - Loan sizing "room" on Asset Summary read "+467999900.0%".
+  - A past quarter's credit report included records dated after the quarter.
+  - The calendar marked IC approval done on one yes of two, or after a "Not approved". It now needs the approval step complete. An approval shows on a line with no date typed, and Home shows it as done too.
+  - "Change each hold by" turned "Sell now" into a hold. It leaves it. A part year (1.5) is rounded to a whole year.
+  - Track Record's "UW IRR" for a sale closed on an asset with no saved baseline was a one-year hold. The underwriting is now kept at the closing.
+  - A capital row with no date or amount counted as entered; a stress on an asset with no purchase date used the wrong hold year.
+- **Still open:** see `docs/OPEN_LIST.md` (the sample firm's tie-outs and the reviewers' other findings are 1.3.3.5.2; wording is 1.3.3.5.3).
 
 ### What's in 1.3.3.5
 

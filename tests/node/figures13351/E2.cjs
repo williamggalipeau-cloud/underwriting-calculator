@@ -28,4 +28,19 @@ const si = row && row.by ? row.by.si : null;
 ok(!si || si.missing || si.fundIrr == null, `the public market table quotes no fund IRR either (it shows ${!si || si.fundIrr == null ? "none" : si.fundIrr.toFixed(1) + "%"})`);
 const x = B.benchmarkXlsx(r, b).find((line) => line[1] === "IRR");
 ok(x && (x[2] === "" || x[2] == null || x[2] === "n/m"), `the Excel export's net IRR cell is empty or n/m (it is ${JSON.stringify(x ? x[2] : null)})`);
+// Control: a year on (11/27/2027) the fund is over one year old at its last completed quarter (1/30/2026 to
+// 9/30/2027 = 608 days = 1.67 years), so an IRR IS shown. Without this, a function that never gave one would pass.
+{
+  const LATER = "2027-11-27";
+  const days2 = (Date.UTC(2027, 8, 30) - Date.parse(first + "T00:00:00Z")) / 86400000;
+  ok(days2 === 608 && days2 / 365 > V.MIN_IRR_YEARS, `control: at 9/30/2027 the fund is ${days2} days old, over one year`);
+  const base2 = B.fundBenchmarkBase(F.MF, deals, terms, F.valuations, { todayISO: LATER });
+  const b2 = B.benchmarksOf({ benchmarks: SFD.withSampleBenchmarks(null, { todayISO: LATER }) });
+  const r2 = B.benchmarkReport(base2, b2);
+  const shown2 = r2.vintageQ.preqin ? r2.vintageQ.preqin.irr.value : undefined;
+  console.log(`at ${LATER}: Benchmarking net IRR for the vintage table: ${shown2 == null ? "none (n/m)" : shown2.toFixed(1) + "%"}`);
+  ok(typeof shown2 === "number" && isFinite(shown2), `at ${LATER}, with the fund over one year old, Benchmarking does show a net IRR (it shows ${shown2 == null ? "none" : shown2.toFixed(1) + "%"})`);
+  const x2 = B.benchmarkXlsx(r2, b2).find((line) => line[1] === "IRR");
+  ok(x2 && typeof x2[2] === "number" && isFinite(x2[2]), `and the Excel export's net IRR cell holds it (it is ${JSON.stringify(x2 ? x2[2] : null)})`);
+}
 done();

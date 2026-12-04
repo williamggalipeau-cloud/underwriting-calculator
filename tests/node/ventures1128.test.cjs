@@ -130,7 +130,18 @@ for (const [name, terms] of Object.entries(v.funds)) {
   check(Object.keys(VD.sampleVentureFundData(V.SAMPLE_JV_NAME, deals, have, { todayISO: T })).length === 0, "a portfolio that has aged receivables and a proposal keeps its own");
   const full = VD.sampleVenturesFull({ deals: [], funds: {}, valuations: {}, gp: null, pipeline: [] }, { baseInputs: DEFAULT_INPUTS, todayISO: T }, V.sampleVenturesToAdd);
   check(full.deals.filter((d) => V.isSampleVentureDeal(d.id)).every((d) => d.inputs.businessPlan?.revisions?.length === 1) && Object.values(full.funds).every((t) => t.distributions?.proposals?.filter((x) => x.status === "proposed").length === 1 && Object.keys(t.delinquency?.months ?? {}).length === 2), "a firm that has neither portfolio gets them with all of this data");
-  check(SP.SAMPLE_DATA_VERSION === 33, "the sample data version is 33 (1.3.1 raised it)");
+  check(SP.SAMPLE_DATA_VERSION === 34, "the sample data version is 34 (1.3.3.5.1 raised it)");
+  { // 1.3.3.5.1 (version 34): the step that gives a firm already holding the venture assets the setting a fresh load builds.
+    const RF = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } })(R + "/lib/sampleRefresh.js");
+    const fresh = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } })(R + "/lib/sampleVentures.js").buildSampleVentures({ todayISO: "2026-11-27" });
+    const freshDeals = Array.isArray(fresh) ? fresh : fresh.deals;
+    const strip = (i) => { const { exitOnForwardNoi, ...rest } = i; const { exitOnForwardNoi: b, ...base } = i.uwBaseline?.inputs ?? {}; return { ...rest, ...(i.uwBaseline ? { uwBaseline: { ...i.uwBaseline, inputs: base } } : {}) }; };
+    const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sorted(x[k])])) : x); const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b)); // the order of the fields is not a difference
+    check(freshDeals.length === 4 && freshDeals.every((d) => d.inputs.exitOnForwardNoi === true), "a fresh load builds the four venture assets with the sale priced on the year after it");
+    check(freshDeals.every((d) => { const old = strip(d.inputs); return old.exitOnForwardNoi === undefined && same(RF.withSampleForwardExit(old), d.inputs); }), "the load step brings an earlier firm's venture asset to exactly what a fresh load builds, and changes nothing else");
+    check(freshDeals.every((d) => RF.withSampleForwardExit(d.inputs) === d.inputs) && RF.withSampleForwardExit({ ...strip(freshDeals[0].inputs), exitOnForwardNoi: false }).exitOnForwardNoi === false, "an asset that already has the setting, or one a person switched off, is left as it is");
+    check(/if \(fromVersion < 34 && isSampleVentureDeal\(d\.id\)\) \{ const v = withSampleForwardExit\(d\.inputs\)/.test(require("fs").readFileSync(R + "/app/page.jsx", "utf8")), "the automatic load runs the step once, on a firm below version 34");
+  }
 }
 
 console.log(`ventures1128: ${pass} passed, ${fail} failed`);

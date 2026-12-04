@@ -55,7 +55,12 @@ ok(r.limitChecks[0].status === "breached" && r.limitChecks.some((x) => x.key ===
 const near = RR.riskReport(deals, { ...DEFAULT_FUND_TERMS, name: "F", riskLimits: { lenderPct: 58 } }, { asOf: "2026-09-30" }).limitChecks.find((x) => x.key === "lender");
 ok(near.status === "near" && near.now >= 0.9 * 58 && near.now <= 58, `"near limit" at 90% of a limit (${near.now.toFixed(1)}% vs 58%)`);
 ok(r.valuationRisks.every((x) => parseFloat(x.measure) <= -5), "Valuation Risks: only marks 5%+ below cost");
-ok(r.credit.length >= 3 && r.credit.every((c) => c.status === "weak" || c.status === "watch") && r.aged.late60.tenants >= 1, `risk report: ${r.credit.length} flagged tenants, aged rent included`);
+// 1.3.3.5.1 (bug hunt): a past quarter's report knows only the credit records and flags dated on or before it. The
+// sample's records are dated 10/2 and 11/21/2026, so the 9/30 report lists fewer tenants than today's, none on a later date.
+const rNow = RR.riskReport(deals, { ...DEFAULT_FUND_TERMS, name: "Model Fund I", delinquency: S.delinquency }, { asOf: T });
+ok(rNow.credit.length >= 3 && rNow.credit.every((c) => c.status === "weak" || c.status === "watch") && r.aged.late60.tenants >= 1, `risk report today: ${rNow.credit.length} flagged tenants, aged rent included`);
+const later = (c) => c.reasons.some((x) => (x.text.match(/\d{4}-\d{2}-\d{2}/g) ?? []).some((d) => d > "2026-09-30"));
+ok(r.credit.length < rNow.credit.length && r.credit.every((c) => (c.status === "weak" || c.status === "watch") && !later(c)) && rNow.credit.some(later), `risk report as of 9/30/2026: ${r.credit.length} flagged tenants, none for a record dated after that day (today's report has one that is)`);
 ok(RR.riskXlsx("F", r).some((x) => x[0] === "Leasing Risks") && RR.riskXlsx("F", r).some((x) => /^Aged Rent/.test(String(x[0]))) && RR.riskXlsx("F", r).some((x) => x[0] === "Limit Checks"), "Excel (and PDF) carry the new sections");
 
 console.log(fail ? `${fail} failed` : "all passed");

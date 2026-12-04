@@ -15,6 +15,7 @@ const deals = sf.deals.map((d) => ({ ...d, ...SP.snapshotDeal(d.inputs, d.id) })
 const terms = { ...sampleTerms(), ...sf.termsPatch, name: SP.SAMPLE_FUND_NAME, delinquency: sf.credit.delinquency };
 const months = Object.keys(terms.delinquency.months).sort();
 const month = months.filter((m) => m <= asOf).at(-1);
+ok(months.length >= 2 && months.at(-1) > month && month <= asOf && months.at(-1) > asOf && JSON.stringify(terms.delinquency.months[months.at(-1)].rows) !== JSON.stringify(terms.delinquency.months[month].rows), `control: a later upload (${months.at(-1)}) exists after the report's date and differs from the ${month} one, so reading the wrong one would show`);
 const names = new Set(deals.map((d) => d.inputs.propertyName));
 const by = {};
 for (const r of terms.delinquency.months[month].rows) if (names.has(r.propertyName)) { const t = (by[r.tenant] ??= { late: 0, due: 0 }); t.late += r.d90 + r.d180 + r.over180; t.due += r.d30 + r.d60 + r.d90 + r.d180 + r.over180; }

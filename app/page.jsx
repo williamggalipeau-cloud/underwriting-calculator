@@ -138,7 +138,7 @@ import { sampleFundData, samplePipelineCandidate, withSampleBenchmarks, SAMPLE_I
 import { isSampleVentureDeal, sampleVenturesToAdd, withSampleMoveOut, withSampleSetupTerms, withSampleVentureFacts, SAMPLE_VENTURE_NAMES } from "@/lib/sampleVentures";
 import { withSampleTenantInsurance } from "@/lib/sampleTenantInsurance";
 import { sampleVentureFundData, sampleVenturePlan, sampleVenturesFull, withSampleVentureData } from "@/lib/sampleVentureData";
-import { refreshSampleActuals, refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
+import { withSampleForwardExit, refreshSampleActuals, refreshSampleClosedSale, refreshSampleFundRecords, refreshSamplePlan, withoutSampleRecords } from "@/lib/sampleRefresh";
 import { buildSampleDeals, currentSampleDate, currentSampleHold, sampleUnitCount, snapshotDeal, withSizingConstraints, SAMPLE_FUND_NAME, OLD_SAMPLE_FUND_NAME, SAMPLE_FUND_COMMITMENTS, SAMPLE_FUND_FEE_TERMS, SAMPLE_DATA_VERSION, withSampleCmFeeBasis } from "@/lib/samplePortfolio";
 import { DEFAULT_CURVE } from "@/lib/forwardCurve";
 import { anchorCurveToLive, fetchNyFedRates } from "@/lib/nyfed";
@@ -1939,7 +1939,10 @@ export default function Home() {
       // record, Property Management section or prospect came back each time. They now run only on a fund that has
       // not been through this release (version 17); a later release gates its own new step on its own version.
       const SAMPLE_LIMITS_SINCE = 17, firstPass = fromVersion < 17;
-      const withDocs = (d) => {
+      const withDocs = (d0) => {
+        // 1.3.3.5.1 (version 34): the sample venture assets price their sale on the NOI of the year after it, as a fresh load does.
+        let d = d0;
+        if (fromVersion < 34 && isSampleVentureDeal(d.id)) { const v = withSampleForwardExit(d.inputs); if (v !== d.inputs) d = { ...d, inputs: v }; }
         if (!firstPass) return d; // 1.1.33: the steps below have run on this fund; a later release puts its own step, gated on its own version, above this line
         // 1.1.27: the joint venture's and separate account's assets: building and site facts (only where none) and the tenant that moved out (only where the asset has no move-out).
         if (isSampleVentureDeal(d.id)) {
@@ -3394,7 +3397,7 @@ export default function Home() {
             )}
             {activeTab === "fundsummary" && (
               <FundSummary
-                deals={deals}
+                deals={fundDeals /* 1.3.3.5.1: every asset of the portfolio, as Portfolio Return and Asset Summary count them (it was the assets open on screen: 9 of 12 on the sample firm) */}
                 curve={effectiveCurve(baseCurve, anchorToLive, live)}
                 funds={viewFunds}
                 canEdit={!locked}

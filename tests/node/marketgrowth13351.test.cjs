@@ -26,5 +26,23 @@ ok(D.marketNoiGrowth({}, "sm1") === null && D.marketNoiGrowth({ services: { seri
 const q = { services: { mapping: {}, series: { noiGrowth: { "Top 50 Average": entry([["2025-Q1", 0.04], ["2025-Q2", 0.04], ["2025-Q3", 0.02], ["2025-Q4", 0.02], ["2026-Q1", 0.08], ["2026-Q2", 0.08], ["2026-Q3", 0.06], ["2026-Q4", 0.9]], "Q") } } } };
 const qq = D.marketNoiGrowth(q);
 ok(qq.pct === 4.9 && qq.years === 1.8, `quarterly year-on-year figures: (4 + 4 + 2 + 2 + 8 + 8 + 6) / 7 = 4.857 -> 4.9% over 1.8 years; the quarter after the as-of date is left out (got ${qq.pct}%, ${qq.years})`);
+// What a new deal starts from (lib/dealDefaults.js), on the same made-up market data: the figure, where it is said to
+// come from, and the plain figure when the firm holds no market data.
+const DD = jiti("../../lib/dealDefaults.js"), QD = jiti("../../lib/quickUnderwrite.js").QUICK_DEFAULTS;
+const st = DD.noiGrowthStart(market, "sm1");
+ok(st.pct === 7 && st.fromMarket === true, `a new deal in Alpha, CA starts at its market's 7.0% (got ${st.pct}%, fromMarket ${st.fromMarket})`);
+ok(st.note === "Starting figure from your firm's Market Data (Made Up Data Co, Alpha, CA: average NOI growth over 4 years, as of 2026-09-30).", `the note names the firm's Market Data, the service, the market, the years and the date ("${st.note}")`);
+const qd = DD.quickDefaultsFor(market, "sm1");
+ok(qd.noiGrowthPct === 7, `the new deal's defaults carry it: NOI growth 7 (got ${qd.noiGrowthPct})`);
+const rest = Object.keys(QD).filter((k) => k !== "noiGrowthPct");
+ok(rest.length > 10 && rest.every((k) => JSON.stringify(qd[k]) === JSON.stringify(QD[k])), "and every other default is the plain default, unchanged");
+ok(DD.quickDefaultsFor(market, "sm2").noiGrowthPct === 3 && DD.noiGrowthStart(market, "sm2").fromMarket === true && /Top 50 Average/.test(DD.noiGrowthStart(market, "sm2").note), "a deal in a market the files do not hold starts at the service's average line (3.0%) and says so");
+ok(DD.quickDefaultsFor(none, null).noiGrowthPct === 5.5, `a deal with no market yet starts at the mean of the markets held, 5.5 (got ${DD.quickDefaultsFor(none, null).noiGrowthPct})`);
+// No market data: the plain figure, pinned here at 3 (it was once 35).
+ok(QD.noiGrowthPct === 3 && DD.PLAIN_NOI_GROWTH === 3, `the plain default NOI growth is 3% (QUICK_DEFAULTS ${QD.noiGrowthPct}, PLAIN_NOI_GROWTH ${DD.PLAIN_NOI_GROWTH})`);
+for (const [what, m] of [["no market data at all", {}], ["nothing passed", undefined], ["market data with no NOI growth", { services: { mapping: { sm1: "Alpha, CA" }, series: {} } }]]) {
+  const p0 = DD.noiGrowthStart(m, "sm1");
+  ok(p0.pct === 3 && p0.fromMarket === false && p0.note === "A plain starting figure of 3%: your firm's Market Data holds no NOI growth yet." && DD.quickDefaultsFor(m, "sm1").noiGrowthPct === 3, `${what}: a new deal starts at the plain 3% and the note says so ("${p0.note}")`);
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

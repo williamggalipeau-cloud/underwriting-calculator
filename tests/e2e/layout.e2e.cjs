@@ -41,7 +41,7 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   // Name and title
   check((await p.title()) === "Baywise · CRE Intelligence and Analytics", `browser tab title: ${await p.title()}`);
   // 1.3.2 (the user, 12/3): the version number moved from the bar to a footer on Home.
-  check((await p.locator("header h1").innerText()).trim() === "Baywise" && (await p.locator("header").getByTestId("app-version").count()) === 0 && (await p.getByTestId("app-version").count()) === 1 && /^v\d+\.\d+(\.\d+){0,2}$/.test((await p.getByTestId("home-footer").getByTestId("app-version").innerText()).trim()) && /^Baywise\s+v\d+\.\d+/.test((await p.getByTestId("home-footer").innerText()).trim()), "header: Baywise; the version is in Home's footer (1.3.2; it was in the header, user 11/25)");
+  check((await p.locator("header h1").innerText()).trim() === "Baywise" && (await p.locator("header").getByTestId("app-version").count()) === 0 && (await p.getByTestId("app-version").count()) === 1 && /^v\d+\.\d+(\.\d+){0,3}$/.test((await p.getByTestId("home-footer").getByTestId("app-version").innerText()).trim()) && /^Baywise\s+v\d+\.\d+/.test((await p.getByTestId("home-footer").innerText()).trim()), "header: Baywise; the version is in Home's footer (1.3.2; it was in the header, user 11/25)");
   check((await p.getByTestId("app-tagline").innerText()) === "CRE Intelligence and Analytics" && (await p.getByTestId("app-tagline").isVisible()) && (await p.locator("header").getByTestId("logo-mark").count()) === 1, "header: the logo and, under the name, the subtitle the user asked for (1.2.16)");
 
   // Function areas (11/24), in order; each opens its tabs, with the renamed tabs

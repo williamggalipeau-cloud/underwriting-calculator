@@ -11,7 +11,7 @@
 // peak can never be below a balance the line has already reached. Both expressions are read from the page's source.
 const { ok, done, sum, firm, src, TODAY, lib } = require("./_e.cjs");
 const { prCapital } = require("./_cap.cjs");
-const CA = lib("capitalActivity"), V = lib("valuations");
+const CA = lib("capitalActivity");
 const F = firm(), M = (x) => `$${(x / 1e6).toFixed(2)}M`;
 const terms = F.funds[F.MF], p = prCapital(F.of(F.MF), terms, TODAY);
 const { capital, line, flows } = p;
@@ -20,15 +20,35 @@ const amt = (rows, type) => sum(rows.filter((a) => a.type === type && a.date <= 
 const today = amt(activity, "draw") + amt(autoActivity, "draw") - amt(activity, "repay") - amt(autoActivity, "repay");
 console.log(`draws entered ${M(amt(activity, "draw"))} + automatic draws for fund expenses ${M(amt(autoActivity, "draw"))} - repayments ${M(amt(activity, "repay") + amt(autoActivity, "repay"))} = ${M(today)} on the line today`);
 ok(Math.abs(capital.lineToday - today) < 1, `control: "sub line outstanding today" is ${M(today)}`);
-// 1. Peak balance.
-const peakExpr = src("components/FundAnalysis.jsx").match(/\["Peak balance", fmtM\((.+?)\), `/);
-ok(!!peakExpr, "the Peak balance expression is found in components/FundAnalysis.jsx");
-const expenses = flows.expenses, lineAt = flows.lineAt, quarterEnd = V.quarterEnd;
-const peak = new Function("line", "capital", "flows", "expenses", "lineAt", "quarterEnd", "linePeak", `return (${peakExpr[1]});`)(line, capital, flows, expenses, lineAt, quarterEnd,
-  // a fix may name the figure `linePeak`: the highest balance of the line with the expense draws on it
-  Math.max(line.peak, capital.lineToday ?? 0, ...(expenses?.periods ?? []).map((q) => lineAt(quarterEnd(q.quarter)) + (q.bridgeEnd ?? 0))));
+// 1. Peak balance. The page's own function (lib/fundPlan linePeakOf) is run on the page's inputs; the expected figure is the running sum made below.
+const page = src("components/FundAnalysis.jsx");
+ok(/const linePeak = linePeakOf\(line, capital, flows\);/.test(page), "the page's peak is lib/fundPlan linePeakOf on the page's own line, capital and flows");
+ok(/\["Peak balance", fmtM\(linePeak\)/.test(page), 'the "Peak balance" tile prints linePeak');
+const peak = lib("fundPlan").linePeakOf(line, capital, flows);
 console.log(`Peak balance shown: ${M(peak)}`);
 ok(peak >= today - 1, `the peak balance is not below today's balance of ${M(today)} (it shows ${M(peak)})`);
+// The highest balance the line has reached so far, row by row (lib/capitalActivity withRunningTotals on the rows the table lists).
+const runRows = CA.withRunningTotals([...activity, ...autoActivity], terms.targetEquity).filter((r) => r.date <= TODAY);
+const peakToDate = Math.max(...runRows.map((r) => r.run.line));
+ok(Math.abs(peakToDate - today) < 1, `control: the line has only been drawn so far, so its highest balance to date is today's, ${M(peakToDate)}`);
+ok(peak >= peakToDate - 1, `the peak balance is not below the highest running balance of the rows to date, ${M(peakToDate)} (it shows ${M(peak)})`);
+// The highest balance over the line's whole life, by a running sum made here: the rows entered, the expense draws and
+// repayments of the whole projection (flows.expenses.allLedger), and the projected repayments of the purchase draws
+// (the sub line call events after today, their principal).
+const moves = [
+  ...activity.filter((a) => a.type === "draw" || a.type === "repay").map((a) => ({ date: a.date, d: (a.type === "draw" ? 1 : -1) * (Number(a.amount) || 0) })),
+  ...(flows.expenses?.allLedger ?? []).filter((a) => a.type === "draw" || a.type === "repay").map((a) => ({ date: a.date, d: (a.type === "draw" ? 1 : -1) * a.amount })),
+  ...flows.events.filter((e) => e.subLine && e.kind === "call" && e.date > TODAY).map((e) => ({ date: e.date, d: -(e.principal ?? 0) })),
+].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : b.d - a.d)); // on one day, draws before repayments
+let run = 0, top = { bal: 0, date: "" }, runToday = 0;
+for (const m of moves) { run += m.d; if (run > top.bal) top = { bal: run, date: m.date }; if (m.date <= TODAY) runToday = run; }
+ok(Math.abs(runToday - today) < 1, `control: the running sum reaches today's balance, ${M(today)} (${M(runToday)})`);
+// (A repayment of expense draws also pays their interest, which is on no draw row, so the sum is only exact up to the
+// first such repayment: the peak must come before it.)
+const firstExpRepay = (flows.expenses?.allLedger ?? []).filter((a) => a.type === "repay").map((a) => a.date).sort()[0] ?? "9999";
+ok(top.date < firstExpRepay && top.date > TODAY, `control: the highest balance, on ${top.date}, comes after today and before the first repayment of expense draws (${firstExpRepay})`);
+console.log(`highest running balance over the line's life: $${Math.round(top.bal).toLocaleString("en-US")} on ${top.date}; the page shows $${Math.round(peak).toLocaleString("en-US")}`);
+ok(Math.abs(peak - top.bal) < 1, `the peak balance is the highest running balance of the line, ${M(top.bal)} on ${top.date} (it shows ${M(peak)})`);
 // 2. The capital activity table's total line.
 const totExpr = src("components/CapitalActivity.jsx").match(/draws \{fmtM\(total\((\w+), "draw"\)\)\} · repayments \{fmtM\(total\((\w+), "repay"\)\)\}/);
 ok(!!totExpr, "the total line is found in components/CapitalActivity.jsx");

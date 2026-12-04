@@ -164,7 +164,7 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
     const runs = st.workflows?.runs ?? [];
     check(subs.length >= 3 && runs.length === subs.length && runs.every((r) => SW.isSampleRun(r) && r.status === "open" && subs.some((x) => x.subject.id === r.subject.id && x.workflowId === r.workflowId)), `1.3.1 saved: the sample workflows are in the firm's settings record (${runs.length} of ${subs.length})`);
   }
-  check(fund?.data?.sampleDataVersion === 33 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
+  check(fund?.data?.sampleDataVersion === 34 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
   {
     // 1.1.22: the fund-level sample records, in the saved fund record.
     const fd = fund?.data ?? {};

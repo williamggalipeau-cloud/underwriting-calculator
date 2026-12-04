@@ -100,6 +100,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
   const setDecision = (id, value) => {
     const [decision, years] = value.split(":");
     save({ decisions: { ...decisions, [id]: decision === "base" ? { decision: "base" } : { decision, years: years ? Number(years) : undefined } } });
+    setCapNote(null);
   };
   const decValue = (dec) => (!dec || dec.decision === "base" ? "base" : dec.decision === "sell" ? "sell" : `${dec.decision}:${dec.years}`);
 
@@ -205,7 +206,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
                 <option value="shift">Change each hold by</option>
                 <option value="set">Hold every asset to year</option>
               </select>
-              <input aria-label="Years" type="number" step="1" value={allYears} onChange={(e) => setAllYears(Number(e.target.value))} className="w-16 rounded border border-gray-300 bg-white px-1.5 py-1 text-right" />
+              <input aria-label="Years" type="number" step="1" value={allYears} onChange={(e) => setAllYears(Math.round(Number(e.target.value) || 0))} className="w-16 rounded border border-gray-300 bg-white px-1.5 py-1 text-right" />
               <span className="text-gray-500">{allMode === "shift" ? "years (− shorter, + longer)" : ""}</span>
               <button
                 type="button"
@@ -233,7 +234,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
           )}
           {canEdit && (
             <div className="flex flex-wrap gap-2 text-xs">
-              <button type="button" onClick={() => save({ decisions: suggested })} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 font-medium text-blue-700 hover:bg-blue-100">Use suggested decisions</button>
+              <button type="button" onClick={() => { save({ decisions: suggested }); setCapNote(null); }} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 font-medium text-blue-700 hover:bg-blue-100">Use suggested decisions</button>
             </div>
           )}
 
@@ -286,7 +287,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
                   <li key={i} className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{sc.name}</span>
                     <span className="text-gray-500">{fmtDate(sc.decisionDate)} · {Object.values(sc.decisions ?? {}).filter((d) => d.decision !== "base").length} changed</span>
-                    {canEdit && <button type="button" onClick={() => save({ decisions: sc.decisions, decisionDate: sc.decisionDate })} className="text-blue-700 hover:underline">Load</button>}
+                    {canEdit && <button type="button" onClick={() => { save({ decisions: sc.decisions, decisionDate: sc.decisionDate }); setCapNote(null); }} className="text-blue-700 hover:underline">Load</button>}
                     {canEdit && <button type="button" onClick={() => save({ scenarios: sh.scenarios.filter((_, j) => j !== i) })} className="text-gray-500 hover:text-red-600">Delete</button>}
                   </li>
                 ))}
