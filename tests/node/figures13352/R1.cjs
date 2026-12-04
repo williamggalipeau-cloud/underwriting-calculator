@@ -93,14 +93,20 @@ const onAnn = part("2023-06-15"), dayBefore = part("2023-06-14");
 ok(onAnn && onAnn.underOneYear === false && onAnn.irr != null, `B8: a part sale on the first anniversary is one year held: an IRR is shown (${onAnn?.irr?.toFixed(1)}%)`);
 ok(dayBefore && dayBefore.underOneYear === true && dayBefore.irr === null, "B8: the day before the anniversary it is under a year: n/m");
 
-// B9: the sale month's budget and sample actual are a month's worth. By hand: the 15 days' NOI at a yearly rate, / 12.
+// B9 (follow-up review N2-1, N2-6): the sale month holds the part year the asset was held, so the budget's months add
+// up to the model's years. By hand: June 2026 is the 15 days' NOI ($222,772 = noi[4]); every month from closing to the
+// sale adds to the five hold years' NOI; the grossed-up taxes in June are the year's taxes x 15/365, under May's.
 const budget = BP.budgetFromModel(inp, { label: "t", at: `${TODAY}T12:00:00.000Z` });
-const share = (day(SOLD) - day("2026-06-15")) / 365.25;
 const june = BP.budgetMonth(budget, "2026-06"), may = BP.budgetMonth(budget, "2026-05");
-ok(june && Math.abs(june.noi - noi[4] / share / 12) < 1 && june.noi > 0.8 * may.noi && june.noi < 1.25 * may.noi, `B9: June 2026 budget NOI is the 15 days' NOI at a yearly rate over 12 ($${Math.round(june?.noi).toLocaleString("en-US")}; May $${Math.round(may.noi).toLocaleString("en-US")}; it was $${Math.round(noi[4] / 12).toLocaleString("en-US")})`);
+ok(june && Math.abs(june.noi - noi[4]) < 1, `B9: June 2026 budget NOI is the 15 days held ($${Math.round(june?.noi).toLocaleString("en-US")}; the part year $${Math.round(noi[4]).toLocaleString("en-US")}; May $${Math.round(may.noi).toLocaleString("en-US")})`);
+let monthSum = 0;
+for (let k = 0; k < 60; k++) { const m = BP.budgetMonth(budget, BP.addMonths(ACQ.slice(0, 7), k)); if (m) monthSum += m.noi; }
+ok(Math.abs(monthSum - noi.reduce((t, v) => t + v, 0)) < 1, `B9: the budget's months from closing to the sale add up to the five hold years' NOI ($${Math.round(monthSum).toLocaleString("en-US")})`);
+const taxYear = (Number(inp.realEstateTaxPSF) || 0) * (Number(inp.squareFootage) || 0);
+ok(taxYear > 0 && Math.abs(-june.taxes - taxYear * 15 / 365) < taxYear * 0.002 && -june.taxes < -may.taxes, `B9: June's taxes are the year's for the 15 days ($${Math.round(-june.taxes).toLocaleString("en-US")}; $${Math.round(taxYear).toLocaleString("en-US")} x 15/365 = $${Math.round(taxYear * 15 / 365).toLocaleString("en-US")}; May $${Math.round(-may.taxes).toLocaleString("en-US")}), not 24 months' worth`);
 ok(BP.budgetMonth(budget, "2026-07") === null, "B9: there is no budget month after the sale");
 const acts = SVD.sampleVentureActuals(inp, { todayISO: TODAY });
-ok(acts["2026-06"] && !acts["2026-07"] && acts["2026-06"].noi > 0.8 * acts["2026-05"].noi, `B9: the sample actual for June 2026 is a month's NOI ($${Math.round(acts["2026-06"]?.noi).toLocaleString("en-US")} against May's $${Math.round(acts["2026-05"].noi).toLocaleString("en-US")}), and there is none after the sale`);
+ok(acts["2026-06"] && !acts["2026-07"] && Math.abs(acts["2026-06"].noi - noi[4]) < 1, `B9: the sample actual for June 2026 is the 15 days held ($${Math.round(acts["2026-06"]?.noi).toLocaleString("en-US")}), and there is none after the sale`);
 const full = BP.budgetFromModel(un.annualCashFlows ? { ...inp, realizedSalePrice: 0, realizedSaleDate: "", dispositions: [] } : inp, { label: "t", at: `${TODAY}T12:00:00.000Z` });
 ok(Math.abs(BP.budgetMonth(full, "2026-06").noi * 12 - full.years[4].lines.noi) < 1, "control: a whole year's month is still the year over 12");
 

@@ -2744,9 +2744,9 @@ The commitments are $85,000,000 and $30,000,000 since 1.3.3.5.2 (they were $80,0
   | Asset | Portfolio | Bought | Units | Price | Story |
   |---|---|---|---|---|---|
   | Example Gateway Industrial Park, Phoenix | Joint venture | 6/15/2022 | 72 | $49,500,000 | Sold 6/30/2026 for $85,650,000 (Track Record): 21.8% IRR on the dates of its cash flows, against 19.0% underwritten |
-  | Example Summit Business Center, Las Vegas | Joint venture | 2/28/2023 | 64 | $51,000,000 | On plan: 18.1% against 15.9% underwritten |
-  | Example Foundry Flex Park, Salt Lake City | Joint venture | 11/15/2023 | 78 | $48,000,000 | Behind plan: bought 68% leased to reach about 92%, now 74% leased; −11.9% against 18.4% underwritten; marked $47,650,000 against a cost of $51,500,000; one tenant moved out with no replacement (1.1.27) |
-  | Example Orchard Commerce Center, Denver | Separate account | 6/30/2023 | 68 | $50,500,000 | On plan: 18.0% against 15.4% underwritten |
+  | Example Summit Business Center, Las Vegas | Joint venture | 2/28/2023 | 64 | $51,000,000 | On plan: 18.1% against 15.4% underwritten |
+  | Example Foundry Flex Park, Salt Lake City | Joint venture | 11/15/2023 | 78 | $48,000,000 | Behind plan: bought 68% leased to reach about 92%, now 74% leased; −11.9% against 17.2% underwritten; marked $47,650,000 against a cost of $51,500,000; one tenant moved out with no replacement (1.1.27) |
+  | Example Orchard Commerce Center, Denver | Separate account | 6/30/2023 | 68 | $50,500,000 | On plan: 17.2% against 14.9% underwritten |
 
 - **How each is built.** First as it was underwritten at purchase, which is
   kept as the asset's underwriting baseline (the closing model). Then what
@@ -9922,13 +9922,17 @@ The sample firm ties out. Nothing to run in Supabase. Sample data version 35 loa
 - **New budget lines to look at (the labels are a choice):** see §7.30. Tell Claude if you want other names.
 - **Found on the pages before the review, and fixed:** "1 assets" and "1 of the 1 loans" on a one-asset portfolio; an issued report line that read "NAV $0"; a firm upgraded from 1.3.3.5.1 kept its sample sales' old listing date.
 - **Found by the review of this release (nine reviewers), and fixed before it was shown:**
-  - The sold asset's last year is a part year (15 days) everywhere: Distribution Analysis, GP Economics, Fund Plan and the business plan stop at the sale date. GP Economics' 2026 row and the plan's June 2026 budget month were out by that part year (June read $18,564 of budget against $452,041).
+  - The sold asset's last year is a part year (15 days) everywhere: Distribution Analysis, GP Economics, Fund Plan and the business plan stop at the sale date. GP Economics' 2026 row and the plan's June 2026 budget month were out by that part year (June read $18,564 of budget). June 2026 now holds the 15 days, $222,772, so the plan's months add up to the model's years.
   - The waterfall of a sold asset is worked on the dates of its cash flows, so the LP, GP and project IRRs on Asset Return agree with Track Record (21.8%).
   - Track Record's "vs. last valuation" compares with the last mark before the sale (+8.5%, was +6.1% against a mark after it).
   - A sale under a year after purchase is found by the dates, not the hold years.
   - The Capital Activity record: with no call or draw entered, the running called, line and dry powder columns show "—" and a note says the figures above it are the model's, so they no longer disagree with the card.
   - Rent Roll's Leased and Occupancy tiles count the leases as of today, as Sell/Hold does (Foundry 74%, Summit 87%, Orchard 88%).
   - This manual's sample asset table (above) carried figures from before this release.
+- **Found by the follow-up review of those fixes (three reviewers), and fixed before it was shown:**
+  - The sold asset's June 2026 on its business plan: the expense and recovery lines were a whole year's in one month (taxes $730,500 against $30,000 in May); they are now the 15 days' ($14,784).
+  - "Underwritten vs. actual + projected" counted the sold asset's 15-day last year as twelve months (22.01%); it now reads 21.8% with every other page.
+  - This manual's sample asset table: the underwritten IRRs of Summit, Foundry and Orchard, and Orchard's current IRR, are the ones the pages show.
 - **Not in this release** (each is on the open list with its release): the sample assets taking rents, growth and cap rates from your uploaded market data, and the sample sale prices with it; cost basis as capital actually paid, with the model validation tests; an expired lease reading vacant from its end date (it is labelled on the rent roll for now); the part sale of an asset; one dry powder figure with and without a capital record.
 
 ### What's in 1.3.3.5.1
