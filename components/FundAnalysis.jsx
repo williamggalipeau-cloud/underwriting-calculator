@@ -21,7 +21,7 @@ import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName, termsToCSV, termsToXlsx
 import { fundLpEvents } from "@/lib/fundFlows";
 import { fundCashYield } from "@/lib/cashYield";
 import { FundCashYield } from "@/components/CashYield";
-import { actualCapital } from "@/lib/capitalActivity";
+import { actualCapital, commitmentsUsedParts } from "@/lib/capitalActivity";
 import { gpEconomics } from "@/lib/assetFees";
 import CapitalActivity from "@/components/CapitalActivity";
 import { DEFAULT_CURVE } from "@/lib/forwardCurve";
@@ -1004,7 +1004,7 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
             ["Called to date", fmtM(capital.calledToDate), `${capital.commitments > 0 ? `${fmtPct(capital.pctCalledToDate, 0)} of commitments` : "LP + GP, incl. fees"}${capital.actual ? " · actual" : ""}`],
             ["Dry powder today", capital.commitments > 0 ? fmtM(capital.dryPowderToday) : "—", capital.untaggedAmount > 0 ? "Commitments − called − line − untagged purchases" : capital.actual || line ? "Commitments − called − sub line outstanding" : "Commitments − called to date", capital.dryPowderToday < 0],
             capital.actual
-              ? ["Commitments used incl. plans", fmtM(capital.projectedCalls), `Called + line${capital.untaggedAmount > 0 ? " + untagged" : ""} + ${fmtM(capital.futureNeeds)} future needs`]
+              ? ["Commitments used incl. plans", fmtM(capital.projectedCalls), <span key="parts" data-testid="commitments-used-parts">{commitmentsUsedParts(capital).map((pt, i) => <span key={pt.id} data-part={pt.id} className="block">{i > 0 ? "+ " : ""}{fmtM(pt.amount)} {pt.label}</span>)}</span>]
               : ["Planned deals will call", fmtM(capital.projectedCalls), line ? "LP calls incl. sub line repayments & costs" : "All calls for the fund's current deals"],
             ["Uncommitted capital", capital.commitments > 0 ? fmtM(capital.uncommitted) : "—", "Left for new deals after planned ones", capital.uncommitted < 0],
             ["Dry powder at IP end", capital.commitments > 0 ? fmtM(capital.dryPowderAtIPEnd) : "—", `If no other deals by ${fmtDate(fd.investmentPeriodEnd)}`, capital.dryPowderAtIPEnd < 0],

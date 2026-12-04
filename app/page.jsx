@@ -3298,6 +3298,7 @@ export default function Home() {
                 inputs={inputs}
                 results={results}
                 savedDeals={fundDeals}
+                activeId={activeDealId}
               />
             )}
             {convertAsk && (() => {
