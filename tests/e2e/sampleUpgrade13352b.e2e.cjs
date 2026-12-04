@@ -135,7 +135,7 @@ const showOld = (xs, n = 30) => `${xs.length}${xs.length ? `: ${xs.slice(0, n).j
     "^deal/sample-uw-sample-pl-2: (inputs|quick)\\.(noiYear1|noiGrowthPct|detail|noiByYear|noiByYearGrowthPct|leasingCostsByYear|closingCosts\\.loanOrigination(Pct)?|loanSizingConstraints\\.(minDSCREnabled|minDebtYieldEnabled)|capexBudget|capexLenderAmount|capitalProjects|capitalReserveAnnual)( \\(only in .*\\))?$",
     "^deal/sample-uw-sample-pl-[123]: uwAt \\(only in .*\\)$",
   ].map((x) => new RegExp(x));
-  const KNOWN3_MAX = 282; // the differences the entries allowed when the list was made (12/4); only ever lowered
+  const KNOWN3_MAX = 22; // the differences the entries allowed (12/4: 341 when listed, 22 once R14 was fixed in 1.3.3.5.2.1); only ever lowered
   const raw3 = differences(L, P, { allow: ALLOW1, names: ["the user's firm upgraded", "the firm pressed on this version"] });
   const d3 = raw3.filter((x) => !KNOWN3.some((k) => k.test(x)));
   const allowed3 = raw3.length - d3.length;
