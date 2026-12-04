@@ -13,7 +13,8 @@
     "test": "node tests/run-node.cjs",
     "test:regression": "node tests/regression/regression.test.cjs",
     "test:e2e": "npm run build && node tests/run-e2e.cjs",
-    "test:e2e:built": "node tests/run-e2e.cjs"
+    "test:e2e:built": "node tests/run-e2e.cjs",
+    "test:e2e:parts": "node tests/run-e2e-parts.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
