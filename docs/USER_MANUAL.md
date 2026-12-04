@@ -8046,7 +8046,7 @@ Only on a computer ("Computer"):
 
 **One rule, in one file (`lib/reset.js`).** The list of pages, the button's name, what each Reset puts back, what it keeps and whether it asks are all in that file. The pages, How this works, this section and the tests read it.
 
-**The button (`components/ResetButton.jsx`).** Named **Reset** on every page, in the look of Return Stress Testing's. Greyed out when nothing has been changed (resting on it says "Nothing here has been changed"); otherwise resting on it says what it will put back. On a phone it is not shown: a phone views (§7.116).
+**The button (`components/ResetButton.jsx`).** Named **Reset** on every page, in the look of Return Stress Testing's. Greyed out when nothing has been changed (resting on it says "Nothing here has been changed"); otherwise resting on it says what it will put back. On a phone it is not shown, except on Return Stress Testing, where a year can be replayed on a phone and Reset puts the factors back: a phone views (§7.116).
 
 **"Default" is what the page opens with before anyone changes it.**
 

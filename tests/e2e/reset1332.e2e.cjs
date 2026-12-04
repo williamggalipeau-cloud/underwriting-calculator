@@ -214,6 +214,13 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
       const shown = await p.locator("main [data-reset][data-edit]").evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().width > 0).length);
       check(shown === 0 && (await noSideScroll(p)), `on a phone, ${name}: no Reset shown, no side scroll (${shown})`);
     }
+    // Return Stress Testing is the one page where a phone can move the figures (a replay), so its Reset stays.
+    await tab(p, "Return Stress Testing");
+    await p.getByTestId("replay-2008").click(); await p.waitForTimeout(1500);
+    const sr = p.getByTestId("stress-reset");
+    check(await sr.isVisible() && !(await sr.isDisabled()) && (await noSideScroll(p)), "on a phone, Return Stress Testing: Reset is shown after a replay, no side scroll");
+    await sr.click(); await p.waitForTimeout(600);
+    check(await sr.isDisabled(), "on a phone, Return Stress Testing: Reset puts the factors back");
     check(errs.length === 0, `no page errors on a phone (${errs.join(" | ").slice(0, 300)})`);
     await ctx.close();
   }

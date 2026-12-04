@@ -90,12 +90,13 @@ async function walk(b, W) {
         // 1.3.3.2: a page's Reset is always named "Reset", is the size of Return Stress Testing's and says what it does
         // (components/ResetButton.jsx, lib/reset.js). The only other buttons that may start with "Reset" are Reset all
         // (Return Stress Testing), Reset to flat (the Underwriter's SOFR curve) and Reset to market (a choice of a rate cap's
-        // renewal strike, not a button that resets anything). On a phone a page's Reset is not shown.
+        // renewal strike, not a button that resets anything). On a phone a page's Reset is not shown, except Return Stress Testing's: a replay can be run on a phone and
+        // moves the factors, so its Reset stays (at the phone's 40px button height).
         reset: (() => {
           const out = [];
           for (const b of [...main.querySelectorAll("button")].filter(vis)) {
             const t = b.textContent.trim();
-            if (b.matches("[data-reset]")) { const r = b.getBoundingClientRect(); if (t !== "Reset" || Math.round(r.height) !== 36 || !b.title) out.push(`"${t}" ${Math.round(r.height)}px`); }
+            if (b.matches("[data-reset]")) { const r = b.getBoundingClientRect(); if (t !== "Reset" || Math.round(r.height) !== (innerWidth < 640 ? 40 : 36) || !b.title) out.push(`"${t}" ${Math.round(r.height)}px`); }
             else if (/^reset\b/i.test(t) && !["Reset all", "Reset to flat", "Reset to market"].includes(t)) out.push(`"${t}" is not the page's Reset`);
           }
           return out.join(", ");
