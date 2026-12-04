@@ -186,7 +186,7 @@ const phoneTab = async (p, name) => {
   check(nG > 0, `Offers: ${nG} assets with offers`);
   const g0 = groups.first();
   const irrs = await g0.getByTestId("offer-irr").allInnerTexts(), mults = await g0.getByTestId("offer-multiple").allInnerTexts();
-  check(irrs.length > 0 && irrs.every((t) => /^-?[\d.]+%$/.test(t.trim())) && mults.every((t) => /^[\d.]+x$/.test(t.trim())), `each offer shows the IRR and multiple if it closes (${irrs.join(", ")} · ${mults.join(", ")})`);
+  check(irrs.length > 0 && irrs.every((t) => /^(-?[\d.]+%|\([\d.]+%\)|n\/m)$/.test(t.trim())) && mults.every((t) => /^[\d.]+x$/.test(t.trim())), `each offer shows the IRR (\"n/m\" for a hold under a year, since 1.3.3.5.2) and multiple if it closes (${irrs.join(", ")} · ${mults.join(", ")})`);
   check(/If accepted:.*IRR.*underwritten/.test(await g0.getByTestId("offer-summary").innerText()), "and a summary line compares the best offer with the underwriting");
   // The same figures as the library gives for that sale.
   // From the firm's data as the app last saved it (the automatic sample load has set the sale's contract dates by now).

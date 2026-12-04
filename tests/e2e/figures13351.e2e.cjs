@@ -29,13 +29,15 @@ const monthsFrom = (a, b) => { const [ay, am, ad] = a.split("-").map(Number), [b
   await p.waitForTimeout(800);
   const capBox = (await p.getByTestId("fs-capital").innerText()).replace(/\s+/g, " ");
   const commit = M(capBox, /commitments\) \$([\d.,]+)M/), calledM = M(capBox, /Called \$([\d.,]+)/), dry = M(capBox, /dry powder\) \$([\d.,]+)M/), lineM = M(capBox, /capacity \$([\d.,]+)M/);
-  // The line on the loaded firm: the nine purchase draws entered ($39.71M, summed row by row in
-  // tests/node/figures13351/E5.cjs and E16.cjs) plus the automatic draws that paid the fund's expenses, about $2.2M.
-  // The test scenario adds three assets with no capital activity entered: their equity is counted as paid, and the box
-  // says so, so the box foots: commitments less called less the line less those purchases.
-  const untag = M(capBox, /not yet in capital activity \$([\d.,]+)M/);
-  check(calledM === 0 && lineM - 39.71 > 1.8 && lineM - 39.71 < 2.6, `Portfolio Summary: nothing called, and the credit line is the $39.71M of purchases plus the expense draws (shown ${lineM}M)`);
-  check(untag > 0 && Math.abs(dry - (commit - calledM - lineM - untag)) < 0.011, `the box foots: dry powder is commitments less called less the line less purchases not yet entered: ${commit} - ${calledM} - ${lineM} - ${untag} = ${(commit - calledM - lineM - untag).toFixed(2)} (shown ${dry})`);
+  // The line on the loaded firm, since 1.3.3.5.2 (open list E31): the sample capital record is rebuilt when the test
+  // scenario loads, so it holds a draw for each of the twelve purchases. Summed here from the saved record itself, row
+  // by row (not by the page's function), plus the automatic draws that paid the fund's expenses, about $2.5M.
+  // Nothing is left "not yet in capital activity", so the box foots as commitments less called less the line.
+  const rec = (f.ws.data.funds["Model Fund I"].capitalActivity ?? []).filter((e) => e.type === "draw");
+  const drawn = rec.reduce((t, e) => t + Number(e.amount), 0) / 1e6;
+  check(rec.length === 12 && Math.abs(drawn - 52.50) < 0.011, `the saved capital record holds one sub line draw for each of the twelve purchases, $52.50M in all (${rec.length} draws, $${drawn.toFixed(2)}M)`);
+  check(calledM === 0 && lineM - drawn > 1.8 && lineM - drawn < 3.0, `Portfolio Summary: nothing called, and the credit line is the $${drawn.toFixed(2)}M of purchase draws plus the expense draws (shown ${lineM}M)`);
+  check(!/not yet in capital activity/.test(capBox) && Math.abs(dry - (commit - calledM - lineM)) < 0.011, `the box foots, with no purchase left out of the record: dry powder is commitments less called less the line: ${commit} - ${calledM} - ${lineM} = ${(commit - calledM - lineM).toFixed(2)} (shown ${dry})`);
   // The same three figures on Portfolio Return -> Capital (one function, lib/fundPlan.js fundCapital, feeds both pages).
   // (Home prints none of them for a portfolio, so there is nothing to compare there.)
   await FF.goto(p, "Portfolio Management", "Portfolio Return", { portfolio: "Model Fund I" });
@@ -48,8 +50,7 @@ const monthsFrom = (a, b) => { const [ay, am, ad] = a.split("-").map(Number), [b
   check(Math.abs(prCalled - calledM) < 0.011, `called is the same on both pages (Portfolio Summary $${calledM}M, Portfolio Return $${prCalled}M)`);
   check(Math.abs(prLine - lineM) < 0.011, `the credit line drawn is the same on both pages (Portfolio Summary $${lineM}M, Portfolio Return $${prLine}M)`);
   check(Math.abs(prDry - dry) < 0.011, `dry powder is the same on both pages (Portfolio Summary $${dry}M, Portfolio Return $${prDry}M)`);
-  const prUntag = money(prCap, /its equity \(\$([\d.,]+)(M?) in total\)/);
-  check(Math.abs(prUntag - untag) < 0.011, `the purchases not yet entered are the same amount on both pages (Portfolio Summary $${untag}M, Portfolio Return $${prUntag}M)`);
+  check(!/its equity \(\$[\d.,]+M? in total\)/.test(prCap), "Portfolio Return -> Capital names no purchase as missing from the record either");
   // 5: the stress test says which hold year its lowest DSCR is read from. The year is worked here on a calendar from
   // the asset's purchase date as Asset Summary prints it and the test clock's today: the purchase anniversaries that
   // have passed, plus one, and never past the asset's hold.
