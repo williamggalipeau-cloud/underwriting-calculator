@@ -129,6 +129,7 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | D26b | Sample details: every buyer a "Private investor", wrong counties in parcel notes, a $180,000 roof job against a $10,800 finding | D |
 | S8 | The sample firm has no closed or withdrawn sale, so "Include closed and withdrawn" on Assets for Sale and Offers shows nothing | control check |
 | E30 | Model Fund I's line of credit peaks at $39.71M with no entered capital record and $42.04M with the sample one (fund expenses drawn on the line are added). Both are worked; the sample should carry one figure | 1.3.3.5.1 work |
+| E31 | On the loaded sample firm, Portfolio Summary says "Called $0" at the top and "LP capital called, actual $7.89M" in its plan table (Portfolio Return's TVPI tile says $7.89M called too). Found in the browser, 12/4: the test scenario buys two assets a quarter earlier, the sample capital record still draws for them on the old dates, and the valuation reads the gap as called capital. The sample capital record must be rebuilt from the assets as they are when the scenario loads | 1.3.3.5.1 browser check |
 
 ## Open: consistency and wording (1.3.3.5.3)
 

@@ -163,7 +163,9 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   check(/Airport Flex Park/.test(cr) && /Ridgeway Trade Center/.test(cr) && /Own assessment: Weak/.test(cr) && /Filed for Chapter 11/.test(cr), `risk report Tenant Credit: the flagged tenants, with why (${cr.replace(/\s+/g, " ").slice(0, 700)})`);
   const ag = await rk.getByTestId("risk-aged").innerText();
   check(/Harbor Light Industrial/.test(ag) && /Southpoint Flex/.test(ag) && !/Granite Ave Industrial/.test(ag) && /Model Fund I/.test(ag), "Aged Rent: the tenants past due at assets held at the quarter end (Granite Ave, bought after it, isn't in this quarter's report), and the fund total");
-  check(/\(2 tenants\)/.test(await rk.getByTestId("risk-summary-aged").innerText()), `summary: rent 60+ days past due (${(await rk.getByTestId("risk-summary-aged").innerText()).replace(/\s+/g, " ")})`);
+  // 1.3.3.5.1 (the user, 12/4): a report for a past quarter reads the aged report as of that quarter end (one tenant
+  // was 60+ days late on 9/30; the newest upload has two).
+  check(/\(1 tenant\)/.test(await rk.getByTestId("risk-summary-aged").innerText()) && /As of 9\/30\/2026/.test(await rk.getByTestId("risk-summary-aged").innerText()), `summary: rent 60+ days past due, as of the quarter end (${(await rk.getByTestId("risk-summary-aged").innerText()).replace(/\s+/g, " ")})`);
   check((await rk.getByTestId("risk-leasing-risks").count()) === 1 && (await rk.getByTestId("risk-limit-checks").count()) === 1, "risks first: Leasing Risks and Limit Checks present");
   await p.screenshot({ path: `${S}/credit118_risk.png`, fullPage: true });
 
