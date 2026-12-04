@@ -120,7 +120,7 @@ const m = C.underwrite(plain);
     ok(wrong.length === 0, `${what} ${irrWay < 0 ? "lowers" : "raises"} the IRR${dscrWay ? ` and ${dscrWay < 0 ? "lowers" : "raises"} the DSCR` : ""} on all ${deals.length} deals${wrong.length ? `: NOT on ${wrong.join("; ")}` : ""}`);
   }
   // With the rate protection left on, a rise in SOFR never helps: the return is the same or lower.
-  const helped = deals.filter((d) => { const i = d.inputs, up = { ...i, indexRatePct: (i.indexRatePct ?? 0) + 2, sofrForwardCurve: Array.isArray(i.sofrForwardCurve) ? i.sofrForwardCurve.map((x) => (x == null ? x : x + 2)) : i.sofrForwardCurve }; return C.underwrite(up).returns.irr > C.underwrite(i).returns.irr + 1e-9; });
+  const helped = deals.filter((d) => { const i = d.inputs, up = { ...i, indexRatePct: (i.indexRatePct ?? 0) + 2, sofrForwardCurve: Array.isArray(i.sofrForwardCurve) ? i.sofrForwardCurve.map((x) => (x == null ? x : x + 2)) : i.sofrForwardCurve }; const hi = C.underwrite(up).returns.irr, lo = C.underwrite(i).returns.irr; return !(Number.isFinite(hi) && Number.isFinite(lo)) || hi > lo + 1e-9; });
   ok(helped.length === 0, `SOFR 2 points higher never raises a return, cap or no cap (${helped.map((d) => d.name).join(", ")})`);
 }
 

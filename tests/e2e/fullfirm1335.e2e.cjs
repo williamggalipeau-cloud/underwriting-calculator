@@ -18,7 +18,7 @@ const KNOWN = { bad: [], wide: [], blank: [] };
 
 async function walk(firm, where, portfolio, { assets = false } = {}) {
   const p = firm.p, out = { bad: [], wide: [], blank: [], asks: [], errors: [] };
-  let n = 0;
+  let n = 0, assetLooks = 0, pickerPages = 0;
   const look = async (name) => {
     n++;
     const seen = firm.errs.length;
@@ -40,17 +40,20 @@ async function walk(firm, where, portfolio, { assets = false } = {}) {
     for (const pg of all.filter((x) => ONE_ASSET_TABS.has(x.id) || ALL_TABS.has(x.id))) {
       await FF.goto(p, pg.area, pg.label, { portfolio });
       if (!(await pick.count())) continue;
+      pickerPages++;
       const opts = await pick.locator("option").evaluateAll((os) => os.map((o) => [o.value, o.textContent.trim()]).filter(([v]) => v && v !== "all"));
       for (const [value, label] of opts) {
         if ((await pick.inputValue()) === value) continue; // the page was already looked at on this one
         await pick.selectOption(value); await p.waitForTimeout(450);
-        await look(`${pg.area} › ${pg.label} (${label})`);
+        await look(`${pg.area} › ${pg.label} (${label})`); assetLooks++;
       }
     }
   }
   const left = (k) => out[k].filter((x) => !(KNOWN[k] ?? []).some((kn) => x.startsWith(kn)));
   const who = `${where}, ${portfolio || "All portfolios"}`;
   check(n >= all.length, `${who}: every page was opened (${n} looks at ${all.length} pages)`);
+  // 1.3.3.5 (review of these tests): the asset loop is counted, so it cannot pass having looked at nothing.
+  if (assets) check(pickerPages >= 6 && assetLooks >= pickerPages * 3, `${who}: the one-asset pages were opened on the other assets too (${assetLooks} looks on ${pickerPages} pages with an asset list)`);
   check(left("bad").length === 0, `${who}: no page shows a figure that could not be worked (NaN, undefined, null, Invalid Date) or a record's internal name${left("bad").length ? `: ${left("bad").slice(0, 8).join(" ;; ")}` : ""}`);
   check(left("wide").length === 0, `${who}: no page is wider than the screen${left("wide").length ? `: ${left("wide").join("; ")}` : ""}`);
   check(left("blank").length === 0, `${who}: no page opens empty${left("blank").length ? `: ${left("blank").join("; ")}` : ""}`);
@@ -61,7 +64,7 @@ async function walk(firm, where, portfolio, { assets = false } = {}) {
 (async () => {
   const b = await chromium.launch();
   const first = await FF.open(b, { width: 1280, height: 900 });
-  check(/sample data updated:/.test(first.notice) && first.docs.length > 50 && first.leases.length >= 9, `the sample load ran by itself and said so (${first.notice.replace(/\s+/g, " ").slice(0, 120)}; ${first.docs.length} documents, ${first.leases.length} leases)`);
+  check(first.state.pressed && !(first.state.pressErrs ?? []).length && /sample data updated:/.test(first.notice) && first.docs.length > 50 && first.leases.length >= 9, `the sample load ran by itself and said so (${first.notice.replace(/\s+/g, " ").slice(0, 120)}; ${first.docs.length} documents, ${first.leases.length} leases)`);
   const funds = Object.keys(first.ws.data.funds ?? {});
   check(funds.length === 3 && funds.includes("Model Fund I"), `the firm has its three sample portfolios (${funds.join(", ")})`);
   if (PART === 1) {

@@ -145,7 +145,7 @@ async function goto(p, area, label, opts = {}) {
 // What no page may show a person, whatever the data: a figure that could not be worked printed as code, or a record's
 // internal name. Returns { bad: [the words around each], over: px wider than the screen, len: characters of text,
 // asks: the page is asking for a portfolio or an asset }.
-const BAD_TEXT = String.raw`\bNaN\b|\bundefined\b|\bInfinity\b|Invalid Date|\[object Object\]|\bnull\b|\$-|%%|\$\$|—%|\b(?:sample-(?:deal|jv|sma|pl)-\d+|test-active|deal-\d+)\b(?![\w.-])`;
+const BAD_TEXT = String.raw`\bNaN\b|\bundefined\b|\bInfinity\b|∞|Invalid Date|\[object Object\]|\bnull\b|\$-|%%|\$\$|—%|\b(?:sample-(?:deal|jv|sma|pl)-\d+|test-active|deal-\d+)\b(?![\w.-])`;
 async function scanPage(p) {
   return p.evaluate((src) => {
     const main = document.querySelector("main"), re = () => new RegExp(src, "g"), bad = [];

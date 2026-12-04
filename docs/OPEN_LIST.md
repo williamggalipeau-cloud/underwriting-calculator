@@ -180,6 +180,23 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | D25 | Phone: Sell/Hold assumptions box scrambled; Offers card cuts the buyer's name | D |
 | D27 | The sale memo's "Returns: sell now or hold" section has no hold figure | D |
 
+## Open: gaps in the tests themselves (1.3.3.5.1)
+
+From the independent review of 1.3.3.5's new tests and fixes (12/4). The other points it raised were closed in 1.3.3.5.
+
+| # | What | Found by |
+|---|---|---|
+| T3 | A figure that cannot be worked prints as "—", which the page walk does not count; a page of dashes passes. Count dashes per page on the full sample firm against a recorded number that only goes down | review |
+| T6 | The walk's list of internal record names is short; build it from every id in the firm's data (and the awkward firm's) | review |
+| T7 | An open bug hunt proof counts as "still failing" for any failure; name the exact line that must fail | review |
+| T8 | The figures worked a second time cover a deal with no rent roll and a fixed loan; add a hand-worked two-unit deal with a lease expiring, and a hand-worked waterfall | review |
+| T11 | The awkward firm is not shown to be on screen (the long name on a page, the asset count in the list) | review |
+| T13 | The control check passes a slider that moves anything outside its own row; on Stress it should require the answer (the IRR) to move | Claude |
+| S2 | A missing or 0% exit cap now shows on the stress page as "no return under this stress", and the portfolio's IRR is worked without that asset's sale; it should say the exit cap is missing | review |
+| S4 | A part-year loan, cap or swap term now moves the maturity by months on Home, Portfolio Debt and the risk report while the cash flow model works in whole years | review |
+| S5 | Simulated years with no IRR are dropped from the odds without a count | review |
+| S6 | A sale document whose asset was deleted is no longer listed anywhere on Dispositions | review |
+
 ## From the plan's parked notes (P)
 
 The seven notes the plan had parked "for the end-to-end review", each now with a release.
