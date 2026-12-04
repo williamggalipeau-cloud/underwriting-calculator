@@ -49,6 +49,17 @@ The same thing looks and works the same on every page: headings, the "How this w
 - **The open list (`docs/OPEN_LIST.md`)** holds everything found and not fixed, each entry with the release that closes it. It is shown to the user with every release until it is empty. Nothing is parked "for the end-to-end review".
 - A new check is seen to fail once before it is trusted. A "known" list in a test only gets shorter.
 
+# Quality before speed (user, 12/4, after a night of rework: "I expect better quality than this"; "I just don't always want to be the quality control checker of your work"; "I'm also ok slowing down the development process if it helps us get everything right up front")
+
+The user is not the tester. What Claude asks of the user is decisions on business rules, never checking of Claude's work. These rules bind every session and come before speed.
+- **Done means seen where the user would see it.** A fix or a feature is reported as built only after it has been seen on the page, report or export itself, on the fully loaded sample firm. A calculation that is right in a function and not shown on the page is not done (12/4: the Pipeline report's total was worked out and never printed).
+- **Independent review before reporting, not after.** Before telling the user that something is built: a bug hunt on each calculation file changed, and a reviewer agent with only the manual on each page changed. What they find is fixed or put on the open list first. Claude's own tests do not count as this check: they share Claude's blind spots.
+- **A figure shown on more than one page is checked page against page in the browser**, not each page against itself (12/4: Portfolio Summary and Portfolio Return were said to agree; each page's own figures added up and the two differed). One calculation feeds every page that shows the figure; a second copy of a calculation is a defect.
+- **The whole test run passes here before any push**: every node test and every browser test, on a fresh build of the commit being pushed. GitHub confirms; it does not find (12/4: four failures were found by GitHub at 45 minutes a round).
+- **Small releases.** One topic each. A release that changes a rule finds and updates every test of the old rule in the same commit (search the tests for the old behaviour first).
+- **No new features while figures are wrong.** The 1.3.3.5 series is finished first, and two review passes in a row must come back with no wrong figure before a new feature (the logo, or anything after it) is started.
+- **Say plainly what is not done.** A release is described to the user by what was verified and how, and what was not. No "built" for something not yet seen working.
+
 # Working rules (user, across sessions)
 
 - **Check before claiming.** Nothing is reported as done or correct until a test or a read of the live data confirms it.
