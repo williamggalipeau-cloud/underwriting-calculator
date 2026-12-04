@@ -711,7 +711,8 @@ function FundGroup({ fundName, deals, otherAssets = [], terms, curve = DEFAULT_C
   ];
   // Automatic fund-expense entries count as activity alongside manual ones.
   const manualActivity = activity.filter((a) => !a.auto);
-  const actual = actualCapital(manualActivity.length ? [...manualActivity, ...(flows.autoActivity ?? [])] : manualActivity, {
+  const enteredActual = manualActivity.some((a) => a.type !== "distribution" && a.type !== "expense"); // 1.3.3.5.1: as lib/fundPlan fundCapital
+  const actual = actualCapital(enteredActual ? [...manualActivity, ...(flows.autoActivity ?? [])] : manualActivity, {
     todayISO,
     ipEndISO: fd.investmentPeriodEnd,
     commitments,

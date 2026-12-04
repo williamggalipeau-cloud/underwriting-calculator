@@ -92,7 +92,7 @@ check(missS.length === 0, `and the sale's dates ${missS.map((e) => e.label).join
 
 // ── The screens ──
 const home_ = read("components/Home.jsx"), cal = read("components/ClosingCalendar.jsx"), page = read("app/page.jsx");
-check(/calendarDeals\(\{ pipeline, deals, today: todayISO \}\)/.test(home_) && /calendarDeals\(\{ pipeline, deals, today, done \}\)/.test(cal), "Home's deals in process and the Closing Calendar read the same rows");
+check(/calendarDeals\(\{ pipeline, deals, today: todayISO, workflows \}\)/.test(home_) && /calendarDeals\(\{ pipeline, deals, today, done, workflows \}\)/.test(cal), "Home's deals in process and the Closing Calendar read the same rows");
 check(home_.indexOf('bg-white p-4" data-testid="attention"') < home_.indexOf('data-testid="deals-in-process"') && home_.indexOf('data-testid="deals-in-process"') < home_.indexOf('bg-white p-4" data-testid="calendar"'), "Deals in process sits under Actions Needed, above Upcoming Events");
 check(/max-width: 639px\)"\)\.matches \? "list" : "month"/.test(cal) && ["month", "list", "deal"].every((k) => cal.includes(`tab("${k}"`)), "three views; a phone opens on List, a computer on Month");
 check(/activeTab === "dispcalendar"\) && \(\s*<ClosingCalendar [^>]{0,160}pipeline=\{pipeline\?\.deals \?\? \[\]\} deals=\{fundDeals\}/.test(page) && /pipeline=\{pipeline\?\.deals \?\? \[\]\}[\s\S]{0,400}deals=\{fundDeals\}/.test(page), "the tab is given the same deals as Home");

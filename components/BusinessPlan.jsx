@@ -203,6 +203,8 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
       </Section>
 
       <Section title="KPIs vs target">
+        {/* 1.3.3.5.1 (the user, 12/4: "Set the business plan as of acquisition close date"): said on the page. */}
+        <p className="mb-1 text-xs text-gray-500" data-testid="plan-asof-note">The first plan is set as of the acquisition closing date: its targets (WALT among them) and milestone dates count from that day. Actuals are as of today.</p>
         <Table testid="plan-kpis" head={["KPI", "Target", "Actual"]} rows={(p.kpis ?? []).map((x, i) => {
           const a = k[x.key];
           const show = x.key === "noi" ? (isFinite(a) ? `${money(a)} (annualized from ${k.noiMonths} mo)` : "—") : x.unit === "$" ? money(a) : isFinite(a) ? `${a.toFixed(x.key === "walt" ? 1 : 2)} ${x.unit}` : "—";

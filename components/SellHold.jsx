@@ -210,7 +210,7 @@ export default function SellHold({ deal, fundDeals, fundName, terms, canEdit, on
               <button
                 type="button"
                 onClick={() => {
-                  const r = allHoldDecisions(fundDeals, analyses, { mode: allMode, years: allYears });
+                  const r = allHoldDecisions(fundDeals, analyses, { mode: allMode, years: allYears, decisions });
                   save({ decisions: r.decisions });
                   setCapNote(r.capped.length ? r.capped : null);
                 }}
@@ -361,7 +361,7 @@ function AssetView({ a, inputs, hurdle, canEdit, capRate, onCap, refiT, setRefi,
           <input type="number" step={0.05} value={capRate ?? a.exitCap} disabled={!canEdit} onChange={(e) => { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) onCap(v); }} className={num} />
         </label>
         <span className="text-gray-500">Refinance:</span>
-        {[["ltvPct", "LTV %", 1], ["minDscr", "Min DSCR", 0.05], ["spreadPct", "Spread %", 0.05], ["feePct", "Financing cost %", 0.25], ["termYears", "Term (yrs)", 1]].map(([k, l, st]) => (
+        {[["ltvPct", "LTV %", 1], ["minDscr", "Min DSCR", 0.05], ["spreadPct", "Spread %", 0.05], ["feePct", "Financing cost %", 0.25]].map(([k, l, st]) => (
           <label key={k} className="flex flex-col gap-0.5"><span className="text-gray-500">{l}</span>
             <input type="number" step={st} value={refiT[k]} disabled={!canEdit} onChange={(e) => { const v = parseFloat(e.target.value); if (isFinite(v) && v >= 0) setRefi(k, v); }} className={num} />
           </label>

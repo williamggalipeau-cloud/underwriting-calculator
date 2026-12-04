@@ -2965,7 +2965,7 @@ export default function Home() {
             )}
             {isFunctionHome(activeTab) && functionOfHome(activeTab) && (
               <FunctionHome
-                refresh={sampleDocMsg ? 1 : 0}
+                refresh={sampleDocMsg ? 1 : 0} workflows={workflows}
                 label={functionOfHome(activeTab)}
                 deals={firmFundDeals} funds={funds} valuations={valuations} pipeline={pipeline?.deals ?? []}
                 done={comps?.actionsDone ?? {}} workflowItems={workflowItems} workspaceId={session && dbLink?.id ? dbLink.id : null}
@@ -2976,7 +2976,7 @@ export default function Home() {
             )}
             {activeTab === "home" && (
               <HomeView
-                refresh={sampleDocMsg ? 1 : 0}
+                refresh={sampleDocMsg ? 1 : 0} workflows={workflows}
                 workflowItems={workflowItems}
                 pipeline={pipeline?.deals ?? []}
                 workspaceId={session && dbLink?.id ? dbLink.id : null}
@@ -3324,7 +3324,7 @@ export default function Home() {
                 onBack={() => setActiveTab(memoFor?.from && memoFor.from !== "icmemo" ? memoFor.from : memoFor?.side === "disp" ? "forsale" : "pipeline")} />
             )}
             {(activeTab === "calendar" || activeTab === "dispcalendar") && (
-              <ClosingCalendar key={activeTab} pageTab={activeTab} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
+              <ClosingCalendar key={activeTab} pageTab={activeTab} workflows={workflows} startOn={calStartAll ? "all" : activeTab === "dispcalendar" ? "sale" : "purchase"} pipeline={pipeline?.deals ?? []} deals={fundDeals} done={comps?.actionsDone ?? {}}
                 onMarkDone={roleLocked ? null : (item, undo) => phoneAct(() => setComps((c) => ({ ...c, actionsDone: markDone(c?.actionsDone, item, { by: session?.user?.email ?? "", undo }) })))}
                 onAddEvent={locked ? null : (row, ev) => setCalendarEvents(row, (list) => [...list, makeEvent(ev)], `Added calendar event "${ev.name}" (${ev.date}) to ${row.name}`)}
                 onRemoveEvent={locked ? null : (row, id) => setCalendarEvents(row, (list) => list.filter((e) => e.id !== id), `Removed a calendar event from ${row.name}`)}
@@ -3395,6 +3395,7 @@ export default function Home() {
             {activeTab === "fundsummary" && (
               <FundSummary
                 deals={deals}
+                curve={effectiveCurve(baseCurve, anchorToLive, live)}
                 funds={viewFunds}
                 canEdit={!locked}
                 email={session?.user?.email ?? null}

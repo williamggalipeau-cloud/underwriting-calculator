@@ -142,7 +142,7 @@ const eq = { ...base, capexLenderFunded: false };
 {
   const src = (f) => fs.readFileSync(path.join(R, f), "utf8");
   check(/data-testid="loan-holdback"/.test(src("components/DebtSizing.jsx")) && /Funded at closing/.test(src("components/DebtSizing.jsx")) && /Held back for capital projects/.test(src("components/DebtSizing.jsx")), "the Debt tab shows the full loan, what is funded at closing and what is held back");
-  check(/Lender \(held back in the loan\)/.test(src("components/DealInputs.jsx")) && /Lender \(held back in the loan\)/.test(src("components/QuickUnderwrite.jsx")) && !/added to loan/.test(src("components/DealInputs.jsx")), "the capex choice reads 'Lender (held back in the loan)', no longer 'added to loan'");
+  check(/Lender \(held back in the loan\)/.test(src("components/DealInputs.jsx")) && !/Capex funded by/.test(src("components/QuickUnderwrite.jsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "")) && !/added to loan/.test(src("components/DealInputs.jsx")), "the capex choice reads 'Lender (held back in the loan)', no longer 'added to loan'; the Underwriter no longer asks (1.3.3.5.1: it moved no figure there)");
   check(/loan_term_sheet/.test(src("components/LoanAgreement.jsx")), "a term sheet waiting to be applied shows on the Debt tab beside the loan agreement");
   check(UA && typeof UA.fundRows === "function", "the Underwritten vs. Actual module loads");
 }

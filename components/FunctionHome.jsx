@@ -46,7 +46,7 @@ const Row = ({ left, right, red = false, onClick, testId }) => (
 );
 const None = ({ children }) => <p className="text-xs text-gray-500">{children}</p>;
 
-export default function FunctionHome({ label, deals = [], funds = {}, valuations = {}, pipeline = [], done = {}, workflowItems = [], workspaceId = null, refresh = 0, hideTab = () => false, onOpenTab, onOpenDeal }) {
+export default function FunctionHome({ label, deals = [], funds = {}, valuations = {}, pipeline = [], done = {}, workflowItems = [], workspaceId = null, refresh = 0, workflows = null, hideTab = () => false, onOpenTab, onOpenDeal }) {
   const todayISO = todayLocalISO();
   const group = TAB_GROUPS.find((g) => g.label === label);
   const parts = FUNCTION_SUMMARY[label] ?? [];
@@ -65,7 +65,7 @@ export default function FunctionHome({ label, deals = [], funds = {}, valuations
   const [allActions, setAllActions] = useState(false);
   const shown = allActions ? actions : actions.slice(0, 8);
   const pastDue = actions.filter((a) => a.days != null && a.days < 0).length;
-  const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO }), [pipeline, deals, todayISO]);
+  const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO, workflows }), [pipeline, deals, todayISO, workflows]);
   const kind = label === "Dispositions" ? "sale" : "purchase";
   const rows = inProcess.filter((r) => r.kind === kind);
   const stages = useMemo(() => totalsByStage(pipeline).filter((s) => ACTIVE_STAGES.includes(s.stage)), [pipeline]);

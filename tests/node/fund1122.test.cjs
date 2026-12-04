@@ -58,9 +58,12 @@ check(JSON.stringify(before.quarters) === JSON.stringify(withLedger.quarters), "
 // line, which is what the fund model and the quarterly report already say.
 // Deployed capital and dry powder are the same either way.
 const sa = capitalSummary(terms, snaps, T), sb = capitalSummary({ ...terms, capitalActivity: ca }, snaps, T);
-check(sa.calledSource.startsWith("model") && near(sa.called, sa.deployed), "without the ledger, called is the model's purchase equity to date");
-check(sb.calledSource === "capital activity" && sb.called === 0 && near(sb.lineDrawn, sa.deployed, 0.05), `with it, nothing is called and the purchase equity is on the sub line (${sb.lineDrawn} vs ${sa.deployed})`);
-check(near(sb.deployed, sa.deployed) && near(sb.dryPowder, sa.dryPowder, 0.05) && near(sb.dryPowderAfterReserves, sa.dryPowderAfterReserves, 0.05) && sb.assets === sa.assets, "deployed capital and dry powder are unchanged");
+// 1.3.3.5.1 (the user, 12/4, open list E5): Portfolio Summary shows Portfolio Return's figures. With a sub line the
+// purchases are drawn on it, so nothing is called with or without the ledger; the line also carries the fund expenses.
+check(sa.calledSource.startsWith("model") && sa.called === 0 && sa.lineDrawn >= sa.deployed - 1 && sa.lineDrawn < sa.deployed * 1.08, `without the ledger, nothing is called and the purchase equity is on the sub line (${sa.lineDrawn} vs ${sa.deployed})`);
+check(sb.calledSource === "capital activity" && sb.called === 0 && sb.lineDrawn >= sa.deployed - 1 && sb.lineDrawn < sa.deployed * 1.08, `with it, nothing is called and the purchase equity is on the sub line (${sb.lineDrawn} vs ${sa.deployed})`);
+check(near(sb.deployed, sa.deployed) && near(sa.dryPowder - sb.dryPowder, sb.lineDrawn - sa.lineDrawn, 1) && sb.dryPowder <= sa.dryPowder && sb.assets === sa.assets, "deployed capital is the same either way; dry powder is lower with the ledger only by the fund expenses drawn on the line");
+check(near(sa.dryPowder, sa.commitments - sa.called - sa.lineDrawn) && near(sb.dryPowder, sb.commitments - sb.called - sb.lineDrawn), "dry powder is commitments less what is called and what is on the sub line");
 check(sb.lineDrawn <= sb.lineSize, "the draws fit the subscription line");
 
 // ── Fund plan: the projection, frozen; targets are its returns ──

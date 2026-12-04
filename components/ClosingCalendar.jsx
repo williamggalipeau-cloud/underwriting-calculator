@@ -31,9 +31,9 @@ const Legend = () => (
 // 1.2.5 (user, 11/30): "On calendar add an option for a user to create a new event. Require the event to be
 // assigned to a purchase or sale." And a Done tick on each date: a date that has passed is past due only while it is
 // still open. The tick and Home's "Completed" are the same record (done / onMarkDone).
-export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal, done = {}, onMarkDone = null, onAddEvent = null, onRemoveEvent = null, startOn = "all", pageTab = "calendar" }) {
+export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, onOpenDeal, done = {}, workflows = null, onMarkDone = null, onAddEvent = null, onRemoveEvent = null, startOn = "all", pageTab = "calendar" }) {
   const today = todayLocalISO();
-  const allRows = useMemo(() => calendarDeals({ pipeline, deals, today, done }), [pipeline, deals, today, done]);
+  const allRows = useMemo(() => calendarDeals({ pipeline, deals, today, done, workflows }), [pipeline, deals, today, done, workflows]);
   // 1.2.6 (user, 11/30): the calendar is a tab of Acquisitions and of Dispositions. It is one calendar: it opens on
   // purchases in one and on sales in the other, and All is one tap away.
   const [kind, setKind] = useState(startOn);

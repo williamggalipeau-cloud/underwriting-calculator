@@ -29,9 +29,10 @@ const cap = N.capitalSummary(terms, deals, TODAY);
 const held = deals.filter((d) => (d.inputs.acquisitionDate || terms.finalClose) <= TODAY);
 const eq = held.reduce((s, d) => s + underwrite(d.inputs).debt.equityRequired, 0);
 ok(close(cap.deployed, eq, 1) && cap.assets === held.length && cap.calledSource.startsWith("model"), `deployed: ${held.length} assets, $${(eq / 1e6).toFixed(1)}M equity (model, no capital activity)`);
-ok(close(cap.dryPowder, 100e6 - cap.called, 1) && close(cap.pctCalled, (cap.called / 100e6) * 100) && cap.lineSize === 80e6 && cap.lineDrawn === null, "dry powder, % called, sub line capacity");
+ok(close(cap.dryPowder, 100e6 - cap.called - cap.lineDrawn, 1) && close(cap.pctCalled, (cap.called / 100e6) * 100) && cap.lineSize === 80e6 && cap.called + cap.lineDrawn >= eq - 1, "% called, sub line capacity; the purchases are called or on the sub line (1.3.3.5.1: Portfolio Return's figures)");
 const withAct = N.capitalSummary({ ...terms, capitalActivity: [{ date: "2026-03-01", type: "call", amount: 20e6 }, { date: "2026-04-01", type: "draw", amount: 5e6 }] }, deals, TODAY);
-ok(withAct.called === 20e6 && withAct.lineDrawn === 5e6 && withAct.dryPowder === 75e6 && withAct.calledSource === "capital activity", "with capital activity: called $20M, line $5M drawn, $75M available");
+// The $20M call and $5M draw are not tagged to a purchase, so the purchases' equity is still to be funded (as Portfolio Return counts it).
+ok(withAct.called === 20e6 && withAct.lineDrawn >= 5e6 && close(withAct.dryPowder, 100e6 - 20e6 - withAct.lineDrawn - eq, 1) && withAct.calledSource === "capital activity", "with capital activity: called $20M, the line at least the $5M drawn, and dry powder less the purchases not yet matched to a call");
 
 // ── Entities ──
 ok(N.einLast4("12-3456789") === "6789" && N.einLast4("••••4321") === "4321", "EIN: only the last 4 digits");

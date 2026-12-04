@@ -79,7 +79,7 @@ const StatusCell = ({ a, onMarkDone }) => {
 };
 const monthLabel = (iso) => new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
-export default function Home({ figures = [], deals = [], funds = {}, valuations = {}, curve, scopeName = "", tabLabels = {}, onOpenTab, onOpenDeal, actions = [], pipeline = [], workspaceId = null, refresh = 0, done = {}, onMarkDone = null, workflowItems = [] }) {
+export default function Home({ figures = [], deals = [], funds = {}, valuations = {}, curve, scopeName = "", tabLabels = {}, onOpenTab, onOpenDeal, actions = [], pipeline = [], workspaceId = null, refresh = 0, workflows = null, done = {}, onMarkDone = null, workflowItems = [] }) {
   const todayISO = todayLocalISO();
   // Lease abstracts (critical dates) when signed in to the firm's workspace.
   const [leases, setLeases] = useState(null);
@@ -123,7 +123,7 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
   const calIndex = new Map(listed.map((x, i) => [x, i])); // each listed event's place (a phone shows the first 5)
   const attention = ac.actions;
   // 1.2.2: deals in process, the Closing Calendar's own rows.
-  const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO }), [pipeline, deals, todayISO]);
+  const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO, workflows }), [pipeline, deals, todayISO, workflows]);
   const buyRows = inProcess.filter((r) => r.kind === "purchase"), sellRows = inProcess.filter((r) => r.kind === "sale");
   const watch = useMemo(() => planWatchList(deals, funds, valuations, { todayISO, calendar: ac.calendar }), [deals, funds, valuations, todayISO, ac.calendar]);
   const [allWatch, setAllWatch] = useState(false);

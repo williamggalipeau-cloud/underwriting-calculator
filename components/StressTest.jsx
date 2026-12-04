@@ -315,7 +315,7 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
 
   // ── Stress each asset of the portfolio: what it carries from the whole portfolio, plus its own ──
   const stressedSavedDeals = useMemo(
-    () => savedDeals.map((deal) => stressedDeal(deal, addFactors(portfolioFactorsFor(pf, deal.id), factorsById[deal.id] ?? DEFAULT_FACTORS))),
+    () => savedDeals.map((deal) => stressedDeal(deal, addFactors(portfolioFactorsFor(pf, deal.id), factorsById[deal.id] ?? DEFAULT_FACTORS), todayLocalISO())),
     [savedDeals, factorsById, pf]
   );
   const stressedPortfolioIRR = useMemo(
@@ -326,7 +326,7 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
     [stressedSavedDeals, fundTerms]
   );
   // The whole portfolio's page: each asset in the plan and under the stress, the lowest IRR and the lowest DSCR.
-  const pfBase = useMemo(() => summarise(savedDeals.map((d) => stressedDeal(d, ZERO_FACTORS)), fundTerms), [savedDeals, fundTerms]);
+  const pfBase = useMemo(() => summarise(savedDeals.map((d) => stressedDeal(d, ZERO_FACTORS, todayLocalISO())), fundTerms), [savedDeals, fundTerms]);
   const pfNow = useMemo(() => summarise(stressedSavedDeals, fundTerms), [stressedSavedDeals, fundTerms]);
   const pfDist = useMemo(() => (pfSimNow?.outcomes ? distribution(pfSimNow.outcomes, stressedPortfolioIRR, pfSimNow.unworkable) : null), [pfSimNow, stressedPortfolioIRR]);
 
@@ -389,7 +389,7 @@ export default function StressTest({ inputs, results, savedDeals, fundTerms = nu
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(isPortfolio ? [
             { label: "Lowest asset IRR", base: pfBase.rows.find((r) => r.id === pfNow.lowestIrr?.id)?.irr ?? NaN, stressed: pfNow.lowestIrr?.irr ?? NaN, format: "pct", threshold: 14, note: pfNow.lowestIrr ? `${pfNow.lowestIrr.name}${Number.isFinite(pfNow.lowestIrr.irr) ? "" : ": no return under this stress"}` : undefined },
-            { label: "Lowest DSCR", base: pfBase.rows.find((r) => r.id === pfNow.lowestDscr?.id)?.dscr ?? NaN, stressed: pfNow.lowestDscr?.dscr ?? NaN, format: "x", threshold: 1.25, note: pfNow.lowestDscr?.name },
+            { label: "Lowest DSCR", base: pfBase.rows.find((r) => r.id === pfNow.lowestDscr?.id)?.dscr ?? NaN, stressed: pfNow.lowestDscr?.dscr ?? NaN, format: "x", threshold: 1.25, note: pfNow.lowestDscr ? `${pfNow.lowestDscr.name} · hold year ${pfNow.lowestDscr.dscrYear ?? 1}` : undefined },
           ] : [
             {
               label: "Eq. Multiple",

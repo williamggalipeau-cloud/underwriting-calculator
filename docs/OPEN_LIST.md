@@ -76,6 +76,17 @@ notes parked in the plan before 1.3.3.5.
 | D12 | An offer with no price shows "—0" and Assets for Sale says "best net $-6,201,075" An offer with no price has no net and ranks last. | D |
 | C6 | The lease apply screen's "Months remaining" and WALT count from today, as the Rent Roll does | C |
 | D5 | A sold asset is no longer analysed on Sell/Hold | D |
+| E5 | Portfolio Summary and Home take "called", the line and dry powder from the same sum as Portfolio Return (your answer 1). Model Fund I: nothing called, purchases on the line | E |
+| E18 | Stress test "lowest DSCR" reads the hold year today falls in, and says which (your answer 5) | E |
+| C6 | Decided (your answer 8: "Set the business plan as of acquisition close date"): the first plan stays as of the acquisition closing date, and the page now says so above its targets | C |
+| A8 | A Risk Report for a past quarter reads the aged rent report as of that quarter end (your answer 2) | A |
+| A9 | The leverage limit counts the loan drawn so far, so it agrees with the report's own "loans / value" line (your answer 3) | A |
+| B2 | Quick prices the sale on the NOI of the year after the sale, as Detailed does: pressing "Detailed" with nothing typed no longer moves the return (your answer 4) | B |
+| B6 | Going-in cap is the first year's NOI after the management fee over the price, on every page (your answer 6) | B |
+| B9 | Underwriter: "Capex funded by" is gone (it moved no figure there); the flat SOFR box shows only when no forward curve is in use (your answer 7) | B |
+| D10 | Sell/Hold "Term (yrs)" is gone: it moved no figure (your answer 7) | D |
+| D15 | An approval on the deal's or the sale's workflow marks the calendar's IC approval done (your answer 9) | D |
+| D20 | Sell/Hold "Change each hold by" counts from what is showing and keeps a refinance decision (your answer 10) | D |
 
 ## Open: figures (1.3.3.5.1)
 
@@ -83,26 +94,15 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 
 | # | What | Found by |
 |---|---|---|
-| E5 | "Called" and "dry powder" differ between Portfolio Summary and Portfolio Return on all three sample portfolios Found: Portfolio Summary and Home do their own capital sums. Waiting on your answer (question 1). | E |
 | E8 | "By year" tables put a full first year in the purchase year and nothing in the last year Found: a whole hold year is put in the calendar year it starts. The fix moves saved plans, so it goes with the sample load step in 1.3.3.5.2. | E |
 | E15 | Plan vs. actual quotes "model only" returns where Portfolio Return quotes returns with actual calls Found: two honest bases; wording only, in 1.3.3.5.3. | E |
-| E18 | Three DSCRs for one asset (loans table, certificate, stress) with no labels to tell them apart Found: each is right for the year it reads. Waiting on your answer (question 5). | E |
-| C6 | Left from C6 (the lease apply screen now counts from today, 1.3.3.5.1): a business plan made in the app sets its WALT target and milestone dates as of the purchase date, so a plan made today starts with a target already missed (3.79 against 3.0). Waiting on your answer: plan as of today, or label it "at purchase" | C |
 | C11 | Business plan budget (joint venture): the plan column does not add to its cash flow ($5,613) Found: fees below NOI are in no line. Saved sample budgets need a load step, so with 1.3.3.5.2. | C |
 | A7 | An issued report's line reads "NAV $0" beside "LP NAV $4.45M" Found: the issued sample report covers 9 of the fund's 12 assets. With 1.3.3.5.2 (the sample firm ties out). | A |
-| A8 | "60+ days late" counts disagree between pages Found: the Risk Report for a past quarter reads the newest aged report. Waiting on your answer (question 2). | A |
-| A9 | Leverage 59.7% on one page, 63.1% on another; limit 30% vs 35 Found: the limit counts loan money not yet drawn. Waiting on your answer (question 3). | A |
-| B2 | Underwriter: pressing "Detailed" changes the return with nothing typed (41.6% to 55.0%: Detailed sells on year-5 NOI, Quick on year 4) Waiting on your answer (question 4). | B |
-| B6 | "Going-in cap" differs by page for one deal (6.80%, 6.46%, 6.14%, 6.1%) with no label saying which NOI Found: three bases (seller's, before the management fee, after it). Waiting on your answer (question 6). | B |
-| B9 | Underwriter: "Capex funded by" Lender / Equity and "SOFR (flat / spot)" change nothing Waiting on your answer (question 7). | B |
 | B15 | Rate cap wording contradicts the yearly rates (strike 3.91%, year 2 uncapped at 6.08%) Found: the figures are right; wording only, in 1.3.3.5.3. | B |
 | B21 | A deal covering its debt 1.75x is told "Equity must fund shortfalls" (the default construction management fee is 1.5% of value every year) Found: the start is 1.5% of price every year. With B3b in 1.3.3.5.2. | B |
 | D2 | Track Record: "UW IRR 150.8% · UW multiple 2.51x" for a whole sale that Offers showed as underwritten at 47.5% and 4.06x. Found: closing a sale cuts the hold and the underwriting is then re-run on the cut hold. The fix keeps the planned hold on the asset, which the sold sample asset needs through a load step, so it goes with 1.3.3.5.2 (a first try in 1.3.3.5.1 left an upgraded firm one field short and was taken out) | D |
 | D4 | Loan payoff on a sale is below the loan on Debt and rises with the closing date (to confirm: the holdback being drawn) Found: the rise is the holdback being drawn (right); the balance between anniversaries is a straight line where Debt draws monthly ($117k apart). The fix moves the sample sale documents, so with 1.3.3.5.2. | D |
 | D5 | Left from D5 (a sold asset now reads "Sold" on Sell/Hold, 1.3.3.5.1): after a part sale the asset still shows the full SF and loan. Needs a design decision: apply the part sale to the asset at closing, or have each page subtract | D |
-| D10 | Sell/Hold "Term (yrs)" changes nothing Waiting on your answer (question 7). | D |
-| D15 | IC approval reads "12 d late" on Dispositions home and the calendar but "Approved" on the sale's workflow Found: two unlinked records. Waiting on your answer (question 8). | D |
-| D20 | Sell/Hold "Change each hold by" counts from the base plan, not what is showing, and drops a refinance decision silently Found: +0 is as the manual says; the dropped refinance is not. Waiting on your answer (question 8). | D |
 
 ## Open: the sample firm ties out (1.3.3.5.2)
 
@@ -128,6 +128,7 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | D16 | Disposition Candidates and Track Record empty, taxes "no budget" on the sample fund | D (recheck: seen on the thin test firm) |
 | D26b | Sample details: every buyer a "Private investor", wrong counties in parcel notes, a $180,000 roof job against a $10,800 finding | D |
 | S8 | The sample firm has no closed or withdrawn sale, so "Include closed and withdrawn" on Assets for Sale and Offers shows nothing | control check |
+| E30 | Model Fund I's line of credit peaks at $39.71M with no entered capital record and $42.04M with the sample one (fund expenses drawn on the line are added). Both are worked; the sample should carry one figure | 1.3.3.5.1 work |
 
 ## Open: consistency and wording (1.3.3.5.3)
 

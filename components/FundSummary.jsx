@@ -76,7 +76,7 @@ function LegalDocs({ workspaceId, fundName, canEdit, email }) {
   );
 }
 
-export default function FundSummary({ deals, funds, canEdit, email, workspaceId, onFundTermsChange, onOpenTab, planSlot = null }) {
+export default function FundSummary({ deals, funds, canEdit, email, workspaceId, onFundTermsChange, onOpenTab, planSlot = null, curve = null }) {
   const names = Object.keys(funds);
   const [pick, setPick] = useState(null);
   const fund = names.includes(pick) ? pick : names[0];
@@ -84,7 +84,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
   const today = todayLocalISO();
   const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fund), [deals, fund]);
   const dates = useMemo(() => (terms ? keyDates(terms, today) : null), [terms, today]);
-  const cap = useMemo(() => (terms ? capitalSummary(terms, fundDeals, today) : null), [terms, fundDeals, today]);
+  const cap = useMemo(() => (terms ? capitalSummary(terms, fundDeals, today, { curve }) : null), [terms, fundDeals, today, curve]);
   if (!terms) return <p className="text-sm text-gray-500">Set up a portfolio first (Setup &amp; Maintenance → New Portfolio Setup).</p>;
   const entities = terms.entities ?? [];
   const setT = (patch) => canEdit && onFundTermsChange(fund, patch);

@@ -8475,7 +8475,7 @@ named in §11.0.
 | `noiYear1` | `deals[].quick.noiYear1` | $ | 650,000 | Forward 12-month NOI **before** property management |
 | `noiGrowthPct` | `deals[].quick.noiGrowthPct` | % / yr | 35 | NOI growth from year 2 |
 | `holdYears` | `deals[].quick.holdYears` | years | 4 | Hold period; sale at the end of the last year |
-| `exitCapPct` | `deals[].quick.exitCapPct` | % | 4.0 | Exit cap rate on final-year NOI |
+| `exitCapPct` | `deals[].quick.exitCapPct` | % | 4.0 | Exit cap rate, on the NOI of the year after the sale |
 | `saleCostPct` | `deals[].quick.saleCostPct` | % of sale price | 6 | Total sale costs |
 | `acquisitionDate` | `deals[].quick.acquisitionDate` | date | 2026-02-13 | Closing date; anchors the forward curve and fund dates |
 | `ltvPct` | `deals[].quick.ltvPct` | % of price | 65 | Loan at closing |
