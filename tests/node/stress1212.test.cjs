@@ -124,11 +124,11 @@ check(mild.probWorse > sim.probWorse && S.bandOfProb(mild.probWorse).label === "
 
 // ── Wiring ──
 const ui = read("components/StressTest.jsx");
-check(/odds=\{odds\.vacancyDelta\}/.test(ui) && (ui.match(/odds=\{odds\.\w+\}/g) ?? []).length === 6 && /data-testid="factor-odds"/.test(ui), "each of the six factors shows its odds");
+check(/\{\.\.\.rowOdds\("vacancyDelta"\)\}/.test(ui) && (ui.match(/\{\.\.\.rowOdds\("\w+"\)\}/g) ?? []).length === 6 && /: \{ sigma: sig\[k\], odds: odds\[k\], hist: hOdds\[k\] \}/.test(ui) && /data-testid="factor-odds"/.test(ui), "each of the six factors shows its odds");
 check(/data-testid="odds-return"/.test(ui) && /data-testid="odds-joint"/.test(ui) && /bandOfProb\(simNow\.probWorse\)/.test(ui) && /A return this bad or worse, by any mix of moves/.test(ui) && /moves all together, each this large or larger/.test(ui), "the whole stress has two answers: the return (the headline), and the moves together");
-check(/useEffect\(\(\) => \{\s*if \(isBaseCase \|\| sim\?\.key === simKey\) return undefined;/.test(ui) && /sim\?\.key === simKey \? sim : null/.test(ui) && /setSim\(\{ key: simKey, \.\.\.simulate\(/.test(ui), "the simulation runs by itself after a change, and its result is shown only for the stress it was run for");
+check(/useEffect\(\(\) => \{\s*if \(isPortfolio \|\| isBaseCase \|\| sim\?\.key === simKey\) return undefined;/.test(ui) && /sim\?\.key === simKey \? sim : null/.test(ui) && /setSim\(\{ key: simKey, \.\.\.simulate\(/.test(ui), "the simulation runs by itself after a change, and its result is shown only for the stress it was run for");
 check(/does not mean &quot;cannot happen&quot;/.test(ui) && /direction that hurts/.test(ui) && /= \{sigma\.toFixed\(1\)\}σ/.test(ui) && /All shocks together: \$\{combined\.toFixed\(1\)\}σ from the base case/.test(ui), "the caution is on the screen, and what the tab showed before is still there");
-check(/data-testid="stress-reset"[^>]*>Reset<\/button>/.test(ui.replace(/\s+/g, " ")) && /onClick=\{resetCurrentFactors\} disabled=\{isBaseCase\} data-testid="stress-reset"/.test(ui) && (ui.match(/onClick=\{resetCurrentFactors\}/g) ?? []).length === 1, "one Reset button, at the top of the factors, resting when nothing is moved (user, 12/1)");
+check(/data-testid="stress-reset"[^>]*>Reset<\/button>/.test(ui.replace(/\s+/g, " ")) && /onClick=\{resetCurrentFactors\} disabled=\{slidersAtZero\} data-testid="stress-reset"/.test(ui) && (ui.match(/onClick=\{resetCurrentFactors\}/g) ?? []).length === 1, "one Reset button, at the top of the factors, resting when nothing is moved (user, 12/1)");
 const ver = j(R + "/lib/version.js");
 { const [maj, min, pat] = ver.APP_VERSION.split(".").map(Number); check(maj === 1 && (min > 2 || (min === 2 && pat >= 12)) && JSON.parse(read("package.json")).version === ver.APP_VERSION, `the version is 1.2.12 or a later patch (${ver.APP_VERSION})`); }
 void SP;

@@ -95,7 +95,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const how = p.getByTestId("how-stressodds");
     await how.getByRole("button").click(); await p.waitForTimeout(200);
     const howTxt = await p.getByTestId("how-stressodds-body").innerText();
-    check((await how.innerText()).includes("How likely a stress like this is in any one year.") && /about 1 year in 44/.test(howTxt) && /2,000 years are simulated/.test(howTxt) && /100,000 simulated years/.test(howTxt) && (await p.getByTestId("how-stressodds-body").locator("li").count()) === 7, "the section has a How this works link with its seven rules");
+    check((await how.innerText()).includes("How likely a stress like this is in any one year.") && /about 1 year in 44/.test(howTxt) && /2,000 years are simulated/.test(howTxt) && /100,000 simulated years/.test(howTxt) && (await p.getByTestId("how-stressodds-body").locator("li").count()) === 8 && /For the whole portfolio: 1,000 years are simulated/.test(howTxt), "the section has a How this works link with its eight rules (1.3.3.4 added the whole portfolio's)");
     await how.getByRole("button").click();
     const head = (await p.getByTestId("sim-headline").innerText()).trim();
     const n = /1 year in (\d+)$/.exec(head)?.[1];

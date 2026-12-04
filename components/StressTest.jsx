@@ -447,7 +447,7 @@ export default function StressTest({ inputs, results, savedDeals, activeId = nul
 
       {/* 1.3.3.4: what this asset carries from the whole portfolio's stress; its own sliders add to it. */}
       {!isPortfolio && !isZero(pfCarried) && (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-blue-50 px-4 py-2 text-xs text-blue-900" data-testid="pf-carried">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-700" data-testid="pf-carried">
           <span><span className="font-semibold">From the whole portfolio{pf.year ? `, a replay of ${pf.year}` : ""}:</span> {factorsText(pfCarried)}</span>
           <button type="button" onClick={() => setSelectedId(PORTFOLIO_ID)} data-testid="pf-carried-change" className="font-semibold text-primary">Change</button>
         </div>
