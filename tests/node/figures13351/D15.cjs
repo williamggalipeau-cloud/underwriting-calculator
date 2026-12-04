@@ -42,8 +42,10 @@ const full = W.vote(a, s.id, { by: "b@example.com", at: "2026-11-15", ok: true }
 ok(und(full).approved === true && und(a).approved === false, "with no date typed, the line is marked approved once the approval step is complete, and not after one yes of two");
 // Walk-through A: Home said "Due now" for an IC approval the calendar showed done. Home reads the same record.
 const H = lib("home");
-const rowsOf = (w) => CC.calendarDeals({ pipeline: [deal], today, workflows: w });
-const homeIc = (w) => H.actionsAndCalendar([], {}, {}, { todayISO: today, pipeline: [deal], done: CC.doneWithApprovals({}, rowsOf(w)) }).calendar.find((x) => /IC approval/.test(x.text));
+// The deal is still in screening here (not yet on the calendar): Home reads the workflow itself, so it shows too.
+const early = { ...deal, stage: "screening" };
+const homeIc = (w, d = deal) => H.actionsAndCalendar([], {}, {}, { todayISO: today, pipeline: [d], workflows: w }).calendar.find((x) => /IC approval/.test(x.text));
 ok(!!homeIc(full) && !!homeIc(full).done && homeIc(full).state === "done", `Home shows the approved IC approval as done (state ${homeIc(full)?.state})`);
 ok(!!homeIc(a) && !homeIc(a).done, "and not done after one yes of two");
+ok(!!homeIc(full, early)?.done?.workflow && !homeIc(a, early)?.done, "a deal still in screening, not yet on the calendar, shows its approval on Home too");
 done();

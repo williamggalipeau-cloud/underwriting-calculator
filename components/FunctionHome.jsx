@@ -60,7 +60,7 @@ export default function FunctionHome({ label, deals = [], funds = {}, valuations
     listDealDocs(workspaceId).then((l) => live && setDealDocs(l.filter((x) => x.doc_type === "insurance_cert"))).catch(() => {});
     return () => { live = false; };
   }, [workspaceId, refresh]); // 1.3.3.5.1: read again when a sample load ends (the count was short until Home was opened again)
-  const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done, extra: workflowItems }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, done, workflowItems]);
+  const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done, extra: workflowItems, workflows }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, done, workflowItems, workflows]);
   const actions = useMemo(() => actionsOfFunction(ac.actions, label), [ac.actions, label]);
   const [allActions, setAllActions] = useState(false);
   const shown = allActions ? actions : actions.slice(0, 8);

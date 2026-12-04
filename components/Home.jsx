@@ -13,7 +13,7 @@ import { listLeases } from "@/lib/leaseDocs";
 import { listDealDocs } from "@/lib/dealDocs";
 import { todayLocalISO } from "@/lib/today";
 import { groupByAsset } from "@/lib/navHome";
-import { calendarDeals, doneWithApprovals, nextOf } from "@/lib/closingCalendar";
+import { calendarDeals, nextOf } from "@/lib/closingCalendar";
 
 import { moneyShort, usDate as usDateOf } from "@/lib/format";
 const usDate = (iso) => usDateOf(iso, { blankAs: "" }); // lib/format.js (1.1.34)
@@ -67,7 +67,7 @@ const Head = () => (
 // Status (user, 11/24): the Done button is gone; choosing Completed marks the
 // item done (it leaves Actions Needed); choosing its open status again undoes it.
 const StatusCell = ({ a, onMarkDone }) => {
-  if (!onMarkDone || a.resolved || a.state === "past") return <Status s={a.status} />;
+  if (!onMarkDone || a.resolved || a.state === "past" || a.done?.workflow) return <Status s={a.done?.workflow ? "Completed" : a.status} />; // approved on the workflow: undone there, not here
   const open = a.date && a.days < 0 ? "Past Due" : a.days != null && a.days > 30 ? "Upcoming" : "Due now";
   const cur = a.done ? "Completed" : a.status;
   return (
@@ -93,8 +93,7 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
   }, [workspaceId, refresh]); // 1.3.3.5.1: read again when a sample load ends (the count was short until Home was opened again)
   // 1.2.2: deals in process, the Closing Calendar's own rows.
   const inProcess = useMemo(() => calendarDeals({ pipeline, deals, today: todayISO, workflows }), [pipeline, deals, todayISO, workflows]);
-  const doneAll = useMemo(() => doneWithApprovals(done, inProcess), [done, inProcess]);
-  const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done: doneAll, extra: workflowItems }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, doneAll, workflowItems]);
+  const ac = useMemo(() => actionsAndCalendar(deals, funds, valuations, { todayISO, pipeline, leases, dealDocs, done, extra: workflowItems, workflows }), [deals, funds, valuations, todayISO, pipeline, leases, dealDocs, done, workflowItems, workflows]);
   const execCal = useMemo(() => executiveEvents(ac.calendar), [ac.calendar]); // 1.2.23: executive-level dates only
   const pastItems = execCal.filter((x) => x.days < 0);
   // Default view: the next three months (user, 11/24); Show all goes to a year out.

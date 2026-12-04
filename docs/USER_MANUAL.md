@@ -931,8 +931,10 @@ skill, agent or connector beyond the two Supabase tools noted above).
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
 - **1.3.3.5.1** — the same session (12/4). The session record, counted
-  when this was written, shows for this release: **six general-purpose
-  agents** (four reviewers who were given only this manual and the running
+  when this was written, shows for this release: **nine general-purpose
+  agents** (a second review, a third review and a short fourth check of
+  the fixes, each by an agent that had not seen the earlier ones, the third
+  and fourth on a cheaper model; four reviewers who were given only this manual and the running
   app: Acquisitions; Asset Management; Portfolio Management and Finance;
   Dispositions and Library; one that ran the bug hunt on the calculation
   files this release changed; and one that made the release's tests harder
@@ -4655,7 +4657,7 @@ they follow the **Working on:** list.
 - Each row gives the purchase and sale price and date, net proceeds, the hold, and the realized IRR, multiple and profit.
 - For a whole sale, IRR, multiple and profit run through the asset's model with the realized sale.
 - For a partial sale they cover the part sold: its share of the equity in, and its net proceeds out.
-- UW is the frozen acquisition underwriting when there is one, else the model without the sale.
+- UW is the frozen acquisition underwriting if the asset had one when the sale closed; else the asset's underwriting as it stood when the sale closed (a baseline frozen after the sale does not replace it). A sale closed before 1.3.3.5.1 with no frozen underwriting shows none.
 - vs. last valuation sets the sale against the last valuation mark before it.
 - Under the list are the totals for each portfolio and for the firm. Export PDF and Export Excel give the list.
 
@@ -5069,7 +5071,7 @@ On **Sell/Hold Analysis → Whole fund**, the fund table adds net LP TVPI, LP
 DPI by the end of the fund's term (before extensions: how much cash LPs get
 back within the term) and GP promote. **All assets** applies one hold change
 to every held asset: "Change each hold by" ± years, or "Hold every asset to
-year" n. Since 1.3.3.5.1 the change counts from the hold each asset is showing (not from its base plan), and an asset set to refinance stays a refinance; Reset puts every asset back on its base plan. Holds that would run past
+year" n. Since 1.3.3.5.1 the change counts from the hold each asset is showing (not from its base plan), an asset set to refinance stays a refinance, and an asset set to "Sell now" is left as it is by either change (set it by hand to hold it); a part year typed in the box is rounded to a whole year. Reset puts every asset back on its base plan. Holds that would run past
 the final extended term (or end before the decision date) are adjusted to
 the nearest allowed year, with a note naming them; a sale after the fund's
 term is flagged as needing the extensions.
@@ -9749,6 +9751,18 @@ Figures. Nothing to run in Supabase. Sample data version 34 loads by itself.
   - "Change each hold by" turned "Sell now" into a hold. It leaves it. A part year (1.5) is rounded to a whole year.
   - Track Record's "UW IRR" for a sale closed on an asset with no saved baseline was a one-year hold. The underwriting is now kept at the closing.
   - A capital row with no date or amount counted as entered; a stress on an asset with no purchase date used the wrong hold year.
+- **Found by a second review of those fixes, and fixed:**
+  - Tenant Credit hid an assessment saved in the evening until the next day. A past quarter's report now also shows a flag that was open then and cleared later, and leaves out a credit report dated after it.
+  - The credit line's peak looks at every day the line moves, not only quarter ends and expense draws.
+  - Portfolio Summary's PDF and Excel show "Purchases not yet in capital activity", as the screen does, so they add up.
+  - The Pipeline report counts a deal that is in no portfolio yet, and its PDF and Excel say when listed deals are not in the totals.
+  - A committee approval shows as done on Home and on the Acquisitions and Dispositions home pages for a deal at any stage. A date approved on the workflow has no box to untick: it is undone on the workflow.
+  - Track Record: closing a sale a second time keeps the underwriting kept the first time. A sale closed before this release with no frozen underwriting shows no underwritten figure.
+  - Loan sizing: a loan above a test reads how far it is over the test ("10.0% over this test" for an 11.0M loan on a 10.0M test), not "+-9.1% room".
+- **Found by a third review, and fixed:**
+  - Loan sizing said "9.1% over this test" for an 11.0M loan on a 10.0M test. It is 10.0% over.
+  - Track Record's note on "UW" said the frozen underwriting always comes first. It now says what the page does: the frozen underwriting if the asset had one when the sale closed, else the underwriting as it stood then.
+  - Four of the second review's fixes had no test that fails without them. Each has one now, worked by hand or by a second method, and a browser check of the calendar's "Approved on the workflow" mark.
 - **Still open:** see `docs/OPEN_LIST.md` (the sample firm's tie-outs and the reviewers' other findings are 1.3.3.5.2; wording is 1.3.3.5.3).
 
 ### What's in 1.3.3.5

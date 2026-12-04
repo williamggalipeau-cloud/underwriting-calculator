@@ -261,6 +261,8 @@ const removed = [], removedLeases = [];
     const paidP = (vf[0]?.distributions?.proposals ?? []).filter((x) => x.status === "paid"), act = (vf[0]?.capitalActivity ?? []).filter((a) => a.type === "distribution"), cl = soldA?.dispositions?.[0]?.closing;
     check(paidP.length === 1 && act.length === 1 && act[0].id === paidP[0].activityId && Math.abs(paidP[0].amount - cl.net) < 0.01 && Math.abs(paidP[0].lp + paidP[0].gp - paidP[0].amount) < 0.02 && paidP[0].paidDate === "2026-07-15" && !(vf[1]?.capitalActivity ?? []).length, `1.1.28 saved: the sale's net proceeds are recorded as paid to the partners per the waterfall, on the joint venture only (LP ${Math.round(paidP[0]?.lp ?? 0)}, GP ${Math.round(paidP[0]?.gp ?? 0)})`);
     check(va.every((d) => d.inputs.uwBaseline?.inputs && (d.inputs.units ?? []).some((u) => (u.laterLeases ?? []).length)) && va.find((d) => d.id === "sample-jv-3").inputs.units.filter((u) => u.moveOut).length === 1, "1.1.28 saved: what earlier versions added is still there (the closing model, the leases signed since, the move-out)");
+    check(va.length === 4 && va.every((d) => d.inputs.exitOnForwardNoi === true && d.inputs.uwBaseline.inputs.exitOnForwardNoi === true), `1.3.3.5.1 saved (version 34): the four venture assets carry the sale-pricing setting, on the asset and on its frozen underwriting (${va.filter((d) => d.inputs.exitOnForwardNoi === true).length} of ${va.length})`);
+    check(!(soldA?.dispositions?.[0]?.closing && "uw" in soldA.dispositions[0].closing), "1.3.3.5.1 saved: the sold sample asset has a frozen underwriting, so its closing carries no second copy");
   }
   {
     // 1.1.27: what this version adds, as actually stored and saved.
