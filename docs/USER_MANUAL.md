@@ -941,7 +941,10 @@ skill, agent or connector beyond the two Supabase tools noted above).
   five general-purpose agents as reviewers who were given only this manual
   and the running app (Home, Setup and Library; Acquisitions; Asset
   Management; Property Management and Dispositions; Portfolio Management
-  and Finance), and one that ran the bug hunt. All six were told to change
+  and Finance), and one that ran the bug hunt; and **two agents from the pr-review-toolkit
+  plugin, once each: pr-test-analyzer** (could the new tests fail?) and
+  **silent-failure-hunter, new to this list** (do the fixes hide a wrong
+  figure?). All eight were told to change
   nothing in the repository; the bug hunt wrote its proofs in its own
   folder, which Claude then copied into the tests. Snagly and QA My App
   were not called (they are for the next patch's picture checks). **The
@@ -1445,8 +1448,12 @@ skill, agent or connector beyond the two Supabase tools noted above).
   and one that ran the QA Bug Hunter skill on the calculation files. They
   changed nothing in the app; what they found is in `docs/OPEN_LIST.md`.
 
+- **silent-failure-hunter (1.3.3.5)** — a read-only reviewer from the
+  pr-review-toolkit plugin, called once on this release's calculation fixes.
+  It changed nothing.
+
 **Custom agents.** There are none. The ones above are standard Claude Code
-agent types, or come from an installed plugin (pr-test-analyzer). The repository defines no agents, skills or commands of its own
+agent types, or come from an installed plugin (pr-test-analyzer, silent-failure-hunter). The repository defines no agents, skills or commands of its own
 (`.claude/` holds only `settings.json`: the list of pre-approved Supabase
 read tools and, since 12/1 at your request, web search and read-only
 fetches of thirteen named public data hosts of the New York Fed, FRED, the
