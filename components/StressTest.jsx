@@ -4,7 +4,7 @@ import Fold from "@/components/Fold";
 import HowThisWorks from "@/components/HowThisWorks";
 import { moneyShort } from "@/lib/format";
 import { useEffect, useMemo, useState } from "react";
-import { applyStress } from "@/lib/stress";
+import { applyStress, rateRiseNote } from "@/lib/stress";
 import { underwrite } from "@/lib/calculations";
 import { assetQuarterlyEvents, xirr } from "@/lib/fundTimeline";
 import { allHistoryOdds, factorHistories, heldUp, moveText, replay, replayYears, yearsWithHistory, HISTORY_MIN_YEARS } from "@/lib/backtest";
@@ -139,8 +139,14 @@ const DEFAULT_FACTORS = {
   exitCapDelta: 0, opexDelta: 0, constructionDelta: 0,
 };
 
-export default function StressTest({ inputs, results, savedDeals, onStressedDealsChange, market = null, curve = undefined }) {
-  const [selectedId, setSelectedId] = useState("active");
+export default function StressTest({ inputs, results, savedDeals, activeId = null, onStressedDealsChange, market = null, curve = undefined }) {
+  // 1.3.3.3 (the user, 12/3: "the IRR doesn't change regardless of what risk factor adjustment I make"): the asset chosen
+  // at the top of the app is listed ONCE. Until now it was listed first as "active" and again among the portfolio's
+  // assets, and factors kept under "active" never reached the Portfolio IRR. When it is one of the portfolio's assets
+  // the page opens on that asset by its own id; "active" is left only for an asset that is not in the portfolio.
+  const activeInFund = !!activeId && savedDeals.some((d) => d.id === activeId);
+  const [pickedId, setSelectedId] = useState(null);
+  const selectedId = pickedId && (pickedId !== "active" || !activeInFund) && (pickedId === "active" || savedDeals.some((d) => d.id === pickedId)) ? pickedId : activeInFund ? activeId : "active";
   const [factorsById, setFactorsById] = useState({});
 
   const currentFactors = factorsById[selectedId] ?? DEFAULT_FACTORS;
@@ -196,6 +202,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
     return underwrite(selectedInputs);
   }, [selectedId, selectedInputs, results]);
 
+  const rateNote = useMemo(() => rateRiseNote(selectedInputs), [selectedInputs]);
   const baseExitCap = selectedInputs.exitCapRatePct ?? 0;
 
   // 1.2.12 (your choice 4): the simulation runs by itself a moment after a factor, a volatility or the asset changes.
@@ -301,7 +308,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
             onChange={(e) => setSelectedId(e.target.value)}
             className="min-w-0 max-w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-gray-700 outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="active">{inputs.propertyName || "Active Deal"}</option>
+            {!activeInFund && <option value="active">{inputs.propertyName || "Active Deal"}</option>}
             {savedDeals.map((d) => (
               <option key={d.id} value={d.id}>{d.inputs?.propertyName || "Unnamed"}</option>
             ))}
@@ -457,7 +464,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
         <div className="border-t border-gray-200" />
         <FactorRow
           label="Interest Rate Rise"
-          sublabel="Added to rate (floating spread or fixed rate)"
+          sublabel="Added to SOFR on a floating loan (a rate cap or swap limits it), or to a fixed rate"
           value={currentFactors.rateDelta}
           sigma={sig.rateDelta}
           odds={odds.rateDelta}
@@ -465,6 +472,7 @@ export default function StressTest({ inputs, results, savedDeals, onStressedDeal
           onChange={setFactor("rateDelta")}
           min={0} max={300} step={25} suffix=" bps"
         />
+        {rateNote && <p data-testid="rate-rise-note" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{rateNote.text}</p>}
         <div className="border-t border-gray-200" />
         <FactorRow
           label="Exit Cap Rate Expansion"

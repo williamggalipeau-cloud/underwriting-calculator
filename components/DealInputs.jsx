@@ -1478,7 +1478,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
           </div>
           {inputs.hedgingType === "cap" && (
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Cap Strike" value={inputs.capStrikeRatePct} field="capStrikeRatePct" suffix="%" step={0.25} onChange={set} />
+              <Field label="Cap Strike (all-in: SOFR strike + spread)" value={inputs.capStrikeRatePct} field="capStrikeRatePct" suffix="%" step={0.25} onChange={set} />
               <Field label="Cap Term" value={inputs.capTermYears ?? inputs.loanTermYears} field="capTermYears" suffix="yrs" step={1} onChange={set} />
               {(inputs.capPremiumAmount ?? 0) > 0 ? (
                 <Field label="Cap Premium ($, 0 = use %)" value={inputs.capPremiumAmount} field="capPremiumAmount" prefix="$" step={10000} onChange={set} />

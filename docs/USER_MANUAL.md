@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.3.2** (2026-12-03). The version shows at the foot of Home
+Version: **1.3.3.3** (2026-12-03). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -459,6 +459,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
 **New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
+
+**New in 1.3.3.3.** **Three figures that looked wrong, explained or fixed (your questions of 12/3).** Nothing to run in Supabase. **Return Stress Testing, a fix:** the asset chosen at the top of the app was listed twice in the page's own list, and the page opened on the first entry, whose factors never reached the **Portfolio IRR**. It is now listed once, and the Portfolio IRR moves with its factors. **Return Stress Testing, Interest Rate Rise:** a rate cap is on SOFR only (your "Rate cap should be SOFR Only"): the borrower pays the lower of SOFR and the strike, plus the spread. The model already worked that way, so no return figure changes. Where SOFR in the plan is already at the cap, or the loan is swapped, a rise in rates does not reach the borrower, and a line under the factor now says so, with the strike. **Capital & dry powder:** "Commitments used incl. plans" now lists its parts as amounts (called to date, on the sub line and not yet repaid, purchases with no entry tagged, needs after today), so the sum can be checked on the card. No figure changed. Details in §7.119.
 
 **New in 1.3.3.2.** **One Reset button on every page where you try out figures, and the box renamed Property Use Mix.** Nothing to run in Supabase. Six pages now have the same **Reset** button that Return Stress Testing has, in the same look: **Sell/Hold Analysis** (beside the decision date), **Valuation → Value by method** (at the top of the card), **Portfolio Impact** (beside "Compare against"), **Portfolio Debt → Refinance planner**, **Distribution Analysis** (beside Distribute) and **Reports → Risk Report** (in the scenario box under the TI funding table). Reset puts that page's trial figures back to what the page opens with before anyone changes them, and it is greyed out when nothing has been changed; rest on it to read what it will put back. On the three pages whose trial figures are saved for your whole firm (Sell/Hold, Value by method, the TI scenario) it asks first, and only someone who may edit sees it. It never deletes a saved scenario, a distribution proposal, a planned or closed refinance, a value already used for a quarter or an appraisal. "Reset to base plan" on Sell/Hold and "Put every rate back to where it starts" under Value by method are gone: Reset does their work. The Underwriter has no Reset, by your choice: its figures are the deal's saved underwriting. The box "Office and industrial mix" is now **Property Use Mix** on Portfolio Summary, Rent Roll and Asset Business Plan → Leasing; its figures are unchanged. Details: §7.118.
 
@@ -926,13 +928,20 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.3.3** — the same session (evening of 12/3). The session record,
+  counted when this was written, shows one cloud-session tool already in the table:
+  `subscribe_pr_activity` once (watching this release's pull request).
+  No skill, no agent, no other connector: the code was read and the
+  figures were tried with the session's own file and command tools. **The live database was not read or changed, and the release
+  has no database script.**
 - **1.3.3.2** — a new session (late afternoon of 12/3). The session
   record, counted when this was written, shows: one **Explore** agent
   (read-only: it read every page of the app and listed which have trial
   figures, where each keeps them and what each opens with; its list is the
   basis of the scope you agreed), and two cloud-session tools already in
-  the table: `subscribe_pr_activity` once (watching this release's pull
-  request) and `send_later` once (a check on its tests). The four scoping
+  the table: `subscribe_pr_activity` twice (watching this release's pull
+  request; called a second time after a fix was pushed, when the session
+  needed its rules again) and `send_later` twice (checks on its tests). The four scoping
   questions were asked with the session's own question box, which is not a
   connector. No skill, no other connector. The pull request was opened
   with the `gh` command line. **The live database was not read or
@@ -2386,7 +2395,9 @@ Dry powder today      = commitments − called to date − sub line today
 Future needs          = model capital needs dated after today: purchase
                         equity (except assets an entry is tagged to),
                         shortfall calls and fund fees, before any sub line
-Commitments used      = called + sub line + future needs
+Commitments used      = called + sub line + untagged purchases + future needs
+                        (1.3.3.3: each part is listed as an amount
+                        under the figure)
 Uncommitted           = dry powder today − future needs
 Dry powder at IP end  = dry powder today − future needs up to the IP end
                         (after the IP: commitments − calls − line at IP end)
@@ -6601,7 +6612,8 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - Each slider worsens one input and reruns the asset's model: vacancy, rent or NOI growth, interest rate, exit cap, operating expenses, and construction, tenant and capital costs.
 - Base case figures are in grey; stressed figures are in colour.
 - On an asset with a rent roll, added vacancy takes that many points of gross rent each year, on top of the vacancy its leases already produce; on an asset without one it is added to the vacancy rate, and renewals and downtime worsen to match.
-- A rate increase is added to the spread (floating) or to the fixed rate.
+- A rate increase is a rise in SOFR on a floating loan, or in the rate of a fixed one. A rate cap limits SOFR, not the spread: where SOFR in the plan is already at the cap, or the loan is swapped, a rise does not change the return, and a line under the factor says so.
+- The asset chosen at the top of the app is listed once, and the page opens on it.
 - The portfolio effect reruns the stressed asset's cash flows inside its portfolio and recomputes the portfolio's IRR.
 - Reset puts every factor back to 0 for the asset. Reset all also puts back the typed standard deviations, the risk-free rate and the target.
 
@@ -8069,6 +8081,29 @@ Only on a computer ("Computer"):
 **Property Use Mix.** Your words: "Property Use Mix. Use it everywhere." The box that was "Office and industrial mix" lists five uses (Industrial, Flex, Office, Retail, Other) and the office build-out; it has the new name on Portfolio Summary, Rent Roll and Asset Business Plan → Leasing. No figure changed (§7.67).
 
 **Tests.** `tests/node/reset1332.test.cjs` (the list, each page's "changed" and "back to default" on the sample fund's own assets, the pages' code, How this works, the new name). `tests/e2e/reset1332.e2e.cjs`: on the sample firm, each of the six pages has a figure changed and Reset pressed, the page and what is saved are read back, Cancel is tried where Reset asks, a saved Sell/Hold scenario survives, a Read Only person and a phone are checked. The consistency walk (`consistency132`) has a new rule: a page's Reset is named "Reset", looks the same everywhere and is not shown on a phone.
+
+### 7.119 Three figures explained or fixed (`lib/stress.js`, `lib/capitalActivity.js`, `components/StressTest.jsx`, version 1.3.3.3)
+
+**Why.** Three questions of yours on 12/3. "In the stress testing card, the IRR doesn't change regardless of what risk factor adjustment I make. Why is that? Seems wrong." "In portfolio return, under Capital & dry powder, the called to date $ is not adding up to the commitments used." And, on the rate cap: "Rate cap should be SOFR Only."
+
+**Return Stress Testing: the chosen asset is listed once.** The page's own list began with the asset chosen at the top of the app and then listed every asset of the portfolio, so that asset was there twice. The page opened on the first entry. Factors moved there changed the asset's own figures but never the **Portfolio IRR** tile or the portfolio fold. Now, when the chosen asset is one of the portfolio's, it is listed once and the page opens on it, so its factors reach the portfolio. An asset that is not in the portfolio is still listed first, on its own.
+
+**A rate cap is on SOFR only.** The borrower pays the lower of SOFR and the strike, plus the spread. The app keeps the strike all-in (SOFR strike + spread), which gives the same sum: the lower of SOFR + spread and strike + spread. So the model already worked this way and no return figure changed in this release. The detailed inputs now name the field "Cap Strike (all-in: SOFR strike + spread)".
+
+**Interest Rate Rise and a capped loan.** A rise in rates is a rise in SOFR. On a capped loan it reaches the borrower only while SOFR is below the strike. The sample loans are capped at the money and the caps are renewed through the hold, so a rise changes almost nothing, and that is right: on most of them +150 bps counts only in a year or two, when SOFR in the plan is a little under that year's strike, and moves the IRR by a few hundredths of a point, which the page can show as the same figure. The page now says so under the factor:
+
+- Capped in every year: "This loan has a rate cap at x% SOFR (y% with the z% spread). SOFR in the plan is already at or above the cap in every year, so a rise in rates does not change the return."
+- Capped in some years: the line names the years in which a rise does count.
+- Swapped: "This loan is swapped to a fixed x%."
+- No line on a fixed loan, an unhedged floating loan, or a cap that is above SOFR in every year.
+
+The line is worked out from the model's own rate for each year (`rateRiseNote`), not from a separate rule.
+
+**Capital & dry powder: the parts of "Commitments used incl. plans".** The figure is called to date + the sub line outstanding + purchases no entry is tagged to + needs after today. The card showed only the last as an amount. It now lists each part as an amount under the figure. Called to date is always listed; the others only when there is an amount. On the sample fund nothing has been called and each purchase is on the sub line, which is why called to date ($0) is so far from commitments used: your reading was right. No figure changed.
+
+**Not in this release.** Stress testing on a portfolio basis (every asset at once) is 1.3.3.4.
+
+**Tests.** `tests/node/figures1333.test.cjs`: on every capped sample loan each year's rate is min(SOFR, SOFR strike) + spread; the line under the factor says a rise changes nothing exactly when the IRR does not move at +150 bps; the parts of Commitments used add to the figure on the sample ledger and two variants. `tests/e2e/figures1333.e2e.cjs`: on the sample firm, a factor moved on the opening asset moves the Portfolio IRR, the asset is in the list once, the rate line shows and Interest Rate Rise leaves the IRR where the line says it will, and the card's parts add to its figure.
 
 ## 8. Worked example: the default deal
 
@@ -9555,6 +9590,7 @@ Every future release is checked against these:
 | **1.3.2.3** | **The top bar, tidied (your "Move the saved button in the footer. Move the Setup Button to the right side of the header", 12/3).** Setup sits right after the logo (your "somewhere where it catches the users eye"), and pointing at it opens a box that says how Setup works; your firm's name is in larger bold letters in the middle of the bar, with a green and gold mark of its initials to its right; the saved time is in the footer of every page. | Built 12/3 |
 | **1.3.3.1** | **Who else is on this asset or portfolio (your "ok. Do that", 12/3; "Same asset or portfolio", "Ask before saving", "Yes, one script").** An amber badge beside "Working on:" names a colleague on the same asset or portfolio and their page; while it shows, a save waits for **Save anyway** (one answer holds for that asset and those people). Only who and where is sent, nothing is stored, and `supabase/release_1_3_3_1.sql` keeps the channel to your firm's people. §7.117, §12.12 | Live 12/3 |
 | **1.3.3.2** | **Reset on every page where figures are tried out (your question of 12/3; "All six", "Leave it out", "Ask first", "Replace both"), and Property Use Mix ("Use it everywhere").** One **Reset** button, the look of Return Stress Testing's, on Sell/Hold Analysis, Value by method, Portfolio Impact, the Refinance planner, Distribution Analysis and the Risk Report's TI scenario; it asks first where the figures are saved for the firm and never deletes a saved scenario or proposal. "Office and industrial mix" is renamed Property Use Mix. §7.118 | Built 12/3 |
+| **1.3.3.3** | **Three figures explained or fixed (your questions of 12/3).** Return Stress Testing lists the chosen asset once, so its factors move the Portfolio IRR; a line under Interest Rate Rise says when a rate cap (on SOFR only) or a swap keeps a rise from changing the return; Capital & dry powder lists the parts of "Commitments used incl. plans" as amounts. No return figure changed. §7.119. | Built 12/3 |
 | **1.3.3** | **The phone "view and act" (your "The phone should be to view things and address items that need immediate attention only", 12/3), Report a problem, "Working on:" and your firm's name in Georgia.** One rule in one file decides what a phone may do: view everything, approve, complete a workflow step, mark an action done, ask Baywise, report a problem. Edit controls are not shown on a phone and one line says "Sorry - that task is only allowed on a computer". Report a problem is at the foot of every page; Admins get a red line on Home and a list in Setup → Firm (one script, `supabase/release_1_3_3.sql`). | Built 12/3 |
 | **1.3.2.2** | **Continue with Apple greyed out (your "Grey out the Apple Sign-in button for now", 12/3).** The button stays on the sign-in form, grey and marked "coming soon", and cannot be pressed until Apple sign-in is set up. Nothing to run in Supabase. |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
@@ -9581,6 +9617,14 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.3.3
+
+Three figures that looked wrong, explained or fixed. Nothing to run in Supabase.
+
+- **Return Stress Testing, a fix:** the asset chosen at the top of the app is listed once. Its factors now move the Portfolio IRR.
+- **Interest Rate Rise:** a line under the factor says when a rate cap or a swap keeps a rise from changing the return. A rate cap is on SOFR only; the model already worked that way, so no return figure changed.
+- **Capital & dry powder:** "Commitments used incl. plans" lists its parts as amounts, so the sum can be checked on the card.
 
 ### What's in 1.3.3.2
 
