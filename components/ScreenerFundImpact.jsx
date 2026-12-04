@@ -10,7 +10,7 @@ import { stageLabel } from "@/lib/pipeline";
 import { underwritingsOf } from "@/lib/pipelineUnderwritings";
 
 import { usDate as usDateOf } from "@/lib/format";
-const fmt = (v, u) => (v == null || !isFinite(v) ? "—" : u === "%" ? `${v.toFixed(2)}%` : u === "x" ? `${v.toFixed(2)}x` : `$${(v / 1e6).toFixed(2)}M`);
+const fmt = (v, u) => (v == null || !isFinite(v) ? "—" : u === "%" ? `${v.toFixed(2)}%` : u === "x" ? `${v.toFixed(2)}x` : `${v < 0 ? "−" : ""}$${(Math.abs(v) / 1e6).toFixed(2)}M`); // 1.3.3.5.2 (E58): the minus sign before the $ (it read "$-12.02M")
 const fmtD = (v, u) => {
   if (v == null || !isFinite(v)) return "—";
   const s = v > 0 ? "+" : v < 0 ? "−" : "";
@@ -146,11 +146,12 @@ export function ScreenerRowCard({ row, state, justScreened = false, canEdit = fa
 // dry powder left and any limit it would newly breach. Choosing another
 // fund, the comparison base, the full table and the Excel are on Portfolio
 // Impact, one click away.
-export default function ScreenerFundImpact({ activeDeal, deals, funds, todayISO, curve, defaultFund = "", onOpenImpact = null, requireFund = false }) {
+// portfolioDeals (1.3.3.5.2, A11): the firm's portfolio assets by the one rule (lib/portfolioAssets.js: open deals and saved snapshots).
+export default function ScreenerFundImpact({ activeDeal, deals, portfolioDeals = null, funds, todayISO, curve, defaultFund = "", onOpenImpact = null, requireFund = false }) {
   const names = Object.keys(funds);
   const fund = names.includes(defaultFund) ? defaultFund : names[0];
   const terms = useMemo(() => (fund ? { ...DEFAULT_FUND_TERMS, ...(funds[fund] ?? {}), name: fund } : null), [funds, fund]);
-  const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fund && d.id !== activeDeal.id), [deals, fund, activeDeal.id]);
+  const fundDeals = useMemo(() => (portfolioDeals ?? deals).filter((d) => d.inputs.fundName?.trim() === fund && d.id !== activeDeal.id), [deals, portfolioDeals, fund, activeDeal.id]);
   const r = useMemo(() => {
     if (!terms) return null;
     try { return fundImpact(fundDeals, terms, [activeDeal], { todayISO, curve, base: "all" }); } catch { return null; }
@@ -167,7 +168,7 @@ export default function ScreenerFundImpact({ activeDeal, deals, funds, todayISO,
         <>
           <span data-testid="impact-line-irr">{irr[1]} <span className="tabular-nums">{fmt(r.without.returns[irr[0]], irr[2])} → <b>{fmt(r.with.returns[irr[0]], irr[2])}</b></span> <span className={`tabular-nums ${tone(r.change[irr[0]])}`}>({fmtD(r.change[irr[0]], irr[2])})</span></span>
           <span data-testid="impact-line-equity">Equity needed <b className="tabular-nums">{fmt(r.change.equity, "$")}</b></span>
-          <span data-testid="impact-line-powder" className={r.overCommitted ? "font-semibold text-red-700" : ""}>Dry powder after <b className="tabular-nums">{fmt(r.with.dryPowder, "$")}</b>{r.overCommitted ? " (over-committed)" : ""}</span>
+          <span data-testid="impact-line-powder" className={r.overCommitted ? "font-semibold text-red-700" : ""}>Dry powder after <b className="tabular-nums">{fmt(r.with.dryPowder, "$")}</b>{r.overCommitted ? ` (over-committed: the deal needs ${fmt(-r.with.dryPowder, "$")} more than the portfolio has left)` : ""}</span>
           <span data-testid="impact-limits">
             {r.limits.length === 0 ? <span className="text-gray-500">No fund limits set</span>
               : r.newBreaches.length ? <span className="font-semibold text-red-700">Would breach: {r.newBreaches.map((l) => l.label).join("; ")}</span>

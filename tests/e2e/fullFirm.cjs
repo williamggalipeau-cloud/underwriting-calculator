@@ -153,6 +153,11 @@ async function scanPage(p) {
     while ((m = g.exec(t))) bad.push(t.slice(Math.max(0, m.index - 40), m.index + 30).replace(/\s+/g, " ").trim());
     for (const e of main.querySelectorAll("input:not([type=file]):not([type=hidden]), select, textarea")) { const v = e.tagName === "SELECT" ? (e.selectedOptions[0]?.textContent ?? "") : String(e.value ?? ""); if (re().test(v)) bad.push(`in the field "${e.getAttribute("aria-label") || e.name || e.id || ""}": ${v.slice(0, 60)}`); }
     for (const e of main.querySelectorAll("[title]")) { const v = e.getAttribute("title"); if (re().test(v)) bad.push(`in a hover note: ${v.slice(0, 80)}`); }
+    // 1.3.3.5.2 (consistency): "1 assets", "1 loans": a count of one is written in the singular, anywhere on the screen
+    // (the tab row is outside <main>; the walk found "1 assets" beside Portfolio Return on a one-asset portfolio).
+    const one = /(^|[^0-9.,$])1 (assets|units|deals|leases|tenants|documents|offers|sales|portfolios|loans|comps|rows|items|months|years|quarters|days)(?![a-z])/gm;
+    const all = document.body.innerText; let o;
+    while ((o = one.exec(all))) bad.push(`a count of one in the plural: "${all.slice(o.index, o.index + 40).replace(/\s+/g, " ").trim()}"`);
     return { bad: [...new Set(bad)].slice(0, 5), over: document.documentElement.scrollWidth - window.innerWidth, len: t.trim().length, asks: !!document.querySelector('[data-testid="choose-portfolio"], [data-testid="choose-asset"]') };
   }, BAD_TEXT);
 }

@@ -26,8 +26,8 @@ const by = (id) => v.deals.find((d) => d.id === id).inputs;
 const jv = v.funds[V.SAMPLE_JV_NAME], sma = v.funds[V.SAMPLE_SMA_NAME];
 
 // ── Terms (user, 11/27) ──
-check(jv.type === "Joint Venture" && jv.partnerName === "Example Pension Fund" && jv.targetEquity === 80_000_000 && jv.finalClose.startsWith("2022"), "the joint venture: Example Pension Fund, $80,000,000, set up 2022");
-check(sma.type === "Separate Account" && sma.clientName === "Fictional Insurance Company" && sma.targetEquity === 25_000_000 && sma.finalClose.startsWith("2023"), "the separate account: Fictional Insurance Company, $25,000,000, set up 2023");
+check(jv.type === "Joint Venture" && jv.partnerName === "Example Pension Fund" && jv.targetEquity === 85_000_000 && jv.finalClose.startsWith("2022"), "the joint venture: Example Pension Fund, $85,000,000 (1.3.3.5.2, E32: it was $80,000,000 and called more), set up 2022");
+check(sma.type === "Separate Account" && sma.clientName === "Fictional Insurance Company" && sma.targetEquity === 30_000_000 && sma.finalClose.startsWith("2023"), "the separate account: Fictional Insurance Company, $30,000,000 (1.3.3.5.2, E32: it was $25,000,000), set up 2023");
 check(jv.mgmtFeePct === 0.75 && sma.mgmtFeePct === 1.25 && [jv, sma].every((t) => t.mgmtFeeBasis === "invested"), "asset management 0.75% (joint venture) and 1.25% (separate account), on invested equity");
 check(v.deals.every((d) => d.inputs.managementFeePct === 5 && d.quick.pmFeePct === 5 && d.quick.cmFeePct === 1.5 && d.quick.amFeePct === 0 && !(d.inputs.amFeeItems ?? []).some((x) => Number(x.value) > 0)), "property management 5.0% and construction management 1.5% on every asset; no second asset management fee at the asset level");
 const tiers = (t) => JSON.stringify(t.tiers.map((x) => [x.irrThreshold, x.lpSplit, x.gpSplit]));
@@ -38,7 +38,13 @@ check(v.gp.partners.length === 2 && v.gp.agreements.length === 2 && v.gp.agreeme
 
 // ── Assets ──
 check(v.deals.length === 4 && v.deals.filter((d) => d.inputs.fundName === V.SAMPLE_JV_NAME).length === 3 && by("sample-sma-1").fundName === V.SAMPLE_SMA_NAME, "three joint venture assets and one separate account asset");
-check(v.deals.every((d) => d.inputs.purchasePrice >= 48_000_000 && d.inputs.purchasePrice <= 51_000_000 && d.inputs.units.length >= 60 && d.inputs.units.length <= 80 && d.inputs.holdPeriodYears === 4), "each about $50,000,000, 60 to 80 units, a four-year hold");
+check(v.deals.every((d) => d.inputs.purchasePrice >= 48_000_000 && d.inputs.purchasePrice <= 51_000_000 && d.inputs.units.length >= 60 && d.inputs.units.length <= 80 && (d.inputs.uwBaseline?.inputs ?? d.inputs).holdPeriodYears === 4), "each about $50,000,000, 60 to 80 units, a four-year hold (as underwritten)");
+// 1.3.3.5.2 (E55): the sold asset's hold is the year its sale fell in. It was sold 15 days after the fourth
+// anniversary, so the model runs into year 5 and counts those 15 days (it used to be rounded to 4 and lose them).
+{
+  const g = by("sample-jv-1"), cf = underwrite(g).annualCashFlows;
+  check(v.deals.filter((d) => d.id !== "sample-jv-1").every((d) => d.inputs.holdPeriodYears === 4) && g.holdPeriodYears === 5 && cf.length === 5 && near(cf[4].partYear * 365.25, 15, 0.01), "the three assets held are on their four-year hold; the sold one ends in year 5, 15 days in");
+}
 check(v.deals.map((d) => d.inputs.acquisitionDate).join() === "2022-06-15,2023-02-28,2023-11-15,2023-06-30", "bought mid-2022, early 2023, late 2023 and mid-2023");
 check(v.deals.every((d) => new Set(d.inputs.units.map((u) => u.id)).size === d.inputs.units.length && d.inputs.units.every((u) => u.id.startsWith(`${d.id}-u`))), "unit ids are fixed and unique");
 const again = V.buildSampleVentures({ baseInputs: DEFAULT_INPUTS, todayISO: "2027-06-01" });
@@ -133,7 +139,8 @@ check(add3.deals.length === 1 && add3.deals[0].id === "sample-jv-2", "a missing 
 for (const d of v.deals) {
   const i = d.inputs, cf = underwrite(i).annualCashFlows;
   const asValue = underwrite({ ...i, cmFeeBasis: "value" }).annualCashFlows;
-  check(i.cmFeeBasis === "spend" && d.quick.cmFeeBasis === "spend" && cf[0].constructionMgmtFee >= 0.015 * i.capexBudget - 1 && cf.every((y) => y.constructionMgmtFee >= 0 && y.constructionMgmtFee <= 0.015 * (i.capexBudget + y.tiAndLeasing) + 1) && cf.reduce((s, y) => s + y.constructionMgmtFee, 0) < 0.1 * asValue.reduce((s, y) => s + y.constructionMgmtFee, 0) && asValue.every((y) => near(y.constructionMgmtFee, 0.015 * i.purchasePrice)), `${i.propertyName}: the fee is 1.5% of the capital budget (year 1) and each year's tenant improvements, not 1.5% of the price every year`);
+  // 1.3.3.5.2 (E55): the sold asset's last year is the part of it that was held (partYear), so a fee charged on the price is that share of a year's.
+  check(i.cmFeeBasis === "spend" && d.quick.cmFeeBasis === "spend" && cf[0].constructionMgmtFee >= 0.015 * i.capexBudget - 1 && cf.every((y) => y.constructionMgmtFee >= 0 && y.constructionMgmtFee <= 0.015 * (i.capexBudget + y.tiAndLeasing) + 1) && cf.reduce((s, y) => s + y.constructionMgmtFee, 0) < 0.1 * asValue.reduce((s, y) => s + y.constructionMgmtFee, 0) && asValue.every((y) => near(y.constructionMgmtFee, 0.015 * i.purchasePrice * (y.partYear ?? 1))), `${i.propertyName}: the fee is 1.5% of the capital budget (year 1) and each year's tenant improvements, not 1.5% of the price every year`);
 }
 const mf1 = buildSampleFund({ todayISO: T }).deals[0].inputs;
 // 1.1.27 (user, 11/27): Model Fund I is on construction spending too.

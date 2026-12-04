@@ -33,14 +33,22 @@ for (const d of deals) {
   const uw = underwrite(closing), now = underwrite(raw(d.id));
   check(bp.revisions.length === 1 && rev.by === VD.SAMPLE_VENTURE_DATA_BY && rev.budget.years.every((y, k) => near(y.lines.noi, uw.annualCashFlows[k].noi, 0.01)), `${i.propertyName}: the plan's budget is the closing model's NOI, year by year`);
   const yearOf = (m) => Math.floor(BP.addMonths ? (Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - (Number(rev.budget.start.slice(0, 4)) * 12 + Number(rev.budget.start.slice(5, 7)))) / 12 : 0);
-  check(months.length > 30 && months.every((m) => near(bp.actuals[m].noi, now.annualCashFlows[yearOf(m)].noi / 12, 0.01) && near(bp.actuals[m].egr + bp.actuals[m].opex, bp.actuals[m].rent + bp.actuals[m].recoveries + bp.actuals[m].vacancy + ["taxes", "insurance", "utilities", "repairs", "management", "otherOpex"].reduce((s, k) => s + bp.actuals[m][k], 0), 0.05)), `${i.propertyName}: each month's actual NOI is the asset's model today (${months.length} months, ${months[0]} to ${months.at(-1)})`);
+  check(months.length > 30 && months.every((m) => near(bp.actuals[m].noi, now.annualCashFlows[yearOf(m)].noi / (now.annualCashFlows[yearOf(m)].partYear ? Math.max(1, Math.ceil(12 * now.annualCashFlows[yearOf(m)].partYear - 1e-9)) : 12), 0.01) && near(bp.actuals[m].egr + bp.actuals[m].opex, bp.actuals[m].rent + bp.actuals[m].recoveries + bp.actuals[m].vacancy + ["taxes", "insurance", "utilities", "repairs", "management", "otherOpex"].reduce((s, k) => s + bp.actuals[m][k], 0), 0.05)), `${i.propertyName}: each month's actual NOI is the asset's model today (${months.length} months, ${months[0]} to ${months.at(-1)})`);
   check(months[0] > i.acquisitionDate.slice(0, 7) && months.at(-1) === (d.id === "sample-jv-1" ? "2026-05" : "2026-10") || (d.id === "sample-jv-1" && months.at(-1) <= "2026-06"), `${i.propertyName}: actuals run from the first full month to ${d.id === "sample-jv-1" ? "the sale" : "last month"}`);
 }
 {
   const itd = (id) => { const bp = by(id).businessPlan, m = Object.keys(bp.actuals).sort(); return BP.varianceReport(bp, { kind: "itd", end: m.at(-1), sf: by(id).squareFootage }).rows.find((r) => r.key === "noi"); };
   check(itd("sample-jv-3").variancePct < -30 && ["sample-jv-1", "sample-jv-2", "sample-sma-1"].every((id) => itd(id).variancePct > 0 && itd(id).variancePct < 6), `since closing, the asset behind plan is far under its budget (${itd("sample-jv-3").variancePct.toFixed(0)}%) and the other three are a little ahead`);
   const plan = (id) => by(id).businessPlan.revisions[0].plan, open = (id) => plan(id).milestones.filter((m) => m.status !== "done" && m.due && m.due < T).length;
-  check(open("sample-jv-3") > 10 && open("sample-jv-2") === 0 && open("sample-sma-1") === 0 && open("sample-jv-1") === 0 && plan("sample-jv-3").risks.length === 1, `only the asset behind plan has late milestones (${open("sample-jv-3")}) and a risk noted`);
+  // 1.3.3.5.2 (open list E43): this pinned "only the asset behind plan has late milestones", which held because every
+  // milestone that was due was written "done", signed lease or not. The rule now: a leasing milestone is done only
+  // when the rent roll holds a lease signed on that unit since purchase; the rest stay open and read late. The asset
+  // behind plan still has the most, and the only risk noted.
+  const signed = (id, m) => { const u = by(id).units.find((x) => x.id === m.unitId); return !!u && (u.laterLeases ?? []).some((l) => l.start <= T); };
+  const ids = ["sample-jv-1", "sample-jv-2", "sample-jv-3", "sample-sma-1"];
+  const wrong = ids.flatMap((id) => plan(id).milestones.filter((m) => m.unitId && m.due && m.due < T && (m.status === "done") !== signed(id, m)).map((m) => `${id} ${m.label}`));
+  check(wrong.length === 0, `a leasing milestone that was due is done exactly when its unit has a lease signed since purchase${wrong.length ? " (" + wrong.slice(0, 3).join("; ") + ")" : ""}`);
+  check(open("sample-jv-3") > 10 && ids.every((id) => id === "sample-jv-3" || open(id) < open("sample-jv-3")) && plan("sample-jv-3").risks.length === 1 && ids.every((id) => id === "sample-jv-3" || (plan(id).risks ?? []).length === 0), `the asset behind plan has the most late milestones (${open("sample-jv-3")}; the others ${ids.filter((id) => id !== "sample-jv-3").map(open).join(", ")}) and the only risk noted`);
   check(deals.every((d) => plan(d.id).capital.every((c) => c.spent === Math.round(c.budget))), "each capital plan is spent on budget");
 }
 
@@ -130,7 +138,7 @@ for (const [name, terms] of Object.entries(v.funds)) {
   check(Object.keys(VD.sampleVentureFundData(V.SAMPLE_JV_NAME, deals, have, { todayISO: T })).length === 0, "a portfolio that has aged receivables and a proposal keeps its own");
   const full = VD.sampleVenturesFull({ deals: [], funds: {}, valuations: {}, gp: null, pipeline: [] }, { baseInputs: DEFAULT_INPUTS, todayISO: T }, V.sampleVenturesToAdd);
   check(full.deals.filter((d) => V.isSampleVentureDeal(d.id)).every((d) => d.inputs.businessPlan?.revisions?.length === 1) && Object.values(full.funds).every((t) => t.distributions?.proposals?.filter((x) => x.status === "proposed").length === 1 && Object.keys(t.delinquency?.months ?? {}).length === 2), "a firm that has neither portfolio gets them with all of this data");
-  check(SP.SAMPLE_DATA_VERSION === 34, "the sample data version is 34 (1.3.3.5.1 raised it)");
+  check(SP.SAMPLE_DATA_VERSION === 35, "the sample data version is 35 (1.3.3.5.2 raised it)");
   { // 1.3.3.5.1 (version 34): the step that gives a firm already holding the venture assets the setting a fresh load builds.
     const RF = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } })(R + "/lib/sampleRefresh.js");
     const fresh = require(R + "/node_modules/jiti")(__filename, { alias: { "@": R } })(R + "/lib/sampleVentures.js").buildSampleVentures({ todayISO: "2026-11-27" });

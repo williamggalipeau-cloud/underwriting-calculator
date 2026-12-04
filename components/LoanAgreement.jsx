@@ -69,7 +69,9 @@ export default function LoanAgreementPanel({ deal, results, workspaceId, canEdit
       {msg && <p className="text-gray-600">{msg}</p>}
       {(pendingLoan || pendingCaps.length > 0) && (
         <p className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-800">
-          Not applied yet: {[pendingLoan && "the loan agreement", pendingCaps.length && `${pendingCaps.length} cap confirmation${pendingCaps.length === 1 ? "" : "s"}`].filter(Boolean).join(" and ")}. Review and apply in the Document Library.
+          {/* 1.3.3.5.2 (E46): "Not applied yet: the loan agreement" stood beside "sized by Loan agreement" with nothing to say which was meant. */}
+          In the Document Library and not applied to this asset yet: {[pendingLoan && `the loan document${pendingLoan.title ? ` “${pendingLoan.title}”` : ""}`, pendingCaps.length && `${pendingCaps.length} cap confirmation${pendingCaps.length === 1 ? "" : "s"}`].filter(Boolean).join(" and ")}.{" "}
+          {lt || caps.length ? "The terms on this page are the ones already on the asset; they stay as they are until a document is reviewed and applied there." : "Review and apply in the Document Library."}
         </p>
       )}
 

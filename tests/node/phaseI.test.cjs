@@ -67,5 +67,7 @@ const k = B.kpiActuals(fundDeals[0].inputs);
 ok(k.noiMonths === 10 && near(k.noi, (Object.values(parsed.properties["mf1-01"].months).reduce((s, m) => s + m.noi, 0) * 12) / 10, 0.01) && isFinite(k.occupancy) && isFinite(k.walt), "KPIs: annualized NOI, occupancy, WALT");
 const xr = B.budgetRows(fundDeals[0].inputs.businessPlan);
 ok(near(B.seedPlan(af).kpis.find((x) => x.key === "irr").target, c.underwrite(af).returns.irr, 0.01) && B.seedPlan(af).kpis.find((x) => x.key === "irr").target < 100, "IRR target in percent"); ok(xr[0][0] === "Line" && xr.some((r) => r[0] === "Net operating income") && xr.some((r) => r[0] === "Milestone"), "Excel rows: budget by year and milestones");
-ok(B.varianceRows(ra).length === B.LINES.length + 1, "Excel rows: variance");
+// 1.3.3.5.2 (open list E40): the lines few assets have (rate caps, fees below NOI, a refinance, anything else below NOI) are
+// listed only when they hold a figure, so the count is of the lines shown; every line that is always shown is there.
+ok(B.varianceRows(ra).length === ra.rows.length + 1 && B.LINES.filter(([k]) => !B.OPTIONAL_LINES.includes(k)).every(([k]) => ra.rows.some((r) => r.key === k)), "Excel rows: variance");
 console.log(fail ? fail + " FAILED" : "ALL PASS"); process.exit(fail ? 1 : 0);

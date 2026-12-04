@@ -106,9 +106,12 @@ check(/whole portfolio/i.test(JSON.stringify(how.HOW_IT_WORKS?.stress ?? how.def
 check(base.irr.toFixed(1) === "34.0" && all.irr.toFixed(1) === "28.6", `pinned: the plan is 34.0% and +3 pts vacancy, +100 bp, +0.50 exit cap on all nine is 28.6% (${base.irr.toFixed(1)}%, ${all.irr.toFixed(1)}%)`);
 // 1.3.3.5: the replay's expense and construction moves now reach assets with a rent roll (they changed nothing
 // before, tests/node/bughunt1335/04), so the replay moved from the 11.5% pinned in 1.3.3.4 (costs fell in 2009, which helps a little).
-const REPLAY_2009 = "11.6";
+// 1.3.3.5.2 (open list E21): the made-up sample service's history now has a made-up 2008 to 2010 downturn (before, its 2009 was a random
+// year: cap rates fell in some sample markets and a replay of 2008 improved the return). In its 2009 every sample market's cap rate rises
+// 0.7 points and demand falls behind supply, so the replay moved from the 11.6% pinned in 1.3.3.5. The direction is proved in tests/node/figures13352/E21.cjs.
+const REPLAY_2009 = "3.2";
 const replay09 = P.portfolioStress(deals, (d) => P.portfolioReplay(deals, f.market, 2009).byId[d.id]).irr.toFixed(1);
-check(replay09 === REPLAY_2009, `pinned: a replay of 2009 is ${REPLAY_2009}%`);
+check(replay09 === REPLAY_2009, `pinned: a replay of 2009 is ${REPLAY_2009}% (got ${replay09}%)`);
 // Every factor does something on its own, in the right direction, and by a sensible amount (points of portfolio IRR).
 for (const [k, v, atLeast] of [["vacancyDelta", 3, 1], ["rentEscDelta", 1, 0.5], ["rateDelta", 100, 0.01], ["exitCapDelta", 0.5, 2], ["opexDelta", 5, 0.1], ["constructionDelta", 10, 0.3]]) {
   const one = P.portfolioStress(deals, () => ({ ...Z, [k]: v }));

@@ -82,7 +82,8 @@ const docs = []; // the documents store (1.1.29: the Dashboard reads it for tena
   check(/Quarter ← "Quarter" · Total ← "Total Return"/.test(r.map) && /Imported 31 quarters of NCREIF NPI Industrial/.test(r.msg), `NCREIF upload: ${r.msg}`);
   await send("index", "npi", "ncreif-npi.csv", "Sample (fictional)");
   r = await send("vintage", "preqin", "preqin-vintage-quartiles.csv", "Sample (fictional)");
-  check(/Imported 42 Preqin quartile rows/.test(r.msg), `Preqin upload: ${r.msg}`);
+  // 9 vintage years (2018 to 2026; 2025 and 2026 added in 1.3.3.5.2, open list E2b) x 2 strategies x 3 measures = 54 rows.
+  check(/Imported 54 Preqin quartile rows/.test(r.msg), `Preqin upload: ${r.msg}`);
   await send("vintage", "cambridge", "cambridge-vintage-quartiles.csv", "Sample (fictional)");
   r = await send("monthly", null, "reit-monthly-returns.csv", "Sample (fictional)");
   check(/FTSE Nareit Industrial/.test(r.msg) && /STAG/.test(r.msg) && /S&P 500/.test(r.msg), `monthly upload: ${r.msg}`);

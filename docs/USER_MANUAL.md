@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.3.5.1** (2026-12-04). The version shows at the foot of Home
+Version: **1.3.3.5.2** (2026-12-04). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -314,7 +314,7 @@ automatically.
   **Change log** instead (Revert, Restore as of a date, Recently deleted;
   §7.41). It changes only that record.
 - There is no Reset button any more; **Setup & Maintenance → Sample data
-  (test) → Load Model Fund I** still loads the sample deals.
+  (test) → Load Model Fund I** still rebuilds the sample deals. A new firm, or a firm that already holds the sample, gets the sample market data, valuations, business plans, prospects, photos, comps and the three sample pipeline deals by itself; nobody has to press the button for them.
 
 **What the browser still keeps:** your sign-in, so you don't have to sign
 in on every visit (`sb-nydqmigxorahfkfpkjnq-auth-token`; removed when you
@@ -646,7 +646,12 @@ more than eight assets a **Find…** box sits beside it. (Underwriter has its
 own **Pipeline Deal** dropdown instead, §7.61.) Saved fund snapshots
 (**Add to Fund** copies) are listed under "Saved snapshots"; choosing one
 opens it as an editable deal and takes it off the saved list, so the fund
-still counts it once. Return Stress Testing keeps its own asset dropdown.
+still counts it once. Since 1.3.3.5.2 opening a saved snapshot changes no
+figure (it used to move the portfolio's NAV with nothing edited), and a
+portfolio's asset count is the same on every page: saved snapshots count as
+assets of their portfolio whether open or not (the picker reads, for example,
+"12 assets in Model Fund I (3 saved snapshots among them)"), and a pipeline
+deal is not counted as an asset. Return Stress Testing keeps its own asset dropdown.
 
 **Location.** The Property section of the inputs has **Location** (street
 address, city, state, ZIP). The Asset Summary shows city and state. Model
@@ -690,7 +695,7 @@ the change log. There are 14:
 
 | Action | What it does |
 |---|---|
-| **Load Model Fund I** | Rebuilds the nine sample assets (edits to them are lost) with everything below: plans, actuals, prospects, marks and market data, construction data, documents, pipeline deals, tenant credit and aged rent |
+| **Load Model Fund I** | Rebuilds the nine sample assets (edits to them are lost) with everything below. None of it needs the button for a new firm: the automatic load adds the market data, valuations, business plans, prospects, photos, comps and pipeline deals on its own, and only where the firm holds none of its own (marks only when the firm holds no valuation on any sample asset; the pipeline deals only when it holds none of the three; submarkets only when it holds no sample submarket; a firm with its own data service file gets no made-up service): plans, actuals, prospects, marks and market data, construction data, documents, pipeline deals, tenant credit and aged rent |
 | **Add drawn photos to the sample assets** | Four drawn photos (front, truck court, interior, street; the front is the cover) and a drawn floor plan with its units boxed, on each sample asset that has none. Fictional drawings, not photographs; edits are kept |
 | **Add risk test data to the sample assets** | Made-up lenders, rate cap providers and environmental entries, where empty |
 | **Add sample documents** | The fictional Model Fund I documents with their abstracts, into the Document Library; skips any already there (§7.58) |
@@ -930,6 +935,49 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.3.5.2** — two sessions (12/4). The record of the
+  session that finished the release, counted when this was written, shows:
+  **fourteen agents**: one general-purpose agent on a cheaper model, which
+  brought this manual's sections up to date with the release (it edited
+  this file only); the **nine reviewers** of the review round (each
+  wrote only its report, `docs/review-1.3.3.5.2/round1/`): five
+  general-purpose walk-through and picture reviewers and one
+  `pr-review-toolkit:pr-test-analyzer` (the test review) on a cheaper
+  model, and three general-purpose reviewers on Opus (the bug hunt, the
+  accounting review and the financial review); and the **three reviewers
+  of the follow-up review of the fixes** (each wrote only its report):
+  one general-purpose number reviewer on Opus, one general-purpose page
+  reviewer and one `pr-review-toolkit:pr-test-analyzer` on a cheaper
+  model; and one general-purpose agent on Opus, a bug hunt on the two
+  part-year fixes that review led to (it wrote only its report). Two tools
+  of the cloud session's own connector were called, once
+  each: `mcp__claude-code-remote__subscribe_pr_activity`, to watch the pull
+  request, and `mcp__claude-code-remote__send_later`, a reminder to look at
+  the database again an hour later. No skill was run. The **five fix agents**
+  that wrote most of the fixes (capital and fund figures; sales; the
+  Underwriter, lists, calendar and debt; plans, leases and documents; the
+  sample load and market data) ran in the session before, at the end of
+  1.3.3.5.1's work; that session's record is not on the machine that
+  finished the release, so they are listed from its hand-over file and
+  their five reports (`docs/review-1.3.3.5.2/`), not counted from a record.
+  The pull request was updated with the `gh` command line. **The live
+  database:** at the user's question about the database's CPU (12/4), the
+  **Supabase** connector was used to read it, never to change it:
+  `mcp__Supabase__execute_sql` (43 read-only queries of the database's own
+  statistics, its connections, its logs' settings, the save functions'
+  text and the firm's record versions), `mcp__Supabase__query_logs` (25),
+  `mcp__Supabase__list_projects` (1) and `mcp__Supabase__get_advisors` (1).
+  **Changes made to the live database by the user, at Claude's
+  suggestion, in the Supabase SQL editor (12/4):** every session signed
+  out (`delete from auth.sessions`); a check before each request that its
+  sign-in is still live (`public.require_live_session`, set as the API
+  layer's pre-request; it turned out not to be needed and is harmless);
+  the stuck connection closed (`pg_terminate_backend`); and the save
+  functions' refusal of a stale save given a code the API layer does not
+  retry (40001 to PT409 in `save_records` and `save_workspace`), which
+  stopped the loop at 5:59am Pacific. Claude wrote nothing to the
+  database. This release has no database script; the scripts are saved
+  in 1.3.3.5.2.1 (`supabase/release_1_3_3_5_2_1*.sql`).
 - **1.3.3.5.1** — the same session (12/4). The session record, counted
   when this was written, shows for this release: **nine general-purpose
   agents** (a second review, a third review and a short fourth check of
@@ -2084,6 +2132,24 @@ in the sale year.
 **Sensitivity grid:** NOI growth 0–35% (steps of 5) × exit cap
 4.0–7.5%.
 
+**Where a new deal's first NOI growth and exit cap rate start (since
+1.3.3.5.1 for NOI growth, 1.3.3.5.2 for the exit cap).** Both are read from
+your firm's own uploaded market data, never from a figure kept in the app.
+- *NOI growth:* the average of the last ten years of the deal's market in the
+  file; if the market is not in the file, the service's average line; if
+  there is none, the average of the markets held.
+- *Exit cap rate:* the latest cap rate in the file's history for the deal's
+  market (a year or quarter that ends after the file's date is a forecast and
+  is not used); if the market is not in the file, the service's average line;
+  if there is none, the mean of the markets held.
+- A note under each field says where the figure came from: the service, the
+  market, the period and the file's date. A firm with no market data (or no
+  cap rates, or no NOI growth) starts from a plain figure and the note says
+  so. You can type over either start.
+- The made-up sample data service now holds a yearly NOI growth series for
+  each sample market, with a downturn from 2008 to 2010, so a firm that holds
+  only the sample sees the "from your firm's Market Data" start on both fields.
+
 ### 7.3 Linking Underwriter to the full model (`toMainInputs`)
 
 A linked deal runs the full engine in direct-NOI mode with:
@@ -2204,10 +2270,17 @@ Cost when bought = PV ÷ DF(start)        (forward value at purchase)
   loan, so loans and returns did not change; the Asset Summary shows the
   cushion to the next test. Deals linked to Underwriter size on LTV
   only.
+- **LTC** (the figure on the Debt page) = loan ÷ total cost, where the cost is
+  the purchase price + closing costs + the capital budget, the same cost the
+  LTC sizing test uses. The label says so since 1.3.3.5.2 (it used to leave the
+  capital budget out of the words, though the figure already included it).
 - **Loan constant** = the rate if IO, else annual payment ÷ loan.
 - **Effective rate** = (SOFR(y) + spread), capped at the strike while a cap
   is in force. A swap fixes it at the swap rate for the swap term. Fixed-rate
-  loans use the fixed rate.
+  loans use the fixed rate. On the Debt page's "Type the terms" form, the
+  effective-rate range and the year table use each year's own cap strike
+  (since 1.3.3.5.2; they used the first cap's strike for every year), so they
+  agree with Rate protection and Cash Flow.
 - **Equity** = price + closing costs + cap premium + capex − loan. (At
   closing the loan funds less than its full amount by the holdbacks, and
   the capex the loan pays for is not yet spent, so this is the same as
@@ -2272,6 +2345,20 @@ the sizing tests (§7.28).
 (`realizedSalePrice` > 0), the exit value is the actual sale price instead
 of exit NOI ÷ exit cap, and `realizedSellingCosts` (when given) replaces
 the modelled selling costs.
+
+**A closed whole sale is worked one way (since 1.3.3.5.2).** The asset's Cash
+Flow, Asset Return and Track Record now give the same net proceeds, profit,
+multiple and IRR for a closed sale (`realizedSaleTiming` in
+`lib/calculations.js`):
+- the hold ends in the year the sale fell in (a sale after 1.4 years is a
+  two-year hold, not rounded to one year; a sale on an anniversary ends that
+  year);
+- the last year's cash is taken pro rata to the sale date (the part of that
+  year actually held);
+- the loan payoff is the closing statement's, where there is one, instead of
+  the model's balance;
+- the IRR is dated to the sale day.
+Net proceeds = sale price − selling costs − the closing statement's loan payoff.
 
 **How this works (the link under the page's heading, since 1.3.2).** The asset's cash flows by year, from closing to sale.
 - Uses and sources at closing show what is paid at closing and where the money comes from.
@@ -2416,7 +2503,11 @@ sub line and is repaid by a capital call after the max days (365):
 - **Called to date** = LP + GP capital calls (including fee and sub-line
   repayment calls) dated on or before today.
 - **Dry powder today** = commitments − called to date − modelled sub line
-  balance.
+  balance. With no capital record entered, the line balance (and so the credit
+  line figure and dry powder) includes the fund expenses the model draws on the
+  line (the management fee, line interest and fees), as well as the purchases,
+  since 1.3.3.5.2. It is the same figure with the sample's one-draw-per-purchase
+  record entered.
 - **Planned calls** = all modelled calls for the fund's current deals.
 - **Uncommitted** = commitments − planned calls.
 - **Dry powder at IP end** = commitments − calls through the
@@ -2469,6 +2560,17 @@ Dry powder at IP end  = dry powder today − future needs up to the IP end
                         (after the IP: commitments − calls − line at IP end)
 ```
 
+- **Capital calls entered but not tagged (since 1.3.3.5.2).** A call or line
+  draw with no purpose tagging it to an asset, a fee or a repayment counts
+  against the purchases no entry is tagged to, first, before those purchases
+  are taken off dry powder; a repayment you enter does the same. So $20 million
+  called with nothing tagged, on a fund with $49.43 million of untagged
+  purchases, takes $20 million off dry powder once, not that and the
+  purchases as well.
+- **One dry powder figure.** Portfolio Summary, Portfolio Return, the Pipeline
+  report and Portfolio Impact show the same dry powder for the same portfolio
+  on the same day (Portfolio Impact then takes off the equity of the assets not
+  bought yet).
 - **Untagged purchases:** if the model dates a purchase on or before today
   and no entry is tagged to that asset, the card flags it. Until you tag it,
   its equity is assumed called on the model date: it counts against dry
@@ -2498,7 +2600,11 @@ the same LP cash flows:
 - **Asset income and sale proceeds:** always the model's. Actual
   distributions are not entered.
 - **Sub line balance:** the actual balance up to today, then the projection.
-  Valuations deducts it before the hypothetical liquidation.
+  Valuations deducts it before the hypothetical liquidation. Since 1.3.3.5.2
+  the quarter-end balance shown on NAV, in Portfolio Return's quarterly cash
+  flows and in Distribution Analysis includes the fund expenses drawn on the
+  line, so it equals the running balance in the capital activity table at that
+  quarter end.
 
 The Net fund and Net LP tiles and the Valuations net LP card show an
 **actual calls** tag in this mode. The Subscription line card shows the
@@ -2526,7 +2632,11 @@ steps to rebuild the documents are in `docs/sample-deal-docs/README.md`.
   fund's returns are the same with and without them, and the test checks it.
 - **Sales:** three sales in progress (Route 9 Small Bay under contract;
   Harbor Light Industrial and Mill Creek Business Park with an offer), each
-  with its broker opinion of value and offers. No asset is sold, so there is
+  with its broker opinion of value and offers, and (since 1.3.3.5.2) one
+  withdrawn sale (Airport Flex Park: an unsolicited offer at the price paid,
+  below the broker's opinion of value, reason Opportunistic; it carries no
+  figure of its own). The sample sales' reason is Opportunistic, and a sample
+  sale starts the day of its first document. No asset is sold, so there is
   no sample sale closing statement.
 - **Legal entities:** the fund, the GP and nine property companies, with an
   ownership chart on Portfolio Summary; the documents use the same names.
@@ -2637,8 +2747,10 @@ assets owned for several years can be tested without typing anything in.
 
 | Portfolio | Type | Set up | Commitments | Investor | Outside GP partner |
 |---|---|---|---|---|---|
-| Sample Industrial Venture I | Joint venture | 2022 | $80,000,000 | Example Pension Fund | Placeholder Capital Partners LP |
-| Sample Separate Account A | Separate account | 2023 | $25,000,000 | Fictional Insurance Company | Demo Holdings Family Office |
+| Sample Industrial Venture I | Joint venture | 2022 | $85,000,000 | Example Pension Fund | Placeholder Capital Partners LP |
+| Sample Separate Account A | Separate account | 2023 | $30,000,000 | Fictional Insurance Company | Demo Holdings Family Office |
+
+The commitments are $85,000,000 and $30,000,000 since 1.3.3.5.2 (they were $80,000,000 and $25,000,000), so neither portfolio calls more than it has committed and its dry powder is never negative. The sample agreements say the same figures.
 
 - **Terms (as you set them, 11/27).** Asset management 0.75% a year (joint
   venture) and 1.25% (separate account), charged on invested equity as the
@@ -2653,10 +2765,10 @@ assets owned for several years can be tested without typing anything in.
 
   | Asset | Portfolio | Bought | Units | Price | Story |
   |---|---|---|---|---|---|
-  | Example Gateway Industrial Park, Phoenix | Joint venture | 6/15/2022 | 72 | $49,500,000 | Sold 6/30/2026 for $85,650,000 (Track Record): 23.6% IRR against 20.2% underwritten |
-  | Example Summit Business Center, Las Vegas | Joint venture | 2/28/2023 | 64 | $51,000,000 | On plan: 18.8% against 15.9% underwritten |
-  | Example Foundry Flex Park, Salt Lake City | Joint venture | 11/15/2023 | 78 | $48,000,000 | Behind plan: bought 68% leased to reach about 92%, now about 76%; −15.3% against 18.4% underwritten; marked $47,650,000 against a cost of $51,500,000; one tenant moved out with no replacement (1.1.27) |
-  | Example Orchard Commerce Center, Denver | Separate account | 6/30/2023 | 68 | $50,500,000 | On plan: 18.0% against 15.4% underwritten |
+  | Example Gateway Industrial Park, Phoenix | Joint venture | 6/15/2022 | 72 | $49,500,000 | Sold 6/30/2026 for $85,650,000 (Track Record): 21.8% IRR on the dates of its cash flows, against 19.0% underwritten |
+  | Example Summit Business Center, Las Vegas | Joint venture | 2/28/2023 | 64 | $51,000,000 | On plan: 18.1% against 15.4% underwritten |
+  | Example Foundry Flex Park, Salt Lake City | Joint venture | 11/15/2023 | 78 | $48,000,000 | Behind plan: bought 68% leased to reach about 92%, now 74% leased; −11.9% against 17.2% underwritten; marked $47,650,000 against a cost of $51,500,000; one tenant moved out with no replacement (1.1.27) |
+  | Example Orchard Commerce Center, Denver | Separate account | 6/30/2023 | 68 | $50,500,000 | On plan: 17.2% against 14.9% underwritten |
 
 - **How each is built.** First as it was underwritten at purchase, which is
   kept as the asset's underwriting baseline (the closing model). Then what
@@ -2846,7 +2958,7 @@ RVPI              = NAV ÷ contributions
   3. LP NAV is the LP share of that event.
 - Net LP shows "n/m" while LPs have funded nothing (purchases still on the
   sub line).
-- IRRs over less than one year show "n/m".
+- IRRs over less than one year from the portfolio's first purchase show "n/m" (since 1.3.3.5.2 this holds on the Performance Report's gross IRR and LP NAV, on Offers, on Track Record and on Sell/Hold too).
 
 Closing costs and cap premiums are not in fair value, so TVPI starts below
 1.0× (the J-curve).
@@ -3175,6 +3287,13 @@ assumptions. A lease signed afterwards is added to its unit's history:
   tenant, signed**, **Vacant, next lease recorded**, **Vacant**, or **Ended,
   no lease recorded**. The lease expirations and weighted average lease term
   on the Rent Roll and Asset Summary use the lease today.
+- **A lease past its end date (since 1.3.3.5.2).** A unit whose lease has
+  ended, with no lease recorded after it, is still counted as leased and
+  occupied in this release (the tenant is taken to be holding over). The
+  Rent Roll now says so: under **Leased** and **Occupancy** a line reads
+  "incl. N past their end date", and the tile's hint names the units and says
+  to record the renewal, the new lease or the move-out in the unit's lease
+  history. The rule for these units changes in a later release.
 - **The model.** For the months a signed lease covers, the unit earns that
   lease's rent (its yearly increase compounds monthly from the lease's
   start; rent steps, when it has them, set each month). The time between
@@ -3239,7 +3358,10 @@ acquisition date, or today when it has none.
 - Entering a **Lease end** date sets months remaining = whole months from
   the analysis start to that date (at least 1 for an occupied unit).
 - Editing months remaining clears the entered date; the date then shown
-  (grey) is the analysis start + months remaining.
+  (grey) is the analysis start + months remaining. The **Mo. Left** column
+  shows the months from today to the lease end, and the figure you type is the
+  figure then shown (since 1.3.3.5.2 a typed 12 could show 13 on some days of the
+  month).
 - Importing a rent roll with lease end dates does the same.
 
 | Figure | Calculation |
@@ -3448,7 +3570,7 @@ For each option:
 | Total IRR, equity multiple | Since purchase, under that option: total distributions ÷ equity invested |
 | Breakeven exit cap | Exit cap at which that option's NPV versus selling is zero |
 
-IRRs over less than a year show n/m. The **Equity multiple** tile shows
+IRRs over less than a year show n/m. Where the net fund IRR is above the gross IRR, a note under the results says why (since 1.3.3.5.2): the subscription line pays for purchases first and investors' money is called later, so their money is out for less time; the multiples show the cost of the fund. The **Equity multiple** tile shows
 the suggested option's multiple since purchase and its forward multiple;
 the **Whole fund** table shows each asset's equity multiple under the
 decision chosen for it. The **suggested** option is the one
@@ -3580,6 +3702,11 @@ unit or adding a new one. That is your choice to make.
 
 **Apply to rent roll** (Leases tab, owners and editors) reads the abstract
 into rent roll fields and shows them next to the chosen unit:
+
+Each sample lease is linked to the rent roll unit its abstract names
+("Premises: Unit 005"), so it no longer reads "Not linked to a rent roll unit",
+and **Apply to rent roll** opens on that unit instead of on "+ New unit"
+(since 1.3.3.5.2).
 
 | Rent roll field | From the abstract |
 |---|---|
@@ -3893,7 +4020,20 @@ budget stays the plan.
 | Management fee | model | Management Fee |
 | Other operating expenses | leasing fees, reserves, AM fees in opex | any other negative column |
 | NOI | model NOI | EGR + expenses (checked against the statement's NOI) |
-| TI, leasing and capital; debt service; cash flow | model | not imported |
+| TI, leasing and capital | model | not imported |
+| Rate caps and loan extension fees | model (shown only when it holds a figure) | not imported |
+| Construction and asset management fees | model (shown only when it holds a figure) | not imported |
+| Debt service | model | not imported |
+| Refinance proceeds, net | model (shown only when it holds a figure) | not imported |
+| Other items below NOI | what a budget locked in an earlier version does not explain (shown only when it holds a figure) | not imported |
+| Cash flow | model | not imported |
+
+Since 1.3.3.5.2 the lines below NOI add up: **Cash flow = NOI less the lines
+shown below it** (every one of them is the Cash Flow tab's own figure for the
+year). The construction management fee has its own line, and the replacement
+rate caps are on "Rate caps and loan extension fees" instead of "TI, leasing
+and capital". A line with nothing in it is not shown. The table, the PDF and
+the Excel show the same lines.
 
 **Variance** = actual − current budget for the months with actuals in the
 period (month, quarter, year to date, since closing); positive is favorable
@@ -3901,6 +4041,12 @@ for every line. Flag: amber when unfavorable by more than the threshold
 (default 5%), red over twice it. Also vs plan (revision 1) and $/SF.
 **KPIs:** NOI (last 12 months of actuals, annualized), occupancy and average
 rent from the rent roll, WALT, capex spent vs budget.
+**WALT against the plan (since 1.3.3.5.2).** The plan's WALT target stays as
+set at closing. What the plan expects today is that target less the years
+since closing, never below 0 (a 4.0-year target, two years on, expects 2.0
+years), and the actual WALT is compared with that: ahead, behind or on plan at
+one decimal. Every page and report that compares WALT with the plan reads it
+this way.
 
 **How this works (the link under the page's heading, since 1.3.2).** The asset's business plan by revision, and its budget against what happened.
 - Revision 1 is the plan at closing: seeded from the IC memo and the closing underwriting, with the budget locked from the model. It is never overwritten.
@@ -3922,7 +4068,9 @@ so the baseline always runs through the same model as today.
 **Actual + projected.** For each hold year (year 1 starts in the acquisition
 month): NOI from the Asset Business Plan's actuals for the months that have
 them, and today's model for the rest (status actual, partial or projected).
-Cash flow moves with NOI; capital and debt service come from the model (the
+A sold asset's last year is only as long as it was held (Gateway's is 15
+days): a month of actuals in it makes it actual, with nothing added from the
+model (1.3.3.5.2). Cash flow moves with NOI; capital and debt service come from the model (the
 income statement import has none). Occupancy for the current year is the
 rent roll's today. Returns: levered IRR and multiple on these cash flows
 with today's model's exit; unlevered IRR on NOI less TI and leasing, with
@@ -4064,7 +4212,9 @@ in the fund (`lib/assetReport.js`). An asset report, as of the quarter end:
 - **Returns to date at the mark:** the asset's equity IRR and multiple (n/m
   while it is held at cost after acquisition).
 - **Operations:** occupancy, average rent per SF and WALT against the
-  business plan's targets; NOI year to date against the plan; vacant SF;
+  business plan's targets (the WALT line reads "WALT (years; plan = target at
+  closing less time since)": the plan's WALT target is the one set at closing,
+  less the time since closing, never below 0); NOI year to date against the plan; vacant SF;
   leases expiring in the next 12 months; active leasing prospects.
 - **Business plan:** the latest revision's recommendation, milestones with
   their status and capital projects; **debt:** loan, lender, rate, maturity
@@ -4242,7 +4392,10 @@ and Underwritten in lists the portfolios the deal has a saved underwriting
 in, with the day each was last changed. Nothing is typed in that column.
 - **Stages:** Watching → Screening → LOI → Under contract (PSA) → Closed,
   plus Passed / lost (with a reason). Changing the stage sets its default
-  probability (10 / 20 / 40 / 75 / 100 / 0%), which you can change.
+  probability (10 / 20 / 40 / 75 / 100 / 0%), which you can change. A
+  probability you typed by hand stays when the stage changes (since
+  1.3.3.5.2; it used to be replaced by the new stage's default). Closed is
+  always 100% and Passed / lost is always 0%, whatever was typed.
 - **Adding deals:** **Add deal** by hand, or **Upload** a CoStar export or an
   internal spreadsheet (CSV or Excel). Columns are matched by name like the
   Sales Comps import, and the match is remembered for each source; **Template**
@@ -4325,6 +4478,11 @@ actual") models pipeline deals into a fund without changing it.
   assets, or owned only), and tick the **candidates**: pipeline deals with no
   fund or bought after today. **Send to Portfolio Impact** on the Pipeline tab
   opens this tab with that deal ticked (creating its deal if needed).
+  Since 1.3.3.5.2 a pipeline deal is listed once for the portfolio chosen:
+  if it was underwritten in that portfolio, it is listed with that
+  underwriting; a deal underwritten in another portfolio is still an option,
+  and each of its underwritings says the portfolio it was made for. A deal is
+  never listed twice under one label with different results.
 - **Fund with vs. without** all the ticked candidates: gross IRR and
   multiple, net LP IRR and multiple, GP promote, equity, dry powder (and %
   used), the largest tenant and state shares, fund LTV, and every fund limit
@@ -4452,6 +4610,10 @@ On the **Change log** tab (working log or the database's verified log):
 
 > **Since 1.2.2: Deals in process.** A section under Actions Needed and above Upcoming Events lists the purchases at LOI or under contract and the sales from listing through closing, the same rows as the Closing Calendar tab (§7.71). Each row: the deal, its stage, the place and size, the price (a sale shows its offer or target price, and the best offer while none is chosen), **Next** (the sooner of the deal's typed next step and its next dated milestone) and the expected close. A row opens the deal; "Closing calendar →" opens the tab. Upcoming Events and Actions Needed now carry every milestone of the calendar under the same names.
 
+**Since 1.3.3.5.2:** in Home's lists a pipeline deal reads "(pipeline deal)"
+after its name, as a portfolio reads "(portfolio)", so a deal not bought yet
+is not mistaken for an asset.
+
 **Added in 1.1.13:**
 - **Upcoming Events** also lists **lender reporting deadlines** (from each
   loan's reporting terms) and **legal entity annual reports** (from the
@@ -4543,7 +4705,7 @@ Action types (Lease, Loan, Appraisal…) are plain grey.
    - **At Risk:** more than 10% under on either (relative to the plan);
      **Off Plan:** up to 10% under. Worst first.
    - Columns: Asset name, Owner, Plan status, NOI vs. plan, IRR vs. plan,
-     Other goals missed (occupancy, rent, WALT below target; late milestones;
+     Other goals missed (occupancy, rent, WALT below the plan's expectation, which is the target less the time since closing; late milestones;
      capital over budget), Next event (from Upcoming Events) and a link to the
      asset's business plan. The risk report's other flags stay in Reports.
 (Vacant Units, added here in 1.1.2, moved to Active Leasing in 1.1.3: §7.44.)
@@ -4561,7 +4723,7 @@ handled, on that asset).
 
 ### 7.43 Dispositions (`lib/dispositions.js`, phase P)
 
-> **Since 1.2.2 (user, 11/30): each offer's return.** On **Offers**, each priced offer shows **IRR if it closes** and **Multiple**: the asset's return since purchase if that offer closed on the sale's closing date (the contract's closing date, else the target close, else today). It is the arithmetic of a closed sale on Track Record (`realizedReturns`): equity in on the purchase date, each whole year's cash flow at its year end, the part year pro rata, then the offer's **net proceeds** (price less sale costs less the loan payoff) on the closing date. A part sale is measured on its share of the equity. Under each asset's offers a line reads "**If accepted:** …" with the best offer's net proceeds, IRR and multiple, how many points that is above or below the **underwritten** IRR (the model saved at purchase, else the model as it is), and the range across the offers. The buyer's **offer document** has its own column (it was a small button under Notes): upload the letter and Claude can read its terms into the offer. Checked: an offer's net proceeds, IRR and multiple equal what Track Record shows once the sale is closed on those terms (`tests/node/calendar122.test.cjs`).
+> **Since 1.2.2 (user, 11/30): each offer's return.** On **Offers**, each priced offer shows **IRR if it closes** and **Multiple**: the asset's return since purchase if that offer closed on the sale's closing date (the contract's closing date, else the target close, else today). It is the arithmetic of a closed sale on Track Record (`realizedReturns`): equity in on the purchase date, each whole year's cash flow at its year end, the part year pro rata, then the offer's **net proceeds** (price less sale costs less the loan payoff) on the closing date. A part sale is measured on its share of the equity. Under each asset's offers a line reads "**If accepted:** …" with the best offer's net proceeds, IRR and multiple, how many points that is above or below the **underwritten** IRR (the model saved at purchase, else the model as it is), and the range across the offers. The buyer's **offer document** has its own column (it was a small button under Notes): upload the letter and Claude can read its terms into the offer. An offer on an asset held under a year shows its IRR as n/m (since 1.3.3.5.2; the multiple still shows). Checked: an offer's net proceeds, IRR and multiple equal what Track Record shows once the sale is closed on those terms (`tests/node/calendar122.test.cjs`).
 
 A **Dispositions** group sits right after Acquisitions. Each asset's sales
 are kept on the asset itself, so they save and log like any other edit, and
@@ -4609,7 +4771,8 @@ they follow the **Working on:** list.
   underwriting (the frozen baseline when there is one) and the last
   valuation mark before the sale, with fund and firm totals and Excel. A
   partial sale's figures cover the part sold (its share of cost and equity;
-  interim cash flow isn't split).
+  interim cash flow isn't split). A sale after less than a year reads IRR
+  n/m (since 1.3.3.5.2).
 - On the Functions bar, **Assets for Sale** and **Offers** carry a count of
   the sales in progress and the offers on them.
 - **Start sale** on **Sell/Hold Analysis** starts a sale of that asset
@@ -4651,7 +4814,7 @@ they follow the **Working on:** list.
 - IRR if it closes and Multiple are the asset's return since purchase if that offer closed on the sale's closing date.
 - Select one offer per sale. With more than one priced offer, the best net proceeds is marked.
 - A new offer starts on an active listing: typed in, or read from the buyer's letter and saved only when you confirm.
-- Include closed and withdrawn also shows the offers of sales that are no longer in progress.
+- Include closed and withdrawn also shows the offers of sales that are no longer in progress. The sample firm has one withdrawn sale (since 1.3.3.5.2: Airport Flex Park, an unsolicited offer at the price paid) so the box shows something on Model Fund I.
 
 **How this works, Dispositions → Track Record (the link under the page's heading, since 1.3.2).** Every closed sale, and how it did against the underwriting.
 - Each row gives the purchase and sale price and date, net proceeds, the hold, and the realized IRR, multiple and profit.
@@ -4677,7 +4840,8 @@ asset, so its edits save and log like any other.
   or of every asset with **All of** the portfolio (which adds an Asset
   column). Columns: Unit, **Days vacant** (from the unit's Vacant since
   date, else a lease end that has passed, else the acquisition, labelled
-  "since acquisition"; over 180 days in red; the total row shows the
+  "since acquisition", which is also what a unit vacant at purchase with no
+  lease or move-out since reads; over 180 days in red; the total row shows the
   SF-weighted average), **Leasing manager** (the unit's, else the asset's;
   "Unassigned" when neither is set), SF, Asking rent (the asset's market
   rent), Plan target (the business plan's lease-up rent), **Rent comps**
@@ -5040,10 +5204,16 @@ tab until 11/24), tracks the fund against its own plan.
   a copy of the numbers, so later edits to deals never change it. **Save a
   re-forecast** adds v2, v3…; the original stays, and the version picker
   compares against any of them. Plans are saved on the fund's record.
+- **The forecast is the fund model alone (since 1.3.3.5.2).** The page says so
+  under its heading: where the capital calls entered differ from the model,
+  Portfolio Return, which uses the calls entered to date, will differ from this
+  forecast. With the sample's record (one draw per purchase) the two agree.
 - **What a plan holds** (the fund model, ignoring capital activity, so plans
   and re-forecasts compare like for like): LP capital called and
   distributed by quarter, equity deployed and assets bought by quarter, fund
-  NOI by year (each hold year's NOI in the year it starts), LP cash yield by
+  NOI by year (each hold year runs from the asset's purchase day to its
+  anniversary, and its NOI is shared between the calendar years it crosses by
+  days, since 1.3.3.5.2; it used to sit whole in the year it began), LP cash yield by
   year (operating distributions ÷ LP capital called by year end; sale
   proceeds excluded), gross IRR and multiple, net LP IRR and multiple, LP
   and GP distributions, GP promote (the carry the waterfall pays the GP;
@@ -5489,7 +5659,11 @@ from Leases. Photos aren't documents and aren't listed.
   and who), Status (Uploaded, Abstracted – review, Applied), Open, and last
   **Filed from** (named "Workflow tab" until 1.2.23), which opens the page
   the document came from and is used on (with the asset selected). An offer
-  letter opens Dispositions → Offers.
+  letter opens Dispositions → Offers. Since 1.3.3.5.2 **Filed from** is filled
+  for a GP partner's agreement too (it opens GP Partners), and a document's
+  name is shown without the bracketed filing tag the app keeps in its stored
+  title (such as "[fact:phase2]" or "[sale:…]"); Leases → Critical dates shows
+  the same plain names.
 - **Open** shows the document's card under its row (review with Claude,
   view abstract, apply, check, delete, as in §7.28); several can be open. A
   lease opens its files with a link to Leases to abstract and apply.
@@ -5646,8 +5820,9 @@ asset to a submarket there):
 - **Valuation tab:** each asset's latest mark cap rate (else the exit cap),
   market rent, vacancy and rent growth against the submarket's latest cap
   rate, small-bay (else market) asking rent, vacancy and 4-quarter rent trend.
-- **Asset Business Plan:** the plan's exit cap, average lease-up target rent
-  (latest revision), vacancy and rent growth.
+- **Asset Business Plan:** the plan's exit cap, lease-up target rent (the
+  SF-weighted average of the latest revision's "Lease up" rows only; renewal
+  rows are left out, since 1.3.3.5.2), vacancy and rent growth.
 - **Difference:** this asset minus the market: cap rate in bp, rent in %,
   vacancy and growth in points.
 - **Flags:** amber past the level, red past the level × the red multiple.
@@ -5691,7 +5866,7 @@ document store, each with its abstract already saved:
 - **Safe to click again:** earlier sample entries are replaced; your own
   submarkets, stats, marks and asset tags are kept.
 
-**Load Model Fund I** also adds the three sample pipeline deals (version 1.1),
+**Load Model Fund I** also adds the three sample pipeline deals (version 1.1; from 1.3.3.5.2 the automatic load adds them too, on a firm that holds none of the three),
 and from 1.1.4 rebuilds the sample assets with the sample business plans and
 actuals (§7.59) and the sample prospects, leasing managers, vacant-since
 dates and rent comps (§7.60), and from 1.1.5 the sample marks and market data, so the Asset
@@ -5720,13 +5895,18 @@ and the quarterly report have something to show:
   its locked closing budget.
 - **The actuals:** each month from the first full month after closing to last
   month. Assets bought this month have a plan but no actuals yet.
+- **Milestones (since 1.3.3.5.2):** a leasing milestone (renew, re-tenant or
+  lease a unit) is "done" only when a lease was actually signed for that unit
+  since the purchase, as the Rent Roll shows it; a milestone that is past due
+  with no lease signed stays open and reads late. Other past milestones, such
+  as the annual review, are done.
 - **Two assets miss their plan on purpose:**
   - **Route 9 Small Bay, At Risk:** a tenant left early and lease-up is slow
     (NOI about 15% under plan); it's short of its 95% occupancy target and a
     lease-up milestone is late.
   - **Harbor Light Industrial, Off Plan:** roof and dock repairs over budget
     (NOI about 5–6% under plan); its capital plan is over budget.
-- **The others run 1–4% ahead of plan,** with their past milestones done, so
+- **The others run 1–4% ahead of plan,** so
   they stay off the Watch List.
 - **Plans already there:** where a sample asset already has a plan someone
   made and no actuals, the plan is kept exactly as it is and the fictional
@@ -5756,7 +5936,9 @@ asset a fictional leasing pipeline (Asset Management → Active Leasing):
 - **A leasing manager** on each asset (fictional names; an asset's own is
   kept), and one Harbor Light unit with its own.
 - **A Vacant since date** (30 to 300 days ago) on each vacant unit that has
-  none.
+  none and was not vacant when the asset was bought. A unit that was vacant at
+  purchase, with no lease or move-out since, reads vacant since the purchase
+  date (since 1.3.3.5.2).
 - **Safe to click again:** earlier sample prospects are replaced;
   prospects and comps you entered are kept.
 
@@ -5935,7 +6117,9 @@ Decided with the user (11/26):
   and to date.
 
 Views: **By portfolio** (outside GP partner and the firm's capital share),
-**By year** (fees in the year earned; promote and co-invest profit in the
+**By year** (fees in the year earned: each hold year runs from the purchase
+day to its anniversary and its fee is shared between the calendar years it
+crosses by days, since 1.3.3.5.2; promote and co-invest profit in the
 year of each sale; cumulative), **Fees by type** (paid to, life, to date),
 **Promote split** (GP side %, the firm's share of it, each side to the
 firm, realized) and **By asset**. **Excel** and **PDF**, marked internal.
@@ -5968,6 +6152,12 @@ every checked agreement there:
 - the GP side's share of the promote (vs. the sponsor) doesn't change.
 
 Removing an agreement rebuilds the Parties without it.
+
+**The Portfolios / deals column (since 1.3.3.5.2).** A partner with no
+agreement saved reads "No agreement yet". A partner whose agreement is read
+but not yet checked reads "Agreement to check". A partner whose agreements are
+checked but who holds no capital in the portfolios shown reads "Agreement
+checked; no capital in the portfolios shown".
 
 **Shares can't pass 100%** (1.1.15, `agreementsOver`). The outside partners
 of one portfolio can't hold more than 100% of the GP capital commitment, or
@@ -6031,7 +6221,11 @@ else the total of its units).
   and Basis / SF, amber when the value is below the basis.
 - **Sell/Hold Analysis:** sale value per SF next to basis per SF.
 - **All-in basis** = purchase price + closing costs + the capital plan (the
-  model's total cost without the rate cap premium).
+  model's total cost without the rate cap premium). On the Underwriter's
+  Detailed mode, "All-in basis per SF" is price + closing costs + the capital
+  plan's project list (each project's budget), over the square feet (since
+  1.3.3.5.2 it no longer adds the Quick "Capex" box, which Detailed does not use
+  once there is a project list).
 
 **Break-even occupancy** = (operating expenses + debt service on the current
 loan) ÷ potential gross income, from one year of the asset's model: the hold
@@ -6041,6 +6235,10 @@ year in progress, or year 1 for a deal not yet bought.
   "Comfortable".
 - Shown on the Underwriter, Disposition Candidates, Sell/Hold Analysis and
   next to DSCR on Portfolio Debt.
+- The occupancy it is compared with on Sell/Hold Analysis and Disposition
+  Candidates is the rent roll's: leased SF over rent roll SF today (since
+  1.3.3.5.2 Sell/Hold no longer uses an income share from the model, so the two
+  pages show one figure for an asset, and its cushion and flag rest on it).
 - Under net leases the tenants pay most operating costs, so the model's
   operating expenses are small and break-even occupancy is mostly the loan
   payment.
@@ -6309,11 +6507,10 @@ Every screen's short-money format now comes from this file. Not yet moved
 print the same figures but still differ in how they show a blank.
 
 **Not changed, and worth knowing.**
-- A sold asset's return on Asset Summary and in the portfolio's flows is
-  the annual model's, which books the sale at the end of a whole hold year
-  with the model's own loan payoff. Track Record shows the return on the
-  actual sale date with the recorded proceeds. For the sample sale the two
-  read 22.1% and 21.7%.
+- Since 1.3.3.5.2 a sold asset's model runs to the sale date (its last
+  year is a part year), and its return is worked on the dates of its cash
+  flows. Asset Summary, Cash Flow, Asset Return and Track Record all read
+  21.8% for the sample sale.
 - An asset's IRR on Portfolio Plan uses dated quarterly flows; on Asset
   Summary it is the annual model's. They differ by a fraction of a point.
 - The Debt tab's LTV by year is a projection on the model's implied value
@@ -6513,7 +6710,7 @@ saved) and `tests/node/sampleTieOut.test.cjs`.
 
 **Money at risk.** Due diligence ends and Hard money due on a purchase, and Buyer's due diligence ends on a sale, are drawn in red.
 
-**Views.** *Month:* a grid, Sunday first, each date on its day; ‹ › move a month, Today returns. On a phone a day shows short names (DD ends, Rate lock). *List:* every date from today on, under This week, Next week and then each month, with "in N days". *By deal:* one card a deal with all its milestones in groups; a date that has passed has a ✓, a date within 30 days shows the days left, a blank date reads "No date yet". A click on a date or a card opens the deal. **Export Excel** and **Export PDF** give the list.
+**Views.** *Month:* a grid, Sunday first, each date on its day; ‹ › move a month, Today returns. On a phone a day shows short names (DD ends, Rate lock). *List:* every date from today on, under This week, Next week and then each month, with "in N days" (a date that is done shows ✓ Done, since 1.3.3.5.2, as it does under By deal). A Month entry shows the deal's name in full (it used to be cut after about 18 characters) and a done date is marked there too. *By deal:* one card a deal with all its milestones in groups; a date that has passed has a ✓, a date within 30 days shows the days left, a blank date reads "No date yet". A click on a date or a card opens the deal. **Export Excel** and **Export PDF** give the list.
 
 **Where the dates are typed.** On the deal: Pipeline → the deal's row → **Contract dates**; Assets for Sale → the sale (Listed for sale under Listing, Call for offers under Marketing, the rest under Under contract). The calendar, Home's Deals in process and Home's Upcoming Events read the same dates, so they agree.
 
@@ -6553,7 +6750,7 @@ saved) and `tests/node/sampleTieOut.test.cjs`.
 - **Expenses.** Each line is its amount today grown at its own rate from year 2. **Property taxes** follow the seller's bill until the reassessment year; from then they are the purchase price × the tax rate you type, grown at the tax growth rate. A change to the purchase price moves them.
 - **Recoveries**, by lease type. **NNN:** the tenant pays its share (its square feet ÷ the building's) of the expenses marked "billed back". **Modified gross:** its share of the increase in those expenses over the lease's first year. **Gross:** nothing. An optional **cap** limits a lease's recovery to its first year's amount grown at the cap rate. A tenant in a free-rent month still pays its recoveries. Vacant space pays none, which is how a tax increase "falls on the vacant bay".
 - **General vacancy** = the general vacancy percent × potential income (rent, recoveries, and vacant space at market rent), **less the vacancy already in the rent roll**, never below zero. So an empty unit is not counted twice.
-- **NOI of the year** = base rent − free rent + recoveries − general vacancy − expenses. This is **before the property management fee**, which the model takes from the Underwriter's own fee setting exactly as in Quick (§7.2).
+- **NOI of the year** = base rent − free rent + recoveries − general vacancy − expenses. The Summary's **By year** table has a general vacancy column (since 1.3.3.5.2), so each row foots to the NOI beside it. This is **before the property management fee**, which the model takes from the Underwriter's own fee setting exactly as in Quick (§7.2).
 
 **Into the models (`lib/noiOverride.js`).** The years are saved on the deal as `noiByYear`, with tenant improvements and commissions as `leasingCostsByYear`. Both models read a year's NOI from one function, `overrideNoiGross`: the Underwriter's (§7.2) and the asset model (§7.7), which a linked deal's other tabs use. So the two agree in every year. Leasing costs come out of cash flow below NOI in the year the lease starts. The Year 1 NOI and the growth rate the years imply are kept as well, so everything that moves them still works on a detailed deal: Return Stress Testing's vacancy shock scales every year, and a change in the growth rate (the sensitivity grids, the rent shock) tilts the later years by the difference.
 
@@ -6993,6 +7190,8 @@ Not in this release: uploaded Excel and PowerPoint templates (they come with Cha
 
 **How this works (the link under the page's heading, since 1.3.2).** The Performance Report, the Risk Report and the Custom Report, for a portfolio and a quarter.
 - Choose the report, the portfolio or one asset, and the quarter. Every figure is the app's own: none is worked out a second time for the report.
+- The quarter list starts at the quarter of the portfolio's first purchase (since 1.3.3.5.2; it used to offer earlier quarters and show the latest quarter's figures under them).
+- Under one year from the portfolio's first purchase the Performance Report's gross IRR and net LP IRR read "n/m" (on the screen, in the PDF and in the Excel), with the reason, as NAV does; the multiples still show.
 - A Performance Report has four parts: Performance, Operations, Debt and risk, and Activity. Untick a part under Parts of this report to leave it out.
 - Issue report freezes the figures with who and when. The app never sends anything.
 - A Custom Report shows the measures you switch on, one row an asset, with a total row. A return has no total.
@@ -7740,7 +7939,7 @@ From the pictures of 12/1 (`docs/mockups/start_1223_*` and `docs/mockups/templat
 **A new offer starts on Offers.** You: "They should be able to enter a new offer in the offers section." **+ New offer** is at the top of Dispositions → Offers, **+ Add offer** is on each listing there, and an Offers tab with no offers yet says so with the button to add the first. The form has two steps.
 
 1. **Which listing.** Only sales in progress are listed (preparing, marketing, offers, under contract). You: "offers should only be allowable for active listings". A closed or withdrawn sale and an asset with no sale are not offered, and New offer never starts a sale: that is done on Assets for Sale.
-2. **How.** **Upload offer letter**, or **Type it in** (buyer, buyer type, the buyer's broker, date, round, price, deposit, due diligence days, closing days, financing, notes). The form asks only for the buyer and the price.
+2. **How.** (Since 1.3.3.5.2, reading an offer letter proposes the buyer type from the buyer's name: a REIT, a fund, a 1031 exchange or a developer; a name that says nothing leaves the type alone, and a type you chose is never ticked for change.) **Upload offer letter**, or **Type it in** (buyer, buyer type, the buyer's broker, date, round, price, deposit, due diligence days, closing days, financing, notes). The form asks only for the buyer and the price.
 
 **A letter, read.** The PDF is put in the Document Library under the sale, and read in the app by the same function that reads a loan document (§7.92). Each term comes back as a row: the term, its value, **the letter's own words and the page**, and a tick. The rows are the ones the Documents page has always used for an offer letter (buyer, offer date, price, deposit, due diligence, closing, financing contingency, and the key terms to call out). Above the rows it says where the letter goes: a new offer, or, when the buyer already has an offer on that sale, that buyer's offer (only the changed terms are ticked, and the earlier terms go into the offer's history, as before). **Nothing is saved until you press Add offer** (or Update offer). Untick a term to leave it out.
 
@@ -8166,7 +8365,7 @@ Only on a computer ("Computer"):
 
 **2. One move, every asset.** A factor moved on the whole portfolio is the same move on each asset: +3 points of vacancy is +3 points on every asset, +100 bps is +100 bps on every loan (each loan's cap or swap still applies). Each asset is underwritten again under it by the same function as on its own page (`applyStress`, then `underwrite`). The **portfolio IRR** is then worked from every asset's stressed cash flows on quarterly dates, each from its acquisition date, as on Portfolio Return. With no factor moved it is Portfolio Return's own figure.
 
-**What the page shows.** The answer: the portfolio IRR under the stress, the plan's, the change in points, and the odds. Two figures: the **lowest asset IRR** and the **lowest DSCR**, each with the asset's name and its figure in the plan. The DSCR is that of the hold year today falls in, and the tile says which year (since 1.3.3.5.1; it read the first year). An asset whose return cannot be worked under the stress (its equity is gone) is named as the lowest, with "no return under this stress". Under Interest Rate Rise a note says how many of the portfolio's loans have a rate cap or swap that keeps a rise from the borrower, which is why a rise in rates can move the answer very little. Then the replay, the factors, and **Each asset**: its IRR in the plan and under the stress. Press an asset to open it.
+**What the page shows.** The answer: the portfolio IRR under the stress, the plan's, the change in points, and the odds. Two figures: the **lowest asset IRR** and the **lowest DSCR**, each with the asset's name and its figure in the plan. The DSCR is that of the hold year today falls in, and the tile says which year (since 1.3.3.5.1; it read the first year). An asset whose return cannot be worked under the stress (its equity is gone) is named as the lowest, with "no return under this stress". Under Interest Rate Rise a note says how many of the portfolio's loans have a rate cap or swap that keeps a rise from the borrower, which is why a rise in rates can move the answer very little. Then the replay, the factors, and **Each asset**: its IRR in the plan and under the stress. Press an asset to open it. In the **Portfolio impact** table (since 1.3.3.5.2) the base DSCR is shown for every asset (its NOI over the debt service of the hold year today falls in), a change is coloured by which way it moved (a cash yield that rises under the stress is no longer red), and a change that rounds to zero reads as no change instead of "-0.0 points".
 
 **3. A year replayed.** On the whole portfolio each asset replays the year from its own market's history (the same ladder as on one asset: its submarket, its metro, its market from a data service, then the national series). A table lists the six factors: one figure where the move was the same in every market, a range where it was each market's own. The sliders sit at the average of the moves of the assets whose market has the history; moving one by hand ends the replay and carries on from there. If an asset's market has no history for a factor that other markets do, a note names the asset and the factor, and that factor is not moved for it.
 
@@ -9693,6 +9892,7 @@ Every future release is checked against these:
 | **1.3.3.1** | **Who else is on this asset or portfolio (your "ok. Do that", 12/3; "Same asset or portfolio", "Ask before saving", "Yes, one script").** An amber badge beside "Working on:" names a colleague on the same asset or portfolio and their page; while it shows, a save waits for **Save anyway** (one answer holds for that asset and those people). Only who and where is sent, nothing is stored, and `supabase/release_1_3_3_1.sql` keeps the channel to your firm's people. §7.117, §12.12 | Live 12/3 |
 | **1.3.3.2** | **Reset on every page where figures are tried out (your question of 12/3; "All six", "Leave it out", "Ask first", "Replace both"), and Property Use Mix ("Use it everywhere").** One **Reset** button, the look of Return Stress Testing's, on Sell/Hold Analysis, Value by method, Portfolio Impact, the Refinance planner, Distribution Analysis and the Risk Report's TI scenario; it asks first where the figures are saved for the firm and never deletes a saved scenario or proposal. "Office and industrial mix" is renamed Property Use Mix. §7.118 | Live 12/3 |
 | **1.3.3.3** | **Three figures explained or fixed (your questions of 12/3).** Return Stress Testing lists the chosen asset once, so its factors move the Portfolio IRR; a line under Interest Rate Rise says when a rate cap (on SOFR only) or a swap keeps a rise from changing the return; Capital & dry powder lists the parts of "Commitments used incl. plans" as amounts. No return figure changed. §7.119. | Live 12/3 |
+| **1.3.3.5.2** | **The sample firm ties out, and the figures the reviewers of 1.3.3.5.1 found.** The sample loads everything by itself (plans, market data, valuations, prospects, photos, comps, pipeline deals: no button). One rule for which assets a portfolio has, one dry powder figure, one calculation for a closed sale, by-year tables shared by days, the budget table that adds up, and about forty more, each with a proof that failed first. Sample commitments $85M and $30M. Sample data version 35 loads by itself. Nothing to run in Supabase. Not in it (each on the open list): the sample assets priced from your market data, cost basis as capital paid with model validation, an expired lease reading vacant, the part sale. |
 | **1.3.3.5.1** | **Figures (your ten answers, 12/4: "yes to all except 8. Set the business plan as of acquisition close date.").** The figures on the open list that were wrong or did not tie, each with a proof that failed first: called capital on one sum, the aged rent report as of the quarter, the loan drawn so far in the leverage limit, Quick selling on the year after the sale, one going-in cap, the partner promote, the liquidation row, the rate cap on its executed terms, and more. Three controls that moved nothing are gone. Nothing to run in Supabase. |
 | **1.3.3.5** | **The testing overhaul (your "The whole point of the end-to-end test is to identify the user facing gaps", 12/4).** New checks on every pull request (every page on the fully loaded sample firm and on an awkward firm, every control, figures worked a second time, direction checks, the bug hunt's proofs); reviewers with only the manual, a bug hunt and a picture pass before each release (`docs/TESTING.md`); the open list (`docs/OPEN_LIST.md`). Fixed: six calculation defects (stress on rent-roll assets among them) and the page defects the new walks found. |
 | **1.3.3.4** | **Stress testing on a portfolio basis (your "all scenarios should be able to run on an asset and portfolio basis", 12/3; "Yes to all six questions", 12/4).** Return Stress Testing opens on the whole portfolio: one move on every asset, the portfolio's IRR as the answer, each asset listed in the plan and under the stress, a year replayed from each asset's own market, and the odds and the risk-adjusted return for the portfolio (the markets assumed to move together). An asset carries the portfolio's stress and adds its own. Nothing to run in Supabase. See §7.120. |
@@ -9722,6 +9922,41 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.3.5.2
+
+The sample firm ties out. Nothing to run in Supabase. Sample data version 35 loads by itself.
+
+- **No button to load the sample.** A new firm, and a firm that already holds the sample, now gets the sample business plans, market data, valuations, prospects, photos, comps and the three pipeline deals by itself. Each is added only where the firm has none; nothing of yours is replaced. "Load Model Fund I" and "Load test scenario" are still there.
+- **Your answers of 12/4, built:**
+  - Sample commitments are $85M (joint venture) and $30M (separate account), and the two sample agreements say so. Neither has called more than its commitments.
+  - A capital call not tagged to a purchase, and a repayment entered, count against the untagged purchases first.
+  - The WALT target stays as set at closing. It is compared with the target less the time since closing, never below 0.
+  - A closed sale is worked one way on Cash Flow, Asset Return and Track Record: the hold runs to the sale date, the last year's cash is shared by days, and the loan payoff is the closing statement's.
+- **One figure where there were two:**
+  - Which assets a portfolio has: the same count on every page. Opening a saved snapshot no longer moves NAV.
+  - Dry powder on Portfolio Summary, Portfolio Return, the Pipeline report and Portfolio Impact.
+  - The credit line with and without a capital record entered (the fund expenses drawn on it are in both), and the quarter-end balance on NAV, the cash flows and Distribution Analysis.
+  - Occupancy on Sell/Hold is the rent roll's, as on Disposition Candidates.
+- **Tables that now add up:** the business plan's budget (four lines added below NOI; rate caps moved to financing), the Underwriter's "By year" (a general vacancy column), "By year" on Plan vs. actual and Total Economics (a hold year is shared between the calendar years it crosses), GP Partners' unfunded.
+- **Also fixed:** the all-in basis per SF; the LTC label and the capped rate in year 2 on Debt; "Mo. Left" on the rent roll; the business plan's market check; quarters offered before the first purchase; "n/m" for an IRR under a year on the Performance Report, Offers, Track Record and Sell/Hold; base DSCR and colours on the stress table; a typed probability kept on a stage change; Done shown on the calendar's List and Month views; filing tags hidden in document names; a deal listed twice on Portfolio Impact.
+- **Sample data:** leases linked to their rent roll units; plan milestones done only for leases signed; a 2008 to 2010 downturn and NOI growth in the made-up data service; peer rows for the 2025 and 2026 vintages; one withdrawn sale; buyer types read from the buyer's name; sample sales start the day of their first document.
+- **New budget lines to look at (the labels are a choice):** see §7.30. Tell Claude if you want other names.
+- **Found on the pages before the review, and fixed:** "1 assets" and "1 of the 1 loans" on a one-asset portfolio; an issued report line that read "NAV $0"; a firm upgraded from 1.3.3.5.1 kept its sample sales' old listing date.
+- **Found by the review of this release (nine reviewers), and fixed before it was shown:**
+  - The sold asset's last year is a part year (15 days) everywhere: Distribution Analysis, GP Economics, Fund Plan and the business plan stop at the sale date. GP Economics' 2026 row and the plan's June 2026 budget month were out by that part year (June read $18,564 of budget). June 2026 now holds the 15 days, $222,772, so the plan's months add up to the model's years.
+  - The waterfall of a sold asset is worked on the dates of its cash flows, so the LP, GP and project IRRs on Asset Return agree with Track Record (21.8%).
+  - Track Record's "vs. last valuation" compares with the last mark before the sale (+8.5%, was +6.1% against a mark after it).
+  - A sale under a year after purchase is found by the dates, not the hold years.
+  - The Capital Activity record: with no call or draw entered, the running called, line and dry powder columns show "—" and a note says the figures above it are the model's, so they no longer disagree with the card.
+  - Rent Roll's Leased and Occupancy tiles count the leases as of today, as Sell/Hold does (Foundry 74%, Summit 87%, Orchard 88%).
+  - This manual's sample asset table (above) carried figures from before this release.
+- **Found by the follow-up review of those fixes (three reviewers), and fixed before it was shown:**
+  - The sold asset's June 2026 on its business plan: the expense and recovery lines were a whole year's in one month (taxes $730,500 against $30,000 in May); they are now the 15 days' ($14,784).
+  - "Underwritten vs. actual + projected" counted the sold asset's 15-day last year as twelve months (22.01%); it now reads 21.8% with every other page.
+  - A sold asset's last year on the business plan has the months from its anniversary month to the sale month (one to thirteen). A bug hunt on other sale dates found a month too many or too few when the sale fell on a different day of its month than the purchase; the plan's months now always add up to the model's years.
+  - This manual's sample asset table: the underwritten IRRs of Summit, Foundry and Orchard, and Orchard's current IRR, are the ones the pages show.
+- **Not in this release** (each is on the open list with its release): the sample assets taking rents, growth and cap rates from your uploaded market data, and the sample sale prices with it; cost basis as capital actually paid, with the model validation tests; an expired lease reading vacant from its end date (it is labelled on the rent roll for now); the part sale of an asset; one dry powder figure with and without a capital record.
 
 ### What's in 1.3.3.5.1
 
@@ -10718,7 +10953,7 @@ The sample joint venture's and separate account's documents (§7.13), a way to r
 
 The sample joint venture and separate account (§7.13): their terms, four assets, marks and two pipeline deals. Documents follow in 1.1.27 and the remaining tab data in 1.1.28.
 
-- **Two portfolios.** Sample Industrial Venture I (joint venture with Example Pension Fund, 2022, $80,000,000) and Sample Separate Account A (Fictional Insurance Company, 2023, $25,000,000), with the fees and promote you set and an outside GP partner each.
+- **Two portfolios.** Sample Industrial Venture I (joint venture with Example Pension Fund, 2022, $85,000,000) and Sample Separate Account A (Fictional Insurance Company, 2023, $30,000,000), with the fees and promote you set and an outside GP partner each.
 - **Four assets** of about $50,000,000 and 60 to 80 units, bought in 2022 and 2023: one sold in June 2026 (the first sale on the Track Record), two on plan, and one well behind plan and marked below cost.
 - **Leases signed since purchase** on all four (234 in total), so the Rent Roll and every screen that lists leases show today's tenants. This is the first sample data for the lease history added in 1.1.24.
 - **Each asset keeps its closing model** as the underwriting baseline, so Underwritten vs Actual and the Track Record compare against what was underwritten.
@@ -10795,7 +11030,7 @@ Sample data for the fund-level tabs, and a test that keeps every tab and documen
   - **Sell/Hold Analysis:** "Sell now" on the three assets that have a sale in progress.
   - **Reports:** last quarter's internal report, issued, with its benchmark section.
   - **Portfolio Impact:** a saved scenario for the sample pipeline deal under contract (only when that deal is in your Deal Screener).
-  - **Benchmarking:** the fictional index, vintage and monthly series from `docs/sample-benchmarks`, read by the same parser as an upload.
+  - **Benchmarking:** the fictional index, vintage and monthly series from `docs/sample-benchmarks`, read by the same parser as an upload. Since 1.3.3.5.2 the sample vintage rows include 2025 and 2026, so Model Fund I (vintage 2026) shows a quartile; a firm that already holds the sample files gets the added years, and a series the firm uploaded is never touched.
 - **One figure you will see change: Portfolio Summary, capital called.** With no ledger, Portfolio Summary showed "called" as an estimate (the purchase equity to date, about $34.0 million on the test copy). With the ledger it shows $0 called and that amount drawn on the subscription line, which is what the fund model and the quarterly report already said. Deployed capital and dry powder are unchanged.
 - **No distribution proposal.** Model Fund I bought everything in 2026 on its subscription line, so nothing is distributable yet. Distribution proposals and Track Record get their sample data from the older sample joint venture and separate account.
 - **Coverage test.** A new test lists every tab and every document type and fails when one has no sample data, so a new tab cannot ship without it. What is still missing is written in the test with the patch that closes it, and that list can only shrink.

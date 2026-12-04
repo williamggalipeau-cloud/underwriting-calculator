@@ -194,7 +194,7 @@ export default function Home({ figures = [], deals = [], funds = {}, valuations 
                   return (
                     <div key={g.key} className="rounded-lg border border-gray-200 px-3 py-2" data-testid="action-group" data-portfolio={g.portfolio ? "true" : undefined}>
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                        <p className="text-[13px]"><span className="font-semibold" data-testid="action-group-name">{g.name}</span>{g.portfolio && <span className="text-gray-500"> (portfolio)</span>} <span className="text-gray-600" data-testid="action-group-count">· {g.count} item{g.count === 1 ? "" : "s"}{g.pastDue ? ` · ${g.pastDue} past due` : ""}</span></p>
+                        <p className="text-[13px]"><span className="font-semibold" data-testid="action-group-name">{g.name}</span>{g.portfolio && <span className="text-gray-500"> (portfolio)</span>}{g.pipelineDeal && <span className="text-gray-500"> (pipeline deal)</span>} <span className="text-gray-600" data-testid="action-group-count">· {g.count} item{g.count === 1 ? "" : "s"}{g.pastDue ? ` · ${g.pastDue} past due` : ""}</span></p>
                         <button type="button" aria-expanded={openG} aria-label={`${openG ? "Hide" : "Show"} every item for ${g.name}`} onClick={() => toggleGroup(g.key)} className="text-xs font-semibold text-primary hover:underline" data-testid="action-group-toggle">{openG ? "Hide ⌄" : "Show all ›"}</button>
                       </div>
                       <p className="mt-1 flex flex-wrap gap-1" data-testid="action-group-functions">{g.functions.map(([f, n]) => <span key={f} className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{f} {n}</span>)}</p>

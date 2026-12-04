@@ -25,6 +25,7 @@ const Legend = () => (
     <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-primary-soft align-middle ring-1 ring-blue-200" />Purchase</span>
     <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-pos-soft align-middle ring-1 ring-emerald-200" />Sale</span>
     <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-neg-soft align-middle ring-1 ring-red-200" />Money at risk from this date</span>
+    <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-gray-100 align-middle ring-1 ring-gray-300" />✓ Done (ticked under By deal)</span>
   </div>
 );
 
@@ -129,7 +130,7 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
               <div key={d.iso} data-testid="cal-day" data-date={d.iso} className={`min-h-[56px] min-w-0 border-b border-r border-gray-100 p-0.5 text-xs sm:min-h-[96px] sm:p-1 ${d.inMonth ? "" : "bg-gray-50/70"}`}>
                 <span className={d.iso === today ? "rounded-full bg-ink px-1.5 text-white" : d.inMonth ? "text-gray-600" : "text-gray-400"}>{d.day}</span>
                 {d.events.map((e) => (
-                  <button type="button" key={e.id} data-testid="cal-event" data-risk={e.risk ? "1" : undefined} title={`${e.label} · ${e.deal}`} onClick={() => open(e.rowId)} className={`mt-0.5 block w-full overflow-hidden rounded px-0.5 text-left text-[10px] leading-3 sm:text-ellipsis sm:whitespace-nowrap sm:px-1 sm:text-xs sm:leading-4 ${evCls(e)}`}><span className="sm:hidden">{e.short}</span><span className="max-sm:hidden">{e.label} · {e.deal}</span></button>
+                  <button type="button" key={e.id} data-testid="cal-event" data-risk={e.risk ? "1" : undefined} data-done={e.done ? "1" : undefined} title={`${e.label} · ${e.deal}${e.done ? " · done" : ""}`} onClick={() => open(e.rowId)} className={`mt-0.5 block w-full overflow-hidden rounded px-0.5 text-left text-[10px] leading-3 sm:px-1 sm:text-xs sm:leading-4 ${e.done ? "bg-gray-100 text-gray-500" : evCls(e)}`}><span className="sm:hidden">{e.done ? "✓ " : ""}<span className={e.done ? "line-through" : ""}>{e.short}</span></span><span className="max-sm:hidden">{e.done ? "✓ " : ""}<span className={e.done ? "line-through" : ""}>{e.label}</span><span className="block break-words font-normal" data-testid="cal-event-deal">{e.deal}</span></span></button>
                 ))}
               </div>
             ))}
@@ -150,7 +151,7 @@ export default function ClosingCalendar({ pipeline = [], deals = [], onOpenTab, 
                   <div className="min-w-0 space-y-1.5">
                     {day.events.map((e) => (
                       <button type="button" key={e.id} data-testid="cal-list-event" data-risk={e.risk ? "1" : undefined} onClick={() => open(e.rowId)} className="block w-full text-left">
-                        <span className="text-sm font-medium">{e.label}</span> <Pill e={e} />
+                        <span className={`text-sm font-medium ${e.done ? "text-gray-500 line-through" : ""}`}>{e.label}</span> <Pill e={e} />{e.done && <span data-testid="cal-list-done" className="ml-1 inline-block whitespace-nowrap rounded-full bg-pos-soft px-2 text-xs font-medium text-pos">✓ Done</span>}
                         <span className="block text-xs text-gray-500">{e.deal}{e.price ? ` · ${moneyShort(e.price)} ${e.kind === "sale" ? "sale" : "purchase"}` : ""}</span>
                       </button>
                     ))}

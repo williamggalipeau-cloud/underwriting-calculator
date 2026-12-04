@@ -23,9 +23,6 @@ const KNOWN = [
   'Dispositions › IC Memos › list "Memo sale"',
   // The two bases are the same until another pipeline asset is ticked.
   'Acquisitions › Portfolio Impact › list "Compare against"',
-  // The sample firm has no closed or withdrawn sale to show (docs/OPEN_LIST.md S8, closes in 1.3.3.5.2).
-  'Dispositions › Assets for Sale › tick box "Include closed and withdrawn"',
-  'Dispositions › Offers › tick box "Include closed and withdrawn"',
   // Model Fund I has no outside GP; the box matters on "All portfolios" (docs/OPEN_LIST.md T15).
   'Finance › GP Economics › tick box "Show portfolios with an outside GP',
 ];

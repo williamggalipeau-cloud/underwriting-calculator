@@ -199,7 +199,7 @@ function MarkEditor({ asset, marks, onChange, onOpenDoc }) {
         </tbody>
       </table>
       <p className="mt-1.5 text-xs text-gray-500">
-        Quarters ending within 6 months of acquisition are held at cost (purchase price + capex budget, plus capex added), whatever the quarter; no appraisal is due for them. After that, leave Fair value blank to use the roll-forward (last mark plus capex since). An entered Q1/Q3 value overrides the roll-forward; so does a worked value you chose to use (Value by method, below the asset list), which shows its method under Basis used.
+        Quarters ending within 6 months of acquisition are held at cost (the purchase price plus the capital budget drawn by the quarter end on the plan&apos;s schedule), whatever the quarter; no appraisal is due for them. After that, leave Fair value blank to use the roll-forward (last mark plus capex since). An entered Q1/Q3 value overrides the roll-forward; so does a worked value you chose to use (Value by method, below the asset list), which shows its method under Basis used.
       </p>
     </div>
   );
@@ -555,7 +555,7 @@ export default function Valuations({ deals, funds = {}, marks = {}, onMarksChang
           <ValueTrend trend={valueTrend(val, asOf, 4)} />
 
           <p className="text-xs text-gray-500 leading-relaxed">
-            <span className="font-medium text-gray-500">Method:</span>{" "}assets are held at cost (price + capex budget) in the acquisition quarter.
+            <span className="font-medium text-gray-500">Method:</span>{" "}assets are held at cost (the price plus the capital budget drawn by the quarter end on the plan&apos;s schedule) in the acquisition quarter.
             Each later quarter uses the entered mark if there is one, otherwise the last mark plus capex since. Equity NAV = fair value − loan
             balance + the asset&apos;s cash reserve. Interim returns use actual cash flows to date plus NAV as the ending value; IRRs under one year
             show n/m. Net LP assumes the fund sells everything at NAV on the quarter end, repays the sub line, and runs the proceeds through the

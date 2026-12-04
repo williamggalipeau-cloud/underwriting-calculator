@@ -75,7 +75,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     const fig = p.getByTestId("debt-fold-figures"), tst = p.getByTestId("debt-fold-tests");
     check(!(await fig.evaluate((d) => d.open)) && !(await tst.evaluate((d) => d.open)), `${name}: the folds start closed`);
     const sumFig = (await p.getByTestId("debt-fold-figures-summary").innerText()).trim(), sumTst = (await p.getByTestId("debt-fold-tests-summary").innerText()).trim();
-    check(/a year in debt service · loan constant [\d.]+%/.test(sumFig) && /sets the loan/.test(sumTst), `${name}: each says in a line what is inside ("${sumFig}"; "${sumTst}")`);
+    check(/^\$[\d,]+ of debt service in year 1 \(on the loan as it is drawn through the year\) · loan constant [\d.]+% on the full loan$/.test(sumFig) && /sets the loan/.test(sumTst), `${name}: each says in a line what is inside (the debt service and the loan constant each with its basis, since 1.3.3.5.2: "${sumFig}"; "${sumTst}")`);
     check(!(await fig.getByText("Annual Debt Service", { exact: true }).isVisible()), `${name}: the long list of loan figures is not in the way`);
     await fig.locator("summary").click(); await p.waitForTimeout(300);
     check(await fig.getByText("Annual Debt Service", { exact: true }).isVisible() && await fig.getByText("Loan Amount", { exact: true }).isVisible() && /Close/.test(await fig.locator("summary").innerText()), `${name}: Open shows every loan figure, and the fold then says Close`);

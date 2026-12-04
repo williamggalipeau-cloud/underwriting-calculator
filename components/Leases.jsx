@@ -23,7 +23,7 @@ import {
 import { STATUS_TEXT, abstractIndustry, abstractPrompt, documentTitle, fieldLabel, groupedFields, missingFields, parseAbstract } from "@/lib/leaseAbstract";
 import { sicLabel } from "@/lib/sicCodes";
 import { abstractUnitValues, applyAbstract, compareWithUnit, leaseMismatches, showValue } from "@/lib/leaseApply";
-import { rollStats } from "@/lib/leaseApply";
+import { rollStats, unitForLease } from "@/lib/leaseApply";
 import { newUnit } from "@/components/UnitRoll";
 import { CriticalDatesView, RiskFlagsView } from "@/components/LeaseViews";
 import { criticalDates, riskFlags, upcomingDates } from "@/lib/leaseViews";
@@ -444,7 +444,8 @@ const yrs = (n) => (isFinite(n) ? `${n.toFixed(2)} yrs` : "—");
 function ApplyPanel({ lease, units, inputs, email, onApply, onDone, onError }) {
   const abs = lease.abstract;
   const linked = units.filter((u) => (lease.unit_ids ?? []).includes(u.id));
-  const [target, setTarget] = useState(linked[0]?.id ?? "new");
+  // 1.3.3.5.2 (open list E45): opens on the lease's unit, else on the unit that has the lease's tenant, else on a new unit.
+  const [target, setTarget] = useState(unitForLease(lease, units)?.id ?? "new");
   const premises = String(abs.fields?.find((f) => f.key === "premises")?.value ?? "").split(",")[0].trim();
   const [unitName, setUnitName] = useState(premises || "New unit");
   const unit = target === "new" ? null : units.find((u) => u.id === target) ?? null;

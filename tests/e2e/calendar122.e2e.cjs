@@ -186,14 +186,14 @@ const phoneTab = async (p, name) => {
   check(nG > 0, `Offers: ${nG} assets with offers`);
   const g0 = groups.first();
   const irrs = await g0.getByTestId("offer-irr").allInnerTexts(), mults = await g0.getByTestId("offer-multiple").allInnerTexts();
-  check(irrs.length > 0 && irrs.every((t) => /^-?[\d.]+%$/.test(t.trim())) && mults.every((t) => /^[\d.]+x$/.test(t.trim())), `each offer shows the IRR and multiple if it closes (${irrs.join(", ")} · ${mults.join(", ")})`);
+  check(irrs.length > 0 && irrs.every((t) => /^(-?[\d.]+%|\([\d.]+%\)|n\/m)$/.test(t.trim())) && mults.every((t) => /^[\d.]+x$/.test(t.trim())), `each offer shows the IRR (\"n/m\" for a hold under a year, since 1.3.3.5.2) and multiple if it closes (${irrs.join(", ")} · ${mults.join(", ")})`);
   check(/If accepted:.*IRR.*underwritten/.test(await g0.getByTestId("offer-summary").innerText()), "and a summary line compares the best offer with the underwriting");
   // The same figures as the library gives for that sale.
   // From the firm's data as the app last saved it (the automatic sample load has set the sale's contract dates by now).
   const savedDeals = (saved?.new_data ?? saved?.data)?.deals ?? data.deals;
   const g0name = (await g0.locator("p").first().innerText()).split(" Under contract")[0].split(" Offers")[0].trim();
   const sale0 = savedDeals.flatMap((d) => (d.inputs.dispositions ?? []).filter((s) => (s.offers ?? []).length && g0name.startsWith(d.inputs.propertyName)).map((s) => ({ d, s })))[0];
-  const want = j(R + "/lib/dispositions.js").offersCompared(sale0.d.inputs, sale0.s, { todayISO: TODAY, sort: false }).filter((o) => o.price).map((o) => `${o.irr.toFixed(1)}%`);
+  const want = j(R + "/lib/dispositions.js").offersCompared(sale0.d.inputs, sale0.s, { todayISO: TODAY, sort: false }).filter((o) => o.price).map((o) => (o.irr == null ? "n/m" : `${o.irr.toFixed(1)}%`)); // 1.3.3.5.2: no IRR is worked for a hold under a year
   check(want.every((w) => irrs.map((t) => t.trim()).includes(w)), `the screen's IRRs are the library's (${want.join(", ")} vs ${irrs.join(", ")}; ${await g0.locator("p").first().innerText()})`);
 
   // ── Sell/Hold: the charts are not cut off ──

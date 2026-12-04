@@ -151,8 +151,10 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
     // 1.1.33 (version 17), on what is saved: the removal of superseded documents is recorded on its own; Model Fund I's capital activity is the sample's own rows, each the asset's equity; every sample actual's lines add up to its NOI to the cent.
     const mfInputs = rows.filter((r) => r.kind === "deal" && /^sample-deal-\d+$/.test(r.key)).map((r) => [r.key, r.data?.inputs ?? r.data]);
     const ca = fund?.data?.capitalActivity ?? [];
-    check(fund?.data?.sampleDocsRemovedFor === 34, `saved: the document removal is recorded for the current version (${fund?.data?.sampleDocsRemovedFor})`);
-    check(ca.length > 0 && ca.every((a) => /^sca-sample-deal-\d+$/.test(a.id) && a.type === "draw" && a.amount > 0 && a.purpose === `acq:${a.id.slice(4)}` && mfInputs.some(([k, i]) => k === a.id.slice(4) && i.acquisitionDate === a.date)), `1.1.33 saved: Model Fund I's capital activity is one sample line draw per purchase, on its purchase date (${ca.length})`);
+    check(fund?.data?.sampleDocsRemovedFor === 35, `saved: the document removal is recorded for the current version (${fund?.data?.sampleDocsRemovedFor})`);
+    // 1.3.3.5.2 (E31): the test scenario's assets (saved snapshots) have their entries too.
+    const capInputs = [...mfInputs, ...rows.filter((r) => r.kind === "saved_deal" && /^test-/.test(r.key) && !r.deleted).map((r) => [r.key, r.data?.inputs ?? r.data])];
+    check(ca.length === capInputs.length && ca.every((a) => /^sca-(sample-deal-\d+|test-.+)$/.test(a.id) && a.type === "draw" && a.amount > 0 && a.purpose === `acq:${a.id.slice(4)}` && capInputs.some(([k, i]) => k === a.id.slice(4) && i.acquisitionDate === a.date)), `1.1.33 saved: Model Fund I's capital activity is one sample line draw per purchase, on its purchase date, the test scenario's purchases too (${ca.length} of ${capInputs.length})`);
     const offCents = mfInputs.flatMap(([k, i]) => Object.entries(i.businessPlan?.actuals ?? {}).filter(([, L]) => Math.abs(L.rent + L.recoveries + L.vacancy + L.taxes + L.insurance + L.utilities + L.repairs + L.management + L.otherOpex - L.noi) >= 0.005).map(([m]) => `${k} ${m}`));
     check(mfInputs.some(([, i]) => Object.keys(i.businessPlan?.actuals ?? {}).length > 3) && offCents.length === 0, `1.1.33 saved: every sample actual's lines add up to its NOI to the cent (${offCents.length} months off${offCents.length ? ": " + offCents.slice(0, 3).join(", ") : ""})`);
   }
@@ -164,11 +166,12 @@ const findRow = (kind, key) => rows.find((r) => r.kind === kind && r.key === key
     const runs = st.workflows?.runs ?? [];
     check(subs.length >= 3 && runs.length === subs.length && runs.every((r) => SW.isSampleRun(r) && r.status === "open" && subs.some((x) => x.subject.id === r.subject.id && x.workflowId === r.workflowId)), `1.3.1 saved: the sample workflows are in the firm's settings record (${runs.length} of ${subs.length})`);
   }
-  check(fund?.data?.sampleDataVersion === 34 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
+  check(fund?.data?.sampleDataVersion === 35 && (fund.data.entities ?? []).length === 11, `the fund's version and legal entities are saved (version ${fund?.data?.sampleDataVersion}, ${(fund?.data?.entities ?? []).length} entities)`);
   {
     // 1.1.22: the fund-level sample records, in the saved fund record.
     const fd = fund?.data ?? {};
-    check((fd.capitalActivity ?? []).length === 9 && fd.capitalActivity.every((a) => a.type === "draw" && assets.some((r) => a.purpose === `acq:${r.key}` && a.date === r.data.inputs.acquisitionDate)), `1.1.22: nine sub line draws are saved on the fund (${(fd.capitalActivity ?? []).length})`);
+    const sampleDraws = (fd.capitalActivity ?? []).filter((a) => /^sca-sample-deal-/.test(a.id));
+    check(sampleDraws.length === 9 && sampleDraws.every((a) => a.type === "draw" && assets.some((r) => a.purpose === `acq:${r.key}` && a.date === r.data.inputs.acquisitionDate)), `1.1.22: nine sub line draws for the nine sample assets are saved on the fund (${sampleDraws.length})`);
     check(JSON.stringify(Object.keys(fd.sellHold?.decisions ?? {}).sort()) === JSON.stringify(["sample-deal-2", "sample-deal-3", "sample-deal-6"]), `1.1.22: Sell now is saved on the three assets being sold (${Object.keys(fd.sellHold?.decisions ?? {})})`);
     check((fd.fundPlan?.versions ?? []).length === 1 && (Number.isFinite(fd.fundPlan.versions[0].returns?.netLpIrr) ? Math.abs(fd.fundPlanTargets?.netIrrPct - fd.fundPlan.versions[0].returns.netLpIrr) < 0.006 : !fd.fundPlanTargets) && (fd.reports?.issued ?? []).length === 1 && (fd.reports.issued[0].report?.portfolio ?? []).length > 0, `1.1.22: the original plan, its targets (when the plan has a net return) and an issued report are saved (${(fd.fundPlan?.versions ?? []).length} plan, ${(fd.reports?.issued ?? []).length} report, target ${JSON.stringify(fd.fundPlanTargets)}, ${(fd.reports?.issued?.[0]?.report?.portfolio ?? []).length} assets in the report)`);
     const bm = findRow("settings", "main")?.data?.comps?.benchmarks ?? rows.find((r) => r.kind === "settings")?.data?.comps?.benchmarks ?? {};

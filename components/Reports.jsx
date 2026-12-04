@@ -14,6 +14,7 @@ import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { fundOptionLabel, fundType } from "@/lib/fundTypes";
 import { lastCompletedQuarterEnd, quarterLabel } from "@/lib/valuations";
+import { reportQuarters } from "@/lib/portfolioAssets";
 import { writeXlsx } from "@/lib/xlsx";
 import { buildQuarterlyReport, issueReport, quarterSummary, reportXlsx, summaryChange, summaryValue } from "@/lib/quarterlyReport";
 import { riskReport } from "@/lib/riskReport";
@@ -114,7 +115,10 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
   const allPortfolios = useMemo(() => fundNames.map((n) => ({ name: n, deals: deals.filter((d) => d.inputs.fundName?.trim() === n), terms: { ...DEFAULT_FUND_TERMS, ...(funds[n] ?? {}), name: n } })), [fundNames, deals, funds]);
   const t0 = todayLocalISO();
   const lastQ = lastCompletedQuarterEnd(t0);
-  const qs = useMemo(() => { const o = []; let q = lastQ; for (let i = 0; i < 6; i++) { o.push(q); q = prevQ(q); } return o; }, [lastQ]);
+  // 1.3.3.5.2 (E48): only the quarters the portfolio has owned an asset in (lib/portfolioAssets.js reportQuarters).
+  // The list was the last six quarters whatever the portfolio's age, and a quarter before the first purchase showed
+  // the latest quarter's figures under its name. A portfolio with nothing bought by the last quarter end keeps that one.
+  const qs = useMemo(() => { const o = reportQuarters(fundDeals, terms, t0); return o.length ? o : [lastQ]; }, [fundDeals, terms, t0, lastQ]);
   const [qPick, setQPick] = useState(initial?.qEnd ?? null);
   const qEnd = qs.includes(qPick) ? qPick : lastQ;
   // Internal only (user, 11/25, 1.1.8): Baywise is used inside the firm and
@@ -308,9 +312,9 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
         <Stat label="Net LP IRR" value={r.returns.note ? "n/m" : pct(r.returns.netIrr)} />
         <Stat label="TVPI" value={x2(r.returns.tvpi)} />
         <Stat label="DPI" value={x2(r.returns.dpi)} />
-        <Stat label="LP NAV" value={fmtM(r.nav.end)} />
+        <Stat label="LP NAV" value={r.returns.note && !(Math.abs(r.nav.end) > 0.005) ? "n/m" : fmtM(r.nav.end)} />
         <Stat label="LP called" value={`${fmtM(r.capital.called)} (${pct(r.capital.pctCalled)})`} />
-        <Stat label="Gross IRR" value={pct(r.returns.grossIrr)} />
+        <Stat label="Gross IRR" value={r.returns.irrNote && r.returns.grossIrr == null ? "n/m" : pct(r.returns.grossIrr)} />
       </div>
       {r.returns.note && <p className="text-xs text-amber-800">Net returns not yet meaningful: {r.returns.note}.</p>}
 
@@ -350,6 +354,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           deals={fundDeals.filter((d) => r.portfolio.some((x) => x.id === d.id))}
           values={Object.fromEntries(r.portfolio.map((x) => [x.id, x.value]))}
           lineBalance={r.nav.lineBalance}
+          todayISO={r.qEnd /* 1.3.3.5.2 (E50): the limits on the report's quarter end, as its debt section, not on today */}
           pipeline={pipeline}
           canEdit={canEdit}
           onFundTermsChange={onFundTermsChange}
@@ -364,7 +369,7 @@ export default function Reports({ deals, funds = {}, marks = {}, curve, canEdit,
           <ul className="space-y-1.5">
             {issued.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5" data-testid="issued-report">
-                <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Performance Report"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · NAV {fmtM(x.report.nav.end)}</span></span>
+                <span><span className="font-semibold">v{x.v} · {x.kind === "shareable" ? "Shareable (retired)" : "Performance Report"}</span> <span className="text-gray-500">· issued {usDate(String(x.at).slice(0, 10))}{x.by ? ` by ${x.by}` : ""} · LP NAV {x.report.returns?.note && !(Math.abs(x.report.nav.end) > 0.005) ? "n/m" : fmtM(x.report.nav.end)}</span></span>
                 <button type="button" disabled={busy} className={`${btn} border-gray-300 bg-white text-gray-700`} onClick={() => pdf(x.report, { notes: x.notes, issued: x, summary: x.summary ?? null }, `${safeFileName(fundName)}-${x.quarter}-${x.kind}-report-v${x.v}.pdf`)}>Export PDF</button>
               </li>
             ))}

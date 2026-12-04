@@ -44,6 +44,10 @@ chromium.launch = async (...args) => {
     // feeds are unreachable. A suite that wants a rate adds its own route
     // (a route added later wins).
     for (const host of OUTSIDE_FEEDS) await ctx.route(`**://${host}/**`, (r) => r.abort());
+    // 1.3.3.5.2 (12/4): the live-update socket is closed too. The suites mock the database over HTTP, but the socket
+    // went to the real project with the test's made-up sign-in, which it refused 1 to 3 times a second while suites ran
+    // (seen in the firm's logs as "JwtSignatureError", user "u1"). A suite that wants a socket adds its own route.
+    await ctx.routeWebSocket(/supabase\.co\/realtime/, (ws) => ws.close());
     return ctx;
   };
   return browser;

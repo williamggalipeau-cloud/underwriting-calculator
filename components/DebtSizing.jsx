@@ -320,7 +320,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
       {top && <div className="mb-5">{top}</div>}
 
       <div className="space-y-2" data-testid="debt-folds">
-      <Fold testId="debt-fold-figures" title="Loan figures" summary={`${fmtDollar(debt.annualDebtService)} a year in debt service · loan constant ${fmtPct(debt.loanConstant, 2)}`}>
+      <Fold testId="debt-fold-figures" title="Loan figures" summary={`${fmtDollar(debt.annualDebtService)} of debt service in year 1${debt.initialFunding < debt.loanAmount ? " (on the loan as it is drawn through the year)" : ""} · loan constant ${fmtPct(debt.loanConstant, 2)}${debt.initialFunding < debt.loanAmount ? " on the full loan" : ""}`}>
       {/* Metrics table */}
       <div>
         {/* 1.1.32 (user, 11/28): the loan is made in the full amount; capex and TI dollars are held back inside it and drawn as the work is done. */}
@@ -387,7 +387,7 @@ export default function DebtSizingPanel({ debt, cashFlows, inputs, cap, onCapCha
         />
         <MetricRow
           label="LTC"
-          sub="Loan ÷ (purchase price + closing costs)"
+          sub="Loan ÷ total cost (purchase price + closing costs + the capital budget), as the LTC sizing test counts it"
           value={fmtPct(debt.ltc, 1)}
         />
         <MetricRow

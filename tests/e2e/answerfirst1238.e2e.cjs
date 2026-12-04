@@ -82,7 +82,7 @@ const noSideScroll = async (p) => (await p.evaluate(() => document.documentEleme
     check((await main.getByTestId("market-answer-count").innerText()).trim() === `${nSubs} submarket${nSubs === 1 ? "" : "s"}` && nSubs > 0, `${name}, Market Data: the answer is the submarkets held, the ones on the buttons under it (${nSubs})`);
     const rows = assets.getByTestId("market-asset-row"), nAssets = await rows.count();
     const taggedRows = await rows.locator("select").evaluateAll((ss) => ss.filter((x) => x.value).length);
-    const line = (await main.getByTestId("market-answer-line").innerText()).trim(), lm = /^Statistics to (\d{4} Q[1-4]|Q[1-4] \d{4}) · (\d+) of (\d+) assets tagged to a submarket$/.exec(line);
+    const line = (await main.getByTestId("market-answer-line").innerText()).trim(), lm = /^Statistics to (\d{4} Q[1-4]|Q[1-4] \d{4}) · (\d+) of (\d+) assets? tagged to a submarket$/.exec(line);
     check(!!lm && Number(lm[2]) === taggedRows && Number(lm[3]) === nAssets, `${name}, Market Data: the line counts the assets tagged in the table below (${taggedRows} of ${nAssets}; "${line}")`);
     const chip = main.getByTestId("market-answer-tagged"), st = await chip.getAttribute("data-status"), ct = (await chip.innerText()).trim();
     check((nAssets - taggedRows > 0 && st === "warn" && ct === `${nAssets - taggedRows} asset${nAssets - taggedRows === 1 ? "" : "s"} not tagged`) || (nAssets === taggedRows && st === "good" && ct === "Every asset tagged"), `${name}, Market Data: it says how many assets are not tagged ("${ct}")`);

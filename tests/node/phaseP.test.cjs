@@ -76,7 +76,16 @@ ok(close(w.irr, real.irr, 1e-6) && close(w.multiple, real.multiple, 1e-9) && rea
   ok(anniv.flows.length === 3 && anniv.flows[1].date === "2025-01-15" && anniv.flows[2].date === "2026-01-15", "a sale on a purchase anniversary: whole years only, the last year's cash flow with the proceeds");
 }
 ok(w.lastMark.quarter === "2026-06-30" && close(w.vsMarkPct, (9.3e6 - 8.8e6) / 8.8e6 * 100, 1e-9), "vs. the last mark before the sale");
-ok(p.sf === 6000 && close(p.purchasePrice, inputs.purchasePrice * 0.25) && p.netProceeds === 1940000 && Number.isFinite(p.irr) && close(p.lastMark.value, 8.8e6 * 0.25), "partial: figures cover the part sold");
+// 1.3.3.5.2 (E61): this sale closes under a year after the purchase, and an IRR over less than a year is not
+// meaningful (the app's rule on Sell/Hold, Valuation and Portfolio Return): no IRR, "n/m". The check used to ask
+// for a finite IRR here. The same part sale a year later has one.
+ok(p.sf === 6000 && close(p.purchasePrice, inputs.purchasePrice * 0.25) && p.netProceeds === 1940000 && p.holdYears < 1 && p.irr === null && p.underOneYear === true && Number.isFinite(p.multiple) && close(p.lastMark.value, 8.8e6 * 0.25), "partial: figures cover the part sold; held under a year, no IRR (n/m)");
+{
+  const later = D.closeSale(withSale, part.id, { date: "2027-10-15", price: 3e6, costs: 60000, loanPayoff: 1e6 });
+  const pl = D.trackRecord([{ id: "sample-deal-1", inputs: later }], {}).find((r) => r.partial);
+  ok(pl.holdYears > 1 && Number.isFinite(pl.irr) && pl.underOneYear === false && close(pl.multiple, p.multiple, 1e-9), "partial: held over a year, the IRR shows (the multiple is the same)");
+  ok(w.holdYears < 1 && w.irr === null && w.underOneYear === true && Number.isFinite(real.irrAnnualized), "whole sale held under a year: no IRR (n/m) on Track Record; the annualised figure is kept beside it");
+}
 const tot = D.trackTotals(tr);
 ok(tot.at(-1).key === "Firm" && tot.at(-1).sales === 2 && tot[0].key === "Model Fund I", "fund and firm totals");
 

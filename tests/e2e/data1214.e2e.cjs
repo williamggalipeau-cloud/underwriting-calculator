@@ -78,12 +78,12 @@ const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     await panel.waitFor({ timeout: 15000 });
     check((await txt(panel.getByTestId("service-what"))) === `${SD.SAMPLE_SERVICE} · as of 9/30/2026` && /2 more files waiting/.test(await txt(panel)), "the first file is recognised: its service and its \"as of\" date, with two more waiting");
     const items = await panel.getByTestId("service-item").allInnerTexts();
-    check(items.length === 5 && /Cap rates[\s\S]*9 markets · every quarter, 2005 to 2026 · and 4 forecast quarters, kept apart[\s\S]*22 years/.test(items[0]) && /Market grades[\s\S]*9 rows/.test(items[4]), "what it holds is listed: each series with its years and its forecasts kept apart, and the grades");
+    check(items.length === 6 && /NOI growth[\s\S]*9 markets · yearly/.test(items[4]) && /Cap rates[\s\S]*9 markets · every quarter, 2005 to 2026 · and 4 forecast quarters, kept apart[\s\S]*22 years/.test(items[0]) && /Market grades[\s\S]*9 rows/.test(items[5]), "what it holds is listed (with the NOI growth series the sample file carries since 1.3.3.5.2): each series with its years and its forecasts kept apart, and the grades");
     const picks = await panel.getByTestId("service-match").locator("select").evaluateAll((els) => els.map((e) => e.value));
     check(picks.length === 9 && picks.every(Boolean) && picks[0] === "Las Vegas" && /9 of 9 matched to a market in this file/.test(await txt(panel.getByTestId("service-matched"))), "all nine sample submarkets are paired with the service's market by name");
     await panel.getByLabel("Market for Everett Small Bay (fictional)").selectOption("");
     check(/8 of 9 matched to a market in this file/.test(await txt(panel.getByTestId("service-matched"))), "the person can change a pairing: one set to Not matched");
-    await panel.getByTestId("service-item").nth(4).locator("input").uncheck();
+    await panel.getByTestId("service-item").nth(5).locator("input").uncheck();
     await panel.getByTestId("service-import").click();
     await p.waitForTimeout(600);
     check(/Green Street · as of 11\/20\/2026/.test(await txt(panel.getByTestId("service-what"))) && /Sales comps[\s\S]*3 rows/.test(await txt(panel.getByTestId("service-item").first())) && /1 more file waiting/.test(await txt(panel)), "the second file opens by itself: a Green Street sales comps download, three rows");
@@ -99,7 +99,7 @@ const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     // ── 2. Saved with the firm, and nowhere else ──
     await p.waitForTimeout(22000);
     const sv = ws.data.comps?.market?.services ?? {};
-    const expect = DS.importServiceFile(market0, await DS.readServiceFile((await xlsx(SD.sampleServiceWorkbook(parsed))).buffer, SD.SAMPLE_SERVICE_FILE, { today: TODAY }), { ...DS.suggestMatches(market0.submarkets, parsed.markets), "sample-sm-everett": "" }, { pick: new Set(DS.describeFile(parsed).slice(0, 4).map((i) => i.id)) });
+    const expect = DS.importServiceFile(market0, await DS.readServiceFile((await xlsx(SD.sampleServiceWorkbook(parsed))).buffer, SD.SAMPLE_SERVICE_FILE, { today: TODAY }), { ...DS.suggestMatches(market0.submarkets, parsed.markets), "sample-sm-everett": "" }, { pick: new Set(DS.describeFile(parsed).slice(0, 5).map((i) => i.id)) });
     check((sv.files ?? []).length === 2 && JSON.stringify(sv.series) === JSON.stringify(DS.servicesOf(expect).series) && Object.values(sv.mapping).filter(Boolean).length === 8 && sv.tables?.sales?.rows.length === 2 && !sv.tables?.marketGrades,
       "what is saved with the firm's Market Data is what the import function gives: the series for the eight matched markets, the pairings, and the matched markets' sales");
     check(JSON.stringify(ws.data.comps.market.stats) === JSON.stringify(market0.stats), "the firm's own quarterly figures are unchanged");

@@ -6,7 +6,7 @@ import { hasProjects } from "@/lib/capitalProjects";
 import AssetFacts from "@/components/AssetFacts";
 import { US_STATES } from "@/lib/assetLocations";
 import { useState } from "react";
-import { computeConstructionCostPSF } from "@/lib/calculations";
+import { computeConstructionCostPSF, getEffectiveRate } from "@/lib/calculations";
 import { RELAY_NOTE, fetchSofrCurve } from "@/lib/sofr";
 import { PM_FIRM_TYPES, pmFeeNote as pmFeeNoteOf, pmFirmOf } from "@/lib/propertyManager";
 
@@ -1300,21 +1300,14 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
               const curve = inputs.sofrForwardCurve ?? [];
               const holdYears = inputs.holdPeriodYears ?? 4;
               const spread = inputs.spreadPct ?? 0;
-              const capStrike = inputs.capStrikeRatePct ?? Infinity;
-              const capTerm = inputs.capTermYears ?? inputs.loanTermYears ?? 999;
-              const swapRate = inputs.swapFixedRatePct ?? 0;
-              const swapTerm = inputs.swapTermYears ?? inputs.loanTermYears ?? 999;
               const hasCurve = curve.length > 0;
 
-              // Compute all-in rates for display
-              const allInRates = Array.from({ length: holdYears }, (_, i) => {
-                const yr = i + 1;
-                const s = hasCurve && curve[i] != null ? curve[i] : (inputs.indexRatePct ?? 0);
-                const raw = s + spread;
-                if (inputs.hedgingType === "cap" && yr <= capTerm && raw > capStrike) return capStrike;
-                if (inputs.hedgingType === "swap" && yr <= swapTerm) return swapRate;
-                return raw;
-              });
+              // 1.3.3.5.2 (E46): each year's rate is the model's own (lib/calculations getEffectiveRate), so a renewal
+              // cap's strike counts. This block worked the rates itself with the first cap's strike and term only
+              // (Route 9 Small Bay: year 2 shown 6.21%, 6.03% capped on Rate protection and in Cash Flow).
+              const allInRates = Array.from({ length: holdYears }, (_, i) => getEffectiveRate(inputs, i + 1) * 100);
+              const strikes = Array.from({ length: holdYears }, (_, i) => (Array.isArray(inputs.capStrikeRatesByYear) && inputs.capStrikeRatesByYear[i] > 0 ? inputs.capStrikeRatesByYear[i] : inputs.capStrikeRatePct));
+              const strikeVaries = strikes.some((x) => x !== strikes[0]);
               const rateMin = Math.min(...allInRates);
               const rateMax = Math.max(...allInRates);
               const y1Rate = allInRates[0];
@@ -1364,7 +1357,7 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
                       `Effective rate: ${((inputs.indexRatePct ?? 0) + spread).toFixed(2)}%`
                     )}
                     {inputs.hedgingType === "cap" && inputs.capStrikeRatePct
-                      ? ` (capped at ${inputs.capStrikeRatePct}%)`
+                      ? (strikeVaries ? ` (capped each year at that year's strike: ${strikes.map((x, i) => `Y${i + 1} ${Number(x).toFixed(2)}%`).join(", ")})` : ` (capped at ${inputs.capStrikeRatePct}%)`)
                       : inputs.hedgingType === "swap" && inputs.swapFixedRatePct
                       ? ` → swapped to ${inputs.swapFixedRatePct}% fixed`
                       : ""}
@@ -1413,13 +1406,9 @@ export default function DealInputsPanel({ inputs, onChange, fundNames = [], link
                               const year = i + 1;
                               const sofrVal = curve[i] != null ? curve[i] : (inputs.indexRatePct ?? 0);
                               const raw = sofrVal + spread;
-                              let allin = raw;
-                              let note = "";
-                              if (inputs.hedgingType === "cap" && year <= capTerm && raw > capStrike) {
-                                allin = capStrike; note = "capped";
-                              } else if (inputs.hedgingType === "swap" && year <= swapTerm) {
-                                allin = swapRate; note = "swap";
-                              }
+                              // 1.3.3.5.2 (E46): the model's own rate for the year (a renewal cap's strike counts).
+                              const allin = allInRates[i];
+                              const note = inputs.hedgingType === "swap" && Math.abs(allin - raw) > 1e-9 ? "swap" : inputs.hedgingType === "cap" && allin < raw - 1e-9 ? "capped" : "";
                               return (
                                 <tr key={year} className="hover:bg-gray-50">
                                   <td className="px-2 py-1.5 font-medium text-gray-600">Y{year}</td>

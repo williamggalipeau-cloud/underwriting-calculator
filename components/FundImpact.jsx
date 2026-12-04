@@ -10,10 +10,11 @@ import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms"
 import { fundOptionLabel } from "@/lib/fundTypes";
 import { writeXlsx } from "@/lib/xlsx";
 import { IMPACT_ROWS, breakEvenPrice, compareCandidates, fundImpact, impactXlsx, isPipeline, saveScenarioVersion, sensitivity } from "@/lib/fundImpact";
+import { assetsIn, impactCandidates } from "@/lib/portfolioAssets";
 import { todayLocalISO } from "@/lib/today";
 
 import { usDate as usDateOf } from "@/lib/format";
-const fmt = (v, u) => (v == null || !isFinite(v) ? "—" : u === "%" ? `${v.toFixed(2)}%` : u === "x" ? `${v.toFixed(2)}x` : `$${(v / 1e6).toFixed(2)}M`);
+const fmt = (v, u) => (v == null || !isFinite(v) ? "—" : u === "%" ? `${v.toFixed(2)}%` : u === "x" ? `${v.toFixed(2)}x` : `${v < 0 ? "−" : ""}$${(Math.abs(v) / 1e6).toFixed(2)}M`); // 1.3.3.5.2 (E58): the minus sign before the $ (it read "$-12.02M")
 const fmtD = (v, u) => {
   if (v == null || !isFinite(v)) return "—";
   const s = v > 0 ? "+" : v < 0 ? "−" : "";
@@ -24,7 +25,9 @@ const tone = (v) => (v == null || Math.abs(v) < 1e-9 ? "text-gray-500" : v > 0 ?
 const usDate = (iso) => usDateOf(iso); // lib/format.js (1.1.34)
 const btn = "rounded-lg border px-3 py-1.5 text-xs font-medium";
 
-export default function FundImpact({ deals, funds, curve, canEdit, email, preselect = [], initialFund = "", onFundTermsChange, onAddToFund }) {
+// 1.3.3.5.2: portfolioDeals = the firm's portfolio assets by the one rule (lib/portfolioAssets.js: open deals and
+// saved snapshots; A11, E59); rows = the Pipeline rows, which say the portfolio each underwriting is in (E58, A12).
+export default function FundImpact({ deals, portfolioDeals = null, rows = [], funds, curve, canEdit, email, preselect = [], initialFund = "", onFundTermsChange, onAddToFund }) {
   const today = todayLocalISO();
   const names = Object.keys(funds);
   // Opens in the fund the Screener's deal targets (user, 11/25, 1.1.6).
@@ -32,10 +35,15 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
   const fund = names.includes(pick) ? pick : names[0];
   const [base, setBase] = useState(IMPACT_START_BASE);
   const terms = useMemo(() => (fund ? { ...DEFAULT_FUND_TERMS, ...(funds[fund] ?? {}), name: fund } : null), [funds, fund]);
-  const pipeline = useMemo(() => deals.filter((d) => isPipeline(d, today, terms?.finalClose) && (!d.inputs.fundName?.trim() || d.inputs.fundName.trim() === fund)), [deals, today, terms, fund]);
+  // An underwriting is a candidate of the portfolio it models the deal in (one in no portfolio yet, of every portfolio).
+  const candList = useMemo(() => impactCandidates(deals, rows, fund, { isPipeline: (d) => isPipeline(d, today, terms?.finalClose) }), [deals, rows, today, terms, fund]);
+  const pipeline = useMemo(() => candList.map((c) => c.deal), [candList]);
+  const whereOf = (id) => candList.find((c) => c.deal.id === id)?.underwrittenIn ?? "";
   const [sel, setSel] = useState(() => new Set(preselect));
   const cands = pipeline.filter((d) => sel.has(d.id));
-  const fundDeals = useMemo(() => deals.filter((d) => d.inputs.fundName?.trim() === fund), [deals, fund]);
+  const fundDeals = useMemo(() => (portfolioDeals ? assetsIn(portfolioDeals, fund) : deals.filter((d) => d.inputs.fundName?.trim() === fund)), [deals, portfolioDeals, fund]);
+  // "Owned + other pipeline assets" and "owned assets only" differ only when the portfolio has an asset that is not bought yet.
+  const otherWaiting = fundDeals.filter((d) => isPipeline(d, today, terms?.finalClose) && !sel.has(d.id)).length;
   const opts = { todayISO: today, curve, base };
   const r = useMemo(() => (terms && cands.length ? fundImpact(fundDeals, terms, cands, { todayISO: today, curve, base }) : null), [terms, cands, fundDeals, today, curve, base]);
   const ranked = useMemo(() => (terms && cands.length > 1 ? compareCandidates(fundDeals, terms, cands, { todayISO: today, curve, base }) : null), [terms, cands, fundDeals, today, curve, base]);
@@ -87,13 +95,15 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
             {pipeline.map((d) => (
               <label key={d.id} className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 ${sel.has(d.id) ? "border-blue-600 bg-blue-50" : "border-gray-200"}`}>
                 <input type="checkbox" aria-label={`Candidate ${d.inputs.propertyName}`} checked={sel.has(d.id)} onChange={() => { toggle(d.id); setView(null); }} />
-                {d.inputs.propertyName || "Unnamed"} <span className="text-gray-500">${((d.inputs.purchasePrice ?? 0) / 1e6).toFixed(1)}M · close {usDate(d.inputs.acquisitionDate)}</span>
+                {d.inputs.propertyName || "Unnamed"} <span className="text-gray-500">${((d.inputs.purchasePrice ?? 0) / 1e6).toFixed(2)}M · close {usDate(d.inputs.acquisitionDate)}{d.inputs.fundName?.trim() ? "" : whereOf(d.id) ? ` · underwritten in ${whereOf(d.id)}` : " · not underwritten in a portfolio yet"}</span>
               </label>
             ))}
           </div>
         )}
       </div>
 
+      {!shown && otherWaiting === 0 && <p className="text-xs text-gray-500" data-testid="impact-base-note">{fund} has no other asset waiting to close, so &ldquo;vs. owned + other pipeline assets&rdquo; and &ldquo;vs. owned assets only&rdquo; give the same figures.</p>}
+      {res?.overCommitted && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700" data-testid="impact-overcommitted">Over-committed: with {res.candidates.length === 1 ? "this deal" : "these deals"} {fund} needs {fmt(-res.with.dryPowder, "$")} more than the dry powder it has ({fmt(res.without.dryPowder, "$")}). This is not one of the portfolio limits, so the limits list does not show it.</p>}
       {shown && <p className="rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-xs text-gray-900" data-testid="impact-viewing">Viewing saved version v{shown.v} of “{scenarios.find((s) => s.id === view.sid)?.name}”, saved {usDate(shown.at.slice(0, 10))}{shown.by ? ` by ${shown.by}` : ""}: frozen results ({shown.candidates.map((c) => c.name).join(", ")}). <button type="button" onClick={() => setView(null)} className="font-medium underline">Back to live</button></p>}
 
       {res && (
