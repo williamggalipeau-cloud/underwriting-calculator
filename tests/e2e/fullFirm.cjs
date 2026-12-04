@@ -21,7 +21,7 @@ const session = () => {
   return { access_token: jwt, token_type: "bearer", expires_in: 36000, expires_at: now + 36000, refresh_token: "r", user: { id: "u1", email: "t@example.com" } };
 };
 
-// The firm before its first load: the fixture, with the sample pipeline a new firm starts with.
+// The firm before "Load Model Fund I" is pressed: the fixture, with the sample pipeline a new firm starts with.
 function freshData() {
   const data = FX.workspaceData();
   data.activeDealId = "sample-deal-1";
@@ -33,6 +33,26 @@ async function open(browser, { width = 1280, height = 900, data = null, state = 
   const sess = session();
   const st = state ?? { ws: { id: "w1", name, version: 1, data: data ?? freshData(), updated_at: new Date().toISOString(), updated_by_email: "t@example.com" }, docs: [], leases: [], files: new Map(), loaded: false };
   const { ws, docs, leases, files } = st;
+  // The firm is loaded the way a person loads theirs: Setup -> Firm -> Sample data -> "Load Model Fund I", then
+  // "Load test scenario". Only those buttons add the market data, plans, prospects, marks and photos; the automatic
+  // load then tops the firm up, as it does on the next visit.
+  if (load && !st.loaded && !st.pressed && !data) {
+    const first = await open(browser, { width: 1280, height: 900, state: st, load: false, role, name });
+    const press = async (re) => {
+      await FX.openSetup(first.p); await FX.setupTab(first.p, "firm");
+      const sm = first.p.getByTestId("sample-data-menu");
+      await sm.getByRole("button", { name: /Sample data/ }).click(); await first.p.waitForTimeout(200);
+      await sm.getByRole("menuitem", { name: re }).click();
+    };
+    await press(/^Load Model Fund I/);
+    for (let i = 0; i < 360 && !first.alerts.some((a) => /Model Fund I loaded/.test(a)); i++) await first.p.waitForTimeout(500);
+    await first.p.waitForTimeout(2000); await FX.saveLoadUpgrade(first.p);
+    await press(/^Load test scenario/);
+    await first.p.waitForTimeout(5000); await FX.saveLoadUpgrade(first.p); await first.p.waitForTimeout(1500);
+    st.pressed = first.alerts.some((a) => /Model Fund I loaded/.test(a));
+    st.pressErrs = first.errs;
+    await first.ctx.close();
+  }
   const ctx = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
   await ctx.addInitScript(([v, sync]) => { try { localStorage.setItem("sb-nydqmigxorahfkfpkjnq-auth-token", v); window.__baywiseLeaveModal = true; if (sync) window.__baywiseSampleSync = true; } catch { /* a frame of another site */ } }, [JSON.stringify(sess), load && !st.loaded]);
   const DB = mockFirm(ws, {});
@@ -139,7 +159,7 @@ async function scanPage(p) {
 
 // A loaded firm kept in a file, so a walk-through opens it in seconds instead of loading it again.
 const fs = require("fs");
-const saveState = (st, file) => fs.writeFileSync(file, JSON.stringify({ ws: st.ws, docs: st.docs, leases: st.leases, loaded: st.loaded, files: [...st.files].map(([k, f]) => [k, f.type, f.body.toString("base64")]) }));
-const loadState = (file) => { const o = JSON.parse(fs.readFileSync(file, "utf8")); return { ws: o.ws, docs: o.docs, leases: o.leases, loaded: o.loaded, files: new Map(o.files.map(([k, type, b]) => [k, { type, body: Buffer.from(b, "base64") }])) }; };
+const saveState = (st, file) => fs.writeFileSync(file, JSON.stringify({ ws: st.ws, docs: st.docs, leases: st.leases, loaded: st.loaded, pressed: st.pressed, files: [...st.files].map(([k, f]) => [k, f.type, f.body.toString("base64")]) }));
+const loadState = (file) => { const o = JSON.parse(fs.readFileSync(file, "utf8")); return { ws: o.ws, docs: o.docs, leases: o.leases, loaded: o.loaded, pressed: o.pressed, files: new Map(o.files.map(([k, type, b]) => [k, { type, body: Buffer.from(b, "base64") }])) }; };
 
 module.exports = { open, pages, goto, freshData, session, saveState, loadState, scanPage, BAD_TEXT };
