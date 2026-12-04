@@ -34,6 +34,7 @@ notes parked in the plan before 1.3.3.5.
 | E1 | Net fund IRR above gross with nothing to say why: the reason is now written under the figures | E, the user |
 | E29a | "1 assets" (Portfolio Summary, Total Economics, the asset question) | E |
 | C21 | Old page names in instructions ("Leases →", "Documents tab", "Capital tab") | A18, C21, C18 |
+| W6 | Property Condition "Remaining $-13,248", Market Data "($-1.46)", and the business plan's market check wider than a phone (found once the test firm was loaded like the user's) | W |
 
 ## Open: figures (1.3.3.5.1)
 
@@ -75,6 +76,16 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | A8 | "60+ days late" counts disagree between pages | A |
 | A9 | Leverage 59.7% on one page, 63.1% on another; limit 30% vs 35 | A |
 | A1 | Home's "Actions needed" count is 127, then 135 once the leases are read | A |
+| B1 | The IC memo's "Portfolio impact" section does not match the Portfolio Impact page (equity $52.5M vs $39.7M, gross IRR 48.4% vs 53.7%) | B |
+| B2 | Underwriter: pressing "Detailed" changes the return with nothing typed (41.6% to 55.0%: Detailed sells on year-5 NOI, Quick on year 4) | B |
+| B4 | "Break-even occupancy" shows two figures on one page (95% and 152.0%) | B |
+| B5 | Comps: the exit value shown before "Apply to deal" is not the one applied on a Detailed deal ($7.19M vs $7.70M) | B |
+| B6 | "Going-in cap" differs by page for one deal (6.80%, 6.46%, 6.14%, 6.1%) with no label saying which NOI | B |
+| B9 | Underwriter: "Capex funded by" Lender / Equity and "SOFR (flat / spot)" change nothing | B |
+| B13 | Impossible inputs are accepted (price 0 gives "Infinity%", price -5, LTV 150%, hold 0) | B |
+| B15 | Rate cap wording contradicts the yearly rates (strike 3.91%, year 2 uncapped at 6.08%) | B |
+| B17 | Pipeline report "for Model Fund I" counts deals underwritten only in the joint venture | B |
+| B21 | A deal covering its debt 1.75x is told "Equity must fund shortfalls" (the default construction management fee is 1.5% of value every year) | B |
 
 ## Open: the sample firm ties out (1.3.3.5.2)
 
@@ -92,6 +103,8 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | E2b | Model Fund I has no peer row for its vintage, so Benchmarking shows no quartile | E |
 | C15 | The manual's mark-to-market figures for the sample rent rolls (86–195%) do not match the screen (+34.0%) | C |
 | C1 | Business plans missing on Model Fund I assets | C (recheck: seen on the thin test firm; the firm loaded like the user's has them) |
+| B3 | A new deal's first underwriting starts at 35% NOI growth and a 4% exit cap; sample deals show IRRs of 41% to 69% (sample realism, with P6) | B |
+| B23 | No sample acquisition documents, comps or submarket on the five pipeline deals | B |
 
 ## Open: consistency and wording (1.3.3.5.3)
 
@@ -130,6 +143,18 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | E27 | Finance type filter with one portfolio chosen gives an empty page | E |
 | E28 | Manual and app disagree (§7.120 all portfolios on stress; key dates empty; Return Sensitivity lists five inputs, the page three) | C15, E28 |
 | A23 | Smaller wording and cosmetic notes from walk-through A (A13, A23 to A28) | A |
+| B7 | Underwriter at computer width: typed figures are cut off in their boxes ("4,000,", "400,0(") | B |
+| B8 | Pipeline report PDF prints one line over another | B |
+| B12 | Pipeline at computer width: Underwrite, IC memo and Send to Portfolio Impact are behind "Scroll for 4 more columns" | B |
+| B14 | "committee&apos;s" printed on an issued memo | B |
+| B16 | Portfolio Impact: "— → —" rows and "$-0.43M" dry powder; the PDF drops % and x | B |
+| B18 | Old names: "screener", "Add to fund", "Fund impact", "inputs on the left" | B |
+| B20 | Instructions with no link ("set on the Debt tab", "on the Comps tab") | B |
+| B22 | "The screener's NOI differs from the Pipeline row" right after the first underwriting | B |
+| B24 | Acquisitions home: the "LOI" tile opens Pipeline unfiltered; a row opens the list, not the deal | B |
+| B25 | Phone: Underwriter with a deal (484 px) and an IC memo (477 px) slide sideways; Pipeline stage and calendar chips cut off | B |
+| B26 | Smaller notes from walk-through B (negative multiples, stage filters and totals, manual 7.2 and 7.37) | B |
+
 
 ## From the plan's parked notes (P)
 
