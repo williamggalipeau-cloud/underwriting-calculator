@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.3.5** (2026-12-04). The version shows at the foot of Home
+Version: **1.3.3.5.1** (2026-12-04). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -2054,7 +2054,8 @@ Sale costs       = sale price × sale cost %
 Net CF(N)        = operating CF(N) + sale − sale costs − loan balance
 IRR              = IRR of [−equity, net CF(1) … net CF(N)]
 Equity multiple  = Σ net CF ÷ equity
-Going-in cap     = year-1 NOI (before PM) ÷ price
+Going-in cap     = year-1 NOI (after the PM fee) ÷ price
+Sale price       = NOI of the year after the sale (after the PM fee) ÷ exit cap   (since 1.3.3.5.1, as Detailed)
 ```
 
 **Extensions.** Extensions needed = min(available extensions, ⌈(hold −
@@ -2265,7 +2266,7 @@ the modelled selling costs.
 - Uses and sources at closing show what is paid at closing and where the money comes from.
 - Levered figures are on the equity invested. Unlevered figures treat the asset as bought all in cash.
 - Cash flow to equity each year is NOI less tenant improvement and leasing costs, debt service, rate cap and extension costs, and fees.
-- Sale value = the final year's NOI ÷ the exit cap rate. Net sale proceeds = sale value − sale costs − the loan balance.
+- Sale value = the final year's NOI ÷ the exit cap rate (the NOI of the year after the sale on a deal underwritten in the Underwriter, since 1.3.3.5.1). Net sale proceeds = sale value − sale costs − the loan balance.
 - Peak equity is the most cash out at any point. Payback is the first year the cumulative cash turns positive.
 
 ### 7.8 Deal-level waterfall (Asset Return tab)
@@ -5059,7 +5060,7 @@ On **Sell/Hold Analysis → Whole fund**, the fund table adds net LP TVPI, LP
 DPI by the end of the fund's term (before extensions: how much cash LPs get
 back within the term) and GP promote. **All assets** applies one hold change
 to every held asset: "Change each hold by" ± years, or "Hold every asset to
-year" n; +0 puts every asset back on its base plan. Holds that would run past
+year" n. Since 1.3.3.5.1 the change counts from the hold each asset is showing (not from its base plan), and an asset set to refinance stays a refinance; Reset puts every asset back on its base plan. Holds that would run past
 the final extended term (or end before the decision date) are adjusted to
 the nearest allowed year, with a note naming them; a sale after the fund's
 term is flagged as needing the extensions.
@@ -6649,7 +6650,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - NOI: Quick takes year 1 NOI and a growth rate. Detailed builds each year from the rent roll, leasing assumptions and expenses.
 - Loan: the smallest of the loan-to-value limit and, in Detailed, the debt service coverage and debt yield tests. Floating is SOFR (limited by the rate cap) plus the spread; fixed is the rate you type.
 - Equity at closing = price + closing costs + loan fees + rate cap + capital plan − the loan.
-- Sale price = exit NOI ÷ exit cap rate, less sale costs and the loan payoff.
+- Sale price = exit NOI (the NOI of the year after the sale) ÷ exit cap rate, less sale costs and the loan payoff.
 - IRR and equity multiple are worked out on the equity in and each year's cash to equity, sale included.
 - Returns by exit cap rate reruns the whole model at each cap rate from 4.0% to 7.0%; the deal's own exit cap is the Base case row.
 
@@ -8154,7 +8155,7 @@ Only on a computer ("Computer"):
 
 **2. One move, every asset.** A factor moved on the whole portfolio is the same move on each asset: +3 points of vacancy is +3 points on every asset, +100 bps is +100 bps on every loan (each loan's cap or swap still applies). Each asset is underwritten again under it by the same function as on its own page (`applyStress`, then `underwrite`). The **portfolio IRR** is then worked from every asset's stressed cash flows on quarterly dates, each from its acquisition date, as on Portfolio Return. With no factor moved it is Portfolio Return's own figure.
 
-**What the page shows.** The answer: the portfolio IRR under the stress, the plan's, the change in points, and the odds. Two figures: the **lowest asset IRR** and the **lowest DSCR**, each with the asset's name and its figure in the plan. An asset whose return cannot be worked under the stress (its equity is gone) is named as the lowest, with "no return under this stress". Under Interest Rate Rise a note says how many of the portfolio's loans have a rate cap or swap that keeps a rise from the borrower, which is why a rise in rates can move the answer very little. Then the replay, the factors, and **Each asset**: its IRR in the plan and under the stress. Press an asset to open it.
+**What the page shows.** The answer: the portfolio IRR under the stress, the plan's, the change in points, and the odds. Two figures: the **lowest asset IRR** and the **lowest DSCR**, each with the asset's name and its figure in the plan. The DSCR is that of the hold year today falls in, and the tile says which year (since 1.3.3.5.1; it read the first year). An asset whose return cannot be worked under the stress (its equity is gone) is named as the lowest, with "no return under this stress". Under Interest Rate Rise a note says how many of the portfolio's loans have a rate cap or swap that keeps a rise from the borrower, which is why a rise in rates can move the answer very little. Then the replay, the factors, and **Each asset**: its IRR in the plan and under the stress. Press an asset to open it.
 
 **3. A year replayed.** On the whole portfolio each asset replays the year from its own market's history (the same ladder as on one asset: its submarket, its metro, its market from a data service, then the national series). A table lists the six factors: one figure where the move was the same in every market, a range where it was each market's own. The sliders sit at the average of the moves of the assets whose market has the history; moving one by hand ends the replay and carries on from there. If an asset's market has no history for a factor that other markets do, a note names the asset and the factor, and that factor is not moved for it.
 
@@ -8850,7 +8851,7 @@ column.
 | NOI | Calculated, not stored (not in the database) | Net operating income: revenue less operating expenses (direct NOI: entered NOI less PM fee) | §7.1 |
 | EGR | Calculated, not stored (not in the database) | Effective gross revenue: gross revenue less vacancy and credit loss | §7.1 |
 | Going-in cap | Calculated, not stored (not in the database) | Year-1 NOI ÷ purchase price | §7.7 |
-| Exit value | Calculated, not stored (not in the database) | Final-year NOI ÷ exit cap | §7.7 |
+| Exit value | Calculated, not stored (not in the database) | Final-year NOI ÷ exit cap (the year after the sale on an Underwriter deal) | §7.7 |
 | Equity | Calculated, not stored (not in the database) | Price + closing costs + cap premium + capex − loan | §7.6 |
 | Loan / price | Calculated, not stored (not in the database) | The full loan ÷ purchase price | §7.16 |
 | Loan constant | Calculated, not stored (not in the database) | Annual debt service ÷ loan (the rate if interest-only) | §7.6 |
@@ -9681,6 +9682,7 @@ Every future release is checked against these:
 | **1.3.3.1** | **Who else is on this asset or portfolio (your "ok. Do that", 12/3; "Same asset or portfolio", "Ask before saving", "Yes, one script").** An amber badge beside "Working on:" names a colleague on the same asset or portfolio and their page; while it shows, a save waits for **Save anyway** (one answer holds for that asset and those people). Only who and where is sent, nothing is stored, and `supabase/release_1_3_3_1.sql` keeps the channel to your firm's people. §7.117, §12.12 | Live 12/3 |
 | **1.3.3.2** | **Reset on every page where figures are tried out (your question of 12/3; "All six", "Leave it out", "Ask first", "Replace both"), and Property Use Mix ("Use it everywhere").** One **Reset** button, the look of Return Stress Testing's, on Sell/Hold Analysis, Value by method, Portfolio Impact, the Refinance planner, Distribution Analysis and the Risk Report's TI scenario; it asks first where the figures are saved for the firm and never deletes a saved scenario or proposal. "Office and industrial mix" is renamed Property Use Mix. §7.118 | Live 12/3 |
 | **1.3.3.3** | **Three figures explained or fixed (your questions of 12/3).** Return Stress Testing lists the chosen asset once, so its factors move the Portfolio IRR; a line under Interest Rate Rise says when a rate cap (on SOFR only) or a swap keeps a rise from changing the return; Capital & dry powder lists the parts of "Commitments used incl. plans" as amounts. No return figure changed. §7.119. | Live 12/3 |
+| **1.3.3.5.1** | **Figures (your ten answers, 12/4: "yes to all except 8. Set the business plan as of acquisition close date.").** The figures on the open list that were wrong or did not tie, each with a proof that failed first: called capital on one sum, the aged rent report as of the quarter, the loan drawn so far in the leverage limit, Quick selling on the year after the sale, one going-in cap, the partner promote, the liquidation row, the rate cap on its executed terms, and more. Three controls that moved nothing are gone. Nothing to run in Supabase. |
 | **1.3.3.5** | **The testing overhaul (your "The whole point of the end-to-end test is to identify the user facing gaps", 12/4).** New checks on every pull request (every page on the fully loaded sample firm and on an awkward firm, every control, figures worked a second time, direction checks, the bug hunt's proofs); reviewers with only the manual, a bug hunt and a picture pass before each release (`docs/TESTING.md`); the open list (`docs/OPEN_LIST.md`). Fixed: six calculation defects (stress on rent-roll assets among them) and the page defects the new walks found. |
 | **1.3.3.4** | **Stress testing on a portfolio basis (your "all scenarios should be able to run on an asset and portfolio basis", 12/3; "Yes to all six questions", 12/4).** Return Stress Testing opens on the whole portfolio: one move on every asset, the portfolio's IRR as the answer, each asset listed in the plan and under the stress, a year replayed from each asset's own market, and the odds and the risk-adjusted return for the portfolio (the markets assumed to move together). An asset carries the portfolio's stress and adds its own. Nothing to run in Supabase. See §7.120. |
 | **1.3.3** | **The phone "view and act" (your "The phone should be to view things and address items that need immediate attention only", 12/3), Report a problem, "Working on:" and your firm's name in Georgia.** One rule in one file decides what a phone may do: view everything, approve, complete a workflow step, mark an action done, ask Baywise, report a problem. Edit controls are not shown on a phone and one line says "Sorry - that task is only allowed on a computer". Report a problem is at the foot of every page; Admins get a red line on Home and a list in Setup → Firm (one script, `supabase/release_1_3_3.sql`). | Built 12/3 |
@@ -9709,6 +9711,25 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.3.5.1
+
+Figures. Nothing to run in Supabase.
+
+- **Why:** the reviewers and the bug hunt of 1.3.3.5 found figures that were wrong or did not agree between pages. Each was traced to its cause and has a proof that failed before the fix.
+- **Your ten answers, built:**
+  - Portfolio Summary and Home show the same called capital, line and dry powder as Portfolio Return. Model Fund I: nothing called yet, purchases on the credit line.
+  - A Risk Report for a past quarter reads the aged rent report as of that quarter end.
+  - The leverage limit counts the loan drawn so far.
+  - Quick prices the sale on the NOI of the year after the sale, as Detailed does. Pressing "Detailed" with nothing typed no longer moves the return.
+  - The stress test's lowest DSCR is the current hold year's, and says so.
+  - Going-in cap is year-1 NOI after the management fee over the price, everywhere.
+  - Gone, because they moved nothing: "Capex funded by" on the Underwriter, the flat SOFR box while a curve is in use, Sell/Hold "Term".
+  - The business plan stays as of the acquisition closing date; the page says so above its targets.
+  - An approval on a deal's or sale's workflow marks the calendar's IC approval done.
+  - Sell/Hold "Change each hold by" counts from what is showing and keeps a refinance.
+- **Also fixed:** a partner's realized promote; the liquidation row counted twice; the rate cap shown on its executed strike and term; Benchmarking under a year reads "n/m"; a distribution's "before" figure; negative years on Portfolio Return; the closing figures of a sale; unpriced offers sorted last; the lease apply screen counts months from today.
+- **Still open:** see `docs/OPEN_LIST.md` (the sample firm's tie-outs are 1.3.3.5.2; wording is 1.3.3.5.3).
 
 ### What's in 1.3.3.5
 

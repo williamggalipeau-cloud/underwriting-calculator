@@ -160,7 +160,7 @@ check(/minHeight: 132/.test(read("components/SellHold.jsx")) && !/style=\{\{ hei
 {
   const manual = read("docs/USER_MANUAL.md"), plan = read("docs/DEAL_DOCUMENTS_PLAN.md"), V = j(R + "/lib/version.js");
   check(V.APP_VERSION === JSON.parse(read("package.json")).version && V.APP_VERSION.localeCompare("1.2.2", undefined, { numeric: true }) >= 0, "version 1.2.2 or later, the same in lib/version.js and package.json");
-  check(/Version: \*\*1\.\d+\.\d+(\.\d+)?\*\*/.test(manual) && manual.includes("### What's in 1.2.2") && manual.includes("| **1.2.2** |") && manual.includes("### 7.71 Closing Calendar"), "the manual: version line, What's in 1.2.2, the roadmap row and the Closing Calendar section");
+  check(/Version: \*\*1\.\d+\.\d+(\.\d+)*\*\*/.test(manual) && manual.includes("### What's in 1.2.2") && manual.includes("| **1.2.2** |") && manual.includes("### 7.71 Closing Calendar"), "the manual: version line, What's in 1.2.2, the roadmap row and the Closing Calendar section");
   check(plan.includes("version 1.2.2, the closing calendar") && plan.includes("| 1.2.2 | **The closing calendar"), "the plan: the 1.2.2 entry and its row in Releases");
 }
 

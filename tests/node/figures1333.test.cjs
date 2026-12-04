@@ -81,7 +81,7 @@ check(/data-testid="commitments-used-parts">\{commitmentsUsedParts\(capital\)\.m
 
 // ── How this works and the manual ──
 const HW = j(R + "/lib/howItWorks.js");
-check(/^1\.3\.3\.[3-9]$|^1\.3\.[4-9]|^1\.[4-9]|^[2-9]\./.test(j(R + "/lib/version.js").APP_VERSION) && JSON.parse(read("package.json")).version === j(R + "/lib/version.js").APP_VERSION, "the version is 1.3.3.3 or later, the same in package.json");
+check(/^1\.3\.3\.[3-9](\.\d+)*$|^1\.3\.[4-9]|^1\.[4-9]|^[2-9]\./.test(j(R + "/lib/version.js").APP_VERSION) && JSON.parse(read("package.json")).version === j(R + "/lib/version.js").APP_VERSION, "the version is 1.3.3.3 or later, the same in package.json");
 
 console.log(fail ? `${fail} FAILED` : "ALL PASS");
 process.exit(fail ? 1 : 0);
