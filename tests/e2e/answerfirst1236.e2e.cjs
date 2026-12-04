@@ -100,7 +100,7 @@ const phoneTab = async (p, name) => {
     check(openNow.every((o) => !o), `${name}: the four input folds start closed on a deal that already has a price`);
     const sAcq = (await main.getByTestId("uw-fold-acq-summary").innerText()).trim(), sOps = (await main.getByTestId("uw-fold-ops-summary").innerText()).trim(), sLoan = (await main.getByTestId("uw-fold-loan-summary").innerText()).trim();
     check(sAcq === `${usd(uwDeal.quick.purchasePrice)} price · ${usd(uwDeal.quick.closingCosts)} closing costs`, `${name}: Acquisition's line is the price and closing costs ("${sAcq}")`);
-    check(sOps === `Yr 1 NOI ${usd(r0.years[0].noi)} · ${uwDeal.quick.holdYears}-yr hold · exit cap ${Number(uwDeal.quick.exitCapPct).toFixed(2)}%`, `${name}: Operations and exit's line is the NOI, the hold and the exit cap ("${sOps}")`);
+    check(sOps === `Yr 1 NOI after the management fee ${usd(r0.years[0].noi)} · ${uwDeal.quick.holdYears}-yr hold · exit cap ${Number(uwDeal.quick.exitCapPct).toFixed(2)}%`, `${name}: Operations and exit's line is the NOI (named as after the management fee since 1.3.3.5.2: the fold held two figures both called Yr 1 NOI), the hold and the exit cap ("${sOps}")`);
     check(sLoan.startsWith(`${uwDeal.quick.ltvPct}% LTV · ${usd(r0.loan)} · `), `${name}: Loan's line is the LTV, the loan and the rate ("${sLoan}")`);
     // The base row of the exit cap table is the answer.
     const baseRow = await main.getByTestId("uw-exit-cap-base").locator("td").allInnerTexts();
