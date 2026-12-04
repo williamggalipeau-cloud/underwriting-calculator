@@ -36,9 +36,7 @@ notes parked in the plan before 1.3.3.5.
 | C21 | Old page names in instructions ("Leases →", "Documents tab", "Capital tab") | A18, C21, C18 |
 | W6 | Property Condition "Remaining $-13,248", Market Data "($-1.46)", and the business plan's market check wider than a phone (found once the test firm was loaded like the user's) | W |
 
-## Open: figures (1.3.3.5.1)
-
-Figures that are wrong or do not tie. Each gets a proof that fails first, then the fix.
+## Fixed in 1.3.3.5.1 (so far)
 
 | # | What | Found by |
 |---|---|---|
@@ -50,8 +48,16 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | H8 | Income held by the waterfall is never paid when no later capital event comes | H |
 | H9 | GP parties whose promote shares add to more than 100% are each paid in full | H |
 | H10 | The sub line cost of the last part month is not charged | H |
-| H15 | The vacancy stress's longer downtime is not read on an asset with no rent roll (or the manual is wrong) | H |
+| H15 | The vacancy stress's longer downtime is not read on an asset with no rent roll (or the manual is wrong) Fixed in the manual: such an asset has no downtime of its own. | H |
 | H16 | The asset waterfall counts leap days from 2001 (pref off by a few hundred dollars) | H |
+| B3 | A new deal's first underwriting starts at 35% NOI growth and a 4% exit cap; sample deals show IRRs of 41% to 69% (sample realism, with P6) The start is now the firm's market data for the deal's market (a plain 3% with none), with its source shown; the sample deals' own figures follow in 1.3.3.5.2. | B |
+
+## Open: figures (1.3.3.5.1)
+
+Figures that are wrong or do not tie. Each gets a proof that fails first, then the fix.
+
+| # | What | Found by |
+|---|---|---|
 | E2 | Benchmarking shows a net IRR of -88.7% for Model Fund I where Portfolio Return shows "n/m" | E |
 | E3 | Benchmarking, separate account: the public market table shows 42.6% vs 14.7% on every index (the two sides look swapped) | E |
 | E5 | "Called" and "dry powder" differ between Portfolio Summary and Portfolio Return on all three sample portfolios | E |
@@ -67,7 +73,7 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | C3 | Debt, rate protection (two amortizing sample assets): premium on the fold differs from the schedule's total; "all-in strike 9.50%" where strike + spread is 6.41% | C (recheck) |
 | C4 | Debt: loan constant and monthly payment are on the full loan, annual debt service on the drawn balance; the labels do not say so | C |
 | C5 | Two "year 1 debt yields" (18.38% and 18.58%) and two LTVs on one page | C |
-| C6 | Rent Roll "Mo. Left" counts from the purchase date, not today; WALT 3.0 years on one page and 3.79 on another | C |
+| C6 | (Rent Roll "Mo. Left" now counts from today, 1.3.3.5.1.) Still open: the lease apply screen's "Months remaining" and WALT 3.0 years on one page and 3.79 on another | C |
 | C8 | Debt, rate cap inputs mix what is typed with the executed cap in one table | C |
 | C10 | Asset Return's yearly row does not add up (construction management fees are left out of the row) | C |
 | C11 | Business plan budget (joint venture): the plan column does not add to its cash flow ($5,613) | C |
@@ -99,6 +105,7 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 
 | # | What | Found by |
 |---|---|---|
+| B3b | Left from B3: a new deal still starts at a 4% exit cap (to be read from the firm's market data cap rates), and the sample deals carry NOI growth of 20% to 35% a year, so they show IRRs of 41% to 69% | B |
 | S1 | A new firm gets market data, valuations, business plans, prospects, photos and comps only when "Load Model Fund I" is pressed; the automatic load does not add them (the "no manual loading" rule) | Claude |
 | C2 | The sample lease for a tenant does not tie to the rent roll (Blue Mesa Fulfillment: abstract ends 4/30/2027 at $17.94; rent roll ends 6/27/2029 at $42.07) | A5, C2 |
 | A10 | Sample sale dates are out of order | A |
@@ -111,7 +118,6 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | E2b | Model Fund I has no peer row for its vintage, so Benchmarking shows no quartile | E |
 | C15 | The manual's mark-to-market figures for the sample rent rolls (86–195%) do not match the screen (+34.0%) | C |
 | C1 | Business plans missing on Model Fund I assets | C (recheck: seen on the thin test firm; the firm loaded like the user's has them) |
-| B3 | A new deal's first underwriting starts at 35% NOI growth and a 4% exit cap; sample deals show IRRs of 41% to 69% (sample realism, with P6) | B |
 | B23 | No sample acquisition documents, comps or submarket on the five pipeline deals | B |
 | D1 | Sample sales are priced at about half the app's own value (Route 9: value now $25.92M, contract $13.15M; the memo asks to approve a loss) | D (with P6) |
 | D6 | Choosing a "saved snapshot" in the asset list quietly adds it to the portfolio | D (with A11) |
