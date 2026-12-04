@@ -104,6 +104,10 @@ body {
   main .grid > * { min-width: 0; }
 }
 
+/* 1.3.3.5 (the awkward firm): a list is never wider than the box it is in. A list is as wide as its longest choice,
+   so a long portfolio or asset name pushed six pages wider than a phone. */
+select { max-width: 100%; }
+
 /* 1.2.1 (the phone pass, mockup F): a list as a card per row on a phone
    (components/CardSwitch.jsx). A cell shows when it has data-card: its label
    is drawn before the value; "title" is the card's first line, "chip" sits at

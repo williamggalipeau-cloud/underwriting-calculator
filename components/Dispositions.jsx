@@ -352,8 +352,8 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
                 </tr>
               ))}</tbody>
             </table></div>
-            <table className="text-xs tabular-nums" data-testid="track-totals"><thead className="text-gray-500"><tr>{["", "Sales", "Purchase", "Sale", "Net proceeds", "Profit"].map((h) => <th key={h} className="px-2 py-1 text-left font-medium">{h}</th>)}</tr></thead>
-              <tbody>{trackTotals(rows).map((t) => <tr key={t.key} className={t.key === "Firm" ? "font-semibold" : ""}><td className="px-2 py-1">{t.key}</td><td className="px-2 py-1">{t.sales}</td><td className="px-2 py-1">{money(t.purchase)}</td><td className="px-2 py-1">{money(t.sale)}</td><td className="px-2 py-1">{money(t.net)}</td><td className="px-2 py-1">{money(t.profit)}</td></tr>)}</tbody></table>
+            <div className="overflow-x-auto"><table className="text-xs tabular-nums" data-testid="track-totals"><thead className="text-gray-500"><tr>{["", "Sales", "Purchase", "Sale", "Net proceeds", "Profit"].map((h) => <th key={h} className="px-2 py-1 text-left font-medium">{h}</th>)}</tr></thead>
+              <tbody>{trackTotals(rows).map((t) => <tr key={t.key} className={t.key === "Firm" ? "font-semibold" : ""}><td className="px-2 py-1">{t.key}</td><td className="px-2 py-1">{t.sales}</td><td className="px-2 py-1">{money(t.purchase)}</td><td className="px-2 py-1">{money(t.sale)}</td><td className="px-2 py-1">{money(t.net)}</td><td className="px-2 py-1">{money(t.profit)}</td></tr>)}</tbody></table></div>
             <p className="text-xs text-gray-500">IRR, multiple and profit for a whole sale run through the asset&apos;s model with the realized sale; for a partial sale they cover the part sold (its share of equity in, its net proceeds out). UW = the frozen acquisition underwriting when there is one, else the model without the sale.</p>
           </>
         )}

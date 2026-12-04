@@ -74,7 +74,8 @@ async function walk(firm, where, portfolio) {
   check(left("errors").length === 0, `${who}: no page stops with an error${left("errors").length ? `: ${left("errors").slice(0, 6).join(" ;; ")}` : ""}`);
 }
 
-(async () => {
+module.exports = { awkwardData, LONG_FUND };
+if (require.main === module) (async () => {
   const b = await chromium.launch();
   const data = awkwardData();
   const pc = await FF.open(b, { width: 1280, height: 900, data, load: false, name: "Awkward & Sons Capital Management Company of North America, LLC" });

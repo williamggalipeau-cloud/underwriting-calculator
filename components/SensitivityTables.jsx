@@ -55,8 +55,9 @@ function fmtCell(val, metric) {
 
 function fmtHeader(val, varKey) {
   if (varKey === "exitCapRatePct") return `${val.toFixed(2)}%`;
-  if (varKey === "rentPerSF") return `$${val.toFixed(2)}`;
-  if (varKey === "purchasePrice") return `$${(val / 1_000_000).toFixed(1)}M`;
+  // 1.3.3.5: a figure below zero has its sign before the dollar sign (an asset with no rent typed in showed "$-1.00").
+  if (varKey === "rentPerSF") return `${val < 0 ? "−" : ""}$${Math.abs(val).toFixed(2)}`;
+  if (varKey === "purchasePrice") return `${val < 0 ? "−" : ""}$${(Math.abs(val) / 1_000_000).toFixed(1)}M`;
   if (varKey === "noiGrowthPct") return `${val.toFixed(1)}%`;
   if (varKey === "noiYear1") return `$${(val / 1_000).toFixed(0)}k`;
   return String(val);
