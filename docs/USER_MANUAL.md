@@ -932,23 +932,30 @@ skill, agent or connector beyond the two Supabase tools noted above).
   an Anthropic key; none exists in the repository.
 - **1.3.3.5** — a new session (12/4, the testing overhaul). The session
   record, counted when this was written, shows: the **Supabase connector's
-  `execute_sql`** three times, each a read (the shape of your firm's sample
-  data: how many assets, units, plans and documents, so the test firm could
-  be made to match it; no figure of yours was copied into the repository);
+  `execute_sql`** nine times, each a read (three for the shape of your
+  firm's sample data: how many assets, units, plans and documents, so the
+  test firm could be made to match it; four to find where your uploaded
+  market data files are kept, for the next patch, one of which asked for a
+  column that does not exist and read nothing; two to see that the NOI
+  growth series is in your upload, also for the next patch; no figure of
+  yours was copied into the repository);
   `subscribe_pr_activity` once (watching this release's pull request); the
   **QA Bug Hunter skill** twice (the plugin you added: `qa-bug-hunter:hunt`
-  and the skill it starts), on the calculation files; and **six agents**:
-  five general-purpose agents as reviewers who were given only this manual
+  and the skill it starts), on the calculation files; and **nine general-purpose agents**:
+  five as reviewers who were given only this manual
   and the running app (Home, Setup and Library; Acquisitions; Asset
   Management; Property Management and Dispositions; Portfolio Management
-  and Finance), and one that ran the bug hunt; and **two agents from the pr-review-toolkit
+  and Finance), one that ran the bug hunt, and three that traced the
+  reviewers' figure faults to their causes for the next patch (1.3.3.5.1);
+  and **two agents from the pr-review-toolkit
   plugin, once each: pr-test-analyzer** (could the new tests fail?) and
   **silent-failure-hunter, new to this list** (do the fixes hide a wrong
-  figure?). All eight were told to change
+  figure?). All eleven were told to change
   nothing in the repository; the bug hunt wrote its proofs in its own
   folder, which Claude then copied into the tests. Snagly and QA My App
   were not called (they are for the next patch's picture checks). **The
-  live database was read three times and not changed; the release has no
+  live database was read nine times (one of them read nothing) and not
+  changed; the release has no
   database script.**
 - **1.3.3.4** — a new session (12/4). The session record, counted when
   this was written, shows two cloud-session tools already in the table:

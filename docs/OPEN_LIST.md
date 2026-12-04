@@ -128,6 +128,7 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | D6 | Choosing a "saved snapshot" in the asset list quietly adds it to the portfolio | D (with A11) |
 | D16 | Disposition Candidates and Track Record empty, taxes "no budget" on the sample fund | D (recheck: seen on the thin test firm) |
 | D26b | Sample details: every buyer a "Private investor", wrong counties in parcel notes, a $180,000 roof job against a $10,800 finding | D |
+| S8 | The sample firm has no closed or withdrawn sale, so "Include closed and withdrawn" on Assets for Sale and Offers shows nothing | control check |
 
 ## Open: consistency and wording (1.3.3.5.3)
 
@@ -190,6 +191,7 @@ Figures that are wrong or do not tie. Each gets a proof that fails first, then t
 | D24 | Rent Delinquency: "Trend (2.4%)" and "2.9 months of rent" do not say of what | D |
 | D25 | Phone: Sell/Hold assumptions box scrambled; Offers card cuts the buyer's name | D |
 | D27 | The sale memo's "Returns: sell now or hold" section has no hold figure | D |
+| K27 | Two lists show nothing when a choice is made until a button beside them is pressed ("Memo deal", "Memo sale" on IC Memos); "Compare against" on Portfolio Impact changes nothing until another pipeline asset is ticked, with no words saying so | control check |
 
 ## Open: gaps in the tests themselves (1.3.3.5.1)
 
@@ -207,6 +209,7 @@ From the independent review of 1.3.3.5's new tests and fixes (12/4). The other p
 | S5 | Simulated years with no IRR are dropped from the odds without a count | review |
 | S6 | A sale document whose asset was deleted is no longer listed anywhere on Dispositions | review |
 | T14 | The fixes of 1.3.3.5.1 that are on a screen only (B1, B17 on the loaded firm, A1, C4, C5, C24 labels, the "Sold" line) have node proofs or none; each needs a look in the browser tests before the release | Claude |
+| T15 | The control check uses each page in Model Fund I only; the GP Economics box "Show portfolios with an outside GP" needs "All portfolios" | control check |
 
 ## From the plan's parked notes (P)
 
