@@ -9944,6 +9944,7 @@ The sample firm ties out. Nothing to run in Supabase. Sample data version 35 loa
 - **Found by the follow-up review of those fixes (three reviewers), and fixed before it was shown:**
   - The sold asset's June 2026 on its business plan: the expense and recovery lines were a whole year's in one month (taxes $730,500 against $30,000 in May); they are now the 15 days' ($14,784).
   - "Underwritten vs. actual + projected" counted the sold asset's 15-day last year as twelve months (22.01%); it now reads 21.8% with every other page.
+  - A sold asset's last year on the business plan has the months from its anniversary month to the sale month (one to thirteen). A bug hunt on other sale dates found a month too many or too few when the sale fell on a different day of its month than the purchase; the plan's months now always add up to the model's years.
   - This manual's sample asset table: the underwritten IRRs of Summit, Foundry and Orchard, and Orchard's current IRR, are the ones the pages show.
 - **Not in this release** (each is on the open list with its release): the sample assets taking rents, growth and cap rates from your uploaded market data, and the sample sale prices with it; cost basis as capital actually paid, with the model validation tests; an expired lease reading vacant from its end date (it is labelled on the rent roll for now); the part sale of an asset; one dry powder figure with and without a capital record.
 
