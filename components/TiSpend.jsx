@@ -8,7 +8,8 @@ import { capitalJobs, constructionXlsx, detectConstructionFile, importConstructi
 import { parseCSV, downloadBlob } from "@/lib/fundTerms";
 import { readXlsxGrid, writeXlsx } from "@/lib/xlsx";
 
-const money = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `$${Math.round(Number(v)).toLocaleString("en-US")}`);
+// 1.3.3.5: the sign goes before the dollar sign (a job over its budget showed "Remaining $-13,248").
+const money = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${Number(v) < -0.5 ? "−" : ""}$${Math.abs(Math.round(Number(v))).toLocaleString("en-US")}`);
 const FLAG = { amber: "bg-amber-50 text-amber-800", red: "bg-red-50 text-red-700" };
 
 async function gridOf(file) {
