@@ -86,7 +86,10 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fail
   await FX.openTab(p, /^Rent Roll/);
   await p.waitForTimeout(800);
   t = await main.innerText();
-  check(/2 assets in /.test(t), `asset list scoped: ${(t.match(/\d+ assets?[^\n]*/) || [""])[0]}`);
+  // 1.3.3.5.2 (open list A11, E59): the line counts the portfolio's assets and names a pipeline underwriting as one,
+  // not as an asset (it read "2 assets in ..."). The list itself still offers both.
+  const pickOpts = await p.locator("#asset-picker option").evaluateAll((os) => os.filter((o) => o.value && o.value !== "all").length);
+  check(/(^|\D)1 asset in [^\n]* · 1 pipeline underwriting/.test(t) && pickOpts === 2, `asset list scoped: one asset and one pipeline underwriting, both in the list (${(t.match(/\d+ assets?[^\n]*/) || [""])[0]}; ${pickOpts} in the list)`);
   check(saves === savesBefore, "choosing a fund changes no data (nothing saved)");
   check(metaPuts.some((d) => d.data?.working_on === JV), "remembered on the person's sign-in (user metadata)");
 
