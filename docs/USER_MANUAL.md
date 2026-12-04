@@ -2,7 +2,7 @@
 
 Live site: https://baywise.baysidecre.com (hosted on Vercel since 1.1.7; the old GitHub Pages address is retired)
 Repository: `williamggalipeau-cloud/underwriting-calculator`
-Version: **1.3.3.1** (2026-12-03). The version shows at the foot of Home
+Version: **1.3.3.2** (2026-12-03). The version shows at the foot of Home
 (since 1.3.2; it was beside the Baywise name in the top bar) and at the top of the Change log. See [§13 Roadmap](#13-roadmap)
 for what's in 1.0, what comes next and how releases work.
 
@@ -440,7 +440,7 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 
 **One look (1.2.0).** Text is never smaller than 12 points; page titles are one size; labels are in sentence case. Colour is kept for status (red past due or negative, amber due now or a warning, green in place) and for the one main action on a screen; types (Fund, Lease, Loan) are plain grey. Export buttons read **Export Excel** and **Export PDF**; add buttons read **Add** and the thing (Add lease, Add prospect). Negative amounts are in brackets, ($1,250).
 
-**Sub-tabs on the two longest screens (1.2.1).** **Portfolio Return** opens on **NAV** and has three more sub-tabs: **Returns** (rent delinquency, underwriting against actual, NOI against budget, the portfolio's terms, the asset roster, performance attribution), **Capital** (GP commitment, cost of capital, fund expenses, the subscription line, capital called and dry powder, capital activity) and **Cash flows** (the timeline, the LP / GP waterfall, cash yield, cash flows by year). They replace the "On this page" index. **Asset Business Plan** has **Plan** (market check, thesis, KPIs, operating / financing / exit, milestones, risks, budget against plan against actual, revisions), **Leasing** (the unit-by-unit leasing plan, the office and industrial mix), **Capital** (the capital plan) and **Photos and map**. Nothing was removed; each section is on one sub-tab. Changing sub-tab does not lose anything you were typing.
+**Sub-tabs on the two longest screens (1.2.1).** **Portfolio Return** opens on **NAV** and has three more sub-tabs: **Returns** (rent delinquency, underwriting against actual, NOI against budget, the portfolio's terms, the asset roster, performance attribution), **Capital** (GP commitment, cost of capital, fund expenses, the subscription line, capital called and dry powder, capital activity) and **Cash flows** (the timeline, the LP / GP waterfall, cash yield, cash flows by year). They replace the "On this page" index. **Asset Business Plan** has **Plan** (market check, thesis, KPIs, operating / financing / exit, milestones, risks, budget against plan against actual, revisions), **Leasing** (the unit-by-unit leasing plan, Property Use Mix), **Capital** (the capital plan) and **Photos and map**. Nothing was removed; each section is on one sub-tab. Changing sub-tab does not lose anything you were typing.
 
 **On a phone (1.2.1).** Every screen fits the width of a phone. A table wider than the screen scrolls sideways inside its own box, with its first column fixed, and a line under it says how much is hidden: "Swipe for 10 more columns →" (on a computer, "Scroll for…"). Four lists show as **cards**, one a row, with a **Cards | Table** switch at the top right (Table is the full table in its scroll box): **Asset Summary** (square feet, occupancy, price, equity, IRR, multiple, fair value and NAV on the card; the other 26 figures are in Table), **Pipeline** (market, square feet, asking price, cap rate, stage, next step, and a blue **Move to [next stage]** button on the card), **Offers** (every field, one to a line) and the **Document Library**. On a computer these lists are the tables they were.
 
@@ -459,6 +459,8 @@ Return) and **New report** (Reports). Owners also see **Sample data (test)
 **New in 1.2.9.** **Reports.** Library → **Reports** is one screen with no inner tabs: choose the **report** (**Performance Report**, **Risk Report** or **Custom Report**), the **portfolio** or one **asset**, and the **quarter**. The quarterly report is now called the **Performance Report**, and no report carries "(internal)" in its name. A Performance Report has four parts, for a portfolio and for one asset: **Performance** (what the report always held), **Operations** (leases starting in the quarter, units able to lease, prospects, rent past due, capital projects; for one asset also its rent roll), **Debt and risk** (loans and maturities and the watch list; for one asset its loan's recourse and its tenants to watch) and **Activity** (purchases and sales closed or in process, IC memos, and the Closing Calendar's next 90 days). Untick a part to leave it out. The Performance Report gives the short view of debt and risk and points to the **Risk Report** for the detail; the Risk Report points back. The new **Custom Report** is a row per asset with a total and a chart of one measure: pick the assets, the period and the measures, download it as PDF or Excel, save it to run again, and file a run. Issued reports and filed runs are listed under the report and in the **Document Library**. The sign-in form no longer offers **Create an account**, which could not work with new sign-ups off. See §7.82. No database change. Sample data version 27 (it loads by itself).
 
 **New in 1.3.1.1.** **Small layout fixes found on a phone-width walk through the app.** Nothing to run in Supabase. **Acquisition Documents:** the filter boxes no longer run off the side of a phone. **Disposition Documents:** the list is cards on a phone, as on the other document pages. **Track Record, Offers, Assets for Sale, Portfolio Summary, Distribution Analysis:** a heading and its buttons wrap instead of squeezing. **Asset Return:** the second list of assets is gone; the page follows the asset chosen at the top. **Documents:** a GP partner agreement is named as one and opens GP Partners; a status badge has its own line on a card; an **Upload** button at the top opens the upload box. **Active Leasing:** the Total row says what each figure is on a phone. **Cards:** the buttons on a card look the same on every page.
+
+**New in 1.3.3.2.** **One Reset button on every page where you try out figures, and the box renamed Property Use Mix.** Nothing to run in Supabase. Six pages now have the same **Reset** button that Return Stress Testing has, in the same look: **Sell/Hold Analysis** (beside the decision date), **Valuation → Value by method** (at the top of the card), **Portfolio Impact** (beside "Compare against"), **Portfolio Debt → Refinance planner**, **Distribution Analysis** (beside Distribute) and **Reports → Risk Report** (in the scenario box under the TI funding table). Reset puts that page's trial figures back to what the page opens with before anyone changes them, and it is greyed out when nothing has been changed; rest on it to read what it will put back. On the three pages whose trial figures are saved for your whole firm (Sell/Hold, Value by method, the TI scenario) it asks first, and only someone who may edit sees it. It never deletes a saved scenario, a distribution proposal, a planned or closed refinance, a value already used for a quarter or an appraisal. "Reset to base plan" on Sell/Hold and "Put every rate back to where it starts" under Value by method are gone: Reset does their work. The Underwriter has no Reset, by your choice: its figures are the deal's saved underwriting. The box "Office and industrial mix" is now **Property Use Mix** on Portfolio Summary, Rent Roll and Asset Business Plan → Leasing; its figures are unchanged. Details: §7.118.
 
 **New in 1.3.3.1.** **You see when a colleague is on the same asset or portfolio, and a save asks first.** When someone else of your firm has the same asset open (any of its pages), or the same portfolio, an amber badge appears beside "Working on:": "Ed Example is also on this asset (Rent Roll)". With more than one colleague it says "Ed Example and 1 other are also on this asset", and resting on it lists each person and their page. While the badge shows, a change you make is not saved by itself: the badge turns into the question "Ed Example is also on this asset. Save anyway?" with a **Save anyway** button (the bar at the top still says "Unsaved changes", and its Save changes button is the same answer). Your answer holds while the same people stay on that asset, so you are asked once, not on every change; a colleague who arrives later, or another asset, is asked about again. If they leave before you answer, your change is saved as usual. Saving itself has not changed: two people's changes are still joined field by field, and you are told if you both changed the same field. Home, Pipeline, Setup and the other pages that belong to no one asset or portfolio never show the badge. It shows on a phone too. **One script to run in Supabase:** `supabase/release_1_3_3_1.sql`; until it is run the badge stays hidden and everything else works as before. See §7.117.
 
@@ -924,6 +926,17 @@ skill, agent or connector beyond the two Supabase tools noted above).
   database script, `supabase/release_1_2_10.sql`, for you to run, which
   Claude tried on a throwaway Postgres on its own machine. Claude never saw
   an Anthropic key; none exists in the repository.
+- **1.3.3.2** — a new session (late afternoon of 12/3). The session
+  record, counted when this was written, shows: one **Explore** agent
+  (read-only: it read every page of the app and listed which have trial
+  figures, where each keeps them and what each opens with; its list is the
+  basis of the scope you agreed), and two cloud-session tools already in
+  the table: `subscribe_pr_activity` once (watching this release's pull
+  request) and `send_later` once (a check on its tests). The four scoping
+  questions were asked with the session's own question box, which is not a
+  connector. No skill, no other connector. The pull request was opened
+  with the `gh` command line. **The live database was not read or
+  changed, and the release has no database script.**
 - **1.3.3.1** — the same session (mid-afternoon of 12/3). The session
   record, counted when this was written, shows one connector call since
   the 1.3.3 entry: the cloud session's `unsubscribe_pr_activity` once (the
@@ -938,6 +951,8 @@ skill, agent or connector beyond the two Supabase tools noted above).
   may see and say who is there; a person of another firm sees nothing and
   is refused; a made-up channel name is refused). The live channel itself
   could not be tried from here: it needs two signed-in people (§12.12).
+  Done by you the same day: you ran the script and the check with Ed on
+  two computers passed.
 - **1.3.3** — a new session (the afternoon of 12/3). The session record
   shows one connector call, a cloud-session tool already in the table:
   `subscribe_pr_activity` (watching this release's pull request), counted
@@ -1533,7 +1548,7 @@ underwriting-calculator/
 │   ├── UnitRoll.jsx          Rent Roll tab: rent roll editor and CSV / Excel import
 │   ├── LeaseHistory.jsx      Rent Roll: leases in effect today, a unit's lease history, move-outs
 │   ├── UnderwritingBar.jsx   Model in, the underwriting tabs, the comparison and the conversion choice (1.1.35)
-│   ├── UnitMix.jsx           Office and industrial mix (Rent Roll editor; Asset Business Plan view)
+│   ├── UnitMix.jsx           Property Use Mix (Rent Roll editor; Asset Business Plan view)
 │   ├── Delinquency.jsx       The aged receivables upload (any accounting system) and the Rent Roll's delinquency line
 │   ├── RentDelinquency.jsx   Property Management → Rent Delinquency tab (1.1.37)
 │   ├── Leases.jsx            Leases tab (lease documents, abstracts, apply to rent roll, mismatch flags)
@@ -1595,7 +1610,7 @@ underwriting-calculator/
 │   ├── capPricer.js          Bachelier cap pricer and vol surface
 │   ├── covenants.js          The one place a loan's covenants come from (1.1.33)
 │   ├── capitalProjects.js    Capital projects: the list behind the Capex Budget, plan vs. budget
-│   ├── unitMix.js            Office and industrial mix by unit: at purchase, target, today
+│   ├── unitMix.js            Property Use Mix by unit: at purchase, target, today
 │   ├── assetMetrics.js       Price per SF, break-even occupancy, the comps of a sale
 │   ├── assetFees.js          GP profit, GP promote, GP ROE (Asset Return); projected fee revenue (no screen shows it since 1.2.1)
 │   ├── cashYield.js          Projected cash-on-cash yield (asset and portfolio)
@@ -2824,6 +2839,7 @@ Cash yield on equity NAV = trailing-12-month distributions ÷ equity NAV
 - Equity NAV = fair value − the loan balance + the asset's cash reserve. Unrealized gain = fair value − cost and the capital spent since.
 - TVPI = (distributions + NAV) ÷ contributions.
 - The portfolio's NAV and interim returns are on Portfolio Return.
+- Under Value by method, Reset puts every rate and setting back to where it starts for the asset. It asks first. The method you chose, values already used for a quarter and appraisals are kept.
 
 ### 7.16 Asset Summary (`lib/assetSummary.js`)
 
@@ -4687,6 +4703,7 @@ changes nothing. The Debt tab stays for one asset's loan.
 - The maturity ladder shows the balance maturing each year on current terms, and if every extension is taken.
 - The refinance planner shows the new loan each test allows, which test sets it, the payoff of the current loan, and the cash out or pay-down.
 - A covenant compliance certificate tests a quarter's DSCR, debt yield and LTV against the loan's covenants.
+- Reset puts the refinance planner back to the first loan and its starting terms. A refinance planned or closed on an asset is kept.
 
 ### 7.46 Property Management (`lib/propertyMgmt.js`, phase T)
 
@@ -6058,7 +6075,7 @@ every stated fact and quote.
 Tests: `tests/node/facts1117.test.cjs`, `tests/node/sampleTieOut.test.cjs`
 (section 13), `tests/e2e/facts1117.e2e.cjs`.
 
-### 7.67 Capital projects and the office and industrial mix (`lib/capitalProjects.js`, `lib/unitMix.js`, version 1.1.30)
+### 7.67 Capital projects and Property Use Mix (`lib/capitalProjects.js`, `lib/unitMix.js`, version 1.1.30)
 
 Two pieces of underwriting detail that carry into the Asset Business Plan.
 Neither moves a return: the model still sees one Capex Budget, funded at
@@ -6112,7 +6129,7 @@ under it. Before, the PDF printed the plan's own rows with spent as typed.
   portfolio-wide views by project and construction manager (Construction
   Management, 1.5).
 
-**Office and industrial mix.** Rent Roll → Office and industrial mix (below
+**Property Use Mix.** Rent Roll → Property Use Mix (below
 the unit table).
 
 - **On each unit:** its **Use** (Industrial, Flex, Office, Retail, Other)
@@ -6127,7 +6144,7 @@ the unit table).
   Office SF (asset setup → Building, §7.66). A difference is stated in SF.
 - **Targets:** a target % of SF and a target % of rent for each use, and a
   target office build-out. A set that does not add up to 100% is flagged.
-- **Asset Business Plan → Office and industrial mix:** at purchase, today
+- **Asset Business Plan → Property Use Mix:** at purchase, today
   and target, with the points to go (target − today). At purchase is the
   closing model's rent roll where the asset has one, else the rent roll on
   the acquisition date. Today is the rent roll as of today, so it moves when
@@ -6570,6 +6587,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - Compare candidates ranks each deal alone by its effect on the net investor IRR.
 - Break-even price is the highest price at which the portfolio's net investor IRR stays at or above its target with no new breach.
 - A saved scenario is frozen with its inputs, results, who saved it and when.
+- Reset puts the candidates and Compare against back to how the page opened. Saved scenarios are kept.
 
 **Distribution Analysis** (the full rules are in §7.34). How much the portfolio can distribute for a quarter, and how it splits.
 - Asset cash: each asset's cash at quarter end (uploaded from Yardi, typed, or the model's projection), less lender reserves, committed tenant and capital costs, and 3 months of operating expenses kept back.
@@ -6577,6 +6595,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - Distributable cash = asset cash + portfolio cash available − the subscription line repayment.
 - The distribution (a percent of distributable cash or an amount) is split between investors and the GP by the portfolio's waterfall.
 - Yield = the investors' distribution × 4 ÷ their contributed capital, and ÷ their net asset value.
+- Reset puts Distribute back to 100% of distributable cash. Proposals and paid distributions are kept.
 
 **Return Stress Testing** (the full rules are in §7.18). How the returns move when things go worse than planned.
 - Each slider worsens one input and reruns the asset's model: vacancy, rent or NOI growth, interest rate, exit cap, operating expenses, and construction, tenant and capital costs.
@@ -6584,6 +6603,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - On an asset with a rent roll, added vacancy takes that many points of gross rent each year, on top of the vacancy its leases already produce; on an asset without one it is added to the vacancy rate, and renewals and downtime worsen to match.
 - A rate increase is added to the spread (floating) or to the fixed rate.
 - The portfolio effect reruns the stressed asset's cash flows inside its portfolio and recomputes the portfolio's IRR.
+- Reset puts every factor back to 0 for the asset. Reset all also puts back the typed standard deviations, the risk-free rate and the target.
 
 **Return Stress Testing, "How unusual is this stress?"** (the full rules are in §7.47; 1.2.12). How likely a stress like this is in any one year.
 - Each factor you move shows the odds of a move that large or larger in one year, in the direction that hurts: its size is divided by that factor's standard deviation (a typical one-year move) and read off a bell curve.
@@ -6600,6 +6620,7 @@ You asked on 11/30 for the **ⓘ How this works** link that Home has on the Unde
 - Hold to year n: the cash flows after the decision date, then a sale valued the same way.
 - Refinance and hold: a new loan sized to the lower of loan to value and debt service coverage repays the old one; any cash out is paid on the decision date.
 - Forward IRR treats today's net proceeds as the money invested by holding. It is compared with the portfolio's hurdle.
+- Reset puts every asset back to its base plan, its own exit cap and the starting refinance terms, and the decision date back to today. It asks first. Saved scenarios are kept.
 
 **GP Economics** (the full rules are in §7.49). What the GP side earns: its return on invested capital and its share of the promote.
 - Promote: what the portfolio's waterfall pays the GP beyond its capital's own share. It is a capital gain, counted in the year each asset is sold.
@@ -6889,6 +6910,7 @@ Not in this release: uploaded Excel and PowerPoint templates (they come with Cha
 - A Custom Report shows the measures you switch on, one row an asset, with a total row. A return has no total.
 - Save a Custom Report to run it for any quarter. A filed run never changes.
 - The Risk Report is for owners and editors.
+- In the Risk Report's TI funding table, Reset removes every scenario action. It asks first. Nothing changes on any asset.
 
 ### 7.83 Chat (`components/ChatPanel.jsx`, `lib/chatTools.js`, `lib/chatTalk.js`, `lib/chatClient.js`, `supabase/functions/chat`, `supabase/release_1_2_10.sql`, version 1.2.10)
 
@@ -8016,7 +8038,37 @@ Only on a computer ("Computer"):
 
 **Limits.** The badge says who has the page open, not who is typing. It needs both people to be online; a person whose connection has dropped leaves the badge within about a minute. It does not lock anything.
 
-**Tests.** `tests/node/presence1331.test.cjs` (26 checks: places, who is listed, the wording, when the question is asked, the channel is private, the script). `tests/e2e/presence1331.e2e.cjs`: three people in three browsers on the sample firm, with the channel stood in for by a small hub: the badge on the same asset and the same portfolio, not on another asset; the question, Save anyway, the answer holding, asked again for a newcomer, saved when they leave; on a phone. The script was tried twice over on a throwaway Postgres with stand-in firms: a firm's Admin and Read Only may join their firm's channel, a person of another firm may not, and a made-up channel name is refused. **Not tested against the live Supabase channel:** that needs two signed-in people after the script is run; see §12.12.
+**Tests.** `tests/node/presence1331.test.cjs` (26 checks: places, who is listed, the wording, when the question is asked, the channel is private, the script). `tests/e2e/presence1331.e2e.cjs`: three people in three browsers on the sample firm, with the channel stood in for by a small hub: the badge on the same asset and the same portfolio, not on another asset; the question, Save anyway, the answer holding, asked again for a newcomer, saved when they leave; on a phone. The script was tried twice over on a throwaway Postgres with stand-in firms: a firm's Admin and Read Only may join their firm's channel, a person of another firm may not, and a made-up channel name is refused. **The live Supabase channel** could not be tested by Claude (it needs two signed-in people after the script is run; §12.12): you ran the script on 12/3 and your check with Ed on two computers passed.
+
+### 7.118 Reset on the pages where figures are tried out, and Property Use Mix (`lib/reset.js`, `components/ResetButton.jsx`, version 1.3.3.2)
+
+**Why.** Your question of 12/3: "on each page that has a modeling tool, didn't we discuss adding a Reset button to return the page to it's default?" Return Stress Testing had one; Sell/Hold and Value by method each had a button of their own name that put back only part of the page; four pages had none. Your four answers the same day: "All six", "Leave it out" (the Underwriter), "Ask first", "Replace both".
+
+**One rule, in one file (`lib/reset.js`).** The list of pages, the button's name, what each Reset puts back, what it keeps and whether it asks are all in that file. The pages, How this works, this section and the tests read it.
+
+**The button (`components/ResetButton.jsx`).** Named **Reset** on every page, in the look of Return Stress Testing's. Greyed out when nothing has been changed (resting on it says "Nothing here has been changed"); otherwise resting on it says what it will put back. On a phone it is not shown, except on Return Stress Testing, where a year can be replayed on a phone and Reset puts the factors back: a phone views (§7.116).
+
+**"Default" is what the page opens with before anyone changes it.**
+
+| Page | Reset puts back | Never touched | Asks first |
+|---|---|---|---|
+| Sell/Hold Analysis | Every asset on its base plan, its own exit cap, the starting refinance terms (65% LTV, 1.25x DSCR, 2.0% spread, 1.0% cost, 5 years); the decision date today | Saved scenarios | Yes |
+| Valuation → Value by method | Every rate and setting "where it starts" for the asset shown; the method you chose stays | Values used for a quarter, appraisals | Yes |
+| Reports → Risk Report, TI funding | No scenario actions | Every asset (the scenario never changed one) | Yes |
+| Portfolio Impact | The candidates and "Compare against" as the page opened; break-even and sensitivity runs cleared | Saved scenarios and versions | No |
+| Portfolio Debt → Refinance planner | The first loan; 6.5%, 65% LTV, 1.25x DSCR, 30 years, no debt yield test | Refinances planned or closed on an asset | No |
+| Distribution Analysis → Distribute | 100% of distributable cash | Proposals, paid distributions, cash and reserves | No |
+| Return Stress Testing | Every factor at 0 for the asset (**Reset all** also the typed standard deviations, the risk-free rate and the target), as before | — | No |
+
+**Asking first.** The first three keep their trial figures on the portfolio or the asset, so a Reset there changes what everyone at your firm sees. It asks "Reset Sell/Hold Analysis?" (or the page's name) with what goes back and what is kept; Cancel changes nothing. Only someone who may edit sees Reset on those three. The other pages save nothing until you save a scenario or a proposal, so their Reset acts at once and a Read Only person can use it.
+
+**What "changed" means.** Sell/Hold: a decision other than the base plan, a cap rate kept for an asset, a refinance term off its start, or a decision date other than today. Value by method: any rate or setting off its start. Portfolio Impact: a candidate ticked or unticked, another comparison, a break-even or sensitivity run, or a saved version being viewed. Refinance planner: a term moved or emptied, or another loan chosen. Distribute: anything but 100%. TI funding: at least one action.
+
+**Not included, by your choice.** The Underwriter: its figures are the deal's saved underwriting, not a trial ("Reset to flat" for the SOFR curve stays). The rate cap settings on an asset's Debt page. Return Sensitivity, Asset Return and Cash Flow have no trial figures. **Reset view** beside "Working on:" is a different thing and is unchanged: it puts the page's layout back (first inner tab, filters, sorting) and changes no figure that is saved.
+
+**Property Use Mix.** Your words: "Property Use Mix. Use it everywhere." The box that was "Office and industrial mix" lists five uses (Industrial, Flex, Office, Retail, Other) and the office build-out; it has the new name on Portfolio Summary, Rent Roll and Asset Business Plan → Leasing. No figure changed (§7.67).
+
+**Tests.** `tests/node/reset1332.test.cjs` (the list, each page's "changed" and "back to default" on the sample fund's own assets, the pages' code, How this works, the new name). `tests/e2e/reset1332.e2e.cjs`: on the sample firm, each of the six pages has a figure changed and Reset pressed, the page and what is saved are read back, Cancel is tried where Reset asks, a saved Sell/Hold scenario survives, a Read Only person and a phone are checked. The consistency walk (`consistency132`) has a new rule: a page's Reset is named "Reset", looks the same everywhere and is not shown on a phone.
 
 ## 8. Worked example: the default deal
 
@@ -8358,7 +8410,7 @@ Fields set from Underwriter on linked deals are marked **Q**.
 | `moveOut` | `deals[].inputs.units[].moveOut` | `{ date, tenantName, reason, note, by, at }` | none | 1.1.27: a tenant that moved out with no replacement. `date` is its last day; `reason` is `expired`, `terminated`, `default` or `other`. The lease running that day ends then and the unit is vacant from the next day |
 | `tenantInsurance` | `deals[].inputs.tenantInsurance` | `{ [tenant]: { requested, received, notes } }` | none | 1.1.29: when proof of insurance was requested from and received from each tenant, and a note (Insurance tab → Tenant insurance). Keyed by the tenant's name in lower case with hyphens. The lease's requirements, the certificate and its expiry are read from the documents, not stored here |
 | `capitalProjects` | `deals[].inputs.capitalProjects` | `[{ id, project, type, scope, budget, startMonth, months, expectedReturn }]` | none | 1.1.30: the capital projects of the underwriting. `capexBudget` is kept equal to the total of `budget`. Absent or empty: the asset has a single Capex Budget |
-| `mixTargets` | `deals[].inputs.mixTargets` | `{ sf: { use: % }, rent: { use: % }, officeBuildoutPct }` | none | 1.1.30: the target office and industrial mix by SF and by rent, and the target office build-out. Uses: `industrial`, `flex`, `office`, `retail`, `other` |
+| `mixTargets` | `deals[].inputs.mixTargets` | `{ sf: { use: % }, rent: { use: % }, officeBuildoutPct }` | none | 1.1.30: the target Property Use Mix by SF and by rent, and the target office build-out. Uses: `industrial`, `flex`, `office`, `retail`, `other` |
 | plan `capital[]` | `deals[].inputs.businessPlan.revisions[].plan.capital[]` | `{ id, project, type, scope, budget, start, end, spent, expectedReturn, source }` | — | 1.1.30 adds `type` and `source` (`underwriting` or `unbudgeted`). `spent` is used only when the project has no construction job |
 | `sampleCreditStory` | `deals[].inputs.units[].sampleCreditStory` | `true` | none | 1.1.28: marks the unit carrying a sample tenant credit story on the sample joint venture and separate account, so the load adds the story once. Not used by any calculation |
 
@@ -9501,7 +9553,8 @@ Every future release is checked against these:
 | **1.3.2** | **Navigation (your "yes to all your recomendations" and "yes to all of your questios", 12/3).** One menu on the left, behind ☰ on a phone; a view-only home page for each of the seven functions, with What do you want to work on, Actions needed and the function's summaries; a blue way back on every page; Home's Actions needed grouped by asset; Upcoming events opens on Next month; your firm's name, the saved time and Sign out in the top bar, the version in Home's footer; Choose a portfolio, then an asset, by one rule; How this works on every page; Current Leases; New Loan Setup; a consistency walk of every page in the tests. No database change. | Built 12/3 |
 | **1.3.2.1** | **Every page's name the same size (your "change to be consistent", 12/3).** The Underwriter and Portfolio Return headings are 22 points like every other page; a test rule fails on the next page that differs. Nothing to run in Supabase. |
 | **1.3.2.3** | **The top bar, tidied (your "Move the saved button in the footer. Move the Setup Button to the right side of the header", 12/3).** Setup sits right after the logo (your "somewhere where it catches the users eye"), and pointing at it opens a box that says how Setup works; your firm's name is in larger bold letters in the middle of the bar, with a green and gold mark of its initials to its right; the saved time is in the footer of every page. | Built 12/3 |
-| **1.3.3.1** | **Who else is on this asset or portfolio (your "ok. Do that", 12/3; "Same asset or portfolio", "Ask before saving", "Yes, one script").** An amber badge beside "Working on:" names a colleague on the same asset or portfolio and their page; while it shows, a save waits for **Save anyway** (one answer holds for that asset and those people). Only who and where is sent, nothing is stored, and `supabase/release_1_3_3_1.sql` keeps the channel to your firm's people. §7.117, §12.12 | Built 12/3 |
+| **1.3.3.1** | **Who else is on this asset or portfolio (your "ok. Do that", 12/3; "Same asset or portfolio", "Ask before saving", "Yes, one script").** An amber badge beside "Working on:" names a colleague on the same asset or portfolio and their page; while it shows, a save waits for **Save anyway** (one answer holds for that asset and those people). Only who and where is sent, nothing is stored, and `supabase/release_1_3_3_1.sql` keeps the channel to your firm's people. §7.117, §12.12 | Live 12/3 |
+| **1.3.3.2** | **Reset on every page where figures are tried out (your question of 12/3; "All six", "Leave it out", "Ask first", "Replace both"), and Property Use Mix ("Use it everywhere").** One **Reset** button, the look of Return Stress Testing's, on Sell/Hold Analysis, Value by method, Portfolio Impact, the Refinance planner, Distribution Analysis and the Risk Report's TI scenario; it asks first where the figures are saved for the firm and never deletes a saved scenario or proposal. "Office and industrial mix" is renamed Property Use Mix. §7.118 | Built 12/3 |
 | **1.3.3** | **The phone "view and act" (your "The phone should be to view things and address items that need immediate attention only", 12/3), Report a problem, "Working on:" and your firm's name in Georgia.** One rule in one file decides what a phone may do: view everything, approve, complete a workflow step, mark an action done, ask Baywise, report a problem. Edit controls are not shown on a phone and one line says "Sorry - that task is only allowed on a computer". Report a problem is at the foot of every page; Admins get a red line on Home and a list in Setup → Firm (one script, `supabase/release_1_3_3.sql`). | Built 12/3 |
 | **1.3.2.2** | **Continue with Apple greyed out (your "Grey out the Apple Sign-in button for now", 12/3).** The button stays on the sign-in form, grey and marked "coming soon", and cannot be pressed until Apple sign-in is set up. Nothing to run in Supabase. |
 | **1.2.41** | **Leases and rent rolls read in the app (your "yes to all your recomendations", 12/3).** Read this lease on a lease card; a PDF rent roll with its changes ticked; viewers see the AI functions greyed and cannot use them; Upcoming Events' choices under its header; Return Stress Testing next to Portfolio Return. | Live 12/3, PR #185 |
@@ -9528,6 +9581,17 @@ Every future release is checked against these:
 - **New versions are built separately.** Each is built and tested on its own branch while the live site stays on the current release. When you approve it, it goes live in one step, and the version number in the app changes.
 - **Bug fixes ship as patch releases.** Fixes to the live release ship as 1.0.1, 1.0.2, … without waiting for the next version, and are carried into the version in progress.
 - **Database changes stay compatible.** A change a new version needs is made so the previous release still works with it, so a revert never breaks the data. As always, you run any database script yourself.
+
+### What's in 1.3.3.2
+
+One Reset button on every page where figures are tried out, and the box renamed Property Use Mix. Nothing to run in Supabase.
+
+- **Reset on six more pages:** Sell/Hold Analysis, Value by method, Portfolio Impact, the Refinance planner, Distribution Analysis and the Risk Report's TI scenario. It puts the page's trial figures back to what the page opens with, and is greyed out when nothing has been changed.
+- **It asks first** where the figures are saved for the whole firm (Sell/Hold, Value by method, the TI scenario).
+- **It never deletes** a saved scenario, a proposal, a planned refinance, a value used for a quarter or an appraisal.
+- **Replaced:** "Reset to base plan" and "Put every rate back to where it starts".
+- **Renamed:** "Office and industrial mix" is now **Property Use Mix**, on its three pages.
+- **Not changed:** the Underwriter (no Reset, by your choice), Reset view, every figure.
 
 ### What's in 1.3.3.1
 
@@ -10380,7 +10444,7 @@ Two pieces of underwriting detail that carry into the Asset Business Plan (§7.6
   - **A project added after underwriting** is marked Unbudgeted and counted. A Property Condition finding added to the plan is one.
   - **Spent** is read from the construction invoices booked to the project's jobs. A project with no job keeps the figure typed in.
   - **The Dashboard** flags an asset whose plan is above its underwritten budget.
-- **Office and industrial mix.** Each unit has a use (Industrial, Flex, Office, Retail, Other) and an office SF. Rent Roll → Office and industrial mix.
+- **Property Use Mix.** Each unit has a use (Industrial, Flex, Office, Retail, Other) and an office SF. Rent Roll → Property Use Mix.
   - **The mix** is shown by units, SF and rent, with targets by SF and by rent and a target office build-out.
   - **The units' office SF is checked** against the building's Office SF.
   - **The Asset Business Plan** compares purchase, today and target. Asset Summary and Portfolio Summary show the mix.

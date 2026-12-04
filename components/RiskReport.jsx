@@ -2,6 +2,8 @@
 
 // Phase L: the internal risk report (Reports tab, owners and editors only).
 import MoneyInput from "@/components/MoneyInput";
+import ResetButton from "@/components/ResetButton";
+import { tiScenarioChanged } from "@/lib/reset";
 import { moneyShort } from "@/lib/format";
 import { useEffect, useMemo, useState } from "react";
 import { listDealDocs } from "@/lib/dealDocs";
@@ -253,6 +255,8 @@ export default function RiskReport({ fundName, terms, deals, values, asOf, curve
           </div>
           {canEdit && (
             <div className="mt-2 space-y-2 rounded-lg border border-blue-100 bg-blue-50/50 p-2 text-xs" data-testid="ti-actions">
+              {/* 1.3.3.2: the one Reset (lib/reset.js). The actions are saved for the firm, so it asks first. */}
+              <div className="flex items-center justify-between gap-2"><span className="font-medium text-gray-700">Scenario actions</span><ResetButton page="tiscenario" changed={tiScenarioChanged(actions)} onReset={() => { saveActions([]); setWithActions(false); setSel(null); setAct({ kind: "postpone", to: "", pct: 25, amount: 0 }); }} /></div>
               {sel ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{sel.name} · {sel.label} · need {fmtM(sel.need)}:</span>

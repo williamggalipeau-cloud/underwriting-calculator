@@ -185,7 +185,7 @@ export default function FundSummary({ deals, funds, canEdit, email, workspaceId,
       {planSlot && <div className="rounded-xl border border-gray-200 p-4" data-testid="fs-plan">{planSlot(fund)}</div>}
 
       {/* 1.2.39 (user, 12/3: "office and industrial mix should be moved the bottom"): after the plan, before the links */}
-      {fundDeals.length > 0 && <Box title="Office and industrial mix" testId="fs-mix-box"><PortfolioMix deals={fundDeals} asOf={today} /></Box>}
+      {fundDeals.length > 0 && <Box title="Property Use Mix" testId="fs-mix-box"><PortfolioMix deals={fundDeals} asOf={today} /></Box>}
 
       <Box title="Elsewhere" testId="fs-links">
         <div className="flex flex-wrap gap-2 text-xs">

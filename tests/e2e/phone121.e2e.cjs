@@ -102,7 +102,7 @@ const phoneTab = async (p, name) => {
   if (await main.getByRole("button", { name: /Create business plan/ }).count()) { await main.getByRole("button", { name: /Create business plan/ }).click(); await p.waitForTimeout(800); }
   check((await has(/Thesis and strategy/)) && (await has(/Risks and mitigants/)) && !(await has(/Leasing plan \(unit by unit\)|Capital plan/)) && !(await shown(main.getByTestId("asset-media"))), "Plan: thesis, KPIs, milestones, risks; not the leasing or capital plan or the photos");
   await FX.openSub(p, "Leasing");
-  check((await has(/Leasing plan \(unit by unit\)/)) && (await has(/Office and industrial mix/)) && !(await has(/Thesis and strategy|Capital plan/)), "Leasing: the unit-by-unit plan and the office and industrial mix");
+  check((await has(/Leasing plan \(unit by unit\)/)) && (await has(/Property Use Mix/)) && !(await has(/Thesis and strategy|Capital plan/)), "Leasing: the unit-by-unit plan and the office and industrial mix");
   await FX.openSub(p, "Capital");
   check((await has(/Capital plan/)) && !(await has(/Thesis and strategy|Leasing plan/)), "Capital: the capital plan");
   await FX.openSub(p, "Photos and map");

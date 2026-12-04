@@ -3,6 +3,8 @@
 // Phase M: Portfolio Impact tab (Acquisitions, last). Candidates from the
 // pipeline modeled into a fund, never changing it until "Add to fund".
 import HowThisWorks from "@/components/HowThisWorks";
+import ResetButton from "@/components/ResetButton";
+import { IMPACT_START_BASE, impactChanged } from "@/lib/reset";
 import { useMemo, useState } from "react";
 import { DEFAULT_FUND_TERMS, downloadBlob, safeFileName } from "@/lib/fundTerms";
 import { fundOptionLabel } from "@/lib/fundTypes";
@@ -28,7 +30,7 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
   // Opens in the fund the Screener's deal targets (user, 11/25, 1.1.6).
   const [pick, setPick] = useState(initialFund || null);
   const fund = names.includes(pick) ? pick : names[0];
-  const [base, setBase] = useState("all");
+  const [base, setBase] = useState(IMPACT_START_BASE);
   const terms = useMemo(() => (fund ? { ...DEFAULT_FUND_TERMS, ...(funds[fund] ?? {}), name: fund } : null), [funds, fund]);
   const pipeline = useMemo(() => deals.filter((d) => isPipeline(d, today, terms?.finalClose) && (!d.inputs.fundName?.trim() || d.inputs.fundName.trim() === fund)), [deals, today, terms, fund]);
   const [sel, setSel] = useState(() => new Set(preselect));
@@ -71,6 +73,8 @@ export default function FundImpact({ deals, funds, curve, canEdit, email, presel
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <select data-view aria-label="Fund" value={fund} onChange={(e) => { setPick(e.target.value); setView(null); }} className="rounded-lg border border-gray-300 px-2 py-1.5">{names.map((n) => <option key={n} value={n}>{fundOptionLabel(n, funds)}</option>)}</select>
           <select data-view aria-label="Compare against" value={base} onChange={(e) => setBase(e.target.value)} className="rounded-lg border border-gray-300 px-2 py-1.5"><option value="all">vs. owned + other pipeline assets</option><option value="owned">vs. owned assets only</option></select>
+          {/* 1.3.3.2: the one Reset (lib/reset.js). Nothing here is saved, so it does not ask. Saved scenarios stay. */}
+          <ResetButton page="impact" changed={impactChanged({ base, selected: sel, preselect, extra, viewing: view })} onReset={() => { setBase(IMPACT_START_BASE); setSel(new Set(preselect)); setExtra({}); setView(null); setScName(""); setNote(""); }} />
           {res && <button type="button" onClick={async () => { const { fundImpactPdf } = await import("@/lib/fundImpactPdf"); const sc = shown ? scenarios.find((x) => x.id === view.sid) : null; downloadBlob(await fundImpactPdf(fund, res, { scenario: sc?.name ?? "", version: shown ?? null }), `${safeFileName(fund)}-fund-impact${shown ? `-v${shown.v}` : ""}.pdf`); }} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export PDF</button>}
           {res && <button type="button" onClick={() => downloadBlob(writeXlsx(impactXlsx(fund, res, { scenario: shown ? `${scenarios.find((s) => s.id === view.sid)?.name} v${shown.v}` : "" }), { sheetName: "Fund impact", title: `Baywise · ${fund} fund impact (scenario)` }), `${safeFileName(fund)}-fund-impact.xlsx`)} className={`${btn} border-gray-300 bg-white text-gray-700`}>Export Excel</button>}
         </div>

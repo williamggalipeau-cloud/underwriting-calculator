@@ -259,7 +259,7 @@ export default function BusinessPlan({ dealId, inputs, fundName, fundType = "", 
         })()}
       </Section>
 
-      <Section sub="leasing" title="Office and industrial mix"><MixCompare inputs={inputs} /></Section>
+      <Section sub="leasing" title="Property Use Mix"><MixCompare inputs={inputs} /></Section>
 
       <Section title="Operating, financing and exit">
         <div className="grid gap-2 md:grid-cols-2">

@@ -5,6 +5,8 @@
 // else the model's projected cash), reserves, the LP / GP split per the LPA,
 // yields, the last 4 quarters, proposals and recording a paid distribution.
 import HowThisWorks from "@/components/HowThisWorks";
+import ResetButton from "@/components/ResetButton";
+import { DISTRIBUTE_START, distributeChanged } from "@/lib/reset";
 import CardSwitch from "@/components/CardSwitch";
 import Fold from "@/components/Fold";
 import { moneyShort } from "@/lib/format";
@@ -75,7 +77,7 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
   const qEnd = quarterOpts.includes(qPick) ? qPick : lastQ;
   const calc = useMemo(() => (fundName ? distributable(fundDeals, terms, qEnd, { todayISO: t0, curve }) : null), [fundName, fundDeals, terms, qEnd, t0, curve]);
   const val = useMemo(() => (fundName ? fundValuation(fundDeals, marks, terms, { todayISO: t0, curve }) : null), [fundName, fundDeals, marks, terms, t0, curve]);
-  const [choice, setChoice] = useState({ mode: "pct", value: 100 });
+  const [choice, setChoice] = useState({ ...DISTRIBUTE_START });
   const [msg, setMsg] = useState(null);
   const [cards, setCards] = useState(true); // 1.2.29 (design step 2): on a phone, a card per asset (or the full table)
   const [paidDate, setPaidDate] = useState(t0);
@@ -214,6 +216,8 @@ export default function DistributionAnalysis({ deals, funds = {}, marks = {}, cu
               <option value="amount">an amount ($)</option>
             </select>
             <input aria-label="Distribution value" type="number" value={choice.value} onChange={(e) => setChoice({ ...choice, value: e.target.value })} className={inp} />
+            {/* 1.3.3.2: the one Reset (lib/reset.js). The amount tried here is not saved until a proposal is made, so it does not ask. */}
+            <ResetButton page="distribute" changed={distributeChanged(choice)} onReset={() => setChoice({ ...DISTRIBUTE_START })} />
           </div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 tabular-nums">
             <span>Distribution</span><span className="text-right font-semibold" data-testid="dist-amount">{fmtM(pick.amount)}</span>

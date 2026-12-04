@@ -44,7 +44,8 @@ async function walk(b, W) {
   await p.waitForTimeout(4000);
   await FX.saveLoadUpgrade(p);
   const main = p.locator("main");
-  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [], repeat: [], size: [], footer: [], picker: [], report: [], phone: [], presence: [], firm: [] };
+  const bad = { wide: [], heading: [], blank: [], cards: [], back: [], buttons: [], repeat: [], size: [], footer: [], picker: [], report: [], phone: [], presence: [], firm: [], reset: [] };
+  const resetSeen = new Set();
   let pages = 0;
   // What every page is measured on.
   const measure = async (name, { home = false } = {}) => {
@@ -86,6 +87,22 @@ async function walk(b, W) {
         phoneView: !!document.querySelector('[data-testid="page-panel"].phone-view'),
         // 1.3.3.1: with nobody else of the firm on the page, no page shows the "is also on this" badge or its question.
         presence: document.querySelectorAll('[data-testid="presence-badge"], [data-testid="save-ask"], [data-testid="save-anyway"]').length,
+        // 1.3.3.2: a page's Reset is always named "Reset", is the size of Return Stress Testing's and says what it does
+        // (components/ResetButton.jsx, lib/reset.js). The only other buttons that may start with "Reset" are Reset all
+        // (Return Stress Testing), Reset to flat (the Underwriter's SOFR curve) and Reset to market (a choice of a rate cap's
+        // renewal strike, not a button that resets anything). On a phone a page's Reset is not shown, except Return Stress Testing's: a replay can be run on a phone and
+        // moves the factors, so its Reset stays (at the phone's 40px button height).
+        reset: (() => {
+          const out = [];
+          for (const b of [...main.querySelectorAll("button")].filter(vis)) {
+            const t = b.textContent.trim();
+            if (b.matches("[data-reset]")) { const r = b.getBoundingClientRect(); if (t !== "Reset" || Math.round(r.height) !== (innerWidth < 640 ? 40 : 36) || !b.title) out.push(`"${t}" ${Math.round(r.height)}px`); }
+            else if (/^reset\b/i.test(t) && !["Reset all", "Reset to flat", "Reset to market"].includes(t)) out.push(`"${t}" is not the page's Reset`);
+          }
+          return out.join(", ");
+        })(),
+        resets: [...main.querySelectorAll("[data-reset]")].filter(vis).map((b) => b.getAttribute("data-reset")),
+        resetsOnPhone: [...main.querySelectorAll("[data-reset][data-edit]")].filter(vis).length,
         usable: [...document.querySelectorAll('[data-testid="page-panel"] :is(input, select, textarea)')].filter((e) => vis(e) && !e.disabled && !e.matches("[data-view]") && e.getAttribute("type") !== "search" && getComputedStyle(e).pointerEvents !== "none").length,
         edits: [...document.querySelectorAll('[data-testid="page-panel"] :is([data-edit], .upload-btn, input[type=file], input[type=range])')].filter(vis).length,
       };
@@ -101,6 +118,8 @@ async function walk(b, W) {
     if (m.picker) bad.picker.push(name);
     if (m.report !== 1) bad.report.push(`${name} (${m.report})`);
     if (m.presence) bad.presence.push(name);
+    if (m.reset || (W < 640 && m.resetsOnPhone)) bad.reset.push(`${name} (${m.reset || `${m.resetsOnPhone} shown on a phone`})`);
+    for (const r of m.resets) resetSeen.add(r);
     if (!/^Georgia/.test(m.firm)) bad.firm.push(`${name} (${m.firm})`);
     if (W < 640 ? (!m.phoneView || m.usable > 0 || m.edits > 0) : m.phoneView) bad.phone.push(`${name} (${m.phoneView ? "" : "not locked, "}${m.usable} usable, ${m.edits} edit buttons)`);
   };
@@ -157,6 +176,8 @@ async function walk(b, W) {
   check(left("firm").length === 0, `${where}: the firm's name is in the typeface of its mark (${left("firm").slice(0, 2).join("; ")})`);
   check(left("phone").length === 0, W < 640 ? `${where}: the phone rule on every page: locked, no field that changes data can be used, no edit button shown (${left("phone").join("; ")})` : `${where}: no page is locked by the phone rule (${left("phone").join("; ")})`);
   check(left("presence").length === 0, `${where}: working alone, no page shows the "is also on this" badge (${left("presence").join("; ")})`);
+  check(left("reset").length === 0, `${where}: a page's Reset is named "Reset", looks the same on every page, and is not shown on a phone (${left("reset").join("; ")})`);
+  if (W >= 640) check(["impact", "valuation", "stress", "refiplanner", "distribute", "sellhold"].every((r) => resetSeen.has(r)), `${where}: the pages where figures are tried out each showed their Reset (${[...resetSeen].join(", ")})`);
   check(errs.length === 0, `${where}: no page errors (${errs.join(" | ").slice(0, 300)})`);
   await ctx.close();
 }
