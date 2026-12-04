@@ -282,7 +282,9 @@ export default function Dispositions({ view = "forsale", deals = [], valuations 
   const [docFilter, setDocFilter] = useState({ asset: "", type: "" });
   const reload = () => (workspaceId ? listDealDocs(workspaceId).then(setAllDocs).catch(() => {}) : Promise.resolve());
   useEffect(() => { reload(); }, [workspaceId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dDocs = useMemo(() => dispositionDocs(allDocs, deals), [allDocs, deals]);
+  // 1.3.3.5: only the documents of the assets being worked on. The store holds the whole firm's, so with one portfolio
+  // chosen a sale document of another portfolio's asset was listed under its record id as a "removed sale".
+  const dDocs = useMemo(() => { const mine = new Set(deals.map((d) => d.id)); return dispositionDocs(allDocs, deals).filter((d) => mine.has(d.dealId)); }, [allDocs, deals]);
   const [docOpen, setDocOpen] = useState(null);
   const docCtx = workspaceId ? { canEdit, email, userId, todayISO, reload, onUpdate, inputsOf: (id) => deals.find((x) => x.id === id)?.inputs ?? null, upload: async (a) => { await uploadDispDoc(workspaceId, a, email); await reload(); } } : null;
   // 1.2.23: a letter read on New offer is filed under the sale before its offer exists; the offer carries the document's id (docId).
